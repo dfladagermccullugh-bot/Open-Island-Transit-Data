@@ -122,6 +122,9 @@ def main(argv: list[str] | None = None) -> int:
     steps = [
         ("pipeline.archive", ["--date", day, "--release", "--manifest",
                               f"{data}/manifest/raw.json", "--out", f"{work}/files"]),
+        ("pipeline.archive.standby", ["--pending", "--release", "--manifest",
+                                      f"{data}/manifest/raw.json", "--out", f"{work}/files",
+                                      "--raw-dir", f"{work}/files"]),
         ("pipeline.tables", ["--pending", "--release", "--raw-manifest",
                              f"{data}/manifest/raw.json", "--manifest",
                              f"{data}/manifest/parsed.json", "--raw-dir", f"{work}/files",
@@ -148,7 +151,7 @@ def main(argv: list[str] | None = None) -> int:
                                  "--days", "0"]),
     ]  # fmt: skip
     if args.replay:
-        steps = steps[1:]
+        steps = steps[2:]
     if args.max_days:
         for module, argv in steps:
             if module in ("pipeline.tables", "pipeline.events", "pipeline.quality"):
@@ -159,7 +162,9 @@ def main(argv: list[str] | None = None) -> int:
         try:
             runpy.run_module(module, run_name="__main__")
         except SystemExit as exc:
-            if exc.code:
+            if exc.code and module == "pipeline.archive.standby":
+                print(f"{module} exited with {exc.code}: the standby is a backup, going on")
+            elif exc.code:
                 print(f"{module} exited with {exc.code}")
                 return 1
     return 0

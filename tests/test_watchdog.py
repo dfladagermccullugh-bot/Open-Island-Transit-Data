@@ -100,6 +100,20 @@ def test_feed_age_check():
     assert "20 minutes ago" in out[0] and "no successful fetch" in out[1]
 
 
+def test_standby_checks():
+    ok = [{"feed": "vehiclePositions", "last_ok_age_s": 40},
+          {"feed": "tripUpdates", "last_ok_age_s": 40}]  # fmt: skip
+    health = {"database_bytes": 20e6, "oldest_raw_at": (NOON - timedelta(days=4)).isoformat(),
+              "backoff_until": None, "consecutive_failures": 0}  # fmt: skip
+    assert watchdog.standby_problems(ok, health, NOON) == []
+    stale = [{**ok[0], "last_ok_age_s": 1800}, {"feed": "tripUpdates", "last_ok_age_s": None}]
+    old = {**health, "oldest_raw_at": (NOON - timedelta(days=12)).isoformat(),
+           "backoff_until": NOON.isoformat(), "consecutive_failures": 7}  # fmt: skip
+    out = watchdog.standby_problems(stale, old, NOON)
+    assert "30 minutes ago" in out[0] and "no successful fetch" in out[1]
+    assert "backing off after 7" in out[2] and "12 days ago" in out[3]
+
+
 # --- checks on the published figures ------------------------------------------------
 
 TODAY = date(2026, 12, 29)

@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-US" xml:lang="en-US"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="How Island Transit’s buses compare with Skagit Transit’s and Intercity Transit’s, timed the same way.">
+
+<title>Compared with other bus systems – Open Island Transit Data</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<link href="./favicon.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a40d12d3043ceccd74d93bb04833949f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-f8027a7ea69af1549fbeac1bfdb67ec5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-a40d12d3043ceccd74d93bb04833949f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1a19" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
+<script type="module" src="site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+
+<meta property="og:title" content="Compared with other bus systems – Open Island Transit Data">
+<meta property="og:description" content="How Island Transit’s buses compare with Skagit Transit’s and Intercity Transit’s, timed the same way.">
+<meta property="og:image" content="https://islandtransitdata.org/social-card.png">
+<meta property="og:site_name" content="Open Island Transit Data">
+<meta property="og:locale" content="en_US">
+<meta property="og:image:alt" content="Open Island Transit Data: how on time are Island Transit's buses?">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="Compared with other bus systems – Open Island Transit Data">
+<meta name="twitter:description" content="How Island Transit’s buses compare with Skagit Transit’s and Intercity Transit’s, timed the same way.">
+<meta name="twitter:image" content="https://islandtransitdata.org/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="Open Island Transit Data: how on time are Island Transit's buses?">
+<link rel="canonical" href="https://islandtransitdata.org/compare.html">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Open Island Transit Data</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./routes.html"> 
+<span class="menu-text">Routes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./stops.html"> 
+<span class="menu-text">Stops</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./ontime.html"> 
+<span class="menu-text">Trends</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./compare.html" aria-current="page"> 
+<span class="menu-text">Compare</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-data--methods" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Data &amp; methods</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-data--methods">    
+        <li>
+    <a class="dropdown-item" href="./quality.html">
+ <span class="dropdown-text">Data quality</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./data.html">
+ <span class="dropdown-text">Download</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./methods.html">
+ <span class="dropdown-text">Methods</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./limits.html">
+ <span class="dropdown-text">Limits</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./codebook.html">
+ <span class="dropdown-text">Codebook</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./glossary.html">
+ <span class="dropdown-text">Plain words</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data"> 
+<span class="menu-text"><svg class="gh-mark" viewbox="0 0 16 16" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg><span class="visually-hidden">Source code on GitHub</span></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Compared with other bus systems</h1>
+<p class="subtitle lead">Two Washington neighbors, timed the same way as ours</p>
+</div>
+
+<div>
+  <div class="description">
+    How Island Transit’s buses compare with Skagit Transit’s and Intercity Transit’s, timed the same way.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Bus agencies don’t all mean the same thing by “on time.” One counts a bus up to 5 minutes late, another only up to 3, and some time arrivals while others time departures. So two published percentages can’t be set side by side as they are. We compare Island Transit with two other Washington agencies, Skagit Transit and Intercity Transit, because they publish the live locations of their buses just as Island Transit does. That lets us time their buses with our own method and our own rule.</p>
+<div class="cell hidden">
+<div class="sourceCode cell-code hidden" id="cb1" data-startfrom="18" data-source-offset="-0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 17;"><span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {json<span class="op">,</span> pct<span class="op">,</span> count<span class="op">,</span> longDate<span class="op">,</span> emptyNote<span class="op">,</span> guard<span class="op">,</span> h<span class="op">,</span> hourLabel<span class="op">,</span> plural} <span class="im">from</span> <span class="st">"./lib.js"</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {makeCharts} <span class="im">from</span> <span class="st">"./charts.js"</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {Plot} <span class="im">from</span> <span class="st">"./vendor/plot-0.6.11/plot.js"</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>ch <span class="op">=</span> <span class="fu">makeCharts</span>({Plot})</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>cmp <span class="op">=</span> <span class="fu">json</span>(<span class="st">"data/compare/summary.json"</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>it <span class="op">=</span> cmp<span class="op">?.</span><span class="at">island_transit</span> <span class="op">??</span> <span class="kw">null</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>pool <span class="op">=</span> p <span class="kw">=&gt;</span> p<span class="op">?.</span><span class="at">our_method_on_their_feed</span> <span class="op">??</span> <span class="kw">null</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>sampled <span class="op">=</span> p <span class="kw">=&gt;</span> <span class="fu">pool</span>(p)<span class="op">?.</span><span class="at">on_time_share</span> <span class="op">!=</span> <span class="kw">null</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="co">// A row is shown only when it has a figure of some kind.</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>peers <span class="op">=</span> (cmp<span class="op">?.</span><span class="at">peers</span> <span class="op">??</span> [])<span class="op">.</span><span class="fu">filter</span>(p <span class="kw">=&gt;</span> p <span class="op">&amp;&amp;</span> p<span class="op">.</span><span class="at">agency</span> <span class="op">&amp;&amp;</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  (p<span class="op">.</span><span class="at">published_share</span> <span class="op">!=</span> <span class="kw">null</span> <span class="op">||</span> p<span class="op">.</span><span class="at">island_under_their_rule</span> <span class="op">!=</span> <span class="kw">null</span> <span class="op">||</span> <span class="fu">sampled</span>(p)))</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>rule <span class="op">=</span> p <span class="kw">=&gt;</span> p<span class="op">.</span><span class="at">window</span> <span class="op">!=</span> <span class="kw">null</span> <span class="op">?</span> <span class="vs">`</span><span class="sc">${</span>p<span class="op">.</span><span class="at">window</span>[<span class="dv">0</span>] <span class="op">??</span> <span class="dv">0</span><span class="sc">}</span><span class="vs"> min early to </span><span class="sc">${</span>p<span class="op">.</span><span class="at">window</span>[<span class="dv">1</span>]<span class="sc">}</span><span class="vs"> min late`</span> <span class="op">:</span> <span class="st">"not stated"</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="co">// "Tuesdays and Thursdays, 11 AM to 2 PM" from {"Thursday": [11, 12, 13], "Tuesday": [11, 12, 13]}.</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>hoursText <span class="op">=</span> hours <span class="kw">=&gt;</span> {</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> days <span class="op">=</span> <span class="bu">Object</span><span class="op">.</span><span class="fu">keys</span>(hours <span class="op">??</span> {})<span class="op">;</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>days<span class="op">.</span><span class="at">length</span>) <span class="cf">return</span> <span class="st">"–"</span><span class="op">;</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> all <span class="op">=</span> [<span class="op">...</span><span class="kw">new</span> <span class="bu">Set</span>(days<span class="op">.</span><span class="fu">flatMap</span>(d <span class="kw">=&gt;</span> hours[d]))]<span class="op">.</span><span class="fu">sort</span>((a<span class="op">,</span> b) <span class="kw">=&gt;</span> a <span class="op">-</span> b)<span class="op">;</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> names <span class="op">=</span> days<span class="op">.</span><span class="fu">sort</span>((a<span class="op">,</span> b) <span class="kw">=&gt;</span> WEEK<span class="op">.</span><span class="fu">indexOf</span>(a) <span class="op">-</span> WEEK<span class="op">.</span><span class="fu">indexOf</span>(b))<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> <span class="vs">`</span><span class="sc">${</span>d<span class="sc">}</span><span class="vs">s`</span>)<span class="op">;</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> list <span class="op">=</span> names<span class="op">.</span><span class="at">length</span> <span class="op">&lt;</span> <span class="dv">3</span> <span class="op">?</span> names<span class="op">.</span><span class="fu">join</span>(<span class="st">" and "</span>) <span class="op">:</span> <span class="vs">`</span><span class="sc">${</span>names<span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span> <span class="op">-</span><span class="dv">1</span>)<span class="op">.</span><span class="fu">join</span>(<span class="st">", "</span>)<span class="sc">}</span><span class="vs"> and </span><span class="sc">${</span>names<span class="op">.</span><span class="fu">at</span>(<span class="op">-</span><span class="dv">1</span>)<span class="sc">}</span><span class="vs">`</span><span class="op">;</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="vs">`</span><span class="sc">${</span>list<span class="sc">}</span><span class="vs">, </span><span class="sc">${</span><span class="fu">hourLabel</span>(all[<span class="dv">0</span>])<span class="sc">}</span><span class="vs"> to </span><span class="sc">${</span><span class="fu">hourLabel</span>((all<span class="op">.</span><span class="fu">at</span>(<span class="op">-</span><span class="dv">1</span>) <span class="op">+</span> <span class="dv">1</span>) <span class="op">%</span> <span class="dv">24</span>)<span class="sc">}</span><span class="vs">`</span><span class="op">;</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>WEEK <span class="op">=</span> [<span class="st">"Monday"</span><span class="op">,</span> <span class="st">"Tuesday"</span><span class="op">,</span> <span class="st">"Wednesday"</span><span class="op">,</span> <span class="st">"Thursday"</span><span class="op">,</span> <span class="st">"Friday"</span><span class="op">,</span> <span class="st">"Saturday"</span><span class="op">,</span> <span class="st">"Sunday"</span>]</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>interval <span class="op">=</span> v <span class="kw">=&gt;</span> <span class="bu">Array</span><span class="op">.</span><span class="fu">isArray</span>(v) <span class="op">&amp;&amp;</span> v<span class="op">.</span><span class="fu">every</span>(<span class="bu">Number</span><span class="op">.</span><span class="at">isFinite</span>) <span class="op">?</span> <span class="vs">` (</span><span class="sc">${</span><span class="fu">pct</span>(v[<span class="dv">0</span>])<span class="sc">}</span><span class="vs"> to </span><span class="sc">${</span><span class="fu">pct</span>(v[<span class="dv">1</span>])<span class="sc">}</span><span class="vs">)`</span> <span class="op">:</span> <span class="st">""</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>skipped <span class="op">=</span> (cmp<span class="op">?.</span><span class="at">peers</span> <span class="op">??</span> [])<span class="op">.</span><span class="fu">flatMap</span>(p <span class="kw">=&gt;</span> <span class="fu">pool</span>(p)<span class="op">?.</span><span class="at">samples_skipped</span> <span class="op">??</span> [])</span></code></pre></div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-4" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-5" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-6" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-7" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-8" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-9" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-10" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-11" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-12" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-13" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-14" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<section id="one-rule" class="level2">
+<h2 class="anchored" data-anchor-id="one-rule">One rule, two figures</h2>
+<div class="slot-one-rule">
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb2" data-startfrom="48" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 47;"><span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a><span class="fu">guard</span>(() <span class="kw">=&gt;</span> {</span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>it) <span class="cf">return</span> <span class="fu">emptyNote</span>(<span class="st">"unavailable"</span><span class="op">,</span> <span class="st">"The comparison of the two rules"</span>)<span class="op">;</span></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (it<span class="op">.</span><span class="at">recount_under_our_rule</span> <span class="op">==</span> <span class="kw">null</span> <span class="op">||</span> it<span class="op">.</span><span class="at">last_stop_early_arrivals</span> <span class="op">==</span> <span class="kw">null</span>)</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;p class="empty"&gt;The recount under the stricter rule isn't ready yet.&lt;/p&gt;`</span><span class="op">;</span></span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;div class="one-rule"&gt;</span></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;p&gt;&lt;strong class="big"&gt;</span><span class="sc">${</span><span class="fu">pct</span>(it<span class="op">.</span><span class="at">headline_on_time_share</span>)<span class="sc">}</span><span class="vs">&lt;/strong&gt; on the home page counts a bus that reaches the end of its trip early as on time.&lt;/p&gt;</span></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;p&gt;&lt;strong class="big"&gt;</span><span class="sc">${</span><span class="fu">pct</span>(it<span class="op">.</span><span class="at">recount_under_our_rule</span><span class="op">,</span> <span class="dv">1</span>)<span class="sc">}</span><span class="vs">&lt;/strong&gt; here counts it as early, the way most agencies do.&lt;/p&gt;</span></span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;/div&gt;</span></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;p&gt;The two figures cover the same </span><span class="sc">${</span><span class="fu">count</span>(it<span class="op">.</span><span class="at">observed</span>)<span class="sc">}</span><span class="vs"> departures we could time from </span><span class="sc">${</span><span class="fu">longDate</span>(it<span class="op">.</span><span class="at">first_service_date</span>)<span class="sc">}</span><span class="vs"> to </span><span class="sc">${</span><span class="fu">longDate</span>(it<span class="op">.</span><span class="at">last_service_date</span>)<span class="sc">}</span><span class="vs">. They differ by exactly </span><span class="sc">${</span><span class="fu">plural</span>(it<span class="op">.</span><span class="at">last_stop_early_arrivals</span><span class="op">,</span> <span class="st">"arrival"</span>)<span class="sc">}</span><span class="vs">: the times a bus reached the last stop of its trip more than a minute early. A rider waiting at the last stop isn't hurt by an early bus, so the home page counts it as on time. Most agencies count it as early, so we use their way whenever we set our buses beside theirs.&lt;/p&gt;`</span><span class="op">;</span></span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>}<span class="op">,</span> <span class="st">"The comparison of the two rules"</span>)</span></code></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-2" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="same-way" class="level2">
+<h2 class="anchored" data-anchor-id="same-way">Their buses and ours, timed the same way</h2>
+<p>On Tuesdays and Thursdays around midday, we read each agency’s live bus locations every 20 seconds for two hours and run them through the same method we use for Island Transit: the same 40 meter (about 130 foot) circle around each stop, the timepoints the agency’s own schedule marks, and the same rule, 1 minute early to 5 minutes late. We pool every sample from the last eight weeks. Beside each agency we show Island Transit counted over the same weekdays and the same hours of the day, with an early arrival at a last stop counted as early. The range around each agency’s figure shows how much it could move by chance, from which trips happened to be in the samples.</p>
+<div class="slot-chart">
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb3" data-startfrom="77" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 76;"><span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a><span class="fu">guard</span>(() <span class="kw">=&gt;</span> {</span>
+<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>cmp <span class="op">||</span> <span class="op">!</span>it) <span class="cf">return</span> <span class="fu">emptyNote</span>(<span class="st">"unavailable"</span><span class="op">,</span> <span class="st">"The comparisons"</span>)<span class="op">;</span></span>
+<span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> rows <span class="op">=</span> peers<span class="op">.</span><span class="fu">filter</span>(sampled)<span class="op">.</span><span class="fu">flatMap</span>(p <span class="kw">=&gt;</span> [</span>
+<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> p<span class="op">.</span><span class="at">agency</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="fu">pool</span>(p)<span class="op">.</span><span class="at">on_time_share</span><span class="op">,</span> <span class="dt">lo</span><span class="op">:</span> <span class="fu">pool</span>(p)<span class="op">.</span><span class="at">on_time_interval_95</span><span class="op">?.</span>[<span class="dv">0</span>] <span class="op">??</span> <span class="fu">pool</span>(p)<span class="op">.</span><span class="at">on_time_share</span><span class="op">,</span> hi<span class="op">:</span> <span class="fu">pool</span>(p)<span class="op">.</span><span class="at">on_time_interval_95</span><span class="op">?.</span>[<span class="dv">1</span>] <span class="op">??</span> <span class="fu">pool</span>(p)<span class="op">.</span><span class="at">on_time_share</span><span class="op">,</span> group<span class="op">:</span> p<span class="op">.</span><span class="at">agency</span>}<span class="op">,</span></span>
+<span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="vs">`Island Transit, same hours as </span><span class="sc">${</span>p<span class="op">.</span><span class="at">agency</span><span class="sc">}</span><span class="vs">`</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> p<span class="op">.</span><span class="at">island_same_hours</span><span class="op">?.</span><span class="at">recount_under_our_rule</span><span class="op">,</span> lo<span class="op">:</span> <span class="kw">null</span><span class="op">,</span> <span class="dt">hi</span><span class="op">:</span> <span class="kw">null</span><span class="op">,</span> <span class="dt">group</span><span class="op">:</span> p<span class="op">.</span><span class="at">agency</span><span class="op">,</span> <span class="dt">us</span><span class="op">:</span> <span class="kw">true</span>}<span class="op">,</span></span>
+<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a>  ])<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">value</span> <span class="op">!=</span> <span class="kw">null</span>)<span class="op">;</span></span>
+<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> skipNote <span class="op">=</span> skipped<span class="op">.</span><span class="at">length</span> <span class="op">?</span> <span class="vs">` We left out </span><span class="sc">${</span><span class="fu">plural</span>(skipped<span class="op">.</span><span class="at">length</span><span class="op">,</span> <span class="st">"sample"</span>)<span class="sc">}</span><span class="vs"> taken on or next to a holiday (</span><span class="sc">${</span>[<span class="op">...</span><span class="kw">new</span> <span class="bu">Set</span>(skipped<span class="op">.</span><span class="fu">map</span>(s <span class="kw">=&gt;</span> <span class="vs">`</span><span class="sc">${</span><span class="fu">longDate</span>(s<span class="op">.</span><span class="at">service_date</span>)<span class="sc">}</span><span class="vs">, </span><span class="sc">${</span>s<span class="op">.</span><span class="at">reason</span><span class="sc">}</span><span class="vs">`</span>))]<span class="op">.</span><span class="fu">join</span>(<span class="st">"; "</span>)<span class="sc">}</span><span class="vs">), when service and traffic are unlike other weekdays.`</span> <span class="op">:</span> <span class="st">""</span><span class="op">;</span></span>
+<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (rows<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;p class="empty"&gt;No sample is pooled yet. The first samples are taken on the next Tuesday or Thursday.</span><span class="sc">${</span>skipNote<span class="sc">}</span><span class="vs">&lt;/p&gt;`</span><span class="op">;</span></span>
+<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> ch<span class="op">.</span><span class="fu">figure</span>({</span>
+<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1"></a>    <span class="dt">title</span><span class="op">:</span> <span class="st">"Share on time, 1 minute early to 5 minutes late"</span><span class="op">,</span></span>
+<span id="cb3-87"><a href="#cb3-87" aria-hidden="true" tabindex="-1"></a>    <span class="dt">note</span><span class="op">:</span> <span class="vs">`Open dots are the other agencies, each pooling its samples from the last eight weeks, with a bar for its 95% range. Filled dots are Island Transit over the same hours.</span><span class="sc">${</span>skipNote<span class="sc">}</span><span class="vs">`</span><span class="op">,</span></span>
+<span id="cb3-88"><a href="#cb3-88" aria-hidden="true" tabindex="-1"></a>    <span class="dt">chart</span><span class="op">:</span> ch<span class="op">.</span><span class="fu">responsive</span>((width<span class="op">,</span> narrow) <span class="kw">=&gt;</span> Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb3-89"><a href="#cb3-89" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ariaLabel</span><span class="op">:</span> <span class="st">"On-time shares of other bus systems, timed with our method, beside Island Transit's over the same hours"</span><span class="op">,</span></span>
+<span id="cb3-90"><a href="#cb3-90" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ariaDescription</span><span class="op">:</span> rows<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> <span class="vs">`</span><span class="sc">${</span>d<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs">: </span><span class="sc">${</span><span class="fu">pct</span>(d<span class="op">.</span><span class="at">value</span>)<span class="sc">}${</span>d<span class="op">.</span><span class="at">lo</span> <span class="op">!=</span> <span class="kw">null</span> <span class="op">&amp;&amp;</span> d<span class="op">.</span><span class="at">hi</span> <span class="op">!=</span> <span class="kw">null</span> <span class="op">&amp;&amp;</span> <span class="op">!</span>d<span class="op">.</span><span class="at">us</span> <span class="op">?</span> <span class="vs">`, </span><span class="sc">${</span><span class="fu">pct</span>(d<span class="op">.</span><span class="at">lo</span>)<span class="sc">}</span><span class="vs"> to </span><span class="sc">${</span><span class="fu">pct</span>(d<span class="op">.</span><span class="at">hi</span>)<span class="sc">}</span><span class="vs">`</span> <span class="op">:</span> <span class="st">""</span><span class="sc">}</span><span class="vs">`</span>)<span class="op">.</span><span class="fu">join</span>(<span class="st">"; "</span>)<span class="op">,</span></span>
+<span id="cb3-91"><a href="#cb3-91" aria-hidden="true" tabindex="-1"></a>      <span class="dt">style</span><span class="op">:</span> {<span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span><span class="op">,</span> <span class="dt">fontSize</span><span class="op">:</span> <span class="st">"12px"</span><span class="op">,</span> <span class="dt">overflow</span><span class="op">:</span> <span class="st">"visible"</span>}<span class="op">,</span></span>
+<span id="cb3-92"><a href="#cb3-92" aria-hidden="true" tabindex="-1"></a>      width<span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">34</span> <span class="op">*</span> rows<span class="op">.</span><span class="at">length</span> <span class="op">+</span> <span class="dv">50</span><span class="op">,</span></span>
+<span id="cb3-93"><a href="#cb3-93" aria-hidden="true" tabindex="-1"></a>      <span class="dt">marginLeft</span><span class="op">:</span> narrow <span class="op">?</span> <span class="dv">6</span> <span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(<span class="dv">320</span><span class="op">,</span> <span class="dv">14</span> <span class="op">+</span> <span class="fl">6.6</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="op">...</span>rows<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">name</span><span class="op">.</span><span class="at">length</span>)))<span class="op">,</span> <span class="dt">marginRight</span><span class="op">:</span> <span class="dv">30</span><span class="op">,</span> <span class="dt">marginTop</span><span class="op">:</span> narrow <span class="op">?</span> <span class="dv">24</span> <span class="op">:</span> <span class="dv">8</span><span class="op">,</span> <span class="dt">marginBottom</span><span class="op">:</span> <span class="dv">36</span><span class="op">,</span></span>
+<span id="cb3-94"><a href="#cb3-94" aria-hidden="true" tabindex="-1"></a>      <span class="dt">x</span><span class="op">:</span> {<span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>]<span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">tickFormat</span><span class="op">:</span> d <span class="kw">=&gt;</span> <span class="fu">pct</span>(d)<span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="kw">null</span>}<span class="op">,</span></span>
+<span id="cb3-95"><a href="#cb3-95" aria-hidden="true" tabindex="-1"></a>      <span class="dt">y</span><span class="op">:</span> {<span class="dt">domain</span><span class="op">:</span> rows<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">name</span>)<span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="kw">null</span><span class="op">,</span> <span class="dt">axis</span><span class="op">:</span> narrow <span class="op">?</span> <span class="kw">null</span> <span class="op">:</span> <span class="st">"left"</span><span class="op">,</span> <span class="dt">tickSize</span><span class="op">:</span> <span class="dv">0</span>}<span class="op">,</span></span>
+<span id="cb3-96"><a href="#cb3-96" aria-hidden="true" tabindex="-1"></a>      <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb3-97"><a href="#cb3-97" aria-hidden="true" tabindex="-1"></a>        Plot<span class="op">.</span><span class="fu">ruleY</span>(rows<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> <span class="op">!</span>d<span class="op">.</span><span class="at">us</span>)<span class="op">,</span> {<span class="dt">y</span><span class="op">:</span> <span class="st">"name"</span><span class="op">,</span> <span class="dt">x1</span><span class="op">:</span> <span class="st">"lo"</span><span class="op">,</span> <span class="dt">x2</span><span class="op">:</span> <span class="st">"hi"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"var(--range)"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">6</span><span class="op">,</span> <span class="dt">strokeLinecap</span><span class="op">:</span> <span class="st">"round"</span>})<span class="op">,</span></span>
+<span id="cb3-98"><a href="#cb3-98" aria-hidden="true" tabindex="-1"></a>        Plot<span class="op">.</span><span class="fu">dot</span>(rows<span class="op">,</span> {<span class="dt">y</span><span class="op">:</span> <span class="st">"name"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> <span class="st">"value"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="dv">6</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">us</span> <span class="op">?</span> <span class="st">"var(--series-1)"</span> <span class="op">:</span> <span class="st">"var(--surface)"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">us</span> <span class="op">?</span> <span class="st">"var(--surface)"</span> <span class="op">:</span> <span class="st">"var(--series-1)"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">2</span>})<span class="op">,</span></span>
+<span id="cb3-99"><a href="#cb3-99" aria-hidden="true" tabindex="-1"></a>        narrow <span class="op">?</span> Plot<span class="op">.</span><span class="fu">text</span>(rows<span class="op">,</span> {<span class="dt">y</span><span class="op">:</span> <span class="st">"name"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span> <span class="dt">text</span><span class="op">:</span> <span class="st">"name"</span><span class="op">,</span> <span class="dt">textAnchor</span><span class="op">:</span> <span class="st">"start"</span><span class="op">,</span> <span class="dt">dy</span><span class="op">:</span> <span class="op">-</span><span class="dv">16</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"currentColor"</span>}) <span class="op">:</span> <span class="kw">null</span><span class="op">,</span></span>
+<span id="cb3-100"><a href="#cb3-100" aria-hidden="true" tabindex="-1"></a>        Plot<span class="op">.</span><span class="fu">tip</span>(rows<span class="op">,</span> Plot<span class="op">.</span><span class="fu">pointerY</span>({<span class="dt">y</span><span class="op">:</span> <span class="st">"name"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> <span class="st">"value"</span><span class="op">,</span> <span class="dt">title</span><span class="op">:</span> d <span class="kw">=&gt;</span> <span class="vs">`</span><span class="sc">${</span>d<span class="op">.</span><span class="at">name</span><span class="sc">}\n${</span><span class="fu">pct</span>(d<span class="op">.</span><span class="at">value</span>)<span class="sc">}${</span>d<span class="op">.</span><span class="at">us</span> <span class="op">?</span> <span class="st">""</span> <span class="op">:</span> <span class="fu">interval</span>([d<span class="op">.</span><span class="at">lo</span><span class="op">,</span> d<span class="op">.</span><span class="at">hi</span>])<span class="sc">}</span><span class="vs">`</span>}))<span class="op">,</span></span>
+<span id="cb3-101"><a href="#cb3-101" aria-hidden="true" tabindex="-1"></a>      ]<span class="op">,</span></span>
+<span id="cb3-102"><a href="#cb3-102" aria-hidden="true" tabindex="-1"></a>    })<span class="op">,</span> {<span class="dt">height</span><span class="op">:</span> <span class="dv">34</span> <span class="op">*</span> rows<span class="op">.</span><span class="at">length</span> <span class="op">+</span> <span class="dv">50</span>})<span class="op">,</span></span>
+<span id="cb3-103"><a href="#cb3-103" aria-hidden="true" tabindex="-1"></a>    <span class="dt">methods</span><span class="op">:</span> <span class="st">"comparisons"</span><span class="op">,</span></span>
+<span id="cb3-104"><a href="#cb3-104" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb3-105"><a href="#cb3-105" aria-hidden="true" tabindex="-1"></a>}<span class="op">,</span> <span class="st">"The comparison chart"</span>)</span></code></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-3" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="the-samples" class="level2">
+<h2 class="anchored" data-anchor-id="the-samples">The samples</h2>
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb4" data-startfrom="113" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 112;"><span id="cb4-113"><a href="#cb4-113" aria-hidden="true" tabindex="-1"></a><span class="fu">guard</span>(() <span class="kw">=&gt;</span> {</span>
+<span id="cb4-114"><a href="#cb4-114" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>cmp) <span class="cf">return</span> <span class="fu">emptyNote</span>(<span class="st">"unavailable"</span><span class="op">,</span> <span class="st">"The samples"</span>)<span class="op">;</span></span>
+<span id="cb4-115"><a href="#cb4-115" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> rows <span class="op">=</span> peers<span class="op">.</span><span class="fu">filter</span>(sampled)<span class="op">.</span><span class="fu">map</span>(p <span class="kw">=&gt;</span> ({</span>
+<span id="cb4-116"><a href="#cb4-116" aria-hidden="true" tabindex="-1"></a>    <span class="dt">agency</span><span class="op">:</span> p<span class="op">.</span><span class="at">agency</span><span class="op">,</span></span>
+<span id="cb4-117"><a href="#cb4-117" aria-hidden="true" tabindex="-1"></a>    <span class="dt">samples</span><span class="op">:</span> <span class="fu">pool</span>(p)<span class="op">.</span><span class="at">samples_pooled</span><span class="op">,</span></span>
+<span id="cb4-118"><a href="#cb4-118" aria-hidden="true" tabindex="-1"></a>    <span class="dt">dates</span><span class="op">:</span> <span class="fu">pool</span>(p)<span class="op">.</span><span class="at">service_dates</span><span class="op">,</span></span>
+<span id="cb4-119"><a href="#cb4-119" aria-hidden="true" tabindex="-1"></a>    <span class="dt">hours</span><span class="op">:</span> <span class="fu">hoursText</span>(<span class="fu">pool</span>(p)<span class="op">.</span><span class="at">hours</span>)<span class="op">,</span></span>
+<span id="cb4-120"><a href="#cb4-120" aria-hidden="true" tabindex="-1"></a>    <span class="dt">trips</span><span class="op">:</span> <span class="fu">pool</span>(p)<span class="op">.</span><span class="at">trips_measured</span><span class="op">,</span></span>
+<span id="cb4-121"><a href="#cb4-121" aria-hidden="true" tabindex="-1"></a>    <span class="dt">departures</span><span class="op">:</span> <span class="fu">pool</span>(p)<span class="op">.</span><span class="at">moments_measured</span><span class="op">,</span></span>
+<span id="cb4-122"><a href="#cb4-122" aria-hidden="true" tabindex="-1"></a>    <span class="dt">inSchedule</span><span class="op">:</span> <span class="fu">pool</span>(p)<span class="op">.</span><span class="at">share_in_schedule</span><span class="op">,</span></span>
+<span id="cb4-123"><a href="#cb4-123" aria-hidden="true" tabindex="-1"></a>  }))<span class="op">;</span></span>
+<span id="cb4-124"><a href="#cb4-124" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (rows<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;p class="empty"&gt;No sample is pooled yet.&lt;/p&gt;`</span><span class="op">;</span></span>
+<span id="cb4-125"><a href="#cb4-125" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">html</span><span class="vs">`</span><span class="sc">${</span>ch<span class="op">.</span><span class="fu">table</span>(rows<span class="op">,</span> {</span>
+<span id="cb4-126"><a href="#cb4-126" aria-hidden="true" tabindex="-1"></a>    <span class="dt">caption</span><span class="op">:</span> <span class="st">"The samples of each agency's live feed that the figures above pool"</span><span class="op">,</span></span>
+<span id="cb4-127"><a href="#cb4-127" aria-hidden="true" tabindex="-1"></a>    <span class="dt">columns</span><span class="op">:</span> [</span>
+<span id="cb4-128"><a href="#cb4-128" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">key</span><span class="op">:</span> <span class="st">"agency"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Agency"</span>}<span class="op">,</span></span>
+<span id="cb4-129"><a href="#cb4-129" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">key</span><span class="op">:</span> <span class="st">"samples"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Samples"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">count</span>(v)}<span class="op">,</span></span>
+<span id="cb4-130"><a href="#cb4-130" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">key</span><span class="op">:</span> <span class="st">"dates"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Dates"</span><span class="op">,</span> <span class="dt">sortValue</span><span class="op">:</span> r <span class="kw">=&gt;</span> r<span class="op">.</span><span class="at">dates</span><span class="op">?.</span>[<span class="dv">0</span>] <span class="op">??</span> <span class="kw">null</span><span class="op">,</span> format<span class="op">:</span> v <span class="kw">=&gt;</span> (v <span class="op">??</span> [])<span class="op">.</span><span class="fu">map</span>(longDate)<span class="op">.</span><span class="fu">join</span>(<span class="st">", "</span>)}<span class="op">,</span></span>
+<span id="cb4-131"><a href="#cb4-131" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">key</span><span class="op">:</span> <span class="st">"hours"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Hours"</span>}<span class="op">,</span></span>
+<span id="cb4-132"><a href="#cb4-132" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">key</span><span class="op">:</span> <span class="st">"trips"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Trips"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">count</span>(v)}<span class="op">,</span></span>
+<span id="cb4-133"><a href="#cb4-133" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">key</span><span class="op">:</span> <span class="st">"departures"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Departures timed"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">count</span>(v)}<span class="op">,</span></span>
+<span id="cb4-134"><a href="#cb4-134" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">key</span><span class="op">:</span> <span class="st">"inSchedule"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Trips found in their schedule"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">pct</span>(v)}<span class="op">,</span></span>
+<span id="cb4-135"><a href="#cb4-135" aria-hidden="true" tabindex="-1"></a>    ]<span class="op">,</span></span>
+<span id="cb4-136"><a href="#cb4-136" aria-hidden="true" tabindex="-1"></a>  })<span class="sc">}</span></span>
+<span id="cb4-137"><a href="#cb4-137" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;p class="note"&gt;"Trips found in their schedule" is the share of the trips the buses reported that the agency's own schedule lists. When it is low, the feed and the schedule don't agree and we can't time those buses.&lt;/p&gt;`</span><span class="op">;</span></span>
+<span id="cb4-138"><a href="#cb4-138" aria-hidden="true" tabindex="-1"></a>}<span class="op">,</span> <span class="st">"The samples"</span>)</span></code></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-4" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</section>
+<section id="what-each-agency-publishes" class="level2">
+<h2 class="anchored" data-anchor-id="what-each-agency-publishes">What each agency publishes</h2>
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb5" data-startfrom="145" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 144;"><span id="cb5-145"><a href="#cb5-145" aria-hidden="true" tabindex="-1"></a><span class="fu">guard</span>(() <span class="kw">=&gt;</span> {</span>
+<span id="cb5-146"><a href="#cb5-146" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>cmp) <span class="cf">return</span> <span class="fu">emptyNote</span>(<span class="st">"unavailable"</span><span class="op">,</span> <span class="st">"The comparison table"</span>)<span class="op">;</span></span>
+<span id="cb5-147"><a href="#cb5-147" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> rows <span class="op">=</span> peers<span class="op">.</span><span class="fu">map</span>(p <span class="kw">=&gt;</span> ({</span>
+<span id="cb5-148"><a href="#cb5-148" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span>p<span class="op">,</span></span>
+<span id="cb5-149"><a href="#cb5-149" aria-hidden="true" tabindex="-1"></a>    <span class="dt">theirRule</span><span class="op">:</span> p<span class="op">.</span><span class="at">window</span> <span class="op">==</span> <span class="kw">null</span> <span class="op">?</span> <span class="st">"Not stated"</span> <span class="op">:</span> <span class="fu">rule</span>(p) <span class="op">+</span> (p<span class="op">.</span><span class="at">measured</span> <span class="op">?</span> <span class="vs">`, </span><span class="sc">${</span>p<span class="op">.</span><span class="at">measured</span><span class="sc">}</span><span class="vs">`</span> <span class="op">:</span> <span class="st">""</span>)<span class="op">,</span></span>
+<span id="cb5-150"><a href="#cb5-150" aria-hidden="true" tabindex="-1"></a>    <span class="dt">theirs</span><span class="op">:</span> p<span class="op">.</span><span class="at">published_share</span><span class="op">,</span></span>
+<span id="cb5-151"><a href="#cb5-151" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ourUnderTheirs</span><span class="op">:</span> p<span class="op">.</span><span class="at">island_under_their_rule</span> <span class="op">??</span> <span class="kw">null</span><span class="op">,</span></span>
+<span id="cb5-152"><a href="#cb5-152" aria-hidden="true" tabindex="-1"></a>  }))<span class="op">;</span></span>
+<span id="cb5-153"><a href="#cb5-153" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (rows<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;p class="empty"&gt;No agency has a figure to compare yet.&lt;/p&gt;`</span><span class="op">;</span></span>
+<span id="cb5-154"><a href="#cb5-154" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">html</span><span class="vs">`</span><span class="sc">${</span>ch<span class="op">.</span><span class="fu">table</span>(rows<span class="op">,</span> {</span>
+<span id="cb5-155"><a href="#cb5-155" aria-hidden="true" tabindex="-1"></a>    <span class="dt">caption</span><span class="op">:</span> <span class="st">"Each agency's own on-time rule and figure, and Island Transit under that rule"</span><span class="op">,</span></span>
+<span id="cb5-156"><a href="#cb5-156" aria-hidden="true" tabindex="-1"></a>    <span class="dt">wide</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb5-157"><a href="#cb5-157" aria-hidden="true" tabindex="-1"></a>    <span class="dt">columns</span><span class="op">:</span> [</span>
+<span id="cb5-158"><a href="#cb5-158" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">key</span><span class="op">:</span> <span class="st">"agency"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Agency"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> (v<span class="op">,</span> r) <span class="kw">=&gt;</span> r<span class="op">.</span><span class="at">sources</span><span class="op">?.</span>[<span class="dv">0</span>] <span class="op">?</span> <span class="fu">h</span>(<span class="st">"a"</span><span class="op">,</span> {<span class="dt">href</span><span class="op">:</span> r<span class="op">.</span><span class="at">sources</span>[<span class="dv">0</span>]}<span class="op">,</span> v) <span class="op">:</span> v}<span class="op">,</span></span>
+<span id="cb5-159"><a href="#cb5-159" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">key</span><span class="op">:</span> <span class="st">"theirRule"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Their rule"</span>}<span class="op">,</span></span>
+<span id="cb5-160"><a href="#cb5-160" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">key</span><span class="op">:</span> <span class="st">"theirs"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Their figure"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> (v<span class="op">,</span> r) <span class="kw">=&gt;</span> v <span class="op">==</span> <span class="kw">null</span> <span class="op">?</span> <span class="st">"–"</span> <span class="op">:</span> <span class="vs">`</span><span class="sc">${</span><span class="fu">pct</span>(v<span class="op">,</span> <span class="dv">1</span>)<span class="sc">}${</span>r<span class="op">.</span><span class="at">published_period</span> <span class="op">?</span> <span class="vs">` (</span><span class="sc">${</span>r<span class="op">.</span><span class="at">published_period</span><span class="sc">}</span><span class="vs">)`</span> <span class="op">:</span> <span class="st">""</span><span class="sc">}</span><span class="vs">`</span>}<span class="op">,</span></span>
+<span id="cb5-161"><a href="#cb5-161" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">key</span><span class="op">:</span> <span class="st">"ourUnderTheirs"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Island Transit under their rule"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> v <span class="op">==</span> <span class="kw">null</span> <span class="op">?</span> <span class="st">"–"</span> <span class="op">:</span> <span class="fu">pct</span>(v<span class="op">,</span> <span class="dv">1</span>)}<span class="op">,</span></span>
+<span id="cb5-162"><a href="#cb5-162" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">key</span><span class="op">:</span> <span class="st">"note"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"What their figure covers"</span>}<span class="op">,</span></span>
+<span id="cb5-163"><a href="#cb5-163" aria-hidden="true" tabindex="-1"></a>    ]<span class="op">,</span></span>
+<span id="cb5-164"><a href="#cb5-164" aria-hidden="true" tabindex="-1"></a>  })<span class="sc">}</span></span>
+<span id="cb5-165"><a href="#cb5-165" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;p class="note"&gt;Each agency's figure comes from its own published report, linked from its name. Skagit Transit doesn't say how late a bus may be and still count as on time, so we can't recount our buses under its rule. Intercity Transit counts a bus from on schedule to 5 minutes late and publishes figures only for single routes.&lt;/p&gt;`</span><span class="op">;</span></span>
+<span id="cb5-166"><a href="#cb5-166" aria-hidden="true" tabindex="-1"></a>}<span class="op">,</span> <span class="st">"The comparison table"</span>)</span></code></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-5" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<p>These comparisons have limits. Two hours on two weekdays a week is a slice of each agency’s service, not all of it, and the samples miss early mornings, evenings and weekends. Each agency picks its own timepoints, and routes on a small island run under different conditions than routes in a city. Treat the figures as a fair check on how Island Transit’s buses keep time next to its neighbors, not as a ranking.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script type="module" src="page.js"></script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImltcG9ydCB7anNvbiwgcGN0LCBjb3VudCwgbG9uZ0RhdGUsIGVtcHR5Tm90ZSwgZ3VhcmQsIGgsIGhvdXJMYWJlbCwgcGx1cmFsfSBmcm9tIFwiLi9saWIuanNcIlxuaW1wb3J0IHttYWtlQ2hhcnRzfSBmcm9tIFwiLi9jaGFydHMuanNcIlxuaW1wb3J0IHtQbG90fSBmcm9tIFwiLi92ZW5kb3IvcGxvdC0wLjYuMTEvcGxvdC5qc1wiXG5jaCA9IG1ha2VDaGFydHMoe1Bsb3R9KVxuY21wID0ganNvbihcImRhdGEvY29tcGFyZS9zdW1tYXJ5Lmpzb25cIilcbml0ID0gY21wPy5pc2xhbmRfdHJhbnNpdCA/PyBudWxsXG5wb29sID0gcCA9PiBwPy5vdXJfbWV0aG9kX29uX3RoZWlyX2ZlZWQgPz8gbnVsbFxuc2FtcGxlZCA9IHAgPT4gcG9vbChwKT8ub25fdGltZV9zaGFyZSAhPSBudWxsXG4vLyBBIHJvdyBpcyBzaG93biBvbmx5IHdoZW4gaXQgaGFzIGEgZmlndXJlIG9mIHNvbWUga2luZC5cbnBlZXJzID0gKGNtcD8ucGVlcnMgPz8gW10pLmZpbHRlcihwID0+IHAgJiYgcC5hZ2VuY3kgJiZcbiAgKHAucHVibGlzaGVkX3NoYXJlICE9IG51bGwgfHwgcC5pc2xhbmRfdW5kZXJfdGhlaXJfcnVsZSAhPSBudWxsIHx8IHNhbXBsZWQocCkpKVxucnVsZSA9IHAgPT4gcC53aW5kb3cgIT0gbnVsbCA/IGAke3Aud2luZG93WzBdID8/IDB9IG1pbiBlYXJseSB0byAke3Aud2luZG93WzFdfSBtaW4gbGF0ZWAgOiBcIm5vdCBzdGF0ZWRcIlxuLy8gXCJUdWVzZGF5cyBhbmQgVGh1cnNkYXlzLCAxMSBBTSB0byAyIFBNXCIgZnJvbSB7XCJUaHVyc2RheVwiOiBbMTEsIDEyLCAxM10sIFwiVHVlc2RheVwiOiBbMTEsIDEyLCAxM119LlxuaG91cnNUZXh0ID0gaG91cnMgPT4ge1xuICBjb25zdCBkYXlzID0gT2JqZWN0LmtleXMoaG91cnMgPz8ge30pO1xuICBpZiAoIWRheXMubGVuZ3RoKSByZXR1cm4gXCLigJNcIjtcbiAgY29uc3QgYWxsID0gWy4uLm5ldyBTZXQoZGF5cy5mbGF0TWFwKGQgPT4gaG91cnNbZF0pKV0uc29ydCgoYSwgYikgPT4gYSAtIGIpO1xuICBjb25zdCBuYW1lcyA9IGRheXMuc29ydCgoYSwgYikgPT4gV0VFSy5pbmRleE9mKGEpIC0gV0VFSy5pbmRleE9mKGIpKS5tYXAoZCA9PiBgJHtkfXNgKTtcbiAgY29uc3QgbGlzdCA9IG5hbWVzLmxlbmd0aCA8IDMgPyBuYW1lcy5qb2luKFwiIGFuZCBcIikgOiBgJHtuYW1lcy5zbGljZSgwLCAtMSkuam9pbihcIiwgXCIpfSBhbmQgJHtuYW1lcy5hdCgtMSl9YDtcbiAgcmV0dXJuIGAke2xpc3R9LCAke2hvdXJMYWJlbChhbGxbMF0pfSB0byAke2hvdXJMYWJlbCgoYWxsLmF0KC0xKSArIDEpICUgMjQpfWA7XG59XG5XRUVLID0gW1wiTW9uZGF5XCIsIFwiVHVlc2RheVwiLCBcIldlZG5lc2RheVwiLCBcIlRodXJzZGF5XCIsIFwiRnJpZGF5XCIsIFwiU2F0dXJkYXlcIiwgXCJTdW5kYXlcIl1cbmludGVydmFsID0gdiA9PiBBcnJheS5pc0FycmF5KHYpICYmIHYuZXZlcnkoTnVtYmVyLmlzRmluaXRlKSA/IGAgKCR7cGN0KHZbMF0pfSB0byAke3BjdCh2WzFdKX0pYCA6IFwiXCJcbnNraXBwZWQgPSAoY21wPy5wZWVycyA/PyBbXSkuZmxhdE1hcChwID0+IHBvb2wocCk/LnNhbXBsZXNfc2tpcHBlZCA/PyBbXSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMiIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Imd1YXJkKCgpID0+IHtcbiAgaWYgKCFpdCkgcmV0dXJuIGVtcHR5Tm90ZShcInVuYXZhaWxhYmxlXCIsIFwiVGhlIGNvbXBhcmlzb24gb2YgdGhlIHR3byBydWxlc1wiKTtcbiAgaWYgKGl0LnJlY291bnRfdW5kZXJfb3VyX3J1bGUgPT0gbnVsbCB8fCBpdC5sYXN0X3N0b3BfZWFybHlfYXJyaXZhbHMgPT0gbnVsbClcbiAgICByZXR1cm4gaHRtbGA8cCBjbGFzcz1cImVtcHR5XCI+VGhlIHJlY291bnQgdW5kZXIgdGhlIHN0cmljdGVyIHJ1bGUgaXNuJ3QgcmVhZHkgeWV0LjwvcD5gO1xuICByZXR1cm4gaHRtbGA8ZGl2IGNsYXNzPVwib25lLXJ1bGVcIj5cbiAgICA8cD48c3Ryb25nIGNsYXNzPVwiYmlnXCI+JHtwY3QoaXQuaGVhZGxpbmVfb25fdGltZV9zaGFyZSl9PC9zdHJvbmc+IG9uIHRoZSBob21lIHBhZ2UgY291bnRzIGEgYnVzIHRoYXQgcmVhY2hlcyB0aGUgZW5kIG9mIGl0cyB0cmlwIGVhcmx5IGFzIG9uIHRpbWUuPC9wPlxuICAgIDxwPjxzdHJvbmcgY2xhc3M9XCJiaWdcIj4ke3BjdChpdC5yZWNvdW50X3VuZGVyX291cl9ydWxlLCAxKX08L3N0cm9uZz4gaGVyZSBjb3VudHMgaXQgYXMgZWFybHksIHRoZSB3YXkgbW9zdCBhZ2VuY2llcyBkby48L3A+XG4gIDwvZGl2PlxuICA8cD5UaGUgdHdvIGZpZ3VyZXMgY292ZXIgdGhlIHNhbWUgJHtjb3VudChpdC5vYnNlcnZlZCl9IGRlcGFydHVyZXMgd2UgY291bGQgdGltZSBmcm9tICR7bG9uZ0RhdGUoaXQuZmlyc3Rfc2VydmljZV9kYXRlKX0gdG8gJHtsb25nRGF0ZShpdC5sYXN0X3NlcnZpY2VfZGF0ZSl9LiBUaGV5IGRpZmZlciBieSBleGFjdGx5ICR7cGx1cmFsKGl0Lmxhc3Rfc3RvcF9lYXJseV9hcnJpdmFscywgXCJhcnJpdmFsXCIpfTogdGhlIHRpbWVzIGEgYnVzIHJlYWNoZWQgdGhlIGxhc3Qgc3RvcCBvZiBpdHMgdHJpcCBtb3JlIHRoYW4gYSBtaW51dGUgZWFybHkuIEEgcmlkZXIgd2FpdGluZyBhdCB0aGUgbGFzdCBzdG9wIGlzbid0IGh1cnQgYnkgYW4gZWFybHkgYnVzLCBzbyB0aGUgaG9tZSBwYWdlIGNvdW50cyBpdCBhcyBvbiB0aW1lLiBNb3N0IGFnZW5jaWVzIGNvdW50IGl0IGFzIGVhcmx5LCBzbyB3ZSB1c2UgdGhlaXIgd2F5IHdoZW5ldmVyIHdlIHNldCBvdXIgYnVzZXMgYmVzaWRlIHRoZWlycy48L3A+YDtcbn0sIFwiVGhlIGNvbXBhcmlzb24gb2YgdGhlIHR3byBydWxlc1wiKVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0zIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiZ3VhcmQoKCkgPT4ge1xuICBpZiAoIWNtcCB8fCAhaXQpIHJldHVybiBlbXB0eU5vdGUoXCJ1bmF2YWlsYWJsZVwiLCBcIlRoZSBjb21wYXJpc29uc1wiKTtcbiAgY29uc3Qgcm93cyA9IHBlZXJzLmZpbHRlcihzYW1wbGVkKS5mbGF0TWFwKHAgPT4gW1xuICAgIHtuYW1lOiBwLmFnZW5jeSwgdmFsdWU6IHBvb2wocCkub25fdGltZV9zaGFyZSwgbG86IHBvb2wocCkub25fdGltZV9pbnRlcnZhbF85NT8uWzBdID8/IHBvb2wocCkub25fdGltZV9zaGFyZSwgaGk6IHBvb2wocCkub25fdGltZV9pbnRlcnZhbF85NT8uWzFdID8/IHBvb2wocCkub25fdGltZV9zaGFyZSwgZ3JvdXA6IHAuYWdlbmN5fSxcbiAgICB7bmFtZTogYElzbGFuZCBUcmFuc2l0LCBzYW1lIGhvdXJzIGFzICR7cC5hZ2VuY3l9YCwgdmFsdWU6IHAuaXNsYW5kX3NhbWVfaG91cnM/LnJlY291bnRfdW5kZXJfb3VyX3J1bGUsIGxvOiBudWxsLCBoaTogbnVsbCwgZ3JvdXA6IHAuYWdlbmN5LCB1czogdHJ1ZX0sXG4gIF0pLmZpbHRlcihkID0+IGQudmFsdWUgIT0gbnVsbCk7XG4gIGNvbnN0IHNraXBOb3RlID0gc2tpcHBlZC5sZW5ndGggPyBgIFdlIGxlZnQgb3V0ICR7cGx1cmFsKHNraXBwZWQubGVuZ3RoLCBcInNhbXBsZVwiKX0gdGFrZW4gb24gb3IgbmV4dCB0byBhIGhvbGlkYXkgKCR7Wy4uLm5ldyBTZXQoc2tpcHBlZC5tYXAocyA9PiBgJHtsb25nRGF0ZShzLnNlcnZpY2VfZGF0ZSl9LCAke3MucmVhc29ufWApKV0uam9pbihcIjsgXCIpfSksIHdoZW4gc2VydmljZSBhbmQgdHJhZmZpYyBhcmUgdW5saWtlIG90aGVyIHdlZWtkYXlzLmAgOiBcIlwiO1xuICBpZiAocm93cy5sZW5ndGggPT09IDApIHJldHVybiBodG1sYDxwIGNsYXNzPVwiZW1wdHlcIj5ObyBzYW1wbGUgaXMgcG9vbGVkIHlldC4gVGhlIGZpcnN0IHNhbXBsZXMgYXJlIHRha2VuIG9uIHRoZSBuZXh0IFR1ZXNkYXkgb3IgVGh1cnNkYXkuJHtza2lwTm90ZX08L3A+YDtcbiAgcmV0dXJuIGNoLmZpZ3VyZSh7XG4gICAgdGl0bGU6IFwiU2hhcmUgb24gdGltZSwgMSBtaW51dGUgZWFybHkgdG8gNSBtaW51dGVzIGxhdGVcIixcbiAgICBub3RlOiBgT3BlbiBkb3RzIGFyZSB0aGUgb3RoZXIgYWdlbmNpZXMsIGVhY2ggcG9vbGluZyBpdHMgc2FtcGxlcyBmcm9tIHRoZSBsYXN0IGVpZ2h0IHdlZWtzLCB3aXRoIGEgYmFyIGZvciBpdHMgOTUlIHJhbmdlLiBGaWxsZWQgZG90cyBhcmUgSXNsYW5kIFRyYW5zaXQgb3ZlciB0aGUgc2FtZSBob3Vycy4ke3NraXBOb3RlfWAsXG4gICAgY2hhcnQ6IGNoLnJlc3BvbnNpdmUoKHdpZHRoLCBuYXJyb3cpID0+IFBsb3QucGxvdCh7XG4gICAgICBhcmlhTGFiZWw6IFwiT24tdGltZSBzaGFyZXMgb2Ygb3RoZXIgYnVzIHN5c3RlbXMsIHRpbWVkIHdpdGggb3VyIG1ldGhvZCwgYmVzaWRlIElzbGFuZCBUcmFuc2l0J3Mgb3ZlciB0aGUgc2FtZSBob3Vyc1wiLFxuICAgICAgYXJpYURlc2NyaXB0aW9uOiByb3dzLm1hcChkID0+IGAke2QubmFtZX06ICR7cGN0KGQudmFsdWUpfSR7ZC5sbyAhPSBudWxsICYmIGQuaGkgIT0gbnVsbCAmJiAhZC51cyA/IGAsICR7cGN0KGQubG8pfSB0byAke3BjdChkLmhpKX1gIDogXCJcIn1gKS5qb2luKFwiOyBcIiksXG4gICAgICBzdHlsZToge2JhY2tncm91bmQ6IFwidHJhbnNwYXJlbnRcIiwgZm9udFNpemU6IFwiMTJweFwiLCBvdmVyZmxvdzogXCJ2aXNpYmxlXCJ9LFxuICAgICAgd2lkdGgsIGhlaWdodDogMzQgKiByb3dzLmxlbmd0aCArIDUwLFxuICAgICAgbWFyZ2luTGVmdDogbmFycm93ID8gNiA6IE1hdGgubWluKDMyMCwgMTQgKyA2LjYgKiBNYXRoLm1heCguLi5yb3dzLm1hcChkID0+IGQubmFtZS5sZW5ndGgpKSksIG1hcmdpblJpZ2h0OiAzMCwgbWFyZ2luVG9wOiBuYXJyb3cgPyAyNCA6IDgsIG1hcmdpbkJvdHRvbTogMzYsXG4gICAgICB4OiB7ZG9tYWluOiBbMCwgMV0sIGdyaWQ6IHRydWUsIHRpY2tGb3JtYXQ6IGQgPT4gcGN0KGQpLCBsYWJlbDogbnVsbH0sXG4gICAgICB5OiB7ZG9tYWluOiByb3dzLm1hcChkID0+IGQubmFtZSksIGxhYmVsOiBudWxsLCBheGlzOiBuYXJyb3cgPyBudWxsIDogXCJsZWZ0XCIsIHRpY2tTaXplOiAwfSxcbiAgICAgIG1hcmtzOiBbXG4gICAgICAgIFBsb3QucnVsZVkocm93cy5maWx0ZXIoZCA9PiAhZC51cyksIHt5OiBcIm5hbWVcIiwgeDE6IFwibG9cIiwgeDI6IFwiaGlcIiwgc3Ryb2tlOiBcInZhcigtLXJhbmdlKVwiLCBzdHJva2VXaWR0aDogNiwgc3Ryb2tlTGluZWNhcDogXCJyb3VuZFwifSksXG4gICAgICAgIFBsb3QuZG90KHJvd3MsIHt5OiBcIm5hbWVcIiwgeDogXCJ2YWx1ZVwiLCByOiA2LCBmaWxsOiBkID0+IGQudXMgPyBcInZhcigtLXNlcmllcy0xKVwiIDogXCJ2YXIoLS1zdXJmYWNlKVwiLCBzdHJva2U6IGQgPT4gZC51cyA/IFwidmFyKC0tc3VyZmFjZSlcIiA6IFwidmFyKC0tc2VyaWVzLTEpXCIsIHN0cm9rZVdpZHRoOiAyfSksXG4gICAgICAgIG5hcnJvdyA/IFBsb3QudGV4dChyb3dzLCB7eTogXCJuYW1lXCIsIHg6IDAsIHRleHQ6IFwibmFtZVwiLCB0ZXh0QW5jaG9yOiBcInN0YXJ0XCIsIGR5OiAtMTYsIGZpbGw6IFwiY3VycmVudENvbG9yXCJ9KSA6IG51bGwsXG4gICAgICAgIFBsb3QudGlwKHJvd3MsIFBsb3QucG9pbnRlclkoe3k6IFwibmFtZVwiLCB4OiBcInZhbHVlXCIsIHRpdGxlOiBkID0+IGAke2QubmFtZX1cXG4ke3BjdChkLnZhbHVlKX0ke2QudXMgPyBcIlwiIDogaW50ZXJ2YWwoW2QubG8sIGQuaGldKX1gfSkpLFxuICAgICAgXSxcbiAgICB9KSwge2hlaWdodDogMzQgKiByb3dzLmxlbmd0aCArIDUwfSksXG4gICAgbWV0aG9kczogXCJjb21wYXJpc29uc1wiLFxuICB9KTtcbn0sIFwiVGhlIGNvbXBhcmlzb24gY2hhcnRcIilcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNCIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Imd1YXJkKCgpID0+IHtcbiAgaWYgKCFjbXApIHJldHVybiBlbXB0eU5vdGUoXCJ1bmF2YWlsYWJsZVwiLCBcIlRoZSBzYW1wbGVzXCIpO1xuICBjb25zdCByb3dzID0gcGVlcnMuZmlsdGVyKHNhbXBsZWQpLm1hcChwID0+ICh7XG4gICAgYWdlbmN5OiBwLmFnZW5jeSxcbiAgICBzYW1wbGVzOiBwb29sKHApLnNhbXBsZXNfcG9vbGVkLFxuICAgIGRhdGVzOiBwb29sKHApLnNlcnZpY2VfZGF0ZXMsXG4gICAgaG91cnM6IGhvdXJzVGV4dChwb29sKHApLmhvdXJzKSxcbiAgICB0cmlwczogcG9vbChwKS50cmlwc19tZWFzdXJlZCxcbiAgICBkZXBhcnR1cmVzOiBwb29sKHApLm1vbWVudHNfbWVhc3VyZWQsXG4gICAgaW5TY2hlZHVsZTogcG9vbChwKS5zaGFyZV9pbl9zY2hlZHVsZSxcbiAgfSkpO1xuICBpZiAocm93cy5sZW5ndGggPT09IDApIHJldHVybiBodG1sYDxwIGNsYXNzPVwiZW1wdHlcIj5ObyBzYW1wbGUgaXMgcG9vbGVkIHlldC48L3A+YDtcbiAgcmV0dXJuIGh0bWxgJHtjaC50YWJsZShyb3dzLCB7XG4gICAgY2FwdGlvbjogXCJUaGUgc2FtcGxlcyBvZiBlYWNoIGFnZW5jeSdzIGxpdmUgZmVlZCB0aGF0IHRoZSBmaWd1cmVzIGFib3ZlIHBvb2xcIixcbiAgICBjb2x1bW5zOiBbXG4gICAgICB7a2V5OiBcImFnZW5jeVwiLCBsYWJlbDogXCJBZ2VuY3lcIn0sXG4gICAgICB7a2V5OiBcInNhbXBsZXNcIiwgbGFiZWw6IFwiU2FtcGxlc1wiLCBhbGlnbjogXCJyaWdodFwiLCBmb3JtYXQ6IHYgPT4gY291bnQodil9LFxuICAgICAge2tleTogXCJkYXRlc1wiLCBsYWJlbDogXCJEYXRlc1wiLCBzb3J0VmFsdWU6IHIgPT4gci5kYXRlcz8uWzBdID8/IG51bGwsIGZvcm1hdDogdiA9PiAodiA/PyBbXSkubWFwKGxvbmdEYXRlKS5qb2luKFwiLCBcIil9LFxuICAgICAge2tleTogXCJob3Vyc1wiLCBsYWJlbDogXCJIb3Vyc1wifSxcbiAgICAgIHtrZXk6IFwidHJpcHNcIiwgbGFiZWw6IFwiVHJpcHNcIiwgYWxpZ246IFwicmlnaHRcIiwgZm9ybWF0OiB2ID0+IGNvdW50KHYpfSxcbiAgICAgIHtrZXk6IFwiZGVwYXJ0dXJlc1wiLCBsYWJlbDogXCJEZXBhcnR1cmVzIHRpbWVkXCIsIGFsaWduOiBcInJpZ2h0XCIsIGZvcm1hdDogdiA9PiBjb3VudCh2KX0sXG4gICAgICB7a2V5OiBcImluU2NoZWR1bGVcIiwgbGFiZWw6IFwiVHJpcHMgZm91bmQgaW4gdGhlaXIgc2NoZWR1bGVcIiwgYWxpZ246IFwicmlnaHRcIiwgZm9ybWF0OiB2ID0+IHBjdCh2KX0sXG4gICAgXSxcbiAgfSl9XG4gIDxwIGNsYXNzPVwibm90ZVwiPlwiVHJpcHMgZm91bmQgaW4gdGhlaXIgc2NoZWR1bGVcIiBpcyB0aGUgc2hhcmUgb2YgdGhlIHRyaXBzIHRoZSBidXNlcyByZXBvcnRlZCB0aGF0IHRoZSBhZ2VuY3kncyBvd24gc2NoZWR1bGUgbGlzdHMuIFdoZW4gaXQgaXMgbG93LCB0aGUgZmVlZCBhbmQgdGhlIHNjaGVkdWxlIGRvbid0IGFncmVlIGFuZCB3ZSBjYW4ndCB0aW1lIHRob3NlIGJ1c2VzLjwvcD5gO1xufSwgXCJUaGUgc2FtcGxlc1wiKVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC01IiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiZ3VhcmQoKCkgPT4ge1xuICBpZiAoIWNtcCkgcmV0dXJuIGVtcHR5Tm90ZShcInVuYXZhaWxhYmxlXCIsIFwiVGhlIGNvbXBhcmlzb24gdGFibGVcIik7XG4gIGNvbnN0IHJvd3MgPSBwZWVycy5tYXAocCA9PiAoe1xuICAgIC4uLnAsXG4gICAgdGhlaXJSdWxlOiBwLndpbmRvdyA9PSBudWxsID8gXCJOb3Qgc3RhdGVkXCIgOiBydWxlKHApICsgKHAubWVhc3VyZWQgPyBgLCAke3AubWVhc3VyZWR9YCA6IFwiXCIpLFxuICAgIHRoZWlyczogcC5wdWJsaXNoZWRfc2hhcmUsXG4gICAgb3VyVW5kZXJUaGVpcnM6IHAuaXNsYW5kX3VuZGVyX3RoZWlyX3J1bGUgPz8gbnVsbCxcbiAgfSkpO1xuICBpZiAocm93cy5sZW5ndGggPT09IDApIHJldHVybiBodG1sYDxwIGNsYXNzPVwiZW1wdHlcIj5ObyBhZ2VuY3kgaGFzIGEgZmlndXJlIHRvIGNvbXBhcmUgeWV0LjwvcD5gO1xuICByZXR1cm4gaHRtbGAke2NoLnRhYmxlKHJvd3MsIHtcbiAgICBjYXB0aW9uOiBcIkVhY2ggYWdlbmN5J3Mgb3duIG9uLXRpbWUgcnVsZSBhbmQgZmlndXJlLCBhbmQgSXNsYW5kIFRyYW5zaXQgdW5kZXIgdGhhdCBydWxlXCIsXG4gICAgd2lkZTogdHJ1ZSxcbiAgICBjb2x1bW5zOiBbXG4gICAgICB7a2V5OiBcImFnZW5jeVwiLCBsYWJlbDogXCJBZ2VuY3lcIiwgZm9ybWF0OiAodiwgcikgPT4gci5zb3VyY2VzPy5bMF0gPyBoKFwiYVwiLCB7aHJlZjogci5zb3VyY2VzWzBdfSwgdikgOiB2fSxcbiAgICAgIHtrZXk6IFwidGhlaXJSdWxlXCIsIGxhYmVsOiBcIlRoZWlyIHJ1bGVcIn0sXG4gICAgICB7a2V5OiBcInRoZWlyc1wiLCBsYWJlbDogXCJUaGVpciBmaWd1cmVcIiwgYWxpZ246IFwicmlnaHRcIiwgZm9ybWF0OiAodiwgcikgPT4gdiA9PSBudWxsID8gXCLigJNcIiA6IGAke3BjdCh2LCAxKX0ke3IucHVibGlzaGVkX3BlcmlvZCA/IGAgKCR7ci5wdWJsaXNoZWRfcGVyaW9kfSlgIDogXCJcIn1gfSxcbiAgICAgIHtrZXk6IFwib3VyVW5kZXJUaGVpcnNcIiwgbGFiZWw6IFwiSXNsYW5kIFRyYW5zaXQgdW5kZXIgdGhlaXIgcnVsZVwiLCBhbGlnbjogXCJyaWdodFwiLCBmb3JtYXQ6IHYgPT4gdiA9PSBudWxsID8gXCLigJNcIiA6IHBjdCh2LCAxKX0sXG4gICAgICB7a2V5OiBcIm5vdGVcIiwgbGFiZWw6IFwiV2hhdCB0aGVpciBmaWd1cmUgY292ZXJzXCJ9LFxuICAgIF0sXG4gIH0pfVxuICA8cCBjbGFzcz1cIm5vdGVcIj5FYWNoIGFnZW5jeSdzIGZpZ3VyZSBjb21lcyBmcm9tIGl0cyBvd24gcHVibGlzaGVkIHJlcG9ydCwgbGlua2VkIGZyb20gaXRzIG5hbWUuIFNrYWdpdCBUcmFuc2l0IGRvZXNuJ3Qgc2F5IGhvdyBsYXRlIGEgYnVzIG1heSBiZSBhbmQgc3RpbGwgY291bnQgYXMgb24gdGltZSwgc28gd2UgY2FuJ3QgcmVjb3VudCBvdXIgYnVzZXMgdW5kZXIgaXRzIHJ1bGUuIEludGVyY2l0eSBUcmFuc2l0IGNvdW50cyBhIGJ1cyBmcm9tIG9uIHNjaGVkdWxlIHRvIDUgbWludXRlcyBsYXRlIGFuZCBwdWJsaXNoZXMgZmlndXJlcyBvbmx5IGZvciBzaW5nbGUgcm91dGVzLjwvcD5gO1xufSwgXCJUaGUgY29tcGFyaXNvbiB0YWJsZVwiKVxuIn1dfQ==
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../..";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/islandtransitdata\.org\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Not affiliated with Island Transit · <span id="data-through"></span> <a href="https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/issues/new/choose">Spotted something off? Tell us</a> · <a href="./limits.html">What the data can and can’t tell you</a> · <a href="./glossary.html">Plain words</a> · <a href="./codebook.html">Codebook</a> · <a href="https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/LICENSE-DATA.md">Data license</a> · <a href="https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data">Source code</a> · Map © OpenStreetMap contributors</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

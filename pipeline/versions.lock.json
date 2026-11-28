@@ -2,13 +2,14 @@
  "note": "Written by scripts/check_versions.py --update. Each stage: its version constant, the sources that compute its numbers, and a hash of their syntax tree. See that script.",
  "stages": {
   "tables": {
-   "version": "tables/0.1.0",
+   "version": "tables/0.2.0",
    "constant": "pipeline/tables/build.py::TABLES_VERSION",
    "sources": [
     "pipeline/tables/build.py",
-    "pipeline/parse/realtime.py"
+    "pipeline/parse/realtime.py",
+    "pipeline/tables/__main__.py::standby_info"
    ],
-   "hash": "509e1e45ae95ca01a659bf34cb0dece06f4924aa8e7f6ead0c1b3036f7515feb"
+   "hash": "2cb9308e62a1438aeb968244162a3f0341a9214b6cfaa7e2ecfb9a39f1439309"
   },
   "timepoints": {
    "version": "timepoints/0.2.0",
@@ -114,7 +115,7 @@
    "hash": "1c9ae40195076e09f9246adaf9ceb131a8e5ff0a544cec8d5b8e7ab71b3fbdb0"
   },
   "quality": {
-   "version": "quality/0.8.1",
+   "version": "quality/0.9.0",
    "constant": "pipeline/quality/metrics.py::QUALITY_VERSION",
    "sources": [
     "pipeline/quality/metrics.py",
@@ -132,7 +133,7 @@
     "pipeline/columns.py::QUALITY_HEADLINE",
     "pipeline/glitch.py"
    ],
-   "hash": "80da368af7cbaef8a45c50c236a850b6c5a0228ca0fb15677ef34c4f1694f003"
+   "hash": "3666c5ebcaee75f21d5b4a563a97f9ec8bd735879b11213b28a7ac8251638e65"
   },
   "gaps": {
    "version": "gaps/0.4.0",
@@ -162,12 +163,12 @@
    "hash": "88774869ecf393f53bd511fd3f6a9ca40d51b8f1e205383ac783a68baa529941"
   },
   "dictionary": {
-   "version": "dictionary/0.1.4",
+   "version": "dictionary/0.1.5",
    "constant": "pipeline/datapackage.py::DICTIONARY_VERSION",
    "sources": [
     "pipeline/datapackage.py"
    ],
-   "hash": "29bb8f3f6509dd6e34e6eeed9fb8ad73d1244e9ab1dd3671826d922826eeb493"
+   "hash": "362461d37415413a5d6d75410a4721682ed79658fe2a5bfa00d67ae49145ebea"
   },
   "periods": {
    "version": "periods/0.4.0",

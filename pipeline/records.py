@@ -33,6 +33,26 @@ class FileEntry(TypedDict):
     asset: NotRequired[str]
 
 
+class StandbyBlock(TypedDict, total=False):
+    """``manifest/raw.json`` ``standby``: what the standby collector held for
+    the day and which of its responses fill minutes the main collector missed
+    (``pipeline/archive/standby.py``). ``status`` is ``ok`` (every standby row
+    read and archived), ``empty`` (the standby stored nothing that day) or
+    ``unavailable`` (it could not be read for 14 days)."""
+
+    status: str
+    source: str
+    project: str
+    fetch_rows: int
+    raw_rows: int
+    digest: str
+    used_rows: int
+    minutes_used: dict[str, int]
+    files: list[str]
+    error: str
+    code_sha: str | None
+
+
 class RawDay(TypedDict, total=False):
     """``manifest/raw.json``: one archived service day."""
 
@@ -48,6 +68,7 @@ class RawDay(TypedDict, total=False):
     release_tag: str
     archived_at: str
     code_sha: str | None
+    standby: StandbyBlock
 
 
 class ParsedDay(TypedDict, total=False):
@@ -60,6 +81,7 @@ class ParsedDay(TypedDict, total=False):
     duplicate_keys: dict[str, int]
     files: list[FileEntry]
     raw_sha256: str
+    standby_sha256: str | None
     release_tag: str
     built_at: str
     code_sha: str | None

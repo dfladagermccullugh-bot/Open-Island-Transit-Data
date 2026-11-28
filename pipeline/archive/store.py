@@ -99,6 +99,34 @@ class Collector:
     def day_digest(self, day: date) -> Row:
         return self._rpc("day_digest", {"p_date": day.isoformat()})[0]
 
+    def standby_digest(self, day: date) -> Row:
+        """The standby collector's count and digest of every row of a day."""
+        return self._rpc("standby_day_digest", {"p_date": day.isoformat()})[0]
+
+    def raw_by_ids(self, ids: list[int], page: int = 100) -> dict[int, bytes]:
+        """Exact response bytes of the given fetches, checked against their
+        logged hash. Raises if one is missing."""
+        out: dict[int, bytes] = {}
+        for i in range(0, len(ids), page):
+            chunk = ids[i : i + page]
+            rows = self._get(
+                "raw_export",
+                [
+                    ("select", "fetch_id,sha256,bytes,body_gz_b64"),
+                    ("fetch_id", f"in.({','.join(map(str, chunk))})"),
+                ],
+            )
+            for row in rows:
+                body = gzip.decompress(base64.b64decode(row["body_gz_b64"]))
+                fid = row["fetch_id"]
+                if hashlib.sha256(body).hexdigest() != row["sha256"] or len(body) != row["bytes"]:
+                    raise ValueError(f"fetch {fid}: stored body does not match its hash")
+                out[int(fid)] = body
+        missing = set(ids) - set(out)
+        if missing:
+            raise RuntimeError(f"{len(missing)} bodies missing, e.g. fetch {min(missing)}")
+        return out
+
     def status(self) -> list[Row]:
         return self._get("status_now", {"select": "*"})
 

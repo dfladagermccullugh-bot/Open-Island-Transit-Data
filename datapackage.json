@@ -5,7 +5,7 @@
  "description": "Island Transit's (Whidbey and Camano Islands, Washington) GTFS-Realtime feeds, saved every 20 seconds since November 19, 2026, with daily measures of the feed's quality and on-time figures inferred from vehicle positions.",
  "homepage": "https://islandtransitdata.org/",
  "repository": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data",
- "version": "dictionary/0.1.4",
+ "version": "dictionary/0.1.5",
  "dataFormat": "format/0.2.0",
  "licenses": [
   {
@@ -792,6 +792,234 @@
    }
   },
   {
+   "name": "standby",
+   "title": "Standby responses",
+   "pathPattern": "standby-YYYY-MM-DD.parquet",
+   "release": "raw-YYYY-MM",
+   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-YYYY-MM/standby-YYYY-MM-DD-<sha8>.parquet",
+   "addresses": "files.csv",
+   "format": "parquet",
+   "mediatype": "application/vnd.apache.parquet",
+   "oneRowIs": "one good response from the standby collector, in a minute the main collector missed",
+   "schema": {
+    "fields": [
+     {
+      "name": "fetch_id",
+      "type": "integer",
+      "description": "Unique, increasing id of the attempt"
+     },
+     {
+      "name": "feed",
+      "type": "string",
+      "description": "`vehiclePositions`, `tripUpdates` or `serviceAlerts`"
+     },
+     {
+      "name": "scheduled_at",
+      "type": "datetime",
+      "description": "When the scheduler fired",
+      "timezone": "UTC"
+     },
+     {
+      "name": "requested_at",
+      "type": "datetime",
+      "description": "When the request was sent. Empty for ticks skipped during backoff",
+      "timezone": "UTC"
+     },
+     {
+      "name": "responded_at",
+      "type": "datetime",
+      "description": "When the whole response had arrived. Empty if there was none",
+      "timezone": "UTC"
+     },
+     {
+      "name": "latency_ms",
+      "type": "integer",
+      "description": "`responded_at` minus `requested_at`",
+      "unit": "milliseconds"
+     },
+     {
+      "name": "http_status",
+      "type": "integer",
+      "description": "HTTP status. Empty if no response arrived"
+     },
+     {
+      "name": "bytes",
+      "type": "integer",
+      "description": "Size of the response body",
+      "unit": "bytes"
+     },
+     {
+      "name": "sha256",
+      "type": "string",
+      "description": "SHA-256 of the response body"
+     },
+     {
+      "name": "header_ts",
+      "type": "datetime",
+      "description": "The feed's own header timestamp. In practice this equals the request time, so it does not show whether the data is fresh",
+      "timezone": "UTC"
+     },
+     {
+      "name": "entity_count",
+      "type": "integer",
+      "description": "Number of entities in the feed message (vehicles, trip updates or alerts)"
+     },
+     {
+      "name": "newest_entity_ts",
+      "type": "datetime",
+      "description": "Latest vehicle or trip-update timestamp in the message",
+      "timezone": "UTC"
+     },
+     {
+      "name": "error_class",
+      "type": "string",
+      "description": "Empty for success. `timeout`, `network` (no response), `http` (status other than 200), `decode` (body is not a feed message), `backoff_skip` (tick skipped after repeated failures)"
+     },
+     {
+      "name": "error_msg",
+      "type": "string",
+      "description": "Detail for the error"
+     },
+     {
+      "name": "collector_version",
+      "type": "string",
+      "description": "Version of the collector code that made the attempt"
+     },
+     {
+      "name": "logged_at",
+      "type": "datetime",
+      "description": "When the row was written",
+      "timezone": "UTC"
+     },
+     {
+      "name": "body",
+      "type": "string",
+      "description": "The response body exactly as received (a GTFS-Realtime protobuf message when the fetch succeeded). Empty when there was no response"
+     }
+    ],
+    "missingValues": [
+     ""
+    ],
+    "primaryKey": [
+     "fetch_id"
+    ]
+   }
+  },
+  {
+   "name": "standby-fetch-log",
+   "title": "Standby fetch log",
+   "pathPattern": "standby-fetch-log-YYYY-MM-DD.csv",
+   "release": "raw-YYYY-MM",
+   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-YYYY-MM/standby-fetch-log-YYYY-MM-DD-<sha8>.csv",
+   "addresses": "files.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "oneRowIs": "one attempt of the standby collector to fetch a feed",
+   "schema": {
+    "fields": [
+     {
+      "name": "fetch_id",
+      "type": "integer",
+      "description": "Unique, increasing id of the attempt"
+     },
+     {
+      "name": "feed",
+      "type": "string",
+      "description": "`vehiclePositions`, `tripUpdates` or `serviceAlerts`"
+     },
+     {
+      "name": "scheduled_at",
+      "type": "datetime",
+      "description": "When the scheduler fired",
+      "timezone": "UTC"
+     },
+     {
+      "name": "requested_at",
+      "type": "datetime",
+      "description": "When the request was sent. Empty for ticks skipped during backoff",
+      "timezone": "UTC"
+     },
+     {
+      "name": "responded_at",
+      "type": "datetime",
+      "description": "When the whole response had arrived. Empty if there was none",
+      "timezone": "UTC"
+     },
+     {
+      "name": "latency_ms",
+      "type": "integer",
+      "description": "`responded_at` minus `requested_at`",
+      "unit": "milliseconds"
+     },
+     {
+      "name": "http_status",
+      "type": "integer",
+      "description": "HTTP status. Empty if no response arrived"
+     },
+     {
+      "name": "bytes",
+      "type": "integer",
+      "description": "Size of the response body",
+      "unit": "bytes"
+     },
+     {
+      "name": "sha256",
+      "type": "string",
+      "description": "SHA-256 of the response body"
+     },
+     {
+      "name": "header_ts",
+      "type": "datetime",
+      "description": "The feed's own header timestamp. In practice this equals the request time, so it does not show whether the data is fresh",
+      "timezone": "UTC"
+     },
+     {
+      "name": "entity_count",
+      "type": "integer",
+      "description": "Number of entities in the feed message (vehicles, trip updates or alerts)"
+     },
+     {
+      "name": "newest_entity_ts",
+      "type": "datetime",
+      "description": "Latest vehicle or trip-update timestamp in the message",
+      "timezone": "UTC"
+     },
+     {
+      "name": "error_class",
+      "type": "string",
+      "description": "Empty for success. `timeout`, `network` (no response), `http` (status other than 200), `decode` (body is not a feed message), `backoff_skip` (tick skipped after repeated failures)"
+     },
+     {
+      "name": "error_msg",
+      "type": "string",
+      "description": "Detail for the error"
+     },
+     {
+      "name": "collector_version",
+      "type": "string",
+      "description": "Version of the collector code that made the attempt"
+     },
+     {
+      "name": "logged_at",
+      "type": "datetime",
+      "description": "When the row was written",
+      "timezone": "UTC"
+     }
+    ],
+    "missingValues": [
+     ""
+    ],
+    "primaryKey": [
+     "fetch_id"
+    ]
+   },
+   "encoding": "utf-8",
+   "dialect": {
+    "delimiter": ",",
+    "header": true
+   }
+  },
+  {
    "name": "vehicles",
    "title": "Parsed vehicles",
    "pathPattern": "vehicles-YYYY-MM-DD.parquet",
@@ -918,12 +1146,12 @@
      {
       "name": "first_fetch_id",
       "type": "integer",
-      "description": "First and last fetch of the run; join to the fetch log"
+      "description": "First and last fetch of the run; join to the fetch log. A negative id is a standby fetch: `-1234` is fetch 1234 of the standby fetch log"
      },
      {
       "name": "last_fetch_id",
       "type": "integer",
-      "description": "First and last fetch of the run; join to the fetch log"
+      "description": "First and last fetch of the run; join to the fetch log. A negative id is a standby fetch: `-1234` is fetch 1234 of the standby fetch log"
      },
      {
       "name": "first_requested_at",
@@ -1020,12 +1248,12 @@
      {
       "name": "first_fetch_id",
       "type": "integer",
-      "description": "First and last fetch of the run; join to the fetch log"
+      "description": "First and last fetch of the run; join to the fetch log. A negative id is a standby fetch: `-1234` is fetch 1234 of the standby fetch log"
      },
      {
       "name": "last_fetch_id",
       "type": "integer",
-      "description": "First and last fetch of the run; join to the fetch log"
+      "description": "First and last fetch of the run; join to the fetch log. A negative id is a standby fetch: `-1234` is fetch 1234 of the standby fetch log"
      },
      {
       "name": "first_requested_at",
@@ -1168,12 +1396,12 @@
      {
       "name": "first_fetch_id",
       "type": "integer",
-      "description": "First and last fetch of the run; join to the fetch log"
+      "description": "First and last fetch of the run; join to the fetch log. A negative id is a standby fetch: `-1234` is fetch 1234 of the standby fetch log"
      },
      {
       "name": "last_fetch_id",
       "type": "integer",
-      "description": "First and last fetch of the run; join to the fetch log"
+      "description": "First and last fetch of the run; join to the fetch log. A negative id is a standby fetch: `-1234` is fetch 1234 of the standby fetch log"
      },
      {
       "name": "first_requested_at",
@@ -1263,12 +1491,12 @@
      {
       "name": "first_fetch_id",
       "type": "integer",
-      "description": "First and last fetch of the run; join to the fetch log"
+      "description": "First and last fetch of the run; join to the fetch log. A negative id is a standby fetch: `-1234` is fetch 1234 of the standby fetch log"
      },
      {
       "name": "last_fetch_id",
       "type": "integer",
-      "description": "First and last fetch of the run; join to the fetch log"
+      "description": "First and last fetch of the run; join to the fetch log. A negative id is a standby fetch: `-1234` is fetch 1234 of the standby fetch log"
      },
      {
       "name": "first_requested_at",

@@ -160,7 +160,8 @@ def test_measurement():
         report("V", 0, lat=48.2000),
         report("V", 15, lat=48.2010),  # 111 m in 15 s: 27 km/h
         report("V", 30, lat=48.2200),  # 2.1 km in 15 s: 507 km/h
-        report("V", 20, lat=48.2200, fid=40),  # timestamp goes backwards
+        # Fetched last (at 40 s) but carrying an older timestamp: goes backwards.
+        report("V", 20, lat=48.2200, fid=40, seen_after=20),
         report("W", 0, seen_after=-2),  # timestamp in the future
     ]
     m = measurement(vehicles)

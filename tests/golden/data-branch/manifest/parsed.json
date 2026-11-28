@@ -4,7 +4,7 @@
  "days": {
   "2026-11-24": {
    "service_date": "2026-11-24",
-   "tables_version": "tables/0.1.0",
+   "tables_version": "tables/0.2.0",
    "rows": {
     "vehicles": 136,
     "trip-updates": 152,
@@ -16,19 +16,22 @@
      "attempted": 22,
      "parsed": 22,
      "failed": 0,
-     "decode_errors": 0
+     "decode_errors": 0,
+     "standby_used": 0
     },
     "tripUpdates": {
      "attempted": 330,
      "parsed": 329,
      "failed": 1,
-     "decode_errors": 0
+     "decode_errors": 0,
+     "standby_used": 0
     },
     "vehiclePositions": {
      "attempted": 330,
      "parsed": 329,
      "failed": 1,
-     "decode_errors": 0
+     "decode_errors": 0,
+     "standby_used": 0
     }
    },
    "duplicate_keys": {
@@ -60,13 +63,14 @@
     }
    ],
    "raw_sha256": "<sha256>",
+   "standby_sha256": null,
    "release_tag": "parsed-2026-11",
    "built_at": "2026-12-08T09:00:00+00:00",
    "code_sha": null
   },
   "2026-11-25": {
    "service_date": "2026-11-25",
-   "tables_version": "tables/0.1.0",
+   "tables_version": "tables/0.2.0",
    "rows": {
     "vehicles": 252,
     "trip-updates": 152,
@@ -78,19 +82,22 @@
      "attempted": 22,
      "parsed": 22,
      "failed": 0,
-     "decode_errors": 0
+     "decode_errors": 0,
+     "standby_used": 0
     },
     "tripUpdates": {
      "attempted": 330,
      "parsed": 330,
      "failed": 0,
-     "decode_errors": 0
+     "decode_errors": 0,
+     "standby_used": 0
     },
     "vehiclePositions": {
      "attempted": 330,
      "parsed": 330,
      "failed": 0,
-     "decode_errors": 0
+     "decode_errors": 0,
+     "standby_used": 0
     }
    },
    "duplicate_keys": {
@@ -122,13 +129,14 @@
     }
    ],
    "raw_sha256": "<sha256>",
+   "standby_sha256": null,
    "release_tag": "parsed-2026-11",
    "built_at": "2026-12-08T09:00:00+00:00",
    "code_sha": null
   },
   "2026-11-26": {
    "service_date": "2026-11-26",
-   "tables_version": "tables/0.1.0",
+   "tables_version": "tables/0.2.0",
    "rows": {
     "vehicles": 0,
     "trip-updates": 0,
@@ -140,19 +148,22 @@
      "attempted": 22,
      "parsed": 22,
      "failed": 0,
-     "decode_errors": 0
+     "decode_errors": 0,
+     "standby_used": 0
     },
     "tripUpdates": {
      "attempted": 330,
      "parsed": 330,
      "failed": 0,
-     "decode_errors": 0
+     "decode_errors": 0,
+     "standby_used": 0
     },
     "vehiclePositions": {
      "attempted": 330,
      "parsed": 330,
      "failed": 0,
-     "decode_errors": 0
+     "decode_errors": 0,
+     "standby_used": 0
     }
    },
    "duplicate_keys": {
@@ -184,6 +195,7 @@
     }
    ],
    "raw_sha256": "<sha256>",
+   "standby_sha256": null,
    "release_tag": "parsed-2026-11",
    "built_at": "2026-12-08T09:00:00+00:00",
    "code_sha": null

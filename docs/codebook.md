@@ -105,6 +105,28 @@ To decode a body, you can use any GTFS-Realtime library or
 This file has the same rows and columns as the Parquet file, minus the
 `body` column.
 
+## `standby-fetch-log-YYYY-MM-DD.csv` and `standby-YYYY-MM-DD.parquet`
+
+Since November 28, 2026 a second collector, the standby, asks the same two
+feeds (`vehiclePositions` and `tripUpdates`) for data once a minute. It runs
+in a separate free Supabase project in another region (us-east-2), so an
+outage of the main collector does not stop it. The standby fetch log has one
+row for every attempt the standby made that day, in the columns of the fetch
+log above; its `fetch_id` is the standby's own count and has nothing to do
+with the main collector's.
+
+The standby file holds only the standby's good responses (HTTP 200, no error)
+from minutes in which the main collector stored no good response of the same
+feed. A minute here is a clock minute in UTC, judged by `requested_at`. Its
+columns are those of the raw file, and its `fetch_id` is again the standby's.
+A day the main collector never missed has no standby file. Both files sit in
+the same `raw-YYYY-MM` release as the day's raw file, and the `standby`
+block of `manifest/raw.json` describes them.
+
+The parsed tables read the standby file beside the raw file, so a bus seen
+only by the standby still appears in them, with its standby fetch id made
+negative (see Parsed tables).
+
 ## `static-YYYY-MM-DD-<source>-<id>.zip`
 
 Each of these is a schedule download saved exactly as it arrived. The
@@ -131,9 +153,16 @@ table ends with these columns:
 
 | Column | Type | Meaning |
 |---|---|---|
-| `first_fetch_id`, `last_fetch_id` | integer | First and last fetch of the run; join to the fetch log |
+| `first_fetch_id`, `last_fetch_id` | integer | First and last fetch of the run; join to the fetch log. A negative id is a standby fetch: `-1234` is fetch 1234 of the standby fetch log |
 | `first_requested_at`, `last_requested_at` | timestamp | When those fetches were requested |
 | `times_seen` | integer | Number of fetches in the run |
+
+Since `tables/0.2.0` (November 28, 2026), a day with a standby file also
+reads it. Its responses join the day's fetches in time order, each one
+placed before the first main fetch that was requested after it, and a run
+can then span main and standby fetches. Rows are written in the order their
+runs started. On days without a standby file the tables are exactly what
+`tables/0.1.0` wrote, apart from the version in the file's metadata.
 
 We convert the times the feed sends (`vehicle_ts`, `trip_update_ts`,
 `arrival_time`, `departure_time` and alert periods) from Unix seconds to UTC
@@ -602,6 +631,14 @@ often trip updates really change. A pair is two consecutive fetches that
 both listed a trip (`pairs`); it `changed` when the trip's update differed
 between them. `update_interval_s_median` and `update_interval_s_p90` are the
 time between the feed's own timestamps on two successive updates of a trip.
+Since `quality/0.9.0`, `processing.standby_status` copies the `status` of the
+day's `standby` block in `manifest/raw.json` (empty before November 28, 2026,
+and while the standby has not been read for the day), and
+`processing.standby_minutes_used` gives, per feed, the minutes in which the
+main collector stored no good response and the standby's response was used
+instead. `processing.parser` counts those responses as `standby_used`. The
+collector uptime and the other `paradata` measures describe the main
+collector alone. A day is also recomputed when its standby status changes.
 
 `quality/daily.csv` has one row per day with the headline figures, rebuilt
 from the day files.
@@ -816,6 +853,7 @@ in the format `sha256sum -c` can check.
 | `days.<date>.static` | The static GTFS downloads of that day, with the zip integrity check results |
 | `days.<date>.release_tag` | The release holding the files |
 | `days.<date>.code_sha` | Commit of the code that built the files |
+| `days.<date>.standby` | Since November 28, 2026: what the standby collector held that day. `status` is `ok` (every standby row was read and archived), `empty` (the standby stored nothing that day) or `unavailable` (it could not be read for 14 days); `source` is `standby`; `project` names the standby's Supabase project; `fetch_rows`, `raw_rows` and `digest` are the standby's own count and digest of every row (MD5 of `fetch_id:sha256`, with `-` for no hash); `used_rows` counts the responses kept in the standby file; `minutes_used` gives, per feed, the minutes they fill; `files` names the standby files, which are also listed in `files`. The main collector's counts and digest above never include the standby |
 
 ## `manifest/events.json`
 
@@ -835,9 +873,10 @@ in the format `sha256sum -c` can check.
 |---|---|
 | `days.<date>.tables_version` | Version of the table code. A day is rebuilt when this changes |
 | `days.<date>.rows` | Rows in each table |
-| `days.<date>.fetches` | Per feed: fetches attempted, parsed, failed (no usable response), and bodies that could not be decoded |
+| `days.<date>.fetches` | Per feed: fetches attempted, parsed, failed (no usable response), and bodies that could not be decoded, all of the main collector; `standby_used` counts the standby responses read in (since `tables/0.2.0`) |
 | `days.<date>.duplicate_keys` | Items that appeared twice in one message (both are kept) |
 | `days.<date>.raw_sha256` | SHA-256 of the raw file the tables were built from |
+| `days.<date>.standby_sha256` | SHA-256 of the standby file read beside it, or empty when there was none. A day is rebuilt when this changes |
 | `days.<date>.files`, `release_tag`, `code_sha` | As in `manifest/raw.json` |
 
 ## `manifest/static.json`

@@ -85,6 +85,22 @@ jobs:
         if: always()
         run: scripts/publish_data.sh data-staging "After archive:"
 
+      # The standby collector (supabase/standby/) is a backup: when it cannot
+      # be read the day is tried again next run (for 14 days), and the run
+      # does not fail for it. The watchdog reports a standby that stopped.
+      - name: Fill missed minutes from the standby collector
+        id: standby
+        if: always()
+        timeout-minutes: 10
+        run: |
+          set +e
+          python -m pipeline.archive.standby --pending --release \
+            --manifest data-branch/manifest/raw.json --out work/files --raw-dir work/files
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Publish after the standby
+        if: always()
+        run: scripts/publish_data.sh data-staging "After standby:"
+
       - name: Build parsed tables for archived days
         id: tables
         if: always()

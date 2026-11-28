@@ -11,6 +11,9 @@ Checks:
   - the latest Passio schedule download worked
   - the database is not filling up, and the prune job is running cleanly
   - the nightly job has processed the service day before yesterday
+  - the standby collector (a second free Supabase project, since November
+    28, 2026) is collecting, is not backing off, and is not keeping days it
+    should have deleted by now
 
 With ``--data`` it checks the published figures instead (``quality/daily.csv``
 on the data branch), for signs that the numbers of the latest service day
@@ -49,7 +52,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import requests
 
 from pipeline.archive.store import Collector
-from pipeline.config import PACIFIC, REPO, USER_AGENT
+from pipeline.config import (
+    PACIFIC,
+    REPO,
+    STANDBY_PUBLISHABLE_KEY,
+    STANDBY_URL,
+    USER_AGENT,
+)
 from pipeline.gtfs.holidays import last_listed, service_expected
 from pipeline.stats import median
 
@@ -60,6 +69,8 @@ EMPTY_RUN = 9  # successful fetches in a row (about 3 minutes) before an empty f
 FROZEN_AFTER = timedelta(minutes=10)  # newest vehicle timestamp this old: positions have stopped
 STATIC_MAX_AGE = timedelta(hours=36)  # Passio's schedule is downloaded twice a day
 PRUNE_MAX_AGE = timedelta(hours=36)  # the prune job runs once a day
+STANDBY_MAX_AGE_S = 900  # the standby asks once a minute
+STANDBY_OLDEST_WARN = timedelta(days=10)  # it deletes a day 3 days after it is archived
 DAILY_CSV = f"https://raw.githubusercontent.com/{REPO}/data/quality/daily.csv"
 
 # Checks on the published figures (``--data``).
@@ -286,6 +297,46 @@ def problems(collector: Collector, now: datetime, processed: set[str] | None = N
     return out
 
 
+def standby_problems(status: list[Row], health: Row, now: datetime) -> list[str]:
+    """The standby collector (``supabase/standby/``): both feeds fetched in
+    the last 15 minutes, no backoff, no days kept long after the archive has
+    them, and room left in its database."""
+    out = []
+    ages = {r["feed"]: r.get("last_ok_age_s") for r in status}
+    for feed in ("vehiclePositions", "tripUpdates"):
+        age = ages.get(feed)
+        if age is None:
+            out.append(f"standby collector, {feed}: no successful fetch in the last 2 days")
+        elif age > STANDBY_MAX_AGE_S:
+            out.append(
+                f"standby collector, {feed}: last successful fetch was {age // 60} minutes ago"
+            )
+    if health.get("backoff_until"):
+        out.append(
+            f"standby collector is backing off after {health['consecutive_failures']} failing ticks"
+        )
+    if (health.get("database_bytes") or 0) > DATABASE_WARN_BYTES:
+        out.append(
+            f"standby collector database is {health['database_bytes'] / 1e6:.0f} MB "
+            "(free limit 500 MB)"
+        )
+    oldest = health.get("oldest_raw_at")
+    if oldest and now - _when(oldest) > STANDBY_OLDEST_WARN:
+        days = (now - _when(oldest)).days
+        out.append(
+            f"standby collector still holds a day from {days} days ago: is its prune running?"
+        )
+    return out
+
+
+def standby_check(now: datetime) -> list[str]:
+    try:
+        standby = Collector(STANDBY_URL, STANDBY_PUBLISHABLE_KEY)
+        return standby_problems(standby.status(), standby.health(), now)
+    except Exception as exc:
+        return [f"could not read the standby collector: {exc}"]
+
+
 def outside_checks(collector: Collector | None = None) -> tuple[datetime | None, date | None]:
     """(When the dispatch token expires, the day the live site's figures run
     through), as the collector last saw them (``status_now``, migration
@@ -381,6 +432,7 @@ def main() -> int:
         found = problems(Collector(), now, processed_days())
     except Exception as exc:
         found = [f"could not read collector status: {exc}"]
+    found += standby_check(now)
     if found:
         print("Collector problems at " + now.isoformat(timespec="seconds"))
         for p in found:

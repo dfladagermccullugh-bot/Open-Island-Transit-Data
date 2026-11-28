@@ -92,6 +92,7 @@ def pending(
     out: Path,
     events: dict | None = None,
     files: DayFiles | None = None,
+    raw: dict | None = None,
 ) -> list[date]:
     """Days with no quality file, another QUALITY_VERSION, or parsed tables,
     stop events, a schedule version or a timepoints list that changed since
@@ -109,6 +110,8 @@ def pending(
             continue
         inputs, schedule = old.get("inputs") or {}, old.get("schedule") or {}
         used_timepoints = (old.get("processing") or {}).get("timepoints") or {}
+        standby_now = (((raw or {}).get("days") or {}).get(day) or {}).get("standby") or {}
+        standby_was = (old.get("processing") or {}).get("standby_status")
         if (
             old.get("quality_version") != QUALITY_VERSION
             or inputs.get("stop_events_sha256") != _events_sha(events, day)
@@ -117,6 +120,7 @@ def pending(
             or schedule.get("service_expected", True) != service_expected(day)
             or schedule.get("passio_version") != pins["passio"]["version"]
             or used_timepoints.get("folder") != pins.get("timepoints")
+            or (raw is not None and standby_was != standby_now.get("status"))
         ):
             days.append(date.fromisoformat(day))
     return sorted(days)
@@ -266,6 +270,12 @@ def compute(
                    if c["attempted"] else None}
             for feed, c in parsed["fetches"].items()
         },
+        # Minutes in which the main collector stored no good response and the
+        # standby collector's response was used instead (pipeline/archive/
+        # standby.py), per feed. Null before the standby existed or while it
+        # has not been read for the day.
+        "standby_status": (raw.get("standby") or {}).get("status"),
+        "standby_minutes_used": (raw.get("standby") or {}).get("minutes_used"),
         "static_downloads": [
             {k: x[k] for k in ("static_fetch_id", "source", "requested_at", "complete",
                                "problems", "missing", "version")}
@@ -378,6 +388,7 @@ def main() -> int:
             out,
             _load(args.data / "manifest" / "events.json"),
             files,
+            _load(args.data / "manifest" / "raw.json"),
         )
     processed = set(files.days())
     days = run_order(days, processed, args.max_days)

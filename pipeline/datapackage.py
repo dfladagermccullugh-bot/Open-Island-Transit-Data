@@ -49,7 +49,7 @@ from pipeline.events.routes import ROUTE_COLUMNS
 from pipeline.quality.__main__ import HEADLINE
 from pipeline.tables.build import SPECS
 
-DICTIONARY_VERSION = "dictionary/0.1.4"  # 0.1.4: content-addressed Release names (asset)
+DICTIONARY_VERSION = "dictionary/0.1.5"  # 0.1.5: standby collector files
 CODEBOOK = Path(__file__).resolve().parents[1] / "docs" / "codebook.md"
 SITE = "https://islandtransitdata.org/"
 
@@ -180,6 +180,13 @@ def tables() -> list[Table]:
               _arrow(RAW_SCHEMA), ("raw-YYYY-MM-DD.parquet",), ("fetch_id",)),
         Table("fetch-log", "Fetch log", "fetch-log-YYYY-MM-DD.csv", "raw-YYYY-MM",
               "one attempt to fetch a feed, without the response body",
+              [(c, raw[c]) for c in FETCH_LOG_COLUMNS], ("raw-YYYY-MM-DD.parquet",),
+              ("fetch_id",)),
+        Table("standby", "Standby responses", "standby-YYYY-MM-DD.parquet", "raw-YYYY-MM",
+              "one good response from the standby collector, in a minute the main collector "
+              "missed", _arrow(RAW_SCHEMA), ("raw-YYYY-MM-DD.parquet",), ("fetch_id",)),
+        Table("standby-fetch-log", "Standby fetch log", "standby-fetch-log-YYYY-MM-DD.csv",
+              "raw-YYYY-MM", "one attempt of the standby collector to fetch a feed",
               [(c, raw[c]) for c in FETCH_LOG_COLUMNS], ("raw-YYYY-MM-DD.parquet",),
               ("fetch_id",)),
     ]  # fmt: skip

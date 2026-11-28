@@ -389,6 +389,34 @@ def check_printed(f: Findings, data: Path) -> None:
               f"{PRINTED_EXACT_MIN:.0%}); see timepoints/printed-check.json")  # fmt: skip
 
 
+STANDBY_FIRST_DAY = "2026-11-28"  # as pipeline/archive/standby.py (kept light here)
+
+
+def check_standby(f: Findings, raw: dict[str, Any], now: datetime) -> None:
+    """The standby collector, from the ``standby`` blocks of
+    ``manifest/raw.json``: a look when the latest archived day was not read
+    from it a day after it was archived, or could not be read at all; a note
+    when it filled minutes the main collector missed."""
+    days = sorted(d for d in raw.get("days", {}) if d >= STANDBY_FIRST_DAY)
+    if not days:
+        return
+    last = days[-1]
+    block = raw["days"][last].get("standby") or {}
+    status = block.get("status")
+    age = now.astimezone(PACIFIC).date() - date.fromisoformat(last)
+    if status is None and age > timedelta(days=2):
+        f.add("look", f"{last}: the standby collector has not been read for this day")
+    elif status == "unavailable":
+        f.add("look", f"{last}: the standby collector could not be read for this day")
+    for d in days[-7:]:
+        used = (raw["days"][d].get("standby") or {}).get("minutes_used") or {}
+        if any(used.values()):
+            parts = ", ".join(f"{n} of {feed}" for feed, n in used.items() if n)
+            f.add(
+                "note", f"{d}: the standby collector filled minutes the main one missed ({parts})"
+            )
+
+
 def check_holidays(
     f: Findings, last_holiday: date | None, today: date, warn_days: int = 60
 ) -> None:
@@ -490,6 +518,7 @@ def evaluate(data: Path, now: datetime, last_holiday: date | None = None,
     check_positions(f, quality)
     check_printed(f, data)
     check_reproduce(f, data)
+    check_standby(f, raw, now)
     if staging is not None:
         check_staging(f, data, staging, heads, now)
     return f

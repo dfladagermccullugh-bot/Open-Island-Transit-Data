@@ -95,32 +95,42 @@ def merge_rows(log_rows: list[Row], raw_rows: list[Row]) -> list[Row]:
     return [{**r, "body": bodies.get(r["fetch_id"])} for r in log_rows]
 
 
+def write_raw_parquet(rows: list[Row], path: Path) -> None:
+    """Rows (in the order given) with their bodies, as a raw Parquet file."""
+    columns: dict[str, list[Any]] = {name: [] for name in RAW_SCHEMA.names}
+    for r in rows:
+        for name in RAW_SCHEMA.names:
+            value = r.get(name)
+            columns[name].append(_ts(value) if name in TIMESTAMP_COLUMNS else value)
+    pq.write_table(
+        pa.table(columns, schema=RAW_SCHEMA),
+        path,
+        compression="zstd",
+        compression_level=12,
+        data_page_size=8 * 1024 * 1024,
+    )
+
+
+def write_fetch_log(rows: list[Row], path: Path) -> None:
+    """Rows (in the order given) without their bodies, as a fetch-log CSV."""
+    with path.open("w", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=FETCH_LOG_COLUMNS, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def write_day(day: date, rows: list[Row], static_rows: list[Row], out: Path) -> dict[str, Any]:
     """Write the day's files into ``out`` and return its manifest entry."""
     out.mkdir(parents=True, exist_ok=True)
     rows = sorted(rows, key=lambda r: r["fetch_id"])
     files = []
 
-    columns: dict[str, list[Any]] = {name: [] for name in RAW_SCHEMA.names}
-    for r in rows:
-        for name in RAW_SCHEMA.names:
-            value = r.get(name)
-            columns[name].append(_ts(value) if name in TIMESTAMP_COLUMNS else value)
     raw_path = out / f"raw-{day.isoformat()}.parquet"
-    pq.write_table(
-        pa.table(columns, schema=RAW_SCHEMA),
-        raw_path,
-        compression="zstd",
-        compression_level=12,
-        data_page_size=8 * 1024 * 1024,
-    )
+    write_raw_parquet(rows, raw_path)
     files.append(_file_entry(raw_path))
 
     log_path = out / f"fetch-log-{day.isoformat()}.csv"
-    with log_path.open("w", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=FETCH_LOG_COLUMNS, extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(rows)
+    write_fetch_log(rows, log_path)
     files.append(_file_entry(log_path))
 
     static_meta = []

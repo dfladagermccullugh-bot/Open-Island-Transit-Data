@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-US" xml:lang="en-US"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="On-time figures for each Island Transit route and each timetable stop, from saved bus locations.">
+
+<title>Routes – Open Island Transit Data</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<link href="./favicon.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a40d12d3043ceccd74d93bb04833949f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-f8027a7ea69af1549fbeac1bfdb67ec5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-a40d12d3043ceccd74d93bb04833949f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1a19" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
+<link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css">
+<link rel="preload" as="script" href="vendor/leaflet-1.9.4/leaflet.js">
+<link rel="preconnect" href="https://tile.openstreetmap.org">
+<script type="module" src="site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+
+<meta property="og:title" content="Routes – Open Island Transit Data">
+<meta property="og:description" content="On-time figures for each Island Transit route and each timetable stop, from saved bus locations.">
+<meta property="og:image" content="https://islandtransitdata.org/social-card.png">
+<meta property="og:site_name" content="Open Island Transit Data">
+<meta property="og:locale" content="en_US">
+<meta property="og:image:alt" content="Open Island Transit Data: how on time are Island Transit's buses?">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="Routes – Open Island Transit Data">
+<meta name="twitter:description" content="On-time figures for each Island Transit route and each timetable stop, from saved bus locations.">
+<meta name="twitter:image" content="https://islandtransitdata.org/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="Open Island Transit Data: how on time are Island Transit's buses?">
+<link rel="canonical" href="https://islandtransitdata.org/routes.html">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Open Island Transit Data</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./routes.html" aria-current="page"> 
+<span class="menu-text">Routes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./stops.html"> 
+<span class="menu-text">Stops</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./ontime.html"> 
+<span class="menu-text">Trends</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./compare.html"> 
+<span class="menu-text">Compare</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-data--methods" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Data &amp; methods</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-data--methods">    
+        <li>
+    <a class="dropdown-item" href="./quality.html">
+ <span class="dropdown-text">Data quality</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./data.html">
+ <span class="dropdown-text">Download</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./methods.html">
+ <span class="dropdown-text">Methods</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./limits.html">
+ <span class="dropdown-text">Limits</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./codebook.html">
+ <span class="dropdown-text">Codebook</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./glossary.html">
+ <span class="dropdown-text">Plain words</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data"> 
+<span class="menu-text"><svg class="gh-mark" viewbox="0 0 16 16" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg><span class="visually-hidden">Source code on GitHub</span></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Routes</h1>
+<p class="subtitle lead">On time, route by route and stop by stop</p>
+</div>
+
+<div>
+  <div class="description">
+    On-time figures for each Island Transit route and each timetable stop, from saved bus locations.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Pick a route on the map or from the list to see how its buses did. We count departures only at the stops whose times are printed in Island Transit’s timetables, called <span class="term" data-tip="The stops whose times are printed in Island Transit's timetables. These are the times the agency publishes for riders.">timepoints</span>, because those are the times riders are promised. A bus is <span class="term" data-tip="A bus is on time if it leaves from 1 minute early to 5 minutes late. At the last stop of a trip, its arrival counts instead.">on time</span> if it leaves from 1 minute early to 5 minutes late. To watch every bus move over a whole day, see <a href="./replay.html">Replay a day</a>.</p>
+<div class="cell hidden">
+<div class="sourceCode cell-code hidden" id="cb1" data-startfrom="22" data-source-offset="-0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 21;"><span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {json<span class="op">,</span> pct<span class="op">,</span> count<span class="op">,</span> band<span class="op">,</span> routeTitle<span class="op">,</span> routeSub<span class="op">,</span> routeOrder<span class="op">,</span> routeSlug<span class="op">,</span> routeFromHash<span class="op">,</span> lateness<span class="op">,</span> plural<span class="op">,</span> longDate<span class="op">,</span> routeMap<span class="op">,</span> withDates<span class="op">,</span> bandIcon<span class="op">,</span> bandTag<span class="op">,</span> bandLegend<span class="op">,</span> emptyNote<span class="op">,</span> guard<span class="op">,</span> stats<span class="op">,</span> h<span class="op">,</span> MIN_OBSERVED<span class="op">,</span> DATA_URL<span class="op">,</span> DATA_RAW_URL<span class="op">,</span> ferryRoutes<span class="op">,</span> ferryTag<span class="op">,</span> ferryWhere} <span class="im">from</span> <span class="st">"./lib.js"</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {drawRouteMap<span class="op">,</span> routeSummary} <span class="im">from</span> <span class="st">"./map.js"</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {makeCharts} <span class="im">from</span> <span class="st">"./charts.js"</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {Plot} <span class="im">from</span> <span class="st">"./vendor/plot-0.6.11/plot.js"</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>ch <span class="op">=</span> <span class="fu">makeCharts</span>({Plot})</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>L <span class="op">=</span> <span class="pp">require</span>(<span class="kw">new</span> <span class="fu">URL</span>(<span class="st">"vendor/leaflet-1.9.4/leaflet.js"</span><span class="op">,</span> <span class="bu">document</span><span class="op">.</span><span class="at">baseURI</span>)<span class="op">.</span><span class="at">href</span>)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>recent <span class="op">=</span> <span class="fu">json</span>(<span class="st">"data/ontime/recent.json"</span>)</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>high <span class="op">=</span> <span class="fu">json</span>(<span class="st">"data/ontime/highlights.json"</span>)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>ferry <span class="op">=</span> <span class="fu">ferryRoutes</span>(high)</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>mapData <span class="op">=</span> <span class="fu">routeMap</span>(recent<span class="op">?.</span><span class="at">timepoints</span>)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>routeList <span class="op">=</span> mapData <span class="op">==</span> <span class="kw">null</span> <span class="op">||</span> <span class="op">!</span><span class="bu">Array</span><span class="op">.</span><span class="fu">isArray</span>(mapData<span class="op">.</span><span class="at">routes</span>) <span class="op">?</span> [] <span class="op">:</span> mapData<span class="op">.</span><span class="at">routes</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">map</span>(r <span class="kw">=&gt;</span> ({<span class="op">...</span>r<span class="op">,</span> <span class="dt">stats</span><span class="op">:</span> recent<span class="op">?.</span><span class="at">routes</span><span class="op">?.</span>[r<span class="op">.</span><span class="at">route_id</span>] <span class="op">??</span> <span class="kw">null</span>}))</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">sort</span>(routeOrder)</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>byId <span class="op">=</span> <span class="bu">Object</span><span class="op">.</span><span class="fu">fromEntries</span>(routeList<span class="op">.</span><span class="fu">map</span>(r <span class="kw">=&gt;</span> [r<span class="op">.</span><span class="at">route_id</span><span class="op">,</span> r]))</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>pick <span class="op">=</span> id <span class="kw">=&gt;</span> {</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> view <span class="op">=</span> viewof routeId<span class="op">;</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (view<span class="op">.</span><span class="at">value</span> <span class="op">===</span> id) <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>  view<span class="op">.</span><span class="at">value</span> <span class="op">=</span> id<span class="op">;</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>  view<span class="op">.</span><span class="fu">dispatchEvent</span>(<span class="kw">new</span> <span class="bu">Event</span>(<span class="st">"input"</span><span class="op">,</span> {<span class="dt">bubbles</span><span class="op">:</span> <span class="kw">true</span>}))<span class="op">;</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-4" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-5" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-6" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-7" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-8" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-9" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-10" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-11" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-12" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-13" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="slot-picker">
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb2" data-startfrom="46" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 45;"><span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a><span class="co">// The picker starts on the route the address names (routes.html#60). It is</span></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a><span class="co">// built once, so resizing the window never puts it back.</span></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>viewof routeId <span class="op">=</span> {</span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> name <span class="op">=</span> r <span class="kw">=&gt;</span> [<span class="fu">routeTitle</span>(r)<span class="op">,</span> <span class="fu">routeSub</span>(r)]<span class="op">.</span><span class="fu">filter</span>(<span class="bu">Boolean</span>)<span class="op">.</span><span class="fu">join</span>(<span class="st">" · "</span>)<span class="op">;</span></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> select <span class="op">=</span> <span class="fu">h</span>(<span class="st">"select"</span><span class="op">,</span> {<span class="dt">id</span><span class="op">:</span> <span class="st">"route-select"</span>}<span class="op">,</span></span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>    <span class="fu">h</span>(<span class="st">"option"</span><span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="st">""</span>}<span class="op">,</span> <span class="st">"All routes"</span>)<span class="op">,</span></span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span>routeList<span class="op">.</span><span class="fu">map</span>(r <span class="kw">=&gt;</span> <span class="fu">h</span>(<span class="st">"option"</span><span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> r<span class="op">.</span><span class="at">route_id</span>}<span class="op">,</span> <span class="fu">name</span>(r))))<span class="op">;</span></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>  select<span class="op">.</span><span class="at">value</span> <span class="op">=</span> <span class="fu">routeFromHash</span>(routeList) <span class="op">??</span> <span class="st">""</span><span class="op">;</span></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> picker <span class="op">=</span> <span class="fu">h</span>(<span class="st">"div"</span><span class="op">,</span> {<span class="dt">class</span><span class="op">:</span> <span class="st">"route-picker"</span>}<span class="op">,</span> <span class="fu">h</span>(<span class="st">"label"</span><span class="op">,</span> {<span class="dt">for</span><span class="op">:</span> <span class="st">"route-select"</span>}<span class="op">,</span> <span class="st">"Route"</span>)<span class="op">,</span> select)<span class="op">;</span></span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>  <span class="bu">Object</span><span class="op">.</span><span class="fu">defineProperty</span>(picker<span class="op">,</span> <span class="st">"value"</span><span class="op">,</span> {</span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>    <span class="kw">get</span><span class="op">:</span> () <span class="kw">=&gt;</span> select<span class="op">.</span><span class="at">value</span> <span class="op">||</span> <span class="kw">null</span><span class="op">,</span></span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>    <span class="kw">set</span><span class="op">:</span> id <span class="kw">=&gt;</span> { select<span class="op">.</span><span class="at">value</span> <span class="op">=</span> id <span class="op">??</span> <span class="st">""</span><span class="op">;</span> }<span class="op">,</span></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> picker<span class="op">;</span></span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell hidden">
+<div class="sourceCode cell-code hidden" id="cb3" data-startfrom="69" data-source-offset="-77"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 68;"><span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a>linked <span class="op">=</span> ({<span class="dt">map</span><span class="op">:</span> <span class="kw">null</span><span class="op">,</span> <span class="dt">chart</span><span class="op">:</span> <span class="kw">null</span>})</span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a>mapView <span class="op">=</span> {</span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (routeList<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span> <span class="kw">null</span><span class="op">;</span></span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> view <span class="op">=</span> <span class="fu">drawRouteMap</span>(L<span class="op">,</span> mapData<span class="op">,</span> recent<span class="op">,</span> {<span class="dt">onSelect</span><span class="op">:</span> pick<span class="op">,</span> <span class="dt">onStop</span><span class="op">:</span> id <span class="kw">=&gt;</span> {</span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> s <span class="op">=</span> recent<span class="op">?.</span><span class="at">routes</span><span class="op">?.</span>[(viewof routeId)<span class="op">.</span><span class="at">value</span>]<span class="op">?.</span><span class="at">stops</span><span class="op">?.</span><span class="fu">find</span>(x <span class="kw">=&gt;</span> x<span class="op">.</span><span class="at">stop_id</span> <span class="op">===</span> id)<span class="op">;</span></span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a>    linked<span class="op">.</span><span class="at">chart</span><span class="op">?.</span><span class="fu">highlight</span>(s<span class="op">?.</span><span class="at">name</span> <span class="op">??</span> <span class="kw">null</span>)<span class="op">;</span></span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a>  }})<span class="op">;</span></span>
+<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a>  linked<span class="op">.</span><span class="at">map</span> <span class="op">=</span> view<span class="op">;</span></span>
+<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a>  invalidation<span class="op">.</span><span class="fu">then</span>(() <span class="kw">=&gt;</span> view<span class="op">.</span><span class="fu">destroy</span>())<span class="op">;</span></span>
+<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> view<span class="op">;</span></span>
+<span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-3-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-3-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="slot-map">
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb4" data-startfrom="84" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 83;"><span id="cb4-84"><a href="#cb4-84" aria-hidden="true" tabindex="-1"></a>mapView <span class="op">==</span> <span class="kw">null</span> <span class="op">?</span> <span class="fu">emptyNote</span>(<span class="st">"unavailable"</span><span class="op">,</span> <span class="st">"The route map"</span>) <span class="op">:</span> mapView<span class="op">.</span><span class="at">node</span></span></code></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-4" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+<p class="map-caption" id="map-caption" role="status"></p>
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb5" data-startfrom="94" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 93;"><span id="cb5-94"><a href="#cb5-94" aria-hidden="true" tabindex="-1"></a><span class="fu">bandLegend</span>({<span class="dt">title</span><span class="op">:</span> recent <span class="op">==</span> <span class="kw">null</span> <span class="op">?</span> <span class="st">"Departures on time"</span> <span class="op">:</span> <span class="vs">`Departures on time</span><span class="sc">${</span>recent<span class="op">.</span><span class="at">days</span> <span class="op">&gt;</span> <span class="dv">1</span> <span class="op">?</span> <span class="vs">`, last </span><span class="sc">${</span>recent<span class="op">.</span><span class="at">days</span><span class="sc">}</span><span class="vs"> days`</span> <span class="op">:</span> recent<span class="op">.</span><span class="at">days</span> <span class="op">===</span> <span class="dv">1</span> <span class="op">?</span> <span class="st">", latest day"</span> <span class="op">:</span> <span class="st">""</span><span class="sc">}</span><span class="vs">`</span>})</span></code></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-5" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<div class="cell hidden">
+<div class="sourceCode cell-code hidden" id="cb6" data-startfrom="100" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 99;"><span id="cb6-100"><a href="#cb6-100" aria-hidden="true" tabindex="-1"></a><span class="co">// Follow the address: a link to another route on this page (routes.html#60),</span></span>
+<span id="cb6-101"><a href="#cb6-101" aria-hidden="true" tabindex="-1"></a><span class="co">// or the Back button.</span></span>
+<span id="cb6-102"><a href="#cb6-102" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb6-103"><a href="#cb6-103" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> follow <span class="op">=</span> () <span class="kw">=&gt;</span> <span class="fu">pick</span>(<span class="fu">routeFromHash</span>(routeList))<span class="op">;</span></span>
+<span id="cb6-104"><a href="#cb6-104" aria-hidden="true" tabindex="-1"></a>  <span class="fu">addEventListener</span>(<span class="st">"hashchange"</span><span class="op">,</span> follow)<span class="op">;</span></span>
+<span id="cb6-105"><a href="#cb6-105" aria-hidden="true" tabindex="-1"></a>  <span class="fu">addEventListener</span>(<span class="st">"popstate"</span><span class="op">,</span> follow)<span class="op">;</span></span>
+<span id="cb6-106"><a href="#cb6-106" aria-hidden="true" tabindex="-1"></a>  invalidation<span class="op">.</span><span class="fu">then</span>(() <span class="kw">=&gt;</span> {</span>
+<span id="cb6-107"><a href="#cb6-107" aria-hidden="true" tabindex="-1"></a>    <span class="fu">removeEventListener</span>(<span class="st">"hashchange"</span><span class="op">,</span> follow)<span class="op">;</span></span>
+<span id="cb6-108"><a href="#cb6-108" aria-hidden="true" tabindex="-1"></a>    <span class="fu">removeEventListener</span>(<span class="st">"popstate"</span><span class="op">,</span> follow)<span class="op">;</span></span>
+<span id="cb6-109"><a href="#cb6-109" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb6-110"><a href="#cb6-110" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<div class="cell-output cell-output-display hidden">
+<div id="ojs-cell-6" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<div class="cell hidden">
+<div class="sourceCode cell-code hidden" id="cb7" data-startfrom="116" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 115;"><span id="cb7-116"><a href="#cb7-116" aria-hidden="true" tabindex="-1"></a><span class="co">// Show the picked route on the map, say so under it, and put it in the</span></span>
+<span id="cb7-117"><a href="#cb7-117" aria-hidden="true" tabindex="-1"></a><span class="co">// address so the page can be shared and the Back button returns to all routes.</span></span>
+<span id="cb7-118"><a href="#cb7-118" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb7-119"><a href="#cb7-119" aria-hidden="true" tabindex="-1"></a>  mapView<span class="op">?.</span><span class="fu">setSelected</span>(routeId)<span class="op">;</span></span>
+<span id="cb7-120"><a href="#cb7-120" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> r <span class="op">=</span> routeId <span class="op">==</span> <span class="kw">null</span> <span class="op">?</span> <span class="kw">null</span> <span class="op">:</span> byId[routeId]<span class="op">;</span></span>
+<span id="cb7-121"><a href="#cb7-121" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> caption <span class="op">=</span> <span class="bu">document</span><span class="op">.</span><span class="fu">getElementById</span>(<span class="st">"map-caption"</span>)<span class="op">;</span></span>
+<span id="cb7-122"><a href="#cb7-122" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (caption) {</span>
+<span id="cb7-123"><a href="#cb7-123" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (r <span class="op">==</span> <span class="kw">null</span>) caption<span class="op">.</span><span class="fu">replaceChildren</span>(routeList<span class="op">.</span><span class="at">length</span> <span class="op">?</span> <span class="st">"All routes are shown. Pick one to see its stops."</span> <span class="op">:</span> <span class="st">""</span>)<span class="op">;</span></span>
+<span id="cb7-124"><a href="#cb7-124" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span> caption<span class="op">.</span><span class="fu">replaceChildren</span>(</span>
+<span id="cb7-125"><a href="#cb7-125" aria-hidden="true" tabindex="-1"></a>      <span class="fu">bandIcon</span>(<span class="fu">band</span>(r<span class="op">.</span><span class="at">stats</span><span class="op">?.</span><span class="at">on_time_share_of_observed</span><span class="op">,</span> r<span class="op">.</span><span class="at">stats</span><span class="op">?.</span><span class="at">observed</span>))<span class="op">,</span></span>
+<span id="cb7-126"><a href="#cb7-126" aria-hidden="true" tabindex="-1"></a>      <span class="fu">h</span>(<span class="st">"strong"</span><span class="op">,</span> {}<span class="op">,</span> <span class="fu">routeTitle</span>(r))<span class="op">,</span> <span class="vs">`: </span><span class="sc">${</span><span class="fu">routeSummary</span>(r<span class="op">.</span><span class="at">stats</span>)<span class="sc">}</span><span class="vs">. `</span><span class="op">,</span></span>
+<span id="cb7-127"><a href="#cb7-127" aria-hidden="true" tabindex="-1"></a>      <span class="fu">h</span>(<span class="st">"a"</span><span class="op">,</span> {<span class="dt">href</span><span class="op">:</span> <span class="st">"#route-detail"</span>}<span class="op">,</span> <span class="st">"Stop-by-stop details"</span>))<span class="op">;</span></span>
+<span id="cb7-128"><a href="#cb7-128" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb7-129"><a href="#cb7-129" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> slug <span class="op">=</span> r <span class="op">==</span> <span class="kw">null</span> <span class="op">?</span> <span class="st">""</span> <span class="op">:</span> <span class="vs">`#</span><span class="sc">${</span><span class="fu">routeSlug</span>(r<span class="op">,</span> routeId)<span class="sc">}</span><span class="vs">`</span><span class="op">;</span></span>
+<span id="cb7-130"><a href="#cb7-130" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (location<span class="op">.</span><span class="at">hash</span> <span class="op">!==</span> slug) {</span>
+<span id="cb7-131"><a href="#cb7-131" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> address <span class="op">=</span> <span class="vs">`</span><span class="sc">${</span>location<span class="op">.</span><span class="at">pathname</span><span class="sc">}${</span>location<span class="op">.</span><span class="at">search</span><span class="sc">}${</span>slug<span class="sc">}</span><span class="vs">`</span><span class="op">;</span></span>
+<span id="cb7-132"><a href="#cb7-132" aria-hidden="true" tabindex="-1"></a>    <span class="co">// An address that names no route is tidied in place; a pick is a step</span></span>
+<span id="cb7-133"><a href="#cb7-133" aria-hidden="true" tabindex="-1"></a>    <span class="co">// the Back button can undo.</span></span>
+<span id="cb7-134"><a href="#cb7-134" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (r <span class="op">==</span> <span class="kw">null</span> <span class="op">&amp;&amp;</span> <span class="fu">routeFromHash</span>(routeList) <span class="op">==</span> <span class="kw">null</span>) history<span class="op">.</span><span class="fu">replaceState</span>(<span class="kw">null</span><span class="op">,</span> <span class="st">""</span><span class="op">,</span> address)<span class="op">;</span></span>
+<span id="cb7-135"><a href="#cb7-135" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span> history<span class="op">.</span><span class="fu">pushState</span>(<span class="kw">null</span><span class="op">,</span> <span class="st">""</span><span class="op">,</span> address)<span class="op">;</span></span>
+<span id="cb7-136"><a href="#cb7-136" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb7-137"><a href="#cb7-137" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<div class="cell-output cell-output-display hidden">
+<div id="ojs-cell-7" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb8" data-startfrom="142" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 141;"><span id="cb8-142"><a href="#cb8-142" aria-hidden="true" tabindex="-1"></a><span class="fu">guard</span>(() <span class="kw">=&gt;</span> {</span>
+<span id="cb8-143"><a href="#cb8-143" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (recent <span class="op">==</span> <span class="kw">null</span>) <span class="cf">return</span> <span class="fu">emptyNote</span>(<span class="st">"unavailable"</span><span class="op">,</span> <span class="st">"The route figures"</span>)<span class="op">;</span></span>
+<span id="cb8-144"><a href="#cb8-144" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> span <span class="op">=</span> recent<span class="op">.</span><span class="at">days</span> <span class="op">===</span> <span class="dv">1</span></span>
+<span id="cb8-145"><a href="#cb8-145" aria-hidden="true" tabindex="-1"></a>    <span class="op">?</span> <span class="vs">`These figures cover </span><span class="sc">${</span><span class="fu">longDate</span>(recent<span class="op">.</span><span class="at">last_service_date</span>)<span class="sc">}</span><span class="vs">.`</span></span>
+<span id="cb8-146"><a href="#cb8-146" aria-hidden="true" tabindex="-1"></a>    <span class="op">:</span> <span class="vs">`These figures cover the </span><span class="sc">${</span>recent<span class="op">.</span><span class="at">days</span><span class="sc">}</span><span class="vs"> days from </span><span class="sc">${</span><span class="fu">longDate</span>(recent<span class="op">.</span><span class="at">first_service_date</span>)<span class="sc">}</span><span class="vs"> to </span><span class="sc">${</span><span class="fu">longDate</span>(recent<span class="op">.</span><span class="at">last_service_date</span>)<span class="sc">}</span><span class="vs">.`</span><span class="op">;</span></span>
+<span id="cb8-147"><a href="#cb8-147" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> idle <span class="op">=</span> recent<span class="op">.</span><span class="at">days_without_service</span><span class="op">?.</span><span class="at">length</span></span>
+<span id="cb8-148"><a href="#cb8-148" aria-hidden="true" tabindex="-1"></a>    <span class="op">?</span> <span class="vs">` Days with no service are left out (</span><span class="sc">${</span>recent<span class="op">.</span><span class="at">days_without_service</span><span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> <span class="fu">longDate</span>(d))<span class="op">.</span><span class="fu">join</span>(<span class="st">", "</span>)<span class="sc">}</span><span class="vs">).`</span> <span class="op">:</span> <span class="st">""</span><span class="op">;</span></span>
+<span id="cb8-149"><a href="#cb8-149" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> change <span class="op">=</span> recent<span class="op">.</span><span class="at">schedule_change</span></span>
+<span id="cb8-150"><a href="#cb8-150" aria-hidden="true" tabindex="-1"></a>    <span class="op">?</span> <span class="vs">` Island Transit changed its schedule on </span><span class="sc">${</span><span class="fu">longDate</span>(recent<span class="op">.</span><span class="at">schedule_change</span><span class="op">.</span><span class="at">effective</span>)<span class="sc">}</span><span class="vs">, so these figures start over from that day.`</span> <span class="op">:</span> <span class="st">""</span><span class="op">;</span></span>
+<span id="cb8-151"><a href="#cb8-151" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">h</span>(<span class="st">"p"</span><span class="op">,</span> {<span class="dt">class</span><span class="op">:</span> <span class="st">"note"</span>}<span class="op">,</span> span<span class="op">,</span> idle<span class="op">,</span> change)<span class="op">;</span></span>
+<span id="cb8-152"><a href="#cb8-152" aria-hidden="true" tabindex="-1"></a>}<span class="op">,</span> <span class="st">"The route figures"</span>)</span></code></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-8" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<div id="route-detail" tabindex="-1">
+<div class="cell hidden">
+<div class="sourceCode cell-code hidden" id="cb9" data-startfrom="159" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 158;"><span id="cb9-159"><a href="#cb9-159" aria-hidden="true" tabindex="-1"></a>selected <span class="op">=</span> routeId <span class="op">==</span> <span class="kw">null</span> <span class="op">?</span> <span class="kw">null</span> <span class="op">:</span> byId[routeId] <span class="op">??</span> <span class="kw">null</span></span></code></pre></div>
+<div class="cell-output cell-output-display hidden">
+<div id="ojs-cell-9" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb10" data-startfrom="164" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 163;"><span id="cb10-164"><a href="#cb10-164" aria-hidden="true" tabindex="-1"></a><span class="fu">guard</span>(() <span class="kw">=&gt;</span> selected <span class="op">==</span> <span class="kw">null</span> <span class="op">?</span> <span class="fu">overview</span>() <span class="op">:</span> <span class="fu">detail</span>(selected<span class="op">,</span> selected<span class="op">.</span><span class="at">stats</span>)<span class="op">,</span> <span class="st">"This route's figures"</span>)</span></code></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-10" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell hidden">
+<div class="sourceCode cell-code hidden" id="cb11" data-startfrom="172" data-source-offset="-0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 171;"><span id="cb11-172"><a href="#cb11-172" aria-hidden="true" tabindex="-1"></a>overview <span class="op">=</span> () <span class="kw">=&gt;</span> {</span>
+<span id="cb11-173"><a href="#cb11-173" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (routeList<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span> <span class="fu">emptyNote</span>(<span class="st">"unavailable"</span><span class="op">,</span> <span class="st">"The list of routes"</span>)<span class="op">;</span></span>
+<span id="cb11-174"><a href="#cb11-174" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> rows <span class="op">=</span> routeList<span class="op">.</span><span class="fu">map</span>(r <span class="kw">=&gt;</span> {</span>
+<span id="cb11-175"><a href="#cb11-175" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> s <span class="op">=</span> r<span class="op">.</span><span class="at">stats</span><span class="op">;</span></span>
+<span id="cb11-176"><a href="#cb11-176" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
+<span id="cb11-177"><a href="#cb11-177" aria-hidden="true" tabindex="-1"></a>      <span class="dt">route</span><span class="op">:</span> r<span class="op">,</span> <span class="dt">name</span><span class="op">:</span> <span class="fu">routeTitle</span>(r)<span class="op">,</span> <span class="dt">where</span><span class="op">:</span> <span class="fu">routeSub</span>(r)<span class="op">,</span></span>
+<span id="cb11-178"><a href="#cb11-178" aria-hidden="true" tabindex="-1"></a>      <span class="dt">on_time</span><span class="op">:</span> s<span class="op">?.</span><span class="at">on_time_share_of_observed</span> <span class="op">??</span> <span class="kw">null</span><span class="op">,</span></span>
+<span id="cb11-179"><a href="#cb11-179" aria-hidden="true" tabindex="-1"></a>      <span class="dt">typical</span><span class="op">:</span> s<span class="op">?.</span><span class="at">deviation_s_median</span> <span class="op">??</span> <span class="kw">null</span><span class="op">,</span></span>
+<span id="cb11-180"><a href="#cb11-180" aria-hidden="true" tabindex="-1"></a>      <span class="dt">seen</span><span class="op">:</span> s<span class="op">?.</span><span class="at">observed</span> <span class="op">??</span> <span class="dv">0</span><span class="op">,</span></span>
+<span id="cb11-181"><a href="#cb11-181" aria-hidden="true" tabindex="-1"></a>      <span class="dt">band</span><span class="op">:</span> <span class="fu">band</span>(s<span class="op">?.</span><span class="at">on_time_share_of_observed</span><span class="op">,</span> s<span class="op">?.</span><span class="at">observed</span>)<span class="op">,</span></span>
+<span id="cb11-182"><a href="#cb11-182" aria-hidden="true" tabindex="-1"></a>    }<span class="op">;</span></span>
+<span id="cb11-183"><a href="#cb11-183" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb11-184"><a href="#cb11-184" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;h2&gt;All routes&lt;/h2&gt;</span></span>
+<span id="cb11-185"><a href="#cb11-185" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;p class="note"&gt;We don't rate a route until we've seen at least </span><span class="sc">${</span>MIN_OBSERVED<span class="sc">}</span><span class="vs"> of its departures.&lt;/p&gt;</span></span>
+<span id="cb11-186"><a href="#cb11-186" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>ch<span class="op">.</span><span class="fu">table</span>(rows<span class="op">,</span> {</span>
+<span id="cb11-187"><a href="#cb11-187" aria-hidden="true" tabindex="-1"></a>      <span class="dt">caption</span><span class="op">:</span> <span class="st">"On-time figures for every route"</span><span class="op">,</span></span>
+<span id="cb11-188"><a href="#cb11-188" aria-hidden="true" tabindex="-1"></a>      <span class="dt">sort</span><span class="op">:</span> {<span class="dt">key</span><span class="op">:</span> <span class="st">"seen"</span><span class="op">,</span> <span class="dt">descending</span><span class="op">:</span> <span class="kw">true</span>}<span class="op">,</span> <span class="dt">pageSize</span><span class="op">:</span> <span class="dv">40</span><span class="op">,</span></span>
+<span id="cb11-189"><a href="#cb11-189" aria-hidden="true" tabindex="-1"></a>      <span class="dt">columns</span><span class="op">:</span> [</span>
+<span id="cb11-190"><a href="#cb11-190" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"name"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Route"</span><span class="op">,</span> <span class="dt">sortValue</span><span class="op">:</span> r <span class="kw">=&gt;</span> routeList<span class="op">.</span><span class="fu">indexOf</span>(r<span class="op">.</span><span class="at">route</span>)<span class="op">,</span></span>
+<span id="cb11-191"><a href="#cb11-191" aria-hidden="true" tabindex="-1"></a>         <span class="dt">format</span><span class="op">:</span> (v<span class="op">,</span> r) <span class="kw">=&gt;</span> <span class="fu">h</span>(<span class="st">"span"</span><span class="op">,</span> {}<span class="op">,</span> <span class="fu">h</span>(<span class="st">"a"</span><span class="op">,</span> {<span class="dt">href</span><span class="op">:</span> <span class="vs">`#</span><span class="sc">${</span><span class="fu">routeSlug</span>(r<span class="op">.</span><span class="at">route</span><span class="op">,</span> r<span class="op">.</span><span class="at">route</span><span class="op">.</span><span class="at">route_id</span>)<span class="sc">}</span><span class="vs">`</span>}<span class="op">,</span> v)<span class="op">,</span> <span class="fu">ferryTag</span>(ferry<span class="op">.</span><span class="fu">get</span>(r<span class="op">.</span><span class="at">route</span><span class="op">.</span><span class="at">route_id</span>)))}<span class="op">,</span></span>
+<span id="cb11-192"><a href="#cb11-192" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"where"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Serves"</span>}<span class="op">,</span></span>
+<span id="cb11-193"><a href="#cb11-193" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"on_time"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"On time"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">pct</span>(v)}<span class="op">,</span></span>
+<span id="cb11-194"><a href="#cb11-194" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"typical"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Typical departure"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">lateness</span>(v)}<span class="op">,</span></span>
+<span id="cb11-195"><a href="#cb11-195" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"seen"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Departures seen"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> count}<span class="op">,</span></span>
+<span id="cb11-196"><a href="#cb11-196" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"band"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Band"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> b <span class="kw">=&gt;</span> <span class="fu">bandTag</span>(b)<span class="op">,</span> <span class="dt">sortValue</span><span class="op">:</span> r <span class="kw">=&gt;</span> r<span class="op">.</span><span class="at">band</span><span class="op">.</span><span class="at">rank</span> <span class="op">*</span> <span class="dv">10</span> <span class="op">+</span> (r<span class="op">.</span><span class="at">on_time</span> <span class="op">??</span> <span class="dv">0</span>)}<span class="op">,</span></span>
+<span id="cb11-197"><a href="#cb11-197" aria-hidden="true" tabindex="-1"></a>      ]<span class="op">,</span></span>
+<span id="cb11-198"><a href="#cb11-198" aria-hidden="true" tabindex="-1"></a>    })<span class="sc">}</span><span class="vs">`</span><span class="op">;</span></span>
+<span id="cb11-199"><a href="#cb11-199" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-200"><a href="#cb11-200" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-201"><a href="#cb11-201" aria-hidden="true" tabindex="-1"></a>detail <span class="op">=</span> (r<span class="op">,</span> s) <span class="kw">=&gt;</span> {</span>
+<span id="cb11-202"><a href="#cb11-202" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> terminals <span class="op">=</span> ferry<span class="op">.</span><span class="fu">get</span>(r<span class="op">.</span><span class="at">route_id</span>)<span class="op">;</span></span>
+<span id="cb11-203"><a href="#cb11-203" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> ferryNote <span class="op">=</span> terminals <span class="op">?</span> <span class="fu">html</span><span class="vs">`&lt;p class="note"&gt;This route stops </span><span class="sc">${</span><span class="fu">ferryWhere</span>(terminals)<span class="sc">}</span><span class="vs">: </span><span class="sc">${</span>terminals<span class="op">.</span><span class="fu">map</span>((t<span class="op">,</span> i) <span class="kw">=&gt;</span> <span class="fu">html</span><span class="vs">`</span><span class="sc">${</span>i <span class="op">?</span> <span class="st">" and "</span> <span class="op">:</span> <span class="st">""</span><span class="sc">}</span><span class="vs">&lt;a href="stops.html#</span><span class="sc">${</span><span class="pp">encodeURIComponent</span>(t<span class="op">.</span><span class="at">stop_id</span>)<span class="sc">}</span><span class="vs">"&gt;</span><span class="sc">${</span>t<span class="op">.</span><span class="at">stop_name</span><span class="sc">}</span><span class="vs">&lt;/a&gt;`</span>)<span class="sc">}</span><span class="vs">, for the </span><span class="sc">${</span>terminals<span class="op">.</span><span class="fu">map</span>(t <span class="kw">=&gt;</span> t<span class="op">.</span><span class="at">ferry_route</span>)<span class="op">.</span><span class="fu">join</span>(<span class="st">" and "</span>)<span class="sc">}</span><span class="vs"> </span><span class="sc">${</span>terminals<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">1</span> <span class="op">?</span> <span class="st">"ferry"</span> <span class="op">:</span> <span class="st">"ferries"</span><span class="sc">}</span><span class="vs">.&lt;/p&gt;`</span> <span class="op">:</span> <span class="st">""</span><span class="op">;</span></span>
+<span id="cb11-204"><a href="#cb11-204" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> title <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;h2 class="route-title"&gt;</span><span class="sc">${</span><span class="fu">routeTitle</span>(r)<span class="sc">}</span><span class="vs"> &lt;span class="route-sub"&gt;</span><span class="sc">${</span><span class="fu">routeSub</span>(r)<span class="sc">}</span><span class="vs">&lt;/span&gt;</span><span class="sc">${</span><span class="fu">ferryTag</span>(terminals)<span class="sc">}</span><span class="vs">&lt;/h2&gt;</span><span class="sc">${</span>ferryNote<span class="sc">}</span><span class="vs">`</span><span class="op">;</span></span>
+<span id="cb11-205"><a href="#cb11-205" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (s <span class="op">==</span> <span class="kw">null</span>) <span class="cf">return</span> <span class="fu">html</span><span class="vs">`</span><span class="sc">${</span>title<span class="sc">}</span></span>
+<span id="cb11-206"><a href="#cb11-206" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;p class="empty"&gt;None of this route's timepoint departures were scheduled during this period.&lt;/p&gt;`</span><span class="op">;</span></span>
+<span id="cb11-207"><a href="#cb11-207" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> b <span class="op">=</span> <span class="fu">band</span>(s<span class="op">.</span><span class="at">on_time_share_of_observed</span><span class="op">,</span> s<span class="op">.</span><span class="at">observed</span>)<span class="op">;</span></span>
+<span id="cb11-208"><a href="#cb11-208" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">html</span><span class="vs">`</span><span class="sc">${</span>title<span class="sc">}</span></span>
+<span id="cb11-209"><a href="#cb11-209" aria-hidden="true" tabindex="-1"></a><span class="vs">  </span><span class="sc">${</span><span class="fu">stats</span>([</span>
+<span id="cb11-210"><a href="#cb11-210" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">big</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Departures on time"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="fu">pct</span>(s<span class="op">.</span><span class="at">on_time_share_of_observed</span>)<span class="op">,</span> <span class="dt">note</span><span class="op">:</span> <span class="fu">bandTag</span>(b)}<span class="op">,</span></span>
+<span id="cb11-211"><a href="#cb11-211" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">label</span><span class="op">:</span> <span class="st">"Typical departure"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="fu">lateness</span>(s<span class="op">.</span><span class="at">deviation_s_median</span>)<span class="op">,</span></span>
+<span id="cb11-212"><a href="#cb11-212" aria-hidden="true" tabindex="-1"></a>     <span class="dt">note</span><span class="op">:</span> s<span class="op">.</span><span class="at">deviation_s_p25</span> <span class="op">==</span> <span class="kw">null</span> <span class="op">?</span> <span class="kw">null</span> <span class="op">:</span> <span class="vs">`Half of departures fell between </span><span class="sc">${</span><span class="fu">lateness</span>(s<span class="op">.</span><span class="at">deviation_s_p25</span>)<span class="sc">}</span><span class="vs"> and </span><span class="sc">${</span><span class="fu">lateness</span>(s<span class="op">.</span><span class="at">deviation_s_p75</span>)<span class="sc">}</span><span class="vs">.`</span>}<span class="op">,</span></span>
+<span id="cb11-213"><a href="#cb11-213" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">label</span><span class="op">:</span> <span class="st">"Departures seen"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="vs">`</span><span class="sc">${</span><span class="fu">count</span>(s<span class="op">.</span><span class="at">observed</span>)<span class="sc">}</span><span class="vs"> of </span><span class="sc">${</span><span class="fu">count</span>(s<span class="op">.</span><span class="at">scheduled</span>)<span class="sc">}</span><span class="vs">`</span><span class="op">,</span></span>
+<span id="cb11-214"><a href="#cb11-214" aria-hidden="true" tabindex="-1"></a>     <span class="dt">note</span><span class="op">:</span> <span class="st">"We couldn't put a time on the others, most often because of a gap in the bus's tracking."</span>}<span class="op">,</span></span>
+<span id="cb11-215"><a href="#cb11-215" aria-hidden="true" tabindex="-1"></a>  ])<span class="sc">}</span></span>
+<span id="cb11-216"><a href="#cb11-216" aria-hidden="true" tabindex="-1"></a><span class="vs">  </span><span class="sc">${</span><span class="fu">stopChart</span>(s)<span class="sc">}</span></span>
+<span id="cb11-217"><a href="#cb11-217" aria-hidden="true" tabindex="-1"></a><span class="vs">  </span><span class="sc">${</span><span class="fu">trendChart</span>(s)<span class="sc">}</span><span class="vs">`</span><span class="op">;</span></span>
+<span id="cb11-218"><a href="#cb11-218" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-219"><a href="#cb11-219" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-220"><a href="#cb11-220" aria-hidden="true" tabindex="-1"></a>stopChart <span class="op">=</span> (s) <span class="kw">=&gt;</span> {</span>
+<span id="cb11-221"><a href="#cb11-221" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> stops <span class="op">=</span> (s<span class="op">.</span><span class="at">stops</span> <span class="op">??</span> [])<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">deviations_counted</span> <span class="op">&gt;</span> <span class="dv">0</span> <span class="op">&amp;&amp;</span> d<span class="op">.</span><span class="at">deviation_s_median</span> <span class="op">!=</span> <span class="kw">null</span>)<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> ({</span>
+<span id="cb11-222"><a href="#cb11-222" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span>d<span class="op">,</span> <span class="dt">med</span><span class="op">:</span> d<span class="op">.</span><span class="at">deviation_s_median</span> <span class="op">/</span> <span class="dv">60</span><span class="op">,</span> <span class="dt">lo</span><span class="op">:</span> (d<span class="op">.</span><span class="at">deviation_s_p25</span> <span class="op">??</span> d<span class="op">.</span><span class="at">deviation_s_median</span>) <span class="op">/</span> <span class="dv">60</span><span class="op">,</span></span>
+<span id="cb11-223"><a href="#cb11-223" aria-hidden="true" tabindex="-1"></a>    <span class="dt">hi</span><span class="op">:</span> (d<span class="op">.</span><span class="at">deviation_s_p75</span> <span class="op">??</span> d<span class="op">.</span><span class="at">deviation_s_median</span>) <span class="op">/</span> <span class="dv">60</span><span class="op">,</span></span>
+<span id="cb11-224"><a href="#cb11-224" aria-hidden="true" tabindex="-1"></a>    <span class="dt">band</span><span class="op">:</span> <span class="fu">band</span>(d<span class="op">.</span><span class="at">on_time_share_of_observed</span><span class="op">,</span> d<span class="op">.</span><span class="at">observed</span>)}))<span class="op">;</span></span>
+<span id="cb11-225"><a href="#cb11-225" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (stops<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;h3&gt;Stop by stop&lt;/h3&gt;&lt;p class="empty"&gt;No stop on this route has enough departures yet.&lt;/p&gt;`</span><span class="op">;</span></span>
+<span id="cb11-226"><a href="#cb11-226" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> chart <span class="op">=</span> ch<span class="op">.</span><span class="fu">dotRange</span>(stops<span class="op">,</span> {</span>
+<span id="cb11-227"><a href="#cb11-227" aria-hidden="true" tabindex="-1"></a>      <span class="dt">label</span><span class="op">:</span> <span class="st">"name"</span><span class="op">,</span> <span class="dt">mid</span><span class="op">:</span> <span class="st">"med"</span><span class="op">,</span> <span class="dt">lo</span><span class="op">:</span> <span class="st">"lo"</span><span class="op">,</span> <span class="dt">hi</span><span class="op">:</span> <span class="st">"hi"</span><span class="op">,</span> <span class="dt">band</span><span class="op">:</span> <span class="st">"band"</span><span class="op">,</span> <span class="dt">window</span><span class="op">:</span> [<span class="op">-</span><span class="dv">1</span><span class="op">,</span> <span class="dv">5</span>]<span class="op">,</span></span>
+<span id="cb11-228"><a href="#cb11-228" aria-hidden="true" tabindex="-1"></a>      <span class="dt">text</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">band</span><span class="op">.</span><span class="at">key</span> <span class="op">===</span> <span class="st">"none"</span> <span class="op">?</span> <span class="st">"–"</span> <span class="op">:</span> <span class="fu">pct</span>(d<span class="op">.</span><span class="at">on_time_share_of_observed</span>)<span class="op">,</span></span>
+<span id="cb11-229"><a href="#cb11-229" aria-hidden="true" tabindex="-1"></a>      <span class="dt">axisLabel</span><span class="op">:</span> <span class="st">"Minutes late (negative: early)"</span><span class="op">,</span></span>
+<span id="cb11-230"><a href="#cb11-230" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ariaLabel</span><span class="op">:</span> <span class="st">"Typical departure at each timepoint stop, in minutes late"</span><span class="op">,</span></span>
+<span id="cb11-231"><a href="#cb11-231" aria-hidden="true" tabindex="-1"></a>      <span class="dt">describe</span><span class="op">:</span> stops<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> <span class="vs">`</span><span class="sc">${</span>d<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs">: </span><span class="sc">${</span><span class="fu">lateness</span>(d<span class="op">.</span><span class="at">deviation_s_median</span>)<span class="sc">}</span><span class="vs">, </span><span class="sc">${</span><span class="fu">pct</span>(d<span class="op">.</span><span class="at">on_time_share_of_observed</span>)<span class="sc">}</span><span class="vs"> on time`</span>)<span class="op">.</span><span class="fu">join</span>(<span class="st">"; "</span>)<span class="op">,</span></span>
+<span id="cb11-232"><a href="#cb11-232" aria-hidden="true" tabindex="-1"></a>      <span class="dt">tip</span><span class="op">:</span> d <span class="kw">=&gt;</span> <span class="vs">`</span><span class="sc">${</span>d<span class="op">.</span><span class="at">name</span><span class="sc">}\n</span><span class="vs">Typically </span><span class="sc">${</span><span class="fu">lateness</span>(d<span class="op">.</span><span class="at">deviation_s_median</span>)<span class="sc">}\n${</span><span class="fu">pct</span>(d<span class="op">.</span><span class="at">on_time_share_of_observed</span>)<span class="sc">}</span><span class="vs"> on time (</span><span class="sc">${</span><span class="fu">plural</span>(d<span class="op">.</span><span class="at">observed</span><span class="op">,</span> <span class="st">"departure"</span>)<span class="sc">}</span><span class="vs"> seen)`</span><span class="op">,</span></span>
+<span id="cb11-233"><a href="#cb11-233" aria-hidden="true" tabindex="-1"></a>      <span class="dt">onPoint</span><span class="op">:</span> d <span class="kw">=&gt;</span> linked<span class="op">.</span><span class="at">map</span><span class="op">?.</span><span class="fu">highlightStop</span>(d<span class="op">?.</span><span class="at">stop_id</span> <span class="op">??</span> <span class="kw">null</span>)<span class="op">,</span></span>
+<span id="cb11-234"><a href="#cb11-234" aria-hidden="true" tabindex="-1"></a>    })<span class="op">;</span></span>
+<span id="cb11-235"><a href="#cb11-235" aria-hidden="true" tabindex="-1"></a>  linked<span class="op">.</span><span class="at">chart</span> <span class="op">=</span> chart<span class="op">;</span></span>
+<span id="cb11-236"><a href="#cb11-236" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;h3&gt;Stop by stop&lt;/h3&gt;</span></span>
+<span id="cb11-237"><a href="#cb11-237" aria-hidden="true" tabindex="-1"></a><span class="vs">  </span><span class="sc">${</span>ch<span class="op">.</span><span class="fu">figure</span>({</span>
+<span id="cb11-238"><a href="#cb11-238" aria-hidden="true" tabindex="-1"></a>    <span class="dt">note</span><span class="op">:</span> <span class="st">"Each mark shows the typical departure at that stop, and the gray bar covers the middle half of all departures there. Anything inside the shaded band counts as on time. The figure at the right is the share of departures that were on time."</span><span class="op">,</span></span>
+<span id="cb11-239"><a href="#cb11-239" aria-hidden="true" tabindex="-1"></a>    chart<span class="op">,</span></span>
+<span id="cb11-240"><a href="#cb11-240" aria-hidden="true" tabindex="-1"></a>    <span class="dt">methods</span><span class="op">:</span> <span class="st">"on-time-performance"</span><span class="op">,</span></span>
+<span id="cb11-241"><a href="#cb11-241" aria-hidden="true" tabindex="-1"></a>    <span class="dt">tableLabel</span><span class="op">:</span> <span class="st">"Show the stops as a table"</span><span class="op">,</span></span>
+<span id="cb11-242"><a href="#cb11-242" aria-hidden="true" tabindex="-1"></a>    <span class="dt">table</span><span class="op">:</span> ch<span class="op">.</span><span class="fu">table</span>(stops<span class="op">,</span> {</span>
+<span id="cb11-243"><a href="#cb11-243" aria-hidden="true" tabindex="-1"></a>      <span class="dt">caption</span><span class="op">:</span> <span class="st">"On-time figures for each timepoint stop on this route"</span><span class="op">,</span></span>
+<span id="cb11-244"><a href="#cb11-244" aria-hidden="true" tabindex="-1"></a>      <span class="dt">columns</span><span class="op">:</span> [</span>
+<span id="cb11-245"><a href="#cb11-245" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"name"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Stop"</span><span class="op">,</span> <span class="dt">sortValue</span><span class="op">:</span> d <span class="kw">=&gt;</span> stops<span class="op">.</span><span class="fu">indexOf</span>(d)}<span class="op">,</span></span>
+<span id="cb11-246"><a href="#cb11-246" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"on_time_share_of_observed"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"On time"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">pct</span>(v)}<span class="op">,</span></span>
+<span id="cb11-247"><a href="#cb11-247" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"deviation_s_median"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Typical departure"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">lateness</span>(v)}<span class="op">,</span></span>
+<span id="cb11-248"><a href="#cb11-248" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"observed"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Seen"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> count}<span class="op">,</span></span>
+<span id="cb11-249"><a href="#cb11-249" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"scheduled"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Scheduled"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> count}<span class="op">,</span></span>
+<span id="cb11-250"><a href="#cb11-250" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"band"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Band"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> b <span class="kw">=&gt;</span> <span class="fu">bandTag</span>(b)<span class="op">,</span> <span class="dt">sortValue</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">band</span><span class="op">.</span><span class="at">rank</span> <span class="op">*</span> <span class="dv">10</span> <span class="op">+</span> (d<span class="op">.</span><span class="at">on_time_share_of_observed</span> <span class="op">??</span> <span class="dv">0</span>)}<span class="op">,</span></span>
+<span id="cb11-251"><a href="#cb11-251" aria-hidden="true" tabindex="-1"></a>      ]<span class="op">,</span></span>
+<span id="cb11-252"><a href="#cb11-252" aria-hidden="true" tabindex="-1"></a>    })<span class="op">,</span></span>
+<span id="cb11-253"><a href="#cb11-253" aria-hidden="true" tabindex="-1"></a>  })<span class="sc">}</span><span class="vs">`</span><span class="op">;</span></span>
+<span id="cb11-254"><a href="#cb11-254" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-255"><a href="#cb11-255" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-256"><a href="#cb11-256" aria-hidden="true" tabindex="-1"></a>trendChart <span class="op">=</span> (s) <span class="kw">=&gt;</span> {</span>
+<span id="cb11-257"><a href="#cb11-257" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> days <span class="op">=</span> <span class="fu">withDates</span>(s<span class="op">.</span><span class="at">daily</span> <span class="op">??</span> [])<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">on_time_share_of_observed</span> <span class="op">!=</span> <span class="kw">null</span>)<span class="op">;</span></span>
+<span id="cb11-258"><a href="#cb11-258" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (days<span class="op">.</span><span class="at">length</span> <span class="op">&lt;</span> <span class="dv">2</span>) <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;h3&gt;Day by day&lt;/h3&gt;</span><span class="sc">${</span><span class="fu">emptyNote</span>(<span class="st">"one-day"</span>)<span class="sc">}</span><span class="vs">`</span><span class="op">;</span></span>
+<span id="cb11-259"><a href="#cb11-259" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;h3&gt;Day by day&lt;/h3&gt;</span><span class="sc">${</span>ch<span class="op">.</span><span class="fu">figure</span>({</span>
+<span id="cb11-260"><a href="#cb11-260" aria-hidden="true" tabindex="-1"></a>    <span class="dt">chart</span><span class="op">:</span> ch<span class="op">.</span><span class="fu">trend</span>(days<span class="op">,</span> {</span>
+<span id="cb11-261"><a href="#cb11-261" aria-hidden="true" tabindex="-1"></a>      <span class="dt">y</span><span class="op">:</span> <span class="st">"on_time_share_of_observed"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">pct</span>(v)<span class="op">,</span> <span class="dt">yLabel</span><span class="op">:</span> <span class="st">"On time"</span><span class="op">,</span></span>
+<span id="cb11-262"><a href="#cb11-262" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ariaLabel</span><span class="op">:</span> <span class="st">"Share of this route's departures on time, by service day"</span><span class="op">,</span></span>
+<span id="cb11-263"><a href="#cb11-263" aria-hidden="true" tabindex="-1"></a>      <span class="dt">describe</span><span class="op">:</span> <span class="vs">`From </span><span class="sc">${</span><span class="fu">longDate</span>(days[<span class="dv">0</span>]<span class="op">.</span><span class="at">day</span>)<span class="sc">}</span><span class="vs"> to </span><span class="sc">${</span><span class="fu">longDate</span>(days<span class="op">.</span><span class="fu">at</span>(<span class="op">-</span><span class="dv">1</span>)<span class="op">.</span><span class="at">day</span>)<span class="sc">}</span><span class="vs">. On the latest day, </span><span class="sc">${</span><span class="fu">pct</span>(days<span class="op">.</span><span class="fu">at</span>(<span class="op">-</span><span class="dv">1</span>)<span class="op">.</span><span class="at">on_time_share_of_observed</span>)<span class="sc">}</span><span class="vs"> of the departures seen were on time.`</span><span class="op">,</span></span>
+<span id="cb11-264"><a href="#cb11-264" aria-hidden="true" tabindex="-1"></a>      <span class="dt">tip</span><span class="op">:</span> d <span class="kw">=&gt;</span> <span class="vs">`</span><span class="sc">${</span><span class="fu">longDate</span>(d<span class="op">.</span><span class="at">day</span>)<span class="sc">}\n${</span><span class="fu">pct</span>(d<span class="op">.</span><span class="at">on_time_share_of_observed</span>)<span class="sc">}</span><span class="vs"> on time</span><span class="sc">\n${</span><span class="fu">pct</span>(d<span class="op">.</span><span class="at">observed_share</span>)<span class="sc">}</span><span class="vs"> of departures seen`</span><span class="op">,</span></span>
+<span id="cb11-265"><a href="#cb11-265" aria-hidden="true" tabindex="-1"></a>    })<span class="op">,</span></span>
+<span id="cb11-266"><a href="#cb11-266" aria-hidden="true" tabindex="-1"></a>    <span class="dt">tableLabel</span><span class="op">:</span> <span class="st">"Show the days as a table"</span><span class="op">,</span></span>
+<span id="cb11-267"><a href="#cb11-267" aria-hidden="true" tabindex="-1"></a>    <span class="dt">table</span><span class="op">:</span> ch<span class="op">.</span><span class="fu">table</span>([<span class="op">...</span>days]<span class="op">.</span><span class="fu">reverse</span>()<span class="op">,</span> {</span>
+<span id="cb11-268"><a href="#cb11-268" aria-hidden="true" tabindex="-1"></a>      <span class="dt">caption</span><span class="op">:</span> <span class="st">"This route's on-time share by service day"</span><span class="op">,</span></span>
+<span id="cb11-269"><a href="#cb11-269" aria-hidden="true" tabindex="-1"></a>      <span class="dt">columns</span><span class="op">:</span> [</span>
+<span id="cb11-270"><a href="#cb11-270" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"day"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Service day"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">longDate</span>(v)}<span class="op">,</span></span>
+<span id="cb11-271"><a href="#cb11-271" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"on_time_share_of_observed"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"On time"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">pct</span>(v)}<span class="op">,</span></span>
+<span id="cb11-272"><a href="#cb11-272" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"observed_share"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Departures seen"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">pct</span>(v)}<span class="op">,</span></span>
+<span id="cb11-273"><a href="#cb11-273" aria-hidden="true" tabindex="-1"></a>      ]<span class="op">,</span></span>
+<span id="cb11-274"><a href="#cb11-274" aria-hidden="true" tabindex="-1"></a>    })<span class="op">,</span></span>
+<span id="cb11-275"><a href="#cb11-275" aria-hidden="true" tabindex="-1"></a>  })<span class="sc">}</span><span class="vs">`</span><span class="op">;</span></span>
+<span id="cb11-276"><a href="#cb11-276" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-11-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-11-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-11-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-11-4" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb12" data-startfrom="280" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 279;"><span id="cb12-280"><a href="#cb12-280" aria-hidden="true" tabindex="-1"></a><span class="fu">html</span><span class="vs">`&lt;p class="note"&gt;We calculate these figures ourselves from Island Transit's public data, so</span></span>
+<span id="cb12-281"><a href="#cb12-281" aria-hidden="true" tabindex="-1"></a><span class="vs">they aren't official Island Transit numbers. The &lt;a href="methods.html"&gt;Methods&lt;/a&gt; page</span></span>
+<span id="cb12-282"><a href="#cb12-282" aria-hidden="true" tabindex="-1"></a><span class="vs">explains how, and you can download &lt;a href="</span><span class="sc">${</span>DATA_RAW_URL<span class="sc">}</span><span class="vs">/ontime/recent.json"&gt;the data behind this page&lt;/a&gt;.&lt;/p&gt;`</span></span></code></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-12" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+
+
+
+</main> <!-- /main -->
+<script type="module" src="page.js"></script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImltcG9ydCB7anNvbiwgcGN0LCBjb3VudCwgYmFuZCwgcm91dGVUaXRsZSwgcm91dGVTdWIsIHJvdXRlT3JkZXIsIHJvdXRlU2x1Zywgcm91dGVGcm9tSGFzaCwgbGF0ZW5lc3MsIHBsdXJhbCwgbG9uZ0RhdGUsIHJvdXRlTWFwLCB3aXRoRGF0ZXMsIGJhbmRJY29uLCBiYW5kVGFnLCBiYW5kTGVnZW5kLCBlbXB0eU5vdGUsIGd1YXJkLCBzdGF0cywgaCwgTUlOX09CU0VSVkVELCBEQVRBX1VSTCwgREFUQV9SQVdfVVJMLCBmZXJyeVJvdXRlcywgZmVycnlUYWcsIGZlcnJ5V2hlcmV9IGZyb20gXCIuL2xpYi5qc1wiXG5pbXBvcnQge2RyYXdSb3V0ZU1hcCwgcm91dGVTdW1tYXJ5fSBmcm9tIFwiLi9tYXAuanNcIlxuaW1wb3J0IHttYWtlQ2hhcnRzfSBmcm9tIFwiLi9jaGFydHMuanNcIlxuaW1wb3J0IHtQbG90fSBmcm9tIFwiLi92ZW5kb3IvcGxvdC0wLjYuMTEvcGxvdC5qc1wiXG5jaCA9IG1ha2VDaGFydHMoe1Bsb3R9KVxuTCA9IHJlcXVpcmUobmV3IFVSTChcInZlbmRvci9sZWFmbGV0LTEuOS40L2xlYWZsZXQuanNcIiwgZG9jdW1lbnQuYmFzZVVSSSkuaHJlZilcbnJlY2VudCA9IGpzb24oXCJkYXRhL29udGltZS9yZWNlbnQuanNvblwiKVxuaGlnaCA9IGpzb24oXCJkYXRhL29udGltZS9oaWdobGlnaHRzLmpzb25cIilcbmZlcnJ5ID0gZmVycnlSb3V0ZXMoaGlnaClcbm1hcERhdGEgPSByb3V0ZU1hcChyZWNlbnQ/LnRpbWVwb2ludHMpXG5yb3V0ZUxpc3QgPSBtYXBEYXRhID09IG51bGwgfHwgIUFycmF5LmlzQXJyYXkobWFwRGF0YS5yb3V0ZXMpID8gW10gOiBtYXBEYXRhLnJvdXRlc1xuICAubWFwKHIgPT4gKHsuLi5yLCBzdGF0czogcmVjZW50Py5yb3V0ZXM/LltyLnJvdXRlX2lkXSA/PyBudWxsfSkpXG4gIC5zb3J0KHJvdXRlT3JkZXIpXG5ieUlkID0gT2JqZWN0LmZyb21FbnRyaWVzKHJvdXRlTGlzdC5tYXAociA9PiBbci5yb3V0ZV9pZCwgcl0pKVxucGljayA9IGlkID0+IHtcbiAgY29uc3QgdmlldyA9IHZpZXdvZiByb3V0ZUlkO1xuICBpZiAodmlldy52YWx1ZSA9PT0gaWQpIHJldHVybjtcbiAgdmlldy52YWx1ZSA9IGlkO1xuICB2aWV3LmRpc3BhdGNoRXZlbnQobmV3IEV2ZW50KFwiaW5wdXRcIiwge2J1YmJsZXM6IHRydWV9KSk7XG59XG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTIiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiIvLyBUaGUgcGlja2VyIHN0YXJ0cyBvbiB0aGUgcm91dGUgdGhlIGFkZHJlc3MgbmFtZXMgKHJvdXRlcy5odG1sIzYwKS4gSXQgaXNcbi8vIGJ1aWx0IG9uY2UsIHNvIHJlc2l6aW5nIHRoZSB3aW5kb3cgbmV2ZXIgcHV0cyBpdCBiYWNrLlxudmlld29mIHJvdXRlSWQgPSB7XG4gIGNvbnN0IG5hbWUgPSByID0+IFtyb3V0ZVRpdGxlKHIpLCByb3V0ZVN1YihyKV0uZmlsdGVyKEJvb2xlYW4pLmpvaW4oXCIgwrcgXCIpO1xuICBjb25zdCBzZWxlY3QgPSBoKFwic2VsZWN0XCIsIHtpZDogXCJyb3V0ZS1zZWxlY3RcIn0sXG4gICAgaChcIm9wdGlvblwiLCB7dmFsdWU6IFwiXCJ9LCBcIkFsbCByb3V0ZXNcIiksXG4gICAgLi4ucm91dGVMaXN0Lm1hcChyID0+IGgoXCJvcHRpb25cIiwge3ZhbHVlOiByLnJvdXRlX2lkfSwgbmFtZShyKSkpKTtcbiAgc2VsZWN0LnZhbHVlID0gcm91dGVGcm9tSGFzaChyb3V0ZUxpc3QpID8/IFwiXCI7XG4gIGNvbnN0IHBpY2tlciA9IGgoXCJkaXZcIiwge2NsYXNzOiBcInJvdXRlLXBpY2tlclwifSwgaChcImxhYmVsXCIsIHtmb3I6IFwicm91dGUtc2VsZWN0XCJ9LCBcIlJvdXRlXCIpLCBzZWxlY3QpO1xuICBPYmplY3QuZGVmaW5lUHJvcGVydHkocGlja2VyLCBcInZhbHVlXCIsIHtcbiAgICBnZXQ6ICgpID0+IHNlbGVjdC52YWx1ZSB8fCBudWxsLFxuICAgIHNldDogaWQgPT4geyBzZWxlY3QudmFsdWUgPSBpZCA/PyBcIlwiOyB9LFxuICB9KTtcbiAgcmV0dXJuIHBpY2tlcjtcbn1cbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMyIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Ii8vIFRoZSBtYXAgYW5kIHRoZSBzdG9wIGNoYXJ0IHBvaW50IGF0IHRoZSBzYW1lIHN0b3A6IGVhY2ggcHV0cyBpdHNlbGYgaGVyZS5cbmxpbmtlZCA9ICh7bWFwOiBudWxsLCBjaGFydDogbnVsbH0pXG5tYXBWaWV3ID0ge1xuICBpZiAocm91dGVMaXN0Lmxlbmd0aCA9PT0gMCkgcmV0dXJuIG51bGw7XG4gIGNvbnN0IHZpZXcgPSBkcmF3Um91dGVNYXAoTCwgbWFwRGF0YSwgcmVjZW50LCB7b25TZWxlY3Q6IHBpY2ssIG9uU3RvcDogaWQgPT4ge1xuICAgIGNvbnN0IHMgPSByZWNlbnQ/LnJvdXRlcz8uWyh2aWV3b2Ygcm91dGVJZCkudmFsdWVdPy5zdG9wcz8uZmluZCh4ID0+IHguc3RvcF9pZCA9PT0gaWQpO1xuICAgIGxpbmtlZC5jaGFydD8uaGlnaGxpZ2h0KHM/Lm5hbWUgPz8gbnVsbCk7XG4gIH19KTtcbiAgbGlua2VkLm1hcCA9IHZpZXc7XG4gIGludmFsaWRhdGlvbi50aGVuKCgpID0+IHZpZXcuZGVzdHJveSgpKTtcbiAgcmV0dXJuIHZpZXc7XG59XG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTQiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJtYXBWaWV3ID09IG51bGwgPyBlbXB0eU5vdGUoXCJ1bmF2YWlsYWJsZVwiLCBcIlRoZSByb3V0ZSBtYXBcIikgOiBtYXBWaWV3Lm5vZGVcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImJhbmRMZWdlbmQoe3RpdGxlOiByZWNlbnQgPT0gbnVsbCA/IFwiRGVwYXJ0dXJlcyBvbiB0aW1lXCIgOiBgRGVwYXJ0dXJlcyBvbiB0aW1lJHtyZWNlbnQuZGF5cyA+IDEgPyBgLCBsYXN0ICR7cmVjZW50LmRheXN9IGRheXNgIDogcmVjZW50LmRheXMgPT09IDEgPyBcIiwgbGF0ZXN0IGRheVwiIDogXCJcIn1gfSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNiIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Ii8vIEZvbGxvdyB0aGUgYWRkcmVzczogYSBsaW5rIHRvIGFub3RoZXIgcm91dGUgb24gdGhpcyBwYWdlIChyb3V0ZXMuaHRtbCM2MCksXG4vLyBvciB0aGUgQmFjayBidXR0b24uXG57XG4gIGNvbnN0IGZvbGxvdyA9ICgpID0+IHBpY2socm91dGVGcm9tSGFzaChyb3V0ZUxpc3QpKTtcbiAgYWRkRXZlbnRMaXN0ZW5lcihcImhhc2hjaGFuZ2VcIiwgZm9sbG93KTtcbiAgYWRkRXZlbnRMaXN0ZW5lcihcInBvcHN0YXRlXCIsIGZvbGxvdyk7XG4gIGludmFsaWRhdGlvbi50aGVuKCgpID0+IHtcbiAgICByZW1vdmVFdmVudExpc3RlbmVyKFwiaGFzaGNoYW5nZVwiLCBmb2xsb3cpO1xuICAgIHJlbW92ZUV2ZW50TGlzdGVuZXIoXCJwb3BzdGF0ZVwiLCBmb2xsb3cpO1xuICB9KTtcbn1cbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNyIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Ii8vIFNob3cgdGhlIHBpY2tlZCByb3V0ZSBvbiB0aGUgbWFwLCBzYXkgc28gdW5kZXIgaXQsIGFuZCBwdXQgaXQgaW4gdGhlXG4vLyBhZGRyZXNzIHNvIHRoZSBwYWdlIGNhbiBiZSBzaGFyZWQgYW5kIHRoZSBCYWNrIGJ1dHRvbiByZXR1cm5zIHRvIGFsbCByb3V0ZXMuXG57XG4gIG1hcFZpZXc/LnNldFNlbGVjdGVkKHJvdXRlSWQpO1xuICBjb25zdCByID0gcm91dGVJZCA9PSBudWxsID8gbnVsbCA6IGJ5SWRbcm91dGVJZF07XG4gIGNvbnN0IGNhcHRpb24gPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChcIm1hcC1jYXB0aW9uXCIpO1xuICBpZiAoY2FwdGlvbikge1xuICAgIGlmIChyID09IG51bGwpIGNhcHRpb24ucmVwbGFjZUNoaWxkcmVuKHJvdXRlTGlzdC5sZW5ndGggPyBcIkFsbCByb3V0ZXMgYXJlIHNob3duLiBQaWNrIG9uZSB0byBzZWUgaXRzIHN0b3BzLlwiIDogXCJcIik7XG4gICAgZWxzZSBjYXB0aW9uLnJlcGxhY2VDaGlsZHJlbihcbiAgICAgIGJhbmRJY29uKGJhbmQoci5zdGF0cz8ub25fdGltZV9zaGFyZV9vZl9vYnNlcnZlZCwgci5zdGF0cz8ub2JzZXJ2ZWQpKSxcbiAgICAgIGgoXCJzdHJvbmdcIiwge30sIHJvdXRlVGl0bGUocikpLCBgOiAke3JvdXRlU3VtbWFyeShyLnN0YXRzKX0uIGAsXG4gICAgICBoKFwiYVwiLCB7aHJlZjogXCIjcm91dGUtZGV0YWlsXCJ9LCBcIlN0b3AtYnktc3RvcCBkZXRhaWxzXCIpKTtcbiAgfVxuICBjb25zdCBzbHVnID0gciA9PSBudWxsID8gXCJcIiA6IGAjJHtyb3V0ZVNsdWcociwgcm91dGVJZCl9YDtcbiAgaWYgKGxvY2F0aW9uLmhhc2ggIT09IHNsdWcpIHtcbiAgICBjb25zdCBhZGRyZXNzID0gYCR7bG9jYXRpb24ucGF0aG5hbWV9JHtsb2NhdGlvbi5zZWFyY2h9JHtzbHVnfWA7XG4gICAgLy8gQW4gYWRkcmVzcyB0aGF0IG5hbWVzIG5vIHJvdXRlIGlzIHRpZGllZCBpbiBwbGFjZTsgYSBwaWNrIGlzIGEgc3RlcFxuICAgIC8vIHRoZSBCYWNrIGJ1dHRvbiBjYW4gdW5kby5cbiAgICBpZiAociA9PSBudWxsICYmIHJvdXRlRnJvbUhhc2gocm91dGVMaXN0KSA9PSBudWxsKSBoaXN0b3J5LnJlcGxhY2VTdGF0ZShudWxsLCBcIlwiLCBhZGRyZXNzKTtcbiAgICBlbHNlIGhpc3RvcnkucHVzaFN0YXRlKG51bGwsIFwiXCIsIGFkZHJlc3MpO1xuICB9XG59XG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTgiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJndWFyZCgoKSA9PiB7XG4gIGlmIChyZWNlbnQgPT0gbnVsbCkgcmV0dXJuIGVtcHR5Tm90ZShcInVuYXZhaWxhYmxlXCIsIFwiVGhlIHJvdXRlIGZpZ3VyZXNcIik7XG4gIGNvbnN0IHNwYW4gPSByZWNlbnQuZGF5cyA9PT0gMVxuICAgID8gYFRoZXNlIGZpZ3VyZXMgY292ZXIgJHtsb25nRGF0ZShyZWNlbnQubGFzdF9zZXJ2aWNlX2RhdGUpfS5gXG4gICAgOiBgVGhlc2UgZmlndXJlcyBjb3ZlciB0aGUgJHtyZWNlbnQuZGF5c30gZGF5cyBmcm9tICR7bG9uZ0RhdGUocmVjZW50LmZpcnN0X3NlcnZpY2VfZGF0ZSl9IHRvICR7bG9uZ0RhdGUocmVjZW50Lmxhc3Rfc2VydmljZV9kYXRlKX0uYDtcbiAgY29uc3QgaWRsZSA9IHJlY2VudC5kYXlzX3dpdGhvdXRfc2VydmljZT8ubGVuZ3RoXG4gICAgPyBgIERheXMgd2l0aCBubyBzZXJ2aWNlIGFyZSBsZWZ0IG91dCAoJHtyZWNlbnQuZGF5c193aXRob3V0X3NlcnZpY2UubWFwKGQgPT4gbG9uZ0RhdGUoZCkpLmpvaW4oXCIsIFwiKX0pLmAgOiBcIlwiO1xuICBjb25zdCBjaGFuZ2UgPSByZWNlbnQuc2NoZWR1bGVfY2hhbmdlXG4gICAgPyBgIElzbGFuZCBUcmFuc2l0IGNoYW5nZWQgaXRzIHNjaGVkdWxlIG9uICR7bG9uZ0RhdGUocmVjZW50LnNjaGVkdWxlX2NoYW5nZS5lZmZlY3RpdmUpfSwgc28gdGhlc2UgZmlndXJlcyBzdGFydCBvdmVyIGZyb20gdGhhdCBkYXkuYCA6IFwiXCI7XG4gIHJldHVybiBoKFwicFwiLCB7Y2xhc3M6IFwibm90ZVwifSwgc3BhbiwgaWRsZSwgY2hhbmdlKTtcbn0sIFwiVGhlIHJvdXRlIGZpZ3VyZXNcIilcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtOSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InNlbGVjdGVkID0gcm91dGVJZCA9PSBudWxsID8gbnVsbCA6IGJ5SWRbcm91dGVJZF0gPz8gbnVsbFxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0xMCIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Imd1YXJkKCgpID0+IHNlbGVjdGVkID09IG51bGwgPyBvdmVydmlldygpIDogZGV0YWlsKHNlbGVjdGVkLCBzZWxlY3RlZC5zdGF0cyksIFwiVGhpcyByb3V0ZSdzIGZpZ3VyZXNcIilcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMTEiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJvdmVydmlldyA9ICgpID0+IHtcbiAgaWYgKHJvdXRlTGlzdC5sZW5ndGggPT09IDApIHJldHVybiBlbXB0eU5vdGUoXCJ1bmF2YWlsYWJsZVwiLCBcIlRoZSBsaXN0IG9mIHJvdXRlc1wiKTtcbiAgY29uc3Qgcm93cyA9IHJvdXRlTGlzdC5tYXAociA9PiB7XG4gICAgY29uc3QgcyA9IHIuc3RhdHM7XG4gICAgcmV0dXJuIHtcbiAgICAgIHJvdXRlOiByLCBuYW1lOiByb3V0ZVRpdGxlKHIpLCB3aGVyZTogcm91dGVTdWIociksXG4gICAgICBvbl90aW1lOiBzPy5vbl90aW1lX3NoYXJlX29mX29ic2VydmVkID8/IG51bGwsXG4gICAgICB0eXBpY2FsOiBzPy5kZXZpYXRpb25fc19tZWRpYW4gPz8gbnVsbCxcbiAgICAgIHNlZW46IHM/Lm9ic2VydmVkID8/IDAsXG4gICAgICBiYW5kOiBiYW5kKHM/Lm9uX3RpbWVfc2hhcmVfb2Zfb2JzZXJ2ZWQsIHM/Lm9ic2VydmVkKSxcbiAgICB9O1xuICB9KTtcbiAgcmV0dXJuIGh0bWxgPGgyPkFsbCByb3V0ZXM8L2gyPlxuICAgIDxwIGNsYXNzPVwibm90ZVwiPldlIGRvbid0IHJhdGUgYSByb3V0ZSB1bnRpbCB3ZSd2ZSBzZWVuIGF0IGxlYXN0ICR7TUlOX09CU0VSVkVEfSBvZiBpdHMgZGVwYXJ0dXJlcy48L3A+XG4gICAgJHtjaC50YWJsZShyb3dzLCB7XG4gICAgICBjYXB0aW9uOiBcIk9uLXRpbWUgZmlndXJlcyBmb3IgZXZlcnkgcm91dGVcIixcbiAgICAgIHNvcnQ6IHtrZXk6IFwic2VlblwiLCBkZXNjZW5kaW5nOiB0cnVlfSwgcGFnZVNpemU6IDQwLFxuICAgICAgY29sdW1uczogW1xuICAgICAgICB7a2V5OiBcIm5hbWVcIiwgbGFiZWw6IFwiUm91dGVcIiwgc29ydFZhbHVlOiByID0+IHJvdXRlTGlzdC5pbmRleE9mKHIucm91dGUpLFxuICAgICAgICAgZm9ybWF0OiAodiwgcikgPT4gaChcInNwYW5cIiwge30sIGgoXCJhXCIsIHtocmVmOiBgIyR7cm91dGVTbHVnKHIucm91dGUsIHIucm91dGUucm91dGVfaWQpfWB9LCB2KSwgZmVycnlUYWcoZmVycnkuZ2V0KHIucm91dGUucm91dGVfaWQpKSl9LFxuICAgICAgICB7a2V5OiBcIndoZXJlXCIsIGxhYmVsOiBcIlNlcnZlc1wifSxcbiAgICAgICAge2tleTogXCJvbl90aW1lXCIsIGxhYmVsOiBcIk9uIHRpbWVcIiwgYWxpZ246IFwicmlnaHRcIiwgZm9ybWF0OiB2ID0+IHBjdCh2KX0sXG4gICAgICAgIHtrZXk6IFwidHlwaWNhbFwiLCBsYWJlbDogXCJUeXBpY2FsIGRlcGFydHVyZVwiLCBhbGlnbjogXCJyaWdodFwiLCBmb3JtYXQ6IHYgPT4gbGF0ZW5lc3Modil9LFxuICAgICAgICB7a2V5OiBcInNlZW5cIiwgbGFiZWw6IFwiRGVwYXJ0dXJlcyBzZWVuXCIsIGFsaWduOiBcInJpZ2h0XCIsIGZvcm1hdDogY291bnR9LFxuICAgICAgICB7a2V5OiBcImJhbmRcIiwgbGFiZWw6IFwiQmFuZFwiLCBmb3JtYXQ6IGIgPT4gYmFuZFRhZyhiKSwgc29ydFZhbHVlOiByID0+IHIuYmFuZC5yYW5rICogMTAgKyAoci5vbl90aW1lID8/IDApfSxcbiAgICAgIF0sXG4gICAgfSl9YDtcbn1cblxuZGV0YWlsID0gKHIsIHMpID0+IHtcbiAgY29uc3QgdGVybWluYWxzID0gZmVycnkuZ2V0KHIucm91dGVfaWQpO1xuICBjb25zdCBmZXJyeU5vdGUgPSB0ZXJtaW5hbHMgPyBodG1sYDxwIGNsYXNzPVwibm90ZVwiPlRoaXMgcm91dGUgc3RvcHMgJHtmZXJyeVdoZXJlKHRlcm1pbmFscyl9OiAke3Rlcm1pbmFscy5tYXAoKHQsIGkpID0+IGh0bWxgJHtpID8gXCIgYW5kIFwiIDogXCJcIn08YSBocmVmPVwic3RvcHMuaHRtbCMke2VuY29kZVVSSUNvbXBvbmVudCh0LnN0b3BfaWQpfVwiPiR7dC5zdG9wX25hbWV9PC9hPmApfSwgZm9yIHRoZSAke3Rlcm1pbmFscy5tYXAodCA9PiB0LmZlcnJ5X3JvdXRlKS5qb2luKFwiIGFuZCBcIil9ICR7dGVybWluYWxzLmxlbmd0aCA9PT0gMSA/IFwiZmVycnlcIiA6IFwiZmVycmllc1wifS48L3A+YCA6IFwiXCI7XG4gIGNvbnN0IHRpdGxlID0gaHRtbGA8aDIgY2xhc3M9XCJyb3V0ZS10aXRsZVwiPiR7cm91dGVUaXRsZShyKX0gPHNwYW4gY2xhc3M9XCJyb3V0ZS1zdWJcIj4ke3JvdXRlU3ViKHIpfTwvc3Bhbj4ke2ZlcnJ5VGFnKHRlcm1pbmFscyl9PC9oMj4ke2ZlcnJ5Tm90ZX1gO1xuICBpZiAocyA9PSBudWxsKSByZXR1cm4gaHRtbGAke3RpdGxlfVxuICAgIDxwIGNsYXNzPVwiZW1wdHlcIj5Ob25lIG9mIHRoaXMgcm91dGUncyB0aW1lcG9pbnQgZGVwYXJ0dXJlcyB3ZXJlIHNjaGVkdWxlZCBkdXJpbmcgdGhpcyBwZXJpb2QuPC9wPmA7XG4gIGNvbnN0IGIgPSBiYW5kKHMub25fdGltZV9zaGFyZV9vZl9vYnNlcnZlZCwgcy5vYnNlcnZlZCk7XG4gIHJldHVybiBodG1sYCR7dGl0bGV9XG4gICR7c3RhdHMoW1xuICAgIHtiaWc6IHRydWUsIGxhYmVsOiBcIkRlcGFydHVyZXMgb24gdGltZVwiLCB2YWx1ZTogcGN0KHMub25fdGltZV9zaGFyZV9vZl9vYnNlcnZlZCksIG5vdGU6IGJhbmRUYWcoYil9LFxuICAgIHtsYWJlbDogXCJUeXBpY2FsIGRlcGFydHVyZVwiLCB2YWx1ZTogbGF0ZW5lc3Mocy5kZXZpYXRpb25fc19tZWRpYW4pLFxuICAgICBub3RlOiBzLmRldmlhdGlvbl9zX3AyNSA9PSBudWxsID8gbnVsbCA6IGBIYWxmIG9mIGRlcGFydHVyZXMgZmVsbCBiZXR3ZWVuICR7bGF0ZW5lc3Mocy5kZXZpYXRpb25fc19wMjUpfSBhbmQgJHtsYXRlbmVzcyhzLmRldmlhdGlvbl9zX3A3NSl9LmB9LFxuICAgIHtsYWJlbDogXCJEZXBhcnR1cmVzIHNlZW5cIiwgdmFsdWU6IGAke2NvdW50KHMub2JzZXJ2ZWQpfSBvZiAke2NvdW50KHMuc2NoZWR1bGVkKX1gLFxuICAgICBub3RlOiBcIldlIGNvdWxkbid0IHB1dCBhIHRpbWUgb24gdGhlIG90aGVycywgbW9zdCBvZnRlbiBiZWNhdXNlIG9mIGEgZ2FwIGluIHRoZSBidXMncyB0cmFja2luZy5cIn0sXG4gIF0pfVxuICAke3N0b3BDaGFydChzKX1cbiAgJHt0cmVuZENoYXJ0KHMpfWA7XG59XG5cbnN0b3BDaGFydCA9IChzKSA9PiB7XG4gIGNvbnN0IHN0b3BzID0gKHMuc3RvcHMgPz8gW10pLmZpbHRlcihkID0+IGQuZGV2aWF0aW9uc19jb3VudGVkID4gMCAmJiBkLmRldmlhdGlvbl9zX21lZGlhbiAhPSBudWxsKS5tYXAoZCA9PiAoe1xuICAgIC4uLmQsIG1lZDogZC5kZXZpYXRpb25fc19tZWRpYW4gLyA2MCwgbG86IChkLmRldmlhdGlvbl9zX3AyNSA/PyBkLmRldmlhdGlvbl9zX21lZGlhbikgLyA2MCxcbiAgICBoaTogKGQuZGV2aWF0aW9uX3NfcDc1ID8/IGQuZGV2aWF0aW9uX3NfbWVkaWFuKSAvIDYwLFxuICAgIGJhbmQ6IGJhbmQoZC5vbl90aW1lX3NoYXJlX29mX29ic2VydmVkLCBkLm9ic2VydmVkKX0pKTtcbiAgaWYgKHN0b3BzLmxlbmd0aCA9PT0gMCkgcmV0dXJuIGh0bWxgPGgzPlN0b3AgYnkgc3RvcDwvaDM+PHAgY2xhc3M9XCJlbXB0eVwiPk5vIHN0b3Agb24gdGhpcyByb3V0ZSBoYXMgZW5vdWdoIGRlcGFydHVyZXMgeWV0LjwvcD5gO1xuICBjb25zdCBjaGFydCA9IGNoLmRvdFJhbmdlKHN0b3BzLCB7XG4gICAgICBsYWJlbDogXCJuYW1lXCIsIG1pZDogXCJtZWRcIiwgbG86IFwibG9cIiwgaGk6IFwiaGlcIiwgYmFuZDogXCJiYW5kXCIsIHdpbmRvdzogWy0xLCA1XSxcbiAgICAgIHRleHQ6IGQgPT4gZC5iYW5kLmtleSA9PT0gXCJub25lXCIgPyBcIuKAk1wiIDogcGN0KGQub25fdGltZV9zaGFyZV9vZl9vYnNlcnZlZCksXG4gICAgICBheGlzTGFiZWw6IFwiTWludXRlcyBsYXRlIChuZWdhdGl2ZTogZWFybHkpXCIsXG4gICAgICBhcmlhTGFiZWw6IFwiVHlwaWNhbCBkZXBhcnR1cmUgYXQgZWFjaCB0aW1lcG9pbnQgc3RvcCwgaW4gbWludXRlcyBsYXRlXCIsXG4gICAgICBkZXNjcmliZTogc3RvcHMubWFwKGQgPT4gYCR7ZC5uYW1lfTogJHtsYXRlbmVzcyhkLmRldmlhdGlvbl9zX21lZGlhbil9LCAke3BjdChkLm9uX3RpbWVfc2hhcmVfb2Zfb2JzZXJ2ZWQpfSBvbiB0aW1lYCkuam9pbihcIjsgXCIpLFxuICAgICAgdGlwOiBkID0+IGAke2QubmFtZX1cXG5UeXBpY2FsbHkgJHtsYXRlbmVzcyhkLmRldmlhdGlvbl9zX21lZGlhbil9XFxuJHtwY3QoZC5vbl90aW1lX3NoYXJlX29mX29ic2VydmVkKX0gb24gdGltZSAoJHtwbHVyYWwoZC5vYnNlcnZlZCwgXCJkZXBhcnR1cmVcIil9IHNlZW4pYCxcbiAgICAgIG9uUG9pbnQ6IGQgPT4gbGlua2VkLm1hcD8uaGlnaGxpZ2h0U3RvcChkPy5zdG9wX2lkID8/IG51bGwpLFxuICAgIH0pO1xuICBsaW5rZWQuY2hhcnQgPSBjaGFydDtcbiAgcmV0dXJuIGh0bWxgPGgzPlN0b3AgYnkgc3RvcDwvaDM+XG4gICR7Y2guZmlndXJlKHtcbiAgICBub3RlOiBcIkVhY2ggbWFyayBzaG93cyB0aGUgdHlwaWNhbCBkZXBhcnR1cmUgYXQgdGhhdCBzdG9wLCBhbmQgdGhlIGdyYXkgYmFyIGNvdmVycyB0aGUgbWlkZGxlIGhhbGYgb2YgYWxsIGRlcGFydHVyZXMgdGhlcmUuIEFueXRoaW5nIGluc2lkZSB0aGUgc2hhZGVkIGJhbmQgY291bnRzIGFzIG9uIHRpbWUuIFRoZSBmaWd1cmUgYXQgdGhlIHJpZ2h0IGlzIHRoZSBzaGFyZSBvZiBkZXBhcnR1cmVzIHRoYXQgd2VyZSBvbiB0aW1lLlwiLFxuICAgIGNoYXJ0LFxuICAgIG1ldGhvZHM6IFwib24tdGltZS1wZXJmb3JtYW5jZVwiLFxuICAgIHRhYmxlTGFiZWw6IFwiU2hvdyB0aGUgc3RvcHMgYXMgYSB0YWJsZVwiLFxuICAgIHRhYmxlOiBjaC50YWJsZShzdG9wcywge1xuICAgICAgY2FwdGlvbjogXCJPbi10aW1lIGZpZ3VyZXMgZm9yIGVhY2ggdGltZXBvaW50IHN0b3Agb24gdGhpcyByb3V0ZVwiLFxuICAgICAgY29sdW1uczogW1xuICAgICAgICB7a2V5OiBcIm5hbWVcIiwgbGFiZWw6IFwiU3RvcFwiLCBzb3J0VmFsdWU6IGQgPT4gc3RvcHMuaW5kZXhPZihkKX0sXG4gICAgICAgIHtrZXk6IFwib25fdGltZV9zaGFyZV9vZl9vYnNlcnZlZFwiLCBsYWJlbDogXCJPbiB0aW1lXCIsIGFsaWduOiBcInJpZ2h0XCIsIGZvcm1hdDogdiA9PiBwY3Qodil9LFxuICAgICAgICB7a2V5OiBcImRldmlhdGlvbl9zX21lZGlhblwiLCBsYWJlbDogXCJUeXBpY2FsIGRlcGFydHVyZVwiLCBhbGlnbjogXCJyaWdodFwiLCBmb3JtYXQ6IHYgPT4gbGF0ZW5lc3Modil9LFxuICAgICAgICB7a2V5OiBcIm9ic2VydmVkXCIsIGxhYmVsOiBcIlNlZW5cIiwgYWxpZ246IFwicmlnaHRcIiwgZm9ybWF0OiBjb3VudH0sXG4gICAgICAgIHtrZXk6IFwic2NoZWR1bGVkXCIsIGxhYmVsOiBcIlNjaGVkdWxlZFwiLCBhbGlnbjogXCJyaWdodFwiLCBmb3JtYXQ6IGNvdW50fSxcbiAgICAgICAge2tleTogXCJiYW5kXCIsIGxhYmVsOiBcIkJhbmRcIiwgZm9ybWF0OiBiID0+IGJhbmRUYWcoYiksIHNvcnRWYWx1ZTogZCA9PiBkLmJhbmQucmFuayAqIDEwICsgKGQub25fdGltZV9zaGFyZV9vZl9vYnNlcnZlZCA/PyAwKX0sXG4gICAgICBdLFxuICAgIH0pLFxuICB9KX1gO1xufVxuXG50cmVuZENoYXJ0ID0gKHMpID0+IHtcbiAgY29uc3QgZGF5cyA9IHdpdGhEYXRlcyhzLmRhaWx5ID8/IFtdKS5maWx0ZXIoZCA9PiBkLm9uX3RpbWVfc2hhcmVfb2Zfb2JzZXJ2ZWQgIT0gbnVsbCk7XG4gIGlmIChkYXlzLmxlbmd0aCA8IDIpIHJldHVybiBodG1sYDxoMz5EYXkgYnkgZGF5PC9oMz4ke2VtcHR5Tm90ZShcIm9uZS1kYXlcIil9YDtcbiAgcmV0dXJuIGh0bWxgPGgzPkRheSBieSBkYXk8L2gzPiR7Y2guZmlndXJlKHtcbiAgICBjaGFydDogY2gudHJlbmQoZGF5cywge1xuICAgICAgeTogXCJvbl90aW1lX3NoYXJlX29mX29ic2VydmVkXCIsIGZvcm1hdDogdiA9PiBwY3QodiksIHlMYWJlbDogXCJPbiB0aW1lXCIsXG4gICAgICBhcmlhTGFiZWw6IFwiU2hhcmUgb2YgdGhpcyByb3V0ZSdzIGRlcGFydHVyZXMgb24gdGltZSwgYnkgc2VydmljZSBkYXlcIixcbiAgICAgIGRlc2NyaWJlOiBgRnJvbSAke2xvbmdEYXRlKGRheXNbMF0uZGF5KX0gdG8gJHtsb25nRGF0ZShkYXlzLmF0KC0xKS5kYXkpfS4gT24gdGhlIGxhdGVzdCBkYXksICR7cGN0KGRheXMuYXQoLTEpLm9uX3RpbWVfc2hhcmVfb2Zfb2JzZXJ2ZWQpfSBvZiB0aGUgZGVwYXJ0dXJlcyBzZWVuIHdlcmUgb24gdGltZS5gLFxuICAgICAgdGlwOiBkID0+IGAke2xvbmdEYXRlKGQuZGF5KX1cXG4ke3BjdChkLm9uX3RpbWVfc2hhcmVfb2Zfb2JzZXJ2ZWQpfSBvbiB0aW1lXFxuJHtwY3QoZC5vYnNlcnZlZF9zaGFyZSl9IG9mIGRlcGFydHVyZXMgc2VlbmAsXG4gICAgfSksXG4gICAgdGFibGVMYWJlbDogXCJTaG93IHRoZSBkYXlzIGFzIGEgdGFibGVcIixcbiAgICB0YWJsZTogY2gudGFibGUoWy4uLmRheXNdLnJldmVyc2UoKSwge1xuICAgICAgY2FwdGlvbjogXCJUaGlzIHJvdXRlJ3Mgb24tdGltZSBzaGFyZSBieSBzZXJ2aWNlIGRheVwiLFxuICAgICAgY29sdW1uczogW1xuICAgICAgICB7a2V5OiBcImRheVwiLCBsYWJlbDogXCJTZXJ2aWNlIGRheVwiLCBmb3JtYXQ6IHYgPT4gbG9uZ0RhdGUodil9LFxuICAgICAgICB7a2V5OiBcIm9uX3RpbWVfc2hhcmVfb2Zfb2JzZXJ2ZWRcIiwgbGFiZWw6IFwiT24gdGltZVwiLCBhbGlnbjogXCJyaWdodFwiLCBmb3JtYXQ6IHYgPT4gcGN0KHYpfSxcbiAgICAgICAge2tleTogXCJvYnNlcnZlZF9zaGFyZVwiLCBsYWJlbDogXCJEZXBhcnR1cmVzIHNlZW5cIiwgYWxpZ246IFwicmlnaHRcIiwgZm9ybWF0OiB2ID0+IHBjdCh2KX0sXG4gICAgICBdLFxuICAgIH0pLFxuICB9KX1gO1xufVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0xMiIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Imh0bWxgPHAgY2xhc3M9XCJub3RlXCI+V2UgY2FsY3VsYXRlIHRoZXNlIGZpZ3VyZXMgb3Vyc2VsdmVzIGZyb20gSXNsYW5kIFRyYW5zaXQncyBwdWJsaWMgZGF0YSwgc29cbnRoZXkgYXJlbid0IG9mZmljaWFsIElzbGFuZCBUcmFuc2l0IG51bWJlcnMuIFRoZSA8YSBocmVmPVwibWV0aG9kcy5odG1sXCI+TWV0aG9kczwvYT4gcGFnZVxuZXhwbGFpbnMgaG93LCBhbmQgeW91IGNhbiBkb3dubG9hZCA8YSBocmVmPVwiJHtEQVRBX1JBV19VUkx9L29udGltZS9yZWNlbnQuanNvblwiPnRoZSBkYXRhIGJlaGluZCB0aGlzIHBhZ2U8L2E+LjwvcD5gXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ3JvdXRlSWQnKSJ9XX0=
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../..";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/islandtransitdata\.org\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Not affiliated with Island Transit · <span id="data-through"></span> <a href="https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/issues/new/choose">Spotted something off? Tell us</a> · <a href="./limits.html">What the data can and can’t tell you</a> · <a href="./glossary.html">Plain words</a> · <a href="./codebook.html">Codebook</a> · <a href="https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/LICENSE-DATA.md">Data license</a> · <a href="https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data">Source code</a> · Map © OpenStreetMap contributors</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

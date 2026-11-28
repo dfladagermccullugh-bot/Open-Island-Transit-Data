@@ -100,6 +100,47 @@ select cron.alter_job(jobid, active := false) from cron.job where jobname like '
 - Started: November 19, 2026 at 21:24:41 UTC
 - Public configuration: see `.env.example`
 
+## The standby collector
+
+A second free Supabase project, `open-island-transit-standby` (reference
+`nfcamqcdtblfwsnfzjje`, region us-east-2, same organization), runs the same
+`collect` function (`collect/0.3.0`, the same four files) once a minute for
+`vehiclePositions` and `tripUpdates` only. It started on November 28, 2026 at
+20:26:01 UTC. Nothing on the main project changed for it.
+
+- Setup, once: `supabase/standby/migrations/0001_standby_collector.sql` (its
+  own folder: applied to the main project it would start a second collector
+  there), three Vault secrets (`collector_function_url`, `standby_prune_url`,
+  `collector_secret`, as described at the top of that file), and two
+  functions: `collect` (copied unchanged from `supabase/functions/collect/`)
+  and `standby-prune` (`supabase/functions/standby-prune/`), both with JWT
+  verification off.
+- Cron jobs there: `standby-realtime` (every minute), `standby-prune` (12:10
+  UTC) and `prune-cron-history`.
+- Each night `python -m pipeline.archive.standby` reads the standby's day,
+  checks its count and digest (`standby_day_digest`), uploads
+  `standby-fetch-log-D.csv` (every standby attempt) and, when the main
+  collector missed a minute, `standby-D.parquet` (the standby's good answers
+  in those minutes only) to the day's `raw-YYYY-MM` release, and writes the
+  `standby` block of `manifest/raw.json`.
+- `standby-prune` deletes a standby day, log and bodies, only when that block
+  reads `ok`, its files download at their recorded sizes, the standby's own
+  count and digest still match, and the day is at least 3 days old. Days the
+  archive does not have yet are kept. Runs are logged in its `prune_log`.
+- The watchdog reads its `status_now` and `collector_health()` and reports a
+  standby that stopped fetching, backs off, fills up, or keeps days long
+  after the archive has them.
+- Its publishable key is in `.env.example` and `pipeline/config.py`
+  (`STANDBY_URL`, `STANDBY_PUBLISHABLE_KEY`); like the main one it only reads.
+- To pause it: `select cron.alter_job(jobid, active := false) from cron.job
+  where jobname = 'standby-realtime';` on the standby project.
+- Free plan: two active free projects per account (paused ones do not count);
+  egress (5 GB) and edge function invocations (500,000) are shared across the
+  organization, database size (500 MB) is per project. A free project with
+  little activity can be paused after 7 days; the standby writes every minute
+  and the nightly job reads it, and the watchdog would report a pause as a
+  standby with no recent fetch.
+
 ## What is public
 
 The project's publishable key can read the tables `fetch_log`,

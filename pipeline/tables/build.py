@@ -12,6 +12,14 @@ A run ends when a value changes or when the item is missing from a fetch. A
 failed fetch also ends every open run for that feed, because nothing is known
 about what the feed held at that moment.
 
+Since tables/0.2.0 a day can also have a standby file (``standby-D.parquet``,
+``pipeline/archive/standby.py``): good responses from the standby collector in
+minutes the main collector missed. Its rows join the day's stream in time
+order, each placed before the first main fetch requested after it, and carry
+the standby's fetch id made negative (standby fetch 1234 is ``-1234`` in
+``first_fetch_id`` and ``last_fetch_id``). Rows of a table are written in the
+order their runs started.
+
 Files written for day D:
   vehicles-D.parquet           one row per vehicle per run (in practice, per
                                vehicle timestamp)
@@ -35,7 +43,7 @@ from google.protobuf.message import DecodeError
 from pipeline.common import file_entry as _file_entry
 from pipeline.parse.realtime import Row, parse_feed
 
-TABLES_VERSION = "tables/0.1.0"
+TABLES_VERSION = "tables/0.2.0"  # 0.2.0: standby rows fill missed minutes
 
 TS = pa.timestamp("s", tz="UTC")
 FETCH_TS = pa.timestamp("us", tz="UTC")
@@ -207,10 +215,12 @@ class _Run:
     first_requested_at: datetime
     last_fetch_id: int
     last_requested_at: datetime
+    seq: int = 0  # position of the run's first fetch in the day's stream
     times_seen: int = 1
 
     def row(self) -> Row:
         return {
+            "_seq": self.seq,
             **self.values,
             "first_fetch_id": self.first_fetch_id,
             "last_fetch_id": self.last_fetch_id,
@@ -229,7 +239,9 @@ class _Collapser:
     done: list[Row] = field(default_factory=list)
     duplicate_keys: int = 0  # items that appeared twice in one fetch
 
-    def observe(self, fetch_id: int, requested_at: datetime, rows: Iterable[Row]) -> None:
+    def observe(
+        self, fetch_id: int, requested_at: datetime, rows: Iterable[Row], seq: int = 0
+    ) -> None:
         still_open: dict[tuple[Any, ...], _Run] = {}
         for raw in rows:
             values = _prepare(self.spec, raw)
@@ -240,7 +252,7 @@ class _Collapser:
                 # runs, rather than silently dropping one.
                 self.duplicate_keys += 1
                 self.done.append(
-                    _Run(values, frozen, fetch_id, requested_at, fetch_id, requested_at).row()
+                    _Run(values, frozen, fetch_id, requested_at, fetch_id, requested_at, seq).row()
                 )
                 continue
             run = self.open.pop(key, None)
@@ -251,7 +263,7 @@ class _Collapser:
             else:
                 if run is not None:
                     self.done.append(run.row())
-                run = _Run(values, frozen, fetch_id, requested_at, fetch_id, requested_at)
+                run = _Run(values, frozen, fetch_id, requested_at, fetch_id, requested_at, seq)
             still_open[key] = run
         self.close()  # items missing from this fetch end their runs
         self.open = still_open
@@ -263,7 +275,7 @@ class _Collapser:
     def table(self) -> pa.Table:
         self.close()
         rows = sorted(
-            self.done, key=lambda r: (r["first_fetch_id"], *map(str, (r[k] for k in self.spec.key)))
+            self.done, key=lambda r: (r["_seq"], *map(str, (r[k] for k in self.spec.key)))
         )
         columns = {name: [r[name] for r in rows] for name in self.spec.schema.names}
         return pa.table(columns, schema=self.spec.schema)
@@ -282,23 +294,41 @@ def _ok(row: Row) -> bool:
     )
 
 
-def build_tables(rows: Iterable[Row], presorted: bool = False) -> DayTables:
+def build_tables(
+    rows: Iterable[Row], presorted: bool = False, standby: Iterable[Row] = ()
+) -> DayTables:
     """Collapse one day's raw rows (in any order) into the parsed tables.
 
     Rows are handled in ``fetch_id`` order. With ``presorted`` the caller
     states they already are, as in an archived raw file; they are then read
     one at a time instead of all being held in memory to sort, and a row out
-    of order is an error."""
+    of order is an error. ``standby`` rows (from a standby file) join the
+    stream by time (``with_standby``) and are counted as ``standby_used``,
+    not as attempts of the main collector."""
     collapsers = {s.name: _Collapser(s) for s in SPECS}
     by_feed: dict[str, list[_Collapser]] = {f: [] for f in FEEDS}
     for s in SPECS:
         by_feed[s.feed].append(collapsers[s.name])
-    counts = {f: {"attempted": 0, "parsed": 0, "failed": 0, "decode_errors": 0} for f in FEEDS}
+    counts = {
+        f: {"attempted": 0, "parsed": 0, "failed": 0, "decode_errors": 0, "standby_used": 0}
+        for f in FEEDS
+    }
 
     ordered = in_fetch_order(rows) if presorted else sorted(rows, key=lambda r: r["fetch_id"])
-    for row in ordered:
+    for seq, row in enumerate(with_standby(ordered, standby)):
         feed = row["feed"]
         if feed not in counts:
+            continue
+        if row.get("standby"):
+            if not _ok(row):
+                continue
+            try:
+                extra = parse_feed(row["body"])
+            except DecodeError:
+                continue
+            counts[feed]["standby_used"] += 1
+            for c in by_feed[feed]:
+                c.observe(row["fetch_id"], row["requested_at"], getattr(extra, c.spec.source), seq)
             continue
         counts[feed]["attempted"] += 1
         parsed = None
@@ -314,7 +344,7 @@ def build_tables(rows: Iterable[Row], presorted: bool = False) -> DayTables:
             continue
         counts[feed]["parsed"] += 1
         for c in by_feed[feed]:
-            c.observe(row["fetch_id"], row["requested_at"], getattr(parsed, c.spec.source))
+            c.observe(row["fetch_id"], row["requested_at"], getattr(parsed, c.spec.source), seq)
 
     return DayTables(
         tables={name: c.table() for name, c in collapsers.items()},
@@ -331,6 +361,25 @@ def in_fetch_order(rows: Iterable[Row]) -> Iterator[Row]:
             raise ValueError("raw rows are not in fetch_id order")
         last = row["fetch_id"]
         yield row
+
+
+def with_standby(main: Iterable[Row], standby: Iterable[Row]) -> Iterator[Row]:
+    """The main rows in their own order, with each standby row placed before
+    the first main row requested after it. Standby rows are marked
+    ``standby`` and their fetch id is made negative. With no standby rows the
+    main rows pass through unchanged."""
+    extra = sorted(
+        ({**r, "fetch_id": -int(r["fetch_id"]), "standby": True} for r in standby),
+        key=lambda r: (r["requested_at"], -r["fetch_id"]),
+    )
+    i = 0
+    for row in main:
+        at = row.get("requested_at")
+        while i < len(extra) and at is not None and extra[i]["requested_at"] < at:
+            yield extra[i]
+            i += 1
+        yield row
+    yield from extra[i:]
 
 
 def read_raw(path: Path) -> Iterator[Row]:

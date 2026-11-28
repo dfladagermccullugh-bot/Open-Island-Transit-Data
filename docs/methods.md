@@ -46,7 +46,37 @@ so on up to 10 minutes, and it logs each tick it skips as skipped. If the
 database refuses to store a tick's responses, the collector tries the write
 once more before giving up on that tick.
 
-(Code: `supabase/functions/collect/` and `supabase/migrations/`; setup in
+Since November 28, 2026 a second collector, which we call the standby,
+asks the same two feeds for vehicle positions and trip updates once a
+minute. It runs the same code as the main collector, but in a separate free
+Supabase project in another part of the country (Ohio instead of
+California), so a fault that stops the main collector should not stop the
+standby too. Its first request went out at 12:26 PM Pacific time on
+November 28, 2026.
+
+Each night, after the day is archived, our script compares the two. It looks
+at every clock minute of the day and asks whether the main collector stored
+at least one good answer from each feed in that minute, where a good answer
+is one that came back with HTTP status 200 and no error. When the main
+collector has no good answer for a minute and the standby does, the script
+keeps the standby's answer for that minute and feed, and only then. These
+answers go into the archive beside the main collector's own files, labeled
+as standby answers, and the day's tables read them in their place in time.
+The main collector's own counts, including its uptime, never include the
+standby. On a day when the main collector missed nothing, the standby adds
+nothing to the figures. The quality figures for each day count the minutes
+the standby filled.
+
+The standby only fills gaps. Because it asks once a minute instead of three
+times a minute, a stretch filled by the standby has fewer position reports
+than a normal one, and a bus seen only at the start of such a minute can
+look like it waited longer than it did. If the main collector cannot be read
+at all when a day is archived, the archive waits, and the standby keeps its
+own copy until the archive has everything.
+
+(Code: `supabase/functions/collect/` and `supabase/migrations/`, the standby
+in `supabase/standby/` and `supabase/functions/standby-prune/`, the nightly
+comparison in `pipeline/archive/standby.py`; setup in
 `docs/collector-setup.md`.)
 
 ## 2. Feed-quality metrics
@@ -186,7 +216,8 @@ Speed is whatever the vehicle itself reports.
 
 | Metric | Definition |
 |---|---|
-| Collector uptime | 20-second slots that hold a successful fetch, divided by slots in the day. The other slots are split into those with no logged fetch and those whose fetch failed |
+| Collector uptime | 20-second slots that hold a successful fetch, divided by slots in the day. The other slots are split into those with no logged fetch and those whose fetch failed. This is the main collector alone |
+| Minutes filled by the standby | Clock minutes in which the main collector stored no good answer from a feed and the standby's answer was used instead, counted for each feed (since November 28, 2026) |
 | Latency | Response time: median and 95th percentile |
 | Trip-update refresh | Of all pairs of consecutive 20-second fetches that both listed a trip, the share in which that trip's update had changed; and the typical time between the feed's own timestamps on two successive updates of a trip |
 | Instrument changes | Dated log of static GTFS versions, collector versions and configuration changes |

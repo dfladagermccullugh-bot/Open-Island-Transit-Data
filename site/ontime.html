@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-US" xml:lang="en-US"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="How often Island Transit’s buses left on time, day by day and hour by hour, and how the figures are checked.">
+
+<title>Trends – Open Island Transit Data</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<link href="./favicon.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a40d12d3043ceccd74d93bb04833949f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-f8027a7ea69af1549fbeac1bfdb67ec5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-a40d12d3043ceccd74d93bb04833949f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1a19" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
+<script type="module" src="site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+
+<meta property="og:title" content="Trends – Open Island Transit Data">
+<meta property="og:description" content="How often Island Transit’s buses left on time, day by day and hour by hour, and how the figures are checked.">
+<meta property="og:image" content="https://islandtransitdata.org/social-card.png">
+<meta property="og:site_name" content="Open Island Transit Data">
+<meta property="og:locale" content="en_US">
+<meta property="og:image:alt" content="Open Island Transit Data: how on time are Island Transit's buses?">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="Trends – Open Island Transit Data">
+<meta name="twitter:description" content="How often Island Transit’s buses left on time, day by day and hour by hour, and how the figures are checked.">
+<meta name="twitter:image" content="https://islandtransitdata.org/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="Open Island Transit Data: how on time are Island Transit's buses?">
+<link rel="canonical" href="https://islandtransitdata.org/ontime.html">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Open Island Transit Data</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./routes.html"> 
+<span class="menu-text">Routes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./stops.html"> 
+<span class="menu-text">Stops</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./ontime.html" aria-current="page"> 
+<span class="menu-text">Trends</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./compare.html"> 
+<span class="menu-text">Compare</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-data--methods" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Data &amp; methods</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-data--methods">    
+        <li>
+    <a class="dropdown-item" href="./quality.html">
+ <span class="dropdown-text">Data quality</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./data.html">
+ <span class="dropdown-text">Download</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./methods.html">
+ <span class="dropdown-text">Methods</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./limits.html">
+ <span class="dropdown-text">Limits</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./codebook.html">
+ <span class="dropdown-text">Codebook</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./glossary.html">
+ <span class="dropdown-text">Plain words</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data"> 
+<span class="menu-text"><svg class="gh-mark" viewbox="0 0 16 16" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg><span class="visually-hidden">Source code on GitHub</span></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Trends</h1>
+<p class="subtitle lead">The whole system, by hour, day, week or month</p>
+</div>
+
+<div>
+  <div class="description">
+    How often Island Transit’s buses left on time, day by day and hour by hour, and how the figures are checked.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="method-note">
+<p>We work out these figures ourselves from the buses’ live locations, so they aren’t Island Transit’s official numbers. <a href="./methods.html">Methods</a> explains how, and <a href="./routes.html">Routes</a> shows one route at a time.</p>
+</div>
+<div class="cell hidden">
+<div class="sourceCode cell-code hidden" id="cb1" data-startfrom="16" data-source-offset="-0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 15;"><span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {csv<span class="op">,</span> json<span class="op">,</span> pct<span class="op">,</span> num<span class="op">,</span> count<span class="op">,</span> unit<span class="op">,</span> band<span class="op">,</span> lateness<span class="op">,</span> longDate<span class="op">,</span> hourLabel<span class="op">,</span> plural<span class="op">,</span> serviceDays<span class="op">,</span> recentDays<span class="op">,</span> withDates<span class="op">,</span> showAllToggle<span class="op">,</span> bandLegend<span class="op">,</span> emptyNote<span class="op">,</span> guard<span class="op">,</span> h<span class="op">,</span> MIN_OBSERVED<span class="op">,</span> REPO_URL<span class="op">,</span> DATA_URL<span class="op">,</span> DATA_RAW_URL<span class="op">,</span> RELEASES_URL<span class="op">,</span> periodInput<span class="op">,</span> periodName} <span class="im">from</span> <span class="st">"./lib.js"</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {makeCharts<span class="op">,</span> splitLegend} <span class="im">from</span> <span class="st">"./charts.js"</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {Plot<span class="op">,</span> d3} <span class="im">from</span> <span class="st">"./vendor/plot-0.6.11/plot.js"</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>ch <span class="op">=</span> <span class="fu">makeCharts</span>({Plot})</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>daily <span class="op">=</span> <span class="fu">csv</span>(d3<span class="op">,</span> <span class="st">"data/ontime/daily.csv"</span>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="co">// Days with scheduled service; a holiday is archived but not charted.</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>days <span class="op">=</span> <span class="fu">withDates</span>(<span class="fu">serviceDays</span>(daily))</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>latestDate <span class="op">=</span> days<span class="op">.</span><span class="at">length</span> <span class="op">?</span> days<span class="op">.</span><span class="fu">at</span>(<span class="op">-</span><span class="dv">1</span>)<span class="op">.</span><span class="at">day</span> <span class="op">:</span> <span class="kw">null</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>latest <span class="op">=</span> latestDate <span class="op">?</span> <span class="fu">json</span>(<span class="vs">`data/ontime/days/</span><span class="sc">${</span>latestDate<span class="sc">}</span><span class="vs">.json`</span>) <span class="op">:</span> <span class="kw">null</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>periods <span class="op">=</span> <span class="fu">json</span>(<span class="st">"data/ontime/periods.json"</span>)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="co">// The daily table lists the day but its detail file did not load.</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>noDetail <span class="op">=</span> () <span class="kw">=&gt;</span> days<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">0</span> <span class="op">?</span> <span class="fu">emptyNote</span>(<span class="st">"no-days"</span>) <span class="op">:</span> <span class="fu">emptyNote</span>(<span class="st">"unavailable"</span><span class="op">,</span> <span class="vs">`The details for </span><span class="sc">${</span><span class="fu">longDate</span>(latestDate)<span class="sc">}</span><span class="vs">`</span>)</span></code></pre></div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-4" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-5" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-6" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-7" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-8" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-9" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-1-10" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<section id="over-time" class="level2">
+<h2 class="anchored" data-anchor-id="over-time">Over time</h2>
+<div class="slot-period">
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb2" data-startfrom="34" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 33;"><span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>viewof period <span class="op">=</span> <span class="fu">periodInput</span>()</span></code></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb3" data-startfrom="40" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 39;"><span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a><span class="co">// Off the Day view there is nothing to toggle; the empty element still</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a><span class="co">// holds a value, so the chart below does not wait for one.</span></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>viewof showAll <span class="op">=</span> period <span class="op">===</span> <span class="st">"day"</span> <span class="op">?</span> <span class="fu">showAllToggle</span>(days<span class="op">.</span><span class="at">length</span>) <span class="op">:</span> <span class="bu">Object</span><span class="op">.</span><span class="fu">assign</span>(<span class="fu">h</span>(<span class="st">"span"</span><span class="op">,</span> {<span class="dt">hidden</span><span class="op">:</span> <span class="kw">true</span>})<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="kw">false</span>})</span></code></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell hidden">
+<div class="sourceCode cell-code hidden" id="cb4" data-startfrom="51" data-source-offset="-131"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 50;"><span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>pooledHours <span class="op">=</span> periods<span class="op">?.</span><span class="at">grains</span><span class="op">?.</span><span class="at">hour</span><span class="op">?.</span><span class="at">pooled</span></span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>hourRows <span class="op">=</span> pooledHours<span class="op">?.</span><span class="at">rows</span><span class="op">?.</span><span class="at">length</span> <span class="op">?</span> pooledHours<span class="op">.</span><span class="at">rows</span> <span class="op">:</span> <span class="bu">Object</span><span class="op">.</span><span class="fu">entries</span>(latest<span class="op">?.</span><span class="at">by_hour</span> <span class="op">??</span> {})<span class="op">.</span><span class="fu">map</span>(([hour<span class="op">,</span> b]) <span class="kw">=&gt;</span> ({<span class="dt">hour</span><span class="op">:</span> <span class="op">+</span>hour<span class="op">,</span> <span class="op">...</span>b}))</span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>hourSpan <span class="op">=</span> pooledHours<span class="op">?.</span><span class="at">rows</span><span class="op">?.</span><span class="at">length</span></span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a>  <span class="op">?</span> (pooledHours<span class="op">.</span><span class="at">first_service_date</span> <span class="op">===</span> pooledHours<span class="op">.</span><span class="at">last_service_date</span> <span class="op">?</span> <span class="vs">`on </span><span class="sc">${</span><span class="fu">longDate</span>(pooledHours<span class="op">.</span><span class="at">last_service_date</span>)<span class="sc">}</span><span class="vs">`</span> <span class="op">:</span> <span class="vs">`from </span><span class="sc">${</span><span class="fu">longDate</span>(pooledHours<span class="op">.</span><span class="at">first_service_date</span>)<span class="sc">}</span><span class="vs"> to </span><span class="sc">${</span><span class="fu">longDate</span>(pooledHours<span class="op">.</span><span class="at">last_service_date</span>)<span class="sc">}</span><span class="vs">, all service days together`</span>)</span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>  <span class="op">:</span> <span class="vs">`on </span><span class="sc">${</span><span class="fu">longDate</span>(latestDate)<span class="sc">}</span><span class="vs">`</span></span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>hours <span class="op">=</span> hourRows</span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">map</span>(b <span class="kw">=&gt;</span> ({<span class="op">...</span>b<span class="op">,</span> <span class="dt">band</span><span class="op">:</span> <span class="fu">band</span>(b<span class="op">?.</span><span class="at">on_time_share_of_observed</span><span class="op">,</span> b<span class="op">?.</span><span class="at">observed</span>)<span class="op">,</span> label<span class="op">:</span> <span class="fu">hourLabel</span>(b<span class="op">.</span><span class="at">hour</span>)}))</span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">observed</span> <span class="op">&gt;=</span> MIN_OBSERVED <span class="op">&amp;&amp;</span> d<span class="op">.</span><span class="at">on_time_share_of_observed</span> <span class="op">!=</span> <span class="kw">null</span>)</span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">sort</span>((a<span class="op">,</span> b) <span class="kw">=&gt;</span> a<span class="op">.</span><span class="at">hour</span> <span class="op">-</span> b<span class="op">.</span><span class="at">hour</span>)</span></code></pre></div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-4-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-4-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-4-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display hidden">
+<div>
+<div id="ojs-cell-4-4" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="slot-chart">
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb5" data-startfrom="64" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 63;"><span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a><span class="fu">guard</span>(() <span class="kw">=&gt;</span> {</span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (period <span class="op">===</span> <span class="st">"hour"</span>) {</span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (hours<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span> <span class="fu">noDetail</span>()<span class="op">;</span></span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ch<span class="op">.</span><span class="fu">figure</span>({</span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a>      <span class="dt">note</span><span class="op">:</span> <span class="vs">`Departures </span><span class="sc">${</span>hourSpan<span class="sc">}</span><span class="vs">, grouped by the hour each was scheduled, in Pacific time. We leave out any hour with fewer than </span><span class="sc">${</span>MIN_OBSERVED<span class="sc">}</span><span class="vs"> departures seen.`</span><span class="op">,</span></span>
+<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a>      <span class="dt">legend</span><span class="op">:</span> <span class="fu">bandLegend</span>()<span class="op">,</span></span>
+<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a>      <span class="dt">chart</span><span class="op">:</span> ch<span class="op">.</span><span class="fu">bars</span>(hours<span class="op">,</span> {</span>
+<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a>        <span class="dt">category</span><span class="op">:</span> <span class="st">"label"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"on_time_share_of_observed"</span><span class="op">,</span> <span class="dt">upright</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">band</span><span class="op">.</span><span class="at">color</span><span class="op">,</span></span>
+<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a>        <span class="dt">axisLabel</span><span class="op">:</span> <span class="st">"On time"</span><span class="op">,</span> <span class="dt">references</span><span class="op">:</span> [<span class="fl">0.6</span><span class="op">,</span> <span class="fl">0.8</span>]<span class="op">,</span></span>
+<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a>        <span class="dt">ariaLabel</span><span class="op">:</span> <span class="vs">`Share of departures on time by scheduled hour, </span><span class="sc">${</span>hourSpan<span class="sc">}</span><span class="vs">`</span><span class="op">,</span></span>
+<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a>        <span class="dt">tip</span><span class="op">:</span> d <span class="kw">=&gt;</span> <span class="vs">`</span><span class="sc">${</span>d<span class="op">.</span><span class="at">label</span><span class="sc">}\n${</span><span class="fu">pct</span>(d<span class="op">.</span><span class="at">on_time_share_of_observed</span>)<span class="sc">}</span><span class="vs"> on time</span><span class="sc">\n</span><span class="vs">Typically </span><span class="sc">${</span><span class="fu">lateness</span>(d<span class="op">.</span><span class="at">deviation_s_median</span>)<span class="sc">}\n${</span><span class="fu">count</span>(d<span class="op">.</span><span class="at">observed</span>)<span class="sc">}</span><span class="vs"> of </span><span class="sc">${</span><span class="fu">count</span>(d<span class="op">.</span><span class="at">scheduled</span>)<span class="sc">}</span><span class="vs"> departures seen`</span><span class="op">,</span></span>
+<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a>      })<span class="op">,</span></span>
+<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a>      <span class="dt">tableLabel</span><span class="op">:</span> <span class="st">"Show the hours as a table"</span><span class="op">,</span></span>
+<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a>      <span class="dt">table</span><span class="op">:</span> ch<span class="op">.</span><span class="fu">table</span>(hours<span class="op">,</span> {</span>
+<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a>        <span class="dt">caption</span><span class="op">:</span> <span class="vs">`On-time figures by scheduled hour, </span><span class="sc">${</span>hourSpan<span class="sc">}</span><span class="vs">`</span><span class="op">,</span></span>
+<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a>        <span class="dt">columns</span><span class="op">:</span> [</span>
+<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a>          {<span class="dt">key</span><span class="op">:</span> <span class="st">"label"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Hour"</span><span class="op">,</span> <span class="dt">sortValue</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">hour</span>}<span class="op">,</span></span>
+<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a>          {<span class="dt">key</span><span class="op">:</span> <span class="st">"on_time_share_of_observed"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"On time"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">pct</span>(v)}<span class="op">,</span></span>
+<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a>          {<span class="dt">key</span><span class="op">:</span> <span class="st">"deviation_s_median"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Typical departure"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">lateness</span>(v)}<span class="op">,</span></span>
+<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a>          {<span class="dt">key</span><span class="op">:</span> <span class="st">"observed"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Seen"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> count}<span class="op">,</span></span>
+<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a>          {<span class="dt">key</span><span class="op">:</span> <span class="st">"scheduled"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Scheduled"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> count}<span class="op">,</span></span>
+<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a>        ]<span class="op">,</span></span>
+<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a>      })<span class="op">,</span></span>
+<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a>      <span class="dt">methods</span><span class="op">:</span> <span class="st">"on-time-performance"</span><span class="op">,</span></span>
+<span id="cb5-88"><a href="#cb5-88" aria-hidden="true" tabindex="-1"></a>    })<span class="op">;</span></span>
+<span id="cb5-89"><a href="#cb5-89" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb5-90"><a href="#cb5-90" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (period <span class="op">===</span> <span class="st">"week"</span> <span class="op">||</span> period <span class="op">===</span> <span class="st">"month"</span>) {</span>
+<span id="cb5-91"><a href="#cb5-91" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> rows <span class="op">=</span> (periods<span class="op">?.</span><span class="at">grains</span><span class="op">?.</span>[period] <span class="op">??</span> [])<span class="op">.</span><span class="fu">filter</span>(r <span class="kw">=&gt;</span> r<span class="op">.</span><span class="at">observed</span> <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb5-92"><a href="#cb5-92" aria-hidden="true" tabindex="-1"></a>      <span class="op">.</span><span class="fu">map</span>(r <span class="kw">=&gt;</span> ({<span class="op">...</span>r<span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="fu">periodName</span>(period<span class="op">,</span> r<span class="op">.</span><span class="at">period</span>) <span class="op">+</span> (r<span class="op">.</span><span class="at">partial</span> <span class="op">?</span> <span class="st">" (part)"</span> <span class="op">:</span> <span class="st">""</span>)}))<span class="op">;</span></span>
+<span id="cb5-93"><a href="#cb5-93" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (rows<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span> <span class="fu">emptyNote</span>(<span class="st">"unavailable"</span><span class="op">,</span> <span class="vs">`The figures by </span><span class="sc">${</span>period<span class="sc">}</span><span class="vs">`</span>)<span class="op">;</span></span>
+<span id="cb5-94"><a href="#cb5-94" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> word <span class="op">=</span> period <span class="op">===</span> <span class="st">"week"</span> <span class="op">?</span> <span class="st">"week (Monday to Sunday)"</span> <span class="op">:</span> <span class="st">"month"</span><span class="op">;</span></span>
+<span id="cb5-95"><a href="#cb5-95" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ch<span class="op">.</span><span class="fu">figure</span>({</span>
+<span id="cb5-96"><a href="#cb5-96" aria-hidden="true" tabindex="-1"></a>      <span class="dt">note</span><span class="op">:</span> <span class="vs">`Every departure seen in each </span><span class="sc">${</span>word<span class="sc">}</span><span class="vs">, early, on time and late. "Part" marks a </span><span class="sc">${</span>period<span class="sc">}</span><span class="vs"> the archive does not cover from start to end.`</span><span class="op">,</span></span>
+<span id="cb5-97"><a href="#cb5-97" aria-hidden="true" tabindex="-1"></a>      <span class="dt">legend</span><span class="op">:</span> <span class="fu">splitLegend</span>()<span class="op">,</span></span>
+<span id="cb5-98"><a href="#cb5-98" aria-hidden="true" tabindex="-1"></a>      <span class="dt">chart</span><span class="op">:</span> ch<span class="op">.</span><span class="fu">stack</span>(rows<span class="op">,</span> {<span class="dt">category</span><span class="op">:</span> <span class="st">"label"</span><span class="op">,</span> <span class="dt">ariaLabel</span><span class="op">:</span> <span class="vs">`Early, on time and late departures by </span><span class="sc">${</span>period<span class="sc">}</span><span class="vs">`</span>})<span class="op">,</span></span>
+<span id="cb5-99"><a href="#cb5-99" aria-hidden="true" tabindex="-1"></a>      <span class="dt">tableLabel</span><span class="op">:</span> <span class="vs">`Show the </span><span class="sc">${</span>period<span class="sc">}</span><span class="vs">s as a table`</span><span class="op">,</span></span>
+<span id="cb5-100"><a href="#cb5-100" aria-hidden="true" tabindex="-1"></a>      <span class="dt">table</span><span class="op">:</span> ch<span class="op">.</span><span class="fu">table</span>([<span class="op">...</span>rows]<span class="op">.</span><span class="fu">reverse</span>()<span class="op">,</span> {</span>
+<span id="cb5-101"><a href="#cb5-101" aria-hidden="true" tabindex="-1"></a>        <span class="dt">caption</span><span class="op">:</span> <span class="vs">`On-time figures by </span><span class="sc">${</span>period<span class="sc">}</span><span class="vs">`</span><span class="op">,</span></span>
+<span id="cb5-102"><a href="#cb5-102" aria-hidden="true" tabindex="-1"></a>        <span class="dt">columns</span><span class="op">:</span> [</span>
+<span id="cb5-103"><a href="#cb5-103" aria-hidden="true" tabindex="-1"></a>          {<span class="dt">key</span><span class="op">:</span> <span class="st">"label"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> period <span class="op">===</span> <span class="st">"week"</span> <span class="op">?</span> <span class="st">"Week"</span> <span class="op">:</span> <span class="st">"Month"</span><span class="op">,</span> <span class="dt">sortValue</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">period</span>}<span class="op">,</span></span>
+<span id="cb5-104"><a href="#cb5-104" aria-hidden="true" tabindex="-1"></a>          {<span class="dt">key</span><span class="op">:</span> <span class="st">"on_time_share_of_observed"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"On time"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">pct</span>(v<span class="op">,</span> <span class="dv">1</span>)}<span class="op">,</span></span>
+<span id="cb5-105"><a href="#cb5-105" aria-hidden="true" tabindex="-1"></a>          {<span class="dt">key</span><span class="op">:</span> <span class="st">"early_share_of_observed"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Early"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">pct</span>(v<span class="op">,</span> <span class="dv">1</span>)}<span class="op">,</span></span>
+<span id="cb5-106"><a href="#cb5-106" aria-hidden="true" tabindex="-1"></a>          {<span class="dt">key</span><span class="op">:</span> <span class="st">"late_share_of_observed"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Late"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">pct</span>(v<span class="op">,</span> <span class="dv">1</span>)}<span class="op">,</span></span>
+<span id="cb5-107"><a href="#cb5-107" aria-hidden="true" tabindex="-1"></a>          {<span class="dt">key</span><span class="op">:</span> <span class="st">"deviation_s_median"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Typical departure"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">lateness</span>(v)}<span class="op">,</span></span>
+<span id="cb5-108"><a href="#cb5-108" aria-hidden="true" tabindex="-1"></a>          {<span class="dt">key</span><span class="op">:</span> <span class="st">"days"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Days"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> count}<span class="op">,</span></span>
+<span id="cb5-109"><a href="#cb5-109" aria-hidden="true" tabindex="-1"></a>          {<span class="dt">key</span><span class="op">:</span> <span class="st">"observed"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Departures seen"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> count}<span class="op">,</span></span>
+<span id="cb5-110"><a href="#cb5-110" aria-hidden="true" tabindex="-1"></a>        ]<span class="op">,</span></span>
+<span id="cb5-111"><a href="#cb5-111" aria-hidden="true" tabindex="-1"></a>      })<span class="op">,</span></span>
+<span id="cb5-112"><a href="#cb5-112" aria-hidden="true" tabindex="-1"></a>      <span class="dt">methods</span><span class="op">:</span> <span class="st">"on-time-performance"</span><span class="op">,</span></span>
+<span id="cb5-113"><a href="#cb5-113" aria-hidden="true" tabindex="-1"></a>    })<span class="op">;</span></span>
+<span id="cb5-114"><a href="#cb5-114" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb5-115"><a href="#cb5-115" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (days<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span> <span class="fu">emptyNote</span>(<span class="st">"no-days"</span>)<span class="op">;</span></span>
+<span id="cb5-116"><a href="#cb5-116" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (days<span class="op">.</span><span class="at">length</span> <span class="op">&lt;</span> <span class="dv">2</span>) <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;p class="empty"&gt;So far there is one day of data, </span><span class="sc">${</span><span class="fu">longDate</span>(latestDate)<span class="sc">}</span><span class="vs">, and </span><span class="sc">${</span><span class="fu">pct</span>(days[<span class="dv">0</span>]<span class="op">.</span><span class="at">on_time_share_of_observed</span>)<span class="sc">}</span><span class="vs"> of the departures we saw that day were on time.</span></span>
+<span id="cb5-117"><a href="#cb5-117" aria-hidden="true" tabindex="-1"></a><span class="vs">      A day-by-day trend line will appear once a second day comes in.&lt;/p&gt;`</span><span class="op">;</span></span>
+<span id="cb5-118"><a href="#cb5-118" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> shown <span class="op">=</span> <span class="fu">recentDays</span>(days<span class="op">,</span> showAll)<span class="op">;</span></span>
+<span id="cb5-119"><a href="#cb5-119" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> ch<span class="op">.</span><span class="fu">figure</span>({</span>
+<span id="cb5-120"><a href="#cb5-120" aria-hidden="true" tabindex="-1"></a>    <span class="dt">chart</span><span class="op">:</span> ch<span class="op">.</span><span class="fu">trend</span>(shown<span class="op">,</span> {</span>
+<span id="cb5-121"><a href="#cb5-121" aria-hidden="true" tabindex="-1"></a>      <span class="dt">y</span><span class="op">:</span> <span class="st">"on_time_share_of_observed"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">pct</span>(v<span class="op">,</span> <span class="dv">1</span>)<span class="op">,</span> <span class="dt">yLabel</span><span class="op">:</span> <span class="st">"On time"</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">240</span><span class="op">,</span></span>
+<span id="cb5-122"><a href="#cb5-122" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ariaLabel</span><span class="op">:</span> <span class="st">"Share of departures on time, by service day"</span><span class="op">,</span></span>
+<span id="cb5-123"><a href="#cb5-123" aria-hidden="true" tabindex="-1"></a>      <span class="dt">describe</span><span class="op">:</span> <span class="vs">`From </span><span class="sc">${</span><span class="fu">longDate</span>(shown[<span class="dv">0</span>]<span class="op">.</span><span class="at">day</span>)<span class="sc">}</span><span class="vs"> to </span><span class="sc">${</span><span class="fu">longDate</span>(latestDate)<span class="sc">}</span><span class="vs">. On the latest day, </span><span class="sc">${</span><span class="fu">pct</span>(days<span class="op">.</span><span class="fu">at</span>(<span class="op">-</span><span class="dv">1</span>)<span class="op">.</span><span class="at">on_time_share_of_observed</span>)<span class="sc">}</span><span class="vs"> of the departures seen were on time.`</span><span class="op">,</span></span>
+<span id="cb5-124"><a href="#cb5-124" aria-hidden="true" tabindex="-1"></a>      <span class="dt">tip</span><span class="op">:</span> d <span class="kw">=&gt;</span> <span class="vs">`</span><span class="sc">${</span><span class="fu">longDate</span>(d<span class="op">.</span><span class="at">day</span>)<span class="sc">}\n${</span><span class="fu">pct</span>(d<span class="op">.</span><span class="at">on_time_share_of_observed</span><span class="op">,</span> <span class="dv">1</span>)<span class="sc">}</span><span class="vs"> on time</span><span class="sc">\n${</span><span class="fu">pct</span>(d<span class="op">.</span><span class="at">observed_share</span>)<span class="sc">}</span><span class="vs"> of departures seen`</span><span class="op">,</span></span>
+<span id="cb5-125"><a href="#cb5-125" aria-hidden="true" tabindex="-1"></a>    })<span class="op">,</span></span>
+<span id="cb5-126"><a href="#cb5-126" aria-hidden="true" tabindex="-1"></a>    <span class="dt">tableLabel</span><span class="op">:</span> <span class="st">"Show the days as a table"</span><span class="op">,</span></span>
+<span id="cb5-127"><a href="#cb5-127" aria-hidden="true" tabindex="-1"></a>    <span class="dt">table</span><span class="op">:</span> ch<span class="op">.</span><span class="fu">table</span>([<span class="op">...</span>shown]<span class="op">.</span><span class="fu">reverse</span>()<span class="op">,</span> {</span>
+<span id="cb5-128"><a href="#cb5-128" aria-hidden="true" tabindex="-1"></a>      <span class="dt">caption</span><span class="op">:</span> <span class="st">"Share of departures on time, by service day"</span><span class="op">,</span></span>
+<span id="cb5-129"><a href="#cb5-129" aria-hidden="true" tabindex="-1"></a>      <span class="dt">columns</span><span class="op">:</span> [</span>
+<span id="cb5-130"><a href="#cb5-130" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"day"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Service day"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">longDate</span>(v)}<span class="op">,</span></span>
+<span id="cb5-131"><a href="#cb5-131" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"on_time_share_of_observed"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"On time"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">pct</span>(v<span class="op">,</span> <span class="dv">1</span>)}<span class="op">,</span></span>
+<span id="cb5-132"><a href="#cb5-132" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"deviation_s_median"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Typical departure"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">lateness</span>(v)}<span class="op">,</span></span>
+<span id="cb5-133"><a href="#cb5-133" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"observed"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Departures seen"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> count}<span class="op">,</span></span>
+<span id="cb5-134"><a href="#cb5-134" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"scheduled"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Scheduled"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> count}<span class="op">,</span></span>
+<span id="cb5-135"><a href="#cb5-135" aria-hidden="true" tabindex="-1"></a>      ]<span class="op">,</span></span>
+<span id="cb5-136"><a href="#cb5-136" aria-hidden="true" tabindex="-1"></a>    })<span class="op">,</span></span>
+<span id="cb5-137"><a href="#cb5-137" aria-hidden="true" tabindex="-1"></a>    <span class="dt">methods</span><span class="op">:</span> <span class="st">"on-time-performance"</span><span class="op">,</span></span>
+<span id="cb5-138"><a href="#cb5-138" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb5-139"><a href="#cb5-139" aria-hidden="true" tabindex="-1"></a>}<span class="op">,</span> <span class="st">"The chart over time"</span>)</span></code></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-5" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="how-these-numbers-are-checked" class="level2">
+<h2 class="anchored" data-anchor-id="how-these-numbers-are-checked">How these numbers are checked</h2>
+<details class="more">
+<summary>
+Automatic checks, every route, every day
+</summary>
+<p>Our script runs two automatic checks every day, without anyone needing to go out and watch the buses (<a href="./methods.html">Methods</a>, section 5). The first check uses a clue the feed already gives us. Each bus report names the stop the bus is heading for, and that name switches to the next stop once the bus passes. If our departure time lands between the last report naming a stop and the first report naming a later one, give or take 30 seconds, it agrees with the feed. The second check looks at the time it took to get from one stop to the next. That time should never run backwards, and it should never mean the bus went faster than 126 km/h (about 78 mph).</p>
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb6" data-startfrom="159" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 158;"><span id="cb6-159"><a href="#cb6-159" aria-hidden="true" tabindex="-1"></a><span class="fu">guard</span>(() <span class="kw">=&gt;</span> {</span>
+<span id="cb6-160"><a href="#cb6-160" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> val <span class="op">=</span> latest<span class="op">?.</span><span class="at">validation</span><span class="op">;</span></span>
+<span id="cb6-161"><a href="#cb6-161" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> feed <span class="op">=</span> val<span class="op">?.</span><span class="at">feed_agreement</span><span class="op">,</span> travel <span class="op">=</span> val<span class="op">?.</span><span class="at">travel_times</span><span class="op">;</span></span>
+<span id="cb6-162"><a href="#cb6-162" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>feed <span class="op">&amp;&amp;</span> <span class="op">!</span>travel) <span class="cf">return</span> <span class="fu">noDetail</span>()<span class="op">;</span></span>
+<span id="cb6-163"><a href="#cb6-163" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> checks <span class="op">=</span> [</span>
+<span id="cb6-164"><a href="#cb6-164" aria-hidden="true" tabindex="-1"></a>    [<span class="st">"Inferred departures compared with the feed"</span><span class="op">,</span> <span class="fu">count</span>(feed<span class="op">?.</span><span class="at">compared</span>)]<span class="op">,</span></span>
+<span id="cb6-165"><a href="#cb6-165" aria-hidden="true" tabindex="-1"></a>    [<span class="st">"Agree with the feed's change of stop (within 30 seconds)"</span><span class="op">,</span> <span class="fu">pct</span>(feed<span class="op">?.</span><span class="at">within_tolerance_share</span><span class="op">,</span> <span class="dv">1</span>)]<span class="op">,</span></span>
+<span id="cb6-166"><a href="#cb6-166" aria-hidden="true" tabindex="-1"></a>    [<span class="st">"Median time from inferred departure to the first report naming the next stop"</span><span class="op">,</span> <span class="fu">unit</span>(feed<span class="op">?.</span><span class="at">feed_change_after_departure_s</span><span class="op">?.</span><span class="at">median</span><span class="op">,</span> <span class="st">"second"</span><span class="op">,</span> <span class="dv">1</span>)]<span class="op">,</span></span>
+<span id="cb6-167"><a href="#cb6-167" aria-hidden="true" tabindex="-1"></a>    [<span class="st">"Times the feed's stop sequence went backwards within a trip"</span><span class="op">,</span> <span class="fu">count</span>(feed<span class="op">?.</span><span class="at">feed_sequence_going_backwards</span>)]<span class="op">,</span></span>
+<span id="cb6-168"><a href="#cb6-168" aria-hidden="true" tabindex="-1"></a>    [<span class="st">"Segments between inferred times"</span><span class="op">,</span> <span class="fu">count</span>(travel<span class="op">?.</span><span class="at">segments</span>)]<span class="op">,</span></span>
+<span id="cb6-169"><a href="#cb6-169" aria-hidden="true" tabindex="-1"></a>    [<span class="st">"Segments running backwards in time"</span><span class="op">,</span> <span class="fu">count</span>(travel<span class="op">?.</span><span class="at">negative</span>)]<span class="op">,</span></span>
+<span id="cb6-170"><a href="#cb6-170" aria-hidden="true" tabindex="-1"></a>    [<span class="st">"Segments faster than 126 km/h (about 78 mph)"</span><span class="op">,</span> <span class="fu">count</span>(travel<span class="op">?.</span><span class="at">over_max_speed</span>)]<span class="op">,</span></span>
+<span id="cb6-171"><a href="#cb6-171" aria-hidden="true" tabindex="-1"></a>  ]<span class="op">.</span><span class="fu">map</span>(([check<span class="op">,</span> value]) <span class="kw">=&gt;</span> ({check<span class="op">,</span> value}))<span class="op">;</span></span>
+<span id="cb6-172"><a href="#cb6-172" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> ch<span class="op">.</span><span class="fu">table</span>(checks<span class="op">,</span> {</span>
+<span id="cb6-173"><a href="#cb6-173" aria-hidden="true" tabindex="-1"></a>    <span class="dt">caption</span><span class="op">:</span> <span class="vs">`Results of the automatic checks for </span><span class="sc">${</span><span class="fu">longDate</span>(latestDate)<span class="sc">}</span><span class="vs">`</span><span class="op">,</span></span>
+<span id="cb6-174"><a href="#cb6-174" aria-hidden="true" tabindex="-1"></a>    <span class="dt">columns</span><span class="op">:</span> [{<span class="dt">key</span><span class="op">:</span> <span class="st">"check"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Check"</span><span class="op">,</span> <span class="dt">sortable</span><span class="op">:</span> <span class="kw">false</span>}<span class="op">,</span> {<span class="dt">key</span><span class="op">:</span> <span class="st">"value"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Result"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">sortable</span><span class="op">:</span> <span class="kw">false</span>}]<span class="op">,</span></span>
+<span id="cb6-175"><a href="#cb6-175" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb6-176"><a href="#cb6-176" aria-hidden="true" tabindex="-1"></a>}<span class="op">,</span> <span class="st">"The automatic checks"</span>)</span></code></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-6" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</details>
+<details class="more">
+<summary>
+Timed in person on route 60
+</summary>
+<p>To make sure our times match what really happens on the street, we time buses in person and compare. The goal is for our times to be off by 30 seconds or less on average. So far we have done this only on route 60, riding on board, so it doesn’t yet cover other routes, buses leaving after they have waited at a timepoint, or buses leaving a terminal. The two automatic checks above still cover every route every day. The person timing the bus notes the same moments our method looks for: when the bus comes within 40 meters (about 130 feet) of the stop, and when it gets more than 40 meters past it. From on board, it is often easier to note the moment the bus is level with the stop, and we compare that with the midpoint of our two times.</p>
+<div class="cell hidden">
+<div class="sourceCode cell-code hidden" id="cb7" data-startfrom="197" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 196;"><span id="cb7-197"><a href="#cb7-197" aria-hidden="true" tabindex="-1"></a>fc <span class="op">=</span> <span class="fu">json</span>(<span class="st">"data/ontime/field-check.json"</span>)</span></code></pre></div>
+<div class="cell-output cell-output-display hidden">
+<div id="ojs-cell-7" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb8" data-startfrom="202" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 201;"><span id="cb8-202"><a href="#cb8-202" aria-hidden="true" tabindex="-1"></a><span class="fu">guard</span>(() <span class="kw">=&gt;</span> {</span>
+<span id="cb8-203"><a href="#cb8-203" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> rows <span class="op">=</span> [[<span class="st">"All"</span><span class="op">,</span> fc<span class="op">?.</span><span class="at">overall</span>]<span class="op">,</span> [<span class="st">"Arrivals (130 feet before the stop)"</span><span class="op">,</span> fc<span class="op">?.</span><span class="at">arrival</span>]<span class="op">,</span> [<span class="st">"Departures (130 feet past the stop)"</span><span class="op">,</span> fc<span class="op">?.</span><span class="at">departure</span>]<span class="op">,</span> [<span class="st">"Level with the stop"</span><span class="op">,</span> fc<span class="op">?.</span><span class="at">pass</span>]]</span>
+<span id="cb8-204"><a href="#cb8-204" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">filter</span>(([<span class="op">,</span> s]) <span class="kw">=&gt;</span> s<span class="op">?.</span><span class="at">n</span> <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb8-205"><a href="#cb8-205" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">map</span>(([moment<span class="op">,</span> s]) <span class="kw">=&gt;</span> ({moment<span class="op">,</span> <span class="dt">n</span><span class="op">:</span> s<span class="op">.</span><span class="at">n</span><span class="op">,</span> <span class="dt">bias</span><span class="op">:</span> s<span class="op">.</span><span class="at">bias_s</span><span class="op">,</span> <span class="dt">mae</span><span class="op">:</span> s<span class="op">.</span><span class="at">mae_s</span><span class="op">,</span> <span class="dt">w30</span><span class="op">:</span> s<span class="op">.</span><span class="at">within_30s_share</span><span class="op">,</span> <span class="dt">w60</span><span class="op">:</span> s<span class="op">.</span><span class="at">within_60s_share</span>}))<span class="op">;</span></span>
+<span id="cb8-206"><a href="#cb8-206" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (rows<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">0</span>) {</span>
+<span id="cb8-207"><a href="#cb8-207" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> waiting <span class="op">=</span> fc<span class="op">?.</span><span class="at">rows_waiting_for_their_day</span><span class="op">;</span></span>
+<span id="cb8-208"><a href="#cb8-208" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;p&gt;No timed observations have been scored yet</span><span class="sc">${</span>waiting <span class="op">?</span> <span class="vs">`, and </span><span class="sc">${</span><span class="fu">count</span>(waiting)<span class="sc">}</span><span class="vs"> </span><span class="sc">${</span>waiting <span class="op">===</span> <span class="dv">1</span> <span class="op">?</span> <span class="st">"is"</span> <span class="op">:</span> <span class="st">"are"</span><span class="sc">}</span><span class="vs"> waiting for </span><span class="sc">${</span>waiting <span class="op">===</span> <span class="dv">1</span> <span class="op">?</span> <span class="st">"its"</span> <span class="op">:</span> <span class="st">"their"</span><span class="sc">}</span><span class="vs"> day to be processed`</span> <span class="op">:</span> <span class="st">""</span><span class="sc">}</span><span class="vs">.&lt;/p&gt;`</span><span class="op">;</span></span>
+<span id="cb8-209"><a href="#cb8-209" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb8-210"><a href="#cb8-210" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> target <span class="op">=</span> fc<span class="op">.</span><span class="at">meets_target</span> <span class="op">==</span> <span class="kw">null</span></span>
+<span id="cb8-211"><a href="#cb8-211" aria-hidden="true" tabindex="-1"></a>    <span class="op">?</span> <span class="vs">`The 30-second target is judged once there are </span><span class="sc">${</span>fc<span class="op">.</span><span class="at">target_min_n</span> <span class="op">??</span> <span class="dv">5</span><span class="sc">}</span><span class="vs"> timed moments.`</span></span>
+<span id="cb8-212"><a href="#cb8-212" aria-hidden="true" tabindex="-1"></a>    <span class="op">:</span> fc<span class="op">.</span><span class="at">meets_target</span> <span class="op">?</span> <span class="st">"The average difference meets the 30-second target."</span> <span class="op">:</span> <span class="st">"The average difference has not yet met the 30-second target."</span><span class="op">;</span></span>
+<span id="cb8-213"><a href="#cb8-213" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;p&gt;We have scored </span><span class="sc">${</span><span class="fu">plural</span>(fc<span class="op">.</span><span class="at">overall</span><span class="op">.</span><span class="at">n</span><span class="op">,</span> <span class="st">"timed moment"</span>)<span class="sc">}</span><span class="vs"> over </span><span class="sc">${</span><span class="fu">plural</span>(fc<span class="op">.</span><span class="at">days</span><span class="op">?.</span><span class="at">length</span> <span class="op">??</span> <span class="dv">0</span><span class="op">,</span> <span class="st">"day"</span>)<span class="sc">}</span><span class="vs">.</span></span>
+<span id="cb8-214"><a href="#cb8-214" aria-hidden="true" tabindex="-1"></a><span class="vs">      Each difference is our time minus the timed one, in seconds, so a positive bias means our times run late. </span><span class="sc">${</span>target<span class="sc">}</span><span class="vs">&lt;/p&gt;</span></span>
+<span id="cb8-215"><a href="#cb8-215" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>ch<span class="op">.</span><span class="fu">table</span>(rows<span class="op">,</span> {</span>
+<span id="cb8-216"><a href="#cb8-216" aria-hidden="true" tabindex="-1"></a>      <span class="dt">caption</span><span class="op">:</span> <span class="st">"How closely our times match times taken in person"</span><span class="op">,</span></span>
+<span id="cb8-217"><a href="#cb8-217" aria-hidden="true" tabindex="-1"></a>      <span class="dt">columns</span><span class="op">:</span> [</span>
+<span id="cb8-218"><a href="#cb8-218" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"moment"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Moment timed"</span><span class="op">,</span> <span class="dt">sortable</span><span class="op">:</span> <span class="kw">false</span>}<span class="op">,</span></span>
+<span id="cb8-219"><a href="#cb8-219" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"n"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Timed"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> count<span class="op">,</span> <span class="dt">sortable</span><span class="op">:</span> <span class="kw">false</span>}<span class="op">,</span></span>
+<span id="cb8-220"><a href="#cb8-220" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"bias"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Bias (seconds)"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">num</span>(v<span class="op">,</span> <span class="dv">1</span>)<span class="op">,</span> <span class="dt">sortable</span><span class="op">:</span> <span class="kw">false</span>}<span class="op">,</span></span>
+<span id="cb8-221"><a href="#cb8-221" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"mae"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Mean absolute difference (seconds)"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">num</span>(v<span class="op">,</span> <span class="dv">1</span>)<span class="op">,</span> <span class="dt">sortable</span><span class="op">:</span> <span class="kw">false</span>}<span class="op">,</span></span>
+<span id="cb8-222"><a href="#cb8-222" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"w30"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Within 30 seconds"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">pct</span>(v)<span class="op">,</span> <span class="dt">sortable</span><span class="op">:</span> <span class="kw">false</span>}<span class="op">,</span></span>
+<span id="cb8-223"><a href="#cb8-223" aria-hidden="true" tabindex="-1"></a>        {<span class="dt">key</span><span class="op">:</span> <span class="st">"w60"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Within 60 seconds"</span><span class="op">,</span> <span class="dt">align</span><span class="op">:</span> <span class="st">"right"</span><span class="op">,</span> <span class="dt">format</span><span class="op">:</span> v <span class="kw">=&gt;</span> <span class="fu">pct</span>(v)<span class="op">,</span> <span class="dt">sortable</span><span class="op">:</span> <span class="kw">false</span>}<span class="op">,</span></span>
+<span id="cb8-224"><a href="#cb8-224" aria-hidden="true" tabindex="-1"></a>      ]<span class="op">,</span></span>
+<span id="cb8-225"><a href="#cb8-225" aria-hidden="true" tabindex="-1"></a>    })<span class="sc">}</span><span class="vs">`</span><span class="op">;</span></span>
+<span id="cb8-226"><a href="#cb8-226" aria-hidden="true" tabindex="-1"></a>}<span class="op">,</span> <span class="st">"The in-person check"</span>)</span></code></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-8" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb9" data-startfrom="231" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 230;"><span id="cb9-231"><a href="#cb9-231" aria-hidden="true" tabindex="-1"></a><span class="fu">html</span><span class="vs">`&lt;p&gt;You can look at &lt;a href="</span><span class="sc">${</span>REPO_URL<span class="sc">}</span><span class="vs">/blob/main/reference/field-observations.csv"&gt;the timed observations&lt;/a&gt;</span></span>
+<span id="cb9-232"><a href="#cb9-232" aria-hidden="true" tabindex="-1"></a><span class="vs">and &lt;a href="</span><span class="sc">${</span>DATA_URL<span class="sc">}</span><span class="vs">/ontime/field-check.json"&gt;every comparison&lt;/a&gt; yourself.&lt;/p&gt;`</span></span></code></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-9" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</details>
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb10" data-startfrom="239" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 238;"><span id="cb10-239"><a href="#cb10-239" aria-hidden="true" tabindex="-1"></a><span class="fu">html</span><span class="vs">`&lt;p class="note"&gt;The daily figures are in &lt;a href="</span><span class="sc">${</span>DATA_RAW_URL<span class="sc">}</span><span class="vs">/ontime/daily.csv"&gt;&lt;code&gt;ontime/daily.csv&lt;/code&gt;&lt;/a&gt;,</span></span>
+<span id="cb10-240"><a href="#cb10-240" aria-hidden="true" tabindex="-1"></a><span class="vs">and every arrival and departure we estimated is in the &lt;code&gt;stop-events&lt;/code&gt; files in &lt;a href="</span><span class="sc">${</span>RELEASES_URL<span class="sc">}</span><span class="vs">"&gt;Releases&lt;/a&gt;.</span></span>
+<span id="cb10-241"><a href="#cb10-241" aria-hidden="true" tabindex="-1"></a><span class="vs">Hours are in Pacific time.&lt;/p&gt;`</span></span></code></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-10" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script type="module" src="page.js"></script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImltcG9ydCB7Y3N2LCBqc29uLCBwY3QsIG51bSwgY291bnQsIHVuaXQsIGJhbmQsIGxhdGVuZXNzLCBsb25nRGF0ZSwgaG91ckxhYmVsLCBwbHVyYWwsIHNlcnZpY2VEYXlzLCByZWNlbnREYXlzLCB3aXRoRGF0ZXMsIHNob3dBbGxUb2dnbGUsIGJhbmRMZWdlbmQsIGVtcHR5Tm90ZSwgZ3VhcmQsIGgsIE1JTl9PQlNFUlZFRCwgUkVQT19VUkwsIERBVEFfVVJMLCBEQVRBX1JBV19VUkwsIFJFTEVBU0VTX1VSTCwgcGVyaW9kSW5wdXQsIHBlcmlvZE5hbWV9IGZyb20gXCIuL2xpYi5qc1wiXG5pbXBvcnQge21ha2VDaGFydHMsIHNwbGl0TGVnZW5kfSBmcm9tIFwiLi9jaGFydHMuanNcIlxuaW1wb3J0IHtQbG90LCBkM30gZnJvbSBcIi4vdmVuZG9yL3Bsb3QtMC42LjExL3Bsb3QuanNcIlxuY2ggPSBtYWtlQ2hhcnRzKHtQbG90fSlcbmRhaWx5ID0gY3N2KGQzLCBcImRhdGEvb250aW1lL2RhaWx5LmNzdlwiKVxuLy8gRGF5cyB3aXRoIHNjaGVkdWxlZCBzZXJ2aWNlOyBhIGhvbGlkYXkgaXMgYXJjaGl2ZWQgYnV0IG5vdCBjaGFydGVkLlxuZGF5cyA9IHdpdGhEYXRlcyhzZXJ2aWNlRGF5cyhkYWlseSkpXG5sYXRlc3REYXRlID0gZGF5cy5sZW5ndGggPyBkYXlzLmF0KC0xKS5kYXkgOiBudWxsXG5sYXRlc3QgPSBsYXRlc3REYXRlID8ganNvbihgZGF0YS9vbnRpbWUvZGF5cy8ke2xhdGVzdERhdGV9Lmpzb25gKSA6IG51bGxcbnBlcmlvZHMgPSBqc29uKFwiZGF0YS9vbnRpbWUvcGVyaW9kcy5qc29uXCIpXG4vLyBUaGUgZGFpbHkgdGFibGUgbGlzdHMgdGhlIGRheSBidXQgaXRzIGRldGFpbCBmaWxlIGRpZCBub3QgbG9hZC5cbm5vRGV0YWlsID0gKCkgPT4gZGF5cy5sZW5ndGggPT09IDAgPyBlbXB0eU5vdGUoXCJuby1kYXlzXCIpIDogZW1wdHlOb3RlKFwidW5hdmFpbGFibGVcIiwgYFRoZSBkZXRhaWxzIGZvciAke2xvbmdEYXRlKGxhdGVzdERhdGUpfWApXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTIiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJ2aWV3b2YgcGVyaW9kID0gcGVyaW9kSW5wdXQoKVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0zIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiLy8gT2ZmIHRoZSBEYXkgdmlldyB0aGVyZSBpcyBub3RoaW5nIHRvIHRvZ2dsZTsgdGhlIGVtcHR5IGVsZW1lbnQgc3RpbGxcbi8vIGhvbGRzIGEgdmFsdWUsIHNvIHRoZSBjaGFydCBiZWxvdyBkb2VzIG5vdCB3YWl0IGZvciBvbmUuXG52aWV3b2Ygc2hvd0FsbCA9IHBlcmlvZCA9PT0gXCJkYXlcIiA/IHNob3dBbGxUb2dnbGUoZGF5cy5sZW5ndGgpIDogT2JqZWN0LmFzc2lnbihoKFwic3BhblwiLCB7aGlkZGVuOiB0cnVlfSksIHt2YWx1ZTogZmFsc2V9KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC00IiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiLy8gSG91ciBvZiB0aGUgZGF5OiB0aGUgbGFzdCAyOCBzZXJ2aWNlIGRheXMgcG9vbGVkIChvbnRpbWUvcGVyaW9kcy5qc29uKSxcbi8vIG9yIHRoZSBsYXRlc3QgZGF5IGFsb25lIHdoZW4gdGhhdCBmaWxlIGlzIG5vdCB0aGVyZS5cbnBvb2xlZEhvdXJzID0gcGVyaW9kcz8uZ3JhaW5zPy5ob3VyPy5wb29sZWRcbmhvdXJSb3dzID0gcG9vbGVkSG91cnM/LnJvd3M/Lmxlbmd0aCA/IHBvb2xlZEhvdXJzLnJvd3MgOiBPYmplY3QuZW50cmllcyhsYXRlc3Q/LmJ5X2hvdXIgPz8ge30pLm1hcCgoW2hvdXIsIGJdKSA9PiAoe2hvdXI6ICtob3VyLCAuLi5ifSkpXG5ob3VyU3BhbiA9IHBvb2xlZEhvdXJzPy5yb3dzPy5sZW5ndGhcbiAgPyAocG9vbGVkSG91cnMuZmlyc3Rfc2VydmljZV9kYXRlID09PSBwb29sZWRIb3Vycy5sYXN0X3NlcnZpY2VfZGF0ZSA/IGBvbiAke2xvbmdEYXRlKHBvb2xlZEhvdXJzLmxhc3Rfc2VydmljZV9kYXRlKX1gIDogYGZyb20gJHtsb25nRGF0ZShwb29sZWRIb3Vycy5maXJzdF9zZXJ2aWNlX2RhdGUpfSB0byAke2xvbmdEYXRlKHBvb2xlZEhvdXJzLmxhc3Rfc2VydmljZV9kYXRlKX0sIGFsbCBzZXJ2aWNlIGRheXMgdG9nZXRoZXJgKVxuICA6IGBvbiAke2xvbmdEYXRlKGxhdGVzdERhdGUpfWBcbmhvdXJzID0gaG91clJvd3NcbiAgLm1hcChiID0+ICh7Li4uYiwgYmFuZDogYmFuZChiPy5vbl90aW1lX3NoYXJlX29mX29ic2VydmVkLCBiPy5vYnNlcnZlZCksIGxhYmVsOiBob3VyTGFiZWwoYi5ob3VyKX0pKVxuICAuZmlsdGVyKGQgPT4gZC5vYnNlcnZlZCA+PSBNSU5fT0JTRVJWRUQgJiYgZC5vbl90aW1lX3NoYXJlX29mX29ic2VydmVkICE9IG51bGwpXG4gIC5zb3J0KChhLCBiKSA9PiBhLmhvdXIgLSBiLmhvdXIpXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTUiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJndWFyZCgoKSA9PiB7XG4gIGlmIChwZXJpb2QgPT09IFwiaG91clwiKSB7XG4gICAgaWYgKGhvdXJzLmxlbmd0aCA9PT0gMCkgcmV0dXJuIG5vRGV0YWlsKCk7XG4gICAgcmV0dXJuIGNoLmZpZ3VyZSh7XG4gICAgICBub3RlOiBgRGVwYXJ0dXJlcyAke2hvdXJTcGFufSwgZ3JvdXBlZCBieSB0aGUgaG91ciBlYWNoIHdhcyBzY2hlZHVsZWQsIGluIFBhY2lmaWMgdGltZS4gV2UgbGVhdmUgb3V0IGFueSBob3VyIHdpdGggZmV3ZXIgdGhhbiAke01JTl9PQlNFUlZFRH0gZGVwYXJ0dXJlcyBzZWVuLmAsXG4gICAgICBsZWdlbmQ6IGJhbmRMZWdlbmQoKSxcbiAgICAgIGNoYXJ0OiBjaC5iYXJzKGhvdXJzLCB7XG4gICAgICAgIGNhdGVnb3J5OiBcImxhYmVsXCIsIHZhbHVlOiBcIm9uX3RpbWVfc2hhcmVfb2Zfb2JzZXJ2ZWRcIiwgdXByaWdodDogdHJ1ZSwgZmlsbDogZCA9PiBkLmJhbmQuY29sb3IsXG4gICAgICAgIGF4aXNMYWJlbDogXCJPbiB0aW1lXCIsIHJlZmVyZW5jZXM6IFswLjYsIDAuOF0sXG4gICAgICAgIGFyaWFMYWJlbDogYFNoYXJlIG9mIGRlcGFydHVyZXMgb24gdGltZSBieSBzY2hlZHVsZWQgaG91ciwgJHtob3VyU3Bhbn1gLFxuICAgICAgICB0aXA6IGQgPT4gYCR7ZC5sYWJlbH1cXG4ke3BjdChkLm9uX3RpbWVfc2hhcmVfb2Zfb2JzZXJ2ZWQpfSBvbiB0aW1lXFxuVHlwaWNhbGx5ICR7bGF0ZW5lc3MoZC5kZXZpYXRpb25fc19tZWRpYW4pfVxcbiR7Y291bnQoZC5vYnNlcnZlZCl9IG9mICR7Y291bnQoZC5zY2hlZHVsZWQpfSBkZXBhcnR1cmVzIHNlZW5gLFxuICAgICAgfSksXG4gICAgICB0YWJsZUxhYmVsOiBcIlNob3cgdGhlIGhvdXJzIGFzIGEgdGFibGVcIixcbiAgICAgIHRhYmxlOiBjaC50YWJsZShob3Vycywge1xuICAgICAgICBjYXB0aW9uOiBgT24tdGltZSBmaWd1cmVzIGJ5IHNjaGVkdWxlZCBob3VyLCAke2hvdXJTcGFufWAsXG4gICAgICAgIGNvbHVtbnM6IFtcbiAgICAgICAgICB7a2V5OiBcImxhYmVsXCIsIGxhYmVsOiBcIkhvdXJcIiwgc29ydFZhbHVlOiBkID0+IGQuaG91cn0sXG4gICAgICAgICAge2tleTogXCJvbl90aW1lX3NoYXJlX29mX29ic2VydmVkXCIsIGxhYmVsOiBcIk9uIHRpbWVcIiwgYWxpZ246IFwicmlnaHRcIiwgZm9ybWF0OiB2ID0+IHBjdCh2KX0sXG4gICAgICAgICAge2tleTogXCJkZXZpYXRpb25fc19tZWRpYW5cIiwgbGFiZWw6IFwiVHlwaWNhbCBkZXBhcnR1cmVcIiwgYWxpZ246IFwicmlnaHRcIiwgZm9ybWF0OiB2ID0+IGxhdGVuZXNzKHYpfSxcbiAgICAgICAgICB7a2V5OiBcIm9ic2VydmVkXCIsIGxhYmVsOiBcIlNlZW5cIiwgYWxpZ246IFwicmlnaHRcIiwgZm9ybWF0OiBjb3VudH0sXG4gICAgICAgICAge2tleTogXCJzY2hlZHVsZWRcIiwgbGFiZWw6IFwiU2NoZWR1bGVkXCIsIGFsaWduOiBcInJpZ2h0XCIsIGZvcm1hdDogY291bnR9LFxuICAgICAgICBdLFxuICAgICAgfSksXG4gICAgICBtZXRob2RzOiBcIm9uLXRpbWUtcGVyZm9ybWFuY2VcIixcbiAgICB9KTtcbiAgfVxuICBpZiAocGVyaW9kID09PSBcIndlZWtcIiB8fCBwZXJpb2QgPT09IFwibW9udGhcIikge1xuICAgIGNvbnN0IHJvd3MgPSAocGVyaW9kcz8uZ3JhaW5zPy5bcGVyaW9kXSA/PyBbXSkuZmlsdGVyKHIgPT4gci5vYnNlcnZlZCA+IDApXG4gICAgICAubWFwKHIgPT4gKHsuLi5yLCBsYWJlbDogcGVyaW9kTmFtZShwZXJpb2QsIHIucGVyaW9kKSArIChyLnBhcnRpYWwgPyBcIiAocGFydClcIiA6IFwiXCIpfSkpO1xuICAgIGlmIChyb3dzLmxlbmd0aCA9PT0gMCkgcmV0dXJuIGVtcHR5Tm90ZShcInVuYXZhaWxhYmxlXCIsIGBUaGUgZmlndXJlcyBieSAke3BlcmlvZH1gKTtcbiAgICBjb25zdCB3b3JkID0gcGVyaW9kID09PSBcIndlZWtcIiA/IFwid2VlayAoTW9uZGF5IHRvIFN1bmRheSlcIiA6IFwibW9udGhcIjtcbiAgICByZXR1cm4gY2guZmlndXJlKHtcbiAgICAgIG5vdGU6IGBFdmVyeSBkZXBhcnR1cmUgc2VlbiBpbiBlYWNoICR7d29yZH0sIGVhcmx5LCBvbiB0aW1lIGFuZCBsYXRlLiBcIlBhcnRcIiBtYXJrcyBhICR7cGVyaW9kfSB0aGUgYXJjaGl2ZSBkb2VzIG5vdCBjb3ZlciBmcm9tIHN0YXJ0IHRvIGVuZC5gLFxuICAgICAgbGVnZW5kOiBzcGxpdExlZ2VuZCgpLFxuICAgICAgY2hhcnQ6IGNoLnN0YWNrKHJvd3MsIHtjYXRlZ29yeTogXCJsYWJlbFwiLCBhcmlhTGFiZWw6IGBFYXJseSwgb24gdGltZSBhbmQgbGF0ZSBkZXBhcnR1cmVzIGJ5ICR7cGVyaW9kfWB9KSxcbiAgICAgIHRhYmxlTGFiZWw6IGBTaG93IHRoZSAke3BlcmlvZH1zIGFzIGEgdGFibGVgLFxuICAgICAgdGFibGU6IGNoLnRhYmxlKFsuLi5yb3dzXS5yZXZlcnNlKCksIHtcbiAgICAgICAgY2FwdGlvbjogYE9uLXRpbWUgZmlndXJlcyBieSAke3BlcmlvZH1gLFxuICAgICAgICBjb2x1bW5zOiBbXG4gICAgICAgICAge2tleTogXCJsYWJlbFwiLCBsYWJlbDogcGVyaW9kID09PSBcIndlZWtcIiA/IFwiV2Vla1wiIDogXCJNb250aFwiLCBzb3J0VmFsdWU6IGQgPT4gZC5wZXJpb2R9LFxuICAgICAgICAgIHtrZXk6IFwib25fdGltZV9zaGFyZV9vZl9vYnNlcnZlZFwiLCBsYWJlbDogXCJPbiB0aW1lXCIsIGFsaWduOiBcInJpZ2h0XCIsIGZvcm1hdDogdiA9PiBwY3QodiwgMSl9LFxuICAgICAgICAgIHtrZXk6IFwiZWFybHlfc2hhcmVfb2Zfb2JzZXJ2ZWRcIiwgbGFiZWw6IFwiRWFybHlcIiwgYWxpZ246IFwicmlnaHRcIiwgZm9ybWF0OiB2ID0+IHBjdCh2LCAxKX0sXG4gICAgICAgICAge2tleTogXCJsYXRlX3NoYXJlX29mX29ic2VydmVkXCIsIGxhYmVsOiBcIkxhdGVcIiwgYWxpZ246IFwicmlnaHRcIiwgZm9ybWF0OiB2ID0+IHBjdCh2LCAxKX0sXG4gICAgICAgICAge2tleTogXCJkZXZpYXRpb25fc19tZWRpYW5cIiwgbGFiZWw6IFwiVHlwaWNhbCBkZXBhcnR1cmVcIiwgYWxpZ246IFwicmlnaHRcIiwgZm9ybWF0OiB2ID0+IGxhdGVuZXNzKHYpfSxcbiAgICAgICAgICB7a2V5OiBcImRheXNcIiwgbGFiZWw6IFwiRGF5c1wiLCBhbGlnbjogXCJyaWdodFwiLCBmb3JtYXQ6IGNvdW50fSxcbiAgICAgICAgICB7a2V5OiBcIm9ic2VydmVkXCIsIGxhYmVsOiBcIkRlcGFydHVyZXMgc2VlblwiLCBhbGlnbjogXCJyaWdodFwiLCBmb3JtYXQ6IGNvdW50fSxcbiAgICAgICAgXSxcbiAgICAgIH0pLFxuICAgICAgbWV0aG9kczogXCJvbi10aW1lLXBlcmZvcm1hbmNlXCIsXG4gICAgfSk7XG4gIH1cbiAgaWYgKGRheXMubGVuZ3RoID09PSAwKSByZXR1cm4gZW1wdHlOb3RlKFwibm8tZGF5c1wiKTtcbiAgaWYgKGRheXMubGVuZ3RoIDwgMikgcmV0dXJuIGh0bWxgPHAgY2xhc3M9XCJlbXB0eVwiPlNvIGZhciB0aGVyZSBpcyBvbmUgZGF5IG9mIGRhdGEsICR7bG9uZ0RhdGUobGF0ZXN0RGF0ZSl9LCBhbmQgJHtwY3QoZGF5c1swXS5vbl90aW1lX3NoYXJlX29mX29ic2VydmVkKX0gb2YgdGhlIGRlcGFydHVyZXMgd2Ugc2F3IHRoYXQgZGF5IHdlcmUgb24gdGltZS5cbiAgICAgIEEgZGF5LWJ5LWRheSB0cmVuZCBsaW5lIHdpbGwgYXBwZWFyIG9uY2UgYSBzZWNvbmQgZGF5IGNvbWVzIGluLjwvcD5gO1xuICBjb25zdCBzaG93biA9IHJlY2VudERheXMoZGF5cywgc2hvd0FsbCk7XG4gIHJldHVybiBjaC5maWd1cmUoe1xuICAgIGNoYXJ0OiBjaC50cmVuZChzaG93biwge1xuICAgICAgeTogXCJvbl90aW1lX3NoYXJlX29mX29ic2VydmVkXCIsIGZvcm1hdDogdiA9PiBwY3QodiwgMSksIHlMYWJlbDogXCJPbiB0aW1lXCIsIGhlaWdodDogMjQwLFxuICAgICAgYXJpYUxhYmVsOiBcIlNoYXJlIG9mIGRlcGFydHVyZXMgb24gdGltZSwgYnkgc2VydmljZSBkYXlcIixcbiAgICAgIGRlc2NyaWJlOiBgRnJvbSAke2xvbmdEYXRlKHNob3duWzBdLmRheSl9IHRvICR7bG9uZ0RhdGUobGF0ZXN0RGF0ZSl9LiBPbiB0aGUgbGF0ZXN0IGRheSwgJHtwY3QoZGF5cy5hdCgtMSkub25fdGltZV9zaGFyZV9vZl9vYnNlcnZlZCl9IG9mIHRoZSBkZXBhcnR1cmVzIHNlZW4gd2VyZSBvbiB0aW1lLmAsXG4gICAgICB0aXA6IGQgPT4gYCR7bG9uZ0RhdGUoZC5kYXkpfVxcbiR7cGN0KGQub25fdGltZV9zaGFyZV9vZl9vYnNlcnZlZCwgMSl9IG9uIHRpbWVcXG4ke3BjdChkLm9ic2VydmVkX3NoYXJlKX0gb2YgZGVwYXJ0dXJlcyBzZWVuYCxcbiAgICB9KSxcbiAgICB0YWJsZUxhYmVsOiBcIlNob3cgdGhlIGRheXMgYXMgYSB0YWJsZVwiLFxuICAgIHRhYmxlOiBjaC50YWJsZShbLi4uc2hvd25dLnJldmVyc2UoKSwge1xuICAgICAgY2FwdGlvbjogXCJTaGFyZSBvZiBkZXBhcnR1cmVzIG9uIHRpbWUsIGJ5IHNlcnZpY2UgZGF5XCIsXG4gICAgICBjb2x1bW5zOiBbXG4gICAgICAgIHtrZXk6IFwiZGF5XCIsIGxhYmVsOiBcIlNlcnZpY2UgZGF5XCIsIGZvcm1hdDogdiA9PiBsb25nRGF0ZSh2KX0sXG4gICAgICAgIHtrZXk6IFwib25fdGltZV9zaGFyZV9vZl9vYnNlcnZlZFwiLCBsYWJlbDogXCJPbiB0aW1lXCIsIGFsaWduOiBcInJpZ2h0XCIsIGZvcm1hdDogdiA9PiBwY3QodiwgMSl9LFxuICAgICAgICB7a2V5OiBcImRldmlhdGlvbl9zX21lZGlhblwiLCBsYWJlbDogXCJUeXBpY2FsIGRlcGFydHVyZVwiLCBhbGlnbjogXCJyaWdodFwiLCBmb3JtYXQ6IHYgPT4gbGF0ZW5lc3Modil9LFxuICAgICAgICB7a2V5OiBcIm9ic2VydmVkXCIsIGxhYmVsOiBcIkRlcGFydHVyZXMgc2VlblwiLCBhbGlnbjogXCJyaWdodFwiLCBmb3JtYXQ6IGNvdW50fSxcbiAgICAgICAge2tleTogXCJzY2hlZHVsZWRcIiwgbGFiZWw6IFwiU2NoZWR1bGVkXCIsIGFsaWduOiBcInJpZ2h0XCIsIGZvcm1hdDogY291bnR9LFxuICAgICAgXSxcbiAgICB9KSxcbiAgICBtZXRob2RzOiBcIm9uLXRpbWUtcGVyZm9ybWFuY2VcIixcbiAgfSk7XG59LCBcIlRoZSBjaGFydCBvdmVyIHRpbWVcIilcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNiIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Imd1YXJkKCgpID0+IHtcbiAgY29uc3QgdmFsID0gbGF0ZXN0Py52YWxpZGF0aW9uO1xuICBjb25zdCBmZWVkID0gdmFsPy5mZWVkX2FncmVlbWVudCwgdHJhdmVsID0gdmFsPy50cmF2ZWxfdGltZXM7XG4gIGlmICghZmVlZCAmJiAhdHJhdmVsKSByZXR1cm4gbm9EZXRhaWwoKTtcbiAgY29uc3QgY2hlY2tzID0gW1xuICAgIFtcIkluZmVycmVkIGRlcGFydHVyZXMgY29tcGFyZWQgd2l0aCB0aGUgZmVlZFwiLCBjb3VudChmZWVkPy5jb21wYXJlZCldLFxuICAgIFtcIkFncmVlIHdpdGggdGhlIGZlZWQncyBjaGFuZ2Ugb2Ygc3RvcCAod2l0aGluIDMwIHNlY29uZHMpXCIsIHBjdChmZWVkPy53aXRoaW5fdG9sZXJhbmNlX3NoYXJlLCAxKV0sXG4gICAgW1wiTWVkaWFuIHRpbWUgZnJvbSBpbmZlcnJlZCBkZXBhcnR1cmUgdG8gdGhlIGZpcnN0IHJlcG9ydCBuYW1pbmcgdGhlIG5leHQgc3RvcFwiLCB1bml0KGZlZWQ/LmZlZWRfY2hhbmdlX2FmdGVyX2RlcGFydHVyZV9zPy5tZWRpYW4sIFwic2Vjb25kXCIsIDEpXSxcbiAgICBbXCJUaW1lcyB0aGUgZmVlZCdzIHN0b3Agc2VxdWVuY2Ugd2VudCBiYWNrd2FyZHMgd2l0aGluIGEgdHJpcFwiLCBjb3VudChmZWVkPy5mZWVkX3NlcXVlbmNlX2dvaW5nX2JhY2t3YXJkcyldLFxuICAgIFtcIlNlZ21lbnRzIGJldHdlZW4gaW5mZXJyZWQgdGltZXNcIiwgY291bnQodHJhdmVsPy5zZWdtZW50cyldLFxuICAgIFtcIlNlZ21lbnRzIHJ1bm5pbmcgYmFja3dhcmRzIGluIHRpbWVcIiwgY291bnQodHJhdmVsPy5uZWdhdGl2ZSldLFxuICAgIFtcIlNlZ21lbnRzIGZhc3RlciB0aGFuIDEyNiBrbS9oIChhYm91dCA3OCBtcGgpXCIsIGNvdW50KHRyYXZlbD8ub3Zlcl9tYXhfc3BlZWQpXSxcbiAgXS5tYXAoKFtjaGVjaywgdmFsdWVdKSA9PiAoe2NoZWNrLCB2YWx1ZX0pKTtcbiAgcmV0dXJuIGNoLnRhYmxlKGNoZWNrcywge1xuICAgIGNhcHRpb246IGBSZXN1bHRzIG9mIHRoZSBhdXRvbWF0aWMgY2hlY2tzIGZvciAke2xvbmdEYXRlKGxhdGVzdERhdGUpfWAsXG4gICAgY29sdW1uczogW3trZXk6IFwiY2hlY2tcIiwgbGFiZWw6IFwiQ2hlY2tcIiwgc29ydGFibGU6IGZhbHNlfSwge2tleTogXCJ2YWx1ZVwiLCBsYWJlbDogXCJSZXN1bHRcIiwgYWxpZ246IFwicmlnaHRcIiwgc29ydGFibGU6IGZhbHNlfV0sXG4gIH0pO1xufSwgXCJUaGUgYXV0b21hdGljIGNoZWNrc1wiKVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC03IiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiZmMgPSBqc29uKFwiZGF0YS9vbnRpbWUvZmllbGQtY2hlY2suanNvblwiKVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC04IiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiZ3VhcmQoKCkgPT4ge1xuICBjb25zdCByb3dzID0gW1tcIkFsbFwiLCBmYz8ub3ZlcmFsbF0sIFtcIkFycml2YWxzICgxMzAgZmVldCBiZWZvcmUgdGhlIHN0b3ApXCIsIGZjPy5hcnJpdmFsXSwgW1wiRGVwYXJ0dXJlcyAoMTMwIGZlZXQgcGFzdCB0aGUgc3RvcClcIiwgZmM/LmRlcGFydHVyZV0sIFtcIkxldmVsIHdpdGggdGhlIHN0b3BcIiwgZmM/LnBhc3NdXVxuICAgIC5maWx0ZXIoKFssIHNdKSA9PiBzPy5uID4gMClcbiAgICAubWFwKChbbW9tZW50LCBzXSkgPT4gKHttb21lbnQsIG46IHMubiwgYmlhczogcy5iaWFzX3MsIG1hZTogcy5tYWVfcywgdzMwOiBzLndpdGhpbl8zMHNfc2hhcmUsIHc2MDogcy53aXRoaW5fNjBzX3NoYXJlfSkpO1xuICBpZiAocm93cy5sZW5ndGggPT09IDApIHtcbiAgICBjb25zdCB3YWl0aW5nID0gZmM/LnJvd3Nfd2FpdGluZ19mb3JfdGhlaXJfZGF5O1xuICAgIHJldHVybiBodG1sYDxwPk5vIHRpbWVkIG9ic2VydmF0aW9ucyBoYXZlIGJlZW4gc2NvcmVkIHlldCR7d2FpdGluZyA/IGAsIGFuZCAke2NvdW50KHdhaXRpbmcpfSAke3dhaXRpbmcgPT09IDEgPyBcImlzXCIgOiBcImFyZVwifSB3YWl0aW5nIGZvciAke3dhaXRpbmcgPT09IDEgPyBcIml0c1wiIDogXCJ0aGVpclwifSBkYXkgdG8gYmUgcHJvY2Vzc2VkYCA6IFwiXCJ9LjwvcD5gO1xuICB9XG4gIGNvbnN0IHRhcmdldCA9IGZjLm1lZXRzX3RhcmdldCA9PSBudWxsXG4gICAgPyBgVGhlIDMwLXNlY29uZCB0YXJnZXQgaXMganVkZ2VkIG9uY2UgdGhlcmUgYXJlICR7ZmMudGFyZ2V0X21pbl9uID8/IDV9IHRpbWVkIG1vbWVudHMuYFxuICAgIDogZmMubWVldHNfdGFyZ2V0ID8gXCJUaGUgYXZlcmFnZSBkaWZmZXJlbmNlIG1lZXRzIHRoZSAzMC1zZWNvbmQgdGFyZ2V0LlwiIDogXCJUaGUgYXZlcmFnZSBkaWZmZXJlbmNlIGhhcyBub3QgeWV0IG1ldCB0aGUgMzAtc2Vjb25kIHRhcmdldC5cIjtcbiAgcmV0dXJuIGh0bWxgPHA+V2UgaGF2ZSBzY29yZWQgJHtwbHVyYWwoZmMub3ZlcmFsbC5uLCBcInRpbWVkIG1vbWVudFwiKX0gb3ZlciAke3BsdXJhbChmYy5kYXlzPy5sZW5ndGggPz8gMCwgXCJkYXlcIil9LlxuICAgICAgRWFjaCBkaWZmZXJlbmNlIGlzIG91ciB0aW1lIG1pbnVzIHRoZSB0aW1lZCBvbmUsIGluIHNlY29uZHMsIHNvIGEgcG9zaXRpdmUgYmlhcyBtZWFucyBvdXIgdGltZXMgcnVuIGxhdGUuICR7dGFyZ2V0fTwvcD5cbiAgICAke2NoLnRhYmxlKHJvd3MsIHtcbiAgICAgIGNhcHRpb246IFwiSG93IGNsb3NlbHkgb3VyIHRpbWVzIG1hdGNoIHRpbWVzIHRha2VuIGluIHBlcnNvblwiLFxuICAgICAgY29sdW1uczogW1xuICAgICAgICB7a2V5OiBcIm1vbWVudFwiLCBsYWJlbDogXCJNb21lbnQgdGltZWRcIiwgc29ydGFibGU6IGZhbHNlfSxcbiAgICAgICAge2tleTogXCJuXCIsIGxhYmVsOiBcIlRpbWVkXCIsIGFsaWduOiBcInJpZ2h0XCIsIGZvcm1hdDogY291bnQsIHNvcnRhYmxlOiBmYWxzZX0sXG4gICAgICAgIHtrZXk6IFwiYmlhc1wiLCBsYWJlbDogXCJCaWFzIChzZWNvbmRzKVwiLCBhbGlnbjogXCJyaWdodFwiLCBmb3JtYXQ6IHYgPT4gbnVtKHYsIDEpLCBzb3J0YWJsZTogZmFsc2V9LFxuICAgICAgICB7a2V5OiBcIm1hZVwiLCBsYWJlbDogXCJNZWFuIGFic29sdXRlIGRpZmZlcmVuY2UgKHNlY29uZHMpXCIsIGFsaWduOiBcInJpZ2h0XCIsIGZvcm1hdDogdiA9PiBudW0odiwgMSksIHNvcnRhYmxlOiBmYWxzZX0sXG4gICAgICAgIHtrZXk6IFwidzMwXCIsIGxhYmVsOiBcIldpdGhpbiAzMCBzZWNvbmRzXCIsIGFsaWduOiBcInJpZ2h0XCIsIGZvcm1hdDogdiA9PiBwY3QodiksIHNvcnRhYmxlOiBmYWxzZX0sXG4gICAgICAgIHtrZXk6IFwidzYwXCIsIGxhYmVsOiBcIldpdGhpbiA2MCBzZWNvbmRzXCIsIGFsaWduOiBcInJpZ2h0XCIsIGZvcm1hdDogdiA9PiBwY3QodiksIHNvcnRhYmxlOiBmYWxzZX0sXG4gICAgICBdLFxuICAgIH0pfWA7XG59LCBcIlRoZSBpbi1wZXJzb24gY2hlY2tcIilcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtOSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Imh0bWxgPHA+WW91IGNhbiBsb29rIGF0IDxhIGhyZWY9XCIke1JFUE9fVVJMfS9ibG9iL21haW4vcmVmZXJlbmNlL2ZpZWxkLW9ic2VydmF0aW9ucy5jc3ZcIj50aGUgdGltZWQgb2JzZXJ2YXRpb25zPC9hPlxuYW5kIDxhIGhyZWY9XCIke0RBVEFfVVJMfS9vbnRpbWUvZmllbGQtY2hlY2suanNvblwiPmV2ZXJ5IGNvbXBhcmlzb248L2E+IHlvdXJzZWxmLjwvcD5gXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTEwIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiaHRtbGA8cCBjbGFzcz1cIm5vdGVcIj5UaGUgZGFpbHkgZmlndXJlcyBhcmUgaW4gPGEgaHJlZj1cIiR7REFUQV9SQVdfVVJMfS9vbnRpbWUvZGFpbHkuY3N2XCI+PGNvZGU+b250aW1lL2RhaWx5LmNzdjwvY29kZT48L2E+LFxuYW5kIGV2ZXJ5IGFycml2YWwgYW5kIGRlcGFydHVyZSB3ZSBlc3RpbWF0ZWQgaXMgaW4gdGhlIDxjb2RlPnN0b3AtZXZlbnRzPC9jb2RlPiBmaWxlcyBpbiA8YSBocmVmPVwiJHtSRUxFQVNFU19VUkx9XCI+UmVsZWFzZXM8L2E+LlxuSG91cnMgYXJlIGluIFBhY2lmaWMgdGltZS48L3A+YFxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdwZXJpb2QnKSJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnc2hvd0FsbCcpIn1dfQ==
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../..";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/islandtransitdata\.org\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Not affiliated with Island Transit · <span id="data-through"></span> <a href="https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/issues/new/choose">Spotted something off? Tell us</a> · <a href="./limits.html">What the data can and can’t tell you</a> · <a href="./glossary.html">Plain words</a> · <a href="./codebook.html">Codebook</a> · <a href="https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/LICENSE-DATA.md">Data license</a> · <a href="https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data">Source code</a> · Map © OpenStreetMap contributors</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

@@ -41,6 +41,13 @@ database service, checks the feed every 20 seconds, day and night, and saves
 what it says. It has done so since November 19, 2026. The schedule comes from the same
 company that runs the feed, Passio, and is saved twice a day.
 
+Since November 28, 2026, a second copy of the collector runs on another free
+database in another part of the country and checks the feed once a minute.
+It is a spare. Each night our script looks for minutes in which the main
+collector got no good answer, and only for those minutes it uses the spare's
+answer instead. A minute filled this way has one look at the buses instead
+of three, so it shows them less sharply than usual.
+
 ```{ojs}
 //| echo: false
 html`<p>On ${when}, the collector got a good answer to ${say(lastQ?.vehicle_uptime, x => pct(x, 1))} of its requests for bus locations, and ${say(lastQ?.trip_coverage, x => pct(x, 1))} of the trips on the schedule showed up in the feed.</p>`

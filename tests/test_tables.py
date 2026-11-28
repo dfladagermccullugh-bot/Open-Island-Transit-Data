@@ -81,6 +81,7 @@ def test_failed_fetch_ends_the_run():
         "parsed": 2,
         "failed": 1,
         "decode_errors": 0,
+        "standby_used": 0,
     }
 
 
@@ -184,3 +185,47 @@ def test_pending_rebuilds_old_versions_and_skips_unreleased():
         }
     }
     assert pending(raw, parsed) == [date(2026, 11, 20), date(2026, 11, 21)]
+
+
+# --- standby rows (tables/0.2.0) ---------------------------------------------
+
+
+def standby_fetch(fetch_id: int, at: datetime, body: bytes, feed="vehiclePositions"):
+    return {"fetch_id": fetch_id, "feed": feed, "requested_at": at, "http_status": 200,
+            "error_class": None, "body": body}  # fmt: skip
+
+
+def test_standby_row_fills_a_missed_minute_in_time_order():
+    """Main fetches 1 and 4 succeed, 2 and 3 time out; the standby saw the bus
+    in between. Its row joins the stream between them, with a negative id."""
+    rows = [
+        fetch(1, vehicle_feed(("1", "V1", 1000, 48.2))),
+        fetch(2, None, status=None, error="timeout"),
+        fetch(3, None, status=None, error="timeout"),
+        fetch(4, vehicle_feed(("1", "V1", 1060, 48.4))),
+    ]
+    seen = standby_fetch(77, T0 + timedelta(seconds=50), vehicle_feed(("1", "V1", 1030, 48.3)))
+    built = build_tables(rows, standby=[seen])
+    out = built.tables["vehicles"].to_pylist()
+    assert [(r["vehicle_ts"].timestamp(), r["first_fetch_id"]) for r in out] == [
+        (1000, 1), (1030, -77), (1060, 4),
+    ]  # fmt: skip
+    counts = built.fetches["vehiclePositions"]
+    assert (counts["attempted"], counts["failed"], counts["standby_used"]) == (4, 2, 1)
+
+
+def test_no_standby_rows_leaves_the_tables_as_before():
+    rows = [fetch(i, vehicle_feed(("1", "V1", 1000 + 15 * (i // 2), 48.2))) for i in range(1, 7)]
+    a = build_tables(rows)
+    b = build_tables(rows, presorted=True, standby=[])
+    assert a.tables["vehicles"].equals(b.tables["vehicles"])
+
+
+def test_pending_when_a_standby_file_appears():
+    raw = {"days": {"2026-11-28": {"release_tag": "raw-2026-11", "files": [
+        {"name": "standby-2026-11-28.parquet", "bytes": 1, "sha256": "abc"}],
+        "standby": {"status": "ok", "files": ["standby-2026-11-28.parquet"]}}}}  # fmt: skip
+    parsed = {"days": {"2026-11-28": {"tables_version": TABLES_VERSION, "standby_sha256": None}}}
+    assert pending(raw, parsed) == [date(2026, 11, 28)]
+    parsed["days"]["2026-11-28"]["standby_sha256"] = "abc"
+    assert pending(raw, parsed) == []

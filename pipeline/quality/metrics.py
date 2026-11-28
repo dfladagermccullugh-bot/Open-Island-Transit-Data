@@ -27,7 +27,7 @@ from pipeline.geo import meters_between
 from pipeline.gtfs.schedule import ServiceWindows, Trip
 from pipeline.stats import mean, quantile, rounded, share
 
-QUALITY_VERSION = "quality/0.8.1"  # 0.8.1: untimed reasons in quality/daily.csv
+QUALITY_VERSION = "quality/0.9.0"  # 0.9.0: standby minutes, runs in time order
 
 
 SLOT_SECONDS = {"vehiclePositions": 20, "tripUpdates": 20, "serviceAlerts": 300}
@@ -67,6 +67,14 @@ def _hour(moment: datetime) -> int:
     return moment.astimezone(PACIFIC).hour
 
 
+def fetch_order(row: Row) -> tuple[datetime, int]:
+    """Runs in the order they were first fetched: by request time, then
+    fetch id. Standby fetches (negative ids, since tables/0.2.0) fall among
+    the main ones by time; for the main collector alone this is fetch id
+    order."""
+    return (row["first_requested_at"], row["first_fetch_id"])
+
+
 def distinct_reports(vehicles: list[Row]) -> list[Row]:
     """One row per position report. The vehicles table has one row per run of
     unchanged values, and a run also ends when a fetch fails or the vehicle
@@ -75,7 +83,7 @@ def distinct_reports(vehicles: list[Row]) -> list[Row]:
     vehicle timestamp cannot be told apart and are all kept."""
     first: dict[tuple[str, datetime], Row] = {}
     out: list[Row] = []
-    for v in sorted(vehicles, key=lambda r: r["first_fetch_id"]):
+    for v in sorted(vehicles, key=fetch_order):
         if v["vehicle_ts"] is None:
             out.append(v)
         elif (key := (v["vehicle_key"], v["vehicle_ts"])) not in first:
@@ -252,7 +260,7 @@ def _reports_by_vehicle(vehicles: list[Row]) -> dict[str, list[Row]]:
     for v in vehicles:
         by[v["vehicle_key"]].append(v)
     for rows in by.values():
-        rows.sort(key=lambda r: r["first_fetch_id"])
+        rows.sort(key=fetch_order)
     return by
 
 

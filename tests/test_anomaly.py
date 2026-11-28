@@ -322,3 +322,28 @@ def test_printed_times_below_the_limit_are_a_note(tmp_path):
     assert len(f.notes) == 1 and "not compared" in f.notes[0].replace(
         "were not compared", "not compared"
     )
+
+
+def test_the_standby_collector_checks():
+    now = datetime(2026, 12, 4, 18, 0, tzinfo=UTC)  # December 1 was archived on December 2
+    f = anomaly.Findings()
+    anomaly.check_standby(f, {"days": {"2026-11-27": {}}}, now)  # before the standby
+    assert (f.looks, f.notes) == ([], [])
+    raw = {"days": {
+        "2026-11-29": {"standby": {"status": "ok", "minutes_used":
+                                   {"vehiclePositions": 4, "tripUpdates": 0}}},
+        "2026-11-30": {"standby": {"status": "ok", "minutes_used":
+                                   {"vehiclePositions": 0, "tripUpdates": 0}}},
+        "2026-12-01": {},
+    }}  # fmt: skip
+    f = anomaly.Findings()
+    anomaly.check_standby(f, raw, now)
+    assert f.looks == ["2026-12-01: the standby collector has not been read for this day"]
+    assert f.notes == [
+        "2026-11-29: the standby collector filled minutes the main one missed "
+        "(4 of vehiclePositions)"
+    ]
+    raw["days"]["2026-12-01"]["standby"] = {"status": "unavailable"}
+    f = anomaly.Findings()
+    anomaly.check_standby(f, raw, now)
+    assert f.looks == ["2026-12-01: the standby collector could not be read for this day"]

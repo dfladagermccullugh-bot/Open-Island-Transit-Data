@@ -1,6 +1,6 @@
 {
  "service_date": "2026-11-25",
- "quality_version": "quality/0.8.1",
+ "quality_version": "quality/0.9.0",
  "computed_at": "2026-12-08T09:00:00+00:00",
  "scheduled_service": {
   "trips": 4,
@@ -269,6 +269,7 @@
     "parsed": 22,
     "failed": 0,
     "decode_errors": 0,
+    "standby_used": 0,
     "decode_error_rate": 0.0
    },
    "tripUpdates": {
@@ -276,6 +277,7 @@
     "parsed": 330,
     "failed": 0,
     "decode_errors": 0,
+    "standby_used": 0,
     "decode_error_rate": 0.0
    },
    "vehiclePositions": {
@@ -283,9 +285,12 @@
     "parsed": 330,
     "failed": 0,
     "decode_errors": 0,
+    "standby_used": 0,
     "decode_error_rate": 0.0
    }
   },
+  "standby_status": null,
+  "standby_minutes_used": null,
   "static_downloads": [
    {
     "static_fetch_id": 3,
@@ -688,7 +693,7 @@
  "inputs": {
   "raw_sha256": "<sha256>",
   "vehicles_sha256": "<sha256>",
-  "tables_version": "tables/0.1.0",
+  "tables_version": "tables/0.2.0",
   "stop_events_sha256": "<sha256>",
   "code_sha": null
  }

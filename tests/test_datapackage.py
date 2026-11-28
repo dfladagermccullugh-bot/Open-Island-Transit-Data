@@ -38,8 +38,8 @@ def test_every_column_is_explained_in_the_codebook(table):
 def test_the_codebook_explains_no_column_that_is_gone(table):
     written = {name for name, _ in table.fields}
     stale = sorted(set(BOOK.get(table.sections[0], {})) - written)
-    # The raw table's section also serves the fetch log, which lacks `body`.
-    if table.name == "fetch-log":
+    # The raw table's section also serves the two fetch logs, which lack `body`.
+    if table.name in ("fetch-log", "standby-fetch-log"):
         stale = [c for c in stale if c != "body"]
     assert stale == [], f"docs/codebook.md, '{table.sections[0]}': no such column in {table.path}"
 

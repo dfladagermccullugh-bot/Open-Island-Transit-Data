@@ -5,7 +5,9 @@
         --out work/tables --release
 
 A day is pending when it is in the raw manifest and either missing from the
-parsed manifest or built with an older ``TABLES_VERSION``. The raw file is
+parsed manifest, built with an older ``TABLES_VERSION``, or built before the
+day gained (or changed) its standby file (``standby-D.parquet``, written by
+``pipeline.archive.standby``), which is read beside the raw file. The raw file is
 taken from ``--raw-dir`` if a copy with the right SHA-256 is there, otherwise
 downloaded from its release. With --release, the tables go to the monthly
 release ``parsed-YYYY-MM`` and the day is added to the parsed manifest once
@@ -36,6 +38,15 @@ from pipeline.config import REPO
 from pipeline.tables.build import TABLES_VERSION, build_tables, read_raw, write_tables
 
 
+def standby_info(raw_entry: dict[str, Any]) -> dict[str, Any] | None:
+    """The day's standby file entry, if the raw manifest lists one."""
+    day = raw_entry.get("service_date")
+    name = f"standby-{day}.parquet"
+    if name not in ((raw_entry.get("standby") or {}).get("files") or []):
+        return None
+    return next((f for f in raw_entry["files"] if f["name"] == name), None)
+
+
 def release_tag(day: date) -> str:
     return f"parsed-{day:%Y-%m}"
 
@@ -46,7 +57,12 @@ def pending(raw: dict[str, Any], parsed: dict[str, Any]) -> list[date]:
         if not entry.get("release_tag"):
             continue
         done = parsed["days"].get(day)
-        if done is None or done.get("tables_version") != TABLES_VERSION:
+        standby = standby_info({"service_date": day, **entry})
+        if (
+            done is None
+            or done.get("tables_version") != TABLES_VERSION
+            or done.get("standby_sha256") != (standby["sha256"] if standby else None)
+        ):
             out.append(date.fromisoformat(day))
     return sorted(out)
 
@@ -93,10 +109,20 @@ def main() -> int:
         try:
             raw_entry = raw["days"][day.isoformat()]
             path = raw_file(day, raw_entry, args.raw_dir, args.repo)
-            entry = write_tables(day, build_tables(read_raw(path), presorted=True), args.out)
+            standby = standby_info({"service_date": day.isoformat(), **raw_entry})
+            extra = []
+            if standby:
+                spath = release.fetch(
+                    raw_entry["release_tag"], args.repo, standby["name"], args.raw_dir,
+                    standby["sha256"],
+                )  # fmt: skip
+                extra = list(read_raw(spath))
+            built = build_tables(read_raw(path), presorted=True, standby=extra)
+            entry = write_tables(day, built, args.out)
             entry["raw_sha256"] = next(
                 f["sha256"] for f in raw_entry["files"] if f["name"] == path.name
             )
+            entry["standby_sha256"] = standby["sha256"] if standby else None
             if args.release:
                 tag = release_tag(day)
                 release.ensure_release(
