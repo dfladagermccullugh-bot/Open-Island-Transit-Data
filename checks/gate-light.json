@@ -1,6 +1,6 @@
 {
  "gate_version": "gate/0.1.0",
- "passed": false,
+ "passed": true,
  "mode": "light",
  "rules": [
   "I1",
@@ -10,19 +10,15 @@
   "I5",
   "I6",
   "I7",
-  "I8"
+  "I8",
+  "I13"
  ],
- "rules_count": 8,
- "problems": [
-  "I4 quality/daily.csv: header differs from the code's",
-  "I6 events: newest day 2026-11-26 is events/0.6.0, the code events/0.5.0",
-  "I6 ontime: newest day 2026-11-26 is ontime/0.6.0, the code ontime/0.5.0",
-  "I6 quality: newest day 2026-11-26 is quality/0.8.0, the code quality/0.7.0"
- ],
+ "rules_count": 9,
+ "problems": [],
  "notes": [],
- "latest_service_date": "2026-11-26",
- "checked_commit": "ab9ebf3055728fc08cc6b2a4d8b47d35efb3b772",
- "ran_at": "2026-11-28T02:56:14+00:00",
- "workflow": "Compare",
- "run_url": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/actions/runs/46090385409"
+ "latest_service_date": "2026-11-27",
+ "checked_commit": "aa09ad84d82a1375eb2235cba34d4371b412d6cc",
+ "ran_at": "2026-11-28T22:37:48+00:00",
+ "workflow": "Validators",
+ "run_url": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/actions/runs/46197591749"
 }
