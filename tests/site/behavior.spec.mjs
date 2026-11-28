@@ -671,9 +671,20 @@ test.describe("what this data can and can't tell you", () => {
     await expect(main).toContainText("runs from 60.8% to 72.0% of the 3,929 scheduled departures");
     await expect(main.locator(".reason-bars li")).toHaveCount(5);
     await expect(main).toContainText("ran two or more routes");
+    // The printed timetable check, from build.json (timepoints/printed-check.json).
+    await expect(main).toContainText("We copied 3,665 of those times from the guides for the timetable that took effect on September 27, 2026");
+    await expect(main).toContainText("which makes 4,638 comparisons. Of those, 96.8% matched to the minute and 99.2% came within a minute: 115 were a minute apart and 35 differed by more.");
+    await expect(page.locator("#printed-times a", {hasText: "timepoints/printed-check.json"})).toBeVisible();
     // The visible text: the hidden source of each cell also holds the words.
     expect(await main.innerText()).not.toContain("not yet known");
     await expect(page.locator(".corrections table")).toContainText("events/0.5.0");
+  });
+
+  test("says so when the printed timetable check is not published yet", async ({page, problems}) => {
+    await useScenario(page, "before-printed");
+    await open(page, "limits");
+    await expectClean(page, problems);
+    await expect(page.locator("main")).toContainText("That comparison has not been published yet.");
   });
 
   test("is linked from the home page headline", async ({page}) => {

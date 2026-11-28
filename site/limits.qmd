@@ -233,10 +233,17 @@ It downloads that day's raw files, checks each one against its published
 fingerprint, rebuilds the day, and prints whether every file came out the
 same, with the day's main figures side by side.
 
-We also checked the schedule itself. On November 27, 2026, we compared
-3,015 times printed in Island Transit's September 27, 2026 guide with the
-schedule the feed follows: 96.7% matched exactly and 99.3% within a minute,
-and most of the rest look like typing errors in the guide.
+### The printed timetable and the feed's schedule {#printed-times}
+
+```{ojs}
+//| echo: false
+pr = build?.printed
+```
+
+```{ojs}
+//| echo: false
+pr ? html`<p>We also checked the schedule itself. Island Transit's service guides print the time each trip is due at each timepoint. We copied ${count(pr.printed_times)} of those times from the guides for the timetable that took effect on ${longDate(pr.reference)} and compared each one with the schedule the feed follows. A weekend time is checked against both the Saturday and the Sunday schedule, which makes ${count(pr.compared)} comparisons. Of those, ${pct(pr.exact / pr.compared, 1)} matched to the minute and ${pct(pr.within_1_min / pr.compared, 1)} came within a minute: ${count(pr.within_1_min - pr.exact)} were a minute apart and ${count(pr.compared - pr.within_1_min)} differed by more. The larger differences, such as a time printed an hour off in one column, look like typing errors in the guide or in our reading of it. A few tables our PDF reader could not read cleanly were left out rather than guessed. Every time and every difference is in our data, in the file <a href="https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/data/timepoints/printed-check.json">timepoints/printed-check.json</a>, and a new timetable is checked the same way when it takes effect.</p>` : html`<p>We also check the schedule itself against the times Island Transit prints in its service guides. That comparison has not been published yet.</p>`
+```
 
 ## What these figures can't tell you
 

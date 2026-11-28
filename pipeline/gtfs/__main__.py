@@ -20,6 +20,12 @@ Passio version and printed timetable in effect, the true timepoints
 ``<timepoints-dir>/<passio version>__timetable-<date>-<hash>/``, and the
 route map for the site (``pipeline/gtfs/routemap.py``) to
 ``<maps-dir>/<same key>.json``.
+
+Every printed timetable whose times are in ``reference/`` is compared with
+the Passio schedule (``pipeline/gtfs/printed.py``) and the result written to
+``<timepoints-dir>/printed-check.json``: a timetable in effect on an
+archived day against the Passio version of the latest such day, one not yet
+in effect against the version of the latest archived day (a preview).
 """
 
 from __future__ import annotations
@@ -38,9 +44,9 @@ from typing import Any
 import pyarrow.parquet as pq
 
 from pipeline import release
-from pipeline.common import load_json, sha_of, write_csv
+from pipeline.common import load_json, sha256_file, sha_of, write_csv
 from pipeline.config import REPO
-from pipeline.gtfs import crosswalk, routemap, timepoints
+from pipeline.gtfs import crosswalk, printed, routemap, timepoints
 from pipeline.gtfs.schedule import scheduled_trips
 from pipeline.gtfs.tables import rows as gtfs_rows
 from pipeline.gtfs.versions import (
@@ -227,6 +233,70 @@ def write_timepoints(
     return written
 
 
+def write_printed_check(
+    registry: dict[str, Any],
+    out: Path,
+    raw_dir: Path,
+    repo: str,
+    reference_dir: Path = timepoints.REFERENCE_DIR,
+) -> Path | None:
+    """Compare each printed timetable's times with the Passio schedule and
+    write ``printed-check.json`` (no time stamp, so an unchanged result
+    leaves the file unchanged)."""
+    pinned = [
+        d
+        for d in sorted(registry["days"])
+        if (registry["days"][d].get("passio") or {}).get("version")
+    ]
+    refs = [
+        e
+        for e in timepoints.references(reference_dir)
+        if printed.times_path(e, reference_dir).exists()
+    ]
+    if not pinned or not refs:
+        return None
+
+    def reference_of_day(day: str) -> date | None:
+        return timepoints.reference_for(date.fromisoformat(day), reference_dir)
+
+    current = reference_of_day(pinned[-1])
+    entries = []
+    for effective in refs:
+        mine = [d for d in pinned if reference_of_day(d) == effective]
+        day = (mine or pinned)[-1]
+        pv = registry["days"][day]["passio"]["version"]
+        contents = _zip(registry, pv, raw_dir, repo)
+        path = printed.times_path(effective, reference_dir)
+        built = timepoints.build(contents, effective, reference_dir)
+        result = printed.compare(
+            contents,
+            printed.load_times(path),
+            built["matched"],
+            max(effective, date.fromisoformat(day)),
+        )
+        entries.append(
+            {
+                "reference": effective.isoformat(),
+                "in_effect": bool(mine),
+                "passio_version": pv,
+                "passio_version_of": day,
+                "times_file": path.name,
+                "times_sha256": sha256_file(path),
+                **result,
+            }
+        )
+    doc = {
+        "printed_version": printed.PRINTED_VERSION,
+        "current": current.isoformat() if current else None,
+        "exact_note_below": printed.EXACT_NOTE_BELOW,
+        "references": entries,
+    }
+    out.mkdir(parents=True, exist_ok=True)
+    target = out / "printed-check.json"
+    target.write_text(json.dumps(doc, indent=1) + "\n")
+    return target
+
+
 def write_maps(
     registry: dict[str, Any], tp_dir: Path, out: Path, raw_dir: Path, repo: str
 ) -> list[str]:
@@ -324,10 +394,14 @@ def main() -> int:
     )
     maps_dir = args.maps_dir or args.timepoints_dir.parent / "maps"
     maps = write_maps(registry, args.timepoints_dir, maps_dir, args.raw_dir, args.repo)
+    check = write_printed_check(
+        registry, args.timepoints_dir, args.raw_dir, args.repo, args.reference_dir
+    )
     save(args.manifest, registry)
     print(f"{added} downloads added; {len(registry['versions'])} versions; ", end="")
     print(f"{len(registry['days'])} days pinned; crosswalks written: {written or 'none'}; ", end="")
-    print(f"timepoints written: {tps or 'none'}; maps written: {maps or 'none'}")
+    print(f"timepoints written: {tps or 'none'}; maps written: {maps or 'none'}; "
+          f"printed times checked: {check.name if check else 'no times file'}")  # fmt: skip
     for day, pins in registry["days"].items():
         pin = pins.get("passio") or {}
         if pin.get("changed_during_day") or pin.get("override"):

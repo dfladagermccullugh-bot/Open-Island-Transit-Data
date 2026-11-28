@@ -6,8 +6,10 @@ Only the files the pages load are copied (the data branch also holds one
 file per day and per schedule version, which the site does not need), and a
 small ``build.json`` says which service day the figures run through and, from
 ``checks/gate.json``, how many rules of the publishing gate they passed and
-when (shown in every page's footer), and from ``checks/reproduce.json`` the
-last weekly rebuild from raw (shown on the Limits page). Exits 1
+when (shown in every page's footer), from ``checks/reproduce.json`` the
+last weekly rebuild from raw, and from ``timepoints/printed-check.json`` how
+the printed timetable in effect compares with the schedule (both shown on
+the Limits page). Exits 1
 if a file the home page depends on is missing, so a broken checkout cannot
 replace the live site with an empty one.
 """
@@ -101,6 +103,26 @@ def reproduce_summary(src: Path) -> dict[str, object] | None:
     }
 
 
+def printed_summary(src: Path) -> dict[str, object] | None:
+    """The printed timetable in effect compared with the schedule
+    (``timepoints/printed-check.json``), as the Limits page shows it."""
+    path = src / "timepoints" / "printed-check.json"
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    except ValueError:
+        return None
+    if not doc:
+        return None
+    current = doc.get("current")
+    entries = [e for e in doc.get("references", []) if e.get("in_effect")]
+    entry = next((e for e in entries if e.get("reference") == current), None)
+    if not entry or not entry.get("compared"):
+        return None
+    keys = ("reference", "printed_times", "compared", "exact", "within_1_min",
+            "exact_share", "within_1_min_share", "passio_version_of")  # fmt: skip
+    return {k: entry.get(k) for k in keys}
+
+
 def main() -> int:
     src, dst = Path(sys.argv[1]), Path(sys.argv[2])
     files, missing = wanted(src)
@@ -122,6 +144,7 @@ def main() -> int:
         "data_through": recent.get("last_service_date"),
         "gate": gate_summary(src),
         "reproduce": reproduce_summary(src),
+        "printed": printed_summary(src),
     }
     (dst / "build.json").write_text(json.dumps(build) + "\n", encoding="utf-8")
     size = sum((dst / f).stat().st_size for f in files)

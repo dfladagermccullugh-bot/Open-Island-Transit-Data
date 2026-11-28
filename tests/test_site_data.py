@@ -80,3 +80,29 @@ def test_the_rebuild_summary_needs_a_compared_day(tmp_path):
     )
     got = site_data.reproduce_summary(root)
     assert got["days"] == ["2026-11-20", "2026-11-24"] and got["all_identical"] is True
+
+
+def test_the_printed_summary_is_the_timetable_in_effect(tmp_path):
+    root = branch(tmp_path)
+    assert site_data.printed_summary(root) is None
+    (root / "timepoints").mkdir()
+    path = root / "timepoints" / "printed-check.json"
+    entry = {
+        "reference": "2026-09-27",
+        "in_effect": True,
+        "printed_times": 3665,
+        "compared": 4638,
+        "exact": 4488,
+        "within_1_min": 4603,
+        "exact_share": 0.9677,
+        "within_1_min_share": 0.9925,
+        "passio_version_of": "2026-11-27",
+        "worst": [],
+    }
+    preview = entry | {"reference": "2026-12-27", "in_effect": False, "exact_share": 0.8632}
+    path.write_text(json.dumps({"current": "2026-09-27", "references": [entry, preview]}))
+    got = site_data.printed_summary(root)
+    assert got["reference"] == "2026-09-27" and got["exact_share"] == 0.9677
+    assert "worst" not in got
+    path.write_text(json.dumps({"current": "2026-12-27", "references": [entry, preview]}))
+    assert site_data.printed_summary(root) is None

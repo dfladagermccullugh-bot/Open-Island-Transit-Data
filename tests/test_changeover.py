@@ -303,3 +303,57 @@ def test_the_daily_table_is_rewritten_even_when_no_day_is_rebuilt(tmp_path, monk
     lines = (data / "ontime" / "daily.csv").read_text().splitlines()
     assert lines[0].startswith("service_date,scheduled,observed")
     assert lines[1] == "2026-11-26,12,0,,,,,,,,false,ontime/0.3.0"
+
+
+TIMES_HEADER = "route_short_name,day_type,direction,trip,column,printed_stop,time,note,source_pdf\n"
+
+
+def printed_times(second_stop: str, second_time: str) -> str:
+    cells = (("Harbor Station", "06:00"), (second_stop, second_time), ("Ferry Terminal", "06:12"))
+    return TIMES_HEADER + "".join(
+        f"1,weekday,eastbound,1,{i},{n},{t},,guide.pdf\n" for i, (n, t) in enumerate(cells, 1)
+    )
+
+
+def test_the_printed_times_follow_the_timetable_in_effect(world):
+    ref = world["ref"]
+    (ref / "timetable-times-2026-09-27.csv").write_text(printed_times("Old Depot", "06:04"))
+    # December prints the new stop a minute late.
+    (ref / "timetable-times-2026-12-27.csv").write_text(printed_times("New Depot", "06:05"))
+    registry, _, _ = run_static(world)
+    path = static.write_printed_check(
+        registry, world["data"] / "timepoints", world["tmp"] / "raw", "x/y", ref
+    )
+    doc = json.loads(path.read_text())
+    assert doc["current"] == "2026-12-27"
+    entries = {e["reference"]: e for e in doc["references"]}
+    september, december = entries["2026-09-27"], entries["2026-12-27"]
+    assert (september["in_effect"], september["passio_version"]) == (True, world["v"]["old"])
+    assert september["passio_version_of"] == "2026-12-26"
+    assert (september["compared"], september["exact"]) == (3, 3)
+    assert (december["in_effect"], december["passio_version"]) == (True, world["v"]["new"])
+    assert (december["compared"], december["exact"], december["within_1_min"]) == (3, 2, 3)
+    assert december["worst"][0]["printed_stop"] == "New Depot"
+    # Written again from the same inputs, the file is the same, byte for byte.
+    before = path.read_bytes()
+    static.write_printed_check(
+        registry, world["data"] / "timepoints", world["tmp"] / "raw", "x/y", ref
+    )
+    assert path.read_bytes() == before
+
+
+def test_a_timetable_not_yet_in_effect_is_a_preview(world):
+    ref = world["ref"]
+    (ref / "timetable-times-2026-12-27.csv").write_text(printed_times("New Depot", "06:04"))
+    registry, _, _ = run_static(world)
+    for day in ("2026-12-27", "2026-12-28"):
+        del registry["days"][day]
+    path = static.write_printed_check(
+        registry, world["data"] / "timepoints", world["tmp"] / "raw", "x/y", ref
+    )
+    doc = json.loads(path.read_text())
+    assert doc["current"] == "2026-09-27"
+    (december,) = doc["references"]
+    # Measured against the old schedule, which has no stop named New Depot.
+    assert (december["in_effect"], december["passio_version"]) == (False, world["v"]["old"])
+    assert december["not_compared"] == {"stop not on the trip": 1}

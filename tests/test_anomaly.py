@@ -3,6 +3,7 @@ the change it is meant for, and nothing is said about an ordinary day."""
 
 import csv
 import importlib.util
+import json
 import shutil
 import sys
 from datetime import UTC, date, datetime, timedelta
@@ -285,3 +286,39 @@ def test_end_stops_timed_much_less_often_than_the_middle_are_a_note():
     f = anomaly.Findings()
     anomaly.check_positions(f, quality_rows())  # files from before quality/0.8.0
     assert f.notes == []
+
+
+def _printed(tmp_path, current, entries):
+    folder = tmp_path / "timepoints"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "printed-check.json").write_text(
+        json.dumps({"current": current, "references": entries})
+    )
+    return tmp_path
+
+
+def test_printed_times_below_the_limit_are_a_note(tmp_path):
+    from pipeline.gtfs.printed import EXACT_NOTE_BELOW
+
+    assert EXACT_NOTE_BELOW == anomaly.PRINTED_EXACT_MIN
+    ok = {"reference": "2026-09-27", "in_effect": True, "exact_share": 0.9677, "compared": 4638}
+    f = anomaly.Findings()
+    anomaly.check_printed(f, _printed(tmp_path, "2026-09-27", [ok]))
+    assert (f.problems, f.looks, f.notes) == ([], [], [])
+    low = ok | {"reference": "2026-12-27", "exact_share": 0.8632, "compared": 4328}
+    preview = low | {"in_effect": False}
+    f = anomaly.Findings()
+    anomaly.check_printed(f, _printed(tmp_path, "2026-09-27", [ok, preview]))
+    assert f.notes == []  # a timetable not yet in effect is only a preview
+    f = anomaly.Findings()
+    anomaly.check_printed(f, _printed(tmp_path, "2026-12-27", [ok, low]))
+    assert (f.problems, f.looks) == ([], [])
+    assert f.notes == [
+        "printed timetable of 2026-12-27: 86.3% of 4328 printed times match the schedule "
+        "to the minute (below 95%); see timepoints/printed-check.json"
+    ]
+    f = anomaly.Findings()
+    anomaly.check_printed(f, _printed(tmp_path, "2027-03-01", [ok, low]))
+    assert len(f.notes) == 1 and "not compared" in f.notes[0].replace(
+        "were not compared", "not compared"
+    )

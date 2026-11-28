@@ -174,6 +174,13 @@ export const SCENARIOS = {
   },
 
   // Nothing ran clearly worse than all buses (ontime/highlights.json).
+  // build.json written before the printed timetable check was published.
+  "before-printed": (rel, text) => {
+    if (rel !== "build.json") return text;
+    const build = JSON.parse(text);
+    delete build.printed;
+    return JSON.stringify(build);
+  },
   "nothing-late": (rel, text) => {
     if (rel !== "ontime/highlights.json") return text;
     const h = JSON.parse(text);

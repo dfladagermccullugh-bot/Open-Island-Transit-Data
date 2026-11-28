@@ -390,11 +390,28 @@ one.
 | Schedule changes daily | Each service day is pinned to the static version in effect that day, and keeps it. If two complete downloads on one day differ, the day gets the version whose scheduled trips the live feed reported |
 | A trip the schedule files describe badly | If a trip names a stop that is missing from the schedule, that trip gets no stop times and is counted (`problem` in `trip-tracks`); the rest of the day is unaffected |
 
+We also check the schedule itself against the guides. Island Transit's
+service guides print the time each trip is due at each timepoint, and we
+copied those times into our repository. Every night our script ties each
+printed row to the Passio trip whose times fit it best, stop by stop, and
+compares each printed time with Passio's time at that stop, cut to the whole
+minute as a printed guide shows it. A weekend timetable is compared with
+both the Saturday and the Sunday trips. The result says what share of the
+printed times match to the minute and lists the largest differences. When
+fewer than 95% match, the nightly checks write a note. A timetable that has
+not taken effect yet is compared too, as a preview, with the schedule the
+feed follows that day, so a change that Passio has not made yet shows up
+there. The guides were read with an automated PDF reader, and a table it
+could not read cleanly was left out rather than guessed.
+
 (Code: `pipeline/events/infer.py`, with the circle at terminals in
 `_terminal`; following the bus across trip ids and relays:
 `pipeline/events/continuity.py`; GPS glitches: `pipeline/glitch.py`;
 shapes, projection and the rule for equal distances:
-`pipeline/events/geometry.py`; timepoints: `pipeline/gtfs/timepoints.py`.)
+`pipeline/events/geometry.py`; timepoints: `pipeline/gtfs/timepoints.py`;
+printed times: `pipeline/gtfs/printed.py`, `reference/timetable-times-<date>.csv`,
+`timepoints/printed-check.json`, a note from `check_printed` in
+`scripts/anomaly.py`.)
 
 ## 4. On-time performance
 

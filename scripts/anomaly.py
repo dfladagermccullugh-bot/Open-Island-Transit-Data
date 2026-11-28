@@ -85,6 +85,7 @@ MATCH_RATE_MIN = 0.95
 COVERAGE_DROP = 0.15
 RESOLVED_DROP = 0.005
 END_STOP_GAP = 0.10  # a trip's first or last stops timed this much less often than its middle
+PRINTED_EXACT_MIN = 0.95  # as pipeline.gtfs.printed.EXACT_NOTE_BELOW (light: not imported)
 
 
 @dataclass
@@ -365,6 +366,29 @@ def check_positions(f: Findings, quality: list[dict[str, str]]) -> None:
                   f"{middle:.1%}")  # fmt: skip
 
 
+def check_printed(f: Findings, data: Path) -> None:
+    """A note when fewer than ``PRINTED_EXACT_MIN`` of the times printed in
+    the timetable in effect match Passio's schedule to the minute
+    (``timepoints/printed-check.json``, written by the static stage), or when
+    that timetable's times have not been compared."""
+    path = data / "timepoints" / "printed-check.json"
+    if not path.exists():
+        return
+    doc = json.loads(path.read_text())
+    current = doc.get("current")
+    entry = next((e for e in doc.get("references", [])
+                  if e.get("reference") == current and e.get("in_effect")), None)  # fmt: skip
+    if entry is None:
+        f.add("note", f"the printed times of the timetable in effect ({current}) are not "
+              "in reference/, so they were not compared with the schedule")  # fmt: skip
+        return
+    exact = entry.get("exact_share")
+    if exact is not None and exact < PRINTED_EXACT_MIN:
+        f.add("note", f"printed timetable of {current}: {exact:.1%} of {entry['compared']} "
+              f"printed times match the schedule to the minute (below "
+              f"{PRINTED_EXACT_MIN:.0%}); see timepoints/printed-check.json")  # fmt: skip
+
+
 def check_holidays(
     f: Findings, last_holiday: date | None, today: date, warn_days: int = 60
 ) -> None:
@@ -464,6 +488,7 @@ def evaluate(data: Path, now: datetime, last_holiday: date | None = None,
     check_holidays(f, last_holiday, now.astimezone(PACIFIC).date())
     check_validation(f, data, quality, now)
     check_positions(f, quality)
+    check_printed(f, data)
     check_reproduce(f, data)
     if staging is not None:
         check_staging(f, data, staging, heads, now)

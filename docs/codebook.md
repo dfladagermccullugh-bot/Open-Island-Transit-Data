@@ -232,6 +232,47 @@ Where a route prints separate timetables for different kinds of day (the
 rows for its own kind of day. A route that prints nothing for that kind of
 day uses all of its rows.
 
+## `timepoints/printed-check.json`
+
+Since `printed/0.1.0` (November 28, 2026), written by the static stage
+(`write_printed_check` in `pipeline/gtfs/__main__.py`, with
+`pipeline/gtfs/printed.py`) every night. It compares the times Island Transit
+prints in its service guides, kept in `reference/timetable-times-<date>.csv`,
+with the times in the Passio schedule the feed follows. It carries no time
+stamp, so it changes only when a result does.
+
+`current` is the date the printed timetable in effect on the latest archived
+day took effect. `exact_note_below` (0.95) is the share of exact times below
+which `scripts/anomaly.py` writes a note. `references` has one entry for
+each times file:
+
+| Field | Meaning |
+|---|---|
+| `reference`, `times_file`, `times_sha256` | The timetable's date, its times file in `reference/` and that file's SHA-256 |
+| `in_effect` | True when the timetable was in effect on an archived day. It is then compared with the Passio version of the latest such day; a timetable not yet in effect is compared, as a preview, with the version of the latest archived day |
+| `passio_version`, `passio_version_of` | The Passio version compared and the day it was taken from |
+| `compared_on` | For each kind of day (`weekday`, `saturday`, `sunday`), the date whose Passio calendar gave the trips: the first such date on or after the later of `reference` and `passio_version_of` |
+| `printed_times` | Times in the times file |
+| `comparisons` | Printed times times the kinds of day they cover: a weekend time is compared with the Saturday and with the Sunday trips |
+| `printed_rows`, `printed_rows_tied_to_a_trip` | Rows of printed tables, each a trip, for every kind of day compared, and those tied to a Passio trip |
+| `compared`, `exact`, `within_1_min` | Comparisons with a Passio time, those equal to the minute, and those at most one minute apart |
+| `exact_share`, `within_1_min_share` | `exact` and `within_1_min` divided by `compared`, to four decimals |
+| `not_compared` | Comparisons without a Passio time, by reason: `no matching trip` (the printed row was tied to no trip that day, such as a trip run only on request) or `stop not on the trip` |
+| `by_route` | For each route and kind of day: `printed`, `compared`, `exact`, `within_1_min` |
+| `worst` | Up to 20 comparisons that differ, largest difference first: `route`, `day_type`, `direction`, `trip` (row in the printed table), `printed_stop`, `printed` and `passio` (24-hour clock), `diff_min` (Passio minus printed, minutes), `passio_trip_id`, `compared_on`, `status` |
+
+The times files in `reference/` have one row per printed time:
+
+| `timetable-times-<date>.csv` column | Meaning |
+|---|---|
+| `route_short_name`, `day_type`, `direction` | The printed timetable, as in `timepoints.csv`; `day_type` is the kind of day the table is printed for (`weekday`, `weekend`, `saturday`, `sunday`, or the NAS Whidbey labels) |
+| `trip` | The trip's row in the printed table, counting from 1 |
+| `column` | The time's column among the table's timepoints, counting from 1 |
+| `printed_stop` | The printed stop, spelled as in `timetable-timepoints-<date>.csv` |
+| `time` | The printed time on a 24-hour clock, `HH:MM` |
+| `note` | A note letter printed beside the time (such as `N`, `H` or `R`), or `*` for a stop served on request |
+| `source_pdf` | The guide the time was read from |
+
 ## Stop events
 
 Each night `pipeline/events/infer.py` builds these files, using the method

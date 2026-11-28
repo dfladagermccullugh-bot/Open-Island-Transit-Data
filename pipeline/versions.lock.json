@@ -39,6 +39,17 @@
    ],
    "hash": "7745daf37b4e005c3bb2c95007eab6d70176ebefcf7e1818ee2dc6942e2e0aed"
   },
+  "printed": {
+   "version": "printed/0.1.0",
+   "constant": "pipeline/gtfs/printed.py::PRINTED_VERSION",
+   "sources": [
+    "pipeline/gtfs/printed.py",
+    "pipeline/gtfs/__main__.py::write_printed_check",
+    "pipeline/gtfs/schedule.py::active_services",
+    "pipeline/stats.py::share"
+   ],
+   "hash": "fe0596ffb45489ace3a54c0521882b9aa2d1f232c9cbda67aaa4cf9d027aea98"
+  },
   "pin": {
    "version": "pin/0.2.0",
    "constant": "pipeline/gtfs/versions.py::PIN_VERSION",
