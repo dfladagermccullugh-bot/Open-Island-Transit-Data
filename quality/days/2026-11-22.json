@@ -1,7 +1,7 @@
 {
  "service_date": "2026-11-22",
- "quality_version": "quality/0.8.1",
- "computed_at": "2026-11-28T03:19:33+00:00",
+ "quality_version": "quality/0.9.0",
+ "computed_at": "2026-11-28T21:16:08+00:00",
  "scheduled_service": {
   "trips": 168,
   "trips_ended_before_collection": 0,
@@ -1738,6 +1738,7 @@
     "parsed": 288,
     "failed": 0,
     "decode_errors": 0,
+    "standby_used": 0,
     "decode_error_rate": 0.0
    },
    "tripUpdates": {
@@ -1745,6 +1746,7 @@
     "parsed": 4314,
     "failed": 0,
     "decode_errors": 0,
+    "standby_used": 0,
     "decode_error_rate": 0.0
    },
    "vehiclePositions": {
@@ -1752,9 +1754,12 @@
     "parsed": 4314,
     "failed": 0,
     "decode_errors": 0,
+    "standby_used": 0,
     "decode_error_rate": 0.0
    }
   },
+  "standby_status": null,
+  "standby_minutes_used": null,
   "static_downloads": [
    {
     "static_fetch_id": 7,
@@ -2450,9 +2455,9 @@
  },
  "inputs": {
   "raw_sha256": "8d7cce1c8240712d7b15c1cc2563a1032c8a1e10e3594e2001a0461b75239753",
-  "vehicles_sha256": "bb4e77c652d2b1ab23723efaff90cd8aea7266bfeafd1498dcaeb73c16ef935d",
-  "tables_version": "tables/0.1.0",
+  "vehicles_sha256": "8f5f0e4ba7e6478a0e27e53efaf2d56076c41f6cd7a9b57326671c81767f36ad",
+  "tables_version": "tables/0.2.0",
   "stop_events_sha256": "e6f2f0556eed05086797cbde35d3a09cc4352025f154869bf6e6b8a142d071d4",
-  "code_sha": "21a2c711005a5c5a90912f374228bebec2e4cbb2"
+  "code_sha": "5e5ae740966bda011cc15a66eca69911ce8ed610"
  }
 }
