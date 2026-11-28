@@ -1,0 +1,1083 @@
+{
+ "printed_version": "printed/0.1.0",
+ "current": "2026-09-27",
+ "exact_note_below": 0.95,
+ "references": [
+  {
+   "reference": "2026-09-27",
+   "in_effect": true,
+   "passio_version": "passio-9b1efa882037",
+   "passio_version_of": "2026-11-27",
+   "times_file": "timetable-times-2026-09-27.csv",
+   "times_sha256": "bf1b8ce659ecd7536e67bb0f928e239e1b6debd5f09981d4e7fb8ec3f37ec456",
+   "printed_times": 3665,
+   "comparisons": 4673,
+   "printed_rows": 565,
+   "printed_rows_tied_to_a_trip": 561,
+   "compared": 4638,
+   "exact": 4488,
+   "within_1_min": 4603,
+   "exact_share": 0.9677,
+   "within_1_min_share": 0.9925,
+   "not_compared": {
+    "no matching trip": 6,
+    "stop not on the trip": 29
+   },
+   "by_route": [
+    {
+     "route": "",
+     "compared_on": "saturday",
+     "printed": 40,
+     "compared": 40,
+     "exact": 40,
+     "within_1_min": 40
+    },
+    {
+     "route": "",
+     "compared_on": "sunday",
+     "printed": 40,
+     "compared": 40,
+     "exact": 40,
+     "within_1_min": 40
+    },
+    {
+     "route": "",
+     "compared_on": "weekday",
+     "printed": 81,
+     "compared": 81,
+     "exact": 70,
+     "within_1_min": 80
+    },
+    {
+     "route": "1",
+     "compared_on": "saturday",
+     "printed": 248,
+     "compared": 243,
+     "exact": 234,
+     "within_1_min": 240
+    },
+    {
+     "route": "1",
+     "compared_on": "sunday",
+     "printed": 248,
+     "compared": 243,
+     "exact": 234,
+     "within_1_min": 240
+    },
+    {
+     "route": "1",
+     "compared_on": "weekday",
+     "printed": 592,
+     "compared": 580,
+     "exact": 524,
+     "within_1_min": 570
+    },
+    {
+     "route": "10",
+     "compared_on": "saturday",
+     "printed": 250,
+     "compared": 250,
+     "exact": 249,
+     "within_1_min": 249
+    },
+    {
+     "route": "10",
+     "compared_on": "sunday",
+     "printed": 250,
+     "compared": 250,
+     "exact": 249,
+     "within_1_min": 249
+    },
+    {
+     "route": "10",
+     "compared_on": "weekday",
+     "printed": 280,
+     "compared": 280,
+     "exact": 280,
+     "within_1_min": 280
+    },
+    {
+     "route": "1C",
+     "compared_on": "saturday",
+     "printed": 66,
+     "compared": 66,
+     "exact": 66,
+     "within_1_min": 66
+    },
+    {
+     "route": "1C",
+     "compared_on": "sunday",
+     "printed": 66,
+     "compared": 66,
+     "exact": 66,
+     "within_1_min": 66
+    },
+    {
+     "route": "1C",
+     "compared_on": "weekday",
+     "printed": 136,
+     "compared": 136,
+     "exact": 121,
+     "within_1_min": 136
+    },
+    {
+     "route": "2",
+     "compared_on": "saturday",
+     "printed": 130,
+     "compared": 130,
+     "exact": 130,
+     "within_1_min": 130
+    },
+    {
+     "route": "2",
+     "compared_on": "sunday",
+     "printed": 130,
+     "compared": 130,
+     "exact": 130,
+     "within_1_min": 130
+    },
+    {
+     "route": "2",
+     "compared_on": "weekday",
+     "printed": 130,
+     "compared": 130,
+     "exact": 130,
+     "within_1_min": 130
+    },
+    {
+     "route": "2C",
+     "compared_on": "saturday",
+     "printed": 66,
+     "compared": 63,
+     "exact": 63,
+     "within_1_min": 63
+    },
+    {
+     "route": "2C",
+     "compared_on": "sunday",
+     "printed": 66,
+     "compared": 63,
+     "exact": 63,
+     "within_1_min": 63
+    },
+    {
+     "route": "2C",
+     "compared_on": "weekday",
+     "printed": 136,
+     "compared": 136,
+     "exact": 136,
+     "within_1_min": 136
+    },
+    {
+     "route": "4",
+     "compared_on": "sunday",
+     "printed": 55,
+     "compared": 55,
+     "exact": 55,
+     "within_1_min": 55
+    },
+    {
+     "route": "411C",
+     "compared_on": "sunday",
+     "printed": 21,
+     "compared": 21,
+     "exact": 18,
+     "within_1_min": 21
+    },
+    {
+     "route": "411C",
+     "compared_on": "weekday",
+     "printed": 84,
+     "compared": 77,
+     "exact": 70,
+     "within_1_min": 70
+    },
+    {
+     "route": "411W",
+     "compared_on": "weekday",
+     "printed": 169,
+     "compared": 169,
+     "exact": 169,
+     "within_1_min": 169
+    },
+    {
+     "route": "412",
+     "compared_on": "weekday",
+     "printed": 60,
+     "compared": 60,
+     "exact": 60,
+     "within_1_min": 60
+    },
+    {
+     "route": "58",
+     "compared_on": "weekday",
+     "printed": 120,
+     "compared": 120,
+     "exact": 88,
+     "within_1_min": 117
+    },
+    {
+     "route": "6",
+     "compared_on": "saturday",
+     "printed": 58,
+     "compared": 58,
+     "exact": 57,
+     "within_1_min": 57
+    },
+    {
+     "route": "6",
+     "compared_on": "sunday",
+     "printed": 58,
+     "compared": 58,
+     "exact": 57,
+     "within_1_min": 57
+    },
+    {
+     "route": "6",
+     "compared_on": "weekday",
+     "printed": 172,
+     "compared": 172,
+     "exact": 172,
+     "within_1_min": 172
+    },
+    {
+     "route": "60",
+     "compared_on": "saturday",
+     "printed": 150,
+     "compared": 150,
+     "exact": 148,
+     "within_1_min": 148
+    },
+    {
+     "route": "60",
+     "compared_on": "sunday",
+     "printed": 150,
+     "compared": 150,
+     "exact": 148,
+     "within_1_min": 148
+    },
+    {
+     "route": "60",
+     "compared_on": "weekday",
+     "printed": 456,
+     "compared": 456,
+     "exact": 456,
+     "within_1_min": 456
+    },
+    {
+     "route": "9",
+     "compared_on": "weekday",
+     "printed": 165,
+     "compared": 165,
+     "exact": 165,
+     "within_1_min": 165
+    }
+   ],
+   "worst": [
+    {
+     "route": "1",
+     "day_type": "weekend",
+     "direction": "northbound",
+     "trip": 13,
+     "printed_stop": "Arnold Rd at Monroe Landing Rd",
+     "printed": "18:35",
+     "passio_trip_id": "1155120",
+     "status": "compared",
+     "passio": "17:35",
+     "diff_min": -60,
+     "compared_on": "saturday"
+    },
+    {
+     "route": "1",
+     "day_type": "weekend",
+     "direction": "northbound",
+     "trip": 13,
+     "printed_stop": "Arnold Rd at Monroe Landing Rd",
+     "printed": "18:35",
+     "passio_trip_id": "1155123",
+     "status": "compared",
+     "passio": "17:35",
+     "diff_min": -60,
+     "compared_on": "sunday"
+    },
+    {
+     "route": "1",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 10,
+     "printed_stop": "Freeland at Main St",
+     "printed": "15:02",
+     "passio_trip_id": "1155211",
+     "status": "compared",
+     "passio": "16:02",
+     "diff_min": 60,
+     "compared_on": "saturday"
+    },
+    {
+     "route": "1",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 10,
+     "printed_stop": "Freeland at Main St",
+     "printed": "15:02",
+     "passio_trip_id": "1155212",
+     "status": "compared",
+     "passio": "16:02",
+     "diff_min": 60,
+     "compared_on": "sunday"
+    },
+    {
+     "route": "10",
+     "day_type": "weekend",
+     "direction": "loop",
+     "trip": 17,
+     "printed_stop": "SVC/OH Library",
+     "printed": "15:32",
+     "passio_trip_id": "1155333",
+     "status": "compared",
+     "passio": "14:32",
+     "diff_min": -60,
+     "compared_on": "saturday"
+    },
+    {
+     "route": "10",
+     "day_type": "weekend",
+     "direction": "loop",
+     "trip": 17,
+     "printed_stop": "SVC/OH Library",
+     "printed": "15:32",
+     "passio_trip_id": "1155339",
+     "status": "compared",
+     "passio": "14:32",
+     "diff_min": -60,
+     "compared_on": "sunday"
+    },
+    {
+     "route": "58",
+     "day_type": "weekday",
+     "direction": "northbound",
+     "trip": 2,
+     "printed_stop": "Clinton Ferry Terminal",
+     "printed": "06:50",
+     "passio_trip_id": "1155626",
+     "status": "compared",
+     "passio": "05:50",
+     "diff_min": -60,
+     "compared_on": "weekday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "northbound",
+     "trip": 8,
+     "printed_stop": "Bayview P&R",
+     "printed": "16:54",
+     "passio_trip_id": "1155548",
+     "status": "compared",
+     "passio": "15:54",
+     "diff_min": -60,
+     "compared_on": "saturday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "northbound",
+     "trip": 8,
+     "printed_stop": "Bayview P&R",
+     "printed": "16:54",
+     "passio_trip_id": "1155558",
+     "status": "compared",
+     "passio": "15:54",
+     "diff_min": -60,
+     "compared_on": "sunday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 7,
+     "printed_stop": "Maxwelton Rd at South Whidbey HS",
+     "printed": "13:10",
+     "passio_trip_id": "1155518",
+     "status": "compared",
+     "passio": "14:10",
+     "diff_min": 60,
+     "compared_on": "saturday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 7,
+     "printed_stop": "Maxwelton Rd at South Whidbey HS",
+     "printed": "13:10",
+     "passio_trip_id": "1155528",
+     "status": "compared",
+     "passio": "14:10",
+     "diff_min": 60,
+     "compared_on": "sunday"
+    },
+    {
+     "route": "58",
+     "day_type": "weekday",
+     "direction": "northbound",
+     "trip": 2,
+     "printed_stop": "SR 525 at Clinton P&R",
+     "printed": "06:46",
+     "passio_trip_id": "1155626",
+     "status": "compared",
+     "passio": "05:47",
+     "diff_min": -59,
+     "compared_on": "weekday"
+    },
+    {
+     "route": "",
+     "day_type": "weekday PM",
+     "direction": "loop",
+     "trip": 1,
+     "printed_stop": "Saratoga St at Medical",
+     "printed": "12:47",
+     "passio_trip_id": "1155616",
+     "status": "compared",
+     "passio": "12:57",
+     "diff_min": 10,
+     "compared_on": "weekday"
+    },
+    {
+     "route": "1",
+     "day_type": "weekday",
+     "direction": "southbound",
+     "trip": 3,
+     "printed_stop": "Bayview P&R",
+     "printed": "04:52",
+     "passio_trip_id": "1155233",
+     "status": "compared",
+     "passio": "04:42",
+     "diff_min": -10,
+     "compared_on": "weekday"
+    },
+    {
+     "route": "1",
+     "day_type": "weekday",
+     "direction": "southbound",
+     "trip": 3,
+     "printed_stop": "Clinton Ferry Terminal",
+     "printed": "05:05",
+     "passio_trip_id": "1155233",
+     "status": "compared",
+     "passio": "04:55",
+     "diff_min": -10,
+     "compared_on": "weekday"
+    },
+    {
+     "route": "1",
+     "day_type": "weekday",
+     "direction": "southbound",
+     "trip": 3,
+     "printed_stop": "Clinton P&R",
+     "printed": "05:01",
+     "passio_trip_id": "1155233",
+     "status": "compared",
+     "passio": "04:51",
+     "diff_min": -10,
+     "compared_on": "weekday"
+    },
+    {
+     "route": "1",
+     "day_type": "weekday",
+     "direction": "southbound",
+     "trip": 3,
+     "printed_stop": "Freeland at Main St",
+     "printed": "04:47",
+     "passio_trip_id": "1155233",
+     "status": "compared",
+     "passio": "04:37",
+     "diff_min": -10,
+     "compared_on": "weekday"
+    },
+    {
+     "route": "1",
+     "day_type": "weekday",
+     "direction": "southbound",
+     "trip": 3,
+     "printed_stop": "Harbor Station at SE Bayshore Dr",
+     "printed": "04:05",
+     "passio_trip_id": "1155233",
+     "status": "compared",
+     "passio": "03:55",
+     "diff_min": -10,
+     "compared_on": "weekday"
+    },
+    {
+     "route": "1",
+     "day_type": "weekday",
+     "direction": "southbound",
+     "trip": 3,
+     "printed_stop": "S Main St at Coupeville Elem.",
+     "printed": "04:23",
+     "passio_trip_id": "1155233",
+     "status": "compared",
+     "passio": "04:13",
+     "diff_min": -10,
+     "compared_on": "weekday"
+    },
+    {
+     "route": "1",
+     "day_type": "weekday",
+     "direction": "southbound",
+     "trip": 3,
+     "printed_stop": "SR 525 at Classic Rd",
+     "printed": "04:41",
+     "passio_trip_id": "1155233",
+     "status": "compared",
+     "passio": "04:31",
+     "diff_min": -10,
+     "compared_on": "weekday"
+    }
+   ],
+   "compared_on": {
+    "saturday": "2026-11-28",
+    "sunday": "2026-11-29",
+    "weekday": "2026-11-27"
+   }
+  },
+  {
+   "reference": "2026-12-27",
+   "in_effect": false,
+   "passio_version": "passio-9b1efa882037",
+   "passio_version_of": "2026-11-27",
+   "times_file": "timetable-times-2026-12-27.csv",
+   "times_sha256": "710faacb8e7f63034d757eb588a0e030b52ebedf72d8b9d3bddb5ddf52b2df28",
+   "printed_times": 3561,
+   "comparisons": 4491,
+   "printed_rows": 541,
+   "printed_rows_tied_to_a_trip": 521,
+   "compared": 4328,
+   "exact": 3736,
+   "within_1_min": 3886,
+   "exact_share": 0.8632,
+   "within_1_min_share": 0.8979,
+   "not_compared": {
+    "no matching trip": 134,
+    "stop not on the trip": 29
+   },
+   "by_route": [
+    {
+     "route": "",
+     "compared_on": "saturday",
+     "printed": 40,
+     "compared": 40,
+     "exact": 40,
+     "within_1_min": 40
+    },
+    {
+     "route": "",
+     "compared_on": "sunday",
+     "printed": 40,
+     "compared": 40,
+     "exact": 40,
+     "within_1_min": 40
+    },
+    {
+     "route": "",
+     "compared_on": "weekday",
+     "printed": 81,
+     "compared": 81,
+     "exact": 70,
+     "within_1_min": 80
+    },
+    {
+     "route": "1",
+     "compared_on": "saturday",
+     "printed": 248,
+     "compared": 243,
+     "exact": 236,
+     "within_1_min": 242
+    },
+    {
+     "route": "1",
+     "compared_on": "sunday",
+     "printed": 248,
+     "compared": 243,
+     "exact": 236,
+     "within_1_min": 242
+    },
+    {
+     "route": "1",
+     "compared_on": "weekday",
+     "printed": 592,
+     "compared": 580,
+     "exact": 534,
+     "within_1_min": 580
+    },
+    {
+     "route": "10",
+     "compared_on": "saturday",
+     "printed": 250,
+     "compared": 250,
+     "exact": 250,
+     "within_1_min": 250
+    },
+    {
+     "route": "10",
+     "compared_on": "sunday",
+     "printed": 250,
+     "compared": 250,
+     "exact": 250,
+     "within_1_min": 250
+    },
+    {
+     "route": "10",
+     "compared_on": "weekday",
+     "printed": 280,
+     "compared": 280,
+     "exact": 280,
+     "within_1_min": 280
+    },
+    {
+     "route": "1C",
+     "compared_on": "saturday",
+     "printed": 66,
+     "compared": 66,
+     "exact": 66,
+     "within_1_min": 66
+    },
+    {
+     "route": "1C",
+     "compared_on": "sunday",
+     "printed": 66,
+     "compared": 66,
+     "exact": 66,
+     "within_1_min": 66
+    },
+    {
+     "route": "1C",
+     "compared_on": "weekday",
+     "printed": 136,
+     "compared": 136,
+     "exact": 121,
+     "within_1_min": 136
+    },
+    {
+     "route": "2",
+     "compared_on": "saturday",
+     "printed": 130,
+     "compared": 130,
+     "exact": 130,
+     "within_1_min": 130
+    },
+    {
+     "route": "2",
+     "compared_on": "sunday",
+     "printed": 130,
+     "compared": 130,
+     "exact": 130,
+     "within_1_min": 130
+    },
+    {
+     "route": "2",
+     "compared_on": "weekday",
+     "printed": 130,
+     "compared": 130,
+     "exact": 130,
+     "within_1_min": 130
+    },
+    {
+     "route": "2C",
+     "compared_on": "saturday",
+     "printed": 66,
+     "compared": 63,
+     "exact": 63,
+     "within_1_min": 63
+    },
+    {
+     "route": "2C",
+     "compared_on": "sunday",
+     "printed": 66,
+     "compared": 63,
+     "exact": 63,
+     "within_1_min": 63
+    },
+    {
+     "route": "2C",
+     "compared_on": "weekday",
+     "printed": 136,
+     "compared": 136,
+     "exact": 136,
+     "within_1_min": 136
+    },
+    {
+     "route": "4",
+     "compared_on": "sunday",
+     "printed": 55,
+     "compared": 55,
+     "exact": 55,
+     "within_1_min": 55
+    },
+    {
+     "route": "411C",
+     "compared_on": "sunday",
+     "printed": 21,
+     "compared": 21,
+     "exact": 18,
+     "within_1_min": 21
+    },
+    {
+     "route": "411C",
+     "compared_on": "weekday",
+     "printed": 84,
+     "compared": 77,
+     "exact": 70,
+     "within_1_min": 70
+    },
+    {
+     "route": "411W",
+     "compared_on": "weekday",
+     "printed": 169,
+     "compared": 169,
+     "exact": 169,
+     "within_1_min": 169
+    },
+    {
+     "route": "412",
+     "compared_on": "weekday",
+     "printed": 60,
+     "compared": 60,
+     "exact": 60,
+     "within_1_min": 60
+    },
+    {
+     "route": "58",
+     "compared_on": "weekday",
+     "printed": 110,
+     "compared": 110,
+     "exact": 41,
+     "within_1_min": 53
+    },
+    {
+     "route": "6",
+     "compared_on": "saturday",
+     "printed": 58,
+     "compared": 58,
+     "exact": 57,
+     "within_1_min": 57
+    },
+    {
+     "route": "6",
+     "compared_on": "sunday",
+     "printed": 58,
+     "compared": 58,
+     "exact": 57,
+     "within_1_min": 57
+    },
+    {
+     "route": "6",
+     "compared_on": "weekday",
+     "printed": 172,
+     "compared": 172,
+     "exact": 172,
+     "within_1_min": 172
+    },
+    {
+     "route": "60",
+     "compared_on": "saturday",
+     "printed": 72,
+     "compared": 40,
+     "exact": 3,
+     "within_1_min": 7
+    },
+    {
+     "route": "60",
+     "compared_on": "sunday",
+     "printed": 72,
+     "compared": 40,
+     "exact": 3,
+     "within_1_min": 7
+    },
+    {
+     "route": "60",
+     "compared_on": "weekday",
+     "printed": 440,
+     "compared": 376,
+     "exact": 25,
+     "within_1_min": 69
+    },
+    {
+     "route": "9",
+     "compared_on": "weekday",
+     "printed": 165,
+     "compared": 165,
+     "exact": 165,
+     "within_1_min": 165
+    }
+   ],
+   "worst": [
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 2,
+     "printed_stop": "Freeland at Main Street",
+     "printed": "07:48",
+     "passio_trip_id": "1155513",
+     "status": "compared",
+     "passio": "08:00",
+     "diff_min": 12,
+     "compared_on": "saturday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 2,
+     "printed_stop": "Freeland at Main Street",
+     "printed": "07:48",
+     "passio_trip_id": "1155523",
+     "status": "compared",
+     "passio": "08:00",
+     "diff_min": 12,
+     "compared_on": "sunday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 7,
+     "printed_stop": "Freeland at Main Street",
+     "printed": "14:48",
+     "passio_trip_id": "1155519",
+     "status": "compared",
+     "passio": "15:00",
+     "diff_min": 12,
+     "compared_on": "saturday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 7,
+     "printed_stop": "Freeland at Main Street",
+     "printed": "14:48",
+     "passio_trip_id": "1155529",
+     "status": "compared",
+     "passio": "15:00",
+     "diff_min": 12,
+     "compared_on": "sunday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 2,
+     "printed_stop": "Bayview P&R",
+     "printed": "07:54",
+     "passio_trip_id": "1155513",
+     "status": "compared",
+     "passio": "08:05",
+     "diff_min": 11,
+     "compared_on": "saturday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 2,
+     "printed_stop": "Bayview P&R",
+     "printed": "07:54",
+     "passio_trip_id": "1155523",
+     "status": "compared",
+     "passio": "08:05",
+     "diff_min": 11,
+     "compared_on": "sunday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 2,
+     "printed_stop": "Maxwelton Rd at South Whidbey HS",
+     "printed": "07:59",
+     "passio_trip_id": "1155513",
+     "status": "compared",
+     "passio": "08:10",
+     "diff_min": 11,
+     "compared_on": "saturday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 2,
+     "printed_stop": "Maxwelton Rd at South Whidbey HS",
+     "printed": "07:59",
+     "passio_trip_id": "1155523",
+     "status": "compared",
+     "passio": "08:10",
+     "diff_min": 11,
+     "compared_on": "sunday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 7,
+     "printed_stop": "Bayview P&R",
+     "printed": "14:54",
+     "passio_trip_id": "1155519",
+     "status": "compared",
+     "passio": "15:05",
+     "diff_min": 11,
+     "compared_on": "saturday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 7,
+     "printed_stop": "Bayview P&R",
+     "printed": "14:54",
+     "passio_trip_id": "1155529",
+     "status": "compared",
+     "passio": "15:05",
+     "diff_min": 11,
+     "compared_on": "sunday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 7,
+     "printed_stop": "Maxwelton Rd at South Whidbey HS",
+     "printed": "14:59",
+     "passio_trip_id": "1155519",
+     "status": "compared",
+     "passio": "15:10",
+     "diff_min": 11,
+     "compared_on": "saturday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 7,
+     "printed_stop": "Maxwelton Rd at South Whidbey HS",
+     "printed": "14:59",
+     "passio_trip_id": "1155529",
+     "status": "compared",
+     "passio": "15:10",
+     "diff_min": 11,
+     "compared_on": "sunday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 8,
+     "printed_stop": "Clinton Ferry Terminal",
+     "printed": "16:41",
+     "passio_trip_id": "1155520",
+     "status": "compared",
+     "passio": "16:30",
+     "diff_min": -11,
+     "compared_on": "saturday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 8,
+     "printed_stop": "Clinton Ferry Terminal",
+     "printed": "16:41",
+     "passio_trip_id": "1155530",
+     "status": "compared",
+     "passio": "16:30",
+     "diff_min": -11,
+     "compared_on": "sunday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 8,
+     "printed_stop": "Clinton Park & Ride",
+     "printed": "16:38",
+     "passio_trip_id": "1155520",
+     "status": "compared",
+     "passio": "16:27",
+     "diff_min": -11,
+     "compared_on": "saturday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 8,
+     "printed_stop": "Clinton Park & Ride",
+     "printed": "16:38",
+     "passio_trip_id": "1155530",
+     "status": "compared",
+     "passio": "16:27",
+     "diff_min": -11,
+     "compared_on": "sunday"
+    },
+    {
+     "route": "",
+     "day_type": "weekday PM",
+     "direction": "loop",
+     "trip": 1,
+     "printed_stop": "Saratoga St at Medical",
+     "printed": "12:47",
+     "passio_trip_id": "1155616",
+     "status": "compared",
+     "passio": "12:57",
+     "diff_min": 10,
+     "compared_on": "weekday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 2,
+     "printed_stop": "Camano Ave at Langley P&R",
+     "printed": "08:04",
+     "passio_trip_id": "1155513",
+     "status": "compared",
+     "passio": "08:14",
+     "diff_min": 10,
+     "compared_on": "saturday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 2,
+     "printed_stop": "Camano Ave at Langley P&R",
+     "printed": "08:04",
+     "passio_trip_id": "1155523",
+     "status": "compared",
+     "passio": "08:14",
+     "diff_min": 10,
+     "compared_on": "sunday"
+    },
+    {
+     "route": "60",
+     "day_type": "weekend",
+     "direction": "southbound",
+     "trip": 2,
+     "printed_stop": "Langley Rd at Ken's Korner",
+     "printed": "08:14",
+     "passio_trip_id": "1155513",
+     "status": "compared",
+     "passio": "08:24",
+     "diff_min": 10,
+     "compared_on": "saturday"
+    }
+   ],
+   "compared_on": {
+    "saturday": "2027-01-02",
+    "sunday": "2026-12-27",
+    "weekday": "2026-12-28"
+   }
+  }
+ ]
+}
