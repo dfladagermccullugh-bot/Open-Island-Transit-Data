@@ -28,21 +28,31 @@ describes every file.
 
 ## What you can find here
 
-The site has four main pages. Routes shows a map of every route, colored by
+The home page gives the share of departures that left on time over the
+last 28 days with service, says how sure we are of it, names the routes and
+times of day that ran late, and has a box where you can type a route or a
+stop to jump straight to it. Routes shows a map of every route, colored by
 how often its buses left on time, and lets you open any route to see the
-stops where its buses fall behind. Trends follows the whole system day by
-day and hour by hour. Data quality asks whether the tracking data can be
-trusted, showing how often it misses buses, drops out, goes stale, puts
-buses off their route, or predicts arrivals wrongly. Download holds every
-saved update and every table we build from them, one file per day. Once a
-month is complete, it also gets a report and checksums you can use to check
-your copies.
+stops where its buses fall behind. Stops shows one stop at a time, with
+every bus that left it. Trends follows the whole system by hour, day, week
+and month. Compare sets Island Transit beside two Washington neighbors,
+Skagit Transit and Intercity Transit, timed with the same method.
+
+The menu "Data & methods" holds the rest. Data quality asks whether the
+tracking data can be trusted, showing how often it misses buses, drops out,
+goes stale, puts buses off their route, or predicts arrivals wrongly, and
+why some departures could not be timed. Download holds every saved update
+and every table we build from them, one file per day. Once a month is
+complete, it also gets a report and checksums you can use to check your
+copies. Limits says plainly what the figures can and can't tell you and
+lists every correction we have made.
 
 A departure counts as on time when the bus leaves from 1 minute early to
 5 minutes late. We measure it at the stops printed in Island
 Transit's timetables, because those are the times riders are promised. When
 the tracking can't see a departure, we count it separately and never count
-it as late.
+it as late, and the home page shows how far those missing departures could
+move the figure.
 
 ## How it works
 
@@ -57,7 +67,11 @@ flowchart LR
 A small program, the collector, asks the feed for bus locations and arrival
 predictions every 20 seconds, and for service alerts every 5 minutes. It saves exactly what comes back
 and keeps a log of every request, and it runs on a free hosted database
-(`supabase/`). Each night, the previous day's saved data goes to
+(`supabase/`). A second copy of the collector runs on another free
+database in another part of the country and checks the feed once a minute.
+It is a spare: each night our script uses its answers only for the minutes
+in which the main collector got no good answer. Each night, the previous
+day's saved data goes to
 [GitHub Releases](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases),
 one file per day for each table. A list on the `data` branch gives every
 file's SHA-256, a fingerprint you can check a download against.
@@ -66,7 +80,10 @@ The feed tells us where a bus is, but it never says when the bus left a
 stop. So each night our script traces every bus along its route and figures
 out when it passed each stop (`pipeline/events/`). The script checks that
 work every day against the stop changes the feed itself reports, and we
-also time buses in person on route 60 to compare.
+also time buses in person on route 60 to compare. It also checks the
+schedule itself: we copied the times printed in Island Transit's service
+guides, and each night our script compares them with the schedule the feed
+follows (`timepoints/printed-check.json`).
 
 Our scripts then grade the feed the way survey researchers grade any source
 of data (`pipeline/quality/`). Coverage asks whether every scheduled trip
@@ -98,7 +115,7 @@ runs the same check on your own machine.
 |---|---|
 | Releases `raw-YYYY-MM` | Every response from the feed, exactly as received; the request log; the schedule files |
 | Releases `parsed-YYYY-MM` | Tables of bus locations, arrival predictions, alerts, and inferred stop arrivals and departures (Parquet) |
-| [`data` branch](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/tree/data) | Daily quality and on-time figures (JSON and CSV), route maps, the printed timepoints matched to the schedule's stops, a crosswalk between the two schedule files, monthly reports, `files.csv` listing every Release file with its size, SHA-256 and address, `datapackage.json` describing every table and column for programs, and `checks/gate.json`, the report of the publishing gate every figure on the branch passed |
+| [`data` branch](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/tree/data) | Daily quality and on-time figures (JSON and CSV), route maps, the printed timepoints matched to the schedule's stops, a crosswalk between the two schedule files, monthly reports, the comparisons with Skagit and Intercity, the reports of the official feed validators, the check of the printed timetable against the schedule, `files.csv` listing every Release file with its size, SHA-256 and address, `datapackage.json` describing every table and column for programs, and `checks/gate.json`, the report of the publishing gate every figure on the branch passed, and `checks/reproduce.json`, the latest weekly rebuild |
 
 The [codebook](docs/codebook.md) describes every file and column, the
 [methods](docs/methods.md) give the exact definition behind every number,
@@ -155,11 +172,11 @@ curl -s "https://ekczqlmunyumtgtthppb.supabase.co/rest/v1/status_now" \
 | `supabase/` | The collector: database tables, scheduler, public read-only views, and the collecting function |
 | `pipeline/` | Archive, parsing, stop-time inference, quality metrics, monthly reports (Python) |
 | `site/` | The public site (Quarto with Observable Plot and Leaflet) |
-| `reference/` | Timepoints from Island Transit's printed timetables; field observations |
+| `reference/` | Timepoints and times from Island Transit's printed timetables, holidays, the ferry terminal stops, the peer agencies, field observations |
 | `scripts/` | Health check, feed check, a local rehearsal of the nightly run and a comparison of two rehearsals, the site's build checks and browser tests, a check of the examples |
 | `examples/` | Short scripts that read the data in Python, R and DuckDB |
 | `datapackage.json` | Every table and column with types and units, generated from the code and the codebook |
-| `.github/workflows/` | The nightly archive, the site build, the watchdog and the tests |
+| `.github/workflows/` | The nightly archive, the site build, the watchdog, the comparisons, the official validators, the weekly rebuild and the tests |
 | `constraints.txt` | The exact library versions every workflow installs, so a library update cannot change a figure unnoticed |
 | `tests/` | Tests and fixtures; `tests/site/` holds the browser tests of the site; `tests/golden/` holds what the whole nightly chain writes for a small made-up archive |
 | `docs/` | Methods, codebook, decisions, collector setup, field-check guide, the notes from the first checks of the feed, and the README shown on the `data` branch |
@@ -176,7 +193,7 @@ python scripts/verify_feed.py
 ```
 
 ```bash
-deno test --allow-read supabase/functions/collect/
+deno test --allow-read supabase/functions/collect/ supabase/functions/standby-prune/
 ```
 
 ```bash

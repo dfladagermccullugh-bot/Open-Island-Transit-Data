@@ -55,7 +55,7 @@ html`<p>On ${when}, the collector got a good answer to ${say(lastQ?.vehicle_upti
 
 ## How a departure is timed
 
-The feed never says when a bus left a stop. Our script works it out from
+The feed never says when a bus left a stop. Our script figures it out from
 where the bus was just before and just after it passed, about 20 seconds
 apart. We only score the stops Island Transit prints in its timetables, its
 timepoints, because those are the times the agency promises. A bus counts as
@@ -75,7 +75,7 @@ three ranges under "How sure are we?".
 The first is chance. The days we have are a sample of how the buses run,
 and a different handful of days would give a slightly different share. To
 see how much, our script makes 2,000 new sets of trips by drawing at random
-from the real ones, works out the on-time share of each, and keeps the
+from the real ones, figures out the on-time share of each, and keeps the
 middle 95% of those shares.
 
 ```{ojs}
@@ -91,7 +91,7 @@ iv?.low != null ? html`<p>Over the last ${say(hc?.days, count)} days with servic
 The second is the departures we could not time. Our share counts only the
 departures we timed. If the buses we missed ran differently, for example
 because tracking breaks down more often in the evening, the share leans one
-way. So our script also works out a weighted share, the way surveys adjust
+way. So our script also figures out a weighted share, the way surveys adjust
 for people who didn't answer. It sorts every scheduled departure by its
 route, the time of day and its place along the trip, and lets each timed
 departure stand in for the missed ones like it. The weighted share is shown
@@ -164,7 +164,7 @@ trip apart the day the feed starts saying so.
 
 ## How we check ourselves
 
-Our script compares every departure time it works out with the feed's own
+Our script compares every departure time it figures out with the feed's own
 note of which stop the bus is heading for. We also time buses in person on
 route 60 and compare. Before the site is rebuilt each night, other checks
 make sure every number on it adds up from the day files, and the site keeps
@@ -190,7 +190,7 @@ we get a note naming the rule.
 The gate's own report sits beside the data as `checks/gate.json`. It lists
 the rules it ran, what they found, and when. The comparisons with other bus
 systems and the reports from the official feed validators are added during
-the day; they pass the first eight rules at once and the whole gate the next
+the day; they pass the rules that read only the data at once and the whole gate the next
 night.
 
 The large files, such as each day's bus positions and departures, are kept

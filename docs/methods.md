@@ -281,7 +281,7 @@ within 150 meters (about 490 feet) of the shape, the script marks it
 shape is written beside it.
 
 Before tracking a bus, the script sets aside GPS glitches. It lines up each
-bus's positions in time order, whatever trip each one names, and works out
+bus's positions in time order, whatever trip each one names, and figures out
 how fast the bus would have had to go between them. A bus that seems to
 travel faster than 130 km/h (about 80 mph) to a spot and then straight back,
 to where its positions before and after agree, did not really go there. The
@@ -394,7 +394,7 @@ feet) from the shape or moving against the route's direction faster than
 
 For the on-time figures we use only the timepoints printed in Island
 Transit's timetables. Each printed timetable reads in one direction, such as
-northbound, and our script first works out which of Passio's two directions
+northbound, and our script first figures out which of Passio's two directions
 runs in that order. It then looks for each printed stop name only among the
 stops that buses going that way actually serve. This matters because many
 stops come in pairs, one on each side of the road, often with the same name.
@@ -524,7 +524,7 @@ groups of its route and time of day, then of its route, then with
 everything left over. We show the weighted share only while every weight
 stays under 10, meaning no timed departure stands in for ten or more. Its
 range comes from the same resampling of whole trips as the headline's,
-with the weights worked out again in each new set. This share still
+with the weights figured again in each new set. This share still
 assumes that, within a group, the buses we missed ran like the ones we
 timed.
 
