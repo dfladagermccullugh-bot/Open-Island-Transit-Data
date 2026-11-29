@@ -1,6 +1,6 @@
 {
  "service_date": "2026-11-26",
- "quality_version": "quality/0.11.0",
+ "quality_version": "quality/0.12.0",
  "computed_at": "2026-12-08T09:00:00+00:00",
  "scheduled_service": {
   "trips": 4,
@@ -311,18 +311,20 @@
   }
  },
  "events": {
-  "events_version": "events/0.8.0",
+  "events_version": "events/0.9.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 12,
     "observed": 0,
     "coverage": 0.0,
+    "on_request_left_out": 0,
     "not_observed_by_reason": {
      "gap": 0,
      "skipped": 0,
      "not_reached": 0,
      "no_reports": 12,
-     "past_when_first_seen": 0
+     "past_when_first_seen": 0,
+     "not_near": 0
     },
     "by_route": {
      "R1": {
@@ -353,12 +355,14 @@
     "scheduled": 16,
     "observed": 0,
     "coverage": 0.0,
+    "on_request_left_out": 0,
     "not_observed_by_reason": {
      "gap": 0,
      "skipped": 0,
      "not_reached": 0,
      "no_reports": 16,
-     "past_when_first_seen": 0
+     "past_when_first_seen": 0,
+     "not_near": 0
     },
     "by_route": {
      "R1": {

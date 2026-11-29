@@ -49,7 +49,7 @@ from pipeline.common import (
 from pipeline.common import file_entry as _file_entry
 from pipeline.common import sha_of as _sha
 from pipeline.config import COLLECTION_START, REPO
-from pipeline.events import continuity, stale
+from pipeline.events import continuity, onrequest, stale
 from pipeline.events.infer import EVENTS_VERSION, infer_day
 from pipeline.events.ontime import ONTIME_VERSION, summarize
 from pipeline.events.routes import write_routes
@@ -180,7 +180,10 @@ def build(day: date, data: Path, raw_dir: Path, tables_dir: Path, out: Path, rep
 
     tp_file = data / "timepoints" / pins["timepoints"] / "timepoints.csv"
     with tp_file.open(encoding="utf-8", newline="") as fh:
-        pairs = timepoint_keys(list(csv.DictReader(fh)), day)
+        matched = list(csv.DictReader(fh))
+    pairs = timepoint_keys(matched, day)
+    # Since events/0.9.0: printed times marked "on request" (pipeline/events/onrequest.py).
+    on_request = onrequest.load(matched, pins["timepoints"], day)
 
     def parsed_table(name: str, columns: list[str] | None = None) -> list[dict]:
         f = f"{name}-{d}.parquet"
@@ -204,7 +207,9 @@ def build(day: date, data: Path, raw_dir: Path, tables_dir: Path, out: Path, rep
         if u["trip_id"] and u["vehicle_id"] and str(u["trip_id"]) not in ended:
             named.setdefault(str(u["trip_id"]), set()).add(str(u["vehicle_id"]))
 
-    events, tracks = infer_day(day, passio, vehicles, pairs, named=named, canceled=set(canceled))
+    events, tracks = infer_day(
+        day, passio, vehicles, pairs, named=named, canceled=set(canceled), on_request=on_request
+    )
     out.mkdir(parents=True, exist_ok=True)
     files = []
     for name, rows, schema in (

@@ -404,7 +404,7 @@ def test_summarize_says_why_departures_went_untimed_and_fills_the_cells():
     u = s["untimed"]
     assert u["departures"] == 2 == s["scheduled"] - s["observed"]
     assert u["by_reason"] == {"gap": 1, "skipped": 0, "not_reached": 1, "no_reports": 0,
-                              "past_when_first_seen": 0}  # fmt: skip
+                              "past_when_first_seen": 0, "not_near": 0}  # fmt: skip
     assert u["by_position"]["middle"]["gap"] == 1 and u["by_position"]["last"]["not_reached"] == 1
     # 06:10 to 06:50 Pacific: the early band.
     assert s["by_cell"] == {"R1|early|first": [1, 1, 1], "R1|early|last": [1, 0, 0],

@@ -27,11 +27,14 @@ SOURCES = ({own: "the trip's own reports", borrowed_before: "the bus before it s
   stale_trip_id: "the bus named for this trip, while it showed another trip"})
 sourceName = v => v == null ? "–" : v.startsWith("terminal_")
   ? `${SOURCES[v.slice(9)] ?? v.slice(9)}, timed 100 meters (about 330 feet) from the stop`
+  : v.startsWith("nearest_")
+  ? `${SOURCES[v.slice(8)] ?? v.slice(8)}, timed where it passed closest to the stop`
   : SOURCES[v] ?? v
 RESULTS = ({on_time: "on time", early: "early", late: "late", gap: "no time: a gap in the bus's reports",
   not_reached: "no time: tracking ended first", past_when_first_seen: "no time: the bus was past it when first seen",
   no_reports: "no time: no reports for this trip", skipped: "no time: the bus left out this part of the route",
-  unplaced: "no time: the stop is off the route's line"})
+  unplaced: "no time: the stop is off the route's line",
+  not_near: "no time: the bus never came near the stop", on_request: "not served: on request, and nobody asked"})
 ```
 
 ::: {.slot-picker}

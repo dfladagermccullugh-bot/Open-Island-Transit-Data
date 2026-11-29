@@ -32,8 +32,8 @@ answer, and record answers in `docs/decisions.md` first.
 | Whether the 36 trips that sent nothing ran | Untimed `no_reports` | Island Transit's dispatch records (asked November 29) |
 | Why trackers go silent at layovers (engine off) | 314 untimed departures | Island Transit and Passio (sent November 29); Davin saw it at the Clinton ferry on November 28 |
 | Which schedule is right where the printed guide and the file differ (3.2% of printed times) | The 3.2% | Island Transit (asked November 29) |
-| Why route 9 buses never drive Barrington Dr at Post Office and SE Ireland St, which the guide prints as regular timepoints (the 1C, 2C, 411W, 4 and 412 stretches are on request, in the guide) | 346 `skipped` departures where the bus never came near, and the 73 times drawn across a skipped stretch | Island Transit and Passio (sent November 29); the December 4 call (details below) |
-| How often on-request stops are requested | Whether to count an on-request stop nobody requested as not served (312 departures) | Settled as on request by Island Transit's September 27 guides (`reference/service-guide-*-2026-09-27.ocr.md`); the counting is Davin's decision |
+| Why route 9 buses never drive Barrington Dr at Post Office and SE Ireland St, which the guide prints as regular timepoints (the 1C, 2C, 411W, 4 and 412 stretches are on request, in the guide); since `events/0.9.0` those 24 departures count as `not_near`, untimed | 346 `skipped` departures where the bus never came near, and the 73 times drawn across a skipped stretch | Island Transit and Passio (sent November 29); the December 4 call (details below) |
+| That an on-request stop the bus never came near was not requested | 333 departures left out as on request since `events/0.9.0` (Davin's decision, November 29) | Island Transit: whether requests are logged, and whether a request is ever missed |
 | The untimed departures behave like the timed ones | The weighted headline only; the worst-case range assumes nothing | Shrinks as the questions above are answered |
 
 ## Questions asked

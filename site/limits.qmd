@@ -133,13 +133,15 @@ route, where its tracker often goes quiet until the bus has pulled out. The
 Data quality page shows where this happens.
 
 We also compare the roads the buses really drive with the route maps in the
-schedule file. On some Camano routes and on route 9 in Oak Harbor, whole
-stretches of the map are never driven, and on route 60 the map draws one road
-twice where the buses drive it once. So some stops count as left out only
-because the map and the road disagree. A few stops get a time drawn across a
-stretch the bus left out. We measure all of this on the Data quality page and
-change nothing until Island Transit tells us which roads each route should
-use.
+schedule file. On the Camano routes whole loops of the map are never driven:
+Island Transit's printed guide says those loops, and a few stops on routes
+411W, 4 and 412, are served only when a rider calls ahead. Since November 29,
+2026, an on-request stop that the bus never came near is not counted as a
+scheduled departure. Our script also gives a stop a time only when the bus
+came within 100 meters (about 330 feet) of it, and it times a stop on route
+60 near South Whidbey High School, where the route map draws one road twice,
+at the moment the bus passed closest. On route 9 the guide lists two stops in
+Oak Harbor that buses do not drive past, and we have asked Island Transit why.
 
 ```{ojs}
 //| echo: false

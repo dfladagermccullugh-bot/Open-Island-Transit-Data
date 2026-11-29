@@ -44,7 +44,7 @@ from pipeline.common import Row
 from pipeline.config import PACIFIC
 from pipeline.stats import median
 
-ONTIME_VERSION = "ontime/0.8.0"  # 0.8.0: early arrivals at last stops counted
+ONTIME_VERSION = "ontime/0.9.0"  # 0.9.0: on-request stops left out; not_near
 EARLY_S = -60
 LATE_S = 300
 
@@ -74,12 +74,27 @@ def position(event: Row) -> str:
 
 # Why a departure has no time: the event's status (``pipeline/events/infer.py``),
 # the arrival's at a trip's last stop, the departure's elsewhere.
-UNTIMED_REASONS = ("gap", "skipped", "not_reached", "no_reports", "past_when_first_seen")
+UNTIMED_REASONS = (
+    "gap",
+    "skipped",
+    "not_reached",
+    "no_reports",
+    "past_when_first_seen",
+    "not_near",
+)
 
 
 def untimed_reason(event: Row) -> str:
     status = event.get("arrival_status" if event["is_last_stop"] else "departure_status")
     return status or "unknown"
+
+
+def not_requested(event: Row) -> bool:
+    """Since ``ontime/0.9.0``: a timepoint printed as served on request that
+    the bus did not come near (status ``on_request``, step 7 of
+    ``pipeline/events/infer.py``). Nobody asked for it, so it was not a
+    scheduled departure: it is left out of every count and counted apart."""
+    return untimed_reason(event) == "on_request"
 
 
 def reason_counts(c: Counter) -> dict[str, int]:
@@ -141,6 +156,7 @@ def summarize(
     as a bus that did not run cannot be on time or late, and counted apart."""
     total: Counter = Counter()
     left_out = 0
+    on_request: Counter = Counter()
     devs: list[float] = []
     by_route: dict[str, Counter] = defaultdict(Counter)
     route_devs: dict[str, list[float]] = defaultdict(list)
@@ -168,6 +184,9 @@ def summarize(
             continue
         if canceled and e["trip_id"] in canceled:
             left_out += 1
+            continue
+        if not_requested(e):
+            on_request[e["route_id"]] += 1
             continue
         hour = scheduled.astimezone(PACIFIC).hour
         key = (e["route_id"], e["stop_id"])
@@ -222,6 +241,11 @@ def summarize(
         "canceled": {
             "trip_ids": sorted(canceled),
             "timepoint_events_left_out": left_out,
+        },
+        # Since ontime/0.9.0: on-request timepoints nobody asked for, left out.
+        "on_request": {
+            "timepoint_events_left_out": sum(on_request.values()),
+            "by_route": dict(sorted(on_request.items())),
         },
         "by_route": {r: _block(c, route_devs[r]) for r, c in sorted(by_route.items())},
         "by_hour": {

@@ -162,11 +162,14 @@ def skipped_stops(
             timepoint[k] = timepoint.get(k, False) or bool(e["is_timepoint"])
             c[k]["tracked"] += 1
             c[k]["came_near"] += came
-            if st == "skipped":
+            # Since quality/0.12.0 an on-request stop nobody asked for has
+            # status on_request: the bus left it out all the same.
+            if st in ("skipped", "on_request"):
                 trips[k].append(tid)
                 c[k]["skipped"] += 1
                 c[k]["skipped_came_near"] += came
-                untimed += bool(e["is_timepoint"])
+                c[k]["on_request"] += st == "on_request"
+                untimed += bool(e["is_timepoint"]) and st == "skipped"
             elif st == "observed" and not came:
                 c[k]["timed_not_near"] += 1
     rows = [
@@ -198,7 +201,7 @@ def _stop_point(
     return (s[1], s[2]) if s else (math.nan, math.nan)
 
 
-COUNTS = ("tracked", "skipped", "came_near", "skipped_came_near", "timed_not_near")
+COUNTS = ("tracked", "skipped", "came_near", "skipped_came_near", "timed_not_near", "on_request")
 
 
 # --- roads driven, one day ---------------------------------------------------------
@@ -750,7 +753,7 @@ def pool(blocks: dict[str, dict[str, Any]], routes: dict[str, dict[str, str]]) -
             )
             s["tp"] = s["tp"] or r["is_timepoint"]
             s["by_day"][day] = [r["skipped"], r["tracked"]]
-            s["n"].update({k: r[k] for k in COUNTS})
+            s["n"].update({k: r.get(k, 0) for k in COUNTS})
             for t in r["trip_ids"]:
                 s["trips"][t].append(day)
         names.update(dr["stop_names"])
@@ -824,6 +827,7 @@ def pool(blocks: dict[str, dict[str, Any]], routes: dict[str, dict[str, str]]) -
                 "came_near_share": share(n["came_near"], tracked, 4),
                 "skipped_came_near": n["skipped_came_near"],
                 "timed_not_near": n["timed_not_near"],
+                "on_request": n["on_request"],
                 "pattern": "every_trip"
                 if rate >= MOST
                 else "rarely"
@@ -928,6 +932,7 @@ STOP_KEYS = (
     "came_near",
     "came_near_share",
     "timed_not_near",
+    "on_request",
     "pattern",
 )
 

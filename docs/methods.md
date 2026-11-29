@@ -279,7 +279,10 @@ are served on request: a rider calls ahead, and otherwise the bus goes
 straight on. Of the 346 skipped timepoint departures where the bus never
 came near the stop, 312 are at stops like these. The guide prints route 9's
 Barrington Dr at Post Office and SE Ireland St as regular stops, so those
-remain a question for Island Transit.
+remain a question for Island Transit. These figures were measured before the
+changes of section 3 made on the same day, which now leave on-request stops
+nobody asked for out of the counts, drop times the bus never came near, and
+time the stops it passed.
 
 Two roads closer than 50 meters cannot be told apart, and a map can sit a
 little off the road. The time window comes from tracking, so a bus that left
@@ -582,6 +585,30 @@ time its two positions were. If they were more than 120 seconds apart, we
 don't trust a straight line across the gap, and we record the stop as not
 observed.
 
+Since November 29, 2026, a last check looks at the bus's own path, its
+positions and the straight lines between two positions in a row sent at
+most 120 seconds apart. First, a stop gets a time from the shape only if the
+bus came within 100 meters (about 330 feet) of the stop's place on the
+route. A time drawn across a stretch the bus left out, from two positions on
+either side of it, is dropped, and the departure counts as not observed
+because the bus never came near the stop (`not_near`). Second, a stop that
+tracking calls left out, but that the bus passed within 100 meters of, is
+timed at the moment the bus passed closest to the point 40 meters past the
+stop, as long as that moment falls between the trip's other stop times. This
+covers route 60 near South Whidbey High School, where the route map draws
+Maxwelton Rd three times and the buses drive it once, and stops at the edge
+of a stretch the bus left out. Third, Island Transit's printed guides mark
+some timepoint times as served on request: a rider calls ahead, and
+otherwise the bus goes straight on. A departure marked that way, within 2
+minutes of the printed time, that the bus never came near is not a scheduled
+departure at all, because nobody asked for it (`on_request`). The on-time
+figures leave it out of every count and count it apart, as they do for a
+trip the feed marks canceled. Over the 8 service days to November 27, 2026,
+this left out 333 on-request departures, timed 129 departures our script had
+called left out (87 at South Whidbey High School), and dropped 41 times the
+bus never came near (24 on route 9 in Oak Harbor). The share on time went
+from 75.06% to 75.15%.
+
 The table below lists the problems we know about and what we do about each
 one.
 
@@ -593,7 +620,9 @@ one.
 | Two buses on one trip, one after the other | Joined as a relay when the handover is within 5 minutes and 300 meters (about 1,000 feet); otherwise the bus with more positions is used |
 | Trip label changes early or late at a layover | Positions accepted only within the trip's scheduled window ± 30 minutes and on its shape |
 | Detours | Positions more than 100 meters (about 330 feet) off the shape are set aside and counted. A stop the bus passed while off the shape gets no time and counts as not observed |
-| Parts of the shape not driven | Tracking moves past them once two positions agree; their stops are `skipped`, counted as not observed |
+| Parts of the shape not driven | Tracking moves past them once two positions agree; their stops are `skipped`, counted as not observed, unless the bus passed within 100 meters of the stop, which is then timed at its nearest pass (`nearest_` in `report_source`) |
+| Stops served on request | A timepoint the printed guide marks with `*` that the bus never came within 100 meters of is not a scheduled departure (`on_request`); left out of every count and counted apart |
+| A time drawn across a stretch the bus left out | A stop the bus never came within 100 meters of gets no time (`not_near`), counted as not observed |
 | Gaps in positions | No interpolation across more than 120 s |
 | Interpolated schedule times | On-time figures use true timepoints only: the stops printed in Island Transit's public timetables for the service period, matched to Passio stops on the same route and in the same direction. Where a route prints separate timetables for weekdays and Saturdays, each day uses the stops of its own timetable. Printed names that cannot be tied to one stop are left out and counted. Scheduled times are Passio's, the schedule the real-time feed follows (`pipeline/gtfs/timepoints.py`, `reference/`, `timepoints/`) |
 | Schedule changes daily | Each service day is pinned to the static version in effect that day, and keeps it. If two complete downloads on one day differ, the day gets the version whose scheduled trips the live feed reported |
@@ -617,7 +646,9 @@ could not read cleanly was left out rather than guessed.
 `_terminal`; following the bus across trip ids and relays:
 `pipeline/events/continuity.py`; trips run under another trip's name:
 `pipeline/events/stale.py` and `_stale_pass` in `infer.py`, per day by
-`scripts/stale_trip_ids.py`; the reports either side of a departure we
+`scripts/stale_trip_ids.py`; the checks on the bus's own path: `_near_checks`
+in `infer.py`, with the on-request times in `pipeline/events/onrequest.py`
+and `reference/timetable-times-<date>.csv` (column `note`); the reports either side of a departure we
 could not time (`report_before`, `report_after`, read by section 2's "Where
 the feed goes quiet"): `bracket` in `infer.py`; GPS glitches: `pipeline/glitch.py`;
 shapes, projection and the rule for equal distances:
@@ -686,7 +717,8 @@ departure, it records why: the feed went quiet around the stop (`gap`), the
 bus left out that part of the route (`skipped`), the bus stopped reporting
 before it got there (`not_reached`), the trip sent nothing at all
 (`no_reports`), or the bus was already past the stop when it first
-reported (`past_when_first_seen`). The home page shows these counts, and
+reported (`past_when_first_seen`), or, since November 29, 2026, the bus
+never came within 100 meters of the stop (`not_near`). The home page shows these counts, and
 the Data quality page follows each one over time. A missed departure is
 like a person who didn't answer a survey. If the buses we missed ran just
 like the ones we timed, the headline is fair. If they ran differently, for

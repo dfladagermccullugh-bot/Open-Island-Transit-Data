@@ -657,7 +657,8 @@ test.describe("parts of routes buses leave out", () => {
     await expect(stretches).toContainText("Driven the other way");
     // Route 1 has the same stretch on two route maps: one row.
     await expect(stretches.locator("tbody tr", {hasText: "1 · Barrington Dr at Walmart"})).toHaveCount(1);
-    await expect(more).toContainText("In 12 departures at timepoints, our script gave a time");
+    await expect(more).toContainText("gives a stop a time only when the bus came within 100 meters");
+    await expect(more).toContainText("is not counted as a scheduled departure at all");
     await expect(more).toContainText("quality/roads.json");
     expect(problems).toEqual([]);
   });

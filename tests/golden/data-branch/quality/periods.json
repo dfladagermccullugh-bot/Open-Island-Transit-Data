@@ -1,5 +1,5 @@
 {
- "periods_version": "periods/0.4.0",
+ "periods_version": "periods/0.5.0",
  "metrics": {
   "trip_coverage": {
    "pooled_as": "ratio of sums",
@@ -52,6 +52,10 @@
   "untimed_past_when_first_seen": {
    "pooled_as": "ratio of sums",
    "definition": "timepoint departures with no time because the bus was already past when it first reported, over scheduled ones"
+  },
+  "untimed_not_near": {
+   "pooled_as": "ratio of sums",
+   "definition": "timepoint departures with no time because the bus never came near the stop, over scheduled ones"
   }
  },
  "grains": {
@@ -131,6 +135,7 @@
     "position_age_s_p95",
     "untimed_gap",
     "untimed_no_reports",
+    "untimed_not_near",
     "untimed_not_reached",
     "untimed_past_when_first_seen",
     "untimed_skipped",
@@ -215,6 +220,12 @@
       "numerator": 0,
       "denominator": 12,
       "days": 1
+     },
+     "untimed_not_near": {
+      "value": 0.0,
+      "numerator": 0,
+      "denominator": 12,
+      "days": 1
      }
     }
    },
@@ -295,6 +306,12 @@
       "numerator": 0,
       "denominator": 12,
       "days": 1
+     },
+     "untimed_not_near": {
+      "value": 0.0,
+      "numerator": 0,
+      "denominator": 12,
+      "days": 1
      }
     }
    },
@@ -371,6 +388,12 @@
       "days": 1
      },
      "untimed_past_when_first_seen": {
+      "value": 0.0,
+      "numerator": 0,
+      "denominator": 12,
+      "days": 1
+     },
+     "untimed_not_near": {
       "value": 0.0,
       "numerator": 0,
       "denominator": 12,
@@ -458,6 +481,12 @@
       "numerator": 0,
       "denominator": 24,
       "days": 2
+     },
+     "untimed_not_near": {
+      "value": 0.0,
+      "numerator": 0,
+      "denominator": 24,
+      "days": 2
      }
     }
    }
@@ -537,6 +566,12 @@
       "days": 2
      },
      "untimed_past_when_first_seen": {
+      "value": 0.0,
+      "numerator": 0,
+      "denominator": 24,
+      "days": 2
+     },
+     "untimed_not_near": {
       "value": 0.0,
       "numerator": 0,
       "denominator": 24,

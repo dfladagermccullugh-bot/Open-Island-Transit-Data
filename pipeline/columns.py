@@ -92,7 +92,14 @@ QUALITY_HEADLINE: list[tuple[str, tuple[str, ...]]] = [
             f"untimed_{reason}",
             ("events", "stop_coverage", "timepoints", "not_observed_by_reason", reason),
         )
-        for reason in ("gap", "skipped", "not_reached", "no_reports", "past_when_first_seen")
+        for reason in (
+            "gap",
+            "skipped",
+            "not_reached",
+            "no_reports",
+            "past_when_first_seen",
+            "not_near",
+        )
     ),
     ("quality_version", ("quality_version",)),
 ]

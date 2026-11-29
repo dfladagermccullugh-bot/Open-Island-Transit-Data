@@ -254,3 +254,16 @@ def test_split_moves_the_blocks_to_their_own_file():
                     "skipped": {"rows": []}, "driven": {"shapes": []}}  # fmt: skip
     assert m["events"] == {"quiet": {}}
     assert roads.split({"service_date": "2026-11-19", "events": None}) is None
+
+
+def test_an_on_request_stop_nobody_asked_for_counts_as_left_out():
+    static, stops = _static()
+    tracks = [_track()]
+    reports = roads.trip_reports(tracks, _vehicles())
+    events = [_event("S1", 0.0, "observed"), _event("S2", 2500.0, "on_request"),
+              _event("S3", 5000.0, "observed", last=True)]  # fmt: skip
+    out = roads.skipped_stops(events, tracks, reports, static, stops)
+    rows = {r[1]: dict(zip(out["columns"], r, strict=True)) for r in out["rows"]}
+    assert rows["S2"]["skipped"] == 1 and rows["S2"]["on_request"] == 1
+    # Only tracking's own "skipped" counts as an untimed departure.
+    assert out["timepoint_departures_skipped"] == 0

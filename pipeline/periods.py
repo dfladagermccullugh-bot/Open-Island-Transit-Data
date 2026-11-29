@@ -53,7 +53,7 @@ from typing import Any
 from pipeline.common import DayFiles, load_json
 from pipeline.stats import median, share
 
-PERIODS_VERSION = "periods/0.4.0"  # 0.4.0: highlights.json (running late, ferries), since
+PERIODS_VERSION = "periods/0.5.0"  # 0.5.0: untimed reason not_near
 WINDOW = 28  # service days
 MIN_PREVIOUS = 14  # service days before a "previous window" is shown
 COUNTS = ("scheduled", "observed", "on_time", "early", "late")
@@ -62,12 +62,20 @@ RESAMPLES = 2000
 SEED = 20261127  # fixed, so the interval is the same each time it is computed
 MIN_CELL = 10  # timed departures a weighting cell needs before it stands alone
 MAX_WEIGHT = 10  # the weighted share is shown only while every weight stays under this
-UNTIMED_REASONS = ("gap", "skipped", "not_reached", "no_reports", "past_when_first_seen")
+UNTIMED_REASONS = (
+    "gap",
+    "skipped",
+    "not_reached",
+    "no_reports",
+    "past_when_first_seen",
+    "not_near",
+)
 REASON_NAMES = {
     "gap": "the feed went quiet",
     "skipped": "the bus left out that part of the route",
     "not_reached": "the bus stopped reporting before it got there",
     "no_reports": "the trip sent nothing",
+    "not_near": "the bus never came near the stop",
     "past_when_first_seen": "the bus was already past when it first reported",
     "unknown": "no reason recorded",
 }

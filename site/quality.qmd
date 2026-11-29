@@ -660,10 +660,10 @@ guard(() => {
         {key: "twice", label: "Map draws the road twice"},
       ],
     })}
-    <p>In ${count(r.timed_not_near_at_timepoints)} departures at timepoints, our script gave a time at a stop
-      the bus never came within 100 meters of. It timed the stop from two locations on either side of a
-      stretch the bus left out. These times are still counted while we wait for Island Transit's answer
-      about these routes.</p>`;
+    <p>Since November 29, 2026, our script gives a stop a time only when the bus came within 100 meters
+      of it, and it times a stop it first thought was left out when the bus did pass that close. A stop the
+      guide marks as served on request, which the bus never came near, is not counted as a scheduled
+      departure at all, because nobody asked for it.</p>`;
 }, "Parts of routes buses leave out")
 ```
 
