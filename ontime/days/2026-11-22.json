@@ -6,14 +6,14 @@
   "timepoints": "stops printed in Island Transit's timetables"
  },
  "scheduled": 1278,
- "observed": 1155,
- "observed_share": 0.9038,
- "on_time": 1044,
+ "observed": 1162,
+ "observed_share": 0.9092,
+ "on_time": 1051,
  "early": 19,
  "late": 92,
- "on_time_share_of_observed": 0.9039,
- "deviation_s_median": 80.4,
- "last_stop_early_arrivals": 79,
+ "on_time_share_of_observed": 0.9045,
+ "deviation_s_median": 80.8,
+ "last_stop_early_arrivals": 80,
  "canceled": {
   "trip_ids": [],
   "timepoint_events_left_out": 0
@@ -41,13 +41,13 @@
   },
   "7913": {
    "scheduled": 35,
-   "observed": 27,
-   "observed_share": 0.7714,
-   "on_time": 26,
+   "observed": 34,
+   "observed_share": 0.9714,
+   "on_time": 33,
    "early": 1,
    "late": 0,
-   "on_time_share_of_observed": 0.963,
-   "deviation_s_median": 42.8
+   "on_time_share_of_observed": 0.9706,
+   "deviation_s_median": 43.3
   },
   "7914": {
    "scheduled": 70,
@@ -188,25 +188,25 @@
   },
   "11": {
    "scheduled": 115,
-   "observed": 103,
-   "observed_share": 0.8957,
-   "on_time": 99,
+   "observed": 106,
+   "observed_share": 0.9217,
+   "on_time": 102,
    "early": 2,
    "late": 2,
-   "on_time_share_of_observed": 0.9612,
-   "deviation_s_median": 74.7,
-   "deviations_s": [-552,-284,-219,-165,-146,-138,-122,-101,-79,-64,-45,-41,-34,-21,-17,-11,-5,-3,9,11,11,14,15,17,18,18,20,23,25,27,27,30,31,32,36,37,40,40,43,45,46,46,48,49,50,56,58,69,70,73,73,75,82,87,88,92,93,93,95,95,109,113,123,124,125,135,147,156,168,172,175,175,181,188,190,190,191,194,197,198,200,206,210,214,215,216,217,221,223,236,247,247,247,248,249,250,263,263,274,275,299,305,339]
+   "on_time_share_of_observed": 0.9623,
+   "deviation_s_median": 78.2,
+   "deviations_s": [-552,-284,-219,-165,-146,-138,-122,-101,-79,-64,-45,-41,-34,-21,-17,-11,-5,-3,9,11,11,14,15,17,18,18,20,23,25,27,27,30,31,32,36,36,37,40,40,43,45,46,46,48,49,50,56,58,69,70,73,73,75,82,87,88,92,93,93,95,95,107,109,113,123,124,125,135,147,156,168,172,175,175,181,188,190,190,191,194,197,198,200,206,206,210,214,215,216,217,221,223,236,247,247,247,248,249,250,263,263,274,275,299,305,339]
   },
   "12": {
    "scheduled": 108,
-   "observed": 95,
-   "observed_share": 0.8796,
-   "on_time": 77,
+   "observed": 99,
+   "observed_share": 0.9167,
+   "on_time": 81,
    "early": 0,
    "late": 18,
-   "on_time_share_of_observed": 0.8105,
+   "on_time_share_of_observed": 0.8182,
    "deviation_s_median": 136.8,
-   "deviations_s": [-280,-261,-189,-143,-97,-2,3,4,6,9,11,15,18,18,20,22,22,25,29,30,36,39,41,46,50,53,53,55,56,65,66,67,78,80,83,88,92,98,98,100,100,102,109,115,117,118,134,137,139,146,147,149,149,156,161,166,175,182,184,186,188,193,195,209,212,216,248,254,256,262,271,273,275,284,284,293,299,306,322,327,362,379,382,382,397,411,417,428,438,446,448,477,509,523,629]
+   "deviations_s": [-280,-270,-261,-189,-143,-97,-2,3,4,6,9,11,15,18,18,20,22,22,25,29,30,36,39,41,46,50,53,53,55,56,65,66,67,78,80,83,88,92,98,98,100,100,102,109,115,117,118,122,134,137,139,146,147,149,149,156,161,166,175,182,184,186,188,193,195,209,212,216,225,248,254,256,257,262,271,273,275,284,284,293,299,306,322,327,362,379,382,382,397,411,417,428,438,446,448,477,509,523,629]
   },
   "13": {
    "scheduled": 107,
@@ -289,42 +289,42 @@
  "by_position": {
   "first": {
    "scheduled": 153,
-   "observed": 127,
-   "observed_share": 0.8301,
-   "on_time": 112,
+   "observed": 128,
+   "observed_share": 0.8366,
+   "on_time": 113,
    "early": 14,
    "late": 1,
-   "on_time_share_of_observed": 0.8819,
-   "deviation_s_median": 20.4
+   "on_time_share_of_observed": 0.8828,
+   "deviation_s_median": 20.5
   },
   "middle": {
    "scheduled": 957,
-   "observed": 878,
-   "observed_share": 0.9175,
-   "on_time": 792,
+   "observed": 882,
+   "observed_share": 0.9216,
+   "on_time": 796,
    "early": 5,
    "late": 81,
-   "on_time_share_of_observed": 0.9021,
-   "deviation_s_median": 103.9
+   "on_time_share_of_observed": 0.9025,
+   "deviation_s_median": 104.8
   },
   "last": {
    "scheduled": 168,
-   "observed": 150,
-   "observed_share": 0.8929,
-   "on_time": 140,
+   "observed": 152,
+   "observed_share": 0.9048,
+   "on_time": 142,
    "early": 0,
    "late": 10,
-   "on_time_share_of_observed": 0.9333,
+   "on_time_share_of_observed": 0.9342,
    "deviation_s_median": -68.0
   }
  },
  "untimed": {
-  "departures": 123,
+  "departures": 116,
   "by_reason": {
    "gap": 49,
    "skipped": 27,
    "not_reached": 25,
-   "no_reports": 18,
+   "no_reports": 11,
    "past_when_first_seen": 4
   },
   "by_position": {
@@ -332,21 +332,21 @@
     "gap": 19,
     "skipped": 0,
     "not_reached": 0,
-    "no_reports": 3,
+    "no_reports": 2,
     "past_when_first_seen": 4
    },
    "middle": {
     "gap": 26,
     "skipped": 27,
     "not_reached": 15,
-    "no_reports": 11,
+    "no_reports": 7,
     "past_when_first_seen": 0
    },
    "last": {
     "gap": 4,
     "skipped": 0,
     "not_reached": 10,
-    "no_reports": 4,
+    "no_reports": 2,
     "past_when_first_seen": 0
    }
   }
@@ -378,9 +378,9 @@
   "6744|morning|middle": [32,32,32],
   "7913|afternoon|last": [2,2,2],
   "7913|afternoon|middle": [2,2,1],
-  "7913|midday|first": [5,4,4],
-  "7913|midday|last": [8,5,5],
-  "7913|midday|middle": [18,14,14],
+  "7913|midday|first": [5,5,5],
+  "7913|midday|last": [8,7,7],
+  "7913|midday|middle": [18,18,18],
   "7914|afternoon|first": [1,1,1],
   "7914|afternoon|last": [2,1,1],
   "7914|afternoon|middle": [14,9,7],
@@ -536,9 +536,9 @@
    "7913|midday|middle": [2,2,2]
   },
   "1155027": {
-   "7913|midday|first": [1,0,0],
-   "7913|midday|last": [1,0,0],
-   "7913|midday|middle": [2,0,0]
+   "7913|midday|first": [1,1,1],
+   "7913|midday|last": [1,1,1],
+   "7913|midday|middle": [2,2,2]
   },
   "1155028": {
    "7913|afternoon|last": [1,1,1],
@@ -558,8 +558,8 @@
    "7913|midday|middle": [2,2,2]
   },
   "1155052": {
-   "7913|midday|last": [1,0,0],
-   "7913|midday|middle": [2,0,0]
+   "7913|midday|last": [1,1,1],
+   "7913|midday|middle": [2,2,2]
   },
   "1155053": {
    "7913|afternoon|last": [1,1,1],
@@ -1559,84 +1559,84 @@
     "stop_sequence_median": 9,
     "position": "middle",
     "scheduled": 5,
-    "observed": 4,
-    "observed_share": 0.8,
-    "on_time": 3,
+    "observed": 5,
+    "observed_share": 1.0,
+    "on_time": 4,
     "early": 1,
     "late": 0,
-    "on_time_share_of_observed": 0.75,
-    "deviation_s_median": -18.2,
-    "deviations_s": [-87,-45,9,52]
+    "on_time_share_of_observed": 0.8,
+    "deviation_s_median": 9.0,
+    "deviations_s": [-87,-45,9,52,225]
    },
    "178271": {
     "name": "Haggen Grocery",
     "stop_sequence_median": 12,
     "position": "last",
     "scheduled": 5,
-    "observed": 3,
-    "observed_share": 0.6,
-    "on_time": 3,
+    "observed": 4,
+    "observed_share": 0.8,
+    "on_time": 4,
     "early": 0,
     "late": 0,
     "on_time_share_of_observed": 1.0,
-    "deviation_s_median": 43.2,
-    "deviations_s": [-23,43,49]
+    "deviation_s_median": 46.1,
+    "deviations_s": [-23,43,49,122]
    },
    "178272": {
     "name": "Viking Village",
     "stop_sequence_median": 10,
     "position": "middle",
     "scheduled": 5,
-    "observed": 4,
-    "observed_share": 0.8,
-    "on_time": 4,
+    "observed": 5,
+    "observed_share": 1.0,
+    "on_time": 5,
     "early": 0,
     "late": 0,
     "on_time_share_of_observed": 1.0,
-    "deviation_s_median": 65.3,
-    "deviations_s": [38,53,78,91]
+    "deviation_s_median": 77.7,
+    "deviations_s": [38,53,78,91,107]
    },
    "178275": {
     "name": "Camano St",
     "stop_sequence_median": 6,
     "position": "middle",
     "scheduled": 5,
-    "observed": 4,
-    "observed_share": 0.8,
-    "on_time": 4,
+    "observed": 5,
+    "observed_share": 1.0,
+    "on_time": 5,
     "early": 0,
     "late": 0,
     "on_time_share_of_observed": 1.0,
-    "deviation_s_median": 184.2,
-    "deviations_s": [153,182,186,225]
+    "deviation_s_median": 185.8,
+    "deviations_s": [153,182,186,206,225]
    },
    "178283": {
     "name": "Rite-Aid Stanwood",
     "stop_sequence_median": 5,
     "position": "middle",
     "scheduled": 5,
-    "observed": 4,
-    "observed_share": 0.8,
-    "on_time": 4,
+    "observed": 5,
+    "observed_share": 1.0,
+    "on_time": 5,
     "early": 0,
     "late": 0,
     "on_time_share_of_observed": 1.0,
-    "deviation_s_median": 11.1,
-    "deviations_s": [-42,-11,33,80]
+    "deviation_s_median": 32.7,
+    "deviations_s": [-42,-11,33,80,257]
    },
    "178376": {
     "name": "Terry's Corner",
     "stop_sequence_median": 15,
     "position": "middle",
     "scheduled": 10,
-    "observed": 8,
-    "observed_share": 0.8,
-    "on_time": 8,
+    "observed": 10,
+    "observed_share": 1.0,
+    "on_time": 10,
     "early": 0,
     "late": 0,
     "on_time_share_of_observed": 1.0,
-    "deviation_s_median": -194.9,
-    "deviations_s": [-595,-552,-490,-427,37,43,43,51]
+    "deviation_s_median": -117.3,
+    "deviations_s": [-595,-552,-490,-427,-270,36,37,43,43,51]
    }
   },
   "7914": {
@@ -2928,10 +2928,12 @@
   "1155021": [3,3],
   "1155022": [4,4],
   "1155026": [4,4],
+  "1155027": [4,4],
   "1155028": [4,4],
   "1155046": [3,3],
   "1155047": [3,3],
   "1155051": [3,3],
+  "1155052": [3,3],
   "1155053": [3,2],
   "1155070": [8,8],
   "1155071": [8,7],
@@ -3087,7 +3089,7 @@
  "no_service_day": null,
  "passio_version": "passio-9b1efa882037",
  "timepoints": "passio-9b1efa882037__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.6.0",
+ "events_version": "events/0.7.0",
  "routes": {
   "7920": {
    "short_name": "2",
@@ -3230,7 +3232,7 @@
    }
   },
   "travel_times": {
-   "segments": 8356,
+   "segments": 8404,
    "negative": 0,
    "over_max_speed": 10,
    "across_skipped_stretch": 41,
@@ -3340,7 +3342,7 @@
    ]
   },
   "trip_offsets": {
-   "trips_measured": 164,
+   "trips_measured": 166,
    "shifted_trips": 5,
    "flagged_routes": [],
    "rule": {
@@ -3359,7 +3361,7 @@
      "shifted": 0
     },
     "7913": {
-     "trips": 8,
+     "trips": 10,
      "shifted": 0
     },
     "7914": {
@@ -3436,6 +3438,20 @@
   "block_disagreements": 0,
   "relays": 0,
   "trips_with_borrowed_reports": 150
+ },
+ "stale_trip_ids": {
+  "trips_checked": 3,
+  "trips_timed": 2,
+  "outcomes": {
+   "timed": 2,
+   "not_reporting": 1,
+   "few_stops": 0,
+   "off_shape": 0,
+   "off_schedule": 0,
+   "rival_trip": 0,
+   "overlap": 0
+  },
+  "timepoint_events_timed": 7
  },
  "feed_agreement_share": 0.9471
 }
