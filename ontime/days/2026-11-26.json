@@ -1,5 +1,5 @@
 {
- "ontime_version": "ontime/0.8.0",
+ "ontime_version": "ontime/0.9.0",
  "definition": {
   "window_s": [-60,300],
   "measured": "departure at timepoints; arrival at the last stop",
@@ -17,6 +17,10 @@
  "canceled": {
   "trip_ids": [],
   "timepoint_events_left_out": 0
+ },
+ "on_request": {
+  "timepoint_events_left_out": 0,
+  "by_route": {}
  },
  "by_route": {
   "6737": {
@@ -409,7 +413,8 @@
    "skipped": 0,
    "not_reached": 0,
    "no_reports": 2725,
-   "past_when_first_seen": 0
+   "past_when_first_seen": 0,
+   "not_near": 0
   },
   "by_position": {
    "first": {
@@ -417,21 +422,24 @@
     "skipped": 0,
     "not_reached": 0,
     "no_reports": 326,
-    "past_when_first_seen": 0
+    "past_when_first_seen": 0,
+    "not_near": 0
    },
    "middle": {
     "gap": 0,
     "skipped": 0,
     "not_reached": 0,
     "no_reports": 2060,
-    "past_when_first_seen": 0
+    "past_when_first_seen": 0,
+    "not_near": 0
    },
    "last": {
     "gap": 0,
     "skipped": 0,
     "not_reached": 0,
     "no_reports": 339,
-    "past_when_first_seen": 0
+    "past_when_first_seen": 0,
+    "not_near": 0
    }
   }
  },
@@ -4598,7 +4606,7 @@
  },
  "passio_version": "passio-9b1efa882037",
  "timepoints": "passio-9b1efa882037__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.8.0",
+ "events_version": "events/0.9.0",
  "routes": {
   "7920": {
    "short_name": "2",
