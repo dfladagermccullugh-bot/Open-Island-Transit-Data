@@ -875,6 +875,95 @@
    "release_tag": "raw-2026-11",
    "archived_at": "2026-11-28T08:40:42+00:00",
    "code_sha": "a9f84f1361de21e74235dfaa7feccf506add2377"
+  },
+  "2026-11-28": {
+   "service_date": "2026-11-28",
+   "fetch_rows": 8912,
+   "raw_rows": 8910,
+   "digest": "96ae5b4295038e5cfe8318412f9bbbc5",
+   "ok_rows": 8910,
+   "first_fetch_id": 75256,
+   "last_fetch_id": 84167,
+   "static": [
+    {
+     "static_fetch_id": 20,
+     "source": "passio",
+     "url": "https://passio3.com/islandtransit/passioTransit/gtfs/google_transit.zip",
+     "requested_at": "2026-11-28T10:15:00.096+00:00",
+     "responded_at": "2026-11-28T10:15:00.774+00:00",
+     "latency_ms": 678,
+     "http_status": 200,
+     "bytes": 262144,
+     "sha256": "88d0f496fd3adff803ffcaf7e94c9d8d94e3bbbc3ff8d3fc281e12cfa206ecb4",
+     "zip_has_directory": false,
+     "files": [
+      "agency.txt",
+      "feed_info.txt",
+      "stops.txt",
+      "routes.txt",
+      "trips.txt",
+      "stop_times.txt",
+      "shapes.txt"
+     ],
+     "error_class": null,
+     "error_msg": null,
+     "collector_version": "collect/0.3.0",
+     "logged_at": "2026-11-28T10:15:00.976395+00:00",
+     "file": "static-2026-11-28-passio-20.zip"
+    },
+    {
+     "static_fetch_id": 21,
+     "source": "passio",
+     "url": "https://passio3.com/islandtransit/passioTransit/gtfs/google_transit.zip",
+     "requested_at": "2026-11-28T16:30:00.819+00:00",
+     "responded_at": "2026-11-28T16:30:01.262+00:00",
+     "latency_ms": 443,
+     "http_status": 200,
+     "bytes": 523674,
+     "sha256": "1adc2209333a597e62b63af56401432a214f16eceb43eb21e79e03bd37cfaf9e",
+     "zip_has_directory": true,
+     "files": [
+      "agency.txt",
+      "feed_info.txt",
+      "stops.txt",
+      "routes.txt",
+      "trips.txt",
+      "stop_times.txt",
+      "shapes.txt",
+      "calendar.txt"
+     ],
+     "error_class": null,
+     "error_msg": null,
+     "collector_version": "collect/0.3.0",
+     "logged_at": "2026-11-28T16:30:01.484744+00:00",
+     "file": "static-2026-11-28-passio-21.zip"
+    }
+   ],
+   "files": [
+    {
+     "name": "raw-2026-11-28.parquet",
+     "bytes": 1417198,
+     "sha256": "c562bc41b845f1314952f14472fb0bf507c98191112335f665649c9211107bea"
+    },
+    {
+     "name": "fetch-log-2026-11-28.csv",
+     "bytes": 2523095,
+     "sha256": "f54f934e0a2106235052d3dbc80042de9bd9a077465198620e7b1be5dd95239c"
+    },
+    {
+     "name": "static-2026-11-28-passio-20.zip",
+     "bytes": 262144,
+     "sha256": "88d0f496fd3adff803ffcaf7e94c9d8d94e3bbbc3ff8d3fc281e12cfa206ecb4"
+    },
+    {
+     "name": "static-2026-11-28-passio-21.zip",
+     "bytes": 523674,
+     "sha256": "1adc2209333a597e62b63af56401432a214f16eceb43eb21e79e03bd37cfaf9e"
+    }
+   ],
+   "release_tag": "raw-2026-11",
+   "archived_at": "2026-11-29T08:40:28+00:00",
+   "code_sha": "da9db2ca2c0cd3a84a55bc2b643335a0cbe9176b"
   }
  }
 }
