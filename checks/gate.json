@@ -1,5 +1,5 @@
 {
- "gate_version": "gate/0.1.0",
+ "gate_version": "gate/0.2.0",
  "passed": true,
  "mode": "full",
  "rules": [
@@ -20,10 +20,14 @@
  ],
  "rules_count": 14,
  "problems": [],
- "notes": [],
+ "notes": [
+  "I6 events: 2 older days still on an older version (first 2026-11-19); the nightly job rebuilds them",
+  "I6 ontime: 2 older days still on an older version (first 2026-11-19); the nightly job rebuilds them",
+  "I6 quality: 2 older days still on an older version (first 2026-11-19); the nightly job rebuilds them"
+ ],
  "latest_service_date": "2026-11-27",
- "checked_commit": "64abbb68bb34ad94a0c2db0521dc6d5f0522daeb",
- "ran_at": "2026-11-29T04:58:01+00:00",
+ "checked_commit": "9ee6d44bbc859ef4bafa2b85a9e00d4c7f229ded",
+ "ran_at": "2026-11-29T05:42:55+00:00",
  "workflow": "Nightly archive",
- "run_url": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/actions/runs/46226987280"
+ "run_url": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/actions/runs/46230062652"
 }
