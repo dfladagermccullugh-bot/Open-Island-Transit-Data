@@ -1,7 +1,7 @@
 {
  "service_date": "2026-11-19",
  "quality_version": "quality/0.9.0",
- "computed_at": "2026-11-28T21:19:49+00:00",
+ "computed_at": "2026-11-29T01:20:32+00:00",
  "scheduled_service": {
   "trips": 341,
   "trips_ended_before_collection": 180,
@@ -1713,18 +1713,18 @@
   }
  },
  "events": {
-  "events_version": "events/0.6.0",
+  "events_version": "events/0.7.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 1204,
-    "observed": 1057,
-    "coverage": 0.877907,
+    "observed": 1065,
+    "coverage": 0.884551,
     "not_observed_by_reason": {
      "gap": 52,
      "skipped": 35,
-     "not_reached": 31,
-     "no_reports": 26,
-     "past_when_first_seen": 3
+     "not_reached": 33,
+     "no_reports": 14,
+     "past_when_first_seen": 5
     },
     "by_route": {
      "6737": {
@@ -1784,8 +1784,8 @@
      },
      "7923": {
       "scheduled": 60,
-      "observed": 48,
-      "coverage": 0.8
+      "observed": 56,
+      "coverage": 0.933333
      },
      "9404": {
       "scheduled": 248,
@@ -1806,8 +1806,8 @@
      },
      "middle": {
       "scheduled": 906,
-      "observed": 806,
-      "coverage": 0.889625
+      "observed": 814,
+      "coverage": 0.898455
      },
      "last": {
       "scheduled": 159,
@@ -1818,14 +1818,14 @@
    },
    "all_stops": {
     "scheduled": 4546,
-    "observed": 4102,
-    "coverage": 0.902332,
+    "observed": 4118,
+    "coverage": 0.905851,
     "not_observed_by_reason": {
      "gap": 187,
      "skipped": 145,
-     "not_reached": 58,
-     "no_reports": 50,
-     "past_when_first_seen": 4
+     "not_reached": 60,
+     "no_reports": 30,
+     "past_when_first_seen": 6
     },
     "by_route": {
      "6737": {
@@ -1885,8 +1885,8 @@
      },
      "7923": {
       "scheduled": 130,
-      "observed": 110,
-      "coverage": 0.846154
+      "observed": 126,
+      "coverage": 0.969231
      },
      "9404": {
       "scheduled": 1639,
@@ -1907,8 +1907,8 @@
      },
      "middle": {
       "scheduled": 4240,
-      "observed": 3843,
-      "coverage": 0.906368
+      "observed": 3859,
+      "coverage": 0.910142
      },
      "last": {
       "scheduled": 161,
@@ -2084,12 +2084,12 @@
   },
   "between_trips": {
    "position_reports": 21615,
-   "in_trips": 19046,
-   "between_trips": 2569,
-   "between_trips_share": 0.118853,
-   "deadhead": 2569,
+   "in_trips": 19119,
+   "between_trips": 2496,
+   "between_trips_share": 0.115475,
+   "deadhead": 2496,
    "deadhead_by": {
-    "between_two_trips": 1298,
+    "between_two_trips": 1225,
     "to_or_from_the_depot": 989,
     "depot_area": 282
    },
@@ -2103,7 +2103,7 @@
    ]
   },
   "prediction_error": {
-   "observed_events_with_predictions": 3614,
+   "observed_events_with_predictions": 3628,
    "definition": "predicted minus inferred time; arrival, or departure at a trip's first stop",
    "by_horizon_min": {
     "1": {
@@ -2412,7 +2412,7 @@
   "raw_sha256": "9faa6e3b579028a8878c57f4fdd7a16b65c5b20b2b935f42cf750f696e55d976",
   "vehicles_sha256": "39d7c6f75c5ca2c691832f7da32b424034c0cab88d86c08f20fcf2485a433f8b",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "41295c139cc6607fa3e47ed29437893296b0101bed93ac7bb1b984b509c2411b",
-  "code_sha": "5e5ae740966bda011cc15a66eca69911ce8ed610"
+  "stop_events_sha256": "4c2c355897e04dec9356fa8b9b6c98fe9003293a7d0d38381d7a8082adf99020",
+  "code_sha": "43fced316c831be5e381b12660212cf8f555616c"
  }
 }
