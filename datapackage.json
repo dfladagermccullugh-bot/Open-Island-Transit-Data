@@ -5,7 +5,7 @@
  "description": "Island Transit's (Whidbey and Camano Islands, Washington) GTFS-Realtime feeds, saved every 20 seconds since November 19, 2026, with daily measures of the feed's quality and on-time figures inferred from vehicle positions.",
  "homepage": "https://islandtransitdata.org/",
  "repository": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data",
- "version": "dictionary/0.1.5",
+ "version": "dictionary/0.1.6",
  "dataFormat": "format/0.2.0",
  "licenses": [
   {
@@ -1635,6 +1635,18 @@
       "name": "report_source",
       "type": "string",
       "description": "Where the two position reports that timed this stop came from (the least direct of them if the arrival and departure differ): `own` (the trip's own id), `borrowed_before` (the same bus before its first report under this trip's id, often still showing the previous trip's id at the first stop), `borrowed_after` (the same bus after its last report under this trip's id, often already showing the next trip's id), `borrowed_within` (the same bus between them, with no trip id or another one); since `events/0.6.0` also `relay` (a second bus that took the trip over, or handed it over, on the way); since `events/0.7.0` also `stale_trip_id` (no report named the trip; a bus the trip updates named for it drove it while showing another trip's id, `stale_trip_id_check` in the trip tracks) and, at a first or last stop timed by the 100-meter circle, `terminal_` followed by one of the others (`terminal_borrowed_after`: the bus already showed its next trip). Empty when the stop was not observed. Since `events/0.5.0` (`docs/methods.md`, section 3)"
+     },
+     {
+      "name": "report_before",
+      "type": "datetime",
+      "description": "Only for a departure we could not time (the arrival at a trip's last stop) whose status is `gap`, `not_reached` or `past_when_first_seen`: when the two tracked position reports either side of the stop were sent, UTC. A `gap` has both; `not_reached` has only `report_before`, the last report tracked; `past_when_first_seen` only `report_after`, the first. Empty otherwise, and when the 100-meter circle timed the stop. The quality stage reads them to find out why the feed went quiet (`events.quiet`). Since `events/0.8.0`",
+      "timezone": "UTC"
+     },
+     {
+      "name": "report_after",
+      "type": "datetime",
+      "description": "Only for a departure we could not time (the arrival at a trip's last stop) whose status is `gap`, `not_reached` or `past_when_first_seen`: when the two tracked position reports either side of the stop were sent, UTC. A `gap` has both; `not_reached` has only `report_before`, the last report tracked; `past_when_first_seen` only `report_after`, the first. Empty otherwise, and when the 100-meter circle timed the stop. The quality stage reads them to find out why the feed went quiet (`events.quiet`). Since `events/0.8.0`",
+      "timezone": "UTC"
      }
     ],
     "missingValues": [
