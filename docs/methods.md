@@ -199,6 +199,90 @@ and the feed kept listing it for about 109 seconds before dropping it. Of
 minutes after it was sent, so the trackers do not seem to store positions
 and send them later when the signal returns.
 
+### Parts of routes buses leave out
+
+Some departures have no time because tracking found that the bus left out
+the stretch of the route the stop lies on (`skipped`). Since November 29,
+2026, our script also measures, from the bus locations alone, which roads
+the buses really drive, and compares them with the route maps (the shapes)
+in the schedule file. This is measurement only. It changes no time we
+publish, and any change to how a stop is timed waits for Island Transit's
+answer.
+
+For each route and stop, the script counts the trips tracked past the stop
+and the trips that skipped it, and keeps which trips and days those were. It
+also asks a plainer question of every trip: did the bus come within 100
+meters (about 330 feet) of the stop's place on the route map? It looks at
+each location and at the straight line between two locations in a row sent
+at most 120 seconds apart. When tracking says a stop was skipped but the bus
+came that close, the stop lies at the edge of a stretch the bus left out,
+and the bus most likely passed it. When a stop got a time but the bus never
+came that close, the time was drawn across a stretch the bus left out.
+
+To compare the roads, the script cuts each route map into pieces 100 meters
+long and looks at each trip's locations, from the first to the last report
+tracking used for the trip. A piece counts as driven when a location lies
+within 50 meters (about 160 feet) of it with the bus heading the map's way
+(or standing still), or when two locations in a row lie on the map either
+side of it and the distance between them along the map is one a bus could
+drive in that time, not much longer than the straight line. The script
+follows the trip in time order and keeps the longest run of locations that
+moves forward along the map. A location the map passes in the bus's
+direction, but at another point of the trip, counts as driven out of order.
+A location heading against the map counts as driven the other way. A piece
+the bus was seen before and after, but did not pass, counts as not driven.
+Pieces before the first and after the last piece driven, and pieces near a
+silence of more than 120 seconds, count as unseen and are left out.
+
+Over every day, each piece gets a class from the trips that saw it: driven
+when 90% or more drove it in order, not driven when 10% or fewer drove it
+at all, out of order or the other way when half or more did that, and
+"varies" otherwise. Runs of 200 meters or more of one class are listed as
+stretches, with the stops inside, the stops on either side, what each trip
+did, and whether 90% or more of the trips did the same. The script also
+marks the pieces where the map draws the same road twice (it lies within 50
+meters of another part of the same map at least 300 meters along away), and
+counts the locations more than 100 meters from the trip's map, in squares
+250 meters wide, with whether any route map of the day passes there.
+
+Over the 8 service days from November 19 to 27, 2026 (Thanksgiving left
+out), 506 timepoint departures were untimed as skipped. In 160 of them the
+bus came within 100 meters of the stop. Nine stops were skipped on 90% or
+more of the trips tracked past them. On route 2C, no bus drove the south
+loop past Tyee Store, Garrison Rd, Eagle Ridge Dr and S Bayside Rd, about
+10.8 km (6.7 miles) of the map, on any of 101 trips, and the loop at Russell
+Rd and Sunrise Blvd (5.4 km) was left out on 100 of them. On route 1C no bus
+came within 100 meters of Cama Beach on 102 trips (3.7 km of map never
+driven), and the Russell Rd loop (8.8 km) was never driven. Both Camano
+routes leave out the last 3.9 km of their maps, past Arrowhead Rd at Camano
+Center and Chick Rd. On route 9 no bus drove the last 2 km of the map, past
+Barrington Dr at Post Office, SE Ireland St and Midway Blvd, on any of 55
+trips, and route 1 leaves out the same streets on its way into Harbor
+Station. On route 60 northbound, the map runs down Maxwelton Rd near Castle
+Park, back up and down again, while buses drive the road once. The buses
+came within 100 meters of Castle Park and of South Whidbey High School on
+174 of 177 trips, so the 88 departures at the high school that tracking
+calls skipped were most likely served. Leaving Clinton, only 22 of 152
+northbound route 60 trips drove the 1.2 km past Central Ave at Berg Rd and
+the Humphrey Road Park & Ride. These patterns were the same on every trip,
+except where noted. Buses ran the loops in the map's order: only 0.2 km of
+all the maps was driven out of order, and one stretch of 1.3 km on 1C was
+driven the other way on 71 of 86 trips. In 73 departures at timepoints, a
+stop got a time though the bus never came within 100 meters of it, most at
+the on-request stop Troxell at Monkey Hill Rd on route 411W (24) and on
+route 9 (24).
+
+Two roads closer than 50 meters cannot be told apart, and a map can sit a
+little off the road. The time window comes from tracking, so a bus that left
+the map for good before the end of its trip is unseen after it stopped being
+tracked.
+
+Code: `pipeline/quality/roads.py` (`skipped_stops`, `closest`,
+`trip_bins`, `doubles_back`, `pool`, `summary`), written each day to
+`quality/roads/<date>.json` by `pipeline/quality/__main__.py` and pooled
+into `quality/roads.json` and `roads` in `quality/gaps.json` by
+`pipeline/quality/gaps.py`.
+
 ### Wrong data (measurement error)
 
 | Metric | Definition |

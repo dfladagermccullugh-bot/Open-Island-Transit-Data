@@ -17,6 +17,8 @@ answer, and record answers in `docs/decisions.md` first.
 | Every position carries a trip id | All 297,219 positions from November 19 to 27; no vehicle appears without one |
 | The trackers do not store positions and send them later | Only 1 of those positions reached us more than 2 minutes after its timestamp |
 | Silences belong to one bus at a time | No quiet spell had every bus fall silent (DQ2) |
+| Which parts of the route maps buses drive | From positions alone, every trip (DQ3, `quality/roads.json`): the 2C south loop, the 1C and 2C Russell Rd loops, Cama Beach, the end of the 1C and 2C maps and the end of route 9's map are never driven; route 60's map draws Maxwelton Rd twice |
+| Whether the bus came near a stop | For every tracked trip and stop (DQ3): of 506 untimed `skipped` timepoint departures, the bus came within 100 meters in 160 |
 
 ## What our figures still assume
 
@@ -29,8 +31,8 @@ answer, and record answers in `docs/decisions.md` first.
 | Whether the 36 trips that sent nothing ran | Untimed `no_reports` | Island Transit's dispatch records (asked November 29) |
 | Why trackers go silent at layovers (engine off) | 314 untimed departures | Island Transit and Passio (sent November 29); Davin saw it at the Clinton ferry on November 28 |
 | Which schedule is right where the printed guide and the file differ (3.2% of printed times) | The 3.2% | Island Transit (asked November 29) |
-| The route shapes in Passio's file are the roads driven | 468 `kept_reporting` and the `skipped` departures | Island Transit and Passio (sent November 29); DQ3 measures it from positions |
-| On-request or school-day stops | `skipped` departures | Island Transit (asked November 28 and 29) |
+| Why whole loops of the 1C, 2C and 9 maps are never driven (on request, seasonal, or old map data) | 346 `skipped` departures where the bus never came near, and the 73 times drawn across a skipped stretch | Island Transit and Passio (sent November 29); the December 4 call (details below) |
+| On-request stops (Troxell at Monkey Hill Rd on 411W and route 4) | `skipped` departures there | Island Transit (asked November 28 and 29) |
 | The untimed departures behave like the timed ones | The weighted headline only; the worst-case range assumes nothing | Shrinks as the questions above are answered |
 
 ## Questions asked

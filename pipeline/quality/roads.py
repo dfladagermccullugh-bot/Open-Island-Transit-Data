@@ -1,16 +1,17 @@
 """Parts of routes buses leave out, and the roads buses really drive.
-Since ``quality/0.11.0`` (day blocks) and ``gaps/0.6.0`` (``quality/roads.json``);
+Since ``quality/0.11.0`` (``quality/roads/<date>.json``, see ``split``) and
+``gaps/0.6.0`` (``quality/roads.json``);
 DQ3 of ``docs/plan-2026-11-29.md``; ``docs/methods.md``, section 2.
 
 This is measurement only. Nothing here changes how a stop is timed.
 
-Skipped stops (``events.skipped`` in each day file). A stop is ``skipped``
+Skipped stops (``skipped``). A stop is ``skipped``
 on a trip when tracking found that the bus left out the stretch of the
 published shape the stop lies on (``pipeline/events/infer.py::track``). For
 each route and stop: the trips tracked past it (any status but
 ``no_reports``), the trips that skipped it, and which trips those were.
 
-Roads driven (``events.driven``). From the positions alone, without the
+Roads driven (``driven``). From the positions alone, without the
 tracker's reading of them, for each tracked trip: which stretches of its
 published shape the bus drove, in which direction, and where it drove off
 every shape. The positions are those of the bus tracking followed on the
@@ -129,7 +130,7 @@ def skipped_stops(
     static: StaticData,
     stops: dict[str, tuple[str, float, float]],
 ) -> dict[str, Any]:
-    """The day's ``events.skipped`` block: one row per route and stop that a
+    """The day's ``skipped`` block: one row per route and stop that a
     tracked trip passed. ``reports``: ``trip_reports``; ``stops``: stop id ->
     (name, lat, lon).
 
@@ -503,7 +504,7 @@ def driven(
     static: StaticData,
     stop_names: dict[str, str],
 ) -> dict[str, Any]:
-    """The day's ``events.driven`` block. ``reports``: ``trip_reports``."""
+    """The day's ``driven`` block. ``reports``: ``trip_reports``."""
     index = _ShapeIndex(static.shapes)
     shapes: dict[tuple[str, str], dict[str, Any]] = {}
     cells: dict[tuple[str, int, int], dict[str, Any]] = {}
@@ -728,8 +729,8 @@ ROUTE_END_M = (
 
 def pool(blocks: dict[str, dict[str, Any]], routes: dict[str, dict[str, str]]) -> dict[str, Any]:
     """``quality/roads.json``. ``blocks``: service date -> that day's
-    ``events`` block (``skipped`` and ``driven``); ``routes``: route id ->
-    names."""
+    ``quality/roads/<date>.json`` (``skipped`` and ``driven``); ``routes``:
+    route id -> names."""
     names: dict[str, str] = {}
     stops: dict[tuple[str, str], dict[str, Any]] = {}
     groups: dict[tuple[str, str, float], dict[str, Any]] = {}
@@ -985,4 +986,24 @@ def summary(full: dict[str, Any]) -> dict[str, Any]:
         "stretches": stretches,
         "metres": {c: round(sum(r["metres"][c] for r in full["routes"]), 1) for c in CLASSES},
         "params": {"summary_stops": SUMMARY_STOPS, "summary_stretch_m": SUMMARY_STRETCH_M},
+    }
+
+
+ROADS_DIR = "roads"  # quality/roads/<date>.json, beside quality/days/
+
+
+def split(m: dict[str, Any]) -> dict[str, Any] | None:
+    """Take ``events.skipped`` and ``events.driven`` out of a quality day
+    file and return them as the day's ``quality/roads/<date>.json`` (None
+    when the day has no stop events yet). They are about four times the
+    size of the rest of the day file, and the Data quality page loads the
+    latest day file, so they live in a file of their own."""
+    ev = m.get("events")
+    if not ev or "driven" not in ev:
+        return None
+    return {
+        "service_date": m["service_date"],
+        "quality_version": m["quality_version"],
+        "skipped": ev.pop("skipped"),
+        "driven": ev.pop("driven"),
     }

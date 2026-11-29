@@ -609,13 +609,27 @@ guard(() => {
   const stops = r.skipped_stops.slice(0, 8).map(s => ({
     ...s, where: `${s.route} · ${s.stop_name}`, left: s.skipped_share, near: s.came_near_share,
   }));
-  const stretches = (r.stretches ?? []).map(s => ({
+  // A route with several route maps can list the same stretch once for each: merge those.
+  const merged = new Map();
+  for (const s of r.stretches ?? []) {
+    const where = `${s.route} · ${s.after_stop ?? "the start"} to ${s.before_stop ?? "the end of the route"}`;
+    const key = `${where}|${s.class}`;
+    const m = merged.get(key);
+    if (m) {
+      m.trips_same += s.trips_same;
+      m.trips_seen += s.trips_seen;
+      m.length_m = Math.max(m.length_m, s.length_m);
+      m.twice = m.twice || s.shape_doubles_back_share >= 0.5;
+    } else {
+      merged.set(key, {...s, where, twice: s.shape_doubles_back_share >= 0.5});
+    }
+  }
+  const stretches = [...merged.values()].map(s => ({
     ...s,
-    where: `${s.route} · ${s.after_stop ?? "start"} to ${s.before_stop ?? "end"}`,
     long: km(s.length_m),
     what: WHAT[s.class] ?? s.class,
     trips: `${count(s.trips_same)} of ${count(s.trips_seen)}`,
-    twice: s.shape_doubles_back_share >= 0.5 ? "Yes" : "",
+    twice: s.twice ? "Yes" : "",
   }));
   const twice = stretches.filter(s => s.twice).length;
   return html`
@@ -637,7 +651,7 @@ guard(() => {
       the route map.${twice ? ` In ${twice === 1 ? "one" : count(twice)} of them the map draws the same
       road twice, out and back, while the buses drive it once.` : ""}</p>
     ${ch.table(stretches, {
-      caption: "Stretches of route maps buses do not follow", pageSize: 10,
+      caption: "Stretches of route maps buses do not follow", pageSize: 15,
       columns: [
         {key: "where", label: "Route, between stops"},
         {key: "long", label: "Length"},
@@ -657,8 +671,7 @@ guard(() => {
 //| echo: false
 html`<p>Every stop, stretch and trip is in
 <a href="${DATA_RAW_URL}/quality/roads.json"><code>quality/roads.json</code></a>, and each day's
-measures are under <code>events.skipped</code> and <code>events.driven</code> in the day files in
-<a href="${DATA_URL}/quality/days"><code>quality/days/</code></a>.</p>`
+measures are in <a href="${DATA_URL}/quality/roads"><code>quality/roads/</code></a>, one file a day.</p>`
 ```
 
 </details>

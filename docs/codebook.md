@@ -683,18 +683,23 @@ report of the day, for comparison. `params` records the limits used.
 | `route_ids` | The routes of the untimed departures in the spell |
 | `departures` | How many untimed departures fell in the spell |
 
-Since `quality/0.11.0`, two more blocks describe the parts of routes buses
-leave out and the roads they really drive (`docs/methods.md`, section 2,
-"Parts of routes buses leave out"; `pipeline/quality/roads.py`). Both are
-measurement only: no stop is timed from them.
+Since `quality/0.11.0`, a second file for each day,
+`quality/roads/<date>.json`, describes the parts of routes buses leave out
+and the roads they really drive (`docs/methods.md`, section 2, "Parts of
+routes buses leave out"; `pipeline/quality/roads.py`). It is written with
+the day file and carries the same `service_date` and `quality_version`, and
+two blocks, `skipped` and `driven`. It is kept apart from the day file
+because it is about four times its size and the Data quality page loads the
+latest day file. Both blocks are measurement only: no stop is timed from
+them.
 
-`events.skipped` has one row per route and stop that a tracked trip passed
+`skipped` has one row per route and stop that a tracked trip passed
 (any status but `no_reports`), as `columns` and `rows`, with
 `stop_events_skipped` and `timepoint_departures_skipped` (the second equals
 `skipped` in `events.stop_coverage.timepoints.not_observed_by_reason`).
 `stop_names` names every stop that was skipped or timed far away.
 
-| `events.skipped` column | Meaning |
+| `skipped` column | Meaning |
 |---|---|
 | `route_id`, `stop_id`, `is_timepoint` | The route and stop, and whether it is a true timepoint on that route |
 | `tracked` | Trips tracked past the stop that day |
@@ -704,7 +709,7 @@ measurement only: no stop is timed from them.
 | `timed_not_near` | Trips that got a time at the stop (status `observed`) although the bus never came within 100 meters of it |
 | `trip_ids` | The trips in `skipped` |
 
-`events.driven` compares each tracked trip's positions with its published
+`driven` compares each tracked trip's positions with its published
 shape, from the first to the last report tracking used. `params` records the
 limits. `stop_names` names the stops of the shapes. `shapes` has one entry
 per route and shape: `length_m`; `stops`, each stop's place on the shape as
@@ -763,13 +768,14 @@ buses that drove on while quiet (`along_route` and back 500 meters, about
 1,600 feet, away or more) and that happened to 3 or more buses on 3 or more
 days, and `mixed` otherwise. `params` records those two limits.
 
-Since `gaps/0.6.0`, `quality/roads.json` pools `events.skipped` and
-`events.driven` over every service day, and `roads` in `quality/gaps.json`
+Since `gaps/0.6.0`, `quality/roads.json` pools the daily
+`quality/roads/<date>.json` files over every service day (holidays left
+out), and `roads` in `quality/gaps.json`
 is its short summary for the site. `quality/roads.json` has `days`,
 `params`, `skipped_stops` and `routes`.
 
 `skipped_stops.rows` lists every route and stop skipped at least once or
-timed far away, most skipped first, with the counts of `events.skipped`
+timed far away, most skipped first, with the counts of `skipped`
 summed (`tracked`, `skipped`, `came_near`, `skipped_came_near`,
 `timed_not_near`) and as shares (`skipped_share`, `came_near_share`),
 `pattern` (`every_trip` when 90% or more of the tracked trips skipped it,
@@ -800,7 +806,7 @@ drove it in any way; `out_of_order` when half or more drove it out of order;
 | `by_day` | `[trips that drove it, trips that saw it]` per day |
 | `trips_that_drove` | For a `varies` stretch, `[day, trip_id]` of each trip that drove it |
 
-`off_shape_places` joins touching squares of `events.driven.off_shape`
+`off_shape_places` joins touching squares of `driven.off_shape`
 (over every day) into places, listed when 3 or more trips on 2 or more days
 drove there: the mean `lat` and `lon`, `squares`, `positions`, `trips`,
 `days`, `trips_share` (of the route's tracked trips),

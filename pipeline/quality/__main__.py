@@ -412,6 +412,12 @@ def main() -> int:
             m = compute(
                 day, args.data, args.raw_dir, args.tables_dir, args.repo, args.events_dir, files
             )
+            road = roads.split(m)  # since quality/0.11.0: quality/roads/<date>.json
+            if road is not None:
+                (out / roads.ROADS_DIR).mkdir(parents=True, exist_ok=True)
+                (out / roads.ROADS_DIR / f"{day.isoformat()}.json").write_text(
+                    json.dumps(road, separators=(",", ":"), default=_json_default) + "\n"
+                )
             files.write(day.isoformat(), json.dumps(m, indent=1, default=_json_default) + "\n")
             print(f"{day}: coverage {m['coverage']['trip_coverage']}")
         except Exception as exc:  # keep going; one bad day must not block the rest

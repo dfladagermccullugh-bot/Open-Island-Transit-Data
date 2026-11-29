@@ -280,15 +280,21 @@ def quiet_blocks(days_dir: Path, files: DayFiles | None = None) -> dict[str, dic
 def road_blocks(
     days_dir: Path, files: DayFiles | None = None
 ) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, str]]]:
-    """Each service day's ``events`` block that has ``skipped`` and
-    ``driven`` (``pipeline/quality/roads.py``), and the route names of the
-    latest such day."""
+    """Each service day's ``quality/roads/<date>.json``
+    (``pipeline/quality/roads.py``) written with the day file's quality
+    version, and the route names of the latest such day."""
     out: dict[str, dict[str, Any]] = {}
     names: dict[str, dict[str, str]] = {}
+    folder = days_dir.parent / roads.ROADS_DIR
     for m in (files or DayFiles(days_dir)).all():
-        ev = m.get("events") or {}
-        if "driven" in ev and (m.get("schedule") or {}).get("service_expected", True):
-            out[m["service_date"]] = ev
+        if not (m.get("schedule") or {}).get("service_expected", True):
+            continue
+        path = folder / f"{m['service_date']}.json"
+        if not path.exists():
+            continue
+        r = json.loads(path.read_text())
+        if r.get("quality_version") == m.get("quality_version"):
+            out[m["service_date"]] = r
             names = m.get("routes") or names
     return out, names
 

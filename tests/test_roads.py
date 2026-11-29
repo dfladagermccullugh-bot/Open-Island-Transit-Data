@@ -244,3 +244,13 @@ def test_shape_that_draws_a_road_twice():
     assert flags[5] == "f" and flags[45] == "f"
     straight = roads.doubles_back(shape((0, 0), (4000, 0)))
     assert set(straight) == {"f"}
+
+
+def test_split_moves_the_blocks_to_their_own_file():
+    m = {"service_date": "2026-11-24", "quality_version": "quality/0.11.0",
+         "events": {"quiet": {}, "skipped": {"rows": []}, "driven": {"shapes": []}}}  # fmt: skip
+    road = roads.split(m)
+    assert road == {"service_date": "2026-11-24", "quality_version": "quality/0.11.0",
+                    "skipped": {"rows": []}, "driven": {"shapes": []}}  # fmt: skip
+    assert m["events"] == {"quiet": {}}
+    assert roads.split({"service_date": "2026-11-19", "events": None}) is None
