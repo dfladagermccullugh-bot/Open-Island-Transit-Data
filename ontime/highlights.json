@@ -5,9 +5,9 @@
  "first_service_date": "2026-11-19",
  "last_service_date": "2026-11-27",
  "system": {
-  "observed": 15618,
-  "on_time": 11740,
-  "on_time_share_of_observed": 0.7517
+  "observed": 15648,
+  "on_time": 11746,
+  "on_time_share_of_observed": 0.7506
  },
  "min_observed": 10,
  "max_items": 3,
@@ -54,6 +54,23 @@
    },
    {
     "kind": "route",
+    "key": "7923",
+    "short_name": "58",
+    "long_name": "Clinton Ferry/ Scatchet Head",
+    "observed": 550,
+    "on_time": 285,
+    "on_time_share_of_observed": 0.5182,
+    "interval95": {
+     "low": 0.439,
+     "high": 0.5931,
+     "trips": 99,
+     "resamples": 2000,
+     "method": "bootstrap over trips"
+    },
+    "below_system": true
+   },
+   {
+    "kind": "route",
     "key": "7916",
     "short_name": "412",
     "long_name": "Everett/ Camano Island",
@@ -68,23 +85,6 @@
      "method": "bootstrap over trips"
     },
     "below_system": true
-   },
-   {
-    "kind": "route",
-    "key": "7923",
-    "short_name": "58",
-    "long_name": "Clinton Ferry/ Scatchet Head",
-    "observed": 533,
-    "on_time": 285,
-    "on_time_share_of_observed": 0.5347,
-    "interval95": {
-     "low": 0.4605,
-     "high": 0.6086,
-     "trips": 95,
-     "resamples": 2000,
-     "method": "bootstrap over trips"
-    },
-    "below_system": true
    }
   ],
   "groups": [
@@ -93,13 +93,13 @@
     "key": "6737",
     "short_name": "1C",
     "long_name": "West Camano Shuttle",
-    "observed": 532,
-    "on_time": 490,
-    "on_time_share_of_observed": 0.9211,
+    "observed": 538,
+    "on_time": 496,
+    "on_time_share_of_observed": 0.9219,
     "interval95": {
-     "low": 0.8872,
-     "high": 0.9495,
-     "trips": 99,
+     "low": 0.8901,
+     "high": 0.9502,
+     "trips": 100,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -263,13 +263,13 @@
     "key": "7922",
     "short_name": "60",
     "long_name": "Freeland - Langley - Clinton",
-    "observed": 2543,
+    "observed": 2550,
     "on_time": 1548,
-    "on_time_share_of_observed": 0.6087,
+    "on_time_share_of_observed": 0.6071,
     "interval95": {
-     "low": 0.5635,
-     "high": 0.6541,
-     "trips": 347,
+     "low": 0.5627,
+     "high": 0.6501,
+     "trips": 348,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -280,13 +280,13 @@
     "key": "7923",
     "short_name": "58",
     "long_name": "Clinton Ferry/ Scatchet Head",
-    "observed": 533,
+    "observed": 550,
     "on_time": 285,
-    "on_time_share_of_observed": 0.5347,
+    "on_time_share_of_observed": 0.5182,
     "interval95": {
-     "low": 0.4605,
-     "high": 0.6086,
-     "trips": 95,
+     "low": 0.439,
+     "high": 0.5931,
+     "trips": 99,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -384,13 +384,13 @@
      15,
      18
     ],
-    "observed": 3675,
-    "on_time": 2344,
-    "on_time_share_of_observed": 0.6378,
+    "observed": 3685,
+    "on_time": 2346,
+    "on_time_share_of_observed": 0.6366,
     "interval95": {
-     "low": 0.6041,
-     "high": 0.6698,
-     "trips": 573,
+     "low": 0.6024,
+     "high": 0.6711,
+     "trips": 576,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -422,13 +422,13 @@
      18,
      24
     ],
-    "observed": 1794,
-    "on_time": 1318,
-    "on_time_share_of_observed": 0.7347,
+    "observed": 1810,
+    "on_time": 1322,
+    "on_time_share_of_observed": 0.7304,
     "interval95": {
-     "low": 0.6894,
-     "high": 0.7744,
-     "trips": 314,
+     "low": 0.6862,
+     "high": 0.7737,
+     "trips": 317,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -441,13 +441,13 @@
      9,
      15
     ],
-    "observed": 6385,
+    "observed": 6389,
     "on_time": 4748,
-    "on_time_share_of_observed": 0.7436,
+    "on_time_share_of_observed": 0.7432,
     "interval95": {
-     "low": 0.722,
-     "high": 0.7656,
-     "trips": 949,
+     "low": 0.7214,
+     "high": 0.7642,
+     "trips": 950,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -487,9 +487,9 @@
    ],
    "routes_not_found": [],
    "scheduled": 837,
-   "observed": 768,
+   "observed": 770,
    "on_time": 546,
-   "on_time_share_of_observed": 0.7109,
+   "on_time_share_of_observed": 0.7091,
    "routes": [
     {
      "route_id": "9404",
@@ -504,7 +504,7 @@
      "short_name": "58",
      "position": "middle",
      "scheduled": 110,
-     "observed": 88,
+     "observed": 89,
      "on_time": 54
     },
     {
@@ -512,7 +512,7 @@
      "short_name": "60",
      "position": "first",
      "scheduled": 348,
-     "observed": 317,
+     "observed": 318,
      "on_time": 191
     }
    ]
