@@ -1,172 +1,88 @@
 {
  "reproduce_version": "reproduce/0.1.0",
- "ran_at": "2026-11-28T01:24:14+00:00",
+ "ran_at": "2026-11-29T21:24:05+00:00",
  "days": [
   {
-   "service_date": "2026-11-23",
+   "service_date": "2026-11-19",
    "identical": true,
    "files": [
     {
-     "name": "vehicles-2026-11-23.parquet",
-     "published": "7cba57f5aa829fe6319236e35fef824920a3c1079ce688adcf7ca0f0b7bf428b",
-     "rebuilt": "7cba57f5aa829fe6319236e35fef824920a3c1079ce688adcf7ca0f0b7bf428b",
+     "name": "vehicles-2026-11-19.parquet",
+     "published": "39d7c6f75c5ca2c691832f7da32b424034c0cab88d86c08f20fcf2485a433f8b",
+     "rebuilt": "39d7c6f75c5ca2c691832f7da32b424034c0cab88d86c08f20fcf2485a433f8b",
      "same": true
     },
     {
-     "name": "trip-updates-2026-11-23.parquet",
-     "published": "7e8925fea51923c94d8863c3fbdfcd9e7b9f4d79f1d85181b5dfded840b81cf5",
-     "rebuilt": "7e8925fea51923c94d8863c3fbdfcd9e7b9f4d79f1d85181b5dfded840b81cf5",
+     "name": "trip-updates-2026-11-19.parquet",
+     "published": "64f807a4163a8a62df9ded41ea76192dabd0c9ed3cd608f36074ee7344dc7ed8",
+     "rebuilt": "64f807a4163a8a62df9ded41ea76192dabd0c9ed3cd608f36074ee7344dc7ed8",
      "same": true
     },
     {
-     "name": "trip-update-stops-2026-11-23.parquet",
-     "published": "5e189bb4e766fef304fc238cee9c52c5078e1bd826810b7c594f20a83dd23f46",
-     "rebuilt": "5e189bb4e766fef304fc238cee9c52c5078e1bd826810b7c594f20a83dd23f46",
+     "name": "trip-update-stops-2026-11-19.parquet",
+     "published": "a5f7f57f59800fd91dc7fff35ba10fd6d2aaa0ab517884d8f3671de92fff34ec",
+     "rebuilt": "a5f7f57f59800fd91dc7fff35ba10fd6d2aaa0ab517884d8f3671de92fff34ec",
      "same": true
     },
     {
-     "name": "alerts-2026-11-23.parquet",
-     "published": "c577814332178bc8f6e5df03bbbd50d92cfa74bb423a1c652b5f9ee774336401",
-     "rebuilt": "c577814332178bc8f6e5df03bbbd50d92cfa74bb423a1c652b5f9ee774336401",
+     "name": "alerts-2026-11-19.parquet",
+     "published": "fb6c88aef9ec0eb2eb75ecae0bc787d1fe30fcc8bde9f28175d8d429c19dced4",
+     "rebuilt": "fb6c88aef9ec0eb2eb75ecae0bc787d1fe30fcc8bde9f28175d8d429c19dced4",
      "same": true
     },
     {
-     "name": "stop-events-2026-11-23.parquet",
-     "published": "a64846afdd2b11674962d9834647759859fbc7fa4adad8841e2b5a0b0598c00b",
-     "rebuilt": "a64846afdd2b11674962d9834647759859fbc7fa4adad8841e2b5a0b0598c00b",
+     "name": "stop-events-2026-11-19.parquet",
+     "published": "1fd4dc544aab4cf998e85b1e68b8ba834c4e311e41381a3285fc2a4906a88457",
+     "rebuilt": "1fd4dc544aab4cf998e85b1e68b8ba834c4e311e41381a3285fc2a4906a88457",
      "same": true
     },
     {
-     "name": "trip-tracks-2026-11-23.parquet",
-     "published": "097ccb796893e465f79407fe20ff63d6099b0a9a05a9843881203fba8539019f",
-     "rebuilt": "097ccb796893e465f79407fe20ff63d6099b0a9a05a9843881203fba8539019f",
+     "name": "trip-tracks-2026-11-19.parquet",
+     "published": "09ec3246bb8e18a6c4285f29560395c76da60c1286d5b038186364cac1daa26b",
+     "rebuilt": "09ec3246bb8e18a6c4285f29560395c76da60c1286d5b038186364cac1daa26b",
      "same": true
     }
    ],
    "day_files": [
     {
-     "name": "ontime/days/2026-11-23.json",
+     "name": "ontime/days/2026-11-19.json",
      "same": true
     },
     {
-     "name": "quality/days/2026-11-23.json",
+     "name": "quality/days/2026-11-19.json",
      "same": true
     }
    ],
    "figures": [
     {
      "figure": "quality: coverage.trip_coverage",
-     "published": 0.967742,
-     "rebuilt": 0.967742
+     "published": 0.968944,
+     "rebuilt": 0.968944
     },
     {
      "figure": "quality: events.stop_coverage.timepoints.coverage",
-     "published": 0.860183,
-     "rebuilt": 0.860183
+     "published": 0.905932,
+     "rebuilt": 0.905932
     },
     {
      "figure": "ontime: scheduled",
-     "published": 2725,
-     "rebuilt": 2725
+     "published": 1180,
+     "rebuilt": 1180
     },
     {
      "figure": "ontime: observed",
-     "published": 2344,
-     "rebuilt": 2344
+     "published": 1069,
+     "rebuilt": 1069
     },
     {
      "figure": "ontime: on_time",
-     "published": 1793,
-     "rebuilt": 1793
+     "published": 651,
+     "rebuilt": 651
     },
     {
      "figure": "ontime: on_time_share_of_observed",
-     "published": 0.7649,
-     "rebuilt": 0.7649
-    }
-   ]
-  },
-  {
-   "service_date": "2026-11-24",
-   "identical": true,
-   "files": [
-    {
-     "name": "vehicles-2026-11-24.parquet",
-     "published": "a3f54ab6eb39ed871142082b15d235e14309dea07c71b3eb587d7772646064d9",
-     "rebuilt": "a3f54ab6eb39ed871142082b15d235e14309dea07c71b3eb587d7772646064d9",
-     "same": true
-    },
-    {
-     "name": "trip-updates-2026-11-24.parquet",
-     "published": "f68d5443ba158331026c125d5be10b3312bee0d332c58815f7ddd5b82eac85de",
-     "rebuilt": "f68d5443ba158331026c125d5be10b3312bee0d332c58815f7ddd5b82eac85de",
-     "same": true
-    },
-    {
-     "name": "trip-update-stops-2026-11-24.parquet",
-     "published": "12d515303072fe024ae3e9d5f332e09c58eec92becb69a69f7260f668ff8317e",
-     "rebuilt": "12d515303072fe024ae3e9d5f332e09c58eec92becb69a69f7260f668ff8317e",
-     "same": true
-    },
-    {
-     "name": "alerts-2026-11-24.parquet",
-     "published": "44b56eb964a1916a69a4029f8cee647a56dffb5390dbf9c6455b79cc916bd393",
-     "rebuilt": "44b56eb964a1916a69a4029f8cee647a56dffb5390dbf9c6455b79cc916bd393",
-     "same": true
-    },
-    {
-     "name": "stop-events-2026-11-24.parquet",
-     "published": "817d065c41939f8d7f97edf6e14619fb31e540b81991227cacbb935a8bfca3c0",
-     "rebuilt": "817d065c41939f8d7f97edf6e14619fb31e540b81991227cacbb935a8bfca3c0",
-     "same": true
-    },
-    {
-     "name": "trip-tracks-2026-11-24.parquet",
-     "published": "46d46db28e4f9259c20e15a3f093317cd2f3fca3678a589815c6fda7e6014aef",
-     "rebuilt": "46d46db28e4f9259c20e15a3f093317cd2f3fca3678a589815c6fda7e6014aef",
-     "same": true
-    }
-   ],
-   "day_files": [
-    {
-     "name": "ontime/days/2026-11-24.json",
-     "same": true
-    },
-    {
-     "name": "quality/days/2026-11-24.json",
-     "same": true
-    }
-   ],
-   "figures": [
-    {
-     "figure": "quality: coverage.trip_coverage",
-     "published": 0.947214,
-     "rebuilt": 0.947214
-    },
-    {
-     "figure": "quality: events.stop_coverage.timepoints.coverage",
-     "published": 0.846239,
-     "rebuilt": 0.846239
-    },
-    {
-     "figure": "ontime: scheduled",
-     "published": 2725,
-     "rebuilt": 2725
-    },
-    {
-     "figure": "ontime: observed",
-     "published": 2306,
-     "rebuilt": 2306
-    },
-    {
-     "figure": "ontime: on_time",
-     "published": 1670,
-     "rebuilt": 1670
-    },
-    {
-     "figure": "ontime: on_time_share_of_observed",
-     "published": 0.7242,
-     "rebuilt": 0.7242
+     "published": 0.609,
+     "rebuilt": 0.609
     }
    ]
   },
@@ -176,38 +92,38 @@
    "files": [
     {
      "name": "vehicles-2026-11-26.parquet",
-     "published": "4aa8bc28988fe0ef303ce466e0a63286d17336902696397cc80e72a304ddbcda",
-     "rebuilt": "4aa8bc28988fe0ef303ce466e0a63286d17336902696397cc80e72a304ddbcda",
+     "published": "379cf8e34b6aa0f725b27166adb4ff2017af946f8bd68f9c69e313c301f17b45",
+     "rebuilt": "379cf8e34b6aa0f725b27166adb4ff2017af946f8bd68f9c69e313c301f17b45",
      "same": true
     },
     {
      "name": "trip-updates-2026-11-26.parquet",
-     "published": "df9297105c97b9b563be870155a3184f3e1038ee6456dd8ca39fb5d42071203f",
-     "rebuilt": "df9297105c97b9b563be870155a3184f3e1038ee6456dd8ca39fb5d42071203f",
+     "published": "858dee76bffca449fc9dd3f3f9f039ef9b14cdc8fac2efadbc078571f6c81f6e",
+     "rebuilt": "858dee76bffca449fc9dd3f3f9f039ef9b14cdc8fac2efadbc078571f6c81f6e",
      "same": true
     },
     {
      "name": "trip-update-stops-2026-11-26.parquet",
-     "published": "3979ce37661b39f2a4d9f4cf1e9bb36350efe08fc43c625308711d284dce4d54",
-     "rebuilt": "3979ce37661b39f2a4d9f4cf1e9bb36350efe08fc43c625308711d284dce4d54",
+     "published": "a04c8c0bc4d0d4270462436498f9f34a5b957f5e43487b753c539023c6294dfc",
+     "rebuilt": "a04c8c0bc4d0d4270462436498f9f34a5b957f5e43487b753c539023c6294dfc",
      "same": true
     },
     {
      "name": "alerts-2026-11-26.parquet",
-     "published": "a16b02911024964533c2267cbef80e4cfa1e89413eba90b909cc2ec564711cd5",
-     "rebuilt": "a16b02911024964533c2267cbef80e4cfa1e89413eba90b909cc2ec564711cd5",
+     "published": "84754d4c32cacbd649e1588f6f6b816e38abde316e0a2584cb01c513e5839d70",
+     "rebuilt": "84754d4c32cacbd649e1588f6f6b816e38abde316e0a2584cb01c513e5839d70",
      "same": true
     },
     {
      "name": "stop-events-2026-11-26.parquet",
-     "published": "f73c69d0b99c8687192f0c447e782deceec93165038d31c569e2210d1e25d139",
-     "rebuilt": "f73c69d0b99c8687192f0c447e782deceec93165038d31c569e2210d1e25d139",
+     "published": "82ee2cbb3f0b62bda331cc8bc0fb37d608c2ad97ed68c880c59eac45cf840eb0",
+     "rebuilt": "82ee2cbb3f0b62bda331cc8bc0fb37d608c2ad97ed68c880c59eac45cf840eb0",
      "same": true
     },
     {
      "name": "trip-tracks-2026-11-26.parquet",
-     "published": "ad3b0c3318540a5cabf67471fdebe6434f156ed2bab25469e03be7fe546b0cd3",
-     "rebuilt": "ad3b0c3318540a5cabf67471fdebe6434f156ed2bab25469e03be7fe546b0cd3",
+     "published": "b27141d62ed17f134713c0ab820ebc0a0ca45ca1c73d459e875806559bd7b618",
+     "rebuilt": "b27141d62ed17f134713c0ab820ebc0a0ca45ca1c73d459e875806559bd7b618",
      "same": true
     }
    ],
@@ -253,13 +169,97 @@
      "rebuilt": null
     }
    ]
+  },
+  {
+   "service_date": "2026-11-27",
+   "identical": true,
+   "files": [
+    {
+     "name": "vehicles-2026-11-27.parquet",
+     "published": "0dc892cdf7b4b4393b4f30822de9704bfe3dbcc978badf682c1a4fde533f5e63",
+     "rebuilt": "0dc892cdf7b4b4393b4f30822de9704bfe3dbcc978badf682c1a4fde533f5e63",
+     "same": true
+    },
+    {
+     "name": "trip-updates-2026-11-27.parquet",
+     "published": "aadffb0efea46abf71c3f98de48dc6ea65f0dde24fe27676a6c2f5265dd43e31",
+     "rebuilt": "aadffb0efea46abf71c3f98de48dc6ea65f0dde24fe27676a6c2f5265dd43e31",
+     "same": true
+    },
+    {
+     "name": "trip-update-stops-2026-11-27.parquet",
+     "published": "cc753a9d815964ca07304e0861877bfc2c9c8a1ad4bd295976d37401d3eb8d85",
+     "rebuilt": "cc753a9d815964ca07304e0861877bfc2c9c8a1ad4bd295976d37401d3eb8d85",
+     "same": true
+    },
+    {
+     "name": "alerts-2026-11-27.parquet",
+     "published": "41a39ecefd2b1bd2181b725437b6fb439e954bd5be86274498d5bf1237631feb",
+     "rebuilt": "41a39ecefd2b1bd2181b725437b6fb439e954bd5be86274498d5bf1237631feb",
+     "same": true
+    },
+    {
+     "name": "stop-events-2026-11-27.parquet",
+     "published": "d429a1d78a54deb5a281e7e668e0173280bce7b213dc6cd0005aefda4ac75b15",
+     "rebuilt": "d429a1d78a54deb5a281e7e668e0173280bce7b213dc6cd0005aefda4ac75b15",
+     "same": true
+    },
+    {
+     "name": "trip-tracks-2026-11-27.parquet",
+     "published": "5a0e7886eb6ab27ada2d9a03cad2762c65c49980c67f09937d59e3830bb87d4b",
+     "rebuilt": "5a0e7886eb6ab27ada2d9a03cad2762c65c49980c67f09937d59e3830bb87d4b",
+     "same": true
+    }
+   ],
+   "day_files": [
+    {
+     "name": "ontime/days/2026-11-27.json",
+     "same": true
+    },
+    {
+     "name": "quality/days/2026-11-27.json",
+     "same": true
+    }
+   ],
+   "figures": [
+    {
+     "figure": "quality: coverage.trip_coverage",
+     "published": 0.982405,
+     "rebuilt": 0.982405
+    },
+    {
+     "figure": "quality: events.stop_coverage.timepoints.coverage",
+     "published": 0.906602,
+     "rebuilt": 0.906602
+    },
+    {
+     "figure": "ontime: scheduled",
+     "published": 2666,
+     "rebuilt": 2666
+    },
+    {
+     "figure": "ontime: observed",
+     "published": 2417,
+     "rebuilt": 2417
+    },
+    {
+     "figure": "ontime: on_time",
+     "published": 1945,
+     "rebuilt": 1945
+    },
+    {
+     "figure": "ontime: on_time_share_of_observed",
+     "published": 0.8047,
+     "rebuilt": 0.8047
+    }
+   ]
   }
  ],
  "skipped": [],
  "days_compared": 3,
  "all_identical": true,
  "machine": "Linux x86_64, Python 3.13.18",
- "code_commit": "76188b0c46be8b3499642f111ceb683e3394c52e",
- "run_url": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/actions/runs/46092900494",
- "command": "python scripts/reproduce.py --date 2026-11-23 --date 2026-11-24 --date 2026-11-26"
+ "code_commit": "a4ca57ed5b8cdaba63615f6020888c9ce77eeda7",
+ "run_url": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/actions/runs/46311905923",
+ "command": "python scripts/reproduce.py --date 2026-11-19 --date 2026-11-26 --date 2026-11-27"
 }
