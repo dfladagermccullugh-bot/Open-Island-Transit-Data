@@ -50,3 +50,37 @@ Send the filled sheet (a photo is fine) or the CSV. The rows go into
 `reference/field-observations.csv`. The nightly job scores them once their
 day has been processed and writes `ontime/field-check.json`; results appear
 on the site's Trends page (`ontime.html`) under "Field check".
+
+## Notes from riding (not scored)
+
+These are things Davin saw while riding. They have no times to the second,
+so the nightly job does not score them, but each one tells us what to look
+for in the data.
+
+On Saturday, November 28, 2026, at the Clinton ferry terminal, the route 60
+bus due at 4:30 PM (trip 1155520 arriving, then 1155549 leaving northbound)
+came about 15 minutes late or more. The route 1 bus due in at 4:20 PM (trip
+1155211) came in at about 4:35 PM. Its driver turned the bus fully off, left
+it for about 15 minutes, then started it and left on the next trip (1155120,
+due out at 4:30 PM). Buses at the ferry wait in a long bus lane before the
+terminal stop, often at the back of it, so other buses can pull around them.
+We will compare both buses with the archive once November 28 has been
+processed. If the route 1 tracker went silent for those 15 minutes, that is
+the first direct sign that a bus switched off sends no positions.
+
+A few weeks before November 19 (the exact day is not known, so the archive
+cannot be checked), a southbound route 60 bus running about 20 minutes late
+was told by dispatch at Langley to run to the ferry as "Not in Service". It
+kept to its usual road. The feed has no way to say a bus is not in service,
+and every position in our archive carries a trip id, so a bus running not in
+service may still be shown on its trip. If so, our script would time stops
+the bus did not serve. We have asked Island Transit and Passio what the feed
+shows in that case.
+
+Buses also run with a trainer on board. That is real service, so those
+times are real times. Island Transit's paratransit and on-demand vans do
+not appear in this feed; every vehicle we have seen runs fixed routes.
+
+Davin rides route 60 between the Clinton ferry and Langley, so new timings
+will come from that stretch, in both directions. They check one corridor,
+not the whole system.
