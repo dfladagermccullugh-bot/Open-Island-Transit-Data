@@ -581,13 +581,14 @@ export function parseCsv(text) {
 // Why departures went untimed (ontime/headline.json current.untimed), in
 // plain words: the reasons as the period stage names them, for the home
 // page's fold and the Data quality page.
-export const UNTIMED_REASONS = ["gap", "skipped", "not_reached", "no_reports", "past_when_first_seen"];
+export const UNTIMED_REASONS = ["gap", "skipped", "not_reached", "no_reports", "past_when_first_seen", "not_near"];
 export const REASON_WORDS = {
   gap: "The feed went quiet",
   skipped: "The bus left out that part of the route",
   not_reached: "The bus stopped reporting before it got there",
   no_reports: "The trip sent nothing",
   past_when_first_seen: "The bus was already past when it first reported",
+  not_near: "The bus never came near the stop",
   unknown: "No reason recorded",
 };
 

@@ -1,6 +1,6 @@
 {
  "service_date": "2026-11-25",
- "quality_version": "quality/0.9.0",
+ "quality_version": "quality/0.12.0",
  "computed_at": "2026-12-08T09:00:00+00:00",
  "scheduled_service": {
   "trips": 4,
@@ -312,18 +312,20 @@
   }
  },
  "events": {
-  "events_version": "events/0.6.0",
+  "events_version": "events/0.9.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 12,
     "observed": 12,
     "coverage": 1.0,
+    "on_request_left_out": 0,
     "not_observed_by_reason": {
      "gap": 0,
      "skipped": 0,
      "not_reached": 0,
      "no_reports": 0,
-     "past_when_first_seen": 0
+     "past_when_first_seen": 0,
+     "not_near": 0
     },
     "by_route": {
      "R1": {
@@ -354,12 +356,14 @@
     "scheduled": 16,
     "observed": 16,
     "coverage": 1.0,
+    "on_request_left_out": 0,
     "not_observed_by_reason": {
      "gap": 0,
      "skipped": 0,
      "not_reached": 0,
      "no_reports": 0,
-     "past_when_first_seen": 0
+     "past_when_first_seen": 0,
+     "not_near": 0
     },
     "by_route": {
      "R1": {
@@ -671,6 +675,91 @@
    "new_today": [
     "B3"
    ]
+  },
+  "quiet": {
+   "departures": 0,
+   "by_class": {
+    "kept_reporting": 0,
+    "our_requests": 0,
+    "feed_wide": 0,
+    "rest_of_day": 0,
+    "layover": 0,
+    "along_route": 0,
+    "unmatched": 0
+   },
+   "by_reason": {
+    "gap": {
+     "kept_reporting": 0,
+     "our_requests": 0,
+     "feed_wide": 0,
+     "rest_of_day": 0,
+     "layover": 0,
+     "along_route": 0,
+     "unmatched": 0
+    },
+    "not_reached": {
+     "kept_reporting": 0,
+     "our_requests": 0,
+     "feed_wide": 0,
+     "rest_of_day": 0,
+     "layover": 0,
+     "along_route": 0,
+     "unmatched": 0
+    }
+   },
+   "kept_reporting_by_route": {},
+   "spells": {
+    "count": 0,
+    "by_class": {
+     "kept_reporting": 0,
+     "our_requests": 0,
+     "feed_wide": 0,
+     "rest_of_day": 0,
+     "layover": 0,
+     "along_route": 0,
+     "unmatched": 0
+    },
+    "quiet_s_median": null,
+    "first_seen_age_s_median": null,
+    "last_seen_age_s_median": null,
+    "columns": [
+     "vehicle_key",
+     "quiet_from",
+     "back_at",
+     "quiet_s",
+     "hour",
+     "class",
+     "lat",
+     "lon",
+     "speed",
+     "stop_id",
+     "stop_name",
+     "stop_m",
+     "at_route_end",
+     "back_lat",
+     "back_lon",
+     "moved_m",
+     "first_seen_age_s",
+     "last_seen_age_s",
+     "others_before",
+     "others_after",
+     "longest_wait_s",
+     "route_ids",
+     "departures"
+    ],
+    "rows": []
+   },
+   "all_reports_first_seen_age_s_median": 3.0,
+   "params": {
+    "max_gap_s": 120.0,
+    "route_end_m": 300.0,
+    "parked_ms": 1.0,
+    "active_s": 120.0,
+    "after_s": [
+     30.0,
+     150.0
+    ]
+   }
   }
  },
  "complete": true,

@@ -50,3 +50,47 @@ Send the filled sheet (a photo is fine) or the CSV. The rows go into
 `reference/field-observations.csv`. The nightly job scores them once their
 day has been processed and writes `ontime/field-check.json`; results appear
 on the site's Trends page (`ontime.html`) under "Field check".
+
+## Notes from riding (not scored)
+
+These are things Davin saw while riding. They have no times to the second,
+so the nightly job does not score them, but each one tells us what to look
+for in the data.
+
+On Saturday, November 28, 2026, at the Clinton ferry terminal, the route 60
+bus due at 4:30 PM (trip 1155520 arriving, then 1155549 leaving northbound)
+came about 15 minutes late or more. The route 1 bus due in at 4:20 PM (trip
+1155211) came in at about 4:35 PM. Its driver turned the bus fully off, left
+it for about 15 minutes, then started it and left on the next trip (1155120,
+due out at 4:30 PM). Buses at the ferry wait in a long bus lane before the
+terminal stop, often at the back of it, so other buses can pull around them.
+We compared both buses with the archive on November 29, once November 28
+had been processed. The archive agrees with what Davin saw. The route 60 bus
+(bus 17462) reached the ferry at 4:43:43 PM, about 14 minutes late, and left
+northbound at 4:44:59 PM, 15 minutes late; Davin had it at "4:45 or later".
+The route 1 bus (bus 17429) reached the ferry at 4:27:59 PM, 8 minutes late,
+which is earlier than the "about 4:35" Davin remembered. It then stood
+still, and its tracker sent nothing for 8 minutes and 53 seconds, from about
+4:29 to 4:38:10 PM. It came back while the bus was still standing, about two
+and a half minutes before the bus left at 4:40:35 PM, 10 minutes late. That
+is the first direct sign that a bus switched off sends no positions, and
+that the tracker starts again when the engine does. Because both departures
+were timed, this silence hid nothing and is not in the day's list of quiet
+spells (`events.quiet` lists only spells that hid an untimed departure).
+
+A few weeks before November 19 (the exact day is not known, so the archive
+cannot be checked), a southbound route 60 bus running about 20 minutes late
+was told by dispatch at Langley to run to the ferry as "Not in Service". It
+kept to its usual road. The feed has no way to say a bus is not in service,
+and every position in our archive carries a trip id, so a bus running not in
+service may still be shown on its trip. If so, our script would time stops
+the bus did not serve. We have asked Island Transit and Passio what the feed
+shows in that case.
+
+Buses also run with a trainer on board. That is real service, so those
+times are real times. Island Transit's paratransit and on-demand vans do
+not appear in this feed; every vehicle we have seen runs fixed routes.
+
+Davin rides route 60 between the Clinton ferry and Langley, so new timings
+will come from that stretch, in both directions. They check one corridor,
+not the whole system.

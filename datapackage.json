@@ -5,7 +5,7 @@
  "description": "Island Transit's (Whidbey and Camano Islands, Washington) GTFS-Realtime feeds, saved every 20 seconds since November 19, 2026, with daily measures of the feed's quality and on-time figures inferred from vehicle positions.",
  "homepage": "https://islandtransitdata.org/",
  "repository": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data",
- "version": "dictionary/0.1.5",
+ "version": "dictionary/0.1.7",
  "dataFormat": "format/0.2.0",
  "licenses": [
   {
@@ -287,27 +287,32 @@
      {
       "name": "untimed_gap",
       "type": "number",
-      "description": "Scheduled timepoint departures with no time, by reason (`events.stop_coverage.timepoints.not_observed_by_reason`; the reasons are explained under `ontime/`). They count the departures of a trip the feed marked as canceled, which the on-time counts leave out; the feed has marked none so far. Since `quality/0.8.1`"
+      "description": "Scheduled timepoint departures with no time, by reason (`events.stop_coverage.timepoints.not_observed_by_reason`; the reasons are explained under `ontime/`). They count the departures of a trip the feed marked as canceled, which the on-time counts leave out; the feed has marked none so far. Since `quality/0.8.1`; `untimed_not_near` since `quality/0.12.0`. On-request stops nobody asked for are left out, as in the on-time counts (`events.stop_coverage.timepoints.on_request_left_out`)"
      },
      {
       "name": "untimed_skipped",
       "type": "number",
-      "description": "Scheduled timepoint departures with no time, by reason (`events.stop_coverage.timepoints.not_observed_by_reason`; the reasons are explained under `ontime/`). They count the departures of a trip the feed marked as canceled, which the on-time counts leave out; the feed has marked none so far. Since `quality/0.8.1`"
+      "description": "Scheduled timepoint departures with no time, by reason (`events.stop_coverage.timepoints.not_observed_by_reason`; the reasons are explained under `ontime/`). They count the departures of a trip the feed marked as canceled, which the on-time counts leave out; the feed has marked none so far. Since `quality/0.8.1`; `untimed_not_near` since `quality/0.12.0`. On-request stops nobody asked for are left out, as in the on-time counts (`events.stop_coverage.timepoints.on_request_left_out`)"
      },
      {
       "name": "untimed_not_reached",
       "type": "number",
-      "description": "Scheduled timepoint departures with no time, by reason (`events.stop_coverage.timepoints.not_observed_by_reason`; the reasons are explained under `ontime/`). They count the departures of a trip the feed marked as canceled, which the on-time counts leave out; the feed has marked none so far. Since `quality/0.8.1`"
+      "description": "Scheduled timepoint departures with no time, by reason (`events.stop_coverage.timepoints.not_observed_by_reason`; the reasons are explained under `ontime/`). They count the departures of a trip the feed marked as canceled, which the on-time counts leave out; the feed has marked none so far. Since `quality/0.8.1`; `untimed_not_near` since `quality/0.12.0`. On-request stops nobody asked for are left out, as in the on-time counts (`events.stop_coverage.timepoints.on_request_left_out`)"
      },
      {
       "name": "untimed_no_reports",
       "type": "number",
-      "description": "Scheduled timepoint departures with no time, by reason (`events.stop_coverage.timepoints.not_observed_by_reason`; the reasons are explained under `ontime/`). They count the departures of a trip the feed marked as canceled, which the on-time counts leave out; the feed has marked none so far. Since `quality/0.8.1`"
+      "description": "Scheduled timepoint departures with no time, by reason (`events.stop_coverage.timepoints.not_observed_by_reason`; the reasons are explained under `ontime/`). They count the departures of a trip the feed marked as canceled, which the on-time counts leave out; the feed has marked none so far. Since `quality/0.8.1`; `untimed_not_near` since `quality/0.12.0`. On-request stops nobody asked for are left out, as in the on-time counts (`events.stop_coverage.timepoints.on_request_left_out`)"
      },
      {
       "name": "untimed_past_when_first_seen",
       "type": "number",
-      "description": "Scheduled timepoint departures with no time, by reason (`events.stop_coverage.timepoints.not_observed_by_reason`; the reasons are explained under `ontime/`). They count the departures of a trip the feed marked as canceled, which the on-time counts leave out; the feed has marked none so far. Since `quality/0.8.1`"
+      "description": "Scheduled timepoint departures with no time, by reason (`events.stop_coverage.timepoints.not_observed_by_reason`; the reasons are explained under `ontime/`). They count the departures of a trip the feed marked as canceled, which the on-time counts leave out; the feed has marked none so far. Since `quality/0.8.1`; `untimed_not_near` since `quality/0.12.0`. On-request stops nobody asked for are left out, as in the on-time counts (`events.stop_coverage.timepoints.on_request_left_out`)"
+     },
+     {
+      "name": "untimed_not_near",
+      "type": "number",
+      "description": "Scheduled timepoint departures with no time, by reason (`events.stop_coverage.timepoints.not_observed_by_reason`; the reasons are explained under `ontime/`). They count the departures of a trip the feed marked as canceled, which the on-time counts leave out; the feed has marked none so far. Since `quality/0.8.1`; `untimed_not_near` since `quality/0.12.0`. On-request stops nobody asked for are left out, as in the on-time counts (`events.stop_coverage.timepoints.on_request_left_out`)"
      },
      {
       "name": "quality_version",
@@ -1612,7 +1617,7 @@
      {
       "name": "arrival_status",
       "type": "string",
-      "description": "`observed`; `gap` (reports more than 120 s apart, no time given); `not_reached` (tracking ended before the stop); `past_when_first_seen`; `skipped` (the bus left out the part of the shape the stop is on); `no_shape` (the trip has no shape); `unplaced` (the stop could not be placed on the shape in stop order within 150 m of it); `no_reports` (no vehicle carried the trip id); `not_applicable` (no arrival at the first stop, no departure at the last)"
+      "description": "`observed`; `gap` (reports more than 120 s apart, no time given); `not_reached` (tracking ended before the stop); `past_when_first_seen`; `skipped` (the bus left out the part of the shape the stop is on); `no_shape` (the trip has no shape); `unplaced` (the stop could not be placed on the shape in stop order within 150 m of it); `no_reports` (no vehicle carried the trip id); `not_applicable` (no arrival at the first stop, no departure at the last); since `events/0.9.0` `not_near` (tracking along the shape gave a time, but the bus never came within 100 m of the stop's place on the shape, so the time is dropped) and `on_request` (a timepoint whose printed time the guide marks `*`, served on request, that the bus never came within 100 m of: nobody asked for it, so it is not a scheduled departure; `pipeline/events/onrequest.py`)"
      },
      {
       "name": "departure_time",
@@ -1629,12 +1634,24 @@
      {
       "name": "departure_status",
       "type": "string",
-      "description": "`observed`; `gap` (reports more than 120 s apart, no time given); `not_reached` (tracking ended before the stop); `past_when_first_seen`; `skipped` (the bus left out the part of the shape the stop is on); `no_shape` (the trip has no shape); `unplaced` (the stop could not be placed on the shape in stop order within 150 m of it); `no_reports` (no vehicle carried the trip id); `not_applicable` (no arrival at the first stop, no departure at the last)"
+      "description": "`observed`; `gap` (reports more than 120 s apart, no time given); `not_reached` (tracking ended before the stop); `past_when_first_seen`; `skipped` (the bus left out the part of the shape the stop is on); `no_shape` (the trip has no shape); `unplaced` (the stop could not be placed on the shape in stop order within 150 m of it); `no_reports` (no vehicle carried the trip id); `not_applicable` (no arrival at the first stop, no departure at the last); since `events/0.9.0` `not_near` (tracking along the shape gave a time, but the bus never came within 100 m of the stop's place on the shape, so the time is dropped) and `on_request` (a timepoint whose printed time the guide marks `*`, served on request, that the bus never came within 100 m of: nobody asked for it, so it is not a scheduled departure; `pipeline/events/onrequest.py`)"
      },
      {
       "name": "report_source",
       "type": "string",
-      "description": "Where the two position reports that timed this stop came from (the least direct of them if the arrival and departure differ): `own` (the trip's own id), `borrowed_before` (the same bus before its first report under this trip's id, often still showing the previous trip's id at the first stop), `borrowed_after` (the same bus after its last report under this trip's id, often already showing the next trip's id), `borrowed_within` (the same bus between them, with no trip id or another one); since `events/0.6.0` also `relay` (a second bus that took the trip over, or handed it over, on the way) and, at a first or last stop timed by the 100-meter circle, `terminal_` followed by one of the others (`terminal_borrowed_after`: the bus already showed its next trip). Empty when the stop was not observed. Since `events/0.5.0` (`docs/methods.md`, section 3)"
+      "description": "Where the two position reports that timed this stop came from (the least direct of them if the arrival and departure differ): `own` (the trip's own id), `borrowed_before` (the same bus before its first report under this trip's id, often still showing the previous trip's id at the first stop), `borrowed_after` (the same bus after its last report under this trip's id, often already showing the next trip's id), `borrowed_within` (the same bus between them, with no trip id or another one); since `events/0.6.0` also `relay` (a second bus that took the trip over, or handed it over, on the way); since `events/0.7.0` also `stale_trip_id` (no report named the trip; a bus the trip updates named for it drove it while showing another trip's id, `stale_trip_id_check` in the trip tracks) and, at a first or last stop timed by the 100-meter circle, `terminal_` followed by one of the others (`terminal_borrowed_after`: the bus already showed its next trip); since `events/0.9.0`, at a stop tracking called `skipped` that the bus passed within 100 m of, `nearest_` followed by one of the others (timed at the bus's nearest pass of the point 40 m past the stop, or before it for an arrival). Empty when the stop was not observed. Since `events/0.5.0` (`docs/methods.md`, section 3)"
+     },
+     {
+      "name": "report_before",
+      "type": "datetime",
+      "description": "Only for a departure we could not time (the arrival at a trip's last stop) whose status is `gap`, `not_reached` or `past_when_first_seen`: when the two tracked position reports either side of the stop were sent, UTC. A `gap` has both; `not_reached` has only `report_before`, the last report tracked; `past_when_first_seen` only `report_after`, the first. Empty otherwise, and when the 100-meter circle timed the stop. The quality stage reads them to find out why the feed went quiet (`events.quiet`). Since `events/0.8.0`",
+      "timezone": "UTC"
+     },
+     {
+      "name": "report_after",
+      "type": "datetime",
+      "description": "Only for a departure we could not time (the arrival at a trip's last stop) whose status is `gap`, `not_reached` or `past_when_first_seen`: when the two tracked position reports either side of the stop were sent, UTC. A `gap` has both; `not_reached` has only `report_before`, the last report tracked; `past_when_first_seen` only `report_after`, the first. Empty otherwise, and when the 100-meter circle timed the stop. The quality stage reads them to find out why the feed went quiet (`events.quiet`). Since `events/0.8.0`",
+      "timezone": "UTC"
      }
     ],
     "missingValues": [
@@ -1736,6 +1753,16 @@
       "type": "datetime",
       "description": "The relay vehicle's first and last report used, UTC; empty if none",
       "timezone": "UTC"
+     },
+     {
+      "name": "reports_stale_trip_id",
+      "type": "integer",
+      "description": "For a trip no report named, the reports of a bus the trip updates named for it, sent under another trip's id or none and used by no other trip, that timed this trip (the stale trip id rule, `docs/methods.md` section 3); 0 otherwise. `vehicle_key` is then that bus and `position_reports` is 0. Since `events/0.7.0`"
+     },
+     {
+      "name": "stale_trip_id_check",
+      "type": "string",
+      "description": "For a trip no report named that the trip updates named a bus for (and the feed did not mark canceled): `timed`, or the check the best bus failed: `not_reporting` (no free report in the window), `few_stops` (under 60% of stops timed, or less than 90% of the shape followed), `off_shape` (over 20% of the reports off the shape or going the other way), `off_schedule` (median departure more than 10 minutes early or 30 minutes late), `rival_trip` (another scheduled trip fits the same reports about as well), `overlap` (the stretch encloses another trip's reports). Empty for every other trip. Since `events/0.7.0`"
      },
      {
       "name": "reports_used",

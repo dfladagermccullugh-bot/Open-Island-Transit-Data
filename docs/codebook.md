@@ -325,8 +325,9 @@ Passio schedule, whether or not we observed it.
 | `arrival_time` | When the bus first came within 40 meters (about 130 feet) of the stop along the shape. At a trip's last stop, if that was not seen, since `events/0.6.0`: when the bus came inside a circle of 100 meters (about 330 feet) around the stop, after the trip's other timed stops (`report_source` starts with `terminal_`) |
 | `departure_time` | When it moved more than 40 meters past the stop. At a trip's first stop, if that was not seen, since `events/0.6.0`: when the bus last left the 100-meter circle around the stop before its other timed stops (`report_source` starts with `terminal_`) |
 | `arrival_gap_s`, `departure_gap_s` | Seconds between the two position reports the time was interpolated from |
-| `arrival_status`, `departure_status` | `observed`; `gap` (reports more than 120 s apart, no time given); `not_reached` (tracking ended before the stop); `past_when_first_seen`; `skipped` (the bus left out the part of the shape the stop is on); `no_shape` (the trip has no shape); `unplaced` (the stop could not be placed on the shape in stop order within 150 m of it); `no_reports` (no vehicle carried the trip id); `not_applicable` (no arrival at the first stop, no departure at the last) |
-| `report_source` | Where the two position reports that timed this stop came from (the least direct of them if the arrival and departure differ): `own` (the trip's own id), `borrowed_before` (the same bus before its first report under this trip's id, often still showing the previous trip's id at the first stop), `borrowed_after` (the same bus after its last report under this trip's id, often already showing the next trip's id), `borrowed_within` (the same bus between them, with no trip id or another one); since `events/0.6.0` also `relay` (a second bus that took the trip over, or handed it over, on the way) and, at a first or last stop timed by the 100-meter circle, `terminal_` followed by one of the others (`terminal_borrowed_after`: the bus already showed its next trip). Empty when the stop was not observed. Since `events/0.5.0` (`docs/methods.md`, section 3) |
+| `arrival_status`, `departure_status` | `observed`; `gap` (reports more than 120 s apart, no time given); `not_reached` (tracking ended before the stop); `past_when_first_seen`; `skipped` (the bus left out the part of the shape the stop is on); `no_shape` (the trip has no shape); `unplaced` (the stop could not be placed on the shape in stop order within 150 m of it); `no_reports` (no vehicle carried the trip id); `not_applicable` (no arrival at the first stop, no departure at the last); since `events/0.9.0` `not_near` (tracking along the shape gave a time, but the bus never came within 100 m of the stop's place on the shape, so the time is dropped) and `on_request` (a timepoint whose printed time the guide marks `*`, served on request, that the bus never came within 100 m of: nobody asked for it, so it is not a scheduled departure; `pipeline/events/onrequest.py`) |
+| `report_source` | Where the two position reports that timed this stop came from (the least direct of them if the arrival and departure differ): `own` (the trip's own id), `borrowed_before` (the same bus before its first report under this trip's id, often still showing the previous trip's id at the first stop), `borrowed_after` (the same bus after its last report under this trip's id, often already showing the next trip's id), `borrowed_within` (the same bus between them, with no trip id or another one); since `events/0.6.0` also `relay` (a second bus that took the trip over, or handed it over, on the way); since `events/0.7.0` also `stale_trip_id` (no report named the trip; a bus the trip updates named for it drove it while showing another trip's id, `stale_trip_id_check` in the trip tracks) and, at a first or last stop timed by the 100-meter circle, `terminal_` followed by one of the others (`terminal_borrowed_after`: the bus already showed its next trip); since `events/0.9.0`, at a stop tracking called `skipped` that the bus passed within 100 m of, `nearest_` followed by one of the others (timed at the bus's nearest pass of the point 40 m past the stop, or before it for an arrival). Empty when the stop was not observed. Since `events/0.5.0` (`docs/methods.md`, section 3) |
+| `report_before`, `report_after` | Only for a departure we could not time (the arrival at a trip's last stop) whose status is `gap`, `not_reached` or `past_when_first_seen`: when the two tracked position reports either side of the stop were sent, UTC. A `gap` has both; `not_reached` has only `report_before`, the last report tracked; `past_when_first_seen` only `report_after`, the first. Empty otherwise, and when the 100-meter circle timed the stop. The quality stage reads them to find out why the feed went quiet (`events.quiet`). Since `events/0.8.0` |
 
 ### `trip-tracks-YYYY-MM-DD.parquet`
 
@@ -352,6 +353,8 @@ retraced segments (`docs/methods.md`, section 3).
 | `relay_vehicle_key` | A second vehicle that ran part of the trip under its id, right before or right after the chosen one: its reports end at most 5 minutes before the other's begin and within 300 meters (about 1,000 feet) of that place. Empty if none. Since `events/0.6.0` |
 | `reports_relay` | The relay vehicle's reports the trip used; 0 if none |
 | `relay_from`, `relay_to` | The relay vehicle's first and last report used, UTC; empty if none |
+| `reports_stale_trip_id` | For a trip no report named, the reports of a bus the trip updates named for it, sent under another trip's id or none and used by no other trip, that timed this trip (the stale trip id rule, `docs/methods.md` section 3); 0 otherwise. `vehicle_key` is then that bus and `position_reports` is 0. Since `events/0.7.0` |
+| `stale_trip_id_check` | For a trip no report named that the trip updates named a bus for (and the feed did not mark canceled): `timed`, or the check the best bus failed: `not_reporting` (no free report in the window), `few_stops` (under 60% of stops timed, or less than 90% of the shape followed), `off_shape` (over 20% of the reports off the shape or going the other way), `off_schedule` (median departure more than 10 minutes early or 30 minutes late), `rival_trip` (another scheduled trip fits the same reports about as well), `overlap` (the stretch encloses another trip's reports). Empty for every other trip. Since `events/0.7.0` |
 | `reports_used` | Reports placed on the shape |
 | `first_report_used`, `last_report_used` | The first and last report the trip used, on the shape or for the 100-meter circle at its first and last stop, UTC. The quality stage counts the reports outside every trip's span (`between_trips`). Since `events/0.6.0` |
 | `reports_before_start`, `reports_after_end` | Reports from before tracking began or after the bus reached the end; never compared with the shape |
@@ -388,8 +391,9 @@ trip's first, middle and last stops). The reasons come from the event's
 status in the stop-event file: `gap` (the feed went quiet around the stop),
 `skipped` (the bus left out that part of the route), `not_reached` (the bus
 stopped reporting before it got there), `no_reports` (the trip sent
-nothing) and `past_when_first_seen` (the bus was already past the stop when
-it first reported). `by_cell` counts the day's events in cells of route,
+nothing), `past_when_first_seen` (the bus was already past the stop when
+it first reported) and, since `ontime/0.9.0`, `not_near` (the bus never came
+within 100 meters of the stop). `by_cell` counts the day's events in cells of route,
 hour band of the scheduled time (Pacific: `early` before 7 AM, `morning`
 7 to 9, `midday` 9 to 3 PM, `afternoon` 3 to 6, `evening` from 6) and
 position, keyed `route|band|position`, each as `[scheduled, observed,
@@ -411,7 +415,10 @@ and `flagged_routes`, the routes where half or more did, which is what a
 wrong schedule would look like. Since `ontime/0.4.0` the day file has
 `canceled`, the trips the feed said were canceled (`trip_ids`) and how many
 of their timepoint events were left out of every count
-(`timepoint_events_left_out`), and `continuity` (since `events/0.5.0`):
+(`timepoint_events_left_out`). Since `ontime/0.9.0` it also has
+`on_request`: timepoint events with status `on_request` (served on request,
+and nobody asked for it), left out of every count the same way, with
+`timepoint_events_left_out` and `by_route`. It has `continuity` (since `events/0.5.0`):
 how many buses ran trips, how many ran two or more routes, how many pairs of
 trips one bus ran one after the other, how many of those pairs Passio's
 schedule puts in different blocks (`block_disagreements`; the feed shows
@@ -640,6 +647,96 @@ instead. `processing.parser` counts those responses as `standby_used`. The
 collector uptime and the other `paradata` measures describe the main
 collector alone. A day is also recomputed when its standby status changes.
 
+Since `quality/0.10.0`, `events.quiet` explains each untimed timepoint
+departure whose reason is `gap` or `not_reached` (`docs/methods.md`, section
+2, "Where the feed goes quiet"; `pipeline/quality/quiet.py`). `departures`
+counts them (it equals the two reasons in
+`events.stop_coverage.timepoints.not_observed_by_reason`), `by_class` sorts
+them into one of seven classes, and `by_reason` does the same for each reason.
+The classes are `kept_reporting` (the bus kept sending positions, but they
+did not follow the route's shape in order, so tracking set them aside),
+`our_requests` (our collector had no good answer for more than 120 seconds
+while the bus was quiet), `feed_wide` (every other bus that had just reported
+fell silent too), `rest_of_day` (the bus sent nothing more that day),
+`layover` (the bus stood still within 300 meters, about 1,000 feet, of the
+trip's first or last stop and came back later), `along_route` (any other
+quiet spell) and `unmatched` (no report of the bus has the time
+`report_before`). `kept_reporting_by_route` counts the first class by route.
+`spells` lists each quiet spell once, as `columns` and `rows`, with `count`,
+`by_class` and three medians: `quiet_s_median` (how long the bus was quiet),
+`first_seen_age_s_median` (how old its last position was when our request
+first saw it) and `last_seen_age_s_median` (how old it was when the feed
+listed it for the last time, after which the feed dropped the bus).
+`all_reports_first_seen_age_s_median` gives the first of these for every
+report of the day, for comparison. `params` records the limits used.
+
+| `events.quiet.spells` column | Meaning |
+|---|---|
+| `vehicle_key` | The bus |
+| `quiet_from`, `back_at` | When it sent its last report before the spell and its next report, Pacific time with the offset; `back_at` is empty if it sent none for the rest of the day |
+| `quiet_s` | Seconds between them |
+| `hour` | The Pacific hour of `quiet_from` |
+| `class` | The spell's class, as above (the class of every departure in it) |
+| `lat`, `lon`, `speed` | Where the bus was and how fast it was moving (meters per second) at its last report |
+| `stop_id`, `stop_name`, `stop_m` | The stop nearest that position in the day's Passio schedule, and how far it was in meters. It names the place; the bus need not have been at the stop |
+| `at_route_end` | True when the last position was within 300 meters of the trip's first or last stop |
+| `back_lat`, `back_lon`, `moved_m` | Where the bus was at its next report, and how far that is from its last position in a straight line, in meters |
+| `first_seen_age_s`, `last_seen_age_s` | How old the last position was when our first request saw it, and when the last request that still listed it was made, in seconds |
+| `others_before`, `others_after` | Other buses that reported in the 2 minutes before the spell, and how many of them reported again from 30 seconds to 2.5 minutes after its start |
+| `longest_wait_s` | The longest stretch in the spell with no good vehiclePositions answer to our requests (HTTP 200), in seconds |
+| `route_ids` | The routes of the untimed departures in the spell |
+| `departures` | How many untimed departures fell in the spell |
+
+Since `quality/0.11.0`, a second file for each day,
+`quality/roads/<date>.json`, describes the parts of routes buses leave out
+and the roads they really drive (`docs/methods.md`, section 2, "Parts of
+routes buses leave out"; `pipeline/quality/roads.py`). It is written with
+the day file and carries the same `service_date` and `quality_version`, and
+two blocks, `skipped` and `driven`. It is kept apart from the day file
+because it is about four times its size and the Data quality page loads the
+latest day file. Both blocks are measurement only: no stop is timed from
+them.
+
+`skipped` has one row per route and stop that a tracked trip passed
+(any status but `no_reports`), as `columns` and `rows`, with
+`stop_events_skipped` and `timepoint_departures_skipped` (the second equals
+`skipped` in `events.stop_coverage.timepoints.not_observed_by_reason`, so it
+leaves out `on_request`).
+`stop_names` names every stop that was skipped or timed far away.
+
+| `skipped` column | Meaning |
+|---|---|
+| `route_id`, `stop_id`, `is_timepoint` | The route and stop, and whether it is a true timepoint on that route |
+| `tracked` | Trips tracked past the stop that day |
+| `skipped` | Of those, trips whose bus tracking found had left out the stretch of shape the stop lies on (status `skipped`) |
+| `came_near` | Trips whose bus came within 100 meters (about 330 feet) of the stop's place on the trip's shape: a position, or the straight line between two positions in a row at most 120 seconds apart. From the positions alone |
+| `skipped_came_near` | Trips counted in both `skipped` and `came_near`: tracking calls the stop left out, but the bus passed close to it |
+| `timed_not_near` | Trips that got a time at the stop (status `observed`) although the bus never came within 100 meters of it. Since `events/0.9.0` tracking drops such times, so this counts only what the 100-meter check of this file sees and tracking's own check does not (it uses the stop's place, not the point 40 m past it) |
+| `on_request` | Since `quality/0.12.0`: of `skipped`, the trips whose stop has status `on_request` (served on request and nobody asked for it); `skipped` counts them because the bus left the stop out all the same |
+| `trip_ids` | The trips in `skipped` |
+
+`driven` compares each tracked trip's positions with its published
+shape, from the first to the last report tracking used. `params` records the
+limits. `stop_names` names the stops of the shapes. `shapes` has one entry
+per route and shape: `length_m`; `stops`, each stop's place on the shape as
+`[stop_id, meters along]`; `doubles_back`, a run string (below) with `t` for
+each 100-meter piece whose middle lies within 50 meters (about 160 feet) of
+another part of the same shape at least 300 meters along away (the shape
+draws that road twice); and `trips`, one `[trip_id, vehicle_key, states]`
+per trip. `states` gives each 100-meter piece of the shape a letter, written
+as runs (`w12n3w40` is 12 pieces `w`, 3 `n`, then 40 `w`): `w` the bus drove
+it the shape's way and in the shape's order, `o` it drove it the shape's way
+but at another point of the trip than the shape puts it (out of order), `a`
+it drove it the other way only, `n` not driven (the bus was seen before and
+after and did not pass there), `u` unseen (before the first or after the
+last piece driven, or where the bus sent nothing for more than 120 seconds).
+`off_shape` lists, as `columns` and `rows`, the trip's positions more than
+100 meters from its shape, counted in 250-meter squares by route: `cell_x`
+and `cell_y` (the square), `lat` and `lon` (the mean position),
+`trip_ids`, `positions`, `near_shape` (positions within 100 meters of some
+shape of that day's schedule, often another route's road), and the nearest
+stop (`stop_id`, `stop_name`, `stop_m`).
+
 `quality/daily.csv` has one row per day with the headline figures, rebuilt
 from the day files.
 
@@ -661,6 +758,76 @@ independent, so its p-values are more confident than they should be. Since
 `trips_in_service_centered_at` and `routes_pooled_as_other`, and each term
 is named `hour_band: <band>`, `route: <route id>`, `day_type: <type>` or
 `trips_in_service (per trip, centered)`. The figures are unchanged.
+
+Since `gaps/0.5.0`, `quiet` pools `events.quiet` over every service day. It
+has the same totals (`departures`, `by_class`, `by_reason`,
+`kept_reporting_by_route`, `spells`, `spells_by_class` and the three medians
+of the spells), `all_reports_first_seen_age_s_median_of_days` (the median of
+the days' figures), and `places`: the quiet spells grouped by the name of
+their nearest stop, most untimed departures first. Each place gives
+`stop_ids`, `spells`, `departures`, how many different `buses` and `days`,
+`by_class`, `by_hour_band` (the five bands of `ontime/`: early, morning,
+midday, afternoon and evening), `route_ids`, the median `quiet_s_median` and
+`moved_m_median`, and `pattern`: `layover` or `rest_of_day` when at least
+half of its spells are of that class, `dead_spot` when at least half are
+buses that drove on while quiet (`along_route` and back 500 meters, about
+1,600 feet, away or more) and that happened to 3 or more buses on 3 or more
+days, and `mixed` otherwise. `params` records those two limits.
+
+Since `gaps/0.6.0`, `quality/roads.json` pools the daily
+`quality/roads/<date>.json` files over every service day (holidays left
+out), and `roads` in `quality/gaps.json`
+is its short summary for the site. `quality/roads.json` has `days`,
+`params`, `skipped_stops` and `routes`.
+
+`skipped_stops.rows` lists every route and stop skipped at least once or
+timed far away, most skipped first, with the counts of `skipped`
+summed (`tracked`, `skipped`, `came_near`, `skipped_came_near`,
+`timed_not_near`) and as shares (`skipped_share`, `came_near_share`),
+`pattern` (`every_trip` when 90% or more of the tracked trips skipped it,
+`rarely` at 10% or less, `some_trips` between), `days_skipped` and
+`days_tracked`, `by_day` (`[skipped, tracked]` per day), `trips_skipped`
+(each trip id and the days it skipped the stop) and `shape_class_at_stop`
+(the class, below, of the piece of shape the stop lies on, counted in trips).
+
+`routes` has one entry per route: `route`, `route_name`, `trips` (trips
+tracked over every day), `metres` (meters of shape in each class),
+`off_shape_places` and `off_shape_scattered`, and `shapes`. Each shape gives
+`length_m`, `trips` and `metres`, and `stretches`: runs of 200 meters or more
+of pieces of one class other than `driven`. A piece's class comes from the
+trips that saw it (`w`, `o`, `a` or `n`): `few_trips` when fewer than 5 did;
+`driven` when 90% or more drove it in order; `not_driven` when 10% or less
+drove it in any way; `out_of_order` when half or more drove it out of order;
+`other_way` when half or more drove it the other way; `varies` otherwise.
+
+| `stretches` field | Meaning |
+|---|---|
+| `from_m`, `to_m`, `length_m`, `class` | Where the stretch lies along the shape, in meters, and its class |
+| `trips_seen` | Trips that saw at least one piece of it |
+| `trips_drove`, `trips_out_of_order`, `trips_other_way`, `trips_left_out` | What each of those trips did over most of the stretch |
+| `same_every_trip` | True when 90% or more of those trips did the same |
+| `shape_doubles_back_share` | Share of its pieces where the shape draws the same road twice (`doubles_back`) |
+| `stops_inside` | Stops whose place on the shape lies in it |
+| `after_stop`, `before_stop` | The last stop at or before it and the first at or after it |
+| `by_day` | `[trips that drove it, trips that saw it]` per day |
+| `trips_that_drove` | For a `varies` stretch, `[day, trip_id]` of each trip that drove it |
+
+`off_shape_places` joins touching squares of `driven.off_shape`
+(over every day) into places, listed when 3 or more trips on 2 or more days
+drove there: the mean `lat` and `lon`, `squares`, `positions`, `trips`,
+`days`, `trips_share` (of the route's tracked trips),
+`near_another_shape_share`, `kind` (`another_route_road` when half or more
+of the positions lie near some shape, `no_shape` otherwise), the
+`nearest_stop` and `nearest_stop_m`, and `at_route_end` (the nearest stop
+begins or ends one of the route's shapes and is within 300 meters).
+`off_shape_scattered` counts the rest.
+
+`roads` in `quality/gaps.json` repeats the totals, the 12 stops skipped
+most (`skipped_stops`), the 12 stops timed most often although the bus never
+came near (`timed_not_near_stops`, timepoints first), with
+`timed_not_near` and `timed_not_near_at_timepoints`, every stretch of 500
+meters or more that is not `varies` (`stretches`) and the meters of shape in
+each class over every route (`metres`).
 
 | `daily.csv` column | Meaning |
 |---|---|
@@ -704,7 +871,7 @@ is named `hour_band: <band>`, `route: <route id>`, `day_type: <type>` or
 | `first_stop_timepoint_coverage`, `middle_stop_timepoint_coverage`, `last_stop_timepoint_coverage` | `timepoint_coverage` for the events at a trip's first stop, at its middle stops and at its last stop. Since `quality/0.8.0` |
 | `between_trips_share` | Positions that no trip used, divided by positions (`events.between_trips`). Since `quality/0.8.0` |
 | `between_trips_unassigned_share` | The part of those positions with no likely reason: the bus ran no trip before and after, was more than an hour from its first or last trip, and was not between Greenbank and Coupeville. Since `quality/0.8.0` |
-| `untimed_gap`, `untimed_skipped`, `untimed_not_reached`, `untimed_no_reports`, `untimed_past_when_first_seen` | Scheduled timepoint departures with no time, by reason (`events.stop_coverage.timepoints.not_observed_by_reason`; the reasons are explained under `ontime/`). They count the departures of a trip the feed marked as canceled, which the on-time counts leave out; the feed has marked none so far. Since `quality/0.8.1` |
+| `untimed_gap`, `untimed_skipped`, `untimed_not_reached`, `untimed_no_reports`, `untimed_past_when_first_seen`, `untimed_not_near` | Scheduled timepoint departures with no time, by reason (`events.stop_coverage.timepoints.not_observed_by_reason`; the reasons are explained under `ontime/`). They count the departures of a trip the feed marked as canceled, which the on-time counts leave out; the feed has marked none so far. Since `quality/0.8.1`; `untimed_not_near` since `quality/0.12.0`. On-request stops nobody asked for are left out, as in the on-time counts (`events.stop_coverage.timepoints.on_request_left_out`) |
 | `quality_version` | Version of the quality code |
 
 Counts of positions (`over_coverage_share`, `trip_id_match_rate`, the share
@@ -722,8 +889,8 @@ trips, so a day with more trips counts for more; the `numerator` and
 their range (`low`, `high`). Trip coverage and timepoint coverage are also
 given by hour of the day; the other figures are listed under
 `not_measured_by_hour`, because the day files have no hourly detail for them. Since `periods/0.3.0`, `untimed_gap`, `untimed_skipped`,
-`untimed_not_reached`, `untimed_no_reports` and
-`untimed_past_when_first_seen` give the scheduled timepoint departures with
+`untimed_not_reached`, `untimed_no_reports`,
+`untimed_past_when_first_seen` and (since `periods/0.5.0`) `untimed_not_near` give the scheduled timepoint departures with
 no time for each reason, over scheduled timepoint departures, from the
 on-time day files.
 

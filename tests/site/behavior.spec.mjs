@@ -623,6 +623,47 @@ test.describe("why departures weren't timed", () => {
   });
 });
 
+test.describe("where the feed goes quiet", () => {
+  test("says why, from the day files, and ranks the places", async ({page, problems}) => {
+    await open(page, "quality");
+    const more = page.locator("details.more", {has: page.locator("summary", {hasText: "Where the feed goes quiet"})});
+    await more.locator("summary").click();
+    await expect(more).toContainText("224 departures at timepoints went untimed this way");
+    await expect(more).toContainText("In 119 of them the bus kept sending its location");
+    await expect(more).toContainText("never failed during these silences");
+    await expect(more).toContainText(/most often on routes 2C .+, 1C .+ and 9 /);
+    await expect(more).toContainText("No place shows buses losing their signal");
+    const rows = more.locator("table tbody tr");
+    await expect(rows.first()).toContainText("Harbor Station");
+    await expect(rows.first()).toContainText("Buses waiting at the end of the route");
+    expect(problems).toEqual([]);
+  });
+});
+
+test.describe("parts of routes buses leave out", () => {
+  test("lists the stops left out and the stretches buses do not drive", async ({page, problems}) => {
+    await open(page, "quality");
+    const more = page.locator("details.more", {has: page.locator("summary", {hasText: "Parts of routes buses leave out"})});
+    await more.locator("summary").click();
+    await expect(more).toContainText("116 departures at timepoints went untimed because the bus left out that part of the route");
+    await expect(more).toContainText("3 stops were left out on nearly every trip");
+    const stops = more.locator("table").first().locator("tbody tr");
+    await expect(stops.first()).toContainText("1C · Cama Beach");
+    await expect(stops.first()).toContainText("0%");
+    const stretches = more.locator("table").nth(1);
+    await expect(stretches).toContainText("2C · E Camano Dr at Shuksan Dr to E Camano Dr at Dallman Rd");
+    await expect(stretches).toContainText("10.8 km");
+    await expect(stretches).toContainText("No bus drove it");
+    await expect(stretches).toContainText("Driven the other way");
+    // Route 1 has the same stretch on two route maps: one row.
+    await expect(stretches.locator("tbody tr", {hasText: "1 · Barrington Dr at Walmart"})).toHaveCount(1);
+    await expect(more).toContainText("gives a stop a time only when the bus came within 100 meters");
+    await expect(more).toContainText("is not counted as a scheduled departure at all");
+    await expect(more).toContainText("quality/roads.json");
+    expect(problems).toEqual([]);
+  });
+});
+
 test.describe("weight", () => {
   // The JavaScript a page loads, compressed as a server sends it, stays
   // within 450 KB (the plan of November 27, 2026; Lighthouse checks the same

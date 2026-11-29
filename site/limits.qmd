@@ -124,6 +124,25 @@ schedule includes, the bus stopped reporting before it got there, the trip
 sent nothing at all, or the bus was already past the stop when it first
 reported. The Data quality page follows each reason over time.
 
+Since November 29, 2026, our script also looks closely at the first and
+third reasons, where the feed seems to go quiet. About half of those
+departures were not silence at all: the bus kept sending its location, but
+it drove that part of the route in a way that did not match the route map
+we follow. Most of the others happened while a bus waited at the end of its
+route, where its tracker often goes quiet until the bus has pulled out. The
+Data quality page shows where this happens.
+
+We also compare the roads the buses really drive with the route maps in the
+schedule file. On the Camano routes whole loops of the map are never driven:
+Island Transit's printed guide says those loops, and a few stops on routes
+411W, 4 and 412, are served only when a rider calls ahead. Since November 29,
+2026, an on-request stop that the bus never came near is not counted as a
+scheduled departure. Our script also gives a stop a time only when the bus
+came within 100 meters (about 330 feet) of it, and it times a stop on route
+60 near South Whidbey High School, where the route map draws one road twice,
+at the moment the bus passed closest. On route 9 the guide lists two stops in
+Oak Harbor that buses do not drive past, and we have asked Island Transit why.
+
 ```{ojs}
 //| echo: false
 hc?.untimed ? html`<p>Why ${count(hc.untimed.departures)} departures weren't timed over the last ${say(hc?.days, count)} days with service:</p>${reasonBars(hc.untimed)}` : html``
@@ -146,6 +165,26 @@ time from 73% to 90%, about as often as the stops in between.
 ```{ojs}
 //| echo: false
 day?.continuity == null ? html`` : html`<p>On ${lastO ? longDate(lastO.service_date) : "the latest day"}, ${say(day?.continuity?.trips_with_borrowed_reports, n => plural(n, "trip"))} used locations their bus sent under another trip's name, and ${say(day?.continuity?.vehicles_on_two_or_more_routes, n => plural(n, "bus", "buses"))} ran two or more routes.</p>`
+```
+
+Sometimes a bus runs a whole trip under the wrong name. It keeps showing an
+earlier trip's name, or shows its next trip's name too soon, so the trip it
+really drove sends nothing under its own name. The feed's predictions still
+say which bus should run each trip. Since November 29, 2026, when a trip
+sends nothing, our script follows the bus the predictions name, over the
+driving no other trip used. It keeps those times only if the bus passed the
+trip's stops in order, close to the schedule, and no other trip fits that
+driving as well. That matters on Camano Island, where routes 1C, 2C, 3C and
+411C share roads. Over the eight days with service to November 27, this
+timed 28 of the 64 trips that sent nothing. The departures we could not time
+fell from 1,899 to 1,741 of 17,389, and the on-time share moved from 75.2%
+to 75.1%, because 99 of the 158 newly timed departures were on time. For the
+other trips, 26 had no bus named at all, and for 10 the named bus's
+locations did not fit the trip well enough.
+
+```{ojs}
+//| echo: false
+day?.stale_trip_ids == null || !day.stale_trip_ids.trips_checked ? html`` : html`<p>On ${lastO ? longDate(lastO.service_date) : "the latest day"}, ${say(day.stale_trip_ids.trips_checked, n => plural(n, "trip"))} sent nothing under ${day.stale_trip_ids.trips_checked === 1 ? "its" : "their"} own name but had a bus named, and our script timed ${say(day.stale_trip_ids.trips_timed, count)} of them from that bus.</p>`
 ```
 
 GPS sometimes puts a bus somewhere it can't be. When a bus seems to jump

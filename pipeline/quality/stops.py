@@ -21,7 +21,14 @@ from typing import Any
 from pipeline.common import Row
 from pipeline.config import PACIFIC
 from pipeline.events.geometry import drop_retraced
-from pipeline.events.ontime import POSITIONS, classify, position, reason_counts, untimed_reason
+from pipeline.events.ontime import (
+    POSITIONS,
+    classify,
+    not_requested,
+    position,
+    reason_counts,
+    untimed_reason,
+)
 from pipeline.geo import meters_between
 from pipeline.stats import mean, quantile, rounded, share
 
@@ -50,6 +57,11 @@ def stop_coverage(events: list[Row], collection_start: datetime) -> dict[str, An
         by_route: dict[str, Counter[str]] = defaultdict(Counter)
         by_position: dict[str, Counter[str]] = {p: Counter() for p in POSITIONS}
         for e in rows:
+            # Since quality/0.12.0: as on the on-time side, an on-request
+            # stop nobody asked for is not a scheduled departure.
+            if not_requested(e):
+                counts["on_request_left_out"] += 1
+                continue
             cat, _, _ = classify(e)
             seen = cat != "not_observed"
             counts["scheduled"] += 1
@@ -63,6 +75,7 @@ def stop_coverage(events: list[Row], collection_start: datetime) -> dict[str, An
             "scheduled": counts["scheduled"],
             "observed": counts["observed"],
             "coverage": share(counts["observed"], counts["scheduled"]),
+            "on_request_left_out": counts["on_request_left_out"],
             # Since quality/0.8.1 every known reason, zero or not.
             "not_observed_by_reason": reason_counts(reasons),
             "by_route": {

@@ -1,0 +1,108 @@
+{
+ "gaps_version": "gaps/0.6.0",
+ "days": [
+  "2026-11-24",
+  "2026-11-25"
+ ],
+ "skipped_stops": {
+  "stop_events_skipped": 0,
+  "timepoint_departures_skipped": 0,
+  "rows": [
+   {
+    "route_id": "R1",
+    "route": "1",
+    "stop_id": "S1",
+    "stop_name": "Old Depot",
+    "is_timepoint": false,
+    "tracked": 7,
+    "skipped": 0,
+    "skipped_share": 0.0,
+    "came_near": 6,
+    "came_near_share": 0.8571,
+    "skipped_came_near": 0,
+    "timed_not_near": 1,
+    "on_request": 0,
+    "pattern": "rarely",
+    "days_skipped": 0,
+    "days_tracked": 2,
+    "by_day": {
+     "2026-11-24": [
+      0,
+      3
+     ],
+     "2026-11-25": [
+      0,
+      4
+     ]
+    },
+    "trips_skipped": {},
+    "shape_class_at_stop": {
+     "driven": 7
+    }
+   }
+  ]
+ },
+ "routes": [
+  {
+   "route_id": "R1",
+   "route": "1",
+   "route_name": "Harbor - Ferry",
+   "trips": 7,
+   "metres": {
+    "driven": 6670.4,
+    "varies": 0,
+    "not_driven": 0,
+    "out_of_order": 0,
+    "other_way": 0,
+    "few_trips": 0
+   },
+   "shapes": [
+    {
+     "route_id": "R1",
+     "shape_id": "SH",
+     "length_m": 6670.4,
+     "trips": 7,
+     "metres": {
+      "driven": 6670.4,
+      "varies": 0,
+      "not_driven": 0,
+      "out_of_order": 0,
+      "other_way": 0,
+      "few_trips": 0
+     },
+     "stretches": []
+    }
+   ],
+   "off_shape_places": [],
+   "off_shape_scattered": {
+    "places": 1,
+    "positions": 3,
+    "trips": 1
+   }
+  }
+ ],
+ "params": {
+  "bin_m": 100.0,
+  "near_m": 50.0,
+  "stop_near_m": 100.0,
+  "same_deg": 60.0,
+  "other_way_deg": 120.0,
+  "pair_s": 120.0,
+  "path_ratio": 1.5,
+  "path_slack_m": 100.0,
+  "max_speed_ms": 35.0,
+  "moving_ms": 3.0,
+  "out_of_order_m": 500.0,
+  "elsewhere_m": 300.0,
+  "off_m": 100.0,
+  "cell_m": 250.0,
+  "min_seen": 5,
+  "rare": 0.1,
+  "most": 0.9,
+  "same_share": 0.9,
+  "min_stretch_m": 200.0,
+  "min_place_trips": 3,
+  "min_place_days": 2,
+  "route_end_m": 300.0
+ }
+}

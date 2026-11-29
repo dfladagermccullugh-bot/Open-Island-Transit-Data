@@ -83,9 +83,11 @@
    "departure_time": "timestamp[us, tz=UTC]",
    "departure_gap_s": "double",
    "departure_status": "string",
-   "report_source": "string"
+   "report_source": "string",
+   "report_before": "timestamp[us, tz=UTC]",
+   "report_after": "timestamp[us, tz=UTC]"
   },
-  "content": "5c4ed938150baf563071e9112d11e6a08d11b1852d72810ae6d9142fbe72722d"
+  "content": "cafd569c2ab90d6fd7f77877edabe79ea056e85deac7261fc34b20296759a170"
  },
  "parsed-2026-11/stop-events-2026-11-25.parquet": {
   "rows": 16,
@@ -108,9 +110,11 @@
    "departure_time": "timestamp[us, tz=UTC]",
    "departure_gap_s": "double",
    "departure_status": "string",
-   "report_source": "string"
+   "report_source": "string",
+   "report_before": "timestamp[us, tz=UTC]",
+   "report_after": "timestamp[us, tz=UTC]"
   },
-  "content": "dcb292e6c4584c4de39f50c32ddfd6fcd65f59a9c15c11c164420979e83b59a3"
+  "content": "146ba07a66686c5934f74c12a2dfa48277774a4687bef589a0914d306438ace6"
  },
  "parsed-2026-11/stop-events-2026-11-26.parquet": {
   "rows": 16,
@@ -133,9 +137,11 @@
    "departure_time": "timestamp[us, tz=UTC]",
    "departure_gap_s": "double",
    "departure_status": "string",
-   "report_source": "string"
+   "report_source": "string",
+   "report_before": "timestamp[us, tz=UTC]",
+   "report_after": "timestamp[us, tz=UTC]"
   },
-  "content": "8daf7feb15ccd6c8e5367ebf07555f11f768e874ee0090198a14f947c7c0d705"
+  "content": "0f62b419493888fdc1a3480d99a3ac3197f3d6285f52799fbedfea7a607063a1"
  },
  "parsed-2026-11/trip-tracks-2026-11-24.parquet": {
   "rows": 4,
@@ -155,6 +161,8 @@
    "reports_relay": "int32",
    "relay_from": "timestamp[us, tz=UTC]",
    "relay_to": "timestamp[us, tz=UTC]",
+   "reports_stale_trip_id": "int32",
+   "stale_trip_id_check": "string",
    "reports_used": "int32",
    "first_report_used": "timestamp[us, tz=UTC]",
    "last_report_used": "timestamp[us, tz=UTC]",
@@ -169,7 +177,7 @@
    "skipped_m": "double",
    "problem": "string"
   },
-  "content": "dc7362fc390e197c5adfe7bf15d1bad70c27b8c9e52775a75c660302f60d1ea7"
+  "content": "cfb7e89cb647c85f877626479698beaf37b46d4feafa3164280a8b37decb5604"
  },
  "parsed-2026-11/trip-tracks-2026-11-25.parquet": {
   "rows": 4,
@@ -189,6 +197,8 @@
    "reports_relay": "int32",
    "relay_from": "timestamp[us, tz=UTC]",
    "relay_to": "timestamp[us, tz=UTC]",
+   "reports_stale_trip_id": "int32",
+   "stale_trip_id_check": "string",
    "reports_used": "int32",
    "first_report_used": "timestamp[us, tz=UTC]",
    "last_report_used": "timestamp[us, tz=UTC]",
@@ -203,7 +213,7 @@
    "skipped_m": "double",
    "problem": "string"
   },
-  "content": "5dad2ea78f520354bd1f7fc01480bc1cbb8c1b3eb1aced09c8fa73f8ce6bba8f"
+  "content": "4eb47779bb673389c4e2b82ed5b05746964ec2de0ea410cb889a6ca04bec2923"
  },
  "parsed-2026-11/trip-tracks-2026-11-26.parquet": {
   "rows": 4,
@@ -223,6 +233,8 @@
    "reports_relay": "int32",
    "relay_from": "timestamp[us, tz=UTC]",
    "relay_to": "timestamp[us, tz=UTC]",
+   "reports_stale_trip_id": "int32",
+   "stale_trip_id_check": "string",
    "reports_used": "int32",
    "first_report_used": "timestamp[us, tz=UTC]",
    "last_report_used": "timestamp[us, tz=UTC]",
@@ -237,7 +249,7 @@
    "skipped_m": "double",
    "problem": "string"
   },
-  "content": "dbdb30998b7be2e0caa99a32bf41d5d0fc8879e73449bad9facf79d01330d0ba"
+  "content": "cff1a039b61fb3ebfb89775dc2e8c1db02febb47bd9e089d3eca42f2292fd132"
  },
  "parsed-2026-11/trip-update-stops-2026-11-24.parquet": {
   "rows": 512,

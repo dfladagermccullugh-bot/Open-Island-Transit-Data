@@ -30,11 +30,12 @@ from pipeline.columns import QUALITY_HEADLINE as HEADLINE
 from pipeline.common import DayFiles, code_sha, load_json, run_order, write_csv
 from pipeline.common import sha_of as _sha
 from pipeline.config import COLLECTION_START, REPO
+from pipeline.events.infer import StaticData
 from pipeline.gtfs.holidays import no_service, service_expected
 from pipeline.gtfs.schedule import removed_services, route_names, scheduled_trips
 from pipeline.gtfs.tables import rows as _csv
 from pipeline.gtfs.zipread import ZipContents, load_zip
-from pipeline.quality import gaps
+from pipeline.quality import gaps, quiet, roads
 from pipeline.quality import stops as stop_metrics
 from pipeline.quality.metrics import QUALITY_VERSION, day_metrics, distinct_reports, refresh
 
@@ -169,6 +170,7 @@ def event_metrics(
     static_trip_ids: set[str],
     todays_trip_ids: set[str],
     files: DayFiles | None = None,
+    fetches: list[dict] | None = None,
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
     """Metrics that need stop events; (None, {}) if the day has none yet.
 
@@ -189,6 +191,10 @@ def event_metrics(
     tracks = table("trip-tracks")
     out = data / "quality"
     today_ids = {v["vehicle_id"] for v in vehicles if v["vehicle_id"] is not None}
+    stops = {
+        s["stop_id"]: (s.get("stop_name", ""), float(s["stop_lat"]), float(s["stop_lon"]))
+        for s in _csv(passio, "stops.txt")
+    }
     metrics = {
         "events_version": entry["events_version"],
         "stop_coverage": stop_metrics.stop_coverage(events, COLLECTION_START),
@@ -203,7 +209,15 @@ def event_metrics(
         "missing_vehicles": stop_metrics.missing_vehicles(
             today_ids, previous_vehicles(out, day, files=files)
         ),
+        # Since quality/0.10.0: where and why the feed goes quiet.
+        "quiet": quiet.measure(events, tracks, vehicles, fetches or [], stops, COLLECTION_START),
     }
+    # Since quality/0.11.0: stops buses leave out, and the roads they drive
+    # (pipeline/quality/roads.py). Measurement only: no stop is timed here.
+    reports = roads.trip_reports(tracks, vehicles)
+    static = StaticData.of(passio)
+    metrics["skipped"] = roads.skipped_stops(events, tracks, reports, static, stops)
+    metrics["driven"] = roads.driven(tracks, reports, static, {k: v[0] for k, v in stops.items()})
     return metrics, {"stop_events_sha256": _sha(entry, f"stop-events-{d}.parquet")}
 
 
@@ -308,7 +322,7 @@ def compute(
     )
     m["events"], event_inputs = event_metrics(
         day, data, events_dir or tables_dir, repo, stop_updates, vehicles, passio,
-        ids["trips"], {t.trip_id for t in trips}, files,
+        ids["trips"], {t.trip_id for t in trips}, files, fetches,
     )  # fmt: skip
     # A day file written before the day's stop events existed is not
     # complete: the nightly catch-up and the watchdog treat it as
@@ -398,6 +412,12 @@ def main() -> int:
             m = compute(
                 day, args.data, args.raw_dir, args.tables_dir, args.repo, args.events_dir, files
             )
+            road = roads.split(m)  # since quality/0.11.0: quality/roads/<date>.json
+            if road is not None:
+                (out / roads.ROADS_DIR).mkdir(parents=True, exist_ok=True)
+                (out / roads.ROADS_DIR / f"{day.isoformat()}.json").write_text(
+                    json.dumps(road, separators=(",", ":"), default=_json_default) + "\n"
+                )
             files.write(day.isoformat(), json.dumps(m, indent=1, default=_json_default) + "\n")
             print(f"{day}: coverage {m['coverage']['trip_coverage']}")
         except Exception as exc:  # keep going; one bad day must not block the rest

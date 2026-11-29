@@ -49,7 +49,7 @@ from pipeline.events.routes import ROUTE_COLUMNS
 from pipeline.quality.__main__ import HEADLINE
 from pipeline.tables.build import SPECS
 
-DICTIONARY_VERSION = "dictionary/0.1.5"  # 0.1.5: standby collector files
+DICTIONARY_VERSION = "dictionary/0.1.7"  # 0.1.7: quality daily untimed_not_near; statuses
 CODEBOOK = Path(__file__).resolve().parents[1] / "docs" / "codebook.md"
 SITE = "https://islandtransitdata.org/"
 

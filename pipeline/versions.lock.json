@@ -61,7 +61,7 @@
    "hash": "bc9e67031b19d343e47595b3abf766b3678a2aec26446d16d19233453c39bddb"
   },
   "events": {
-   "version": "events/0.6.0",
+   "version": "events/0.9.0",
    "constant": "pipeline/events/infer.py::EVENTS_VERSION",
    "sources": [
     "pipeline/events/infer.py",
@@ -72,19 +72,22 @@
     "pipeline/stats.py",
     "pipeline/gtfs/timepoints.py::timepoint_pairs",
     "pipeline/glitch.py",
-    "pipeline/events/continuity.py"
+    "pipeline/events/continuity.py",
+    "pipeline/events/stale.py",
+    "pipeline/events/onrequest.py",
+    "pipeline/gtfs/timepoints.py::day_type_applies"
    ],
-   "hash": "9de806ac37d2581af49d3476080d2322cafa1dc011cfd47ad522684257259dc2"
+   "hash": "5d72b6d20ffa59fcaff81bc5f77d06beab0730973dc3b0dcfb115e363fc4c764"
   },
   "ontime": {
-   "version": "ontime/0.8.0",
+   "version": "ontime/0.9.0",
    "constant": "pipeline/events/ontime.py::ONTIME_VERSION",
    "sources": [
     "pipeline/events/ontime.py",
     "pipeline/stats.py",
     "pipeline/columns.py::ONTIME_DAILY"
    ],
-   "hash": "c2bfc9424fe298778052cd2473f4889a62f954d92a9868a4697e13e3fc7c3968"
+   "hash": "66370177caf3680a8c510a582da45ef656d3f7d72166f4f9bdf6303bd8b8c7b6"
   },
   "validate": {
    "version": "validate/0.3.0",
@@ -115,7 +118,7 @@
    "hash": "1c9ae40195076e09f9246adaf9ceb131a8e5ff0a544cec8d5b8e7ab71b3fbdb0"
   },
   "quality": {
-   "version": "quality/0.9.0",
+   "version": "quality/0.12.0",
    "constant": "pipeline/quality/metrics.py::QUALITY_VERSION",
    "sources": [
     "pipeline/quality/metrics.py",
@@ -131,18 +134,31 @@
     "pipeline/stats.py",
     "pipeline/events/ontime.py::classify",
     "pipeline/columns.py::QUALITY_HEADLINE",
-    "pipeline/glitch.py"
+    "pipeline/glitch.py",
+    "pipeline/quality/quiet.py",
+    "pipeline/events/ontime.py::untimed_reason",
+    "pipeline/quality/roads.py",
+    "pipeline/events/geometry.py",
+    "pipeline/events/infer.py::StaticData",
+    "pipeline/events/infer.py::order_stops",
+    "pipeline/events/infer.py::MAX_SPEED_MS",
+    "pipeline/events/infer.py::MOVING_MS",
+    "pipeline/events/infer.py::STOP_PASS_M",
+    "pipeline/events/infer.py::MAX_STOP_OFFSET_M",
+    "pipeline/events/infer.py::UNPLACED_COST_M"
    ],
-   "hash": "3666c5ebcaee75f21d5b4a563a97f9ec8bd735879b11213b28a7ac8251638e65"
+   "hash": "94a799fdbdfb23f64869da3ee31f2afa1eabd3a19eadb853d3c6ab215e211c45"
   },
   "gaps": {
-   "version": "gaps/0.4.0",
+   "version": "gaps/0.6.0",
    "constant": "pipeline/quality/gaps.py::GAPS_VERSION",
    "sources": [
     "pipeline/quality/gaps.py",
-    "pipeline/stats.py"
+    "pipeline/stats.py",
+    "pipeline/quality/quiet.py",
+    "pipeline/quality/roads.py"
    ],
-   "hash": "20c439df3346199095203948dbbd9846315e874187b1c8e102b3d70528760775"
+   "hash": "3c8ada86315dcb36ac0e3f1314e6dffc24eb515d8b4bc8f32654dc0c6c9df007"
   },
   "monthly": {
    "version": "monthly/0.2.0",
@@ -163,7 +179,7 @@
    "hash": "88774869ecf393f53bd511fd3f6a9ca40d51b8f1e205383ac783a68baa529941"
   },
   "dictionary": {
-   "version": "dictionary/0.1.5",
+   "version": "dictionary/0.1.7",
    "constant": "pipeline/datapackage.py::DICTIONARY_VERSION",
    "sources": [
     "pipeline/datapackage.py"
@@ -171,13 +187,13 @@
    "hash": "362461d37415413a5d6d75410a4721682ed79658fe2a5bfa00d67ae49145ebea"
   },
   "periods": {
-   "version": "periods/0.4.0",
+   "version": "periods/0.5.0",
    "constant": "pipeline/periods.py::PERIODS_VERSION",
    "sources": [
     "pipeline/periods.py",
     "pipeline/stats.py"
    ],
-   "hash": "a1331a458ac705a0ed2f2d15f53fa9e99577d35b56ef5adf81d9e9fafdc4d533"
+   "hash": "17cc80aa7dfb28c83c41d7d366663a3da07251a1b9d63b70b8c99dd59b423a5c"
   },
   "compare": {
    "version": "compare/0.3.0",

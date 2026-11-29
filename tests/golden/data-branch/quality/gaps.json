@@ -1,5 +1,5 @@
 {
- "gaps_version": "gaps/0.4.0",
+ "gaps_version": "gaps/0.6.0",
  "days": [
   "2026-11-24",
   "2026-11-25"
@@ -60,5 +60,102 @@
  },
  "model": null,
  "model_status": "not fitted: needs 14 days and 30 unobserved trips (have 2 and 1)",
- "limits": "The model treats trips as independent. Trips lost together on one day or one bus make its standard errors too small and its p-values too confident. Days with no service are left out, and so are trips the feed marked as canceled that no bus reported."
+ "limits": "The model treats trips as independent. Trips lost together on one day or one bus make its standard errors too small and its p-values too confident. Days with no service are left out, and so are trips the feed marked as canceled that no bus reported.",
+ "quiet": {
+  "days": [
+   "2026-11-24",
+   "2026-11-25"
+  ],
+  "departures": 0,
+  "by_class": {
+   "kept_reporting": 0,
+   "our_requests": 0,
+   "feed_wide": 0,
+   "rest_of_day": 0,
+   "layover": 0,
+   "along_route": 0,
+   "unmatched": 0
+  },
+  "by_reason": {
+   "gap": {
+    "kept_reporting": 0,
+    "our_requests": 0,
+    "feed_wide": 0,
+    "rest_of_day": 0,
+    "layover": 0,
+    "along_route": 0,
+    "unmatched": 0
+   },
+   "not_reached": {
+    "kept_reporting": 0,
+    "our_requests": 0,
+    "feed_wide": 0,
+    "rest_of_day": 0,
+    "layover": 0,
+    "along_route": 0,
+    "unmatched": 0
+   }
+  },
+  "kept_reporting_by_route": {},
+  "spells": 0,
+  "spells_by_class": {
+   "kept_reporting": 0,
+   "our_requests": 0,
+   "feed_wide": 0,
+   "rest_of_day": 0,
+   "layover": 0,
+   "along_route": 0,
+   "unmatched": 0
+  },
+  "quiet_s_median": null,
+  "first_seen_age_s_median": null,
+  "last_seen_age_s_median": null,
+  "all_reports_first_seen_age_s_median_of_days": 3.0,
+  "places": [],
+  "params": {
+   "dead_spot_min": 3,
+   "moved_m": 500.0
+  }
+ },
+ "roads": {
+  "days": [
+   "2026-11-24",
+   "2026-11-25"
+  ],
+  "stop_events_skipped": 0,
+  "timepoint_departures_skipped": 0,
+  "skipped_every_trip": 0,
+  "skipped_stops": [],
+  "timed_not_near": 1,
+  "timed_not_near_at_timepoints": 0,
+  "timed_not_near_stops": [
+   {
+    "route": "1",
+    "stop_id": "S1",
+    "stop_name": "Old Depot",
+    "is_timepoint": false,
+    "tracked": 7,
+    "skipped": 0,
+    "skipped_share": 0.0,
+    "came_near": 6,
+    "came_near_share": 0.8571,
+    "timed_not_near": 1,
+    "on_request": 0,
+    "pattern": "rarely"
+   }
+  ],
+  "stretches": [],
+  "metres": {
+   "driven": 6670.4,
+   "varies": 0,
+   "not_driven": 0,
+   "out_of_order": 0,
+   "other_way": 0,
+   "few_trips": 0
+  },
+  "params": {
+   "summary_stops": 12,
+   "summary_stretch_m": 500.0
+  }
+ }
 }

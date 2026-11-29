@@ -27,7 +27,8 @@ from pipeline.geo import meters_between
 from pipeline.gtfs.schedule import ServiceWindows, Trip
 from pipeline.stats import mean, quantile, rounded, share
 
-QUALITY_VERSION = "quality/0.9.0"  # 0.9.0: standby minutes, runs in time order
+# 0.11.0: quality/roads/ (pipeline/quality/roads.py); 0.12.0: on-request stops left out, not_near
+QUALITY_VERSION = "quality/0.12.0"
 
 
 SLOT_SECONDS = {"vehiclePositions": 20, "tripUpdates": 20, "serviceAlerts": 300}

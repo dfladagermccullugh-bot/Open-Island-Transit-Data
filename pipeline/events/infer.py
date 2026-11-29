@@ -37,6 +37,10 @@ static version pinned to it:
    first entry after it; the first-stop departure needs a timed stop later
    in the trip and is the last exit before it. Not used when the next or
    previous stop lies within ``TERMINAL_CLEAR_M`` of the terminal.
+6. Since ``events/0.7.0``, a trip no report names, which the feed does not
+   mark canceled, is tracked over the free reports of a bus the trip
+   updates name for it, if the fit passes the checks of
+   ``pipeline/events/stale.py`` (``_stale_pass``).
 
 Every scheduled stop of every scheduled trip gets a row, observed or not.
 A stop that cannot be placed on the shape in stop order, within
@@ -45,15 +49,18 @@ A stop that cannot be placed on the shape in stop order, within
 
 from __future__ import annotations
 
+import math
 from bisect import bisect_left
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 
+import numpy as np
+
 from pipeline import glitch
 from pipeline.common import Row
-from pipeline.events import continuity
-from pipeline.events.geometry import Shape
+from pipeline.events import continuity, onrequest, stale
+from pipeline.events.geometry import _KX, _KY, Shape, to_xy
 from pipeline.geo import meters_between
 from pipeline.gtfs.schedule import Trip, day_origin, scheduled_trips
 from pipeline.gtfs.tables import rows as _rows
@@ -61,7 +68,7 @@ from pipeline.gtfs.tables import seconds as _seconds
 from pipeline.gtfs.timepoints import is_timepoint
 from pipeline.gtfs.zipread import ZipContents
 
-EVENTS_VERSION = "events/0.6.0"  # 0.6.0: terminal rule, relays, the span of reports used
+EVENTS_VERSION = "events/0.9.0"  # 0.9.0: near-pass checks and on-request stops (DQ3 decisions)
 
 WINDOW_MIN = 30
 OFF_SHAPE_M = 100.0
@@ -81,6 +88,7 @@ MAX_STOP_OFFSET_M = 150.0  # a stop farther than this from its shape is not plac
 UNPLACED_COST_M = 10_000.0  # cost of leaving a stop out of the placement
 TERMINAL_RADIUS_M = 100.0  # a bus inside this circle of a first or last stop is at it
 TERMINAL_CLEAR_M = 200.0  # ... unless the stop next to the terminal is this close to it
+NEAR_STOP_M = 100.0  # the bus must pass this close to a stop's place on the shape to time it
 
 
 @dataclass
@@ -363,6 +371,17 @@ def crossing(tr: Track, boundary: float) -> tuple[float | None, float | None, st
     return t0 + (boundary - d0) / (d - d0) * gap, gap, "observed"
 
 
+def bracket(tr: Track, boundary: float) -> tuple[float | None, float | None]:
+    """The tracked reports either side of ``boundary`` (epoch seconds, or
+    None where there is none): for a ``gap`` both, for ``not_reached`` the
+    last report tracked, for ``past_when_first_seen`` the first. Since
+    ``events/0.8.0``; ``pipeline/quality/quiet.py`` reads them."""
+    k = bisect_left(tr.dists, boundary)
+    before = tr.times[k - 1] if 0 < k <= len(tr.times) else None
+    after = tr.times[k] if k < len(tr.times) else None
+    return before, after
+
+
 def _source(tr: Track, boundary: float, sources: dict[float, str]) -> str:
     """Where the two reports that timed a crossing came from: ``own`` if
     both carried the trip's id, else how the other one was found."""
@@ -373,7 +392,14 @@ def _source(tr: Track, boundary: float, sources: dict[float, str]) -> str:
 
 def _pick(found: list[str]) -> str | None:
     """One source for a stop: the least direct of those that timed it."""
-    for name in ("relay", "borrowed_within", "borrowed_before", "borrowed_after", "own"):
+    for name in (
+        stale.SOURCE,
+        "relay",
+        "borrowed_within",
+        "borrowed_before",
+        "borrowed_after",
+        "own",
+    ):
         if name in found:
             return name
     return None
@@ -406,15 +432,22 @@ def infer_day(
     timepoints: set[tuple[str, str, str]] | None = None,
     static: StaticData | None = None,
     trips: list[Trip] | None = None,
+    named: dict[str, set[str]] | None = None,
+    canceled: set[str] | frozenset[str] = frozenset(),
+    on_request: onrequest.OnRequest | None = None,
 ) -> tuple[list[Row], list[Row]]:
     """Return (stop events, trip summaries) for every scheduled trip.
 
     ``static`` and ``trips`` may be passed to reuse work already done on the
-    same schedule. A trip whose schedule rows cannot be read (a stop or trip
-    missing from the static files) still gets a trip summary, with
-    ``problem`` set, and no stop events."""
+    same schedule. ``named``: trip id -> the vehicle keys the trip updates
+    name for it, for the stale trip id rule (step 6); ``canceled``: trips the
+    feed marks canceled, which that rule leaves alone. A trip whose
+    schedule rows cannot be read (a stop or trip missing from the static
+    files) still gets a trip summary, with ``problem`` set, and no stop
+    events."""
     static = static or StaticData.of(contents)
     timepoints = timepoints or set()
+    on_request = on_request or set()
     origin = day_origin(day)
     margin = timedelta(minutes=WINDOW_MIN)
 
@@ -466,11 +499,16 @@ def infer_day(
             reports, sources = continuity.reports_for(own, line, window, relay)
             stop_events, summary, last = _one_trip(
                 trip, static, reports, sources, timepoints, origin, vehicle_key, n_vehicles,
-                n_dropped, relay,
+                n_dropped, relay, on_request,
             )  # fmt: skip
             if last is not None:
                 prev_end = last
             results[i] = (stop_events, summary)
+
+    if named:
+        _stale_pass(
+            todo, picked, results, lines, static, timepoints, origin, named, canceled, on_request
+        )
 
     events: list[Row] = []
     trips_out: list[Row] = []
@@ -479,6 +517,102 @@ def infer_day(
         events += stop_events
         trips_out.append(summary)
     return events, trips_out
+
+
+def _stale_pass(
+    todo: list[Trip],
+    picked: list[tuple[str | None, dict[float, Row], int, int]],
+    results: dict[int, tuple[list[Row], Row]],
+    lines: dict[str, list[continuity.Report]],
+    static: StaticData,
+    timepoints: set[tuple[str, str, str]],
+    origin: datetime,
+    named: dict[str, set[str]],
+    canceled: set[str] | frozenset[str],
+    on_request: onrequest.OnRequest | None = None,
+) -> None:
+    """Step 6: time the trips no report names from the free reports of a
+    bus the trip updates name for them (``pipeline/events/stale.py``).
+    Changes ``results`` in place."""
+    margin = timedelta(minutes=WINDOW_MIN).total_seconds()
+    taken: dict[str, list[tuple[float, float]]] = defaultdict(list)  # vehicle -> spans used
+    for _, summary in results.values():
+        if summary["vehicle_key"] and summary.get("first_report_used"):
+            taken[summary["vehicle_key"]].append(
+                (_epoch(summary["first_report_used"]), _epoch(summary["last_report_used"]))
+            )
+        if summary.get("relay_vehicle_key") and summary.get("relay_from"):
+            taken[summary["relay_vehicle_key"]].append(
+                (_epoch(summary["relay_from"]), _epoch(summary["relay_to"]))
+            )
+
+    def fit(trip: Trip, reports: list[tuple]) -> tuple[list[Row], Row, stale.Fit]:
+        sources = dict.fromkeys((r[0] for r in reports), stale.SOURCE)
+        evs, summ, _ = _one_trip(
+            trip, static, reports, sources, timepoints, origin, None, 0, 0, None, on_request
+        )
+        return evs, summ, stale.measure(evs, summ)
+
+    silent = sorted(
+        (i for i, p in enumerate(picked) if p[0] is None and todo[i].trip_id not in canceled),
+        key=lambda i: (todo[i].start, todo[i].trip_id),
+    )
+    for i in silent:
+        trip = todo[i]
+        buses = sorted(named.get(trip.trip_id, ()))
+        if not buses or results[i][1]["problem"]:
+            continue
+        lo, hi = _epoch(trip.start) - margin, _epoch(trip.end) + margin
+        best: tuple[tuple, str, list[Row], Row, tuple[float, float]] | None = None
+        outcome = "not_reporting"
+        for key in buses:
+            spans = taken[key]
+            free = [
+                r
+                for r in lines.get(key, [])
+                if lo <= r[0] <= hi and not any(a <= r[0] <= b for a, b in spans)
+            ]
+            if not free:
+                continue
+            evs, summ, f = fit(trip, free)
+            failed = stale.check(f)
+            span = (
+                (_epoch(summ["first_report_used"]), _epoch(summ["last_report_used"]))
+                if summ.get("first_report_used")
+                else None
+            )
+            if failed is None and span is not None:
+                stretch = [r for r in free if span[0] <= r[0] <= span[1]]
+                if any(span[0] < a and b < span[1] for a, b in spans):
+                    failed = "overlap"
+                elif any(
+                    stale.rivals(f, fit(other, stretch)[2])
+                    for other in todo
+                    if other.trip_id != trip.trip_id
+                    and _epoch(other.start) - margin <= span[1]
+                    and _epoch(other.end) + margin >= span[0]
+                ):
+                    failed = "rival_trip"
+            if failed is not None:
+                if outcome == "not_reporting" or stale.CHECKS.index(failed) > stale.CHECKS.index(
+                    outcome
+                ):
+                    outcome = failed  # the check the best candidate got furthest to
+                continue
+            assert span is not None
+            rank = (-f.timed_share, abs(f.deviation_s or 0.0), key)
+            if best is None or rank < best[0]:
+                best = (rank, key, evs, summ, span)
+        if best is None:
+            results[i][1]["stale_trip_id_check"] = outcome
+            continue
+        _, key, evs, summ, span = best
+        for e in evs:
+            e["vehicle_key"] = key
+        summ["vehicle_key"] = key
+        summ["stale_trip_id_check"] = "timed"
+        results[i] = (evs, summ)
+        taken[key].append(span)
 
 
 def _leaves_first_stop(trip: Trip, static: StaticData, own: dict[float, Row]) -> float | None:
@@ -510,6 +644,7 @@ def _one_trip(
     n_vehicles: int,
     n_dropped: int,
     relay: continuity.Relay | None = None,
+    on_request: onrequest.OnRequest | None = None,
 ) -> tuple[list[Row], Row, float | None]:
     """Stop events and the trip summary of one trip, and the time of the last
     report it used (None if it used none)."""
@@ -531,6 +666,8 @@ def _one_trip(
         "reports_relay": len(relay_times),
         "relay_from": _dt(min(relay_times)) if relay_times else None,
         "relay_to": _dt(max(relay_times)) if relay_times else None,
+        "reports_stale_trip_id": counts[stale.SOURCE],
+        "stale_trip_id_check": None,
         "problem": None,
     }
     try:
@@ -546,7 +683,7 @@ def _one_trip(
         )
         tr, stop_events, used = _trip_events(
             trip, direction, stop_rows, placed, shape, reports, timepoints, origin, sources,
-            ends, clear,
+            ends, clear, on_request,
         )  # fmt: skip
     except (KeyError, ValueError) as exc:
         summary.update(dict.fromkeys(_TRACK_FIELDS), problem=f"{type(exc).__name__}: {exc}")
@@ -616,6 +753,7 @@ def _trip_events(
     sources: dict[float, str] | None = None,
     ends: tuple[tuple[float, float] | None, tuple[float, float] | None] = (None, None),
     clear: tuple[bool, bool] = (False, False),
+    on_request: onrequest.OnRequest | None = None,
 ) -> tuple[Track, list[Row], tuple[float, float] | None]:
     """Track one trip and time its stops. Also returns the span (first, last
     epoch seconds) of the reports used, by the track or the terminal rule."""
@@ -663,6 +801,12 @@ def _trip_events(
             row[f"{kind}_status"] = status
             if status == "observed" and sources is not None and sd is not None:
                 found.append(_source(tr, sd + sign * STOP_RADIUS_M, sources))
+            if kind == ("arrival" if i == n - 1 else "departure"):
+                # The event the untimed reason reads (pipeline/events/ontime.py).
+                around: tuple[float | None, float | None] = (None, None)
+                if status in UNTIMED and sd is not None:
+                    around = bracket(tr, sd + sign * STOP_RADIUS_M)
+                row["report_before"], row["report_after"] = (_dt(x) for x in around)
         row["report_source"] = _pick(found)
         out.append(row)
     used = [tr.times[0], tr.times[-1]] if tr.times else []
@@ -678,8 +822,131 @@ def _trip_events(
             t, gap, source, pair = found_t
             row[f"{kind}_time"], row[f"{kind}_gap_s"] = _dt(t), round(gap, 1)
             row[f"{kind}_status"], row["report_source"] = "observed", source
+            row["report_before"] = row["report_after"] = None
             used += pair
+    if shape is not None and used:
+        span = (min(used), max(used))
+        path = [r for r in reports if span[0] - 0.001 <= r[0] <= span[1] + 0.001]
+        sched = [(_seconds(st["arrival_time"]), _seconds(st["departure_time"])) for st in stop_rows]
+        _near_checks(out, shape, path, sources, sched, on_request or set())
     return tr, out, (min(used), max(used)) if used else None
+
+
+def _nearest(
+    path: list[tuple], lat: float, lon: float
+) -> tuple[float, float | None, float | None, int | None]:
+    """The bus's nearest pass of a point: (metres, epoch seconds, seconds
+    between the two reports, index of the first) over the reports and the
+    straight lines between two reports at most ``MAX_GAP_S`` apart."""
+    if not path:
+        return math.inf, None, None, None
+    px, py = to_xy([r[1] for r in path], [r[2] for r in path])
+    ax, ay = to_xy(lat, lon)
+    qx, qy = float(ax), float(ay)
+    best: tuple[float, float | None, float | None, int | None] = (math.inf, None, None, None)
+    for k in range(len(path)):
+        d = math.hypot(float(px[k]) - qx, float(py[k]) - qy)
+        if d < best[0] - 1e-9:
+            best = (d, path[k][0], 0.0, k)
+        if k + 1 < len(path) and path[k + 1][0] - path[k][0] <= MAX_GAP_S:
+            dx, dy = float(px[k + 1] - px[k]), float(py[k + 1] - py[k])
+            seg2 = dx * dx + dy * dy
+            if seg2 <= 0:
+                continue
+            u = ((qx - float(px[k])) * dx + (qy - float(py[k])) * dy) / seg2
+            u = 0.0 if u < 0.0 else 1.0 if u > 1.0 else u
+            d = math.hypot(float(px[k]) + u * dx - qx, float(py[k]) + u * dy - qy)
+            if d < best[0] - 1e-9:
+                dt = path[k + 1][0] - path[k][0]
+                best = (d, path[k][0] + u * dt, dt, k)
+    return best
+
+
+def _times(rows: list[Row]) -> list[float]:
+    """Every time already set on these stop events, as epoch seconds."""
+    return [
+        _epoch(r[f"{x}_time"])
+        for r in rows
+        for x in ("arrival", "departure")
+        if r[f"{x}_time"] is not None
+    ]
+
+
+def _near_checks(
+    rows: list[Row],
+    shape: Shape,
+    path: list[tuple],
+    sources: dict[float, str] | None,
+    sched: list[tuple[int | None, int | None]],
+    on_request: onrequest.OnRequest,
+) -> None:
+    """Step 7 (since ``events/0.9.0``), from the bus's own path: the
+    reports tracking or the terminal rule used, and the straight lines
+    between two of them at most ``MAX_GAP_S`` apart.
+
+    1. A stop timed by tracking the shape whose place on the shape the bus
+       never came within ``NEAR_STOP_M`` of loses its time (status
+       ``not_near``): the time was drawn across a stretch the bus left out.
+    2. A stop tracking calls ``skipped`` that the bus passed within
+       ``NEAR_STOP_M`` of is timed at the bus's nearest pass of the point
+       where tracking would time it (``STOP_RADIUS_M`` past the stop, or
+       before it for an arrival), if that moment lies between the trip's
+       neighbouring times. ``report_source`` is ``nearest_`` and where the
+       reports came from. This covers a shape that draws a road twice
+       (route 60 near Castle Park) and stops at the edge of a stretch the
+       bus left out.
+    3. A timepoint whose printed time is marked on request
+       (``pipeline/events/onrequest.py``) and that the bus never came within
+       ``NEAR_STOP_M`` of gets status ``on_request``: nobody asked for it,
+       so it was not a scheduled departure. The on-time stage leaves it out
+       of every count and counts it apart."""
+    n = len(rows)
+
+    def point(along: float) -> tuple[float, float]:
+        a = min(max(along, 0.0), shape.length)
+        x, y = float(np.interp(a, shape.cum, shape.x)), float(np.interp(a, shape.cum, shape.y))
+        return y / _KY, x / _KX
+
+    for i, row in enumerate(rows):
+        sd = row["stop_distance_m"]
+        if sd is None:
+            continue
+        near_stop = _nearest(path, *point(sd))[0] <= NEAR_STOP_M
+        for kind, sign in (("arrival", -1), ("departure", 1)):
+            status = row[f"{kind}_status"]
+            if (
+                status == "observed"
+                and not near_stop
+                and not (row["report_source"] or "").startswith("terminal_")
+            ):
+                row[f"{kind}_time"], row[f"{kind}_gap_s"] = None, None
+                row[f"{kind}_status"] = "not_near"
+            elif status == "skipped":
+                d, t, gap, k = _nearest(path, *point(sd + sign * STOP_RADIUS_M))
+                if d > NEAR_STOP_M or t is None or gap is None or k is None:
+                    continue
+                before = _times(rows[:i])
+                after = _times(rows[i + 1 :])
+                if (before and t < max(before)) or (after and t > min(after)):
+                    continue
+                row[f"{kind}_time"], row[f"{kind}_gap_s"] = _dt(t), round(gap, 1)
+                row[f"{kind}_status"] = "observed"
+                if kind == ("arrival" if i == n - 1 else "departure"):
+                    pair = [sources.get(path[k][0], "own")] if sources else ["own"]
+                    if gap > 0 and sources:
+                        pair.append(sources.get(path[k + 1][0], "own"))
+                    row["report_source"] = f"nearest_{_pick(pair) or 'own'}"
+        kind = "arrival" if i == n - 1 else "departure"
+        seconds = sched[i][0] if i == n - 1 else sched[i][1]
+        if (
+            row["is_timepoint"]
+            and row[f"{kind}_status"] in ("skipped", "not_near")
+            and not near_stop
+            and onrequest.is_on_request(on_request, row["route_id"], row["stop_id"], seconds)
+        ):
+            for k2 in ("arrival", "departure"):
+                if row[f"{k2}_status"] in ("skipped", "not_near"):
+                    row[f"{k2}_status"] = "on_request"
 
 
 # Statuses of a first-stop departure or last-stop arrival the terminal rule may time.

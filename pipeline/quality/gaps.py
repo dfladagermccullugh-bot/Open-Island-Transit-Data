@@ -35,8 +35,9 @@ from typing import Any
 import numpy as np
 
 from pipeline.common import DayFiles
+from pipeline.quality import quiet, roads
 
-GAPS_VERSION = "gaps/0.4.0"
+GAPS_VERSION = "gaps/0.6.0"  # 0.6.0: "roads", quality/roads.json (pipeline/quality/roads.py)
 MIN_DAYS = 14
 MIN_UNOBSERVED = 30
 MIN_ROUTE_TRIPS = 30  # routes with fewer scheduled trips are pooled as "other"
@@ -266,6 +267,38 @@ def model(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def quiet_blocks(days_dir: Path, files: DayFiles | None = None) -> dict[str, dict[str, Any]]:
+    """Each service day's ``events.quiet`` (``pipeline/quality/quiet.py``)."""
+    out = {}
+    for m in (files or DayFiles(days_dir)).all():
+        q = (m.get("events") or {}).get("quiet")
+        if q is not None and (m.get("schedule") or {}).get("service_expected", True):
+            out[m["service_date"]] = q
+    return out
+
+
+def road_blocks(
+    days_dir: Path, files: DayFiles | None = None
+) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, str]]]:
+    """Each service day's ``quality/roads/<date>.json``
+    (``pipeline/quality/roads.py``) written with the day file's quality
+    version, and the route names of the latest such day."""
+    out: dict[str, dict[str, Any]] = {}
+    names: dict[str, dict[str, str]] = {}
+    folder = days_dir.parent / roads.ROADS_DIR
+    for m in (files or DayFiles(days_dir)).all():
+        if not (m.get("schedule") or {}).get("service_expected", True):
+            continue
+        path = folder / f"{m['service_date']}.json"
+        if not path.exists():
+            continue
+        r = json.loads(path.read_text())
+        if r.get("quality_version") == m.get("quality_version"):
+            out[m["service_date"]] = r
+            names = m.get("routes") or names
+    return out, names
+
+
 def summarise(days_dir: Path, files: DayFiles | None = None) -> dict[str, Any]:
     every, used = collect(days_dir, files)
     # A trip the feed said was canceled, and that no bus reported, is not a
@@ -295,10 +328,18 @@ def summarise(days_dir: Path, files: DayFiles | None = None) -> dict[str, Any]:
     else:
         out["model"] = model(rows)
         out["model_status"] = "fitted" if out["model"]["converged"] else "fitted, not converged"
+    # Since gaps/0.5.0: where and why the feed goes quiet, over every day.
+    out["quiet"] = quiet.pool(quiet_blocks(days_dir, files))
     return out
 
 
 def write(out: Path, files: DayFiles | None = None) -> dict[str, Any]:
     g = summarise(out / "days", files)
+    # Since gaps/0.6.0: stops buses leave out and the roads they drive, over
+    # every day (quality/roads.json), and a short summary for the site.
+    blocks, names = road_blocks(out / "days", files)
+    full = {"gaps_version": GAPS_VERSION, **roads.pool(blocks, names)}
+    g["roads"] = roads.summary(full)
+    (out / "roads.json").write_text(json.dumps(full, indent=1) + "\n")
     (out / "gaps.json").write_text(json.dumps(g, indent=1) + "\n")
     return g

@@ -523,6 +523,159 @@ Holidays on which Island Transit runs no buses are left out.</p>`
 
 </details>
 
+<details class="more"><summary>Where the feed goes quiet</summary>
+
+Some departures have no time because the feed went quiet near the stop, or
+because the bus stopped reporting before it got there. For each of them our
+script looks at what the bus and the rest of the feed were doing at that
+moment, to find out why.
+
+```{ojs}
+//| echo: false
+guard(() => {
+  const q = gaps?.quiet;
+  if (q == null || !q.departures) return noData();
+  const c = q.by_class ?? {};
+  const andList = xs => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
+  // Number-like keys come back in numeric order: sort by the count.
+  const kept = Object.entries(q.kept_reporting_by_route ?? {}).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+    .slice(0, 3).map(([id]) => routeName(id));
+  const ours = c.our_requests ? `In ${count(c.our_requests)} our own requests to the feed failed while the bus was quiet.`
+    : "Our own requests to the feed never failed during these silences.";
+  const wide = c.feed_wide ? ` In ${count(c.feed_wide)} every bus fell silent at once.`
+    : " The whole feed never went quiet at once, so each silence belonged to one bus.";
+  const PATTERN = {
+    layover: "Buses waiting at the end of the route",
+    rest_of_day: "Buses that stopped reporting for the day",
+    dead_spot: "Buses driving through a spot with no signal",
+    mixed: "Mixed",
+  };
+  const places = (q.places ?? []).slice(0, 8).map(p => ({...p, looks: PATTERN[p.pattern] ?? p.pattern}));
+  const deadSpots = (q.places ?? []).filter(p => p.pattern === "dead_spot").length;
+  return html`
+    <p>Over ${plural(q.days?.length ?? 0, "day")}, ${count(q.departures)} departures at timepoints went
+      untimed this way. In ${count(c.kept_reporting)} of them the bus kept sending its location, but it
+      drove that part of the route in another order, the other way or on another road than the route map
+      we follow, so our script could not match it${kept.length ? `; this happened most often on routes ${andList(kept)}` : ""}.
+      In ${count(c.layover)} the bus went quiet while it waited at the end of its route, and it came back
+      only after it had left. In ${count(c.rest_of_day)} the bus sent nothing more that day, and in
+      ${count(c.along_route)} it went quiet somewhere along the route. ${ours}${wide}</p>
+    <p>When a bus went quiet, its last location was typically ${num(q.first_seen_age_s_median, 1)} seconds
+      old when we first saw it, against ${num(q.all_reports_first_seen_age_s_median_of_days, 1)} seconds for
+      all locations, and the feed kept showing it for about ${count(Math.round(q.last_seen_age_s_median ?? 0))}
+      seconds before it dropped the bus. ${deadSpots ? "" : "No place shows buses losing their signal again and again while they drive."}</p>
+    ${ch.table(places, {
+      caption: "Places where buses went quiet, by the departures we could not time", pageSize: 8,
+      columns: [
+        {key: "stop_name", label: "Near the stop"},
+        {key: "departures", label: "Departures untimed", align: "right", format: count},
+        {key: "spells", label: "Times a bus went quiet", align: "right", format: count},
+        {key: "buses", label: "Buses", align: "right", format: count},
+        {key: "days", label: "Days", align: "right", format: count},
+        {key: "looks", label: "What it looks like"},
+      ],
+    })}`;
+}, "Where the feed goes quiet")
+```
+
+```{ojs}
+//| echo: false
+html`<p>The places are named by the nearest stop. Each day's quiet spells, with the bus, the time
+and where it came back, are under <code>events.quiet</code> in the day files in
+<a href="${DATA_URL}/quality/days"><code>quality/days/</code></a>, and the ranking is under
+<code>quiet</code> in <a href="${DATA_RAW_URL}/quality/gaps.json"><code>quality/gaps.json</code></a>.</p>`
+```
+
+</details>
+
+<details class="more"><summary>Parts of routes buses leave out</summary>
+
+Some departures have no time because the bus left out the part of the route
+the stop is on. Our script compares every bus's locations with the route map
+in Island Transit's schedule file, to see which parts of each route the buses
+really drive. This only measures; it does not change any time we publish.
+
+```{ojs}
+//| echo: false
+guard(() => {
+  const r = gaps?.roads;
+  if (r == null || !(r.skipped_stops ?? []).length) return noData();
+  const km = m => `${num(m / 1000, 1)} km (about ${num(m / 1609.344, 1)} miles)`;
+  const WHAT = {
+    not_driven: "No bus drove it",
+    other_way: "Driven the other way",
+    out_of_order: "Driven in another order",
+  };
+  const stops = r.skipped_stops.slice(0, 8).map(s => ({
+    ...s, where: `${s.route} · ${s.stop_name}`, left: s.skipped_share, near: s.came_near_share,
+  }));
+  // A route with several route maps can list the same stretch once for each: merge those.
+  const merged = new Map();
+  for (const s of r.stretches ?? []) {
+    const where = `${s.route} · ${s.after_stop ?? "the start"} to ${s.before_stop ?? "the end of the route"}`;
+    const key = `${where}|${s.class}`;
+    const m = merged.get(key);
+    if (m) {
+      m.trips_same += s.trips_same;
+      m.trips_seen += s.trips_seen;
+      m.length_m = Math.max(m.length_m, s.length_m);
+      m.twice = m.twice || s.shape_doubles_back_share >= 0.5;
+    } else {
+      merged.set(key, {...s, where, twice: s.shape_doubles_back_share >= 0.5});
+    }
+  }
+  const stretches = [...merged.values()].map(s => ({
+    ...s,
+    long: km(s.length_m),
+    what: WHAT[s.class] ?? s.class,
+    trips: `${count(s.trips_same)} of ${count(s.trips_seen)}`,
+    twice: s.twice ? "Yes" : "",
+  }));
+  const twice = stretches.filter(s => s.twice).length;
+  return html`
+    <p>Over ${plural(r.days?.length ?? 0, "day")}, ${count(r.timepoint_departures_skipped)} departures at
+      timepoints went untimed because the bus left out that part of the route.
+      ${count(r.skipped_every_trip)} stops were left out on nearly every trip. For each stop we also check
+      whether the bus came within 100 meters (about 330 feet) of it. When it did, the stop sits at the edge
+      of a stretch the bus left out, and the bus most likely passed it.</p>
+    ${ch.table(stops, {
+      caption: "Stops buses left out most often", pageSize: 8,
+      columns: [
+        {key: "where", label: "Route and stop"},
+        {key: "skipped", label: "Trips left out", align: "right", format: count},
+        {key: "left", label: "Share of trips", align: "right", format: v => pct(v)},
+        {key: "near", label: "Bus came near", align: "right", format: v => pct(v)},
+      ],
+    })}
+    <p>These are the stretches of 500 meters (about a third of a mile) or more where buses do not follow
+      the route map.${twice ? ` In ${twice === 1 ? "one" : count(twice)} of them the map draws the same
+      road twice, out and back, while the buses drive it once.` : ""}</p>
+    ${ch.table(stretches, {
+      caption: "Stretches of route maps buses do not follow", pageSize: 15,
+      columns: [
+        {key: "where", label: "Route, between stops"},
+        {key: "long", label: "Length"},
+        {key: "what", label: "What buses did"},
+        {key: "trips", label: "Trips", align: "right"},
+        {key: "twice", label: "Map draws the road twice"},
+      ],
+    })}
+    <p>Since November 29, 2026, our script gives a stop a time only when the bus came within 100 meters
+      of it, and it times a stop it first thought was left out when the bus did pass that close. A stop the
+      guide marks as served on request, which the bus never came near, is not counted as a scheduled
+      departure at all, because nobody asked for it.</p>`;
+}, "Parts of routes buses leave out")
+```
+
+```{ojs}
+//| echo: false
+html`<p>Every stop, stretch and trip is in
+<a href="${DATA_RAW_URL}/quality/roads.json"><code>quality/roads.json</code></a>, and each day's
+measures are in <a href="${DATA_URL}/quality/roads"><code>quality/roads/</code></a>, one file a day.</p>`
+```
+
+</details>
+
 <details class="more"><summary>All days</summary>
 
 ```{ojs}
