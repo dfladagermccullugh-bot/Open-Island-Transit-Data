@@ -1,5 +1,5 @@
 {
- "gaps_version": "gaps/0.5.0",
+ "gaps_version": "gaps/0.6.0",
  "days": [
   "2026-11-19",
   "2026-11-20",
@@ -1323,6 +1323,676 @@
   "params": {
    "dead_spot_min": 3,
    "moved_m": 500.0
+  }
+ },
+ "roads": {
+  "days": [
+   "2026-11-21",
+   "2026-11-22",
+   "2026-11-23",
+   "2026-11-24",
+   "2026-11-25",
+   "2026-11-27"
+  ],
+  "stop_events_skipped": 1520,
+  "timepoint_departures_skipped": 390,
+  "skipped_every_trip": 9,
+  "skipped_stops": [
+   {
+    "route": "60",
+    "stop_id": "197276",
+    "stop_name": "Maxwelton Rd at Castle Park",
+    "is_timepoint": false,
+    "tracked": 136,
+    "skipped": 83,
+    "skipped_share": 0.6103,
+    "came_near": 133,
+    "came_near_share": 0.9779,
+    "timed_not_near": 0,
+    "pattern": "some_trips"
+   },
+   {
+    "route": "1C",
+    "stop_id": "178124",
+    "stop_name": "Cama Beach",
+    "is_timepoint": true,
+    "tracked": 78,
+    "skipped": 77,
+    "skipped_share": 0.9872,
+    "came_near": 0,
+    "came_near_share": 0.0,
+    "timed_not_near": 0,
+    "pattern": "every_trip"
+   },
+   {
+    "route": "1C",
+    "stop_id": "178230",
+    "stop_name": "Monticello Dr at SW Camano",
+    "is_timepoint": false,
+    "tracked": 78,
+    "skipped": 77,
+    "skipped_share": 0.9872,
+    "came_near": 74,
+    "came_near_share": 0.9487,
+    "timed_not_near": 0,
+    "pattern": "every_trip"
+   },
+   {
+    "route": "2C",
+    "stop_id": "197215",
+    "stop_name": "E Camano Dr at Garrison Rd",
+    "is_timepoint": false,
+    "tracked": 77,
+    "skipped": 75,
+    "skipped_share": 0.974,
+    "came_near": 3,
+    "came_near_share": 0.039,
+    "timed_not_near": 0,
+    "pattern": "every_trip"
+   },
+   {
+    "route": "2C",
+    "stop_id": "197216",
+    "stop_name": "S Camano Dr at Eagle Ridge Dr",
+    "is_timepoint": false,
+    "tracked": 77,
+    "skipped": 75,
+    "skipped_share": 0.974,
+    "came_near": 0,
+    "came_near_share": 0.0,
+    "timed_not_near": 0,
+    "pattern": "every_trip"
+   },
+   {
+    "route": "2C",
+    "stop_id": "197217",
+    "stop_name": "S Camano Dr at S Bayside Rd",
+    "is_timepoint": false,
+    "tracked": 77,
+    "skipped": 75,
+    "skipped_share": 0.974,
+    "came_near": 0,
+    "came_near_share": 0.0,
+    "timed_not_near": 0,
+    "pattern": "every_trip"
+   },
+   {
+    "route": "2C",
+    "stop_id": "197218",
+    "stop_name": "S Camano Dr at Bernie Rd",
+    "is_timepoint": false,
+    "tracked": 77,
+    "skipped": 75,
+    "skipped_share": 0.974,
+    "came_near": 0,
+    "came_near_share": 0.0,
+    "timed_not_near": 0,
+    "pattern": "every_trip"
+   },
+   {
+    "route": "2C",
+    "stop_id": "197219",
+    "stop_name": "E Camano Dr at Dallman Rd",
+    "is_timepoint": false,
+    "tracked": 77,
+    "skipped": 75,
+    "skipped_share": 0.974,
+    "came_near": 76,
+    "came_near_share": 0.987,
+    "timed_not_near": 0,
+    "pattern": "every_trip"
+   },
+   {
+    "route": "60",
+    "stop_id": "178385",
+    "stop_name": "South Whidbey High School",
+    "is_timepoint": true,
+    "tracked": 136,
+    "skipped": 75,
+    "skipped_share": 0.5515,
+    "came_near": 133,
+    "came_near_share": 0.9779,
+    "timed_not_near": 0,
+    "pattern": "some_trips"
+   },
+   {
+    "route": "2C",
+    "stop_id": "197214",
+    "stop_name": "E Camano Dr at Tyee Store",
+    "is_timepoint": false,
+    "tracked": 77,
+    "skipped": 72,
+    "skipped_share": 0.9351,
+    "came_near": 4,
+    "came_near_share": 0.0519,
+    "timed_not_near": 0,
+    "pattern": "every_trip"
+   },
+   {
+    "route": "2C",
+    "stop_id": "218433",
+    "stop_name": "Russell Rd at Sunrise Blvd",
+    "is_timepoint": true,
+    "tracked": 77,
+    "skipped": 65,
+    "skipped_share": 0.8442,
+    "came_near": 0,
+    "came_near_share": 0.0,
+    "timed_not_near": 0,
+    "pattern": "some_trips"
+   },
+   {
+    "route": "60",
+    "stop_id": "178186",
+    "stop_name": "Humphrey Rd at SR 525",
+    "is_timepoint": false,
+    "tracked": 120,
+    "skipped": 64,
+    "skipped_share": 0.5333,
+    "came_near": 111,
+    "came_near_share": 0.925,
+    "timed_not_near": 2,
+    "pattern": "some_trips"
+   }
+  ],
+  "timed_not_near": 516,
+  "timed_not_near_at_timepoints": 61,
+  "timed_not_near_stops": [
+   {
+    "route": "411W",
+    "stop_id": "178346",
+    "stop_name": "Troxell at Monkey Hill Rd (on request)",
+    "is_timepoint": true,
+    "tracked": 57,
+    "skipped": 28,
+    "skipped_share": 0.4912,
+    "came_near": 8,
+    "came_near_share": 0.1404,
+    "timed_not_near": 20,
+    "pattern": "some_trips"
+   },
+   {
+    "route": "9",
+    "stop_id": "178241",
+    "stop_name": "Barrington Dr at Post Office",
+    "is_timepoint": true,
+    "tracked": 42,
+    "skipped": 0,
+    "skipped_share": 0.0,
+    "came_near": 0,
+    "came_near_share": 0.0,
+    "timed_not_near": 9,
+    "pattern": "rarely"
+   },
+   {
+    "route": "9",
+    "stop_id": "178495",
+    "stop_name": "SE Ireland St at SE 8th Ave",
+    "is_timepoint": true,
+    "tracked": 42,
+    "skipped": 0,
+    "skipped_share": 0.0,
+    "came_near": 0,
+    "came_near_share": 0.0,
+    "timed_not_near": 9,
+    "pattern": "rarely"
+   },
+   {
+    "route": "2C",
+    "stop_id": "178215",
+    "stop_name": "Arrowhead Rd at Chick Rd (Baker View Ln)",
+    "is_timepoint": true,
+    "tracked": 77,
+    "skipped": 0,
+    "skipped_share": 0.0,
+    "came_near": 1,
+    "came_near_share": 0.013,
+    "timed_not_near": 5,
+    "pattern": "rarely"
+   },
+   {
+    "route": "",
+    "stop_id": "218476",
+    "stop_name": "Eastern Dr at Larch Dr",
+    "is_timepoint": true,
+    "tracked": 16,
+    "skipped": 0,
+    "skipped_share": 0.0,
+    "came_near": 12,
+    "came_near_share": 0.75,
+    "timed_not_near": 4,
+    "pattern": "rarely"
+   },
+   {
+    "route": "58",
+    "stop_id": "197281",
+    "stop_name": "Scatchet Head Rd at Bailey Rd",
+    "is_timepoint": true,
+    "tracked": 73,
+    "skipped": 0,
+    "skipped_share": 0.0,
+    "came_near": 64,
+    "came_near_share": 0.8767,
+    "timed_not_near": 4,
+    "pattern": "rarely"
+   },
+   {
+    "route": "6",
+    "stop_id": "178311",
+    "stop_name": "Fort Nugent/West Beach",
+    "is_timepoint": true,
+    "tracked": 52,
+    "skipped": 0,
+    "skipped_share": 0.0,
+    "came_near": 49,
+    "came_near_share": 0.9423,
+    "timed_not_near": 3,
+    "pattern": "rarely"
+   },
+   {
+    "route": "1C",
+    "stop_id": "178215",
+    "stop_name": "Arrowhead Rd at Chick Rd (Baker View Ln)",
+    "is_timepoint": true,
+    "tracked": 78,
+    "skipped": 0,
+    "skipped_share": 0.0,
+    "came_near": 4,
+    "came_near_share": 0.0513,
+    "timed_not_near": 2,
+    "pattern": "rarely"
+   },
+   {
+    "route": "411C",
+    "stop_id": "178287",
+    "stop_name": "Conway",
+    "is_timepoint": true,
+    "tracked": 33,
+    "skipped": 0,
+    "skipped_share": 0.0,
+    "came_near": 32,
+    "came_near_share": 0.9697,
+    "timed_not_near": 1,
+    "pattern": "rarely"
+   },
+   {
+    "route": "58",
+    "stop_id": "178120",
+    "stop_name": "Deer Lake Road at Haven Way",
+    "is_timepoint": true,
+    "tracked": 39,
+    "skipped": 0,
+    "skipped_share": 0.0,
+    "came_near": 38,
+    "came_near_share": 0.9744,
+    "timed_not_near": 1,
+    "pattern": "rarely"
+   },
+   {
+    "route": "58",
+    "stop_id": "197279",
+    "stop_name": "Jewett Rd at Bailey's Store",
+    "is_timepoint": true,
+    "tracked": 19,
+    "skipped": 2,
+    "skipped_share": 0.1053,
+    "came_near": 15,
+    "came_near_share": 0.7895,
+    "timed_not_near": 1,
+    "pattern": "some_trips"
+   },
+   {
+    "route": "6",
+    "stop_id": "178321",
+    "stop_name": "Fort Nugent/West Beach",
+    "is_timepoint": true,
+    "tracked": 58,
+    "skipped": 0,
+    "skipped_share": 0.0,
+    "came_near": 55,
+    "came_near_share": 0.9483,
+    "timed_not_near": 1,
+    "pattern": "rarely"
+   }
+  ],
+  "stretches": [
+   {
+    "route": "1",
+    "shape_id": "74572",
+    "class": "not_driven",
+    "length_m": 2300.0,
+    "after_stop": "SR 525 at Smugglers Cove Rd",
+    "before_stop": "Day Rd at Christenson Rd",
+    "stops_inside": [],
+    "trips_seen": 10,
+    "trips_same": 10,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 0.0
+   },
+   {
+    "route": "1",
+    "shape_id": "74573",
+    "class": "not_driven",
+    "length_m": 1900.0,
+    "after_stop": "Barrington Dr at Walmart",
+    "before_stop": "Harbor Station Transfer Center Bayshore Dr",
+    "stops_inside": [
+     "Barrington Dr at Post Office",
+     "Island County District Court",
+     "SE 8th and Ireland St"
+    ],
+    "trips_seen": 63,
+    "trips_same": 57,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 0.0
+   },
+   {
+    "route": "1",
+    "shape_id": "74574",
+    "class": "not_driven",
+    "length_m": 2300.0,
+    "after_stop": "SR 525 at Smugglers Cove Rd",
+    "before_stop": "Day Rd at Christenson Rd",
+    "stops_inside": [],
+    "trips_seen": 52,
+    "trips_same": 52,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 0.0
+   },
+   {
+    "route": "1",
+    "shape_id": "74579",
+    "class": "not_driven",
+    "length_m": 1900.0,
+    "after_stop": "Barrington Dr at Walmart",
+    "before_stop": "Harbor Station Transfer Center Bayshore Dr",
+    "stops_inside": [
+     "Barrington Dr at Post Office",
+     "Island County District Court",
+     "SE 8th and Ireland St"
+    ],
+    "trips_seen": 8,
+    "trips_same": 8,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 0.0
+   },
+   {
+    "route": "1",
+    "shape_id": "74581",
+    "class": "not_driven",
+    "length_m": 1900.0,
+    "after_stop": "Barrington Dr at Walmart",
+    "before_stop": "Harbor Station Transfer Center Bayshore Dr",
+    "stops_inside": [
+     "Barrington Dr at Post Office",
+     "Island County District Court",
+     "SE 8th and Ireland St"
+    ],
+    "trips_seen": 7,
+    "trips_same": 7,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 0.0
+   },
+   {
+    "route": "1C",
+    "shape_id": "74559",
+    "class": "not_driven",
+    "length_m": 5400.0,
+    "after_stop": "SE Camano Dr at Short Rd",
+    "before_stop": "Camano Dr at Shumway",
+    "stops_inside": [
+     "Russell Rd at Sunrise Blvd"
+    ],
+    "trips_seen": 16,
+    "trips_same": 16,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 0.0185
+   },
+   {
+    "route": "1C",
+    "shape_id": "74559",
+    "class": "not_driven",
+    "length_m": 3900.0,
+    "after_stop": "Camano Plaza at E Camano Dr",
+    "before_stop": null,
+    "stops_inside": [
+     "Arrowhead Rd at Camano Center (Utsalady Elementary School)",
+     "Arrowhead Rd at Chick Rd (Baker View Ln)",
+     "N Arrowhead Rd at East North Camano Dr",
+     "E North Camano Dr at Terry Heights Ln"
+    ],
+    "trips_seen": 16,
+    "trips_same": 16,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 0.3846
+   },
+   {
+    "route": "1C",
+    "shape_id": "74559",
+    "class": "not_driven",
+    "length_m": 3800.0,
+    "after_stop": "Indian Beach",
+    "before_stop": "Monticello Dr at SW Camano",
+    "stops_inside": [
+     "Cama Beach"
+    ],
+    "trips_seen": 16,
+    "trips_same": 16,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 0.7632
+   },
+   {
+    "route": "1C",
+    "shape_id": "74560",
+    "class": "not_driven",
+    "length_m": 8800.0,
+    "after_stop": "SE Camano Dr at Short Rd",
+    "before_stop": "Camano Plaza at E Camano Dr",
+    "stops_inside": [
+     "Russell Rd at Sunrise Blvd"
+    ],
+    "trips_seen": 62,
+    "trips_same": 62,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 0.5909
+   },
+   {
+    "route": "1C",
+    "shape_id": "74560",
+    "class": "not_driven",
+    "length_m": 3900.0,
+    "after_stop": "Camano Plaza at E Camano Dr",
+    "before_stop": null,
+    "stops_inside": [
+     "Arrowhead Rd at Camano Center (Utsalady Elementary School)",
+     "Arrowhead Rd at Chick Rd (Baker View Ln)",
+     "N Arrowhead Rd at East North Camano Dr",
+     "E North Camano Dr at Terry Heights Ln"
+    ],
+    "trips_seen": 62,
+    "trips_same": 59,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 0.3846
+   },
+   {
+    "route": "1C",
+    "shape_id": "74560",
+    "class": "not_driven",
+    "length_m": 3700.0,
+    "after_stop": "Indian Beach",
+    "before_stop": "Monticello Dr at SW Camano",
+    "stops_inside": [
+     "Cama Beach"
+    ],
+    "trips_seen": 62,
+    "trips_same": 62,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 0.7568
+   },
+   {
+    "route": "1C",
+    "shape_id": "74560",
+    "class": "not_driven",
+    "length_m": 2800.0,
+    "after_stop": "Russell Rd at Sunrise Blvd",
+    "before_stop": "Camano Plaza at E Camano Dr",
+    "stops_inside": [],
+    "trips_seen": 62,
+    "trips_same": 59,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 1.0
+   },
+   {
+    "route": "1C",
+    "shape_id": "74560",
+    "class": "other_way",
+    "length_m": 1400.0,
+    "after_stop": "Russell Rd at Sunrise Blvd",
+    "before_stop": "Camano Plaza at E Camano Dr",
+    "stops_inside": [],
+    "trips_seen": 62,
+    "trips_same": 53,
+    "same_every_trip": false,
+    "shape_doubles_back_share": 0.0
+   },
+   {
+    "route": "2C",
+    "shape_id": "74563",
+    "class": "not_driven",
+    "length_m": 10800.0,
+    "after_stop": "E Camano Dr at Shuksan Dr",
+    "before_stop": "E Camano Dr at Dallman Rd",
+    "stops_inside": [
+     "E Camano Dr at Tyee Store",
+     "E Camano Dr at Garrison Rd",
+     "S Camano Dr at Eagle Ridge Dr",
+     "S Camano Dr at S Bayside Rd",
+     "S Camano Dr at Bernie Rd"
+    ],
+    "trips_seen": 77,
+    "trips_same": 77,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 0.0093
+   },
+   {
+    "route": "2C",
+    "shape_id": "74563",
+    "class": "not_driven",
+    "length_m": 5400.0,
+    "after_stop": "SE Camano Dr at Short Rd",
+    "before_stop": "Camano Dr at Shumway",
+    "stops_inside": [
+     "Russell Rd at Sunrise Blvd"
+    ],
+    "trips_seen": 77,
+    "trips_same": 77,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 0.0
+   },
+   {
+    "route": "2C",
+    "shape_id": "74563",
+    "class": "not_driven",
+    "length_m": 3900.0,
+    "after_stop": "Camano Dr at Shumway",
+    "before_stop": null,
+    "stops_inside": [
+     "Arrowhead Rd at Camano Center (Utsalady Elementary School)",
+     "Arrowhead Rd at Chick Rd (Baker View Ln)",
+     "N Arrowhead Rd at East North Camano Dr",
+     "E North Camano Dr at Terry Heights Ln"
+    ],
+    "trips_seen": 77,
+    "trips_same": 76,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 0.0
+   },
+   {
+    "route": "4",
+    "shape_id": "74606",
+    "class": "not_driven",
+    "length_m": 2000.0,
+    "after_stop": "SR 20 at Northgate Dr",
+    "before_stop": "SR 20 at Ducken Rd",
+    "stops_inside": [
+     "Troxell at Monkey Hill Rd (on request)"
+    ],
+    "trips_seen": 5,
+    "trips_same": 5,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 0.85
+   },
+   {
+    "route": "412",
+    "shape_id": "74598",
+    "class": "not_driven",
+    "length_m": 500.0,
+    "after_stop": "92nd Ave at 532",
+    "before_stop": "Terry's Corner",
+    "stops_inside": [],
+    "trips_seen": 14,
+    "trips_same": 13,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 0.0
+   },
+   {
+    "route": "6",
+    "shape_id": "74591",
+    "class": "not_driven",
+    "length_m": 500.0,
+    "after_stop": "Engle Rd at Hill Rd",
+    "before_stop": "Engle Rd at Fort Casey State Park",
+    "stops_inside": [],
+    "trips_seen": 57,
+    "trips_same": 56,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 1.0
+   },
+   {
+    "route": "60",
+    "shape_id": "74595",
+    "class": "not_driven",
+    "length_m": 900.0,
+    "after_stop": "Clinton Park & Ride at Deer Lake Rd",
+    "before_stop": "Humphrey Rd at SR 525",
+    "stops_inside": [
+     "Central Ave at Berg Rd",
+     "Humphrey Road Park & Ride"
+    ],
+    "trips_seen": 113,
+    "trips_same": 105,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 0.0
+   },
+   {
+    "route": "9",
+    "shape_id": "74600",
+    "class": "not_driven",
+    "length_m": 2000.0,
+    "after_stop": "Walmart at Erie St",
+    "before_stop": null,
+    "stops_inside": [
+     "Barrington Dr at Post Office",
+     "SE Ireland St at SE 8th Ave",
+     "Midway Blvd at SE 9th St"
+    ],
+    "trips_seen": 39,
+    "trips_same": 39,
+    "same_every_trip": true,
+    "shape_doubles_back_share": 0.0
+   }
+  ],
+  "metres": {
+   "driven": 1454090.6,
+   "varies": 86330.5,
+   "not_driven": 72100.0,
+   "out_of_order": 200.0,
+   "other_way": 1600.0,
+   "few_trips": 82760.9
+  },
+  "params": {
+   "summary_stops": 12,
+   "summary_stretch_m": 500.0
   }
  }
 }
