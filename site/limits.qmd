@@ -132,6 +132,15 @@ we follow. Most of the others happened while a bus waited at the end of its
 route, where its tracker often goes quiet until the bus has pulled out. The
 Data quality page shows where this happens.
 
+We also compare the roads the buses really drive with the route maps in the
+schedule file. On some Camano routes and on route 9 in Oak Harbor, whole
+stretches of the map are never driven, and on route 60 the map draws one road
+twice where the buses drive it once. So some stops count as left out only
+because the map and the road disagree. A few stops get a time drawn across a
+stretch the bus left out. We measure all of this on the Data quality page and
+change nothing until Island Transit tells us which roads each route should
+use.
+
 ```{ojs}
 //| echo: false
 hc?.untimed ? html`<p>Why ${count(hc.untimed.departures)} departures weren't timed over the last ${say(hc?.days, count)} days with service:</p>${reasonBars(hc.untimed)}` : html``

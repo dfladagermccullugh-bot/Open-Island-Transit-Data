@@ -35,9 +35,9 @@ from typing import Any
 import numpy as np
 
 from pipeline.common import DayFiles
-from pipeline.quality import quiet
+from pipeline.quality import quiet, roads
 
-GAPS_VERSION = "gaps/0.5.0"  # 0.5.0: "quiet" (pipeline/quality/quiet.py::pool)
+GAPS_VERSION = "gaps/0.6.0"  # 0.6.0: "roads", quality/roads.json (pipeline/quality/roads.py)
 MIN_DAYS = 14
 MIN_UNOBSERVED = 30
 MIN_ROUTE_TRIPS = 30  # routes with fewer scheduled trips are pooled as "other"
@@ -277,6 +277,22 @@ def quiet_blocks(days_dir: Path, files: DayFiles | None = None) -> dict[str, dic
     return out
 
 
+def road_blocks(
+    days_dir: Path, files: DayFiles | None = None
+) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, str]]]:
+    """Each service day's ``events`` block that has ``skipped`` and
+    ``driven`` (``pipeline/quality/roads.py``), and the route names of the
+    latest such day."""
+    out: dict[str, dict[str, Any]] = {}
+    names: dict[str, dict[str, str]] = {}
+    for m in (files or DayFiles(days_dir)).all():
+        ev = m.get("events") or {}
+        if "driven" in ev and (m.get("schedule") or {}).get("service_expected", True):
+            out[m["service_date"]] = ev
+            names = m.get("routes") or names
+    return out, names
+
+
 def summarise(days_dir: Path, files: DayFiles | None = None) -> dict[str, Any]:
     every, used = collect(days_dir, files)
     # A trip the feed said was canceled, and that no bus reported, is not a
@@ -313,5 +329,11 @@ def summarise(days_dir: Path, files: DayFiles | None = None) -> dict[str, Any]:
 
 def write(out: Path, files: DayFiles | None = None) -> dict[str, Any]:
     g = summarise(out / "days", files)
+    # Since gaps/0.6.0: stops buses leave out and the roads they drive, over
+    # every day (quality/roads.json), and a short summary for the site.
+    blocks, names = road_blocks(out / "days", files)
+    full = {"gaps_version": GAPS_VERSION, **roads.pool(blocks, names)}
+    g["roads"] = roads.summary(full)
+    (out / "roads.json").write_text(json.dumps(full, indent=1) + "\n")
     (out / "gaps.json").write_text(json.dumps(g, indent=1) + "\n")
     return g

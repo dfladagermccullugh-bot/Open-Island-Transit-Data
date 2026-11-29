@@ -57,7 +57,17 @@ they share a few days of their own vehicle location or departure records;
 (2) did the 36 trips run, and is there a record of canceled trips; (3) what
 the tracker does when a driver switches the bus off or to Not in Service;
 (4) whether the route maps for 1C, 2C, 9 and route 60 northbound near the
-high school match the roads driven.
+high school match the roads driven. DQ3 gives the details to ask about
+(November 29, from positions alone): on 2C, does any trip drive the south
+loop past Tyee Store, Garrison Rd, Eagle Ridge Dr and S Bayside Rd (about
+10.8 km of map no bus drove on 101 of 101 trips), or the Russell Rd at
+Sunrise Blvd loop; on 1C, is Cama Beach served (no bus came within 100
+meters on 102 trips), and the Russell Rd loop; on route 9, do buses drive
+Barrington Dr at Post Office, SE Ireland St and Midway Blvd at the end of
+the loop (the last 2 km of the map, never driven); on route 60 northbound,
+the map runs down Maxwelton Rd, back up and down again near Castle Park,
+where buses drive it once; and on 411W, how often the on-request Troxell at
+Monkey Hill Rd stop is served.
 
 If that brings nothing by about December 11, a request under Washington's
 Public Records Act (RCW 42.56) is the formal route to the same records.

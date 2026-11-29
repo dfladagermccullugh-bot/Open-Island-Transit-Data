@@ -27,7 +27,9 @@ from pipeline.geo import meters_between
 from pipeline.gtfs.schedule import ServiceWindows, Trip
 from pipeline.stats import mean, quantile, rounded, share
 
-QUALITY_VERSION = "quality/0.10.0"  # 0.10.0: events.quiet (pipeline/quality/quiet.py)
+QUALITY_VERSION = (
+    "quality/0.11.0"  # 0.11.0: events.skipped, events.driven (pipeline/quality/roads.py)
+)
 
 
 SLOT_SECONDS = {"vehiclePositions": 20, "tripUpdates": 20, "serviceAlerts": 300}

@@ -588,6 +588,81 @@ and where it came back, are under <code>events.quiet</code> in the day files in
 
 </details>
 
+<details class="more"><summary>Parts of routes buses leave out</summary>
+
+Some departures have no time because the bus left out the part of the route
+the stop is on. Our script compares every bus's locations with the route map
+in Island Transit's schedule file, to see which parts of each route the buses
+really drive. This only measures; it does not change any time we publish.
+
+```{ojs}
+//| echo: false
+guard(() => {
+  const r = gaps?.roads;
+  if (r == null || !(r.skipped_stops ?? []).length) return noData();
+  const km = m => `${num(m / 1000, 1)} km (about ${num(m / 1609.344, 1)} miles)`;
+  const WHAT = {
+    not_driven: "No bus drove it",
+    other_way: "Driven the other way",
+    out_of_order: "Driven in another order",
+  };
+  const stops = r.skipped_stops.slice(0, 8).map(s => ({
+    ...s, where: `${s.route} · ${s.stop_name}`, left: s.skipped_share, near: s.came_near_share,
+  }));
+  const stretches = (r.stretches ?? []).map(s => ({
+    ...s,
+    where: `${s.route} · ${s.after_stop ?? "start"} to ${s.before_stop ?? "end"}`,
+    long: km(s.length_m),
+    what: WHAT[s.class] ?? s.class,
+    trips: `${count(s.trips_same)} of ${count(s.trips_seen)}`,
+    twice: s.shape_doubles_back_share >= 0.5 ? "Yes" : "",
+  }));
+  const twice = stretches.filter(s => s.twice).length;
+  return html`
+    <p>Over ${plural(r.days?.length ?? 0, "day")}, ${count(r.timepoint_departures_skipped)} departures at
+      timepoints went untimed because the bus left out that part of the route.
+      ${count(r.skipped_every_trip)} stops were left out on nearly every trip. For each stop we also check
+      whether the bus came within 100 meters (about 330 feet) of it. When it did, the stop sits at the edge
+      of a stretch the bus left out, and the bus most likely passed it.</p>
+    ${ch.table(stops, {
+      caption: "Stops buses left out most often", pageSize: 8,
+      columns: [
+        {key: "where", label: "Route and stop"},
+        {key: "skipped", label: "Trips left out", align: "right", format: count},
+        {key: "left", label: "Share of trips", align: "right", format: v => pct(v)},
+        {key: "near", label: "Bus came near", align: "right", format: v => pct(v)},
+      ],
+    })}
+    <p>These are the stretches of 500 meters (about a third of a mile) or more where buses do not follow
+      the route map.${twice ? ` In ${twice === 1 ? "one" : count(twice)} of them the map draws the same
+      road twice, out and back, while the buses drive it once.` : ""}</p>
+    ${ch.table(stretches, {
+      caption: "Stretches of route maps buses do not follow", pageSize: 10,
+      columns: [
+        {key: "where", label: "Route, between stops"},
+        {key: "long", label: "Length"},
+        {key: "what", label: "What buses did"},
+        {key: "trips", label: "Trips", align: "right"},
+        {key: "twice", label: "Map draws the road twice"},
+      ],
+    })}
+    <p>In ${count(r.timed_not_near_at_timepoints)} departures at timepoints, our script gave a time at a stop
+      the bus never came within 100 meters of. It timed the stop from two locations on either side of a
+      stretch the bus left out. These times are still counted while we wait for Island Transit's answer
+      about these routes.</p>`;
+}, "Parts of routes buses leave out")
+```
+
+```{ojs}
+//| echo: false
+html`<p>Every stop, stretch and trip is in
+<a href="${DATA_RAW_URL}/quality/roads.json"><code>quality/roads.json</code></a>, and each day's
+measures are under <code>events.skipped</code> and <code>events.driven</code> in the day files in
+<a href="${DATA_URL}/quality/days"><code>quality/days/</code></a>.</p>`
+```
+
+</details>
+
 <details class="more"><summary>All days</summary>
 
 ```{ojs}

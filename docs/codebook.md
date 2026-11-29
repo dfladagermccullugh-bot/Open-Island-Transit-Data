@@ -683,6 +683,49 @@ report of the day, for comparison. `params` records the limits used.
 | `route_ids` | The routes of the untimed departures in the spell |
 | `departures` | How many untimed departures fell in the spell |
 
+Since `quality/0.11.0`, two more blocks describe the parts of routes buses
+leave out and the roads they really drive (`docs/methods.md`, section 2,
+"Parts of routes buses leave out"; `pipeline/quality/roads.py`). Both are
+measurement only: no stop is timed from them.
+
+`events.skipped` has one row per route and stop that a tracked trip passed
+(any status but `no_reports`), as `columns` and `rows`, with
+`stop_events_skipped` and `timepoint_departures_skipped` (the second equals
+`skipped` in `events.stop_coverage.timepoints.not_observed_by_reason`).
+`stop_names` names every stop that was skipped or timed far away.
+
+| `events.skipped` column | Meaning |
+|---|---|
+| `route_id`, `stop_id`, `is_timepoint` | The route and stop, and whether it is a true timepoint on that route |
+| `tracked` | Trips tracked past the stop that day |
+| `skipped` | Of those, trips whose bus tracking found had left out the stretch of shape the stop lies on (status `skipped`) |
+| `came_near` | Trips whose bus came within 100 meters (about 330 feet) of the stop's place on the trip's shape: a position, or the straight line between two positions in a row at most 120 seconds apart. From the positions alone |
+| `skipped_came_near` | Trips counted in both `skipped` and `came_near`: tracking calls the stop left out, but the bus passed close to it |
+| `timed_not_near` | Trips that got a time at the stop (status `observed`) although the bus never came within 100 meters of it |
+| `trip_ids` | The trips in `skipped` |
+
+`events.driven` compares each tracked trip's positions with its published
+shape, from the first to the last report tracking used. `params` records the
+limits. `stop_names` names the stops of the shapes. `shapes` has one entry
+per route and shape: `length_m`; `stops`, each stop's place on the shape as
+`[stop_id, meters along]`; `doubles_back`, a run string (below) with `t` for
+each 100-meter piece whose middle lies within 50 meters (about 160 feet) of
+another part of the same shape at least 300 meters along away (the shape
+draws that road twice); and `trips`, one `[trip_id, vehicle_key, states]`
+per trip. `states` gives each 100-meter piece of the shape a letter, written
+as runs (`w12n3w40` is 12 pieces `w`, 3 `n`, then 40 `w`): `w` the bus drove
+it the shape's way and in the shape's order, `o` it drove it the shape's way
+but at another point of the trip than the shape puts it (out of order), `a`
+it drove it the other way only, `n` not driven (the bus was seen before and
+after and did not pass there), `u` unseen (before the first or after the
+last piece driven, or where the bus sent nothing for more than 120 seconds).
+`off_shape` lists, as `columns` and `rows`, the trip's positions more than
+100 meters from its shape, counted in 250-meter squares by route: `cell_x`
+and `cell_y` (the square), `lat` and `lon` (the mean position),
+`trip_ids`, `positions`, `near_shape` (positions within 100 meters of some
+shape of that day's schedule, often another route's road), and the nearest
+stop (`stop_id`, `stop_name`, `stop_m`).
+
 `quality/daily.csv` has one row per day with the headline figures, rebuilt
 from the day files.
 
@@ -719,6 +762,60 @@ half of its spells are of that class, `dead_spot` when at least half are
 buses that drove on while quiet (`along_route` and back 500 meters, about
 1,600 feet, away or more) and that happened to 3 or more buses on 3 or more
 days, and `mixed` otherwise. `params` records those two limits.
+
+Since `gaps/0.6.0`, `quality/roads.json` pools `events.skipped` and
+`events.driven` over every service day, and `roads` in `quality/gaps.json`
+is its short summary for the site. `quality/roads.json` has `days`,
+`params`, `skipped_stops` and `routes`.
+
+`skipped_stops.rows` lists every route and stop skipped at least once or
+timed far away, most skipped first, with the counts of `events.skipped`
+summed (`tracked`, `skipped`, `came_near`, `skipped_came_near`,
+`timed_not_near`) and as shares (`skipped_share`, `came_near_share`),
+`pattern` (`every_trip` when 90% or more of the tracked trips skipped it,
+`rarely` at 10% or less, `some_trips` between), `days_skipped` and
+`days_tracked`, `by_day` (`[skipped, tracked]` per day), `trips_skipped`
+(each trip id and the days it skipped the stop) and `shape_class_at_stop`
+(the class, below, of the piece of shape the stop lies on, counted in trips).
+
+`routes` has one entry per route: `route`, `route_name`, `trips` (trips
+tracked over every day), `metres` (meters of shape in each class),
+`off_shape_places` and `off_shape_scattered`, and `shapes`. Each shape gives
+`length_m`, `trips` and `metres`, and `stretches`: runs of 200 meters or more
+of pieces of one class other than `driven`. A piece's class comes from the
+trips that saw it (`w`, `o`, `a` or `n`): `few_trips` when fewer than 5 did;
+`driven` when 90% or more drove it in order; `not_driven` when 10% or less
+drove it in any way; `out_of_order` when half or more drove it out of order;
+`other_way` when half or more drove it the other way; `varies` otherwise.
+
+| `stretches` field | Meaning |
+|---|---|
+| `from_m`, `to_m`, `length_m`, `class` | Where the stretch lies along the shape, in meters, and its class |
+| `trips_seen` | Trips that saw at least one piece of it |
+| `trips_drove`, `trips_out_of_order`, `trips_other_way`, `trips_left_out` | What each of those trips did over most of the stretch |
+| `same_every_trip` | True when 90% or more of those trips did the same |
+| `shape_doubles_back_share` | Share of its pieces where the shape draws the same road twice (`doubles_back`) |
+| `stops_inside` | Stops whose place on the shape lies in it |
+| `after_stop`, `before_stop` | The last stop at or before it and the first at or after it |
+| `by_day` | `[trips that drove it, trips that saw it]` per day |
+| `trips_that_drove` | For a `varies` stretch, `[day, trip_id]` of each trip that drove it |
+
+`off_shape_places` joins touching squares of `events.driven.off_shape`
+(over every day) into places, listed when 3 or more trips on 2 or more days
+drove there: the mean `lat` and `lon`, `squares`, `positions`, `trips`,
+`days`, `trips_share` (of the route's tracked trips),
+`near_another_shape_share`, `kind` (`another_route_road` when half or more
+of the positions lie near some shape, `no_shape` otherwise), the
+`nearest_stop` and `nearest_stop_m`, and `at_route_end` (the nearest stop
+begins or ends one of the route's shapes and is within 300 meters).
+`off_shape_scattered` counts the rest.
+
+`roads` in `quality/gaps.json` repeats the totals, the 12 stops skipped
+most (`skipped_stops`), the 12 stops timed most often although the bus never
+came near (`timed_not_near_stops`, timepoints first), with
+`timed_not_near` and `timed_not_near_at_timepoints`, every stretch of 500
+meters or more that is not `varies` (`stretches`) and the meters of shape in
+each class over every route (`metres`).
 
 | `daily.csv` column | Meaning |
 |---|---|
