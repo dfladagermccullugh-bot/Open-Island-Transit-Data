@@ -11,8 +11,8 @@
   "2026-11-27"
  ],
  "skipped_stops": {
-  "stop_events_skipped": 1563,
-  "timepoint_departures_skipped": 175,
+  "stop_events_skipped": 1469,
+  "timepoint_departures_skipped": 76,
   "rows": [
    {
     "route_id": "6737",
@@ -27,7 +27,7 @@
     "came_near_share": 0.0,
     "skipped_came_near": 0,
     "timed_not_near": 0,
-    "on_request": 73,
+    "on_request": 94,
     "pattern": "every_trip",
     "days_skipped": 8,
     "days_tracked": 8,
@@ -878,11 +878,11 @@
     "stop_name": "E Camano Dr at Garrison Rd",
     "is_timepoint": false,
     "tracked": 101,
-    "skipped": 93,
-    "skipped_share": 0.9208,
+    "skipped": 91,
+    "skipped_share": 0.901,
     "came_near": 5,
     "came_near_share": 0.0495,
-    "skipped_came_near": 2,
+    "skipped_came_near": 0,
     "timed_not_near": 0,
     "on_request": 0,
     "pattern": "every_trip",
@@ -894,7 +894,7 @@
       8
      ],
      "2026-11-20": [
-      15,
+      13,
       16
      ],
      "2026-11-21": [
@@ -967,14 +967,12 @@
       "2026-11-27"
      ],
      "1155063": [
-      "2026-11-20",
       "2026-11-23",
       "2026-11-24",
       "2026-11-27"
      ],
      "1155064": [
       "2026-11-19",
-      "2026-11-20",
       "2026-11-23",
       "2026-11-24",
       "2026-11-27"
@@ -1301,7 +1299,7 @@
     "came_near_share": 0.0,
     "skipped_came_near": 0,
     "timed_not_near": 0,
-    "on_request": 59,
+    "on_request": 80,
     "pattern": "some_trips",
     "days_skipped": 6,
     "days_tracked": 8,
@@ -1474,7 +1472,7 @@
     "came_near_share": 0.0099,
     "skipped_came_near": 0,
     "timed_not_near": 0,
-    "on_request": 65,
+    "on_request": 84,
     "pattern": "some_trips",
     "days_skipped": 8,
     "days_tracked": 8,
@@ -1867,7 +1865,7 @@
     "came_near": 18,
     "came_near_share": 0.1146,
     "skipped_came_near": 0,
-    "timed_not_near": 13,
+    "timed_not_near": 0,
     "on_request": 0,
     "pattern": "some_trips",
     "days_skipped": 8,
@@ -2070,7 +2068,7 @@
     "came_near": 18,
     "came_near_share": 0.1146,
     "skipped_came_near": 0,
-    "timed_not_near": 13,
+    "timed_not_near": 0,
     "on_request": 0,
     "pattern": "some_trips",
     "days_skipped": 8,
@@ -2262,190 +2260,29 @@
     }
    },
    {
-    "route_id": "7914",
-    "route": "2C",
-    "stop_id": "178277",
-    "stop_name": "Camano Dr at Shumway",
-    "is_timepoint": false,
-    "tracked": 101,
-    "skipped": 62,
-    "skipped_share": 0.6139,
-    "came_near": 100,
-    "came_near_share": 0.9901,
-    "skipped_came_near": 62,
-    "timed_not_near": 0,
-    "on_request": 0,
-    "pattern": "some_trips",
-    "days_skipped": 8,
-    "days_tracked": 8,
-    "by_day": {
-     "2026-11-19": [
-      6,
-      8
-     ],
-     "2026-11-20": [
-      13,
-      16
-     ],
-     "2026-11-21": [
-      2,
-      7
-     ],
-     "2026-11-22": [
-      4,
-      7
-     ],
-     "2026-11-23": [
-      10,
-      16
-     ],
-     "2026-11-24": [
-      9,
-      16
-     ],
-     "2026-11-25": [
-      7,
-      16
-     ],
-     "2026-11-27": [
-      11,
-      15
-     ]
-    },
-    "trips_skipped": {
-     "1155057": [
-      "2026-11-20",
-      "2026-11-23",
-      "2026-11-24",
-      "2026-11-25",
-      "2026-11-27"
-     ],
-     "1155058": [
-      "2026-11-20",
-      "2026-11-25"
-     ],
-     "1155059": [
-      "2026-11-20",
-      "2026-11-24",
-      "2026-11-27"
-     ],
-     "1155060": [
-      "2026-11-19",
-      "2026-11-20",
-      "2026-11-23",
-      "2026-11-24",
-      "2026-11-25",
-      "2026-11-27"
-     ],
-     "1155061": [
-      "2026-11-20",
-      "2026-11-23",
-      "2026-11-24",
-      "2026-11-25",
-      "2026-11-27"
-     ],
-     "1155062": [
-      "2026-11-23",
-      "2026-11-24",
-      "2026-11-25",
-      "2026-11-27"
-     ],
-     "1155063": [
-      "2026-11-20",
-      "2026-11-23",
-      "2026-11-27"
-     ],
-     "1155064": [
-      "2026-11-19",
-      "2026-11-20",
-      "2026-11-23",
-      "2026-11-25",
-      "2026-11-27"
-     ],
-     "1155065": [
-      "2026-11-19",
-      "2026-11-20",
-      "2026-11-23",
-      "2026-11-24",
-      "2026-11-27"
-     ],
-     "1155066": [
-      "2026-11-20",
-      "2026-11-24",
-      "2026-11-27"
-     ],
-     "1155067": [
-      "2026-11-20",
-      "2026-11-23"
-     ],
-     "1155068": [
-      "2026-11-21"
-     ],
-     "1155070": [
-      "2026-11-22"
-     ],
-     "1155071": [
-      "2026-11-22"
-     ],
-     "1155073": [
-      "2026-11-21"
-     ],
-     "1155075": [
-      "2026-11-22"
-     ],
-     "1155080": [
-      "2026-11-20",
-      "2026-11-23",
-      "2026-11-24",
-      "2026-11-25",
-      "2026-11-27"
-     ],
-     "1155081": [
-      "2026-11-19",
-      "2026-11-20",
-      "2026-11-23",
-      "2026-11-24"
-     ],
-     "1155082": [
-      "2026-11-22"
-     ],
-     "1155084": [
-      "2026-11-19",
-      "2026-11-20",
-      "2026-11-27"
-     ],
-     "1155086": [
-      "2026-11-19"
-     ]
-    },
-    "shape_class_at_stop": {
-     "varies": 101
-    }
-   },
-   {
     "route_id": "7919",
     "route": "411W",
     "stop_id": "178346",
     "stop_name": "Troxell at Monkey Hill Rd (on request)",
     "is_timepoint": true,
     "tracked": 76,
-    "skipped": 59,
-    "skipped_share": 0.7763,
+    "skipped": 63,
+    "skipped_share": 0.8289,
     "came_near": 10,
     "came_near_share": 0.1316,
     "skipped_came_near": 0,
-    "timed_not_near": 4,
-    "on_request": 45,
+    "timed_not_near": 0,
+    "on_request": 61,
     "pattern": "some_trips",
     "days_skipped": 7,
     "days_tracked": 7,
     "by_day": {
      "2026-11-19": [
-      4,
+      5,
       6
      ],
      "2026-11-20": [
-      8,
+      11,
       13
      ],
      "2026-11-21": [
@@ -2477,6 +2314,7 @@
       "2026-11-27"
      ],
      "1155401": [
+      "2026-11-20",
       "2026-11-23",
       "2026-11-24",
       "2026-11-25",
@@ -2504,6 +2342,7 @@
       "2026-11-27"
      ],
      "1155405": [
+      "2026-11-20",
       "2026-11-23",
       "2026-11-24",
       "2026-11-27"
@@ -2514,6 +2353,7 @@
       "2026-11-27"
      ],
      "1155407": [
+      "2026-11-19",
       "2026-11-20",
       "2026-11-23",
       "2026-11-24",
@@ -2544,6 +2384,7 @@
      ],
      "1155414": [
       "2026-11-19",
+      "2026-11-20",
       "2026-11-23",
       "2026-11-24",
       "2026-11-25",
@@ -2565,6 +2406,156 @@
     }
    },
    {
+    "route_id": "7914",
+    "route": "2C",
+    "stop_id": "178277",
+    "stop_name": "Camano Dr at Shumway",
+    "is_timepoint": false,
+    "tracked": 101,
+    "skipped": 53,
+    "skipped_share": 0.5248,
+    "came_near": 100,
+    "came_near_share": 0.9901,
+    "skipped_came_near": 53,
+    "timed_not_near": 0,
+    "on_request": 0,
+    "pattern": "some_trips",
+    "days_skipped": 8,
+    "days_tracked": 8,
+    "by_day": {
+     "2026-11-19": [
+      3,
+      8
+     ],
+     "2026-11-20": [
+      7,
+      16
+     ],
+     "2026-11-21": [
+      2,
+      7
+     ],
+     "2026-11-22": [
+      4,
+      7
+     ],
+     "2026-11-23": [
+      10,
+      16
+     ],
+     "2026-11-24": [
+      9,
+      16
+     ],
+     "2026-11-25": [
+      7,
+      16
+     ],
+     "2026-11-27": [
+      11,
+      15
+     ]
+    },
+    "trips_skipped": {
+     "1155057": [
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-27"
+     ],
+     "1155058": [
+      "2026-11-20",
+      "2026-11-25"
+     ],
+     "1155059": [
+      "2026-11-24",
+      "2026-11-27"
+     ],
+     "1155060": [
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-27"
+     ],
+     "1155061": [
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-27"
+     ],
+     "1155062": [
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-27"
+     ],
+     "1155063": [
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-27"
+     ],
+     "1155064": [
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-25",
+      "2026-11-27"
+     ],
+     "1155065": [
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-27"
+     ],
+     "1155066": [
+      "2026-11-24",
+      "2026-11-27"
+     ],
+     "1155067": [
+      "2026-11-20",
+      "2026-11-23"
+     ],
+     "1155068": [
+      "2026-11-21"
+     ],
+     "1155070": [
+      "2026-11-22"
+     ],
+     "1155071": [
+      "2026-11-22"
+     ],
+     "1155073": [
+      "2026-11-21"
+     ],
+     "1155075": [
+      "2026-11-22"
+     ],
+     "1155080": [
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-27"
+     ],
+     "1155081": [
+      "2026-11-19",
+      "2026-11-23",
+      "2026-11-24"
+     ],
+     "1155082": [
+      "2026-11-22"
+     ],
+     "1155084": [
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-27"
+     ]
+    },
+    "shape_class_at_stop": {
+     "varies": 101
+    }
+   },
+   {
     "route_id": "7919",
     "route": "411W",
     "stop_id": "178190",
@@ -2576,7 +2567,7 @@
     "came_near": 9,
     "came_near_share": 0.1184,
     "skipped_came_near": 0,
-    "timed_not_near": 4,
+    "timed_not_near": 0,
     "on_request": 0,
     "pattern": "some_trips",
     "days_skipped": 7,
@@ -2685,440 +2676,6 @@
     },
     "shape_class_at_stop": {
      "varies": 76
-    }
-   },
-   {
-    "route_id": "6737",
-    "route": "1C",
-    "stop_id": "178230",
-    "stop_name": "Monticello Dr at SW Camano",
-    "is_timepoint": false,
-    "tracked": 102,
-    "skipped": 26,
-    "skipped_share": 0.2549,
-    "came_near": 95,
-    "came_near_share": 0.9314,
-    "skipped_came_near": 22,
-    "timed_not_near": 0,
-    "on_request": 0,
-    "pattern": "some_trips",
-    "days_skipped": 5,
-    "days_tracked": 8,
-    "by_day": {
-     "2026-11-19": [
-      7,
-      8
-     ],
-     "2026-11-20": [
-      15,
-      16
-     ],
-     "2026-11-21": [
-      0,
-      8
-     ],
-     "2026-11-22": [
-      0,
-      8
-     ],
-     "2026-11-23": [
-      0,
-      14
-     ],
-     "2026-11-24": [
-      1,
-      16
-     ],
-     "2026-11-25": [
-      2,
-      16
-     ],
-     "2026-11-27": [
-      1,
-      16
-     ]
-    },
-    "trips_skipped": {
-     "1154991": [
-      "2026-11-20"
-     ],
-     "1154992": [
-      "2026-11-20"
-     ],
-     "1154993": [
-      "2026-11-20"
-     ],
-     "1154994": [
-      "2026-11-20"
-     ],
-     "1154995": [
-      "2026-11-20"
-     ],
-     "1154996": [
-      "2026-11-19",
-      "2026-11-20"
-     ],
-     "1154997": [
-      "2026-11-19",
-      "2026-11-20"
-     ],
-     "1154998": [
-      "2026-11-20"
-     ],
-     "1154999": [
-      "2026-11-20"
-     ],
-     "1155000": [
-      "2026-11-20"
-     ],
-     "1155001": [
-      "2026-11-20"
-     ],
-     "1155002": [
-      "2026-11-19",
-      "2026-11-20",
-      "2026-11-25"
-     ],
-     "1155003": [
-      "2026-11-19",
-      "2026-11-20"
-     ],
-     "1155004": [
-      "2026-11-19",
-      "2026-11-20"
-     ],
-     "1155005": [
-      "2026-11-19",
-      "2026-11-20"
-     ],
-     "1155006": [
-      "2026-11-19",
-      "2026-11-24",
-      "2026-11-25",
-      "2026-11-27"
-     ]
-    },
-    "shape_class_at_stop": {
-     "varies": 102
-    }
-   },
-   {
-    "route_id": "7914",
-    "route": "2C",
-    "stop_id": "197219",
-    "stop_name": "E Camano Dr at Dallman Rd",
-    "is_timepoint": false,
-    "tracked": 101,
-    "skipped": 25,
-    "skipped_share": 0.2475,
-    "came_near": 99,
-    "came_near_share": 0.9802,
-    "skipped_came_near": 25,
-    "timed_not_near": 0,
-    "on_request": 0,
-    "pattern": "some_trips",
-    "days_skipped": 6,
-    "days_tracked": 8,
-    "by_day": {
-     "2026-11-19": [
-      6,
-      8
-     ],
-     "2026-11-20": [
-      13,
-      16
-     ],
-     "2026-11-21": [
-      0,
-      7
-     ],
-     "2026-11-22": [
-      1,
-      7
-     ],
-     "2026-11-23": [
-      1,
-      16
-     ],
-     "2026-11-24": [
-      1,
-      16
-     ],
-     "2026-11-25": [
-      3,
-      16
-     ],
-     "2026-11-27": [
-      0,
-      15
-     ]
-    },
-    "trips_skipped": {
-     "1155057": [
-      "2026-11-20"
-     ],
-     "1155058": [
-      "2026-11-20",
-      "2026-11-24"
-     ],
-     "1155059": [
-      "2026-11-20"
-     ],
-     "1155060": [
-      "2026-11-19",
-      "2026-11-20",
-      "2026-11-25"
-     ],
-     "1155061": [
-      "2026-11-20"
-     ],
-     "1155062": [
-      "2026-11-20"
-     ],
-     "1155063": [
-      "2026-11-25"
-     ],
-     "1155064": [
-      "2026-11-19",
-      "2026-11-25"
-     ],
-     "1155065": [
-      "2026-11-19",
-      "2026-11-20"
-     ],
-     "1155066": [
-      "2026-11-20"
-     ],
-     "1155067": [
-      "2026-11-20"
-     ],
-     "1155077": [
-      "2026-11-22"
-     ],
-     "1155080": [
-      "2026-11-20",
-      "2026-11-23"
-     ],
-     "1155081": [
-      "2026-11-19",
-      "2026-11-20"
-     ],
-     "1155084": [
-      "2026-11-19",
-      "2026-11-20"
-     ],
-     "1155086": [
-      "2026-11-19",
-      "2026-11-20"
-     ]
-    },
-    "shape_class_at_stop": {
-     "varies": 101
-    }
-   },
-   {
-    "route_id": "7922",
-    "route": "60",
-    "stop_id": "197276",
-    "stop_name": "Maxwelton Rd at Castle Park",
-    "is_timepoint": false,
-    "tracked": 177,
-    "skipped": 17,
-    "skipped_share": 0.096,
-    "came_near": 174,
-    "came_near_share": 0.9831,
-    "skipped_came_near": 16,
-    "timed_not_near": 0,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 3,
-    "days_tracked": 8,
-    "by_day": {
-     "2026-11-19": [
-      5,
-      13
-     ],
-     "2026-11-20": [
-      11,
-      28
-     ],
-     "2026-11-21": [
-      0,
-      10
-     ],
-     "2026-11-22": [
-      0,
-      10
-     ],
-     "2026-11-23": [
-      0,
-      29
-     ],
-     "2026-11-24": [
-      1,
-      29
-     ],
-     "2026-11-25": [
-      0,
-      29
-     ],
-     "2026-11-27": [
-      0,
-      29
-     ]
-    },
-    "trips_skipped": {
-     "1155562": [
-      "2026-11-20"
-     ],
-     "1155563": [
-      "2026-11-24"
-     ],
-     "1155564": [
-      "2026-11-20"
-     ],
-     "1155567": [
-      "2026-11-19"
-     ],
-     "1155568": [
-      "2026-11-19"
-     ],
-     "1155573": [
-      "2026-11-20"
-     ],
-     "1155574": [
-      "2026-11-20"
-     ],
-     "1155576": [
-      "2026-11-19"
-     ],
-     "1155577": [
-      "2026-11-19",
-      "2026-11-20"
-     ],
-     "1155583": [
-      "2026-11-19"
-     ],
-     "1155584": [
-      "2026-11-20"
-     ],
-     "1155585": [
-      "2026-11-20"
-     ],
-     "1155586": [
-      "2026-11-20"
-     ],
-     "1155587": [
-      "2026-11-20"
-     ],
-     "1155588": [
-      "2026-11-20"
-     ],
-     "1155589": [
-      "2026-11-20"
-     ]
-    },
-    "shape_class_at_stop": {
-     "varies": 177
-    }
-   },
-   {
-    "route_id": "7922",
-    "route": "60",
-    "stop_id": "178385",
-    "stop_name": "South Whidbey High School",
-    "is_timepoint": true,
-    "tracked": 177,
-    "skipped": 14,
-    "skipped_share": 0.0791,
-    "came_near": 174,
-    "came_near_share": 0.9831,
-    "skipped_came_near": 13,
-    "timed_not_near": 0,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 3,
-    "days_tracked": 8,
-    "by_day": {
-     "2026-11-19": [
-      4,
-      13
-     ],
-     "2026-11-20": [
-      9,
-      28
-     ],
-     "2026-11-21": [
-      0,
-      10
-     ],
-     "2026-11-22": [
-      0,
-      10
-     ],
-     "2026-11-23": [
-      0,
-      29
-     ],
-     "2026-11-24": [
-      1,
-      29
-     ],
-     "2026-11-25": [
-      0,
-      29
-     ],
-     "2026-11-27": [
-      0,
-      29
-     ]
-    },
-    "trips_skipped": {
-     "1155563": [
-      "2026-11-24"
-     ],
-     "1155564": [
-      "2026-11-20"
-     ],
-     "1155567": [
-      "2026-11-19"
-     ],
-     "1155568": [
-      "2026-11-19"
-     ],
-     "1155573": [
-      "2026-11-20"
-     ],
-     "1155574": [
-      "2026-11-20"
-     ],
-     "1155576": [
-      "2026-11-19"
-     ],
-     "1155577": [
-      "2026-11-20"
-     ],
-     "1155583": [
-      "2026-11-19"
-     ],
-     "1155584": [
-      "2026-11-20"
-     ],
-     "1155585": [
-      "2026-11-20"
-     ],
-     "1155586": [
-      "2026-11-20"
-     ],
-     "1155587": [
-      "2026-11-20"
-     ],
-     "1155588": [
-      "2026-11-20"
-     ]
-    },
-    "shape_class_at_stop": {
-     "driven": 177
     }
    },
    {
@@ -3198,11 +2755,11 @@
     "stop_name": "Rite-Aid Stanwood",
     "is_timepoint": true,
     "tracked": 51,
-    "skipped": 11,
-    "skipped_share": 0.2157,
+    "skipped": 10,
+    "skipped_share": 0.1961,
     "came_near": 50,
     "came_near_share": 0.9804,
-    "skipped_came_near": 11,
+    "skipped_came_near": 10,
     "timed_not_near": 0,
     "on_request": 0,
     "pattern": "some_trips",
@@ -3214,7 +2771,7 @@
       5
      ],
      "2026-11-20": [
-      3,
+      2,
       9
      ],
      "2026-11-23": [
@@ -3236,7 +2793,6 @@
     },
     "trips_skipped": {
      "1155595": [
-      "2026-11-20",
       "2026-11-23",
       "2026-11-24"
      ],
@@ -3258,87 +2814,6 @@
     "shape_class_at_stop": {
      "driven": 28,
      "varies": 23
-    }
-   },
-   {
-    "route_id": "7919",
-    "route": "411W",
-    "stop_id": "178201",
-    "stop_name": "SR 20 at Ducken Rd",
-    "is_timepoint": true,
-    "tracked": 76,
-    "skipped": 10,
-    "skipped_share": 0.1316,
-    "came_near": 75,
-    "came_near_share": 0.9868,
-    "skipped_came_near": 10,
-    "timed_not_near": 0,
-    "on_request": 0,
-    "pattern": "some_trips",
-    "days_skipped": 2,
-    "days_tracked": 7,
-    "by_day": {
-     "2026-11-19": [
-      2,
-      6
-     ],
-     "2026-11-20": [
-      8,
-      13
-     ],
-     "2026-11-21": [
-      0,
-      5
-     ],
-     "2026-11-23": [
-      0,
-      13
-     ],
-     "2026-11-24": [
-      0,
-      13
-     ],
-     "2026-11-25": [
-      0,
-      13
-     ],
-     "2026-11-27": [
-      0,
-      13
-     ]
-    },
-    "trips_skipped": {
-     "1155402": [
-      "2026-11-20"
-     ],
-     "1155403": [
-      "2026-11-20"
-     ],
-     "1155404": [
-      "2026-11-19",
-      "2026-11-20"
-     ],
-     "1155406": [
-      "2026-11-20"
-     ],
-     "1155407": [
-      "2026-11-20"
-     ],
-     "1155411": [
-      "2026-11-20"
-     ],
-     "1155412": [
-      "2026-11-20"
-     ],
-     "1155413": [
-      "2026-11-20"
-     ],
-     "1155414": [
-      "2026-11-19"
-     ]
-    },
-    "shape_class_at_stop": {
-     "varies": 76
     }
    },
    {
@@ -3433,7 +2908,7 @@
     "came_near": 150,
     "came_near_share": 0.9146,
     "skipped_came_near": 0,
-    "timed_not_near": 1,
+    "timed_not_near": 0,
     "on_request": 0,
     "pattern": "rarely",
     "days_skipped": 5,
@@ -3513,7 +2988,7 @@
     "came_near": 150,
     "came_near_share": 0.9146,
     "skipped_came_near": 0,
-    "timed_not_near": 1,
+    "timed_not_near": 0,
     "on_request": 0,
     "pattern": "rarely",
     "days_skipped": 5,
@@ -3579,71 +3054,6 @@
     },
     "shape_class_at_stop": {
      "driven": 164
-    }
-   },
-   {
-    "route_id": "7916",
-    "route": "412",
-    "stop_id": "218459",
-    "stop_name": "Pacific Ave & Rockefeller Ave - NB",
-    "is_timepoint": false,
-    "tracked": 23,
-    "skipped": 8,
-    "skipped_share": 0.3478,
-    "came_near": 14,
-    "came_near_share": 0.6087,
-    "skipped_came_near": 2,
-    "timed_not_near": 0,
-    "on_request": 0,
-    "pattern": "some_trips",
-    "days_skipped": 5,
-    "days_tracked": 6,
-    "by_day": {
-     "2026-11-19": [
-      1,
-      2
-     ],
-     "2026-11-20": [
-      3,
-      4
-     ],
-     "2026-11-23": [
-      1,
-      4
-     ],
-     "2026-11-24": [
-      1,
-      4
-     ],
-     "2026-11-25": [
-      0,
-      5
-     ],
-     "2026-11-27": [
-      2,
-      4
-     ]
-    },
-    "trips_skipped": {
-     "1155595": [
-      "2026-11-20",
-      "2026-11-23",
-      "2026-11-27"
-     ],
-     "1155596": [
-      "2026-11-20",
-      "2026-11-24",
-      "2026-11-27"
-     ],
-     "1155597": [
-      "2026-11-19"
-     ],
-     "1155599": [
-      "2026-11-20"
-     ]
-    },
-    "shape_class_at_stop": {
-     "varies": 23
     }
    },
    {
@@ -4060,6 +3470,154 @@
     }
    },
    {
+    "route_id": "7914",
+    "route": "2C",
+    "stop_id": "178215",
+    "stop_name": "Arrowhead Rd at Chick Rd (Baker View Ln)",
+    "is_timepoint": true,
+    "tracked": 101,
+    "skipped": 6,
+    "skipped_share": 0.0594,
+    "came_near": 2,
+    "came_near_share": 0.0198,
+    "skipped_came_near": 0,
+    "timed_not_near": 0,
+    "on_request": 6,
+    "pattern": "rarely",
+    "days_skipped": 5,
+    "days_tracked": 8,
+    "by_day": {
+     "2026-11-19": [
+      1,
+      8
+     ],
+     "2026-11-20": [
+      0,
+      16
+     ],
+     "2026-11-21": [
+      0,
+      7
+     ],
+     "2026-11-22": [
+      0,
+      7
+     ],
+     "2026-11-23": [
+      1,
+      16
+     ],
+     "2026-11-24": [
+      1,
+      16
+     ],
+     "2026-11-25": [
+      2,
+      16
+     ],
+     "2026-11-27": [
+      1,
+      15
+     ]
+    },
+    "trips_skipped": {
+     "1155057": [
+      "2026-11-23",
+      "2026-11-27"
+     ],
+     "1155060": [
+      "2026-11-19"
+     ],
+     "1155062": [
+      "2026-11-24"
+     ],
+     "1155064": [
+      "2026-11-25"
+     ],
+     "1155066": [
+      "2026-11-25"
+     ]
+    },
+    "shape_class_at_stop": {
+     "not_driven": 101
+    }
+   },
+   {
+    "route_id": "7914",
+    "route": "2C",
+    "stop_id": "197219",
+    "stop_name": "E Camano Dr at Dallman Rd",
+    "is_timepoint": false,
+    "tracked": 101,
+    "skipped": 6,
+    "skipped_share": 0.0594,
+    "came_near": 99,
+    "came_near_share": 0.9802,
+    "skipped_came_near": 6,
+    "timed_not_near": 0,
+    "on_request": 0,
+    "pattern": "rarely",
+    "days_skipped": 4,
+    "days_tracked": 8,
+    "by_day": {
+     "2026-11-19": [
+      0,
+      8
+     ],
+     "2026-11-20": [
+      0,
+      16
+     ],
+     "2026-11-21": [
+      0,
+      7
+     ],
+     "2026-11-22": [
+      1,
+      7
+     ],
+     "2026-11-23": [
+      1,
+      16
+     ],
+     "2026-11-24": [
+      1,
+      16
+     ],
+     "2026-11-25": [
+      3,
+      16
+     ],
+     "2026-11-27": [
+      0,
+      15
+     ]
+    },
+    "trips_skipped": {
+     "1155058": [
+      "2026-11-24"
+     ],
+     "1155060": [
+      "2026-11-25"
+     ],
+     "1155063": [
+      "2026-11-25"
+     ],
+     "1155064": [
+      "2026-11-25"
+     ],
+     "1155077": [
+      "2026-11-22"
+     ],
+     "1155080": [
+      "2026-11-23"
+     ]
+    },
+    "shape_class_at_stop": {
+     "varies": 101
+    }
+   },
+   {
     "route_id": "7916",
     "route": "412",
     "stop_id": "218452",
@@ -4362,6 +3920,65 @@
     },
     "shape_class_at_stop": {
      "varies": 28
+    }
+   },
+   {
+    "route_id": "7916",
+    "route": "412",
+    "stop_id": "218459",
+    "stop_name": "Pacific Ave & Rockefeller Ave - NB",
+    "is_timepoint": false,
+    "tracked": 23,
+    "skipped": 6,
+    "skipped_share": 0.2609,
+    "came_near": 14,
+    "came_near_share": 0.6087,
+    "skipped_came_near": 0,
+    "timed_not_near": 0,
+    "on_request": 0,
+    "pattern": "some_trips",
+    "days_skipped": 4,
+    "days_tracked": 6,
+    "by_day": {
+     "2026-11-19": [
+      0,
+      2
+     ],
+     "2026-11-20": [
+      2,
+      4
+     ],
+     "2026-11-23": [
+      1,
+      4
+     ],
+     "2026-11-24": [
+      1,
+      4
+     ],
+     "2026-11-25": [
+      0,
+      5
+     ],
+     "2026-11-27": [
+      2,
+      4
+     ]
+    },
+    "trips_skipped": {
+     "1155595": [
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-27"
+     ],
+     "1155596": [
+      "2026-11-20",
+      "2026-11-24",
+      "2026-11-27"
+     ]
+    },
+    "shape_class_at_stop": {
+     "varies": 23
     }
    },
    {
@@ -5163,6 +4780,72 @@
    {
     "route_id": "6737",
     "route": "1C",
+    "stop_id": "178230",
+    "stop_name": "Monticello Dr at SW Camano",
+    "is_timepoint": false,
+    "tracked": 102,
+    "skipped": 5,
+    "skipped_share": 0.049,
+    "came_near": 95,
+    "came_near_share": 0.9314,
+    "skipped_came_near": 1,
+    "timed_not_near": 0,
+    "on_request": 0,
+    "pattern": "rarely",
+    "days_skipped": 4,
+    "days_tracked": 8,
+    "by_day": {
+     "2026-11-19": [
+      1,
+      8
+     ],
+     "2026-11-20": [
+      0,
+      16
+     ],
+     "2026-11-21": [
+      0,
+      8
+     ],
+     "2026-11-22": [
+      0,
+      8
+     ],
+     "2026-11-23": [
+      0,
+      14
+     ],
+     "2026-11-24": [
+      1,
+      16
+     ],
+     "2026-11-25": [
+      2,
+      16
+     ],
+     "2026-11-27": [
+      1,
+      16
+     ]
+    },
+    "trips_skipped": {
+     "1155002": [
+      "2026-11-25"
+     ],
+     "1155006": [
+      "2026-11-19",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-27"
+     ]
+    },
+    "shape_class_at_stop": {
+     "varies": 102
+    }
+   },
+   {
+    "route_id": "6737",
+    "route": "1C",
     "stop_id": "178231",
     "stop_name": "Camano at Chapman Rd",
     "is_timepoint": false,
@@ -5941,76 +5624,6 @@
     }
    },
    {
-    "route_id": "7914",
-    "route": "2C",
-    "stop_id": "178215",
-    "stop_name": "Arrowhead Rd at Chick Rd (Baker View Ln)",
-    "is_timepoint": true,
-    "tracked": 101,
-    "skipped": 5,
-    "skipped_share": 0.0495,
-    "came_near": 2,
-    "came_near_share": 0.0198,
-    "skipped_came_near": 0,
-    "timed_not_near": 1,
-    "on_request": 5,
-    "pattern": "rarely",
-    "days_skipped": 4,
-    "days_tracked": 8,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      8
-     ],
-     "2026-11-20": [
-      0,
-      16
-     ],
-     "2026-11-21": [
-      0,
-      7
-     ],
-     "2026-11-22": [
-      0,
-      7
-     ],
-     "2026-11-23": [
-      1,
-      16
-     ],
-     "2026-11-24": [
-      1,
-      16
-     ],
-     "2026-11-25": [
-      2,
-      16
-     ],
-     "2026-11-27": [
-      1,
-      15
-     ]
-    },
-    "trips_skipped": {
-     "1155057": [
-      "2026-11-23",
-      "2026-11-27"
-     ],
-     "1155062": [
-      "2026-11-24"
-     ],
-     "1155064": [
-      "2026-11-25"
-     ],
-     "1155066": [
-      "2026-11-25"
-     ]
-    },
-    "shape_class_at_stop": {
-     "not_driven": 101
-    }
-   },
-   {
     "route_id": "7924",
     "route": "4",
     "stop_id": "178346",
@@ -6117,67 +5730,6 @@
     },
     "shape_class_at_stop": {
      "driven": 102
-    }
-   },
-   {
-    "route_id": "7916",
-    "route": "412",
-    "stop_id": "218457",
-    "stop_name": "Broadway & California SB",
-    "is_timepoint": false,
-    "tracked": 28,
-    "skipped": 4,
-    "skipped_share": 0.1429,
-    "came_near": 12,
-    "came_near_share": 0.4286,
-    "skipped_came_near": 3,
-    "timed_not_near": 1,
-    "on_request": 0,
-    "pattern": "some_trips",
-    "days_skipped": 3,
-    "days_tracked": 6,
-    "by_day": {
-     "2026-11-19": [
-      1,
-      3
-     ],
-     "2026-11-20": [
-      0,
-      5
-     ],
-     "2026-11-23": [
-      0,
-      5
-     ],
-     "2026-11-24": [
-      2,
-      5
-     ],
-     "2026-11-25": [
-      1,
-      5
-     ],
-     "2026-11-27": [
-      0,
-      5
-     ]
-    },
-    "trips_skipped": {
-     "1155590": [
-      "2026-11-25"
-     ],
-     "1155591": [
-      "2026-11-24"
-     ],
-     "1155592": [
-      "2026-11-24"
-     ],
-     "1155594": [
-      "2026-11-19"
-     ]
-    },
-    "shape_class_at_stop": {
-     "varies": 28
     }
    },
    {
@@ -6681,6 +6233,130 @@
     }
    },
    {
+    "route_id": "6737",
+    "route": "1C",
+    "stop_id": "178215",
+    "stop_name": "Arrowhead Rd at Chick Rd (Baker View Ln)",
+    "is_timepoint": true,
+    "tracked": 102,
+    "skipped": 3,
+    "skipped_share": 0.0294,
+    "came_near": 5,
+    "came_near_share": 0.049,
+    "skipped_came_near": 0,
+    "timed_not_near": 0,
+    "on_request": 3,
+    "pattern": "rarely",
+    "days_skipped": 3,
+    "days_tracked": 8,
+    "by_day": {
+     "2026-11-19": [
+      0,
+      8
+     ],
+     "2026-11-20": [
+      1,
+      16
+     ],
+     "2026-11-21": [
+      0,
+      8
+     ],
+     "2026-11-22": [
+      0,
+      8
+     ],
+     "2026-11-23": [
+      0,
+      14
+     ],
+     "2026-11-24": [
+      1,
+      16
+     ],
+     "2026-11-25": [
+      0,
+      16
+     ],
+     "2026-11-27": [
+      1,
+      16
+     ]
+    },
+    "trips_skipped": {
+     "1154991": [
+      "2026-11-20"
+     ],
+     "1154996": [
+      "2026-11-24"
+     ],
+     "1154998": [
+      "2026-11-27"
+     ]
+    },
+    "shape_class_at_stop": {
+     "not_driven": 102
+    }
+   },
+   {
+    "route_id": "7916",
+    "route": "412",
+    "stop_id": "218457",
+    "stop_name": "Broadway & California SB",
+    "is_timepoint": false,
+    "tracked": 28,
+    "skipped": 3,
+    "skipped_share": 0.1071,
+    "came_near": 12,
+    "came_near_share": 0.4286,
+    "skipped_came_near": 2,
+    "timed_not_near": 0,
+    "on_request": 0,
+    "pattern": "some_trips",
+    "days_skipped": 2,
+    "days_tracked": 6,
+    "by_day": {
+     "2026-11-19": [
+      0,
+      3
+     ],
+     "2026-11-20": [
+      0,
+      5
+     ],
+     "2026-11-23": [
+      0,
+      5
+     ],
+     "2026-11-24": [
+      2,
+      5
+     ],
+     "2026-11-25": [
+      1,
+      5
+     ],
+     "2026-11-27": [
+      0,
+      5
+     ]
+    },
+    "trips_skipped": {
+     "1155590": [
+      "2026-11-25"
+     ],
+     "1155591": [
+      "2026-11-24"
+     ],
+     "1155592": [
+      "2026-11-24"
+     ]
+    },
+    "shape_class_at_stop": {
+     "varies": 28
+    }
+   },
+   {
     "route_id": "7923",
     "route": "58",
     "stop_id": "197277",
@@ -6692,7 +6368,7 @@
     "came_near": 20,
     "came_near_share": 0.6897,
     "skipped_came_near": 0,
-    "timed_not_near": 1,
+    "timed_not_near": 0,
     "on_request": 0,
     "pattern": "some_trips",
     "days_skipped": 3,
@@ -7205,179 +6881,6 @@
     }
    },
    {
-    "route_id": "6737",
-    "route": "1C",
-    "stop_id": "178215",
-    "stop_name": "Arrowhead Rd at Chick Rd (Baker View Ln)",
-    "is_timepoint": true,
-    "tracked": 102,
-    "skipped": 2,
-    "skipped_share": 0.0196,
-    "came_near": 5,
-    "came_near_share": 0.049,
-    "skipped_came_near": 0,
-    "timed_not_near": 1,
-    "on_request": 2,
-    "pattern": "rarely",
-    "days_skipped": 2,
-    "days_tracked": 8,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      8
-     ],
-     "2026-11-20": [
-      0,
-      16
-     ],
-     "2026-11-21": [
-      0,
-      8
-     ],
-     "2026-11-22": [
-      0,
-      8
-     ],
-     "2026-11-23": [
-      0,
-      14
-     ],
-     "2026-11-24": [
-      1,
-      16
-     ],
-     "2026-11-25": [
-      0,
-      16
-     ],
-     "2026-11-27": [
-      1,
-      16
-     ]
-    },
-    "trips_skipped": {
-     "1154996": [
-      "2026-11-24"
-     ],
-     "1154998": [
-      "2026-11-27"
-     ]
-    },
-    "shape_class_at_stop": {
-     "not_driven": 102
-    }
-   },
-   {
-    "route_id": "7916",
-    "route": "412",
-    "stop_id": "178296",
-    "stop_name": "I-5 P&R",
-    "is_timepoint": true,
-    "tracked": 23,
-    "skipped": 2,
-    "skipped_share": 0.087,
-    "came_near": 23,
-    "came_near_share": 1.0,
-    "skipped_came_near": 2,
-    "timed_not_near": 0,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 1,
-    "days_tracked": 6,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      2
-     ],
-     "2026-11-20": [
-      2,
-      4
-     ],
-     "2026-11-23": [
-      0,
-      4
-     ],
-     "2026-11-24": [
-      0,
-      4
-     ],
-     "2026-11-25": [
-      0,
-      5
-     ],
-     "2026-11-27": [
-      0,
-      4
-     ]
-    },
-    "trips_skipped": {
-     "1155595": [
-      "2026-11-20"
-     ],
-     "1155597": [
-      "2026-11-20"
-     ]
-    },
-    "shape_class_at_stop": {
-     "varies": 23
-    }
-   },
-   {
-    "route_id": "7916",
-    "route": "412",
-    "stop_id": "218462",
-    "stop_name": "Broadway & California - NB",
-    "is_timepoint": false,
-    "tracked": 23,
-    "skipped": 2,
-    "skipped_share": 0.087,
-    "came_near": 9,
-    "came_near_share": 0.3913,
-    "skipped_came_near": 0,
-    "timed_not_near": 7,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 2,
-    "days_tracked": 6,
-    "by_day": {
-     "2026-11-19": [
-      1,
-      2
-     ],
-     "2026-11-20": [
-      1,
-      4
-     ],
-     "2026-11-23": [
-      0,
-      4
-     ],
-     "2026-11-24": [
-      0,
-      4
-     ],
-     "2026-11-25": [
-      0,
-      5
-     ],
-     "2026-11-27": [
-      0,
-      4
-     ]
-    },
-    "trips_skipped": {
-     "1155598": [
-      "2026-11-19"
-     ],
-     "1155599": [
-      "2026-11-20"
-     ]
-    },
-    "shape_class_at_stop": {
-     "varies": 23
-    }
-   },
-   {
     "route_id": "7922",
     "route": "60",
     "stop_id": "178167",
@@ -7658,111 +7161,6 @@
     "shape_class_at_stop": {
      "driven": 86,
      "varies": 16
-    }
-   },
-   {
-    "route_id": "7923",
-    "route": "58",
-    "stop_id": "178115",
-    "stop_name": "Cultus Bay Rd at Adobe Rd",
-    "is_timepoint": false,
-    "tracked": 54,
-    "skipped": 1,
-    "skipped_share": 0.0185,
-    "came_near": 50,
-    "came_near_share": 0.9259,
-    "skipped_came_near": 1,
-    "timed_not_near": 1,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 1,
-    "days_tracked": 6,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      5
-     ],
-     "2026-11-20": [
-      1,
-      10
-     ],
-     "2026-11-23": [
-      0,
-      10
-     ],
-     "2026-11-24": [
-      0,
-      10
-     ],
-     "2026-11-25": [
-      0,
-      10
-     ],
-     "2026-11-27": [
-      0,
-      9
-     ]
-    },
-    "trips_skipped": {
-     "1155633": [
-      "2026-11-20"
-     ]
-    },
-    "shape_class_at_stop": {
-     "driven": 25,
-     "varies": 29
-    }
-   },
-   {
-    "route_id": "7923",
-    "route": "58",
-    "stop_id": "197280",
-    "stop_name": "Bailey Rd at Cultus Bay Rd",
-    "is_timepoint": false,
-    "tracked": 29,
-    "skipped": 1,
-    "skipped_share": 0.0345,
-    "came_near": 28,
-    "came_near_share": 0.9655,
-    "skipped_came_near": 1,
-    "timed_not_near": 0,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 1,
-    "days_tracked": 6,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      5
-     ],
-     "2026-11-20": [
-      1,
-      5
-     ],
-     "2026-11-23": [
-      0,
-      5
-     ],
-     "2026-11-24": [
-      0,
-      5
-     ],
-     "2026-11-25": [
-      0,
-      5
-     ],
-     "2026-11-27": [
-      0,
-      4
-     ]
-    },
-    "trips_skipped": {
-     "1155633": [
-      "2026-11-20"
-     ]
-    },
-    "shape_class_at_stop": {
-     "driven": 29
     }
    },
    {
@@ -8092,6 +7490,66 @@
    {
     "route_id": "7922",
     "route": "60",
+    "stop_id": "178385",
+    "stop_name": "South Whidbey High School",
+    "is_timepoint": true,
+    "tracked": 177,
+    "skipped": 1,
+    "skipped_share": 0.0056,
+    "came_near": 174,
+    "came_near_share": 0.9831,
+    "skipped_came_near": 0,
+    "timed_not_near": 0,
+    "on_request": 0,
+    "pattern": "rarely",
+    "days_skipped": 1,
+    "days_tracked": 8,
+    "by_day": {
+     "2026-11-19": [
+      0,
+      13
+     ],
+     "2026-11-20": [
+      0,
+      28
+     ],
+     "2026-11-21": [
+      0,
+      10
+     ],
+     "2026-11-22": [
+      0,
+      10
+     ],
+     "2026-11-23": [
+      0,
+      29
+     ],
+     "2026-11-24": [
+      1,
+      29
+     ],
+     "2026-11-25": [
+      0,
+      29
+     ],
+     "2026-11-27": [
+      0,
+      29
+     ]
+    },
+    "trips_skipped": {
+     "1155563": [
+      "2026-11-24"
+     ]
+    },
+    "shape_class_at_stop": {
+     "driven": 177
+    }
+   },
+   {
+    "route_id": "7922",
+    "route": "60",
     "stop_id": "178414",
     "stop_name": "SR 525 at Useless Bay",
     "is_timepoint": false,
@@ -8150,69 +7608,21 @@
     }
    },
    {
-    "route_id": "9432",
-    "route": "",
-    "stop_id": "218488",
-    "stop_name": "Taylor Rd at Fakkema Rd",
+    "route_id": "7922",
+    "route": "60",
+    "stop_id": "197276",
+    "stop_name": "Maxwelton Rd at Castle Park",
     "is_timepoint": false,
-    "tracked": 24,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 21,
-    "came_near_share": 0.875,
+    "tracked": 177,
+    "skipped": 1,
+    "skipped_share": 0.0056,
+    "came_near": 174,
+    "came_near_share": 0.9831,
     "skipped_came_near": 0,
-    "timed_not_near": 1,
+    "timed_not_near": 0,
     "on_request": 0,
     "pattern": "rarely",
-    "days_skipped": 0,
-    "days_tracked": 6,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      4
-     ],
-     "2026-11-20": [
-      0,
-      4
-     ],
-     "2026-11-23": [
-      0,
-      4
-     ],
-     "2026-11-24": [
-      0,
-      4
-     ],
-     "2026-11-25": [
-      0,
-      4
-     ],
-     "2026-11-27": [
-      0,
-      4
-     ]
-    },
-    "trips_skipped": {},
-    "shape_class_at_stop": {
-     "driven": 24
-    }
-   },
-   {
-    "route_id": "9404",
-    "route": "1",
-    "stop_id": "178192",
-    "stop_name": "SE 8th and Ireland St",
-    "is_timepoint": false,
-    "tracked": 181,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 14,
-    "came_near_share": 0.0773,
-    "skipped_came_near": 0,
-    "timed_not_near": 5,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 0,
+    "days_skipped": 1,
     "days_tracked": 8,
     "by_day": {
      "2026-11-19": [
@@ -8225,484 +7635,36 @@
      ],
      "2026-11-21": [
       0,
-      14
+      10
      ],
      "2026-11-22": [
       0,
-      14
+      10
      ],
      "2026-11-23": [
       0,
-      28
+      29
      ],
      "2026-11-24": [
-      0,
-      28
+      1,
+      29
      ],
      "2026-11-25": [
       0,
-      28
+      29
      ],
      "2026-11-27": [
       0,
-      28
+      29
      ]
     },
-    "trips_skipped": {},
-    "shape_class_at_stop": {
-     "not_driven": 122,
-     "varies": 59
-    }
-   },
-   {
-    "route_id": "9404",
-    "route": "1",
-    "stop_id": "178241",
-    "stop_name": "Barrington Dr at Post Office",
-    "is_timepoint": false,
-    "tracked": 376,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 26,
-    "came_near_share": 0.0691,
-    "skipped_came_near": 0,
-    "timed_not_near": 47,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 0,
-    "days_tracked": 8,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      27
-     ],
-     "2026-11-20": [
-      0,
-      59
-     ],
-     "2026-11-21": [
-      0,
-      27
-     ],
-     "2026-11-22": [
-      0,
-      27
-     ],
-     "2026-11-23": [
-      0,
-      59
-     ],
-     "2026-11-24": [
-      0,
-      59
-     ],
-     "2026-11-25": [
-      0,
-      59
-     ],
-     "2026-11-27": [
-      0,
-      59
+    "trips_skipped": {
+     "1155563": [
+      "2026-11-24"
      ]
     },
-    "trips_skipped": {},
     "shape_class_at_stop": {
-     "driven": 96,
-     "not_driven": 122,
-     "varies": 158
-    }
-   },
-   {
-    "route_id": "9404",
-    "route": "1",
-    "stop_id": "178357",
-    "stop_name": "Island County District Court",
-    "is_timepoint": false,
-    "tracked": 181,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 14,
-    "came_near_share": 0.0773,
-    "skipped_came_near": 0,
-    "timed_not_near": 5,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 0,
-    "days_tracked": 8,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      13
-     ],
-     "2026-11-20": [
-      0,
-      28
-     ],
-     "2026-11-21": [
-      0,
-      14
-     ],
-     "2026-11-22": [
-      0,
-      14
-     ],
-     "2026-11-23": [
-      0,
-      28
-     ],
-     "2026-11-24": [
-      0,
-      28
-     ],
-     "2026-11-25": [
-      0,
-      28
-     ],
-     "2026-11-27": [
-      0,
-      28
-     ]
-    },
-    "trips_skipped": {},
-    "shape_class_at_stop": {
-     "not_driven": 122,
-     "varies": 59
-    }
-   },
-   {
-    "route_id": "9404",
-    "route": "1",
-    "stop_id": "178438",
-    "stop_name": "SR 20 at Patmore Rd",
-    "is_timepoint": false,
-    "tracked": 191,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 178,
-    "came_near_share": 0.9319,
-    "skipped_came_near": 0,
-    "timed_not_near": 1,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 0,
-    "days_tracked": 8,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      12
-     ],
-     "2026-11-20": [
-      0,
-      31
-     ],
-     "2026-11-21": [
-      0,
-      12
-     ],
-     "2026-11-22": [
-      0,
-      12
-     ],
-     "2026-11-23": [
-      0,
-      31
-     ],
-     "2026-11-24": [
-      0,
-      31
-     ],
-     "2026-11-25": [
-      0,
-      31
-     ],
-     "2026-11-27": [
-      0,
-      31
-     ]
-    },
-    "trips_skipped": {},
-    "shape_class_at_stop": {
-     "driven": 191
-    }
-   },
-   {
-    "route_id": "6744",
-    "route": "10",
-    "stop_id": "178156",
-    "stop_name": "SE City Beach St at U.S. Postal Service",
-    "is_timepoint": false,
-    "tracked": 204,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 161,
-    "came_near_share": 0.7892,
-    "skipped_came_near": 0,
-    "timed_not_near": 3,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 0,
-    "days_tracked": 8,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      14
-     ],
-     "2026-11-20": [
-      0,
-      28
-     ],
-     "2026-11-21": [
-      0,
-      25
-     ],
-     "2026-11-22": [
-      0,
-      25
-     ],
-     "2026-11-23": [
-      0,
-      28
-     ],
-     "2026-11-24": [
-      0,
-      28
-     ],
-     "2026-11-25": [
-      0,
-      28
-     ],
-     "2026-11-27": [
-      0,
-      28
-     ]
-    },
-    "trips_skipped": {},
-    "shape_class_at_stop": {
-     "varies": 204
-    }
-   },
-   {
-    "route_id": "6737",
-    "route": "1C",
-    "stop_id": "178211",
-    "stop_name": "Arrowhead Rd at Camano Center (Utsalady Elementary School)",
-    "is_timepoint": false,
-    "tracked": 102,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 6,
-    "came_near_share": 0.0588,
-    "skipped_came_near": 0,
-    "timed_not_near": 1,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 0,
-    "days_tracked": 8,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      8
-     ],
-     "2026-11-20": [
-      0,
-      16
-     ],
-     "2026-11-21": [
-      0,
-      8
-     ],
-     "2026-11-22": [
-      0,
-      8
-     ],
-     "2026-11-23": [
-      0,
-      14
-     ],
-     "2026-11-24": [
-      0,
-      16
-     ],
-     "2026-11-25": [
-      0,
-      16
-     ],
-     "2026-11-27": [
-      0,
-      16
-     ]
-    },
-    "trips_skipped": {},
-    "shape_class_at_stop": {
-     "not_driven": 102
-    }
-   },
-   {
-    "route_id": "7914",
-    "route": "2C",
-    "stop_id": "178211",
-    "stop_name": "Arrowhead Rd at Camano Center (Utsalady Elementary School)",
-    "is_timepoint": false,
-    "tracked": 101,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 2,
-    "came_near_share": 0.0198,
-    "skipped_came_near": 0,
-    "timed_not_near": 1,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 0,
-    "days_tracked": 8,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      8
-     ],
-     "2026-11-20": [
-      0,
-      16
-     ],
-     "2026-11-21": [
-      0,
-      7
-     ],
-     "2026-11-22": [
-      0,
-      7
-     ],
-     "2026-11-23": [
-      0,
-      16
-     ],
-     "2026-11-24": [
-      0,
-      16
-     ],
-     "2026-11-25": [
-      0,
-      16
-     ],
-     "2026-11-27": [
-      0,
-      15
-     ]
-    },
-    "trips_skipped": {},
-    "shape_class_at_stop": {
-     "not_driven": 101
-    }
-   },
-   {
-    "route_id": "7914",
-    "route": "2C",
-    "stop_id": "178214",
-    "stop_name": "E North Camano Dr at Terry Heights Ln",
-    "is_timepoint": false,
-    "tracked": 101,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 2,
-    "came_near_share": 0.0198,
-    "skipped_came_near": 0,
-    "timed_not_near": 1,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 0,
-    "days_tracked": 8,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      8
-     ],
-     "2026-11-20": [
-      0,
-      16
-     ],
-     "2026-11-21": [
-      0,
-      7
-     ],
-     "2026-11-22": [
-      0,
-      7
-     ],
-     "2026-11-23": [
-      0,
-      16
-     ],
-     "2026-11-24": [
-      0,
-      16
-     ],
-     "2026-11-25": [
-      0,
-      16
-     ],
-     "2026-11-27": [
-      0,
-      15
-     ]
-    },
-    "trips_skipped": {},
-    "shape_class_at_stop": {
-     "not_driven": 101
-    }
-   },
-   {
-    "route_id": "7914",
-    "route": "2C",
-    "stop_id": "178377",
-    "stop_name": "N Arrowhead Rd at East North Camano Dr",
-    "is_timepoint": false,
-    "tracked": 101,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 2,
-    "came_near_share": 0.0198,
-    "skipped_came_near": 0,
-    "timed_not_near": 1,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 0,
-    "days_tracked": 8,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      8
-     ],
-     "2026-11-20": [
-      0,
-      16
-     ],
-     "2026-11-21": [
-      0,
-      7
-     ],
-     "2026-11-22": [
-      0,
-      7
-     ],
-     "2026-11-23": [
-      0,
-      16
-     ],
-     "2026-11-24": [
-      0,
-      16
-     ],
-     "2026-11-25": [
-      0,
-      16
-     ],
-     "2026-11-27": [
-      0,
-      15
-     ]
-    },
-    "trips_skipped": {},
-    "shape_class_at_stop": {
-     "not_driven": 101
+     "varies": 177
     }
    },
    {
@@ -8710,58 +7672,6 @@
     "route": "411W",
     "stop_id": "178239",
     "stop_name": "SR 20 at DeGraff Rd",
-    "is_timepoint": false,
-    "tracked": 75,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 74,
-    "came_near_share": 0.9867,
-    "skipped_came_near": 0,
-    "timed_not_near": 1,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 0,
-    "days_tracked": 7,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      6
-     ],
-     "2026-11-20": [
-      0,
-      13
-     ],
-     "2026-11-21": [
-      0,
-      5
-     ],
-     "2026-11-23": [
-      0,
-      12
-     ],
-     "2026-11-24": [
-      0,
-      13
-     ],
-     "2026-11-25": [
-      0,
-      13
-     ],
-     "2026-11-27": [
-      0,
-      13
-     ]
-    },
-    "trips_skipped": {},
-    "shape_class_at_stop": {
-     "driven": 75
-    }
-   },
-   {
-    "route_id": "7919",
-    "route": "411W",
-    "stop_id": "178328",
-    "stop_name": "SR 20 at Frostad",
     "is_timepoint": false,
     "tracked": 75,
     "skipped": 0,
@@ -8821,7 +7731,7 @@
     "came_near": 9,
     "came_near_share": 0.3214,
     "skipped_came_near": 0,
-    "timed_not_near": 4,
+    "timed_not_near": 3,
     "on_request": 0,
     "pattern": "rarely",
     "days_skipped": 0,
@@ -8858,130 +7768,18 @@
     }
    },
    {
-    "route_id": "7922",
-    "route": "60",
-    "stop_id": "178111",
-    "stop_name": "Bayview Rd at Marshview Rd",
+    "route_id": "7916",
+    "route": "412",
+    "stop_id": "218462",
+    "stop_name": "Broadway & California - NB",
     "is_timepoint": false,
-    "tracked": 349,
+    "tracked": 23,
     "skipped": 0,
     "skipped_share": 0.0,
-    "came_near": 335,
-    "came_near_share": 0.9599,
+    "came_near": 9,
+    "came_near_share": 0.3913,
     "skipped_came_near": 0,
-    "timed_not_near": 1,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 0,
-    "days_tracked": 8,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      25
-     ],
-     "2026-11-20": [
-      0,
-      56
-     ],
-     "2026-11-21": [
-      0,
-      20
-     ],
-     "2026-11-22": [
-      0,
-      20
-     ],
-     "2026-11-23": [
-      0,
-      57
-     ],
-     "2026-11-24": [
-      0,
-      57
-     ],
-     "2026-11-25": [
-      0,
-      57
-     ],
-     "2026-11-27": [
-      0,
-      57
-     ]
-    },
-    "trips_skipped": {},
-    "shape_class_at_stop": {
-     "driven": 349
-    }
-   },
-   {
-    "route_id": "7922",
-    "route": "60",
-    "stop_id": "178132",
-    "stop_name": "SR 525 at Crawford Rd",
-    "is_timepoint": false,
-    "tracked": 177,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 172,
-    "came_near_share": 0.9718,
-    "skipped_came_near": 0,
-    "timed_not_near": 1,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 0,
-    "days_tracked": 8,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      13
-     ],
-     "2026-11-20": [
-      0,
-      28
-     ],
-     "2026-11-21": [
-      0,
-      10
-     ],
-     "2026-11-22": [
-      0,
-      10
-     ],
-     "2026-11-23": [
-      0,
-      29
-     ],
-     "2026-11-24": [
-      0,
-      29
-     ],
-     "2026-11-25": [
-      0,
-      29
-     ],
-     "2026-11-27": [
-      0,
-      29
-     ]
-    },
-    "trips_skipped": {},
-    "shape_class_at_stop": {
-     "driven": 177
-    }
-   },
-   {
-    "route_id": "6743",
-    "route": "9",
-    "stop_id": "178241",
-    "stop_name": "Barrington Dr at Post Office",
-    "is_timepoint": true,
-    "tracked": 58,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 0,
-    "came_near_share": 0.0,
-    "skipped_came_near": 0,
-    "timed_not_near": 3,
+    "timed_not_near": 7,
     "on_request": 0,
     "pattern": "rarely",
     "days_skipped": 0,
@@ -8989,128 +7787,32 @@
     "by_day": {
      "2026-11-19": [
       0,
-      5
+      2
      ],
      "2026-11-20": [
       0,
-      11
+      4
      ],
      "2026-11-23": [
       0,
-      11
+      4
      ],
      "2026-11-24": [
       0,
-      9
+      4
      ],
      "2026-11-25": [
       0,
-      11
+      5
      ],
      "2026-11-27": [
       0,
-      11
+      4
      ]
     },
     "trips_skipped": {},
     "shape_class_at_stop": {
-     "not_driven": 58
-    }
-   },
-   {
-    "route_id": "6743",
-    "route": "9",
-    "stop_id": "178338",
-    "stop_name": "Midway Blvd at SE 9th St",
-    "is_timepoint": false,
-    "tracked": 58,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 0,
-    "came_near_share": 0.0,
-    "skipped_came_near": 0,
-    "timed_not_near": 3,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 0,
-    "days_tracked": 6,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      5
-     ],
-     "2026-11-20": [
-      0,
-      11
-     ],
-     "2026-11-23": [
-      0,
-      11
-     ],
-     "2026-11-24": [
-      0,
-      9
-     ],
-     "2026-11-25": [
-      0,
-      11
-     ],
-     "2026-11-27": [
-      0,
-      11
-     ]
-    },
-    "trips_skipped": {},
-    "shape_class_at_stop": {
-     "not_driven": 58
-    }
-   },
-   {
-    "route_id": "6743",
-    "route": "9",
-    "stop_id": "178495",
-    "stop_name": "SE Ireland St at SE 8th Ave",
-    "is_timepoint": true,
-    "tracked": 58,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 0,
-    "came_near_share": 0.0,
-    "skipped_came_near": 0,
-    "timed_not_near": 3,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 0,
-    "days_tracked": 6,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      5
-     ],
-     "2026-11-20": [
-      0,
-      11
-     ],
-     "2026-11-23": [
-      0,
-      11
-     ],
-     "2026-11-24": [
-      0,
-      9
-     ],
-     "2026-11-25": [
-      0,
-      11
-     ],
-     "2026-11-27": [
-      0,
-      11
-     ]
-    },
-    "trips_skipped": {},
-    "shape_class_at_stop": {
-     "not_driven": 58
+     "varies": 23
     }
    }
   ]
