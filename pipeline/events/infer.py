@@ -65,7 +65,7 @@ from pipeline.gtfs.tables import seconds as _seconds
 from pipeline.gtfs.timepoints import is_timepoint
 from pipeline.gtfs.zipread import ZipContents
 
-EVENTS_VERSION = "events/0.7.0"  # 0.7.0: trips run under a stale trip id (pipeline/events/stale.py)
+EVENTS_VERSION = "events/0.8.0"  # 0.8.0: report_before, report_after (pipeline/quality/quiet.py)
 
 WINDOW_MIN = 30
 OFF_SHAPE_M = 100.0
@@ -365,6 +365,17 @@ def crossing(tr: Track, boundary: float) -> tuple[float | None, float | None, st
     if gap > MAX_GAP_S:
         return None, gap, "gap"
     return t0 + (boundary - d0) / (d - d0) * gap, gap, "observed"
+
+
+def bracket(tr: Track, boundary: float) -> tuple[float | None, float | None]:
+    """The tracked reports either side of ``boundary`` (epoch seconds, or
+    None where there is none): for a ``gap`` both, for ``not_reached`` the
+    last report tracked, for ``past_when_first_seen`` the first. Since
+    ``events/0.8.0``; ``pipeline/quality/quiet.py`` reads them."""
+    k = bisect_left(tr.dists, boundary)
+    before = tr.times[k - 1] if 0 < k <= len(tr.times) else None
+    after = tr.times[k] if k < len(tr.times) else None
+    return before, after
 
 
 def _source(tr: Track, boundary: float, sources: dict[float, str]) -> str:
@@ -777,6 +788,12 @@ def _trip_events(
             row[f"{kind}_status"] = status
             if status == "observed" and sources is not None and sd is not None:
                 found.append(_source(tr, sd + sign * STOP_RADIUS_M, sources))
+            if kind == ("arrival" if i == n - 1 else "departure"):
+                # The event the untimed reason reads (pipeline/events/ontime.py).
+                around: tuple[float | None, float | None] = (None, None)
+                if status in UNTIMED and sd is not None:
+                    around = bracket(tr, sd + sign * STOP_RADIUS_M)
+                row["report_before"], row["report_after"] = (_dt(x) for x in around)
         row["report_source"] = _pick(found)
         out.append(row)
     used = [tr.times[0], tr.times[-1]] if tr.times else []
@@ -792,6 +809,7 @@ def _trip_events(
             t, gap, source, pair = found_t
             row[f"{kind}_time"], row[f"{kind}_gap_s"] = _dt(t), round(gap, 1)
             row[f"{kind}_status"], row["report_source"] = "observed", source
+            row["report_before"] = row["report_after"] = None
             used += pair
     return tr, out, (min(used), max(used)) if used else None
 

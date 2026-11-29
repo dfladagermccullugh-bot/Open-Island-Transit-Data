@@ -35,8 +35,9 @@ from typing import Any
 import numpy as np
 
 from pipeline.common import DayFiles
+from pipeline.quality import quiet
 
-GAPS_VERSION = "gaps/0.4.0"
+GAPS_VERSION = "gaps/0.5.0"  # 0.5.0: "quiet" (pipeline/quality/quiet.py::pool)
 MIN_DAYS = 14
 MIN_UNOBSERVED = 30
 MIN_ROUTE_TRIPS = 30  # routes with fewer scheduled trips are pooled as "other"
@@ -266,6 +267,16 @@ def model(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def quiet_blocks(days_dir: Path, files: DayFiles | None = None) -> dict[str, dict[str, Any]]:
+    """Each service day's ``events.quiet`` (``pipeline/quality/quiet.py``)."""
+    out = {}
+    for m in (files or DayFiles(days_dir)).all():
+        q = (m.get("events") or {}).get("quiet")
+        if q is not None and (m.get("schedule") or {}).get("service_expected", True):
+            out[m["service_date"]] = q
+    return out
+
+
 def summarise(days_dir: Path, files: DayFiles | None = None) -> dict[str, Any]:
     every, used = collect(days_dir, files)
     # A trip the feed said was canceled, and that no bus reported, is not a
@@ -295,6 +306,8 @@ def summarise(days_dir: Path, files: DayFiles | None = None) -> dict[str, Any]:
     else:
         out["model"] = model(rows)
         out["model_status"] = "fitted" if out["model"]["converged"] else "fitted, not converged"
+    # Since gaps/0.5.0: where and why the feed goes quiet, over every day.
+    out["quiet"] = quiet.pool(quiet_blocks(days_dir, files))
     return out
 
 

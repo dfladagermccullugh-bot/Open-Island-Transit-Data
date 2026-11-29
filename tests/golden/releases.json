@@ -83,9 +83,11 @@
    "departure_time": "timestamp[us, tz=UTC]",
    "departure_gap_s": "double",
    "departure_status": "string",
-   "report_source": "string"
+   "report_source": "string",
+   "report_before": "timestamp[us, tz=UTC]",
+   "report_after": "timestamp[us, tz=UTC]"
   },
-  "content": "5c4ed938150baf563071e9112d11e6a08d11b1852d72810ae6d9142fbe72722d"
+  "content": "cafd569c2ab90d6fd7f77877edabe79ea056e85deac7261fc34b20296759a170"
  },
  "parsed-2026-11/stop-events-2026-11-25.parquet": {
   "rows": 16,
@@ -108,9 +110,11 @@
    "departure_time": "timestamp[us, tz=UTC]",
    "departure_gap_s": "double",
    "departure_status": "string",
-   "report_source": "string"
+   "report_source": "string",
+   "report_before": "timestamp[us, tz=UTC]",
+   "report_after": "timestamp[us, tz=UTC]"
   },
-  "content": "dcb292e6c4584c4de39f50c32ddfd6fcd65f59a9c15c11c164420979e83b59a3"
+  "content": "146ba07a66686c5934f74c12a2dfa48277774a4687bef589a0914d306438ace6"
  },
  "parsed-2026-11/stop-events-2026-11-26.parquet": {
   "rows": 16,
@@ -133,9 +137,11 @@
    "departure_time": "timestamp[us, tz=UTC]",
    "departure_gap_s": "double",
    "departure_status": "string",
-   "report_source": "string"
+   "report_source": "string",
+   "report_before": "timestamp[us, tz=UTC]",
+   "report_after": "timestamp[us, tz=UTC]"
   },
-  "content": "8daf7feb15ccd6c8e5367ebf07555f11f768e874ee0090198a14f947c7c0d705"
+  "content": "0f62b419493888fdc1a3480d99a3ac3197f3d6285f52799fbedfea7a607063a1"
  },
  "parsed-2026-11/trip-tracks-2026-11-24.parquet": {
   "rows": 4,

@@ -623,6 +623,23 @@ test.describe("why departures weren't timed", () => {
   });
 });
 
+test.describe("where the feed goes quiet", () => {
+  test("says why, from the day files, and ranks the places", async ({page, problems}) => {
+    await open(page, "quality");
+    const more = page.locator("details.more", {has: page.locator("summary", {hasText: "Where the feed goes quiet"})});
+    await more.locator("summary").click();
+    await expect(more).toContainText("224 departures at timepoints went untimed this way");
+    await expect(more).toContainText("In 119 of them the bus kept sending its location");
+    await expect(more).toContainText("never failed during these silences");
+    await expect(more).toContainText(/most often on routes 2C .+, 1C .+ and 9 /);
+    await expect(more).toContainText("No place shows buses losing their signal");
+    const rows = more.locator("table tbody tr");
+    await expect(rows.first()).toContainText("Harbor Station");
+    await expect(rows.first()).toContainText("Buses waiting at the end of the route");
+    expect(problems).toEqual([]);
+  });
+});
+
 test.describe("weight", () => {
   // The JavaScript a page loads, compressed as a server sends it, stays
   // within 450 KB (the plan of November 27, 2026; Lighthouse checks the same

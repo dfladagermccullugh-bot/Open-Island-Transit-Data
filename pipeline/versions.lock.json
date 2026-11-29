@@ -61,7 +61,7 @@
    "hash": "bc9e67031b19d343e47595b3abf766b3678a2aec26446d16d19233453c39bddb"
   },
   "events": {
-   "version": "events/0.7.0",
+   "version": "events/0.8.0",
    "constant": "pipeline/events/infer.py::EVENTS_VERSION",
    "sources": [
     "pipeline/events/infer.py",
@@ -75,7 +75,7 @@
     "pipeline/events/continuity.py",
     "pipeline/events/stale.py"
    ],
-   "hash": "5e5050a1fb6866ac9e4daef526aab9a5f0ceae72dc220d201cc76ac6685ffc58"
+   "hash": "da5d1698e03b34acd7421474f47f5000125e8fae1d43345e6916e5842c9a5662"
   },
   "ontime": {
    "version": "ontime/0.8.0",
@@ -116,7 +116,7 @@
    "hash": "1c9ae40195076e09f9246adaf9ceb131a8e5ff0a544cec8d5b8e7ab71b3fbdb0"
   },
   "quality": {
-   "version": "quality/0.9.0",
+   "version": "quality/0.10.0",
    "constant": "pipeline/quality/metrics.py::QUALITY_VERSION",
    "sources": [
     "pipeline/quality/metrics.py",
@@ -132,18 +132,21 @@
     "pipeline/stats.py",
     "pipeline/events/ontime.py::classify",
     "pipeline/columns.py::QUALITY_HEADLINE",
-    "pipeline/glitch.py"
+    "pipeline/glitch.py",
+    "pipeline/quality/quiet.py",
+    "pipeline/events/ontime.py::untimed_reason"
    ],
-   "hash": "3666c5ebcaee75f21d5b4a563a97f9ec8bd735879b11213b28a7ac8251638e65"
+   "hash": "21bfa9a91e735463d40ac4ef29cfc96dae8c1bf0df1c310fd8e79c5f7b45da6f"
   },
   "gaps": {
-   "version": "gaps/0.4.0",
+   "version": "gaps/0.5.0",
    "constant": "pipeline/quality/gaps.py::GAPS_VERSION",
    "sources": [
     "pipeline/quality/gaps.py",
-    "pipeline/stats.py"
+    "pipeline/stats.py",
+    "pipeline/quality/quiet.py"
    ],
-   "hash": "20c439df3346199095203948dbbd9846315e874187b1c8e102b3d70528760775"
+   "hash": "872175cfa7ebea0ad0f1623f1b0ded232f4a6032d8054fff97da2acc6f92c41c"
   },
   "monthly": {
    "version": "monthly/0.2.0",
@@ -164,7 +167,7 @@
    "hash": "88774869ecf393f53bd511fd3f6a9ca40d51b8f1e205383ac783a68baa529941"
   },
   "dictionary": {
-   "version": "dictionary/0.1.5",
+   "version": "dictionary/0.1.6",
    "constant": "pipeline/datapackage.py::DICTIONARY_VERSION",
    "sources": [
     "pipeline/datapackage.py"

@@ -124,6 +124,14 @@ schedule includes, the bus stopped reporting before it got there, the trip
 sent nothing at all, or the bus was already past the stop when it first
 reported. The Data quality page follows each reason over time.
 
+Since November 29, 2026, our script also looks closely at the first and
+third reasons, where the feed seems to go quiet. About half of those
+departures were not silence at all: the bus kept sending its location, but
+it drove that part of the route in a way that did not match the route map
+we follow. Most of the others happened while a bus waited at the end of its
+route, where its tracker often goes quiet until the bus has pulled out. The
+Data quality page shows where this happens.
+
 ```{ojs}
 //| echo: false
 hc?.untimed ? html`<p>Why ${count(hc.untimed.departures)} departures weren't timed over the last ${say(hc?.days, count)} days with service:</p>${reasonBars(hc.untimed)}` : html``

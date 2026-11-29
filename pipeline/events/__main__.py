@@ -82,6 +82,8 @@ EVENT_SCHEMA = pa.schema(
         ("departure_gap_s", pa.float64()),
         ("departure_status", pa.string()),
         ("report_source", pa.string()),
+        ("report_before", TS),
+        ("report_after", TS),
     ]
 )
 TRACK_SCHEMA = pa.schema(

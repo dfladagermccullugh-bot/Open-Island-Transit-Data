@@ -327,6 +327,7 @@ Passio schedule, whether or not we observed it.
 | `arrival_gap_s`, `departure_gap_s` | Seconds between the two position reports the time was interpolated from |
 | `arrival_status`, `departure_status` | `observed`; `gap` (reports more than 120 s apart, no time given); `not_reached` (tracking ended before the stop); `past_when_first_seen`; `skipped` (the bus left out the part of the shape the stop is on); `no_shape` (the trip has no shape); `unplaced` (the stop could not be placed on the shape in stop order within 150 m of it); `no_reports` (no vehicle carried the trip id); `not_applicable` (no arrival at the first stop, no departure at the last) |
 | `report_source` | Where the two position reports that timed this stop came from (the least direct of them if the arrival and departure differ): `own` (the trip's own id), `borrowed_before` (the same bus before its first report under this trip's id, often still showing the previous trip's id at the first stop), `borrowed_after` (the same bus after its last report under this trip's id, often already showing the next trip's id), `borrowed_within` (the same bus between them, with no trip id or another one); since `events/0.6.0` also `relay` (a second bus that took the trip over, or handed it over, on the way); since `events/0.7.0` also `stale_trip_id` (no report named the trip; a bus the trip updates named for it drove it while showing another trip's id, `stale_trip_id_check` in the trip tracks) and, at a first or last stop timed by the 100-meter circle, `terminal_` followed by one of the others (`terminal_borrowed_after`: the bus already showed its next trip). Empty when the stop was not observed. Since `events/0.5.0` (`docs/methods.md`, section 3) |
+| `report_before`, `report_after` | Only for a departure we could not time (the arrival at a trip's last stop) whose status is `gap`, `not_reached` or `past_when_first_seen`: when the two tracked position reports either side of the stop were sent, UTC. A `gap` has both; `not_reached` has only `report_before`, the last report tracked; `past_when_first_seen` only `report_after`, the first. Empty otherwise, and when the 100-meter circle timed the stop. The quality stage reads them to find out why the feed went quiet (`events.quiet`). Since `events/0.8.0` |
 
 ### `trip-tracks-YYYY-MM-DD.parquet`
 
@@ -642,6 +643,46 @@ instead. `processing.parser` counts those responses as `standby_used`. The
 collector uptime and the other `paradata` measures describe the main
 collector alone. A day is also recomputed when its standby status changes.
 
+Since `quality/0.10.0`, `events.quiet` explains each untimed timepoint
+departure whose reason is `gap` or `not_reached` (`docs/methods.md`, section
+2, "Where the feed goes quiet"; `pipeline/quality/quiet.py`). `departures`
+counts them (it equals the two reasons in
+`events.stop_coverage.timepoints.not_observed_by_reason`), `by_class` sorts
+them into one of seven classes, and `by_reason` does the same for each reason.
+The classes are `kept_reporting` (the bus kept sending positions, but they
+did not follow the route's shape in order, so tracking set them aside),
+`our_requests` (our collector had no good answer for more than 120 seconds
+while the bus was quiet), `feed_wide` (every other bus that had just reported
+fell silent too), `rest_of_day` (the bus sent nothing more that day),
+`layover` (the bus stood still within 300 meters, about 1,000 feet, of the
+trip's first or last stop and came back later), `along_route` (any other
+quiet spell) and `unmatched` (no report of the bus has the time
+`report_before`). `kept_reporting_by_route` counts the first class by route.
+`spells` lists each quiet spell once, as `columns` and `rows`, with `count`,
+`by_class` and three medians: `quiet_s_median` (how long the bus was quiet),
+`first_seen_age_s_median` (how old its last position was when our request
+first saw it) and `last_seen_age_s_median` (how old it was when the feed
+listed it for the last time, after which the feed dropped the bus).
+`all_reports_first_seen_age_s_median` gives the first of these for every
+report of the day, for comparison. `params` records the limits used.
+
+| `events.quiet.spells` column | Meaning |
+|---|---|
+| `vehicle_key` | The bus |
+| `quiet_from`, `back_at` | When it sent its last report before the spell and its next report, Pacific time with the offset; `back_at` is empty if it sent none for the rest of the day |
+| `quiet_s` | Seconds between them |
+| `hour` | The Pacific hour of `quiet_from` |
+| `class` | The spell's class, as above (the class of every departure in it) |
+| `lat`, `lon`, `speed` | Where the bus was and how fast it was moving (meters per second) at its last report |
+| `stop_id`, `stop_name`, `stop_m` | The stop nearest that position in the day's Passio schedule, and how far it was in meters. It names the place; the bus need not have been at the stop |
+| `at_route_end` | True when the last position was within 300 meters of the trip's first or last stop |
+| `back_lat`, `back_lon`, `moved_m` | Where the bus was at its next report, and how far that is from its last position in a straight line, in meters |
+| `first_seen_age_s`, `last_seen_age_s` | How old the last position was when our first request saw it, and when the last request that still listed it was made, in seconds |
+| `others_before`, `others_after` | Other buses that reported in the 2 minutes before the spell, and how many of them reported again from 30 seconds to 2.5 minutes after its start |
+| `longest_wait_s` | The longest stretch in the spell with no good vehiclePositions answer to our requests (HTTP 200), in seconds |
+| `route_ids` | The routes of the untimed departures in the spell |
+| `departures` | How many untimed departures fell in the spell |
+
 `quality/daily.csv` has one row per day with the headline figures, rebuilt
 from the day files.
 
@@ -663,6 +704,21 @@ independent, so its p-values are more confident than they should be. Since
 `trips_in_service_centered_at` and `routes_pooled_as_other`, and each term
 is named `hour_band: <band>`, `route: <route id>`, `day_type: <type>` or
 `trips_in_service (per trip, centered)`. The figures are unchanged.
+
+Since `gaps/0.5.0`, `quiet` pools `events.quiet` over every service day. It
+has the same totals (`departures`, `by_class`, `by_reason`,
+`kept_reporting_by_route`, `spells`, `spells_by_class` and the three medians
+of the spells), `all_reports_first_seen_age_s_median_of_days` (the median of
+the days' figures), and `places`: the quiet spells grouped by the name of
+their nearest stop, most untimed departures first. Each place gives
+`stop_ids`, `spells`, `departures`, how many different `buses` and `days`,
+`by_class`, `by_hour_band` (the five bands of `ontime/`: early, morning,
+midday, afternoon and evening), `route_ids`, the median `quiet_s_median` and
+`moved_m_median`, and `pattern`: `layover` or `rest_of_day` when at least
+half of its spells are of that class, `dead_spot` when at least half are
+buses that drove on while quiet (`along_route` and back 500 meters, about
+1,600 feet, away or more) and that happened to 3 or more buses on 3 or more
+days, and `mixed` otherwise. `params` records those two limits.
 
 | `daily.csv` column | Meaning |
 |---|---|

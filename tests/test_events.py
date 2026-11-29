@@ -410,3 +410,33 @@ def test_summarize_says_why_departures_went_untimed_and_fills_the_cells():
     assert s["by_cell"] == {"R1|early|first": [1, 1, 1], "R1|early|last": [1, 0, 0],
                             "R1|early|middle": [2, 1, 0]}  # fmt: skip
     assert s["by_trip_cell"]["T2"] == {"R1|early|last": [1, 0, 0], "R1|early|middle": [1, 0, 0]}
+
+
+def test_bracket_gives_the_reports_either_side_of_an_untimed_point():
+    tr = track(straight(), reports([(0, 0), (20, 200), (40, 400), (200, 2000)]), T0)
+    assert infer.bracket(tr, 1000) == (T0 + 40, T0 + 200)  # the gap
+    assert infer.bracket(tr, 5000) == (T0 + 200, None)  # not reached: the last report
+    assert infer.bracket(Track_from(tr, start=2), 100) == (None, T0 + 40)  # past when first seen
+
+
+def Track_from(tr, start):
+    return infer.Track(times=tr.times[start:], dists=tr.dists[start:])
+
+
+def test_an_untimed_departure_carries_the_reports_either_side_of_it():
+    # The end-to-end trip, with the 5-minute gap over S2 (4000 m) and the
+    # bus lost before the last stop.
+    pts = [(-120, 0), (-60, 0), (0, 0), (60, 0)]
+    pts += [(60 + k * 20, 160 * k) for k in range(1, 19)]  # up to 2880 m at 06:07
+    pts += [(720, 5000), (740, 5160)]
+    events, _ = infer_day(DAY, read_zip(gtfs_zip()), vehicle_rows(pts), {("R1", "", "S1")})
+    by = {e["stop_id"]: e for e in events}
+    s2, s3 = by["S2"], by["S3"]
+    assert s2["departure_status"] == "gap"
+    assert s2["report_before"] == datetime.fromtimestamp(T0 + 420, UTC)
+    assert s2["report_after"] == datetime.fromtimestamp(T0 + 720, UTC)
+    assert s3["arrival_status"] == "not_reached"
+    assert s3["report_before"] == datetime.fromtimestamp(T0 + 740, UTC)
+    assert s3["report_after"] is None
+    assert by["S1"]["departure_status"] == "observed"
+    assert by["S1"]["report_before"] is None and by["S1"]["report_after"] is None

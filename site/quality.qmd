@@ -523,6 +523,71 @@ Holidays on which Island Transit runs no buses are left out.</p>`
 
 </details>
 
+<details class="more"><summary>Where the feed goes quiet</summary>
+
+Some departures have no time because the feed went quiet near the stop, or
+because the bus stopped reporting before it got there. For each of them our
+script looks at what the bus and the rest of the feed were doing at that
+moment, to find out why.
+
+```{ojs}
+//| echo: false
+guard(() => {
+  const q = gaps?.quiet;
+  if (q == null || !q.departures) return noData();
+  const c = q.by_class ?? {};
+  const andList = xs => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
+  // Number-like keys come back in numeric order: sort by the count.
+  const kept = Object.entries(q.kept_reporting_by_route ?? {}).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+    .slice(0, 3).map(([id]) => routeName(id));
+  const ours = c.our_requests ? `In ${count(c.our_requests)} our own requests to the feed failed while the bus was quiet.`
+    : "Our own requests to the feed never failed during these silences.";
+  const wide = c.feed_wide ? ` In ${count(c.feed_wide)} every bus fell silent at once.`
+    : " The whole feed never went quiet at once, so each silence belonged to one bus.";
+  const PATTERN = {
+    layover: "Buses waiting at the end of the route",
+    rest_of_day: "Buses that stopped reporting for the day",
+    dead_spot: "Buses driving through a spot with no signal",
+    mixed: "Mixed",
+  };
+  const places = (q.places ?? []).slice(0, 8).map(p => ({...p, looks: PATTERN[p.pattern] ?? p.pattern}));
+  const deadSpots = (q.places ?? []).filter(p => p.pattern === "dead_spot").length;
+  return html`
+    <p>Over ${plural(q.days?.length ?? 0, "day")}, ${count(q.departures)} departures at timepoints went
+      untimed this way. In ${count(c.kept_reporting)} of them the bus kept sending its location, but it
+      drove that part of the route in another order, the other way or on another road than the route map
+      we follow, so our script could not match it${kept.length ? `; this happened most often on routes ${andList(kept)}` : ""}.
+      In ${count(c.layover)} the bus went quiet while it waited at the end of its route, and it came back
+      only after it had left. In ${count(c.rest_of_day)} the bus sent nothing more that day, and in
+      ${count(c.along_route)} it went quiet somewhere along the route. ${ours}${wide}</p>
+    <p>When a bus went quiet, its last location was typically ${num(q.first_seen_age_s_median, 1)} seconds
+      old when we first saw it, against ${num(q.all_reports_first_seen_age_s_median_of_days, 1)} seconds for
+      all locations, and the feed kept showing it for about ${count(Math.round(q.last_seen_age_s_median ?? 0))}
+      seconds before it dropped the bus. ${deadSpots ? "" : "No place shows buses losing their signal again and again while they drive."}</p>
+    ${ch.table(places, {
+      caption: "Places where buses went quiet, by the departures we could not time", pageSize: 8,
+      columns: [
+        {key: "stop_name", label: "Near the stop"},
+        {key: "departures", label: "Departures untimed", align: "right", format: count},
+        {key: "spells", label: "Times a bus went quiet", align: "right", format: count},
+        {key: "buses", label: "Buses", align: "right", format: count},
+        {key: "days", label: "Days", align: "right", format: count},
+        {key: "looks", label: "What it looks like"},
+      ],
+    })}`;
+}, "Where the feed goes quiet")
+```
+
+```{ojs}
+//| echo: false
+html`<p>The places are named by the nearest stop. Each day's quiet spells, with the bus, the time
+and where it came back, are under <code>events.quiet</code> in the day files in
+<a href="${DATA_URL}/quality/days"><code>quality/days/</code></a>, and the ranking is under
+<code>quiet</code> in <a href="${DATA_RAW_URL}/quality/gaps.json"><code>quality/gaps.json</code></a>.</p>`
+```
+
+</details>
+
 <details class="more"><summary>All days</summary>
 
 ```{ojs}

@@ -34,7 +34,7 @@ from pipeline.gtfs.holidays import no_service, service_expected
 from pipeline.gtfs.schedule import removed_services, route_names, scheduled_trips
 from pipeline.gtfs.tables import rows as _csv
 from pipeline.gtfs.zipread import ZipContents, load_zip
-from pipeline.quality import gaps
+from pipeline.quality import gaps, quiet
 from pipeline.quality import stops as stop_metrics
 from pipeline.quality.metrics import QUALITY_VERSION, day_metrics, distinct_reports, refresh
 
@@ -169,6 +169,7 @@ def event_metrics(
     static_trip_ids: set[str],
     todays_trip_ids: set[str],
     files: DayFiles | None = None,
+    fetches: list[dict] | None = None,
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
     """Metrics that need stop events; (None, {}) if the day has none yet.
 
@@ -202,6 +203,18 @@ def event_metrics(
         "jitter": stop_metrics.jitter(vehicles, terminals(passio)),
         "missing_vehicles": stop_metrics.missing_vehicles(
             today_ids, previous_vehicles(out, day, files=files)
+        ),
+        # Since quality/0.10.0: where and why the feed goes quiet.
+        "quiet": quiet.measure(
+            events,
+            tracks,
+            vehicles,
+            fetches or [],
+            {
+                s["stop_id"]: (s.get("stop_name", ""), float(s["stop_lat"]), float(s["stop_lon"]))
+                for s in _csv(passio, "stops.txt")
+            },
+            COLLECTION_START,
         ),
     }
     return metrics, {"stop_events_sha256": _sha(entry, f"stop-events-{d}.parquet")}
@@ -308,7 +321,7 @@ def compute(
     )
     m["events"], event_inputs = event_metrics(
         day, data, events_dir or tables_dir, repo, stop_updates, vehicles, passio,
-        ids["trips"], {t.trip_id for t in trips}, files,
+        ids["trips"], {t.trip_id for t in trips}, files, fetches,
     )  # fmt: skip
     # A day file written before the day's stop events existed is not
     # complete: the nightly catch-up and the watchdog treat it as

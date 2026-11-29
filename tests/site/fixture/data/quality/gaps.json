@@ -235,5 +235,422 @@
  },
  "model": null,
  "model_status": "not fitted: needs 14 days and 30 unobserved trips (have 2 and 15)",
- "limits": "The model treats trips as independent. Trips lost together on one day or one bus make its standard errors too small and its p-values too confident. Days with no service are left out, and so are trips the feed marked as canceled that no bus reported."
+ "limits": "The model treats trips as independent. Trips lost together on one day or one bus make its standard errors too small and its p-values too confident. Days with no service are left out, and so are trips the feed marked as canceled that no bus reported.",
+ "quiet": {
+  "days": [
+   "2026-11-19",
+   "2026-11-20"
+  ],
+  "departures": 224,
+  "by_class": {
+   "kept_reporting": 119,
+   "our_requests": 0,
+   "feed_wide": 0,
+   "rest_of_day": 12,
+   "layover": 87,
+   "along_route": 6,
+   "unmatched": 0
+  },
+  "by_reason": {
+   "gap": {
+    "kept_reporting": 70,
+    "our_requests": 0,
+    "feed_wide": 0,
+    "rest_of_day": 0,
+    "layover": 84,
+    "along_route": 3,
+    "unmatched": 0
+   },
+   "not_reached": {
+    "kept_reporting": 49,
+    "our_requests": 0,
+    "feed_wide": 0,
+    "rest_of_day": 12,
+    "layover": 3,
+    "along_route": 3,
+    "unmatched": 0
+   }
+  },
+  "kept_reporting_by_route": {
+   "7914": 38,
+   "6737": 29,
+   "6743": 26,
+   "7916": 8,
+   "7923": 6,
+   "7922": 4,
+   "7913": 3,
+   "7920": 2,
+   "6744": 1,
+   "7915": 1,
+   "7918": 1
+  },
+  "spells": 41,
+  "spells_by_class": {
+   "kept_reporting": 0,
+   "our_requests": 0,
+   "feed_wide": 0,
+   "rest_of_day": 6,
+   "layover": 29,
+   "along_route": 6,
+   "unmatched": 0
+  },
+  "quiet_s_median": 700.0,
+  "first_seen_age_s_median": 7.7,
+  "last_seen_age_s_median": 109.3,
+  "all_reports_first_seen_age_s_median_of_days": 4.0,
+  "places": [
+   {
+    "stop_name": "Harbor Station Transfer Center Bayshore Dr",
+    "stop_ids": [
+     "178398"
+    ],
+    "spells": 20,
+    "departures": 77,
+    "buses": 11,
+    "days": 2,
+    "by_class": {
+     "layover": 20
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 2,
+     "midday": 8,
+     "afternoon": 8,
+     "evening": 2
+    },
+    "route_ids": [
+     "6743",
+     "6744",
+     "7918",
+     "7920",
+     "9404",
+     "9432"
+    ],
+    "quiet_s_median": 727.0,
+    "moved_m_median": 299.8,
+    "pattern": "layover"
+   },
+   {
+    "stop_name": "Clinton Ferry Terminal",
+    "stop_ids": [
+     "178409"
+    ],
+    "spells": 7,
+    "departures": 8,
+    "buses": 6,
+    "days": 2,
+    "by_class": {
+     "layover": 7
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 2,
+     "afternoon": 2,
+     "evening": 3
+    },
+    "route_ids": [
+     "7922",
+     "9404"
+    ],
+    "quiet_s_median": 493.0,
+    "moved_m_median": 330.6,
+    "pattern": "layover"
+   },
+   {
+    "stop_name": "Camano Plaza at E Camano Dr",
+    "stop_ids": [
+     "178240"
+    ],
+    "spells": 2,
+    "departures": 5,
+    "buses": 2,
+    "days": 2,
+    "by_class": {
+     "rest_of_day": 2
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 2
+    },
+    "route_ids": [
+     "6737",
+     "7914"
+    ],
+    "quiet_s_median": null,
+    "moved_m_median": null,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "Camano at CanKu",
+    "stop_ids": [
+     "197206"
+    ],
+    "spells": 1,
+    "departures": 3,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "rest_of_day": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 1
+    },
+    "route_ids": [
+     "6737"
+    ],
+    "quiet_s_median": null,
+    "moved_m_median": null,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "Main St at Maple Ridge",
+    "stop_ids": [
+     "178250"
+    ],
+    "spells": 2,
+    "departures": 2,
+    "buses": 2,
+    "days": 1,
+    "by_class": {
+     "rest_of_day": 1,
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 0,
+     "evening": 1
+    },
+    "route_ids": [
+     "7922"
+    ],
+    "quiet_s_median": 3204.0,
+    "moved_m_median": 23840.6,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "Terry's Corner",
+    "stop_ids": [
+     "178376"
+    ],
+    "spells": 2,
+    "departures": 2,
+    "buses": 2,
+    "days": 2,
+    "by_class": {
+     "layover": 1,
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 1,
+     "evening": 0
+    },
+    "route_ids": [
+     "6737",
+     "7914"
+    ],
+    "quiet_s_median": 847.0,
+    "moved_m_median": 183.6,
+    "pattern": "layover"
+   },
+   {
+    "stop_name": "SR 525 at Sanford Dr",
+    "stop_ids": [
+     "178174"
+    ],
+    "spells": 1,
+    "departures": 2,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "rest_of_day": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 1
+    },
+    "route_ids": [
+     "7922"
+    ],
+    "quiet_s_median": null,
+    "moved_m_median": null,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "Bayshore at City Beach",
+    "stop_ids": [
+     "178185"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "rest_of_day": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 1
+    },
+    "route_ids": [
+     "6744"
+    ],
+    "quiet_s_median": null,
+    "moved_m_median": null,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "Camano Ave at Langley Fair Grounds",
+    "stop_ids": [
+     "178167"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 1,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "7922"
+    ],
+    "quiet_s_median": 185.0,
+    "moved_m_median": 1037.2,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "March Point",
+    "stop_ids": [
+     "197263"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "layover": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "7919"
+    ],
+    "quiet_s_median": 641.0,
+    "moved_m_median": 594.7,
+    "pattern": "layover"
+   },
+   {
+    "stop_name": "Maxwelton Rd at South Whidbey Elementary",
+    "stop_ids": [
+     "178122"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "7922"
+    ],
+    "quiet_s_median": 140.0,
+    "moved_m_median": 1548.3,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "SR 532 at Hiechel Rd",
+    "stop_ids": [
+     "178264"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "7915"
+    ],
+    "quiet_s_median": 6970.0,
+    "moved_m_median": 573.5,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "Terry Rd at Main St, Coupeville HS",
+    "stop_ids": [
+     "197250"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 1
+    },
+    "route_ids": [
+     "9404"
+    ],
+    "quiet_s_median": 2281.0,
+    "moved_m_median": 3570.7,
+    "pattern": "mixed"
+   }
+  ],
+  "params": {
+   "dead_spot_min": 3,
+   "moved_m": 500.0
+  }
+ }
 }

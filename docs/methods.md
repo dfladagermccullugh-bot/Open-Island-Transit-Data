@@ -151,6 +151,54 @@ one with the most reports for the trip, inside the trip's 30-minute window.
 When two buses carry the same trip id, mixing their reports would hide the
 gaps in each.
 
+### Where the feed goes quiet
+
+Some departures have no time because the feed went quiet near the stop
+(`gap`: the two reports either side of the stop are more than 120 seconds
+apart) or because the bus stopped reporting before it got there
+(`not_reached`). For each of these departures at a true timepoint, our
+script looks at the bus's own reports and at our requests to find out why.
+The stop events name the two tracked reports either side of the stop, so the
+script knows exactly where the silence began.
+
+First it asks whether the bus was really silent. If the bus sent positions
+in that stretch but our tracking set them aside, the bus was heard and the
+trouble lies with the route: the bus drove that part off the route's shape,
+the wrong way along it, or in another order than the shape. We call this
+"kept reporting". Otherwise the bus went quiet, and the script asks four
+questions in turn. Did our own requests fail for more than 120 seconds while
+it was quiet? Did every other bus that had just reported also fall silent,
+which would point to the feed and not the bus? Did the bus never report
+again that day? And was it standing still (slower than 1 meter per second,
+about 2 mph) within 300 meters (about 1,000 feet) of the trip's first or
+last stop, so that it went quiet while it waited at the end of its route (a
+layover)? Any other quiet spell counts as quiet along the route.
+
+For each quiet spell we also keep the place (the nearest stop, which names
+the place without meaning the bus was at that stop), the hour, how far the
+bus had moved when it came back, and how old its last position was: when our
+first request saw it, and when the feed listed it for the last time before
+dropping the bus. Over every day, the places are ranked by the departures
+they cost. A place where at least half the spells are layovers is marked as
+a layover place. A place where at least half are buses that drove on while
+quiet and came back 500 meters (about 1,600 feet) or more away, for 3 or more
+buses on 3 or more days, is marked as a possible dead spot for the trackers'
+cell signal.
+
+Over the 8 service days from November 19 to 27, 2026, 903 timepoint
+departures had no time for these two reasons. In 468 the bus kept reporting,
+mostly on Camano routes 2C and 1C and on route 9. In 314 the bus went quiet
+at a layover; 262 of them were at Harbor Station in Oak Harbor, where 28
+different buses went quiet on all 8 days. In 74 the bus sent nothing more
+that day, and in 47 it went quiet along the route. Our requests never failed
+during a quiet spell, and no spell had every bus fall silent at once. No
+place met the rule for a dead spot. A bus's last position was typically 8.6
+seconds old when we first saw it, against 4.0 seconds for all positions,
+and the feed kept listing it for about 109 seconds before dropping it. Of
+297,219 positions from November 19 to 27, only 1 reached us more than 2
+minutes after it was sent, so the trackers do not seem to store positions
+and send them later when the signal returns.
+
 ### Wrong data (measurement error)
 
 | Metric | Definition |
@@ -255,7 +303,10 @@ not find in the one before.
 `pipeline/stats.py`; holidays in `pipeline/gtfs/holidays.py`. The measures built on our inferred stop
 times, which are stop-level coverage, off-route positions and prediction
 error, are in `pipeline/quality/stops.py` and appear under `events` in each
-day's file. Randomness of gaps is in `pipeline/quality/gaps.py`. The official validators
+day's file. Randomness of gaps is in `pipeline/quality/gaps.py`. Where the
+feed goes quiet is in `pipeline/quality/quiet.py` (`events.quiet` in each
+day's file, `quiet` in `quality/gaps.json`), from the `report_before` and
+`report_after` columns of the stop events. The official validators
 run in `pipeline/feed_validation.py`, started by
 `.github/workflows/validators.yml` with the schedule validator 8.0.1 and the
 realtime validator built from a pinned commit; the check that reads them is
@@ -473,7 +524,9 @@ could not read cleanly was left out rather than guessed.
 `_terminal`; following the bus across trip ids and relays:
 `pipeline/events/continuity.py`; trips run under another trip's name:
 `pipeline/events/stale.py` and `_stale_pass` in `infer.py`, per day by
-`scripts/stale_trip_ids.py`; GPS glitches: `pipeline/glitch.py`;
+`scripts/stale_trip_ids.py`; the reports either side of a departure we
+could not time (`report_before`, `report_after`, read by section 2's "Where
+the feed goes quiet"): `bracket` in `infer.py`; GPS glitches: `pipeline/glitch.py`;
 shapes, projection and the rule for equal distances:
 `pipeline/events/geometry.py`; timepoints: `pipeline/gtfs/timepoints.py`;
 printed times: `pipeline/gtfs/printed.py`, `reference/timetable-times-<date>.csv`,
