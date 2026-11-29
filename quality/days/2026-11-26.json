@@ -1,7 +1,7 @@
 {
  "service_date": "2026-11-26",
- "quality_version": "quality/0.11.0",
- "computed_at": "2026-11-29T04:40:29+00:00",
+ "quality_version": "quality/0.12.0",
+ "computed_at": "2026-11-29T05:41:44+00:00",
  "scheduled_service": {
   "trips": 341,
   "trips_ended_before_collection": 0,
@@ -3230,18 +3230,20 @@
   }
  },
  "events": {
-  "events_version": "events/0.8.0",
+  "events_version": "events/0.9.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 2725,
     "observed": 0,
     "coverage": 0.0,
+    "on_request_left_out": 0,
     "not_observed_by_reason": {
      "gap": 0,
      "skipped": 0,
      "not_reached": 0,
      "no_reports": 2725,
-     "past_when_first_seen": 0
+     "past_when_first_seen": 0,
+     "not_near": 0
     },
     "by_route": {
      "6737": {
@@ -3342,12 +3344,14 @@
     "scheduled": 10393,
     "observed": 0,
     "coverage": 0.0,
+    "on_request_left_out": 0,
     "not_observed_by_reason": {
      "gap": 0,
      "skipped": 0,
      "not_reached": 0,
      "no_reports": 10392,
      "past_when_first_seen": 0,
+     "not_near": 0,
      "unplaced": 1
     },
     "by_route": {
@@ -3942,7 +3946,7 @@
   "raw_sha256": "059bafa48b8e58a6b340cc3ea11851d3ad7945faab711e56c53e0f28e5bcf01b",
   "vehicles_sha256": "379cf8e34b6aa0f725b27166adb4ff2017af946f8bd68f9c69e313c301f17b45",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "3d848f013ba5b0cbd785dd2d286731ce1192da3d476b8660a2b3a950b66858dc",
-  "code_sha": "656a84ec29a0ab13588c379aa703065a2828ae7c"
+  "stop_events_sha256": "82ee2cbb3f0b62bda331cc8bc0fb37d608c2ad97ed68c880c59eac45cf840eb0",
+  "code_sha": "66df531bdb11e372e8068423cdf493b5e025fdb1"
  }
 }
