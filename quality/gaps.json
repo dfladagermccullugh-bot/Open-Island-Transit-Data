@@ -1,5 +1,5 @@
 {
- "gaps_version": "gaps/0.4.0",
+ "gaps_version": "gaps/0.5.0",
  "days": [
   "2026-11-19",
   "2026-11-20",
@@ -261,5 +261,1010 @@
  },
  "model": null,
  "model_status": "not fitted: needs 14 days and 30 unobserved trips (have 8 and 64)",
- "limits": "The model treats trips as independent. Trips lost together on one day or one bus make its standard errors too small and its p-values too confident. Days with no service are left out, and so are trips the feed marked as canceled that no bus reported."
+ "limits": "The model treats trips as independent. Trips lost together on one day or one bus make its standard errors too small and its p-values too confident. Days with no service are left out, and so are trips the feed marked as canceled that no bus reported.",
+ "quiet": {
+  "days": [
+   "2026-11-21",
+   "2026-11-22",
+   "2026-11-23",
+   "2026-11-24",
+   "2026-11-25",
+   "2026-11-27"
+  ],
+  "departures": 679,
+  "by_class": {
+   "kept_reporting": 349,
+   "our_requests": 0,
+   "feed_wide": 0,
+   "rest_of_day": 62,
+   "layover": 227,
+   "along_route": 41,
+   "unmatched": 0
+  },
+  "by_reason": {
+   "gap": {
+    "kept_reporting": 250,
+    "our_requests": 0,
+    "feed_wide": 0,
+    "rest_of_day": 0,
+    "layover": 216,
+    "along_route": 22,
+    "unmatched": 0
+   },
+   "not_reached": {
+    "kept_reporting": 99,
+    "our_requests": 0,
+    "feed_wide": 0,
+    "rest_of_day": 62,
+    "layover": 11,
+    "along_route": 19,
+    "unmatched": 0
+   }
+  },
+  "kept_reporting_by_route": {
+   "6737": 108,
+   "7914": 101,
+   "6743": 64,
+   "7923": 19,
+   "7922": 18,
+   "7916": 12,
+   "7913": 6,
+   "7918": 5,
+   "9404": 5,
+   "7920": 4,
+   "7915": 3,
+   "7919": 2,
+   "6744": 1,
+   "7924": 1
+  },
+  "spells": 171,
+  "spells_by_class": {
+   "kept_reporting": 0,
+   "our_requests": 0,
+   "feed_wide": 0,
+   "rest_of_day": 32,
+   "layover": 107,
+   "along_route": 32,
+   "unmatched": 0
+  },
+  "quiet_s_median": 830.0,
+  "first_seen_age_s_median": 9.0,
+  "last_seen_age_s_median": 108.8,
+  "all_reports_first_seen_age_s_median_of_days": 4.0,
+  "places": [
+   {
+    "stop_name": "Harbor Station Transfer Center Bayshore Dr",
+    "stop_ids": [
+     "178398"
+    ],
+    "spells": 73,
+    "departures": 185,
+    "buses": 24,
+    "days": 6,
+    "by_class": {
+     "layover": 73
+    },
+    "by_hour_band": {
+     "early": 5,
+     "morning": 17,
+     "midday": 31,
+     "afternoon": 13,
+     "evening": 7
+    },
+    "route_ids": [
+     "6743",
+     "6744",
+     "7918",
+     "7920",
+     "9404",
+     "9430",
+     "9431"
+    ],
+    "quiet_s_median": 922.0,
+    "moved_m_median": 277.5,
+    "pattern": "layover"
+   },
+   {
+    "stop_name": "Clinton Ferry Terminal",
+    "stop_ids": [
+     "178409"
+    ],
+    "spells": 26,
+    "departures": 34,
+    "buses": 12,
+    "days": 6,
+    "by_class": {
+     "rest_of_day": 1,
+     "layover": 25
+    },
+    "by_hour_band": {
+     "early": 2,
+     "morning": 1,
+     "midday": 12,
+     "afternoon": 4,
+     "evening": 7
+    },
+    "route_ids": [
+     "7922",
+     "7923",
+     "9404"
+    ],
+    "quiet_s_median": 376.0,
+    "moved_m_median": 314.5,
+    "pattern": "layover"
+   },
+   {
+    "stop_name": "Camano at CanKu",
+    "stop_ids": [
+     "197206"
+    ],
+    "spells": 6,
+    "departures": 25,
+    "buses": 4,
+    "days": 5,
+    "by_class": {
+     "rest_of_day": 6
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 2,
+     "evening": 4
+    },
+    "route_ids": [
+     "6737",
+     "7914"
+    ],
+    "quiet_s_median": null,
+    "moved_m_median": null,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "Main St at Maple Ridge",
+    "stop_ids": [
+     "178250",
+     "178252"
+    ],
+    "spells": 12,
+    "departures": 12,
+    "buses": 10,
+    "days": 6,
+    "by_class": {
+     "rest_of_day": 7,
+     "along_route": 5
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 7,
+     "afternoon": 2,
+     "evening": 3
+    },
+    "route_ids": [
+     "7922"
+    ],
+    "quiet_s_median": 1579.0,
+    "moved_m_median": 229.5,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "Terry's Corner",
+    "stop_ids": [
+     "178376"
+    ],
+    "spells": 10,
+    "departures": 10,
+    "buses": 6,
+    "days": 5,
+    "by_class": {
+     "layover": 5,
+     "along_route": 5
+    },
+    "by_hour_band": {
+     "early": 1,
+     "morning": 3,
+     "midday": 6,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "6737",
+     "7913",
+     "7914",
+     "7915"
+    ],
+    "quiet_s_median": 1090.5,
+    "moved_m_median": 356.4,
+    "pattern": "layover"
+   },
+   {
+    "stop_name": "Camano Plaza at E Camano Dr",
+    "stop_ids": [
+     "178240"
+    ],
+    "spells": 2,
+    "departures": 8,
+    "buses": 2,
+    "days": 2,
+    "by_class": {
+     "rest_of_day": 2
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 2,
+     "evening": 0
+    },
+    "route_ids": [
+     "6737"
+    ],
+    "quiet_s_median": null,
+    "moved_m_median": null,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "Maxwelton Rd at SW High School",
+    "stop_ids": [
+     "178203"
+    ],
+    "spells": 1,
+    "departures": 6,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "7922"
+    ],
+    "quiet_s_median": 2231.0,
+    "moved_m_median": 4.1,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "Freeland at Main St",
+    "stop_ids": [
+     "178249"
+    ],
+    "spells": 5,
+    "departures": 5,
+    "buses": 5,
+    "days": 3,
+    "by_class": {
+     "rest_of_day": 4,
+     "layover": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 2,
+     "afternoon": 1,
+     "evening": 2
+    },
+    "route_ids": [
+     "7922"
+    ],
+    "quiet_s_median": 6406.0,
+    "moved_m_median": 13512.2,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "SR 525 at Cultus Bay Rd",
+    "stop_ids": [
+     "197239"
+    ],
+    "spells": 2,
+    "departures": 4,
+    "buses": 2,
+    "days": 1,
+    "by_class": {
+     "rest_of_day": 1,
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 1,
+     "evening": 0
+    },
+    "route_ids": [
+     "7923"
+    ],
+    "quiet_s_median": 7227.0,
+    "moved_m_median": 3835.3,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "SR 525 at Dairy Queen",
+    "stop_ids": [
+     "178191"
+    ],
+    "spells": 2,
+    "departures": 4,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 2
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 1,
+     "midday": 1,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "7923"
+    ],
+    "quiet_s_median": 13513.5,
+    "moved_m_median": 997.3,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "Camano Ave at South Whidbey Community Center",
+    "stop_ids": [
+     "178387"
+    ],
+    "spells": 2,
+    "departures": 3,
+    "buses": 2,
+    "days": 2,
+    "by_class": {
+     "along_route": 2
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 1,
+     "evening": 0
+    },
+    "route_ids": [
+     "7922"
+    ],
+    "quiet_s_median": 411.0,
+    "moved_m_median": 6097.8,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "Maxwelton Rd at South Whidbey Elementary",
+    "stop_ids": [
+     "178122"
+    ],
+    "spells": 1,
+    "departures": 3,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "rest_of_day": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 1
+    },
+    "route_ids": [
+     "7922"
+    ],
+    "quiet_s_median": null,
+    "moved_m_median": null,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "Anthes Ave at Third St",
+    "stop_ids": [
+     "178388"
+    ],
+    "spells": 2,
+    "departures": 2,
+    "buses": 2,
+    "days": 2,
+    "by_class": {
+     "along_route": 2
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 2,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "7922"
+    ],
+    "quiet_s_median": 143.0,
+    "moved_m_median": 293.4,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "Barrington Dr at Walmart",
+    "stop_ids": [
+     "178159"
+    ],
+    "spells": 2,
+    "departures": 2,
+    "buses": 2,
+    "days": 2,
+    "by_class": {
+     "rest_of_day": 2
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 2
+    },
+    "route_ids": [
+     "7918"
+    ],
+    "quiet_s_median": null,
+    "moved_m_median": null,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "Bayshore at City Beach",
+    "stop_ids": [
+     "178185"
+    ],
+    "spells": 2,
+    "departures": 2,
+    "buses": 2,
+    "days": 2,
+    "by_class": {
+     "rest_of_day": 1,
+     "layover": 1
+    },
+    "by_hour_band": {
+     "early": 1,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 1
+    },
+    "route_ids": [
+     "6744"
+    ],
+    "quiet_s_median": 220.0,
+    "moved_m_median": 269.0,
+    "pattern": "layover"
+   },
+   {
+    "stop_name": "Coupeville Park & Ride",
+    "stop_ids": [
+     "178316"
+    ],
+    "spells": 2,
+    "departures": 2,
+    "buses": 2,
+    "days": 2,
+    "by_class": {
+     "rest_of_day": 2
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 2
+    },
+    "route_ids": [
+     "9404"
+    ],
+    "quiet_s_median": null,
+    "moved_m_median": null,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "March Point",
+    "stop_ids": [
+     "197263"
+    ],
+    "spells": 2,
+    "departures": 2,
+    "buses": 2,
+    "days": 2,
+    "by_class": {
+     "layover": 2
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 1,
+     "evening": 0
+    },
+    "route_ids": [
+     "7919"
+    ],
+    "quiet_s_median": 344.5,
+    "moved_m_median": 173.6,
+    "pattern": "layover"
+   },
+   {
+    "stop_name": "Terry Rd at Main St, Coupeville HS",
+    "stop_ids": [
+     "197250"
+    ],
+    "spells": 2,
+    "departures": 2,
+    "buses": 2,
+    "days": 2,
+    "by_class": {
+     "rest_of_day": 2
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 2
+    },
+    "route_ids": [
+     "9404"
+    ],
+    "quiet_s_median": null,
+    "moved_m_median": null,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "Main St at Coupeville Elementary School",
+    "stop_ids": [
+     "178399"
+    ],
+    "spells": 1,
+    "departures": 2,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "rest_of_day": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 1,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "7918"
+    ],
+    "quiet_s_median": null,
+    "moved_m_median": null,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "SR 525 at Maxwelton Rd",
+    "stop_ids": [
+     "197246"
+    ],
+    "spells": 1,
+    "departures": 2,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "rest_of_day": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 1
+    },
+    "route_ids": [
+     "7922"
+    ],
+    "quiet_s_median": null,
+    "moved_m_median": null,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "Camano Ave at Langley Fair Grounds",
+    "stop_ids": [
+     "178167"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "7922"
+    ],
+    "quiet_s_median": 124.0,
+    "moved_m_median": 577.5,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "Humphrey Rd at SR 525",
+    "stop_ids": [
+     "178186"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 1,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "7922"
+    ],
+    "quiet_s_median": 1623.0,
+    "moved_m_median": 525.8,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "Intruder St at Barracks",
+    "stop_ids": [
+     "218443"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "9430"
+    ],
+    "quiet_s_median": 136.0,
+    "moved_m_median": 243.1,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "Langey Rd at Whidbey Island Winery",
+    "stop_ids": [
+     "178308"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "7922"
+    ],
+    "quiet_s_median": 140.0,
+    "moved_m_median": 1711.7,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "Langley Rd at Ken's Korner",
+    "stop_ids": [
+     "197275"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "7922"
+    ],
+    "quiet_s_median": 216.0,
+    "moved_m_median": 4414.2,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "Midway Blvd at NE 4th Ave",
+    "stop_ids": [
+     "178351"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "6744"
+    ],
+    "quiet_s_median": 128.0,
+    "moved_m_median": 436.2,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "Midway St at Hangar 6",
+    "stop_ids": [
+     "218480"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 1,
+     "evening": 0
+    },
+    "route_ids": [
+     "9432"
+    ],
+    "quiet_s_median": 162.0,
+    "moved_m_median": 488.7,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "Midway at 8th",
+    "stop_ids": [
+     "197265"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "7919"
+    ],
+    "quiet_s_median": 121.0,
+    "moved_m_median": 1729.7,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "Monroe Landing Rd at AJ Eisenberg Airport",
+    "stop_ids": [
+     "197230"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "9404"
+    ],
+    "quiet_s_median": 437.0,
+    "moved_m_median": 4348.5,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "NE 7th at Kettle St",
+    "stop_ids": [
+     "197269"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "6744"
+    ],
+    "quiet_s_median": 156.0,
+    "moved_m_median": 1318.9,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "S Smugglers Cove Rd at Rhodie Ln",
+    "stop_ids": [
+     "178423"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 1,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "9404"
+    ],
+    "quiet_s_median": 136.0,
+    "moved_m_median": 2522.8,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "SE Bayshore Dr at SE Pioneer Way",
+    "stop_ids": [
+     "178356"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "7919"
+    ],
+    "quiet_s_median": 2283.0,
+    "moved_m_median": 246.7,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "SR 525 at Cedar Vista Dr",
+    "stop_ids": [
+     "197243"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 1,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "7922"
+    ],
+    "quiet_s_median": 168.0,
+    "moved_m_median": 2628.8,
+    "pattern": "mixed"
+   },
+   {
+    "stop_name": "SR 525 at Red Barn",
+    "stop_ids": [
+     "178415"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "rest_of_day": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 1
+    },
+    "route_ids": [
+     "7922"
+    ],
+    "quiet_s_median": null,
+    "moved_m_median": null,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "SW Fort Nugent Ave at Fort Nugent Park",
+    "stop_ids": [
+     "178430"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "7918"
+    ],
+    "quiet_s_median": 284.0,
+    "moved_m_median": 4458.2,
+    "pattern": "mixed"
+   }
+  ],
+  "params": {
+   "dead_spot_min": 3,
+   "moved_m": 500.0
+  }
+ }
 }
