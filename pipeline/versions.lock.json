@@ -61,7 +61,7 @@
    "hash": "bc9e67031b19d343e47595b3abf766b3678a2aec26446d16d19233453c39bddb"
   },
   "events": {
-   "version": "events/0.6.0",
+   "version": "events/0.7.0",
    "constant": "pipeline/events/infer.py::EVENTS_VERSION",
    "sources": [
     "pipeline/events/infer.py",
@@ -72,9 +72,10 @@
     "pipeline/stats.py",
     "pipeline/gtfs/timepoints.py::timepoint_pairs",
     "pipeline/glitch.py",
-    "pipeline/events/continuity.py"
+    "pipeline/events/continuity.py",
+    "pipeline/events/stale.py"
    ],
-   "hash": "9de806ac37d2581af49d3476080d2322cafa1dc011cfd47ad522684257259dc2"
+   "hash": "5e5050a1fb6866ac9e4daef526aab9a5f0ceae72dc220d201cc76ac6685ffc58"
   },
   "ontime": {
    "version": "ontime/0.8.0",

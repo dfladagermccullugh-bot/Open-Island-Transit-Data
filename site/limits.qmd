@@ -148,6 +148,26 @@ time from 73% to 90%, about as often as the stops in between.
 day?.continuity == null ? html`` : html`<p>On ${lastO ? longDate(lastO.service_date) : "the latest day"}, ${say(day?.continuity?.trips_with_borrowed_reports, n => plural(n, "trip"))} used locations their bus sent under another trip's name, and ${say(day?.continuity?.vehicles_on_two_or_more_routes, n => plural(n, "bus", "buses"))} ran two or more routes.</p>`
 ```
 
+Sometimes a bus runs a whole trip under the wrong name. It keeps showing an
+earlier trip's name, or shows its next trip's name too soon, so the trip it
+really drove sends nothing under its own name. The feed's predictions still
+say which bus should run each trip. Since November 29, 2026, when a trip
+sends nothing, our script follows the bus the predictions name, over the
+driving no other trip used. It keeps those times only if the bus passed the
+trip's stops in order, close to the schedule, and no other trip fits that
+driving as well. That matters on Camano Island, where routes 1C, 2C, 3C and
+411C share roads. Over the eight days with service to November 27, this
+timed 28 of the 64 trips that sent nothing. The departures we could not time
+fell from 1,899 to 1,741 of 17,389, and the on-time share moved from 75.2%
+to 75.1%, because 99 of the 158 newly timed departures were on time. For the
+other trips, 26 had no bus named at all, and for 10 the named bus's
+locations did not fit the trip well enough.
+
+```{ojs}
+//| echo: false
+day?.stale_trip_ids == null || !day.stale_trip_ids.trips_checked ? html`` : html`<p>On ${lastO ? longDate(lastO.service_date) : "the latest day"}, ${say(day.stale_trip_ids.trips_checked, n => plural(n, "trip"))} sent nothing under ${day.stale_trip_ids.trips_checked === 1 ? "its" : "their"} own name but had a bus named, and our script timed ${say(day.stale_trip_ids.trips_timed, count)} of them from that bus.</p>`
+```
+
 GPS sometimes puts a bus somewhere it can't be. When a bus seems to jump
 faster than 130 km/h (about 80 mph) to a spot and straight back, our script
 leaves that location out. A jump with no jump back stays in and is counted,

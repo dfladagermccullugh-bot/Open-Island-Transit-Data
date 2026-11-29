@@ -356,6 +356,39 @@ still driving it is a bus showing the wrong id, and our script leaves it
 out as before. From November 19 to 25, 2026, there were two relays, both
 before the trip's first departure, so no stop time came from them.
 
+Sometimes a bus runs a whole trip under the wrong name. It may keep one
+trip's name through the trips that follow, or show its next trip's name for
+the whole of the trip it is on, so the trip it really drove never appears in
+the feed. On November 25, 2026, bus 17465 showed one trip from about 3:45 to
+6:10 PM while it drove five Camano trips. The feed's predictions still say
+which bus is meant to run each trip. Since November 29, 2026, when no
+location carries a trip's name, and the feed does not say the trip was
+canceled, our script takes each bus the predictions name for it. It uses
+that bus's locations from 30 minutes before the trip's start to 30 minutes
+after its end, leaving out every location another trip already used, and
+follows the bus along the trip's route exactly as it would under the trip's
+own name. Those times count only if the bus passed at least 60% of the
+trip's stops in order, got at least 90% of the way along the route, spent no
+more than a fifth of that stretch off the route or going the wrong way, and
+ran no more than 10 minutes early or 30 minutes late at the middle of its
+timed stops. Camano routes 1C, 2C, 3C and 411C share roads, and routes 58
+and 60 drive the same roads every half hour, so being on the route is not
+enough: our script also follows every other trip scheduled near that time,
+of any route, over the same locations, and drops the times if any of them
+fits about as well (at least the same share of stops, less a tenth, and no
+farther from its schedule). Trips are taken in the order they were
+scheduled, and a stretch one trip used is not free for the next, so no bit
+of driving counts for two trips. These times carry the source
+`stale_trip_id`, so every table can show them apart. Over the eight service
+days from November 19 to 27, 2026, 64 trips sent nothing under their own
+name. The predictions named a bus for 38 of them, and 28 of those passed
+every check. Their buses ran about as late on them as on the trips just
+before and after: half came within 1.5 minutes of their neighbors, and 23 of
+24 within 5 minutes. This timed 158 more departures at timepoints, and the
+departures with no time because the trip sent nothing fell from 434 to 239.
+The on-time share went from 75.19% to 75.06%, because 99 of the 158 (62.7%)
+were on time. Without these times it is the old 75.19%.
+
 Sometimes two pieces of the shape are exactly as close to a position as each
 other. This happens when the nearest point is a corner where two pieces meet,
 and when the shape draws the same stretch of road out and back. Computers
@@ -412,6 +445,7 @@ one.
 |---|---|
 | Layovers at terminals | First stop: departure only. Last stop: arrival only. When the 40-meter rule along the shape gives no time there, the moment the bus leaves or enters a circle of 100 meters (about 330 feet) around the stop does |
 | Vehicles with no trip | Excluded; counted as over-coverage. Positions that no trip used are counted as between trips, split into deadhead and unassigned (section 2) |
+| A trip run under another trip's name | When no location names the trip, the bus the feed's predictions name for it is followed over the locations no other trip used; kept only if it passed the trip's stops in order near the schedule and no other trip fits as well (`stale_trip_id`) |
 | Two buses on one trip, one after the other | Joined as a relay when the handover is within 5 minutes and 300 meters (about 1,000 feet); otherwise the bus with more positions is used |
 | Trip label changes early or late at a layover | Positions accepted only within the trip's scheduled window ± 30 minutes and on its shape |
 | Detours | Positions more than 100 meters (about 330 feet) off the shape are set aside and counted. A stop the bus passed while off the shape gets no time and counts as not observed |
@@ -437,7 +471,9 @@ could not read cleanly was left out rather than guessed.
 
 (Code: `pipeline/events/infer.py`, with the circle at terminals in
 `_terminal`; following the bus across trip ids and relays:
-`pipeline/events/continuity.py`; GPS glitches: `pipeline/glitch.py`;
+`pipeline/events/continuity.py`; trips run under another trip's name:
+`pipeline/events/stale.py` and `_stale_pass` in `infer.py`, per day by
+`scripts/stale_trip_ids.py`; GPS glitches: `pipeline/glitch.py`;
 shapes, projection and the rule for equal distances:
 `pipeline/events/geometry.py`; timepoints: `pipeline/gtfs/timepoints.py`;
 printed times: `pipeline/gtfs/printed.py`, `reference/timetable-times-<date>.csv`,

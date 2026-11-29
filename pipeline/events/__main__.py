@@ -49,7 +49,7 @@ from pipeline.common import (
 from pipeline.common import file_entry as _file_entry
 from pipeline.common import sha_of as _sha
 from pipeline.config import COLLECTION_START, REPO
-from pipeline.events import continuity
+from pipeline.events import continuity, stale
 from pipeline.events.infer import EVENTS_VERSION, infer_day
 from pipeline.events.ontime import ONTIME_VERSION, summarize
 from pipeline.events.routes import write_routes
@@ -101,6 +101,8 @@ TRACK_SCHEMA = pa.schema(
         ("reports_relay", pa.int32()),
         ("relay_from", TS),
         ("relay_to", TS),
+        ("reports_stale_trip_id", pa.int32()),
+        ("stale_trip_id_check", pa.string()),
         ("reports_used", pa.int32()),
         ("first_report_used", TS),
         ("last_report_used", TS),
@@ -178,7 +180,29 @@ def build(day: date, data: Path, raw_dir: Path, tables_dir: Path, out: Path, rep
     with tp_file.open(encoding="utf-8", newline="") as fh:
         pairs = timepoint_keys(list(csv.DictReader(fh)), day)
 
-    events, tracks = infer_day(day, passio, vehicles, pairs)
+    def parsed_table(name: str, columns: list[str] | None = None) -> list[dict]:
+        f = f"{name}-{d}.parquet"
+        path = release.fetch(parsed["release_tag"], repo, f, tables_dir, _sha(parsed, f))
+        return pq.read_table(path, columns=columns).to_pylist()
+
+    updates = parsed_table("trip-updates", ["trip_id", "trip_schedule_relationship", "vehicle_id"])
+    scheduled = scheduled_trips(passio, day)
+    canceled = canceled_trips(
+        updates,
+        parsed_table("alerts"),
+        scheduled,
+        vehicles,
+    )
+    # The buses the trip updates name for each trip (step 6 of infer.py).
+    # A vehicle's key is its id when it has one (pipeline/tables/build.py).
+    # Trips that ended before collection began are left alone.
+    ended = {t.trip_id for t in scheduled if t.end < COLLECTION_START}
+    named: dict[str, set[str]] = {}
+    for u in updates:
+        if u["trip_id"] and u["vehicle_id"] and str(u["trip_id"]) not in ended:
+            named.setdefault(str(u["trip_id"]), set()).add(str(u["vehicle_id"]))
+
+    events, tracks = infer_day(day, passio, vehicles, pairs, named=named, canceled=set(canceled))
     out.mkdir(parents=True, exist_ok=True)
     files = []
     for name, rows, schema in (
@@ -191,17 +215,6 @@ def build(day: date, data: Path, raw_dir: Path, tables_dir: Path, out: Path, rep
         pq.write_table(table, path, compression="zstd", compression_level=9)
         files.append(_file_entry(path))
 
-    def parsed_table(name: str, columns: list[str] | None = None) -> list[dict]:
-        f = f"{name}-{d}.parquet"
-        path = release.fetch(parsed["release_tag"], repo, f, tables_dir, _sha(parsed, f))
-        return pq.read_table(path, columns=columns).to_pylist()
-
-    canceled = canceled_trips(
-        parsed_table("trip-updates", ["trip_id", "trip_schedule_relationship"]),
-        parsed_table("alerts"),
-        scheduled_trips(passio, day),
-        vehicles,
-    )
     names = {s["stop_id"]: s.get("stop_name", "") for s in gtfs_rows(passio, "stops.txt")}
     summary = summarize(events, COLLECTION_START, names, set(canceled))
     summary.update(
@@ -218,6 +231,7 @@ def build(day: date, data: Path, raw_dir: Path, tables_dir: Path, out: Path, rep
                 tracks,
                 {t["trip_id"]: t.get("block_id") or "" for t in gtfs_rows(passio, "trips.txt")},
             ),
+            "stale_trip_ids": stale.summary(tracks, events),
         }
     )
     summary["feed_agreement_share"] = summary["validation"]["feed_agreement"][

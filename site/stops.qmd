@@ -23,7 +23,8 @@ stopList = (index?.stops ?? []).filter(s => s && s.stop_id)
 fromHash = () => decodeURIComponent(location.hash.slice(1))
 SOURCES = ({own: "the trip's own reports", borrowed_before: "the bus before it showed this trip",
   borrowed_after: "the bus after it stopped showing this trip", borrowed_within: "the bus while it showed no trip",
-  relay: "a second bus that took over the trip"})
+  relay: "a second bus that took over the trip",
+  stale_trip_id: "the bus named for this trip, while it showed another trip"})
 sourceName = v => v == null ? "–" : v.startsWith("terminal_")
   ? `${SOURCES[v.slice(9)] ?? v.slice(9)}, timed 100 meters (about 330 feet) from the stop`
   : SOURCES[v] ?? v

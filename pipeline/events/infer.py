@@ -37,6 +37,10 @@ static version pinned to it:
    first entry after it; the first-stop departure needs a timed stop later
    in the trip and is the last exit before it. Not used when the next or
    previous stop lies within ``TERMINAL_CLEAR_M`` of the terminal.
+6. Since ``events/0.7.0``, a trip no report names, which the feed does not
+   mark canceled, is tracked over the free reports of a bus the trip
+   updates name for it, if the fit passes the checks of
+   ``pipeline/events/stale.py`` (``_stale_pass``).
 
 Every scheduled stop of every scheduled trip gets a row, observed or not.
 A stop that cannot be placed on the shape in stop order, within
@@ -52,7 +56,7 @@ from datetime import UTC, date, datetime, timedelta
 
 from pipeline import glitch
 from pipeline.common import Row
-from pipeline.events import continuity
+from pipeline.events import continuity, stale
 from pipeline.events.geometry import Shape
 from pipeline.geo import meters_between
 from pipeline.gtfs.schedule import Trip, day_origin, scheduled_trips
@@ -61,7 +65,7 @@ from pipeline.gtfs.tables import seconds as _seconds
 from pipeline.gtfs.timepoints import is_timepoint
 from pipeline.gtfs.zipread import ZipContents
 
-EVENTS_VERSION = "events/0.6.0"  # 0.6.0: terminal rule, relays, the span of reports used
+EVENTS_VERSION = "events/0.7.0"  # 0.7.0: trips run under a stale trip id (pipeline/events/stale.py)
 
 WINDOW_MIN = 30
 OFF_SHAPE_M = 100.0
@@ -373,7 +377,14 @@ def _source(tr: Track, boundary: float, sources: dict[float, str]) -> str:
 
 def _pick(found: list[str]) -> str | None:
     """One source for a stop: the least direct of those that timed it."""
-    for name in ("relay", "borrowed_within", "borrowed_before", "borrowed_after", "own"):
+    for name in (
+        stale.SOURCE,
+        "relay",
+        "borrowed_within",
+        "borrowed_before",
+        "borrowed_after",
+        "own",
+    ):
         if name in found:
             return name
     return None
@@ -406,13 +417,18 @@ def infer_day(
     timepoints: set[tuple[str, str, str]] | None = None,
     static: StaticData | None = None,
     trips: list[Trip] | None = None,
+    named: dict[str, set[str]] | None = None,
+    canceled: set[str] | frozenset[str] = frozenset(),
 ) -> tuple[list[Row], list[Row]]:
     """Return (stop events, trip summaries) for every scheduled trip.
 
     ``static`` and ``trips`` may be passed to reuse work already done on the
-    same schedule. A trip whose schedule rows cannot be read (a stop or trip
-    missing from the static files) still gets a trip summary, with
-    ``problem`` set, and no stop events."""
+    same schedule. ``named``: trip id -> the vehicle keys the trip updates
+    name for it, for the stale trip id rule (step 6); ``canceled``: trips the
+    feed marks canceled, which that rule leaves alone. A trip whose
+    schedule rows cannot be read (a stop or trip missing from the static
+    files) still gets a trip summary, with ``problem`` set, and no stop
+    events."""
     static = static or StaticData.of(contents)
     timepoints = timepoints or set()
     origin = day_origin(day)
@@ -472,6 +488,9 @@ def infer_day(
                 prev_end = last
             results[i] = (stop_events, summary)
 
+    if named:
+        _stale_pass(todo, picked, results, lines, static, timepoints, origin, named, canceled)
+
     events: list[Row] = []
     trips_out: list[Row] = []
     for i in range(len(todo)):
@@ -479,6 +498,99 @@ def infer_day(
         events += stop_events
         trips_out.append(summary)
     return events, trips_out
+
+
+def _stale_pass(
+    todo: list[Trip],
+    picked: list[tuple[str | None, dict[float, Row], int, int]],
+    results: dict[int, tuple[list[Row], Row]],
+    lines: dict[str, list[continuity.Report]],
+    static: StaticData,
+    timepoints: set[tuple[str, str, str]],
+    origin: datetime,
+    named: dict[str, set[str]],
+    canceled: set[str] | frozenset[str],
+) -> None:
+    """Step 6: time the trips no report names from the free reports of a
+    bus the trip updates name for them (``pipeline/events/stale.py``).
+    Changes ``results`` in place."""
+    margin = timedelta(minutes=WINDOW_MIN).total_seconds()
+    taken: dict[str, list[tuple[float, float]]] = defaultdict(list)  # vehicle -> spans used
+    for _, summary in results.values():
+        if summary["vehicle_key"] and summary.get("first_report_used"):
+            taken[summary["vehicle_key"]].append(
+                (_epoch(summary["first_report_used"]), _epoch(summary["last_report_used"]))
+            )
+        if summary.get("relay_vehicle_key") and summary.get("relay_from"):
+            taken[summary["relay_vehicle_key"]].append(
+                (_epoch(summary["relay_from"]), _epoch(summary["relay_to"]))
+            )
+
+    def fit(trip: Trip, reports: list[tuple]) -> tuple[list[Row], Row, stale.Fit]:
+        sources = dict.fromkeys((r[0] for r in reports), stale.SOURCE)
+        evs, summ, _ = _one_trip(trip, static, reports, sources, timepoints, origin, None, 0, 0)
+        return evs, summ, stale.measure(evs, summ)
+
+    silent = sorted(
+        (i for i, p in enumerate(picked) if p[0] is None and todo[i].trip_id not in canceled),
+        key=lambda i: (todo[i].start, todo[i].trip_id),
+    )
+    for i in silent:
+        trip = todo[i]
+        buses = sorted(named.get(trip.trip_id, ()))
+        if not buses or results[i][1]["problem"]:
+            continue
+        lo, hi = _epoch(trip.start) - margin, _epoch(trip.end) + margin
+        best: tuple[tuple, str, list[Row], Row, tuple[float, float]] | None = None
+        outcome = "not_reporting"
+        for key in buses:
+            spans = taken[key]
+            free = [
+                r
+                for r in lines.get(key, [])
+                if lo <= r[0] <= hi and not any(a <= r[0] <= b for a, b in spans)
+            ]
+            if not free:
+                continue
+            evs, summ, f = fit(trip, free)
+            failed = stale.check(f)
+            span = (
+                (_epoch(summ["first_report_used"]), _epoch(summ["last_report_used"]))
+                if summ.get("first_report_used")
+                else None
+            )
+            if failed is None and span is not None:
+                stretch = [r for r in free if span[0] <= r[0] <= span[1]]
+                if any(span[0] < a and b < span[1] for a, b in spans):
+                    failed = "overlap"
+                elif any(
+                    stale.rivals(f, fit(other, stretch)[2])
+                    for other in todo
+                    if other.trip_id != trip.trip_id
+                    and _epoch(other.start) - margin <= span[1]
+                    and _epoch(other.end) + margin >= span[0]
+                ):
+                    failed = "rival_trip"
+            if failed is not None:
+                if outcome == "not_reporting" or stale.CHECKS.index(failed) > stale.CHECKS.index(
+                    outcome
+                ):
+                    outcome = failed  # the check the best candidate got furthest to
+                continue
+            assert span is not None
+            rank = (-f.timed_share, abs(f.deviation_s or 0.0), key)
+            if best is None or rank < best[0]:
+                best = (rank, key, evs, summ, span)
+        if best is None:
+            results[i][1]["stale_trip_id_check"] = outcome
+            continue
+        _, key, evs, summ, span = best
+        for e in evs:
+            e["vehicle_key"] = key
+        summ["vehicle_key"] = key
+        summ["stale_trip_id_check"] = "timed"
+        results[i] = (evs, summ)
+        taken[key].append(span)
 
 
 def _leaves_first_stop(trip: Trip, static: StaticData, own: dict[float, Row]) -> float | None:
@@ -531,6 +643,8 @@ def _one_trip(
         "reports_relay": len(relay_times),
         "relay_from": _dt(min(relay_times)) if relay_times else None,
         "relay_to": _dt(max(relay_times)) if relay_times else None,
+        "reports_stale_trip_id": counts[stale.SOURCE],
+        "stale_trip_id_check": None,
         "problem": None,
     }
     try:
