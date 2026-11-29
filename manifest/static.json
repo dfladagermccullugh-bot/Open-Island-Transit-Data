@@ -25,7 +25,7 @@
     "feed_version": "20260917"
    },
    "first_seen": "2026-11-19T21:24:27.234+00:00",
-   "last_seen": "2026-11-27T16:30:00.835+00:00",
+   "last_seen": "2026-11-28T16:30:00.819+00:00",
    "first_day": "2026-11-19",
    "example": {
     "release_tag": "raw-2026-11",
@@ -49,7 +49,8 @@
     16,
     17,
     18,
-    19
+    19,
+    21
    ]
   },
   "trillium-a4cf6ffeea6a": {
@@ -372,6 +373,46 @@
    "missing": [],
    "version": "passio-9b1efa882037",
    "content_sha256": "9b1efa882037745402a69eb435f5848330e47dbff45a3f4d15c0c3f2abecb5a9"
+  },
+  "20": {
+   "static_fetch_id": 20,
+   "source": "passio",
+   "day": "2026-11-28",
+   "requested_at": "2026-11-28T10:15:00.096+00:00",
+   "release_tag": "raw-2026-11",
+   "file": "static-2026-11-28-passio-20.zip",
+   "sha256": "88d0f496fd3adff803ffcaf7e94c9d8d94e3bbbc3ff8d3fc281e12cfa206ecb4",
+   "complete": false,
+   "problems": [
+    "no usable central directory (File is not a zip file)",
+    "shapes.txt: entry is cut off"
+   ],
+   "missing": [
+    "calendar.txt or calendar_dates.txt"
+   ],
+   "version": null,
+   "content_sha256": "a172828b0c40a5d1cd6906efd3a0afd452a8799432c4ee4b280a23c870d8782c",
+   "file_hashes": {
+    "agency.txt": "0a39bd2da09542423aa20f68783f49936254fc1396e3b59b2ccd353dce7668f2",
+    "routes.txt": "fb3eee683dc2d54c8a85d1a1d28ba88891e250aaeb203b99ea30ab4c9e75fd10",
+    "stop_times.txt": "47a460289b9219e13c635a62a9d5ce80527d8bd1195e73420f8babf9801b301d",
+    "stops.txt": "d95cb19d562a5d73d027c2bfde6b86b1505ab965f3e2c99337d4fe6b9a07d319",
+    "trips.txt": "85a43b18fc723c3c88f3df21874a26bcfa46bb98a6a9fb4439f43cad030425b1"
+   }
+  },
+  "21": {
+   "static_fetch_id": 21,
+   "source": "passio",
+   "day": "2026-11-28",
+   "requested_at": "2026-11-28T16:30:00.819+00:00",
+   "release_tag": "raw-2026-11",
+   "file": "static-2026-11-28-passio-21.zip",
+   "sha256": "1adc2209333a597e62b63af56401432a214f16eceb43eb21e79e03bd37cfaf9e",
+   "complete": true,
+   "problems": [],
+   "missing": [],
+   "version": "passio-9b1efa882037",
+   "content_sha256": "9b1efa882037745402a69eb435f5848330e47dbff45a3f4d15c0c3f2abecb5a9"
   }
  },
  "days": {
@@ -488,6 +529,20 @@
    "timepoints": "passio-9b1efa882037__timetable-2026-09-27-d7e09c5d"
   },
   "2026-11-27": {
+   "passio": {
+    "version": "passio-9b1efa882037",
+    "basis": "complete download that day",
+    "changed_during_day": false
+   },
+   "trillium": {
+    "version": "trillium-a4cf6ffeea6a",
+    "basis": "carried forward from 2026-11-23",
+    "changed_during_day": false
+   },
+   "crosswalk": "passio-9b1efa882037__trillium-a4cf6ffeea6a",
+   "timepoints": "passio-9b1efa882037__timetable-2026-09-27-d7e09c5d"
+  },
+  "2026-11-28": {
    "passio": {
     "version": "passio-9b1efa882037",
     "basis": "complete download that day",
