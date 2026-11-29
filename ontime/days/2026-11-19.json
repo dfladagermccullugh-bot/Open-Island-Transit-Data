@@ -1,28 +1,36 @@
 {
- "ontime_version": "ontime/0.8.0",
+ "ontime_version": "ontime/0.9.0",
  "definition": {
   "window_s": [-60,300],
   "measured": "departure at timepoints; arrival at the last stop",
   "timepoints": "stops printed in Island Transit's timetables"
  },
- "scheduled": 1204,
- "observed": 1065,
- "observed_share": 0.8846,
- "on_time": 649,
+ "scheduled": 1180,
+ "observed": 1069,
+ "observed_share": 0.9059,
+ "on_time": 651,
  "early": 23,
- "late": 393,
- "on_time_share_of_observed": 0.6094,
+ "late": 395,
+ "on_time_share_of_observed": 0.609,
  "deviation_s_median": 205.9,
  "last_stop_early_arrivals": 42,
  "canceled": {
   "trip_ids": [],
   "timepoint_events_left_out": 0
  },
+ "on_request": {
+  "timepoint_events_left_out": 24,
+  "by_route": {
+   "6737": 12,
+   "7914": 7,
+   "7919": 5
+  }
+ },
  "by_route": {
   "6737": {
-   "scheduled": 64,
+   "scheduled": 52,
    "observed": 35,
-   "observed_share": 0.5469,
+   "observed_share": 0.6731,
    "on_time": 27,
    "early": 0,
    "late": 8,
@@ -60,14 +68,14 @@
    "deviation_s_median": 168.7
   },
   "7914": {
-   "scheduled": 71,
-   "observed": 49,
-   "observed_share": 0.6901,
+   "scheduled": 64,
+   "observed": 48,
+   "observed_share": 0.75,
    "on_time": 38,
    "early": 0,
-   "late": 11,
-   "on_time_share_of_observed": 0.7755,
-   "deviation_s_median": 203.8
+   "late": 10,
+   "on_time_share_of_observed": 0.7917,
+   "deviation_s_median": 203.7
   },
   "7915": {
    "scheduled": 44,
@@ -100,14 +108,14 @@
    "deviation_s_median": 180.4
   },
   "7919": {
-   "scheduled": 72,
-   "observed": 65,
-   "observed_share": 0.9028,
+   "scheduled": 67,
+   "observed": 66,
+   "observed_share": 0.9851,
    "on_time": 34,
    "early": 0,
-   "late": 31,
-   "on_time_share_of_observed": 0.5231,
-   "deviation_s_median": 280.8
+   "late": 32,
+   "on_time_share_of_observed": 0.5152,
+   "deviation_s_median": 283.6
   },
   "7920": {
    "scheduled": 60,
@@ -121,12 +129,12 @@
   },
   "7922": {
    "scheduled": 189,
-   "observed": 180,
-   "observed_share": 0.9524,
-   "on_time": 66,
+   "observed": 184,
+   "observed_share": 0.9735,
+   "on_time": 68,
    "early": 3,
-   "late": 111,
-   "on_time_share_of_observed": 0.3667,
+   "late": 113,
+   "on_time_share_of_observed": 0.3696,
    "deviation_s_median": 395.0
   },
   "7923": {
@@ -173,70 +181,70 @@
    "deviations_s": [-526,-229,-188,-140,-108,-90,-47,-24,-10,-1,0,7,14,17,20,20,20,23,26,27,39,43,45,59,67,77,80,92,92,98,101,112,116,118,122,130,132,133,134,145,147,148,151,151,153,157,160,162,162,169,169,174,178,181,196,198,202,203,225,229,248,263,279,286,286,327,327,364,377,388,394,396,421,426,437,444,467,485,521,525,541,596,613,653,673,831,918,1017]
   },
   "14": {
-   "scheduled": 188,
-   "observed": 158,
-   "observed_share": 0.8404,
+   "scheduled": 184,
+   "observed": 159,
+   "observed_share": 0.8641,
    "on_time": 102,
    "early": 4,
-   "late": 52,
-   "on_time_share_of_observed": 0.6456,
-   "deviation_s_median": 173.9,
-   "deviations_s": [-1113,-450,-221,-183,-178,-167,-121,-99,-83,-68,-57,-28,1,2,5,14,14,15,20,20,23,30,33,36,36,37,38,41,43,48,49,63,65,68,69,70,74,82,83,83,83,85,88,93,95,96,101,101,101,102,103,103,106,108,109,111,111,113,116,117,120,122,125,129,131,132,133,135,136,137,145,148,158,162,163,163,165,166,168,180,183,185,185,186,190,191,192,202,207,208,208,211,215,220,223,226,228,245,246,247,250,259,270,273,283,285,307,319,320,328,330,351,363,365,368,386,390,394,398,398,405,414,433,433,439,447,456,460,468,468,472,474,478,484,484,486,487,488,492,493,497,499,499,501,505,506,510,513,517,521,610,695,699,703,741,863,910,1104]
+   "late": 53,
+   "on_time_share_of_observed": 0.6415,
+   "deviation_s_median": 179.9,
+   "deviations_s": [-1113,-450,-221,-183,-178,-167,-121,-99,-83,-68,-57,-28,1,2,5,14,14,15,20,20,23,30,33,36,36,37,38,41,43,48,49,63,65,68,69,70,74,82,83,83,83,85,88,93,95,96,101,101,101,102,103,103,106,108,109,111,111,113,116,117,120,122,125,129,131,132,133,135,136,137,145,148,158,162,163,163,165,166,168,180,183,185,185,186,190,191,192,202,207,208,208,211,215,220,223,226,228,245,246,247,250,259,270,273,283,285,301,307,319,320,328,330,351,363,365,368,386,390,394,398,398,405,414,433,433,439,447,456,460,468,468,472,474,478,484,484,486,487,488,492,493,497,499,499,501,505,506,510,513,517,521,610,695,699,703,741,863,910,1104]
   },
   "15": {
-   "scheduled": 179,
-   "observed": 168,
-   "observed_share": 0.9385,
+   "scheduled": 175,
+   "observed": 167,
+   "observed_share": 0.9543,
    "on_time": 108,
    "early": 4,
-   "late": 56,
-   "on_time_share_of_observed": 0.6429,
-   "deviation_s_median": 191.2,
-   "deviations_s": [-740,-366,-302,-195,-189,-142,-142,-129,-95,-86,-61,-59,-29,-18,-2,-1,0,4,8,13,15,17,17,19,24,25,26,26,27,30,30,34,34,34,44,46,47,47,49,52,52,52,56,57,60,65,69,73,75,81,83,87,89,90,91,94,95,96,99,100,101,102,105,111,115,117,118,125,130,135,138,157,159,163,164,165,170,174,175,179,180,186,189,190,192,193,194,195,203,211,213,214,216,222,223,223,223,228,233,237,243,247,247,259,261,264,279,280,291,298,300,300,301,303,307,315,318,319,325,330,335,339,354,373,386,400,412,414,415,417,421,433,444,447,448,449,451,452,452,457,459,474,485,491,494,511,512,513,515,523,527,551,553,564,581,590,600,694,720,761,771,796,1144,1177,1228,1230,1260,1363]
+   "late": 55,
+   "on_time_share_of_observed": 0.6467,
+   "deviation_s_median": 190.4,
+   "deviations_s": [-740,-366,-302,-195,-189,-142,-142,-129,-95,-86,-61,-59,-29,-18,-2,-1,0,4,8,13,15,17,17,19,24,25,26,26,27,30,30,34,34,34,44,46,47,47,49,52,52,52,56,57,60,65,69,73,75,81,83,87,89,90,91,94,95,96,99,100,101,102,105,111,115,117,118,125,130,135,138,157,159,163,164,165,170,174,175,179,180,186,189,190,192,193,194,195,203,211,213,214,216,222,223,223,223,228,233,237,243,247,247,259,261,264,279,280,291,298,300,300,301,303,307,315,318,319,325,330,335,339,354,373,386,400,412,414,415,417,421,433,444,447,448,449,451,452,452,459,474,485,491,494,511,512,513,515,523,527,551,553,564,581,590,600,694,720,761,771,796,1144,1177,1228,1230,1260,1363]
   },
   "16": {
-   "scheduled": 195,
-   "observed": 179,
-   "observed_share": 0.9179,
-   "on_time": 81,
+   "scheduled": 190,
+   "observed": 180,
+   "observed_share": 0.9474,
+   "on_time": 82,
    "early": 2,
    "late": 96,
-   "on_time_share_of_observed": 0.4525,
-   "deviation_s_median": 328.9,
-   "deviations_s": [-333,-200,-190,-136,-133,-78,-73,-64,-58,-16,-9,-6,-3,-1,-1,0,3,4,6,19,21,21,27,28,28,33,34,42,44,45,46,48,52,52,56,57,58,63,66,81,84,87,90,91,93,94,97,115,123,132,135,136,142,153,160,161,168,173,175,185,191,202,203,204,209,210,210,215,217,221,223,232,240,243,243,252,254,256,280,282,284,284,295,300,304,307,308,314,314,329,329,330,332,332,338,341,344,345,347,348,357,358,367,367,383,383,386,399,402,403,403,418,419,420,420,422,426,426,430,438,450,454,457,464,479,488,493,507,517,518,531,532,536,537,542,544,552,552,553,558,560,561,566,569,571,579,584,590,596,598,606,607,610,615,616,623,636,649,657,662,676,684,693,726,737,742,748,750,752,755,778,797,818,820,837,843,900,923,972]
+   "on_time_share_of_observed": 0.4556,
+   "deviation_s_median": 329.1,
+   "deviations_s": [-333,-200,-190,-136,-133,-78,-73,-64,-58,-16,-9,-6,-3,-1,-1,0,3,4,6,19,21,21,27,28,28,33,34,42,44,45,46,48,52,52,56,57,58,63,66,74,81,84,87,90,91,93,94,97,115,123,132,135,136,142,153,160,161,168,173,175,185,191,202,203,204,209,210,210,215,217,221,223,232,240,243,243,252,254,256,280,282,284,284,295,300,304,307,314,314,329,329,330,332,332,338,341,344,345,347,348,357,358,367,367,383,383,386,399,402,403,403,418,419,420,420,422,426,426,430,438,450,454,457,464,479,488,493,507,517,518,531,532,536,537,542,544,552,552,553,558,560,561,566,569,571,579,584,590,596,598,606,607,610,615,616,623,636,649,657,662,676,684,693,726,737,742,748,750,752,755,765,778,797,818,820,837,843,900,923,972]
   },
   "17": {
-   "scheduled": 199,
-   "observed": 184,
-   "observed_share": 0.9246,
+   "scheduled": 195,
+   "observed": 185,
+   "observed_share": 0.9487,
    "on_time": 93,
    "early": 1,
-   "late": 90,
-   "on_time_share_of_observed": 0.5054,
-   "deviation_s_median": 281.4,
-   "deviations_s": [-232,-208,-190,-105,-87,-30,-8,1,1,6,9,13,22,25,28,29,37,38,41,44,48,49,50,50,57,58,66,100,102,112,118,122,125,128,130,131,133,138,139,142,144,150,150,152,156,158,162,164,165,165,166,169,170,173,175,176,179,180,182,183,185,185,186,196,196,199,200,200,204,204,205,206,207,211,212,219,222,224,226,230,233,239,239,242,246,246,253,256,258,262,279,281,282,292,302,314,322,324,326,326,341,341,344,349,358,361,363,367,378,391,392,392,399,402,404,415,416,417,417,419,421,422,443,447,455,461,481,483,484,489,491,499,500,507,529,530,541,548,559,564,565,572,588,602,611,617,618,622,642,644,646,658,669,684,684,697,711,716,724,732,743,755,758,857,872,898,917,918,930,946,962,967,1001,1003,1015,1026,1033,1083,1125,1140,1175,1177,1237,1386]
+   "late": 91,
+   "on_time_share_of_observed": 0.5027,
+   "deviation_s_median": 282.0,
+   "deviations_s": [-232,-208,-190,-105,-87,-30,-8,1,1,6,9,13,22,25,28,29,37,38,41,44,48,49,50,50,57,58,66,100,102,112,118,122,125,128,130,131,133,138,139,142,144,150,150,152,156,158,162,164,165,165,166,169,170,173,175,176,179,180,182,183,185,185,186,196,196,199,200,200,204,204,205,206,207,211,212,219,222,224,226,230,233,239,239,242,246,246,253,256,258,262,279,281,282,292,302,314,322,324,326,326,341,341,344,349,358,361,363,367,378,391,392,392,399,402,404,409,415,416,417,417,419,421,422,443,447,455,461,481,483,484,489,491,499,500,507,529,530,541,548,559,564,565,572,588,602,611,617,618,622,642,644,646,658,669,684,684,697,711,716,724,732,743,755,758,857,872,898,917,918,930,946,962,967,1001,1003,1015,1026,1033,1083,1125,1140,1175,1177,1237,1386]
   },
   "18": {
-   "scheduled": 201,
-   "observed": 189,
-   "observed_share": 0.9403,
+   "scheduled": 197,
+   "observed": 190,
+   "observed_share": 0.9645,
    "on_time": 120,
    "early": 6,
-   "late": 63,
-   "on_time_share_of_observed": 0.6349,
-   "deviation_s_median": 239.8,
-   "deviations_s": [-376,-313,-249,-239,-217,-214,-165,-144,-110,-90,-90,-81,-45,-42,-32,-26,-11,-4,-3,-2,-2,0,2,4,7,9,10,14,27,38,39,40,46,48,50,51,58,64,78,78,80,80,86,90,93,98,100,101,104,105,105,112,118,118,123,128,132,133,135,139,144,144,146,147,150,151,155,155,164,166,172,172,173,181,186,189,191,197,197,200,203,203,204,205,206,216,217,220,222,222,225,226,228,229,240,240,242,246,247,249,250,253,254,258,259,259,261,261,262,262,266,269,271,273,275,280,284,284,286,288,292,294,296,296,298,299,301,306,310,311,314,316,316,317,318,320,325,329,330,330,332,335,342,343,343,344,351,353,357,359,359,364,369,375,378,381,381,383,386,391,392,392,395,432,435,438,439,443,443,449,470,480,494,501,503,504,512,519,559,574,585,586,602,621,666,717,1158,1188,1200]
+   "late": 64,
+   "on_time_share_of_observed": 0.6316,
+   "deviation_s_median": 239.9,
+   "deviations_s": [-376,-313,-249,-239,-217,-214,-165,-144,-110,-90,-90,-81,-45,-42,-32,-26,-11,-4,-3,-2,-2,0,2,4,7,9,10,14,27,38,39,40,46,48,50,51,58,64,78,78,80,80,86,90,93,98,100,101,104,105,105,112,118,118,123,128,132,133,135,139,144,144,146,147,150,151,155,155,164,166,172,172,173,181,186,189,191,197,197,200,203,203,204,205,206,216,217,220,222,222,225,226,228,229,240,240,242,246,247,249,250,253,254,258,259,259,261,261,262,262,266,269,271,273,275,280,284,284,286,288,292,294,296,296,298,299,301,306,310,311,314,316,316,317,318,320,325,329,330,330,332,335,342,343,343,344,351,353,357,359,359,364,369,375,378,381,381,383,386,391,392,392,395,432,435,438,439,443,443,449,470,480,494,501,503,504,512,519,559,574,585,586,602,621,666,717,1158,1188,1200,1239]
   },
   "19": {
-   "scheduled": 118,
-   "observed": 96,
-   "observed_share": 0.8136,
-   "on_time": 79,
+   "scheduled": 115,
+   "observed": 97,
+   "observed_share": 0.8435,
+   "on_time": 80,
    "early": 4,
    "late": 13,
-   "on_time_share_of_observed": 0.8229,
-   "deviation_s_median": 117.7,
-   "deviations_s": [-394,-326,-298,-277,-256,-235,-197,-122,-117,-101,-96,-85,-50,-36,-35,-29,-26,-14,-8,0,3,7,16,28,34,44,47,49,54,62,65,66,67,68,77,79,87,94,95,95,101,105,107,107,107,114,116,117,119,119,127,140,141,142,147,150,155,157,160,163,163,165,166,173,174,175,183,183,183,183,187,189,197,199,203,221,223,226,235,240,268,273,283,358,375,421,458,465,483,491,524,524,531,551,604,709]
+   "on_time_share_of_observed": 0.8247,
+   "deviation_s_median": 116.5,
+   "deviations_s": [-394,-326,-298,-277,-256,-235,-197,-122,-117,-101,-96,-85,-50,-36,-35,-29,-26,-14,-8,0,3,7,16,28,34,44,47,49,54,62,65,66,67,68,75,77,79,87,94,95,95,101,105,107,107,107,114,116,117,119,119,127,140,141,142,147,150,155,157,160,163,163,165,166,173,174,175,183,183,183,183,187,189,197,199,203,221,223,226,235,240,268,273,283,358,375,421,458,465,483,491,524,524,531,551,604,709]
   },
   "20": {
    "scheduled": 16,
@@ -262,13 +270,13 @@
    "deviation_s_median": 52.4
   },
   "middle": {
-   "scheduled": 906,
-   "observed": 814,
-   "observed_share": 0.8985,
-   "on_time": 469,
+   "scheduled": 882,
+   "observed": 818,
+   "observed_share": 0.9274,
+   "on_time": 471,
    "early": 16,
-   "late": 329,
-   "on_time_share_of_observed": 0.5762,
+   "late": 331,
+   "on_time_share_of_observed": 0.5758,
    "deviation_s_median": 229.3
   },
   "last": {
@@ -283,13 +291,14 @@
   }
  },
  "untimed": {
-  "departures": 139,
+  "departures": 111,
   "by_reason": {
    "gap": 52,
-   "skipped": 35,
+   "skipped": 7,
    "not_reached": 33,
    "no_reports": 14,
-   "past_when_first_seen": 5
+   "past_when_first_seen": 5,
+   "not_near": 0
   },
   "by_position": {
    "first": {
@@ -297,34 +306,37 @@
     "skipped": 0,
     "not_reached": 0,
     "no_reports": 4,
-    "past_when_first_seen": 5
+    "past_when_first_seen": 5,
+    "not_near": 0
    },
    "middle": {
     "gap": 33,
-    "skipped": 35,
+    "skipped": 7,
     "not_reached": 20,
     "no_reports": 4,
-    "past_when_first_seen": 0
+    "past_when_first_seen": 0,
+    "not_near": 0
    },
    "last": {
     "gap": 2,
     "skipped": 0,
     "not_reached": 13,
     "no_reports": 6,
-    "past_when_first_seen": 0
+    "past_when_first_seen": 0,
+    "not_near": 0
    }
   }
  },
  "by_cell": {
   "6737|afternoon|first": [3,3,2],
   "6737|afternoon|last": [3,3,2],
-  "6737|afternoon|middle": [21,12,8],
+  "6737|afternoon|middle": [15,12,8],
   "6737|evening|first": [2,2,1],
   "6737|evening|last": [3,1,1],
-  "6737|evening|middle": [20,6,5],
+  "6737|evening|middle": [16,6,5],
   "6737|midday|first": [2,2,2],
   "6737|midday|last": [2,1,1],
-  "6737|midday|middle": [8,5,5],
+  "6737|midday|middle": [6,5,5],
   "6743|afternoon|first": [3,1,1],
   "6743|afternoon|last": [3,3,1],
   "6743|afternoon|middle": [39,33,11],
@@ -351,13 +363,13 @@
   "7913|midday|middle": [6,6,3],
   "7914|afternoon|first": [3,3,3],
   "7914|afternoon|last": [3,2,2],
-  "7914|afternoon|middle": [24,19,14],
+  "7914|afternoon|middle": [20,18,14],
   "7914|evening|first": [2,2,2],
   "7914|evening|last": [3,1,1],
-  "7914|evening|middle": [22,11,7],
+  "7914|evening|middle": [20,11,7],
   "7914|midday|first": [2,2,2],
   "7914|midday|last": [2,1,1],
-  "7914|midday|middle": [10,8,6],
+  "7914|midday|middle": [9,8,6],
   "7915|afternoon|first": [3,3,2],
   "7915|afternoon|last": [2,2,1],
   "7915|afternoon|middle": [11,11,6],
@@ -386,13 +398,13 @@
   "7918|midday|middle": [15,15,11],
   "7919|afternoon|first": [6,6,6],
   "7919|afternoon|last": [6,6,4],
-  "7919|afternoon|middle": [27,24,8],
+  "7919|afternoon|middle": [24,24,8],
   "7919|evening|first": [2,2,2],
   "7919|evening|last": [3,3,3],
-  "7919|evening|middle": [10,9,2],
+  "7919|evening|middle": [9,9,2],
   "7919|midday|first": [3,2,2],
   "7919|midday|last": [3,3,3],
-  "7919|midday|middle": [12,10,4],
+  "7919|midday|middle": [11,11,4],
   "7920|afternoon|first": [3,2,1],
   "7920|afternoon|last": [3,3,2],
   "7920|afternoon|middle": [24,24,8],
@@ -404,10 +416,10 @@
   "7920|midday|middle": [16,16,14],
   "7922|afternoon|first": [12,9,4],
   "7922|afternoon|last": [12,12,3],
-  "7922|afternoon|middle": [72,70,24],
+  "7922|afternoon|middle": [72,72,25],
   "7922|evening|first": [4,3,1],
   "7922|evening|last": [6,5,4],
-  "7922|evening|middle": [33,31,14],
+  "7922|evening|middle": [33,33,15],
   "7922|midday|first": [6,6,2],
   "7922|midday|last": [6,6,2],
   "7922|midday|middle": [38,38,12],
@@ -445,21 +457,21 @@
   "1154996": {
    "6737|afternoon|first": [1,1,0],
    "6737|afternoon|last": [1,1,0],
-   "6737|afternoon|middle": [7,4,0]
+   "6737|afternoon|middle": [5,4,0]
   },
   "1154997": {
    "6737|evening|first": [1,1,1],
    "6737|evening|last": [1,0,0],
-   "6737|evening|middle": [7,3,2]
+   "6737|evening|middle": [5,3,2]
   },
   "1155002": {
    "6737|midday|first": [1,1,1],
    "6737|midday|last": [1,1,1],
-   "6737|midday|middle": [7,4,4]
+   "6737|midday|middle": [5,4,4]
   },
   "1155003": {
    "6737|afternoon|last": [1,1,1],
-   "6737|afternoon|middle": [6,3,3],
+   "6737|afternoon|middle": [4,3,3],
    "6737|midday|first": [1,1,1],
    "6737|midday|middle": [1,1,1]
   },
@@ -467,12 +479,12 @@
    "6737|afternoon|first": [1,1,1],
    "6737|afternoon|middle": [1,1,1],
    "6737|evening|last": [1,1,1],
-   "6737|evening|middle": [6,3,3]
+   "6737|evening|middle": [4,3,3]
   },
   "1155005": {
    "6737|afternoon|first": [1,1,1],
    "6737|afternoon|last": [1,1,1],
-   "6737|afternoon|middle": [7,4,4]
+   "6737|afternoon|middle": [5,4,4]
   },
   "1155006": {
    "6737|evening|first": [1,1,0],
@@ -539,32 +551,32 @@
   "1155060": {
    "7914|afternoon|first": [1,1,1],
    "7914|afternoon|last": [1,1,1],
-   "7914|afternoon|middle": [8,7,5]
+   "7914|afternoon|middle": [6,6,5]
   },
   "1155064": {
    "7914|midday|first": [1,1,1],
    "7914|midday|last": [1,1,1],
-   "7914|midday|middle": [8,6,4]
+   "7914|midday|middle": [7,6,4]
   },
   "1155065": {
    "7914|afternoon|first": [1,1,1],
    "7914|afternoon|middle": [2,2,2],
    "7914|evening|last": [1,1,1],
-   "7914|evening|middle": [6,4,4]
+   "7914|evening|middle": [5,4,4]
   },
   "1155080": {
    "7914|midday|last": [1,0,0]
   },
   "1155081": {
    "7914|afternoon|last": [1,1,1],
-   "7914|afternoon|middle": [6,4,4],
+   "7914|afternoon|middle": [5,4,4],
    "7914|midday|first": [1,1,1],
    "7914|midday|middle": [2,2,2]
   },
   "1155084": {
    "7914|afternoon|first": [1,1,1],
    "7914|afternoon|last": [1,0,0],
-   "7914|afternoon|middle": [8,6,3]
+   "7914|afternoon|middle": [7,6,3]
   },
   "1155085": {
    "7914|evening|first": [1,1,1],
@@ -574,7 +586,7 @@
   "1155086": {
    "7914|evening|first": [1,1,1],
    "7914|evening|last": [1,0,0],
-   "7914|evening|middle": [8,5,1]
+   "7914|evening|middle": [7,5,1]
   },
   "1155101": {
    "7915|midday|first": [1,1,0],
@@ -867,17 +879,17 @@
   "1155404": {
    "7919|midday|first": [1,1,1],
    "7919|midday|last": [1,1,1],
-   "7919|midday|middle": [5,3,2]
+   "7919|midday|middle": [4,4,2]
   },
   "1155407": {
    "7919|afternoon|first": [1,1,1],
    "7919|afternoon|last": [1,1,1],
-   "7919|afternoon|middle": [5,5,1]
+   "7919|afternoon|middle": [4,4,1]
   },
   "1155412": {
    "7919|afternoon|first": [1,1,1],
    "7919|afternoon|last": [1,1,1],
-   "7919|afternoon|middle": [5,4,0]
+   "7919|afternoon|middle": [4,4,0]
   },
   "1155413": {
    "7919|midday|last": [1,1,1]
@@ -885,12 +897,12 @@
   "1155414": {
    "7919|afternoon|first": [1,1,1],
    "7919|afternoon|last": [1,1,1],
-   "7919|afternoon|middle": [5,3,2]
+   "7919|afternoon|middle": [4,4,2]
   },
   "1155417": {
    "7919|evening|first": [1,1,1],
    "7919|evening|last": [1,1,1],
-   "7919|evening|middle": [5,4,2]
+   "7919|evening|middle": [4,4,2]
   },
   "1155422": {
    "7919|afternoon|last": [1,1,0],
@@ -1055,12 +1067,12 @@
   "1155567": {
    "7922|afternoon|first": [1,1,0],
    "7922|afternoon|last": [1,1,0],
-   "7922|afternoon|middle": [6,5,0]
+   "7922|afternoon|middle": [6,6,0]
   },
   "1155568": {
    "7922|evening|first": [1,0,0],
    "7922|evening|last": [1,1,1],
-   "7922|evening|middle": [6,5,5]
+   "7922|evening|middle": [6,6,6]
   },
   "1155573": {
    "7922|midday|first": [1,1,0],
@@ -1081,7 +1093,7 @@
    "7922|afternoon|first": [1,0,0],
    "7922|afternoon|middle": [2,2,0],
    "7922|evening|last": [1,0,0],
-   "7922|evening|middle": [4,3,0]
+   "7922|evening|middle": [4,4,0]
   },
   "1155577": {
    "7922|evening|first": [1,1,0],
@@ -1096,7 +1108,7 @@
   "1155583": {
    "7922|afternoon|first": [1,0,0],
    "7922|afternoon|last": [1,1,1],
-   "7922|afternoon|middle": [6,5,5]
+   "7922|afternoon|middle": [6,6,6]
   },
   "1155584": {
    "7922|afternoon|first": [1,1,1],
@@ -1239,7 +1251,7 @@
     "name": "Cama Beach",
     "stop_sequence_median": 22,
     "position": "middle",
-    "scheduled": 7,
+    "scheduled": 1,
     "observed": 0,
     "observed_share": 0.0,
     "on_time": 0,
@@ -1337,7 +1349,7 @@
     "name": "Russell Rd at Sunrise Blvd",
     "stop_sequence_median": 33,
     "position": "middle",
-    "scheduled": 7,
+    "scheduled": 1,
     "observed": 0,
     "observed_share": 0.0,
     "on_time": 0,
@@ -1765,15 +1777,15 @@
     "name": "Arrowhead Rd at Chick Rd (Baker View Ln)",
     "stop_sequence_median": 38,
     "position": "middle",
-    "scheduled": 7,
-    "observed": 1,
-    "observed_share": 0.1429,
+    "scheduled": 6,
+    "observed": 0,
+    "observed_share": 0.0,
     "on_time": 0,
     "early": 0,
-    "late": 1,
-    "on_time_share_of_observed": 0.0,
-    "deviation_s_median": 307.6,
-    "deviations_s": [308]
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
    },
    "178240": {
     "name": "Camano Plaza at E Camano Dr",
@@ -1849,7 +1861,7 @@
     "name": "Russell Rd at Sunrise Blvd",
     "stop_sequence_median": 34,
     "position": "middle",
-    "scheduled": 7,
+    "scheduled": 1,
     "observed": 0,
     "observed_share": 0.0,
     "on_time": 0,
@@ -2306,14 +2318,14 @@
     "stop_sequence_median": 18,
     "position": "middle",
     "scheduled": 5,
-    "observed": 3,
-    "observed_share": 0.6,
+    "observed": 5,
+    "observed_share": 1.0,
     "on_time": 0,
     "early": 0,
-    "late": 3,
+    "late": 5,
     "on_time_share_of_observed": 0.0,
-    "deviation_s_median": 458.8,
-    "deviations_s": [359,459,537]
+    "deviation_s_median": 409.0,
+    "deviations_s": [301,359,409,459,537]
    },
    "178331": {
     "name": "SR 20 at Deception Pass State Park",
@@ -2356,20 +2368,6 @@
     "on_time_share_of_observed": 0.5,
     "deviation_s_median": 308.3,
     "deviations_s": [219,261,286,330,426,513]
-   },
-   "178346": {
-    "name": "Troxell at Monkey Hill Rd (on request)",
-    "stop_sequence_median": 16,
-    "position": "middle",
-    "scheduled": 5,
-    "observed": 1,
-    "observed_share": 0.2,
-    "on_time": 0,
-    "early": 0,
-    "late": 1,
-    "on_time_share_of_observed": 0.0,
-    "deviation_s_median": 457.3,
-    "deviations_s": [457]
    },
    "178347": {
     "name": "SR 20 at Northgate Dr",
@@ -2646,14 +2644,14 @@
     "stop_sequence_median": 22,
     "position": "middle",
     "scheduled": 13,
-    "observed": 9,
-    "observed_share": 0.6923,
-    "on_time": 5,
+    "observed": 13,
+    "observed_share": 1.0,
+    "on_time": 7,
     "early": 0,
-    "late": 4,
-    "on_time_share_of_observed": 0.5556,
+    "late": 6,
+    "on_time_share_of_observed": 0.5385,
     "deviation_s_median": 228.8,
-    "deviations_s": [49,60,131,172,229,400,489,524,695]
+    "deviations_s": [49,60,74,75,131,172,229,400,489,524,695,765,1239]
    },
    "178388": {
     "name": "Anthes Ave at Third St",
@@ -3313,7 +3311,7 @@
   "1155054": [3,2],
   "1155055": [3,2],
   "1155056": [3,3],
-  "1155060": [9,7],
+  "1155060": [8,7],
   "1155064": [8,6],
   "1155065": [8,8],
   "1155081": [8,8],
@@ -3376,11 +3374,11 @@
   "1155356": [10,10],
   "1155358": [9,9],
   "1155359": [10,10],
-  "1155404": [5,4],
-  "1155407": [7,3],
+  "1155404": [6,4],
+  "1155407": [6,3],
   "1155412": [6,2],
   "1155413": [1,1],
-  "1155414": [5,4],
+  "1155414": [6,4],
   "1155417": [6,4],
   "1155422": [5,0],
   "1155425": [6,4],
@@ -3411,15 +3409,15 @@
   "1155540": [8,1],
   "1155565": [6,6],
   "1155566": [8,4],
-  "1155567": [7,0],
-  "1155568": [6,6],
+  "1155567": [8,0],
+  "1155568": [7,7],
   "1155573": [8,6],
   "1155574": [8,7],
   "1155575": [7,3],
-  "1155576": [5,0],
+  "1155576": [6,0],
   "1155577": [8,0],
   "1155582": [8,0],
-  "1155583": [6,6],
+  "1155583": [7,7],
   "1155584": [8,8],
   "1155585": [8,8],
   "1155592": [1,1],
@@ -3449,7 +3447,7 @@
  "no_service_day": null,
  "passio_version": "passio-9b1efa882037",
  "timepoints": "passio-9b1efa882037__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.8.0",
+ "events_version": "events/0.9.0",
  "routes": {
   "7920": {
    "short_name": "2",
@@ -3523,20 +3521,20 @@
  "validation": {
   "validate_version": "validate/0.3.0",
   "feed_agreement": {
-   "compared": 3778,
-   "inside_change_interval_share": 0.6599,
-   "within_tolerance_share": 0.9547,
+   "compared": 3776,
+   "inside_change_interval_share": 0.6634,
+   "within_tolerance_share": 0.9579,
    "tolerance_s": 30.0,
    "feed_change_after_departure_s": {
     "p5": -24.7,
     "median": 4.0,
-    "p95": 18.0
+    "p95": 17.8
    },
    "feed_sequence_going_backwards": 82,
    "by_route": {
     "6737": {
-     "compared": 176,
-     "within_tolerance": 176,
+     "compared": 182,
+     "within_tolerance": 182,
      "share": 1.0
     },
     "6743": {
@@ -3555,9 +3553,9 @@
      "share": 0.9638
     },
     "7914": {
-     "compared": 114,
-     "within_tolerance": 100,
-     "share": 0.8772
+     "compared": 117,
+     "within_tolerance": 102,
+     "share": 0.8718
     },
     "7915": {
      "compared": 80,
@@ -3565,9 +3563,9 @@
      "share": 0.9875
     },
     "7916": {
-     "compared": 43,
-     "within_tolerance": 40,
-     "share": 0.9302
+     "compared": 44,
+     "within_tolerance": 41,
+     "share": 0.9318
     },
     "7918": {
      "compared": 277,
@@ -3575,9 +3573,9 @@
      "share": 0.9495
     },
     "7919": {
-     "compared": 177,
-     "within_tolerance": 173,
-     "share": 0.9774
+     "compared": 176,
+     "within_tolerance": 172,
+     "share": 0.9773
     },
     "7920": {
      "compared": 123,
@@ -3585,9 +3583,9 @@
      "share": 0.9431
     },
     "7922": {
-     "compared": 611,
-     "within_tolerance": 570,
-     "share": 0.9329
+     "compared": 615,
+     "within_tolerance": 575,
+     "share": 0.935
     },
     "7923": {
      "compared": 94,
@@ -3595,9 +3593,9 @@
      "share": 0.9894
     },
     "9404": {
-     "compared": 1558,
-     "within_tolerance": 1489,
-     "share": 0.9557
+     "compared": 1543,
+     "within_tolerance": 1486,
+     "share": 0.9631
     },
     "9432": {
      "compared": 75,
@@ -3607,112 +3605,112 @@
    }
   },
   "travel_times": {
-   "segments": 7867,
-   "negative": 0,
-   "over_max_speed": 38,
-   "across_skipped_stretch": 42,
-   "max_speed_ms": 38.1,
+   "segments": 7866,
+   "negative": 3,
+   "over_max_speed": 54,
+   "across_skipped_stretch": 25,
+   "max_speed_ms": 7552.2,
    "max_allowed_ms": 35.0,
    "fastest": [
     {
-     "trip_id": "1155594",
+     "trip_id": "1155597",
      "route_id": "7916",
-     "from": "arrival 4",
-     "to": "departure 4",
-     "meters": 80,
-     "seconds": 2.1,
-     "speed_ms": 38.1,
-     "report_gap_s": 16.0
-    },
-    {
-     "trip_id": "1155085",
-     "route_id": "7914",
      "from": "arrival 2",
      "to": "departure 2",
      "meters": 80,
-     "seconds": 2.1,
-     "speed_ms": 37.5,
+     "seconds": 0.0,
+     "speed_ms": 7552.2,
      "report_gap_s": 20.0
     },
     {
-     "trip_id": "1155597",
-     "route_id": "7916",
-     "from": "arrival 15",
-     "to": "departure 15",
-     "meters": 80,
-     "seconds": 2.2,
-     "speed_ms": 36.4,
-     "report_gap_s": 37.0
-    },
-    {
-     "trip_id": "1155189",
-     "route_id": "9404",
-     "from": "arrival 3",
-     "to": "departure 3",
-     "meters": 80,
-     "seconds": 2.2,
-     "speed_ms": 36.4,
-     "report_gap_s": 36.0
-    },
-    {
-     "trip_id": "1155189",
-     "route_id": "9404",
-     "from": "departure 3",
-     "to": "arrival 4",
-     "meters": 136,
-     "seconds": 3.7,
-     "speed_ms": 36.4,
-     "report_gap_s": 36.0
-    },
-    {
-     "trip_id": "1155189",
-     "route_id": "9404",
-     "from": "arrival 4",
-     "to": "departure 4",
-     "meters": 80,
-     "seconds": 2.2,
-     "speed_ms": 36.4,
-     "report_gap_s": 36.0
-    },
-    {
-     "trip_id": "1155189",
-     "route_id": "9404",
-     "from": "departure 4",
-     "to": "arrival 5",
-     "meters": 205,
-     "seconds": 5.6,
-     "speed_ms": 36.4,
-     "report_gap_s": 36.0
-    },
-    {
-     "trip_id": "1155189",
-     "route_id": "9404",
-     "from": "arrival 5",
-     "to": "departure 5",
-     "meters": 80,
-     "seconds": 2.2,
-     "speed_ms": 36.4,
-     "report_gap_s": 36.0
-    },
-    {
-     "trip_id": "1155573",
+     "trip_id": "1155567",
      "route_id": "7922",
      "from": "arrival 21",
      "to": "departure 21",
      "meters": 80,
-     "seconds": 2.2,
-     "speed_ms": 36.3,
-     "report_gap_s": 40.0
+     "seconds": 0.2,
+     "speed_ms": 328.3,
+     "report_gap_s": 20.0
+    },
+    {
+     "trip_id": "1155576",
+     "route_id": "7922",
+     "from": "arrival 21",
+     "to": "departure 21",
+     "meters": 80,
+     "seconds": 0.3,
+     "speed_ms": 294.1,
+     "report_gap_s": 25.0
+    },
+    {
+     "trip_id": "1155577",
+     "route_id": "7922",
+     "from": "arrival 21",
+     "to": "departure 21",
+     "meters": 80,
+     "seconds": 0.3,
+     "speed_ms": 293.3,
+     "report_gap_s": 20.0
     },
     {
      "trip_id": "1155583",
      "route_id": "7922",
-     "from": "arrival 3",
-     "to": "departure 3",
+     "from": "arrival 21",
+     "to": "departure 21",
      "meters": 80,
-     "seconds": 2.2,
-     "speed_ms": 36.3,
-     "report_gap_s": 40.0
+     "seconds": 0.3,
+     "speed_ms": 264.0,
+     "report_gap_s": 24.0
+    },
+    {
+     "trip_id": "1155568",
+     "route_id": "7922",
+     "from": "arrival 21",
+     "to": "departure 21",
+     "meters": 80,
+     "seconds": 0.3,
+     "speed_ms": 247.4,
+     "report_gap_s": 16.0
+    },
+    {
+     "trip_id": "1155005",
+     "route_id": "6737",
+     "from": "departure 32",
+     "to": "arrival 34",
+     "meters": 17509,
+     "seconds": 182.4,
+     "speed_ms": 96.0,
+     "report_gap_s": 20.0
+    },
+    {
+     "trip_id": "1155003",
+     "route_id": "6737",
+     "from": "departure 32",
+     "to": "arrival 34",
+     "meters": 17509,
+     "seconds": 183.3,
+     "speed_ms": 95.5,
+     "report_gap_s": 20.0
+    },
+    {
+     "trip_id": "1154996",
+     "route_id": "6737",
+     "from": "departure 32",
+     "to": "arrival 34",
+     "meters": 17509,
+     "seconds": 190.2,
+     "speed_ms": 92.1,
+     "report_gap_s": 20.0
+    },
+    {
+     "trip_id": "1155003",
+     "route_id": "6737",
+     "from": "departure 21",
+     "to": "arrival 23",
+     "meters": 4747,
+     "seconds": 52.1,
+     "speed_ms": 91.2,
+     "report_gap_s": 20.0
     }
    ]
   },
@@ -3788,14 +3786,14 @@
     {
      "trip_id": "1155576",
      "route_id": "7922",
-     "median_s": 1198.0,
-     "iqr_s": 48.6
+     "median_s": 1200.2,
+     "iqr_s": 51.9
     },
     {
      "trip_id": "1155577",
      "route_id": "7922",
-     "median_s": 523.9,
-     "iqr_s": 56.0
+     "median_s": 523.8,
+     "iqr_s": 54.4
     },
     {
      "trip_id": "1155509",
@@ -3852,5 +3850,5 @@
   },
   "timepoint_events_timed": 8
  },
- "feed_agreement_share": 0.9547
+ "feed_agreement_share": 0.9579
 }

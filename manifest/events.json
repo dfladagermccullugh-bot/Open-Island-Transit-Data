@@ -4,8 +4,8 @@
  "days": {
   "2026-11-19": {
    "service_date": "2026-11-19",
-   "events_version": "events/0.8.0",
-   "ontime_version": "ontime/0.8.0",
+   "events_version": "events/0.9.0",
+   "ontime_version": "ontime/0.9.0",
    "validate_version": "validate/0.3.0",
    "service_expected": true,
    "passio_version": "passio-9b1efa882037",
@@ -18,25 +18,25 @@
    "files": [
     {
      "name": "stop-events-2026-11-19.parquet",
-     "bytes": 115786,
-     "sha256": "1c35a4a5510063df8174652f5e165a6806b16f3a62ec365754eb7e45d0b3effa",
-     "asset": "stop-events-2026-11-19-1c35a4a5.parquet"
+     "bytes": 115874,
+     "sha256": "1fd4dc544aab4cf998e85b1e68b8ba834c4e311e41381a3285fc2a4906a88457",
+     "asset": "stop-events-2026-11-19-1fd4dc54.parquet"
     },
     {
      "name": "trip-tracks-2026-11-19.parquet",
      "bytes": 18347,
-     "sha256": "ef406499754a440d7c6ea12d246fc8642d45adf333f47e61a5e1545222fd6cef",
-     "asset": "trip-tracks-2026-11-19-ef406499.parquet"
+     "sha256": "09ec3246bb8e18a6c4285f29560395c76da60c1286d5b038186364cac1daa26b",
+     "asset": "trip-tracks-2026-11-19-09ec3246.parquet"
     }
    ],
    "release_tag": "parsed-2026-11",
-   "built_at": "2026-11-29T02:45:20+00:00",
-   "code_sha": "36071b5d25a649d406e020a319900146b375d430"
+   "built_at": "2026-11-29T05:43:49+00:00",
+   "code_sha": "66df531bdb11e372e8068423cdf493b5e025fdb1"
   },
   "2026-11-20": {
    "service_date": "2026-11-20",
-   "events_version": "events/0.8.0",
-   "ontime_version": "ontime/0.8.0",
+   "events_version": "events/0.9.0",
+   "ontime_version": "ontime/0.9.0",
    "validate_version": "validate/0.3.0",
    "service_expected": true,
    "passio_version": "passio-9b1efa882037",
@@ -49,20 +49,20 @@
    "files": [
     {
      "name": "stop-events-2026-11-20.parquet",
-     "bytes": 185820,
-     "sha256": "92440cbb66950075f84ba2c7e4413828a96bcfde4d2c2e4e0d296013840a94d8",
-     "asset": "stop-events-2026-11-20-92440cbb.parquet"
+     "bytes": 185591,
+     "sha256": "c72c70f48981c53a35c301478d08149bf617ab294682237620e9c3e411537f86",
+     "asset": "stop-events-2026-11-20-c72c70f4.parquet"
     },
     {
      "name": "trip-tracks-2026-11-20.parquet",
      "bytes": 23121,
-     "sha256": "a163ad1b302405014fbe04fc8e89853eee1709a455b31da9b9566a31397963fc",
-     "asset": "trip-tracks-2026-11-20-a163ad1b.parquet"
+     "sha256": "0d52518d4a9e7e5389e37e32de5848f3e70a7eb892739d5280261b7334be74cc",
+     "asset": "trip-tracks-2026-11-20-0d52518d.parquet"
     }
    ],
    "release_tag": "parsed-2026-11",
-   "built_at": "2026-11-29T02:45:14+00:00",
-   "code_sha": "36071b5d25a649d406e020a319900146b375d430"
+   "built_at": "2026-11-29T05:43:42+00:00",
+   "code_sha": "66df531bdb11e372e8068423cdf493b5e025fdb1"
   },
   "2026-11-21": {
    "service_date": "2026-11-21",
