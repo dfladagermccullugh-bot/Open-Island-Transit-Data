@@ -64,9 +64,19 @@ came about 15 minutes late or more. The route 1 bus due in at 4:20 PM (trip
 it for about 15 minutes, then started it and left on the next trip (1155120,
 due out at 4:30 PM). Buses at the ferry wait in a long bus lane before the
 terminal stop, often at the back of it, so other buses can pull around them.
-We will compare both buses with the archive once November 28 has been
-processed. If the route 1 tracker went silent for those 15 minutes, that is
-the first direct sign that a bus switched off sends no positions.
+We compared both buses with the archive on November 29, once November 28
+had been processed. The archive agrees with what Davin saw. The route 60 bus
+(bus 17462) reached the ferry at 4:43:43 PM, about 14 minutes late, and left
+northbound at 4:44:59 PM, 15 minutes late; Davin had it at "4:45 or later".
+The route 1 bus (bus 17429) reached the ferry at 4:27:59 PM, 8 minutes late,
+which is earlier than the "about 4:35" Davin remembered. It then stood
+still, and its tracker sent nothing for 8 minutes and 53 seconds, from about
+4:29 to 4:38:10 PM. It came back while the bus was still standing, about two
+and a half minutes before the bus left at 4:40:35 PM, 10 minutes late. That
+is the first direct sign that a bus switched off sends no positions, and
+that the tracker starts again when the engine does. Because both departures
+were timed, this silence hid nothing and is not in the day's list of quiet
+spells (`events.quiet` lists only spells that hid an untimed departure).
 
 A few weeks before November 19 (the exact day is not known, so the archive
 cannot be checked), a southbound route 60 bus running about 20 minutes late
