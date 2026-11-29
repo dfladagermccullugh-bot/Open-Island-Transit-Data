@@ -18,6 +18,7 @@ answer, and record answers in `docs/decisions.md` first.
 | The trackers do not store positions and send them later | Only 1 of those positions reached us more than 2 minutes after its timestamp |
 | Silences belong to one bus at a time | No quiet spell had every bus fall silent (DQ2) |
 | Which parts of the route maps buses drive | From positions alone, every trip (DQ3, `quality/roads.json`): the 2C south loop, the 1C and 2C Russell Rd loops, Cama Beach, the end of the 1C and 2C maps and the end of route 9's map are never driven; route 60's map draws Maxwelton Rd twice |
+| Which stops are on request, drop only or by appointment | Island Transit's own service guides of September 27, 2026, every legend and note (`reference/service-guide-*-2026-09-27.ocr.md`) |
 | Whether the bus came near a stop | For every tracked trip and stop (DQ3): of 506 untimed `skipped` timepoint departures, the bus came within 100 meters in 160 |
 
 ## What our figures still assume
@@ -31,8 +32,8 @@ answer, and record answers in `docs/decisions.md` first.
 | Whether the 36 trips that sent nothing ran | Untimed `no_reports` | Island Transit's dispatch records (asked November 29) |
 | Why trackers go silent at layovers (engine off) | 314 untimed departures | Island Transit and Passio (sent November 29); Davin saw it at the Clinton ferry on November 28 |
 | Which schedule is right where the printed guide and the file differ (3.2% of printed times) | The 3.2% | Island Transit (asked November 29) |
-| Why whole loops of the 1C, 2C and 9 maps are never driven (on request, seasonal, or old map data) | 346 `skipped` departures where the bus never came near, and the 73 times drawn across a skipped stretch | Island Transit and Passio (sent November 29); the December 4 call (details below) |
-| On-request stops (Troxell at Monkey Hill Rd on 411W and route 4) | `skipped` departures there | Island Transit (asked November 28 and 29) |
+| Why route 9 buses never drive Barrington Dr at Post Office and SE Ireland St, which the guide prints as regular timepoints (the 1C, 2C, 411W, 4 and 412 stretches are on request, in the guide) | 346 `skipped` departures where the bus never came near, and the 73 times drawn across a skipped stretch | Island Transit and Passio (sent November 29); the December 4 call (details below) |
+| How often on-request stops are requested | Whether to count an on-request stop nobody requested as not served (312 departures) | Settled as on request by Island Transit's September 27 guides (`reference/service-guide-*-2026-09-27.ocr.md`); the counting is Davin's decision |
 | The untimed departures behave like the timed ones | The weighted headline only; the worst-case range assumes nothing | Shrinks as the questions above are answered |
 
 ## Questions asked
@@ -60,16 +61,16 @@ they share a few days of their own vehicle location or departure records;
 the tracker does when a driver switches the bus off or to Not in Service;
 (4) whether the route maps for 1C, 2C, 9 and route 60 northbound near the
 high school match the roads driven. DQ3 gives the details to ask about
-(November 29, from positions alone): on 2C, does any trip drive the south
-loop past Tyee Store, Garrison Rd, Eagle Ridge Dr and S Bayside Rd (about
-10.8 km of map no bus drove on 101 of 101 trips), or the Russell Rd at
-Sunrise Blvd loop; on 1C, is Cama Beach served (no bus came within 100
-meters on 102 trips), and the Russell Rd loop; on route 9, do buses drive
+(November 29, from positions alone): the 2C south loop, Cama Beach, the Russell Rd loops and Arrowhead Rd are on
+request in the guide, so ask only how often they are requested; on route 9,
+do buses drive
 Barrington Dr at Post Office, SE Ireland St and Midway Blvd at the end of
-the loop (the last 2 km of the map, never driven); on route 60 northbound,
+the loop (printed as regular timepoints at :40 and :41, but buses return
+from Erie St at Walmart along the start of the route; the last 2 km of the
+map is never driven); on route 60 northbound,
 the map runs down Maxwelton Rd, back up and down again near Castle Park,
-where buses drive it once; and on 411W, how often the on-request Troxell at
-Monkey Hill Rd stop is served.
+where buses drive it once; and what the `st` mark on route 60's first four
+Clinton Park & Ride times means (the guide has no legend for it).
 
 If that brings nothing by about December 11, a request under Washington's
 Public Records Act (RCW 42.56) is the formal route to the same records.

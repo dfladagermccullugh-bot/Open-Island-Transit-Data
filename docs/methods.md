@@ -272,6 +272,15 @@ stop got a time though the bus never came within 100 meters of it, most at
 the on-request stop Troxell at Monkey Hill Rd on route 411W (24) and on
 route 9 (24).
 
+Island Transit's own service guides of September 27, 2026 explain most of
+these stretches. The 2C south loop, Cama Beach, the Russell Rd loops,
+Arrowhead Rd on Camano, and Troxell Rd at Monkey Hill Rd on 411W and route 4
+are served on request: a rider calls ahead, and otherwise the bus goes
+straight on. Of the 346 skipped timepoint departures where the bus never
+came near the stop, 312 are at stops like these. The guide prints route 9's
+Barrington Dr at Post Office and SE Ireland St as regular stops, so those
+remain a question for Island Transit.
+
 Two roads closer than 50 meters cannot be told apart, and a map can sit a
 little off the road. The time window comes from tracking, so a bus that left
 the map for good before the end of its trip is unseen after it stopped being
