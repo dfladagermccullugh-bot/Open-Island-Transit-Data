@@ -92,3 +92,26 @@ def test_replay_keeps_every_report_but_glitches_and_every_timed_stop(tmp_path, r
             and any(tr["trip_id"] == e["trip_id"] for tr in v["trips"])
         )
         assert sum(len(tr["timed"]) for tr in v["trips"]) == timed
+
+
+def test_views_leave_out_on_request_stops_as_the_day_files_do(tmp_path, replay, site_views):  # noqa: F811
+    import io
+
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    world = tmp_path / "world"
+    assert replay(world) == 0
+    data, releases = world / "data-branch", world / "releases"
+    files = site_views.stop_event_files(data, releases)
+    _, before, _ = site_views.build(data, files)
+    d = sorted(files)[0]
+    table = pq.read_table(io.BytesIO(files[d]))
+    events = table.to_pylist()
+    e = next(e for e in events if e["is_timepoint"] and not e["is_last_stop"]
+             and e["departure_status"] == "observed")  # fmt: skip
+    e["departure_status"], e["departure_time"] = "on_request", None
+    buf = io.BytesIO()
+    pq.write_table(pa.Table.from_pylist(events, schema=table.schema), buf)
+    _, after, _ = site_views.build(data, {**files, d: buf.getvalue()})
+    assert len(after[e["stop_id"]]) == len(before[e["stop_id"]]) - 1

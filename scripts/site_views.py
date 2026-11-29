@@ -35,7 +35,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pipeline.config import COLLECTION_START, PACIFIC
-from pipeline.events.ontime import classify
+from pipeline.events.ontime import classify, not_requested
 
 DAYS = 28
 TRIP_DAYS = 7
@@ -86,8 +86,10 @@ def build(
     import pyarrow.parquet as pq
 
     names: dict[str, str] = {}
+    canceled: dict[str, set[str]] = {}
     for d in sorted(files):
         day = json.loads((data / "ontime" / "days" / f"{d}.json").read_text())
+        canceled[d] = set((day.get("canceled") or {}).get("trip_ids") or [])
         for route_stops in day.get("by_route_stop", {}).values():
             for sid, b in route_stops.items():
                 names[sid] = b.get("name") or names.get(sid, sid)
@@ -110,6 +112,11 @@ def build(
                 continue
             cat, dev, scheduled = classify(e)
             if scheduled is None or scheduled < COLLECTION_START:
+                continue
+            # As in the day file (pipeline/events/ontime.py): a canceled trip
+            # and, since ontime/0.9.0, an on-request stop nobody asked for
+            # are not scheduled departures.
+            if e["trip_id"] in canceled[d] or not_requested(e):
                 continue
             last = e["is_last_stop"]
             status = e["arrival_status"] if last else e["departure_status"]
