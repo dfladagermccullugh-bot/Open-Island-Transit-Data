@@ -264,6 +264,8 @@
  "limits": "The model treats trips as independent. Trips lost together on one day or one bus make its standard errors too small and its p-values too confident. Days with no service are left out, and so are trips the feed marked as canceled that no bus reported.",
  "quiet": {
   "days": [
+   "2026-11-19",
+   "2026-11-20",
    "2026-11-21",
    "2026-11-22",
    "2026-11-23",
@@ -271,65 +273,65 @@
    "2026-11-25",
    "2026-11-27"
   ],
-  "departures": 679,
+  "departures": 903,
   "by_class": {
-   "kept_reporting": 349,
+   "kept_reporting": 468,
    "our_requests": 0,
    "feed_wide": 0,
-   "rest_of_day": 62,
-   "layover": 227,
-   "along_route": 41,
+   "rest_of_day": 74,
+   "layover": 314,
+   "along_route": 47,
    "unmatched": 0
   },
   "by_reason": {
    "gap": {
-    "kept_reporting": 250,
+    "kept_reporting": 320,
     "our_requests": 0,
     "feed_wide": 0,
     "rest_of_day": 0,
-    "layover": 216,
-    "along_route": 22,
+    "layover": 300,
+    "along_route": 25,
     "unmatched": 0
    },
    "not_reached": {
-    "kept_reporting": 99,
+    "kept_reporting": 148,
     "our_requests": 0,
     "feed_wide": 0,
-    "rest_of_day": 62,
-    "layover": 11,
-    "along_route": 19,
+    "rest_of_day": 74,
+    "layover": 14,
+    "along_route": 22,
     "unmatched": 0
    }
   },
   "kept_reporting_by_route": {
-   "6737": 108,
-   "7914": 101,
-   "6743": 64,
-   "7923": 19,
-   "7922": 18,
-   "7916": 12,
-   "7913": 6,
-   "7918": 5,
+   "7914": 139,
+   "6737": 137,
+   "6743": 90,
+   "7923": 25,
+   "7922": 22,
+   "7916": 20,
+   "7913": 9,
+   "7918": 6,
+   "7920": 6,
    "9404": 5,
-   "7920": 4,
-   "7915": 3,
+   "7915": 4,
+   "6744": 2,
    "7919": 2,
-   "6744": 1,
    "7924": 1
   },
-  "spells": 171,
+  "spells": 212,
   "spells_by_class": {
    "kept_reporting": 0,
    "our_requests": 0,
    "feed_wide": 0,
-   "rest_of_day": 32,
-   "layover": 107,
-   "along_route": 32,
+   "rest_of_day": 38,
+   "layover": 136,
+   "along_route": 38,
    "unmatched": 0
   },
-  "quiet_s_median": 830.0,
-  "first_seen_age_s_median": 9.0,
-  "last_seen_age_s_median": 108.8,
+  "quiet_s_median": 765.0,
+  "first_seen_age_s_median": 8.6,
+  "last_seen_age_s_median": 109.0,
   "all_reports_first_seen_age_s_median_of_days": 4.0,
   "places": [
    {
@@ -337,19 +339,19 @@
     "stop_ids": [
      "178398"
     ],
-    "spells": 73,
-    "departures": 185,
-    "buses": 24,
-    "days": 6,
+    "spells": 93,
+    "departures": 262,
+    "buses": 28,
+    "days": 8,
     "by_class": {
-     "layover": 73
+     "layover": 93
     },
     "by_hour_band": {
      "early": 5,
-     "morning": 17,
-     "midday": 31,
-     "afternoon": 13,
-     "evening": 7
+     "morning": 19,
+     "midday": 39,
+     "afternoon": 21,
+     "evening": 9
     },
     "route_ids": [
      "6743",
@@ -358,10 +360,11 @@
      "7920",
      "9404",
      "9430",
-     "9431"
+     "9431",
+     "9432"
     ],
-    "quiet_s_median": 922.0,
-    "moved_m_median": 277.5,
+    "quiet_s_median": 857.0,
+    "moved_m_median": 279.9,
     "pattern": "layover"
    },
    {
@@ -369,28 +372,28 @@
     "stop_ids": [
      "178409"
     ],
-    "spells": 26,
-    "departures": 34,
-    "buses": 12,
-    "days": 6,
+    "spells": 33,
+    "departures": 42,
+    "buses": 13,
+    "days": 8,
     "by_class": {
      "rest_of_day": 1,
-     "layover": 25
+     "layover": 32
     },
     "by_hour_band": {
      "early": 2,
      "morning": 1,
-     "midday": 12,
-     "afternoon": 4,
-     "evening": 7
+     "midday": 14,
+     "afternoon": 6,
+     "evening": 10
     },
     "route_ids": [
      "7922",
      "7923",
      "9404"
     ],
-    "quiet_s_median": 376.0,
-    "moved_m_median": 314.5,
+    "quiet_s_median": 434.5,
+    "moved_m_median": 322.6,
     "pattern": "layover"
    },
    {
@@ -398,19 +401,19 @@
     "stop_ids": [
      "197206"
     ],
-    "spells": 6,
-    "departures": 25,
-    "buses": 4,
-    "days": 5,
+    "spells": 7,
+    "departures": 28,
+    "buses": 5,
+    "days": 6,
     "by_class": {
-     "rest_of_day": 6
+     "rest_of_day": 7
     },
     "by_hour_band": {
      "early": 0,
      "morning": 0,
      "midday": 0,
      "afternoon": 2,
-     "evening": 4
+     "evening": 5
     },
     "route_ids": [
      "6737",
@@ -426,26 +429,53 @@
      "178250",
      "178252"
     ],
-    "spells": 12,
-    "departures": 12,
-    "buses": 10,
-    "days": 6,
+    "spells": 14,
+    "departures": 14,
+    "buses": 11,
+    "days": 7,
     "by_class": {
-     "rest_of_day": 7,
-     "along_route": 5
+     "rest_of_day": 8,
+     "along_route": 6
     },
     "by_hour_band": {
      "early": 0,
      "morning": 0,
-     "midday": 7,
+     "midday": 8,
      "afternoon": 2,
-     "evening": 3
+     "evening": 4
     },
     "route_ids": [
      "7922"
     ],
-    "quiet_s_median": 1579.0,
-    "moved_m_median": 229.5,
+    "quiet_s_median": 1591.0,
+    "moved_m_median": 321.4,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "Camano Plaza at E Camano Dr",
+    "stop_ids": [
+     "178240"
+    ],
+    "spells": 4,
+    "departures": 13,
+    "buses": 3,
+    "days": 4,
+    "by_class": {
+     "rest_of_day": 4
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 2,
+     "evening": 2
+    },
+    "route_ids": [
+     "6737",
+     "7914"
+    ],
+    "quiet_s_median": null,
+    "moved_m_median": null,
     "pattern": "rest_of_day"
    },
    {
@@ -453,19 +483,19 @@
     "stop_ids": [
      "178376"
     ],
-    "spells": 10,
-    "departures": 10,
-    "buses": 6,
-    "days": 5,
+    "spells": 12,
+    "departures": 12,
+    "buses": 7,
+    "days": 7,
     "by_class": {
-     "layover": 5,
-     "along_route": 5
+     "layover": 6,
+     "along_route": 6
     },
     "by_hour_band": {
      "early": 1,
      "morning": 3,
-     "midday": 6,
-     "afternoon": 0,
+     "midday": 7,
+     "afternoon": 1,
      "evening": 0
     },
     "route_ids": [
@@ -475,34 +505,8 @@
      "7915"
     ],
     "quiet_s_median": 1090.5,
-    "moved_m_median": 356.4,
+    "moved_m_median": 305.8,
     "pattern": "layover"
-   },
-   {
-    "stop_name": "Camano Plaza at E Camano Dr",
-    "stop_ids": [
-     "178240"
-    ],
-    "spells": 2,
-    "departures": 8,
-    "buses": 2,
-    "days": 2,
-    "by_class": {
-     "rest_of_day": 2
-    },
-    "by_hour_band": {
-     "early": 0,
-     "morning": 0,
-     "midday": 0,
-     "afternoon": 2,
-     "evening": 0
-    },
-    "route_ids": [
-     "6737"
-    ],
-    "quiet_s_median": null,
-    "moved_m_median": null,
-    "pattern": "rest_of_day"
    },
    {
     "stop_name": "Maxwelton Rd at SW High School",
@@ -555,6 +559,33 @@
     ],
     "quiet_s_median": 6406.0,
     "moved_m_median": 13512.2,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "Maxwelton Rd at South Whidbey Elementary",
+    "stop_ids": [
+     "178122"
+    ],
+    "spells": 2,
+    "departures": 4,
+    "buses": 2,
+    "days": 2,
+    "by_class": {
+     "rest_of_day": 1,
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 0,
+     "evening": 1
+    },
+    "route_ids": [
+     "7922"
+    ],
+    "quiet_s_median": 140.0,
+    "moved_m_median": 1548.3,
     "pattern": "rest_of_day"
    },
    {
@@ -611,6 +642,86 @@
     "pattern": "mixed"
    },
    {
+    "stop_name": "Bayshore at City Beach",
+    "stop_ids": [
+     "178185"
+    ],
+    "spells": 3,
+    "departures": 3,
+    "buses": 3,
+    "days": 3,
+    "by_class": {
+     "rest_of_day": 2,
+     "layover": 1
+    },
+    "by_hour_band": {
+     "early": 1,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 2
+    },
+    "route_ids": [
+     "6744"
+    ],
+    "quiet_s_median": 220.0,
+    "moved_m_median": 269.0,
+    "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "March Point",
+    "stop_ids": [
+     "197263"
+    ],
+    "spells": 3,
+    "departures": 3,
+    "buses": 3,
+    "days": 3,
+    "by_class": {
+     "layover": 3
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 2,
+     "afternoon": 1,
+     "evening": 0
+    },
+    "route_ids": [
+     "7919"
+    ],
+    "quiet_s_median": 393.0,
+    "moved_m_median": 257.7,
+    "pattern": "layover"
+   },
+   {
+    "stop_name": "Terry Rd at Main St, Coupeville HS",
+    "stop_ids": [
+     "197250"
+    ],
+    "spells": 3,
+    "departures": 3,
+    "buses": 2,
+    "days": 3,
+    "by_class": {
+     "rest_of_day": 2,
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 3
+    },
+    "route_ids": [
+     "9404"
+    ],
+    "quiet_s_median": 2281.0,
+    "moved_m_median": 3570.7,
+    "pattern": "rest_of_day"
+   },
+   {
     "stop_name": "Camano Ave at South Whidbey Community Center",
     "stop_ids": [
      "178387"
@@ -635,32 +746,6 @@
     "quiet_s_median": 411.0,
     "moved_m_median": 6097.8,
     "pattern": "mixed"
-   },
-   {
-    "stop_name": "Maxwelton Rd at South Whidbey Elementary",
-    "stop_ids": [
-     "178122"
-    ],
-    "spells": 1,
-    "departures": 3,
-    "buses": 1,
-    "days": 1,
-    "by_class": {
-     "rest_of_day": 1
-    },
-    "by_hour_band": {
-     "early": 0,
-     "morning": 0,
-     "midday": 0,
-     "afternoon": 0,
-     "evening": 1
-    },
-    "route_ids": [
-     "7922"
-    ],
-    "quiet_s_median": null,
-    "moved_m_median": null,
-    "pattern": "rest_of_day"
    },
    {
     "stop_name": "Anthes Ave at Third St",
@@ -715,88 +800,35 @@
     "pattern": "rest_of_day"
    },
    {
-    "stop_name": "Bayshore at City Beach",
+    "stop_name": "Camano Ave at Langley Fair Grounds",
     "stop_ids": [
-     "178185"
+     "178167"
     ],
     "spells": 2,
     "departures": 2,
     "buses": 2,
     "days": 2,
     "by_class": {
-     "rest_of_day": 1,
-     "layover": 1
+     "along_route": 2
     },
     "by_hour_band": {
      "early": 1,
      "morning": 0,
-     "midday": 0,
+     "midday": 1,
      "afternoon": 0,
-     "evening": 1
+     "evening": 0
     },
     "route_ids": [
-     "6744"
+     "7922"
     ],
-    "quiet_s_median": 220.0,
-    "moved_m_median": 269.0,
-    "pattern": "layover"
+    "quiet_s_median": 154.5,
+    "moved_m_median": 807.4,
+    "pattern": "mixed"
    },
    {
     "stop_name": "Coupeville Park & Ride",
     "stop_ids": [
      "178316"
-    ],
-    "spells": 2,
-    "departures": 2,
-    "buses": 2,
-    "days": 2,
-    "by_class": {
-     "rest_of_day": 2
-    },
-    "by_hour_band": {
-     "early": 0,
-     "morning": 0,
-     "midday": 0,
-     "afternoon": 0,
-     "evening": 2
-    },
-    "route_ids": [
-     "9404"
-    ],
-    "quiet_s_median": null,
-    "moved_m_median": null,
-    "pattern": "rest_of_day"
-   },
-   {
-    "stop_name": "March Point",
-    "stop_ids": [
-     "197263"
-    ],
-    "spells": 2,
-    "departures": 2,
-    "buses": 2,
-    "days": 2,
-    "by_class": {
-     "layover": 2
-    },
-    "by_hour_band": {
-     "early": 0,
-     "morning": 0,
-     "midday": 1,
-     "afternoon": 1,
-     "evening": 0
-    },
-    "route_ids": [
-     "7919"
-    ],
-    "quiet_s_median": 344.5,
-    "moved_m_median": 173.6,
-    "pattern": "layover"
-   },
-   {
-    "stop_name": "Terry Rd at Main St, Coupeville HS",
-    "stop_ids": [
-     "197250"
     ],
     "spells": 2,
     "departures": 2,
@@ -872,30 +904,30 @@
     "pattern": "rest_of_day"
    },
    {
-    "stop_name": "Camano Ave at Langley Fair Grounds",
+    "stop_name": "SR 525 at Sanford Dr",
     "stop_ids": [
-     "178167"
+     "178174"
     ],
     "spells": 1,
-    "departures": 1,
+    "departures": 2,
     "buses": 1,
     "days": 1,
     "by_class": {
-     "along_route": 1
+     "rest_of_day": 1
     },
     "by_hour_band": {
      "early": 0,
      "morning": 0,
-     "midday": 1,
+     "midday": 0,
      "afternoon": 0,
-     "evening": 0
+     "evening": 1
     },
     "route_ids": [
      "7922"
     ],
-    "quiet_s_median": 124.0,
-    "moved_m_median": 577.5,
-    "pattern": "mixed"
+    "quiet_s_median": null,
+    "moved_m_median": null,
+    "pattern": "rest_of_day"
    },
    {
     "stop_name": "Humphrey Rd at SR 525",
@@ -1234,6 +1266,32 @@
     "quiet_s_median": null,
     "moved_m_median": null,
     "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "SR 532 at Hiechel Rd",
+    "stop_ids": [
+     "178264"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 1,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "7915"
+    ],
+    "quiet_s_median": 6970.0,
+    "moved_m_median": 573.5,
+    "pattern": "mixed"
    },
    {
     "stop_name": "SW Fort Nugent Ave at Fort Nugent Park",
