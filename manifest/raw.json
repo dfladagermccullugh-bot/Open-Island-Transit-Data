@@ -1098,6 +1098,129 @@
      "standby-fetch-log-2026-11-29.csv"
     ]
    }
+  },
+  "2026-11-30": {
+   "service_date": "2026-11-30",
+   "fetch_rows": 8916,
+   "raw_rows": 8913,
+   "digest": "cd3d9b0e38c044da3dbafbd4048e0984",
+   "ok_rows": 8913,
+   "first_fetch_id": 93082,
+   "last_fetch_id": 101997,
+   "static": [
+    {
+     "static_fetch_id": 24,
+     "source": "passio",
+     "url": "https://passio3.com/islandtransit/passioTransit/gtfs/google_transit.zip",
+     "requested_at": "2026-11-30T10:15:00.262+00:00",
+     "responded_at": null,
+     "latency_ms": null,
+     "http_status": null,
+     "bytes": null,
+     "sha256": null,
+     "zip_has_directory": null,
+     "files": null,
+     "error_class": "network",
+     "error_msg": "TypeError: error sending request from 10.32.197.181:35704 for https://passio3.com/islandtransit/passioTransit/gtfs/google_transit.zip (23.21.161.187:443): client error (SendRequest): connection error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof",
+     "collector_version": "collect/0.3.0",
+     "logged_at": "2026-11-30T10:15:00.506309+00:00"
+    },
+    {
+     "static_fetch_id": 25,
+     "source": "trillium",
+     "url": "https://data.trilliumtransit.com/gtfs/islandtransit-wa-us/islandtransit-wa-us.zip",
+     "requested_at": "2026-11-30T10:20:00.297+00:00",
+     "responded_at": "2026-11-30T10:20:00.412+00:00",
+     "latency_ms": 115,
+     "http_status": 200,
+     "bytes": 1068058,
+     "sha256": "1be99962507fc442320eab7d192a3c81a09562dc9231864e6ddb160217614cc1",
+     "zip_has_directory": true,
+     "files": [
+      "areas.txt",
+      "shapes.txt",
+      "agency.txt",
+      "calendar.txt",
+      "calendar_attributes.txt",
+      "calendar_dates.txt",
+      "directions.txt",
+      "fare_attributes.txt",
+      "fare_rules.txt",
+      "farezone_attributes.txt",
+      "feed_info.txt",
+      "frequencies.txt",
+      "routes.txt",
+      "runcut.txt",
+      "stop_attributes.txt",
+      "stop_times.txt",
+      "stops.txt",
+      "timetable_stop_order.txt",
+      "timetables.txt",
+      "transfers.txt",
+      "trips.txt",
+      "linked_datasets.txt",
+      "location_groups.txt",
+      "booking_rules.txt"
+     ],
+     "error_class": null,
+     "error_msg": null,
+     "collector_version": "collect/0.3.0",
+     "logged_at": "2026-11-30T10:20:00.742273+00:00",
+     "file": "static-2026-11-30-trillium-25.zip"
+    },
+    {
+     "static_fetch_id": 26,
+     "source": "passio",
+     "url": "https://passio3.com/islandtransit/passioTransit/gtfs/google_transit.zip",
+     "requested_at": "2026-11-30T16:30:00.741+00:00",
+     "responded_at": "2026-11-30T16:30:01.233+00:00",
+     "latency_ms": 492,
+     "http_status": 200,
+     "bytes": 523702,
+     "sha256": "5f66c0987b4dff5ad95f2b162d8f952f93ebeecca16855ccf256fdcd800d2625",
+     "zip_has_directory": true,
+     "files": [
+      "agency.txt",
+      "feed_info.txt",
+      "stops.txt",
+      "routes.txt",
+      "trips.txt",
+      "stop_times.txt",
+      "shapes.txt",
+      "calendar.txt"
+     ],
+     "error_class": null,
+     "error_msg": null,
+     "collector_version": "collect/0.3.0",
+     "logged_at": "2026-11-30T16:30:01.573353+00:00",
+     "file": "static-2026-11-30-passio-26.zip"
+    }
+   ],
+   "files": [
+    {
+     "name": "raw-2026-11-30.parquet",
+     "bytes": 2559286,
+     "sha256": "4437ea954a9bc61e04de61909c291cb576888bc2ccb4b8ff15dd9edea927a29d"
+    },
+    {
+     "name": "fetch-log-2026-11-30.csv",
+     "bytes": 2562763,
+     "sha256": "ea36b5ac9527816ab607c54cf6613b98e3e233fd55ec02c5044807c6030fd74d"
+    },
+    {
+     "name": "static-2026-11-30-trillium-25.zip",
+     "bytes": 1068058,
+     "sha256": "1be99962507fc442320eab7d192a3c81a09562dc9231864e6ddb160217614cc1"
+    },
+    {
+     "name": "static-2026-11-30-passio-26.zip",
+     "bytes": 523702,
+     "sha256": "5f66c0987b4dff5ad95f2b162d8f952f93ebeecca16855ccf256fdcd800d2625"
+    }
+   ],
+   "release_tag": "raw-2026-11",
+   "archived_at": "2026-12-01T08:41:05+00:00",
+   "code_sha": "b759d424a29aa12bb4540ff918aa21cf5b885b26"
   }
  }
 }
