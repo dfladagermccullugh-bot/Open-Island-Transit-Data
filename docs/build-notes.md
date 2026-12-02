@@ -130,7 +130,7 @@ Plan: `docs/plan-2026-11-27.md`. Work goes on the session's own `claude/...` bra
 |---|---|---|
 | Rebuild after a stage version bump | 7 days per run, so 2 runs dispatched by hand for 9 to 14 days, one more run per 7 days of data | Every day in one run: each stage takes `--max-days 100000` and stops starting new days after a time budget (`--budget-min`, 8 minutes for the archive, 12 for tables, events and quality, inside a 90-minute job); a day left over waits for the next of the six nightly attempts, with a line saying so |
 | Normal nightly | 69 s | unchanged (no stage does less work) |
-| CI wall clock | about 10 minutes (site job: browsers 6 min 14 s, Lighthouse 2 min 16 s, one after the other) | AFTER_CI |
+| CI wall clock | about 10 minutes (site job: browsers 6 min 14 s, Lighthouse 2 min 16 s, one after the other) | 4 min 12 s on `7b15d6f` (render 1 min 11 s, then four browser jobs in parallel, about 2 min 30 s, and Lighthouse, 2 min 56 s) |
 | `pytest` | 15 to 18 s | 16 s: no single test is slow (the golden replay takes 0.7 s), so the session fixture of the plan would save little |
 
 The budget changes no output: `common.Budget` only decides whether to start the next day, a property test checks that new days still come first under any budget (`tests/properties/test_budget.py`), and the mutant `budget` in `scripts/check_mutants.py` proves the test catches a budget that never stops. "100 times faster" is not what happened. The honest gain is in attention: a version bump no longer needs runs started by hand, and that gain grows with every week of data.
