@@ -44,25 +44,63 @@
     "https://www.skagittransit.org/assets/1/7/DRAFT_Skagit_Transit_TDP_2026-2031_060826.pdf"
    ],
    "confidence": "medium",
-   "classes": [],
+   "classes": [
+    "A"
+   ],
    "our_method_on_their_feed": {
-    "pool_first_date": "2026-10-03",
-    "pool_last_date": "2026-11-27",
-    "samples_pooled": 0,
-    "service_dates": [],
-    "hours": {},
-    "trips_measured": 0,
-    "moments_measured": 0,
-    "moments_on_time": 0,
-    "on_time_share": null,
-    "on_time_interval_95": [
-     null,
-     null
+    "pool_first_date": "2026-10-08",
+    "pool_last_date": "2026-12-02",
+    "samples_pooled": 1,
+    "service_dates": [
+     "2026-12-02"
     ],
-    "trips_reported": 0,
-    "trips_in_schedule": 0,
-    "share_in_schedule": null,
-    "samples": [],
+    "hours": {
+     "Wednesday": [
+      7,
+      8,
+      9
+     ]
+    },
+    "trips_measured": 82,
+    "moments_measured": 229,
+    "moments_on_time": 164,
+    "on_time_share": 0.7162,
+    "on_time_interval_95": [
+     0.6465,
+     0.7857
+    ],
+    "trips_reported": 94,
+    "trips_in_schedule": 94,
+    "share_in_schedule": 1.0,
+    "samples": [
+     {
+      "service_date": "2026-12-02",
+      "local_weekday": "Wednesday",
+      "local_hours": [
+       7,
+       8,
+       9
+      ],
+      "sample_start": "2026-12-02T15:37:39+00:00",
+      "sample_end": "2026-12-02T17:37:45+00:00",
+      "timepoints": "marked in the schedule",
+      "trips_measured": 82,
+      "moments_measured": 229,
+      "moments_on_time": 164,
+      "on_time_share": 0.7162,
+      "on_time_interval_95": [
+       0.6413,
+       0.783
+      ],
+      "trips_reported": 94,
+      "trips_in_schedule": 94,
+      "by_stop_radius_m": {
+       "30": 0.7031,
+       "40": 0.7162,
+       "50": 0.71
+      }
+     }
+    ],
     "samples_skipped": [
      {
       "service_date": "2026-11-27",
@@ -75,6 +113,11 @@
       "reason": "the day after Thanksgiving Day"
      }
     ]
+   },
+   "island_same_hours": {
+    "service_dates": [],
+    "departures": 0,
+    "recount_under_our_rule": null
    }
   },
   {
@@ -95,27 +138,64 @@
    ],
    "confidence": "medium",
    "classes": [
-    "R"
+    "R",
+    "A"
    ],
    "island_under_their_rule": 0.67,
    "our_method_on_their_feed": {
-    "pool_first_date": "2026-10-03",
-    "pool_last_date": "2026-11-27",
-    "samples_pooled": 0,
-    "service_dates": [],
-    "hours": {},
-    "trips_measured": 0,
-    "moments_measured": 0,
-    "moments_on_time": 0,
-    "on_time_share": null,
-    "on_time_interval_95": [
-     null,
-     null
+    "pool_first_date": "2026-10-08",
+    "pool_last_date": "2026-12-02",
+    "samples_pooled": 1,
+    "service_dates": [
+     "2026-12-02"
     ],
-    "trips_reported": 0,
-    "trips_in_schedule": 0,
-    "share_in_schedule": null,
-    "samples": [],
+    "hours": {
+     "Wednesday": [
+      7,
+      8,
+      9
+     ]
+    },
+    "trips_measured": 255,
+    "moments_measured": 1045,
+    "moments_on_time": 892,
+    "on_time_share": 0.8536,
+    "on_time_interval_95": [
+     0.8307,
+     0.8767
+    ],
+    "trips_reported": 292,
+    "trips_in_schedule": 292,
+    "share_in_schedule": 1.0,
+    "samples": [
+     {
+      "service_date": "2026-12-02",
+      "local_weekday": "Wednesday",
+      "local_hours": [
+       7,
+       8,
+       9
+      ],
+      "sample_start": "2026-12-02T15:37:37+00:00",
+      "sample_end": "2026-12-02T17:37:51+00:00",
+      "timepoints": "marked in the schedule",
+      "trips_measured": 255,
+      "moments_measured": 1045,
+      "moments_on_time": 892,
+      "on_time_share": 0.8536,
+      "on_time_interval_95": [
+       0.8294,
+       0.8768
+      ],
+      "trips_reported": 292,
+      "trips_in_schedule": 292,
+      "by_stop_radius_m": {
+       "30": 0.8544,
+       "40": 0.8536,
+       "50": 0.8574
+      }
+     }
+    ],
     "samples_skipped": [
      {
       "service_date": "2026-11-27",
@@ -128,6 +208,11 @@
       "reason": "the day after Thanksgiving Day"
      }
     ]
+   },
+   "island_same_hours": {
+    "service_dates": [],
+    "departures": 0,
+    "recount_under_our_rule": null
    }
   }
  ]
