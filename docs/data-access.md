@@ -47,11 +47,13 @@ answer, and record answers in `docs/decisions.md` first.
 | November 29, 2026, about 03:40 UTC | `support@passiotech.com` | Silences are one bus at a time, mostly at layovers; does the tracker stop with the engine and how long it takes to report again; no stored positions; what the feed shows for a bus run Not in Service; are the 1C, 2C and 9 shapes current | November 30, 13:32 UTC, Evan Blitzer (Passio support), for the whole ticket: he fixed "timepoints being incorrect and out of order" in the schedule file. That was route 6's departure times at two stops near West Beach (22 trips); arrivals there are still out of order. No other question answered yet. No figure changes (`docs/decisions.md`, November 30) |
 | November 29, 2026, about 03:40 UTC | `info@islandtransit.org` | Correction (layovers, not dead zones); engines off at Harbor Station; Not in Service runs and any record of them; how cancellations are announced; route 60 northbound near South Whidbey High School; the 1C, 2C and 9 loops and route map | None yet |
 | November 30, 2026, about 15:10 UTC | `support@passiotech.com` (reply to Evan Blitzer) | Thanks; the Norcliffe arrival time still to fix; four short questions: should a bus keep an old trip_id, does the tracker stop with the engine, what the feed shows for Not in Service, when the December 27 schedule is published | November 30, 16:40 UTC: he fixed "all the arrival issues" (4 of the 22 route 6 trips still depart before they arrive at Norcliffe; changes may take up to 24 hours; still so on December 1, 17:06 UTC); the four questions not answered yet |
+| December 2, 2026, about 02:25 UTC | `support@passiotech.com` (reply to Evan Blitzer) | Trips 1155450 to 1155453 still depart Norcliffe (178484) a minute before they arrive (checked in that day's file); please pass the four questions to whoever runs the live feed | None yet |
+| December 2, 2026, about 02:25 UTC | `info@islandtransit.org` | Short follow-up: who looks after the live data Passio publishes; a few days of their own vehicle location or departure records (for example November 19 to 25) | None yet |
 
-Not asked yet: a few days of Island Transit's own vehicle location or
-departure records, to check our times against theirs. That is the single
-most useful thing they could give. Ask it in the call or the next message,
-not in a fourth email in a row.
+Asked on December 2, 2026 (the follow-up above): a few days of Island
+Transit's own vehicle location or departure records, to check our times
+against theirs. That is the single most useful thing they could give. Ask
+again in the call if there is no answer.
 
 ## If there is no answer
 
