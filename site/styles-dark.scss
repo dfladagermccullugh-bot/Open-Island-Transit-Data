@@ -49,3 +49,7 @@ $navbar-hl: #ffffff;
 @import "fonts";
 @import "tokens";
 @import "components";
+
+// OpenStreetMap tiles turned dark gray for the dark page (after the
+// components, whose light-gray filter this replaces).
+.route-map .leaflet-tile-pane { filter: grayscale(1) invert(1) brightness(.78) contrast(.88); }

@@ -366,10 +366,10 @@ test.describe("loading", () => {
   test("the map library comes from the site itself, minified, and tiles load once", async ({page, asked}) => {
     await open(page, "index");
     expect(asked.filter(u => /leaflet/.test(u))).toEqual([]);
-    const tiles = asked.filter(u => u.includes(".basemaps.cartocdn.com/"));
+    const tiles = asked.filter(u => u.includes("tile.openstreetmap.org"));
     expect(tiles.length).toBeGreaterThan(0);
     expect(new Set(tiles).size).toBe(tiles.length);
-    const zooms = new Set(tiles.map(u => new URL(u).pathname.split("/")[2]));
+    const zooms = new Set(tiles.map(u => new URL(u).pathname.split("/")[1]));
     expect([...zooms]).toHaveLength(1);
   });
 
@@ -378,7 +378,7 @@ test.describe("loading", () => {
       // The tiles are another server's. If it is slow or silent the map has
       // no background, but the page still finishes loading and still works.
       let asked = 0;
-      await page.route("https://*.basemaps.cartocdn.com/**", () => { asked++; });
+      await page.route("https://tile.openstreetmap.org/**", () => { asked++; });
       const before = asked;
       await page.goto(`${name}.html`, {waitUntil: "load", timeout: 15_000});
       expect(before).toBe(0);
@@ -402,7 +402,7 @@ test.describe("loading", () => {
       await expect(page.locator("h1")).toBeVisible();
       await page.waitForTimeout(1500);
       expect(await map.evaluate(n => n.clientHeight)).toBeLessThanOrEqual(640);
-      expect(asked.filter(u => u.includes(".basemaps.cartocdn.com/"))).toHaveLength(0);
+      expect(asked.filter(u => u.includes("tile.openstreetmap.org"))).toHaveLength(0);
     });
   }
 
