@@ -3,7 +3,7 @@
 // hints on underlined terms, the live collector badge on the home page, and
 // opening folded sections for printing.
 
-import {longDate, watchLiveStatus, watchStatusPill} from "./lib.js";
+import {longDate, watchStatusPill} from "./lib.js";
 
 // The site's own address, whatever page this is (the 404 page can be shown
 // at any depth).
@@ -26,7 +26,7 @@ async function showDataThrough() {
     const build = await BUILD;
     const text = longDate(build?.data_through);
     if (text) {
-      slot.textContent = `Data through ${text} · `;
+      slot.textContent = `Data through ${text}`;
       slot.dataset.date = build.data_through;
     }
     const gate = build?.gate;
@@ -35,7 +35,7 @@ async function showDataThrough() {
       const link = document.createElement("a");
       link.href = new URL("limits.html#gate", ROOT).href;
       link.textContent = `Every figure here passed ${gate.rules} automatic checks on ${ran}`;
-      slot.append(link, " · ");
+      slot.append(text ? " · " : "", link);
     }
   } catch (e) {
     // No date is better than a wrong one.
@@ -196,8 +196,6 @@ function start() {
   setUpTerms();
   setUpPrinting();
   setUpCopying();
-  const badge = document.getElementById("live");
-  if (badge) watchLiveStatus(badge);
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

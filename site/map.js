@@ -138,8 +138,8 @@ export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = nul
     const line = L.polyline(latlngs, {className: `route-line band-${b.key}`, weight: LINE, interactive: false});
     const hit = L.polyline(latlngs, {className: "route-hit", weight: HIT, opacity: 0});
     hit.bindTooltip(plain ? `<strong>${esc(routeTitle(r))}</strong>` : routeTip(r, st), {sticky: true, className: "map-tip"});
-    hit.on("mouseover", () => { hovered = r.route_id; restyle(); });
-    hit.on("mouseout", () => { hovered = null; restyle(); });
+    hit.on("mouseover", () => { hovered = r.route_id; restyle(); markScoreRows(r.route_id); });
+    hit.on("mouseout", () => { hovered = null; restyle(); markScoreRows(null); });
     hit.on("click", ev => {
       const touch = ev.originalEvent?.pointerType === "touch";
       if (touch && linkFor) {
@@ -272,6 +272,13 @@ export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = nul
 // the island, the ferry links and the routes under 60%. Pointing at a row
 // calls `highlight(id)`, and leaving it `highlight(null)`, so a map can show
 // the same route. `ferry` is lib.js ferryRoutes(); `hrefFor(id)` the link.
+// The other way round: a route under the pointer on the map marks its row in
+// the scorecard beside it (Neon's review, December 2). One map per page, so
+// the rows are found by their route id.
+export function markScoreRows(id) {
+  for (const li of document.querySelectorAll(".score-row[data-route]")) li.classList.toggle("map-on", li.dataset.route === id);
+}
+
 export function routeScorecard(mapData, recent, {ferry, hrefFor, highlight = () => {}, title = "Route scorecard", level = 3}) {
   const stats = r => recent?.routes?.[r.route_id];
   const key = r => {

@@ -237,7 +237,9 @@ overview = () => {
       band: band(s?.on_time_share_of_observed, s?.observed),
     };
   });
-  return html`<h2>All routes</h2>
+  // The scorecard beside the map already lists every route, so the sortable
+  // table is folded under it (Neon's review, December 2).
+  return html`<details class="more all-routes"><summary>All routes as a sortable table</summary>
     <p class="note">We don't rate a route until we've seen at least ${MIN_OBSERVED} of its departures.</p>
     ${ch.table(rows, {
       caption: "On-time figures for every route",
@@ -251,7 +253,7 @@ overview = () => {
         {key: "seen", label: "Departures seen", align: "right", format: count},
         {key: "band", label: "Band", format: b => bandTag(b), sortValue: r => r.band.rank * 10 + (r.on_time ?? 0)},
       ],
-    })}`;
+    })}</details>`;
 }
 
 detail = (r, s) => {
@@ -260,55 +262,16 @@ detail = (r, s) => {
   const title = html`<h2 class="route-title">${routeTitle(r)} <span class="route-sub">${routeSub(r)}</span>${ferryTag(terminals)}</h2>${ferryNote}`;
   if (s == null) return html`${title}
     <p class="empty">None of this route's timepoint departures were scheduled during this period.</p>`;
+  // The three figures are in the cards beside the map (routeCards); the
+  // line here adds only the band and the middle half, which the cards don't
+  // show (Neon's review, December 2: the same three numbers stood twice).
   const b = band(s.on_time_share_of_observed, s.observed);
+  const spread = s.deviation_s_p25 == null ? "" : ` Half of its departures fell between ${lateness(s.deviation_s_p25)} and ${lateness(s.deviation_s_p75)}.`;
   return html`${title}
-  ${stats([
-    {big: true, label: "Departures on time", value: pct(s.on_time_share_of_observed), note: bandTag(b)},
-    {label: "Typical departure", value: lateness(s.deviation_s_median),
-     note: s.deviation_s_p25 == null ? null : `Half of departures fell between ${lateness(s.deviation_s_p25)} and ${lateness(s.deviation_s_p75)}.`},
-    {label: "Departures seen", value: `${count(s.observed)} of ${count(s.scheduled)}`,
-     note: "We couldn't put a time on the others, most often because of a gap in the bus's tracking."},
-  ])}
+  <p class="route-band">${bandTag(b)}<span class="note">${spread} We couldn't put a time on the departures we didn't see, most often because of a gap in the bus's tracking.</span></p>
   ${directionProfile(routeView)}
   ${hourChart(routeView)}
-  ${stopChart(s)}
   ${trendChart(s)}`;
-}
-
-stopChart = (s) => {
-  const stops = (s.stops ?? []).filter(d => d.deviations_counted > 0 && d.deviation_s_median != null).map(d => ({
-    ...d, med: d.deviation_s_median / 60, lo: (d.deviation_s_p25 ?? d.deviation_s_median) / 60,
-    hi: (d.deviation_s_p75 ?? d.deviation_s_median) / 60,
-    band: band(d.on_time_share_of_observed, d.observed)}));
-  if (stops.length === 0) return html`<h3>Stop by stop</h3><p class="empty">No stop on this route has enough departures yet.</p>`;
-  const chart = ch.dotRange(stops, {
-      label: "name", mid: "med", lo: "lo", hi: "hi", band: "band", window: [-1, 5],
-      text: d => d.band.key === "none" ? "–" : pct(d.on_time_share_of_observed),
-      axisLabel: "Minutes late (negative: early)",
-      ariaLabel: "Typical departure at each timepoint stop, in minutes late",
-      describe: stops.map(d => `${d.name}: ${lateness(d.deviation_s_median)}, ${pct(d.on_time_share_of_observed)} on time`).join("; "),
-      tip: d => `${d.name}\nTypically ${lateness(d.deviation_s_median)}\n${pct(d.on_time_share_of_observed)} on time (${plural(d.observed, "departure")} seen)`,
-      onPoint: d => linked.map?.highlightStop(d?.stop_id ?? null),
-    });
-  linked.chart = chart;
-  return html`<h3>Stop by stop</h3>
-  ${ch.figure({
-    note: "Each mark shows the typical departure at that stop, and the gray bar covers the middle half of all departures there. Anything inside the shaded band counts as on time. The figure at the right is the share of departures that were on time.",
-    chart,
-    methods: "on-time-performance",
-    tableLabel: "Show the stops as a table",
-    table: ch.table(stops, {
-      caption: "On-time figures for each timepoint stop on this route",
-      columns: [
-        {key: "name", label: "Stop", sortValue: d => stops.indexOf(d)},
-        {key: "on_time_share_of_observed", label: "On time", align: "right", format: v => pct(v)},
-        {key: "deviation_s_median", label: "Typical departure", align: "right", format: v => lateness(v)},
-        {key: "observed", label: "Seen", align: "right", format: count},
-        {key: "scheduled", label: "Scheduled", align: "right", format: count},
-        {key: "band", label: "Band", format: b => bandTag(b), sortValue: d => d.band.rank * 10 + (d.on_time_share_of_observed ?? 0)},
-      ],
-    }),
-  })}`;
 }
 
 // The three figures beside the map for the picked route: on time, typical
@@ -347,6 +310,9 @@ directionProfile = (view) => {
   if (view == null || !(view.directions ?? []).length) return "";
   const tabs = h("div", {class: "chips", role: "tablist", "aria-label": "Direction"});
   const panels = h("div", {});
+  // The map points at a stop in every direction's spread chart.
+  const charts = [];
+  linked.chart = {highlight: name => charts.forEach(c => c.highlight(name))};
   view.directions.forEach((d, i) => {
     const id = `dir-${i}`;
     const tab = h("button", {type: "button", role: "tab", class: "chip", id: `${id}-tab`, "aria-controls": id,
@@ -363,8 +329,10 @@ directionProfile = (view) => {
         h("span", {class: "profile-late note"}, s.minutes_late_median == null ? "" : lateness(s.minutes_late_median * 60)),
         h("span", {class: "profile-count note"}, `${count(s.observed)} timed`));
     });
+    const spread = spreadChart(d.stops);
+    if (spread.chart) charts.push(spread.chart);
     const panel = h("div", {role: "tabpanel", id, "aria-labelledby": `${id}-tab`, hidden: i !== 0 ? "" : null},
-      h("ol", {class: "profile"}, ...rows));
+      h("ol", {class: "profile"}, ...rows), spread.node);
     if (i !== 0) panel.hidden = true;
     tab.addEventListener("click", () => {
       for (const t of tabs.children) { t.setAttribute("aria-selected", t === tab ? "true" : "false"); t.tabIndex = t === tab ? 0 : -1; }
@@ -378,9 +346,36 @@ directionProfile = (view) => {
     tabs.append(tab);
     panels.append(panel);
   });
-  return html`<h3>Stop by stop, by direction</h3>
-    <p class="note">Each list follows the trips that start and end at the same two timed stops, in the order the buses reach them.</p>
+  return html`<h3>Stop by stop</h3>
+    <p class="note">Pick a direction. Each list follows the trips that start and end at the same two timed stops, in the order the buses reach them, and the chart under it shows how spread out the departures were at each stop.</p>
     ${tabs}${panels}`;
+}
+
+// How spread out the departures were at each stop of one direction: the
+// typical departure and the middle half (scripts/site_views.py), with the
+// share on time at the right. It replaces the chart of every stop with both
+// directions mixed, where a stop served both ways stood twice.
+spreadChart = (dirStops) => {
+  const stops = dirStops.filter(d => d.observed > 0 && d.minutes_late_median != null).map(d => {
+    const share = d.observed ? d.on_time / d.observed : null;
+    return {...d, share, med: d.minutes_late_median, lo: d.minutes_late_p25 ?? d.minutes_late_median,
+      hi: d.minutes_late_p75 ?? d.minutes_late_median, band: band(share, d.observed)};
+  });
+  if (stops.length === 0) return {node: h("p", {class: "empty"}, "No stop in this direction has enough departures yet."), chart: null};
+  const chart = ch.dotRange(stops, {
+    label: "name", mid: "med", lo: "lo", hi: "hi", band: "band", window: [-1, 5],
+    text: d => d.band.key === "none" ? "–" : pct(d.share),
+    axisLabel: "Minutes late (negative: early)",
+    ariaLabel: "Typical departure at each timepoint stop in this direction, in minutes late",
+    describe: stops.map(d => `${d.name}: ${lateness(d.med * 60)}, ${pct(d.share)} on time`).join("; "),
+    tip: d => `${d.name}\nTypically ${lateness(d.med * 60)}\n${pct(d.share)} on time (${plural(d.observed, "departure")} timed)`,
+    onPoint: d => linked.map?.highlightStop(d?.stop_id ?? null),
+  });
+  return {chart, node: ch.figure({
+    note: "Each mark shows the typical departure at that stop, and the gray bar covers the middle half of all departures there. Anything inside the shaded band counts as on time. The figure at the right is the share of departures that were on time.",
+    chart,
+    methods: "on-time-performance",
+  })};
 }
 
 // The share on time by the hour the bus was due, against the figure for all

@@ -18,6 +18,41 @@ function labelWidth(labels, most = 280) {
   return Math.min(most, Math.ceil(Math.max(0, ...labels.map(l => String(l).length)) * CHAR_PX) + 14);
 }
 
+// Labels beside the marks of a scatter chart, placed so no two overlap and
+// none covers another mark: each label tries above its mark, below, right
+// and left, and takes the first place that is free (Neon's review,
+// December 2: "NAS Whidbey, morning" and "weekend" lay on top of each other).
+// `points` carry px and py (the mark's place in pixels) and text. Returns
+// them with dx, dy and anchor ("middle", "start" or "end"); a label with no
+// free place is dropped (hidden: true), its mark keeps its tip.
+export function placeLabels(points, {r = 7, gap = 4, lineHeight = 13} = {}) {
+  const boxes = points.map(p => ({x0: p.px - r, x1: p.px + r, y0: p.py - r, y1: p.py + r}));
+  const hit = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+  const order = [...points.keys()].sort((a, b) => points[a].py - points[b].py || points[a].px - points[b].px);
+  const out = points.map(p => ({...p}));
+  for (const i of order) {
+    const p = points[i];
+    const w = String(p.text).length * CHAR_PX;
+    const half = lineHeight / 2;
+    const tries = [
+      {dx: 0, dy: -(r + gap + half), anchor: "middle"},
+      {dx: 0, dy: r + gap + half, anchor: "middle"},
+      {dx: r + gap, dy: 0, anchor: "start"},
+      {dx: -(r + gap), dy: 0, anchor: "end"},
+    ];
+    const pick = tries.find(t => {
+      const cx = p.px + t.dx, cy = p.py + t.dy;
+      const x0 = t.anchor === "start" ? cx : t.anchor === "end" ? cx - w : cx - w / 2;
+      const box = {x0, x1: x0 + w, y0: cy - half, y1: cy + half};
+      if (boxes.some(b => hit(box, b))) return false;
+      boxes.push(box);
+      return true;
+    });
+    Object.assign(out[i], pick ?? {dx: 0, dy: 0, anchor: "middle", hidden: true});
+  }
+  return out;
+}
+
 // A share axis that fits the values. Most shares read best from 0 to 100%.
 // Rates that stay small (a 0.2% failure rate) would lie flat along the bottom
 // of that axis, so they get an axis of their own that still starts at zero.

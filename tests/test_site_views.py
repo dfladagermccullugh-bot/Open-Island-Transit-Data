@@ -70,7 +70,7 @@ def test_replay_keeps_every_report_but_glitches_and_every_timed_stop(tmp_path, r
     views = site_views.replay_views(data, releases)
     assert views, "no replay"
     vehicles = site_views.release_files(data, releases, "vehicles", 0, set(views))
-    events = site_views.stop_event_files(data, releases)
+    events = site_views.release_files(data, releases, "stop-events", 0, set(views))
     for d, v in views.items():
         rows = [
             r for r in pq.read_table(io.BytesIO(vehicles[d])).to_pylist() if r["lat"] is not None
@@ -143,6 +143,11 @@ def test_route_views_add_up_to_the_day_files_and_to_the_stops(tmp_path, replay, 
         for b in r["by_day_type"].values():
             assert sum(b["minutes_late"]["counts"]) == b["observed"]
         assert sum(s["scheduled"] for d in r["directions"] for s in d["stops"]) == r["scheduled"]
+        for d in r["directions"]:
+            for s in d["stops"]:
+                med = s["minutes_late_median"]
+                if med is not None:
+                    assert s["minutes_late_p25"] <= med <= s["minutes_late_p75"]
 
     trend = json.loads((out / "views" / "trends" / "hour-weekday.json").read_text())
     for k in ("scheduled", "observed", "on_time"):
@@ -177,3 +182,54 @@ def test_the_stop_index_places_each_stop_from_the_route_map(tmp_path, replay, si
         if s["stop_id"] in where:
             assert (s["lon"], s["lat"]) == where[s["stop_id"]]
     assert any("lon" in s for s in index["stops"])
+
+
+def test_views_leave_out_days_without_service_and_follow_the_route_tables(
+    tmp_path,
+    replay,  # noqa: F811
+    site_views,
+):
+    # Neon's review (December 2): the views took the last 28 archived days,
+    # Thanksgiving included, so route 60's card said 15% not timed (666 of
+    # 4,477) above 3,811 of 4,021. They now take the days of the route tables
+    # (ontime/recent.json): days with service only, and from a timetable
+    # change on, only the days since it.
+    world = tmp_path / "world"
+    assert replay(world) == 0
+    data, releases, out = world / "data-branch", world / "releases", tmp_path / "site"
+    recent = json.loads((data / "ontime" / "recent.json").read_text())
+    assert "2026-11-26" in recent["days_without_service"]
+    assert site_views.main([str(data), str(out), "--releases", str(releases)]) == 0
+    index = json.loads((out / "views" / "stops" / "index.json").read_text())
+    assert "2026-11-26" not in index["days"]
+    assert index["days"] == ["2026-11-24", "2026-11-25"]
+    route = next((out / "views" / "routes").glob("*.json"))
+    assert json.loads(route.read_text())["days"] == index["days"]
+    # The trip views still offer the last days with service.
+    both = {"2026-11-24", "2026-11-25"}
+    assert {p.stem for p in (out / "views" / "trips").glob("*.json")} == both
+    # Every stop of a trip is named, timepoint or not (from the crosswalk).
+    trip_day = json.loads((out / "views" / "trips" / "2026-11-24.json").read_text())
+    ids = {r[1] for rows in trip_day["trips"].values() for r in rows}
+    assert ids and ids <= set(trip_day["stop_names"])
+
+    # After a schedule change the route tables start over, and so do the views.
+    recent["first_service_date"] = "2026-11-25"
+    (data / "ontime" / "recent.json").write_text(json.dumps(recent))
+    out2 = tmp_path / "site2"
+    assert site_views.main([str(data), str(out2), "--releases", str(releases)]) == 0
+    index2 = json.loads((out2 / "views" / "stops" / "index.json").read_text())
+    assert index2["days"] == ["2026-11-25"]
+    assert {p.stem for p in (out2 / "views" / "trips").glob("*.json")} == both
+
+
+def test_stops_in_a_direction_follow_the_stop_order(site_views):
+    # Neon's review: stops were ordered by their median scheduled time, which
+    # can misorder a loop; the trips' own stop order comes first now.
+    rows = {
+        "A": [["2026-11-24", "R", "t1", "08:00", 0.0, "on_time", "own", 1]],
+        "B": [["2026-11-24", "R", "t1", "08:30", 0.0, "on_time", "own", 3]],
+        "C": [["2026-11-24", "R", "t1", "08:30", 0.0, "on_time", "own", 2]],
+    }
+    view = site_views.route_views(rows, {"A": "A", "B": "B", "C": "C"})
+    assert [s["stop_id"] for s in view["R"]["directions"][0]["stops"]] == ["A", "C", "B"]

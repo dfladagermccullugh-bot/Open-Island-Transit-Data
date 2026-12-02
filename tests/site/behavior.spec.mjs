@@ -11,14 +11,14 @@ test.describe("picking a route", () => {
   test("the picker, the address, the caption and the detail move together", async ({page, problems}) => {
     await open(page, "routes");
     await expect(page.locator("#map-caption")).toContainText("All routes are shown");
-    await page.locator("#route-select").selectOption({label: "Route 60 · Freeland - Langley - Clinton"});
+    await page.locator("#route-select").selectOption({label: "Route 60 · Freeland – Langley – Clinton"});
     await expect(page).toHaveURL(/routes\.html#60$/);
     await expect(page.locator("#map-caption")).toContainText("Route 60");
     await expect(page.locator("#route-detail h2")).toContainText("Route 60");
     // The Back button returns to all routes, and Forward to the route.
     await page.goBack();
     await expect(page.locator("#route-select")).toHaveValue("");
-    await expect(page.locator("#route-detail h2")).toContainText("All routes");
+    await expect(page.locator("#route-detail details.all-routes > summary")).toContainText("All routes");
     await page.goForward();
     await expect(page.locator("#route-detail h2")).toContainText("Route 60");
     await expectClean(page, problems);
@@ -26,6 +26,8 @@ test.describe("picking a route", () => {
 
   test("a route's name in the table of all routes opens that route", async ({page}) => {
     await open(page, "routes");
+    // The table is folded under the scorecard (Neon's review, December 2).
+    await page.locator("#route-detail details.all-routes > summary").click();
     await page.locator("#route-detail table a", {hasText: "Route 1C"}).click();
     await expect(page.locator("#route-select")).not.toHaveValue("");
     await expect(page.locator("#route-detail h2")).toContainText("Route 1C");
@@ -33,7 +35,7 @@ test.describe("picking a route", () => {
 
   test("an address that names no route shows all routes and is tidied", async ({page}) => {
     await open(page, "routes", {hash: "#no-such-route"});
-    await expect(page.locator("#route-detail h2")).toContainText("All routes");
+    await expect(page.locator("#route-detail details.all-routes > summary")).toContainText("All routes");
     await expect(page).toHaveURL(/routes\.html$/);
   });
 
@@ -163,6 +165,30 @@ test.describe("resizing and turning the screen", () => {
     expect(await zoom()).toBe(before);
     expect(await page.locator("details.as-table").first().evaluate(n => n.open)).toBe(true);
     await expectClean(page, problems);
+  });
+
+  test("the navbar stays one row with the whole name at laptop widths", async ({page}) => {
+    // Neon's review (December 2): at 1,000 px the name was cut to "Open
+    // Island Transit D" and "Data & Docs" wrapped onto three lines.
+    await open(page, "index");
+    for (const width of [992, 1000, 1100, 1200, 1259, 1280]) {
+      await page.setViewportSize({width, height: 900});
+      await page.waitForTimeout(150);
+      const m = await page.evaluate(() => {
+        const bar = document.querySelector(".navbar");
+        const title = document.querySelector(".navbar .navbar-title");
+        const links = [...document.querySelectorAll(".navbar .navbar-nav .nav-link")];
+        const tall = links.filter(a => a.getBoundingClientRect().height > 48).map(a => a.textContent.trim());
+        // The name was cut by its container, not by itself.
+        const box = title.closest(".navbar-brand-container") ?? title.parentElement;
+        const clipped = title.scrollWidth > title.clientWidth + 1 || box.scrollWidth > box.clientWidth + 1
+          || title.getBoundingClientRect().right > box.getBoundingClientRect().right + 1;
+        return {height: bar.getBoundingClientRect().height, clipped, tall};
+      });
+      expect(m.height, `navbar height at ${width}px`).toBeLessThan(76);
+      expect(m.clipped, `name clipped at ${width}px`).toBe(false);
+      expect(m.tall, `links on more than one line at ${width}px`).toEqual([]);
+    }
   });
 
   test("charts redraw to fit and never spill past the page", async ({page}) => {
@@ -297,14 +323,14 @@ test.describe("days that need special handling", () => {
     await expectClean(page, problems.filter(p => !/Failed to load resource.*404/.test(p)));
   });
 
-  test("a long history shows the latest 90 days and offers the rest", async ({page}) => {
+  test("a long history offers the last 90 days and all of it", async ({page}) => {
+    // Since Neon's review (December 2) Trends has one daily chart, which the
+    // chips above it drive; "Last 90 days" appears once there are 90 days.
     await useScenario(page, "long");
     await open(page, "ontime");
-    const toggle = page.getByLabel("Show all 120 days");
-    await expect(toggle).toBeVisible();
-    await toggle.check();
+    await expect(page.getByRole("button", {name: "Last 90 days"})).toBeVisible();
+    await page.getByRole("button", {name: /^All time/}).click();
     await settle(page);
-    // The "Over time" chart's table (the cards' daily chart above it has its own).
     const overTime = page.locator("section#over-time details.as-table").first();
     await overTime.locator("summary").click();
     await expect(overTime.locator(".show-more")).toContainText("120");
@@ -325,40 +351,22 @@ test.describe("days that need special handling", () => {
   });
 });
 
-test.describe("the collector badge", () => {
-  test("says the collector is saving, in a region screen readers announce", async ({page}) => {
-    await open(page, "index");
-    const state = page.locator("#live .live-state");
-    await expect(state).toHaveText("Saving now");
-    await expect(state).toHaveAttribute("role", "status");
-    await expect(page.locator("#live .live-age")).toContainText("last update in the last minute");
-  });
-
-  test.describe("when the status cannot be read", () => {
-    test.use({status: "down"});
-    test("says so plainly and logs nothing but the failed request", async ({page, problems}) => {
-      await open(page, "index");
-      await expect(page.locator("#live .live-state")).toHaveText("The collector's status can't be read right now");
-      expect(problems.filter(p => !/Failed to load resource/.test(p))).toEqual([]);
-    });
-  });
-
-  test.describe("when the collector is behind", () => {
-    test.use({status: [{feed: "vehiclePositions", last_ok_age_s: 3000}]});
-    test("says how long ago the last update was", async ({page}) => {
-      await open(page, "index");
-      await expect(page.locator("#live .live-state")).toHaveText("Collector delayed");
-      await expect(page.locator("#live .live-age")).toContainText("50 minutes ago");
-    });
-  });
-
+test.describe("the collector pill", () => {
+  // The home page's own collector badge repeated the pill and was removed
+  // after Neon's review (December 2); what only it said moved into the pill.
   test.describe("when the site's figures have fallen behind", () => {
     test.use({status: [{feed: "vehiclePositions", last_ok_age_s: 7, site_data_through: "2026-01-02"}]});
     test("says which day the figures run through", async ({page}) => {
       await open(page, "index");
-      await expect(page.locator("#live .live-state")).toHaveText("Saving now");
-      await expect(page.locator("#live .live-age")).toContainText("the figures run through January 2, 2026");
+      await expect(page.locator("#status-pill .status-state")).toHaveText("Collecting");
+      await expect(page.locator("#status-pill")).toHaveAttribute("title", /figures run through January 2, 2026/);
+      await expect(page.locator("#status-pill .status-behind")).toContainText("figures run through January 2, 2026");
     });
+  });
+
+  test("the home page has no second collector badge", async ({page}) => {
+    await open(page, "index");
+    await expect(page.locator("#live")).toHaveCount(0);
   });
 });
 
@@ -507,11 +515,15 @@ test.describe("the download page", () => {
     await expect(daily).toHaveAttribute("href", /^https:\/\/raw\.githubusercontent\.com\/.+\/data\/quality\/daily\.csv$/);
   });
 
-  test("lists every table with what one row is", async ({page}) => {
+  test("lists every table with what one row is and where it lives", async ({page}) => {
+    // One card per table in the catalog (the separate table of tables was
+    // folded into it after Neon's review, December 2).
     await open(page, "data");
-    const table = page.getByRole("table", {name: "Every table in the archive"});
-    await expect(table.locator("tbody tr")).toHaveCount(12);
-    await expect(table.locator("tbody tr", {hasText: "Stop events"})).toContainText("one scheduled stop of one scheduled trip");
+    const items = page.locator(".catalog-list .catalog-item");
+    await expect(items).toHaveCount(12);
+    const stops = items.filter({hasText: "Stop events"});
+    await expect(stops).toContainText("one scheduled stop of one scheduled trip");
+    await expect(stops.locator(".where")).toContainText("parsed-YYYY-MM");
   });
 
   test("shows the files of the day that is picked, with a link and a hash for each", async ({page}) => {
@@ -749,6 +761,15 @@ test.describe("stops and trips", () => {
     const trip = page.locator("table", {has: page.locator("caption", {hasText: /^Trip \d+ on /})});
     await expect(trip).toBeVisible();
     await expect(trip).toContainText("(timepoint)");
+    // Neon's review (December 2): every stop by name, the column read from
+    // the left, and times on a 12-hour clock.
+    const firstCells = trip.locator("tbody tr td:first-child, tbody tr th:first-child");
+    const texts = await firstCells.allTextContents();
+    expect(texts.length).toBeGreaterThan(2);
+    expect(texts.filter(t => /^\d+\. (stop )?\d{5,}/.test(t)), "stops shown by number").toEqual([]);
+    expect(await firstCells.first().evaluate(n => getComputedStyle(n).textAlign)).toMatch(/left|start/);
+    await expect(trip.locator("tbody")).toContainText(/\d{1,2}:\d{2} (AM|PM)/);
+    await expect(trip.locator("tbody")).not.toContainText(/\b(1[3-9]|2[0-3]):\d{2}\b/);
   });
 });
 
@@ -998,7 +1019,26 @@ test.describe("ferries", () => {
     await expect(note).toContainText("Of the 178 buses we timed at the Clinton ferry terminal over the last 2 days with service, to November 20, 2026, 63% were on time, from 1 minute early to 5 minutes late.");
     await expect(note).toContainText("Route 1 ends here, so we time its arrival");
     await expect(note).toContainText("For routes 58 and 60 we time the bus as it leaves.");
-    await page.locator("#stop-pick").selectOption("178376");
+    // Picked from the directory, which works at every width (the picker
+    // beside it is not shown on a desk).
+    await page.locator('.dir-row[data-stop="178376"] a').click();
+    await expect(page.locator("#stop-pick")).toHaveValue("178376");
     await expect(page.locator(".ferry-callout")).toHaveCount(0);
+  });
+});
+
+test.describe("numbers beside a band", () => {
+  test("a share just under a band edge never rounds up to it", async ({page}) => {
+    // Neon's review (December 2): route 6 at 79.6% read "80%" beside the
+    // 60 to 79% triangle. Option A: one more digit, rounded down.
+    await open(page, "index");
+    const got = await page.evaluate(async () => {
+      const {pct, band} = await import("./lib.js");
+      return [0.796, 0.79996, 0.8, 0.5996, 0.6, 0.75, 0.594].map(x => [pct(x), band(x, 100).key]);
+    });
+    expect(got).toEqual([
+      ["79.6%", "warning"], ["79.9%", "warning"], ["80%", "good"],
+      ["59.9%", "critical"], ["60%", "warning"], ["75%", "warning"], ["59%", "critical"],
+    ]);
   });
 });

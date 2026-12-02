@@ -78,9 +78,43 @@ def release_files(
     return out
 
 
-def stop_event_files(data: Path, releases: Path | None) -> dict[str, bytes]:
-    """Service date -> the bytes of its stop-event file, checked by SHA-256."""
-    return release_files(data, releases, "stop-events", DAYS)
+def service_days(data: Path) -> list[str]:
+    """Every day with service, oldest first (``ontime/daily.csv``)."""
+    path = data / "ontime" / "daily.csv"
+    if not path.exists():
+        return []
+    with path.open(newline="", encoding="utf-8") as fh:
+        return sorted(
+            r["service_date"]
+            for r in csv.DictReader(fh)
+            if str(r.get("service_expected", "true")).lower() != "false"
+        )
+
+
+def window_days(data: Path) -> list[str]:
+    """The days the stop, route and trend views count: those of the route
+    tables (``ontime/recent.json``), so days with service only and, after a
+    timetable change, only the days since it. Without that file, the last
+    ``DAYS`` days with service. Before December 2 (Neon's review) the views
+    took the last 28 archived days, holidays and older timetables included."""
+    service = service_days(data)
+    try:
+        recent = json.loads((data / "ontime" / "recent.json").read_text())
+        first, last = recent["first_service_date"], recent["last_service_date"]
+        off = set(recent.get("days_without_service") or [])
+    except (OSError, KeyError, TypeError, ValueError):
+        return service[-DAYS:]
+    return [d for d in service if first <= d <= last and d not in off]
+
+
+def stop_event_files(
+    data: Path, releases: Path | None, trip_days: int = TRIP_DAYS
+) -> dict[str, bytes]:
+    """Service date -> the bytes of its stop-event file, checked by SHA-256:
+    the days of the views (``window_days``) and the last ``trip_days`` days
+    with service, for the trip views."""
+    wanted = set(window_days(data)) | set(service_days(data)[-trip_days:])
+    return release_files(data, releases, "stop-events", DAYS, wanted)
 
 
 def clock(dt: Any) -> str | None:
@@ -88,12 +122,20 @@ def clock(dt: Any) -> str | None:
 
 
 def build(
-    data: Path, files: dict[str, bytes], trip_days: int = TRIP_DAYS
+    data: Path,
+    files: dict[str, bytes],
+    trip_days: int = TRIP_DAYS,
+    window: list[str] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """The stop index, the stop views and the trip views. Stops count only
+    the ``window`` days (``window_days``); trips cover the last ``trip_days``
+    days with service among ``files``."""
     import io
 
     import pyarrow.parquet as pq
 
+    counted = set(window_days(data) if window is None else window) & set(files)
+    service = set(service_days(data))
     names: dict[str, str] = {}
     canceled: dict[str, set[str]] = {}
     for d in sorted(files):
@@ -105,7 +147,7 @@ def build(
     stops: dict[str, list[list[Any]]] = defaultdict(list)
     routes: dict[str, set[str]] = defaultdict(set)
     trips: dict[str, dict[str, list[list[Any]]]] = {}
-    keep_trips = sorted(files)[-trip_days:]
+    keep_trips = sorted(d for d in files if d in service or not service)[-trip_days:]
     for d, body in sorted(files.items()):
         events = pq.read_table(io.BytesIO(body)).to_pylist()
         per_trip: dict[str, list[list[Any]]] = defaultdict(list)
@@ -117,7 +159,7 @@ def build(
                     clock(e["scheduled_departure"]), clock(e["departure_time"]),
                     e.get("report_source"),
                 ])  # fmt: skip
-            if not e["is_timepoint"]:
+            if not e["is_timepoint"] or d not in counted:
                 continue
             cat, dev, scheduled = classify(e)
             if scheduled is None or scheduled < COLLECTION_START:
@@ -132,14 +174,14 @@ def build(
             stops[e["stop_id"]].append([
                 d, e["route_id"], e["trip_id"], clock(scheduled),
                 round(dev / 60, 2) if dev is not None else None, status if dev is None else cat,
-                e.get("report_source"),
+                e.get("report_source"), e["stop_sequence"],
             ])  # fmt: skip
             routes[e["stop_id"]].add(e["route_id"])
         if d in keep_trips:
             trips[d] = dict(per_trip)
     where = _positions(data)
     index = {
-        "days": sorted(files),
+        "days": sorted(counted),
         "columns": [
             "service_date",
             "route_id",
@@ -148,6 +190,7 @@ def build(
             "minutes_late",
             "result",
             "report_source",
+            "stop_sequence",
         ],
         "stops": sorted(
             (
@@ -168,6 +211,20 @@ def build(
         ),
     }
     return index, dict(stops), trips
+
+
+def stop_names(data: Path) -> dict[str, str]:
+    """Passio stop id -> its name, for every stop (not only timepoints), from
+    the crosswalk files on the data branch (``crosswalk/*/stops.csv``); a
+    newer schedule version's name wins. Used by the trip views, whose stops
+    showed bare ids before December 2 (Neon's review)."""
+    out: dict[str, str] = {}
+    for path in sorted((data / "crosswalk").glob("*/stops.csv")):
+        with path.open(newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                if r.get("passio_stop_id") and r.get("passio_stop_name"):
+                    out[r["passio_stop_id"]] = r["passio_stop_name"]
+    return out
 
 
 def _positions(data: Path) -> dict[str, dict[str, float]]:
@@ -237,10 +294,16 @@ def route_views(stops: dict[str, list[list[Any]]], names: dict[str, str]) -> dic
         for (first, last), by_stop in sorted(
             groups.items(), key=lambda kv: -sum(map(len, kv[1].values()))
         ):
-            order = sorted(
-                by_stop,
-                key=lambda sid: sorted(x[3] or "" for x in by_stop[sid])[len(by_stop[sid]) // 2],
-            )
+            # In the trips' own stop order (the median stop_sequence, since
+            # Neon's review of December 2), then by the median scheduled time
+            # for rows written before stop_sequence was kept.
+            def place(sid: str, by_stop: dict[str, list[list[Any]]] = by_stop) -> tuple[float, str]:
+                rows = by_stop[sid]
+                seq = sorted(x[7] for x in rows if len(x) > 7 and x[7] is not None)
+                times = sorted(x[3] or "" for x in rows)
+                return (seq[len(seq) // 2] if seq else float("inf"), times[len(times) // 2])
+
+            order = sorted(by_stop, key=place)
 
             dirs.append({
                 "from": names.get(first, first), "to": names.get(last, last),
@@ -271,9 +334,18 @@ def _summary(rows: list[list[Any]]) -> dict[str, Any]:
 
 
 def _stop_figures(sid: str, names: dict[str, str], rows: list[list[Any]]) -> dict[str, Any]:
+    """A stop's counts in one direction, with the median and, since
+    December 2 (the route page's spread chart per direction), the quartiles
+    of the minutes from the schedule."""
+    from pipeline.stats import quantile
+
     late = [x[4] for x in rows if x[4] is not None]
+    quart = {}
+    for key, at in (("minutes_late_p25", 0.25), ("minutes_late_p75", 0.75)):
+        v = quantile(late, at)
+        quart[key] = round(v, 2) if v is not None else None
     return {"stop_id": sid, "name": names.get(sid, sid), **_counts(rows),
-            "minutes_late_median": _median(late)}  # fmt: skip
+            "minutes_late_median": _median(late), **quart}  # fmt: skip
 
 
 def _median(values: list[float]) -> float | None:
@@ -432,10 +504,11 @@ def replay_views(data: Path, releases: Path | None, days: int = REPLAY_DAYS) -> 
     return {d: replay_day(d, vehicles[d], events[d]) for d in sorted(events) if d in vehicles}
 
 
-def check(data: Path, files: dict[str, bytes], stops: dict[str, list[list[Any]]]) -> list[str]:
-    """Every stop's departures per day equal ``by_route_stop`` (scheduled)."""
+def check(data: Path, days: Any, stops: dict[str, list[list[Any]]]) -> list[str]:
+    """Every stop's departures per day equal ``by_route_stop`` (scheduled),
+    over ``days`` (the counted days, or a mapping keyed by them)."""
     want: dict[tuple[str, str], int] = defaultdict(int)
-    for d in files:
+    for d in days:
         day = json.loads((data / "ontime" / "days" / f"{d}.json").read_text())
         for ss in day.get("by_route_stop", {}).values():
             for sid, b in ss.items():
@@ -457,18 +530,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--trip-days", type=int, default=TRIP_DAYS, help="days with trip views")
     ap.add_argument("--replay-days", type=int, default=REPLAY_DAYS, help="days with a replay")
     args = ap.parse_args(argv)
-    files = stop_event_files(args.data, args.releases)
+    files = stop_event_files(args.data, args.releases, args.trip_days)
     if not files:
         print("no stop events: no views")
         return 0
-    index, stops, trips = build(args.data, files, args.trip_days)
+    window = sorted(set(window_days(args.data)) & set(files))
+    index, stops, trips = build(args.data, files, args.trip_days, window)
     names = {s["stop_id"]: s["name"] for s in index["stops"]}
     routes = route_views(stops, names)
     trend = trend_view(stops)
     problems = (
-        check(args.data, files, stops)
-        + check_routes(args.data, sorted(files), routes)
-        + check_trend(args.data, sorted(files), trend)
+        check(args.data, window, stops)
+        + check_routes(args.data, window, routes)
+        + check_trend(args.data, window, trend)
     )
     for p in problems:
         print(f"PROBLEM {p}", file=sys.stderr)
@@ -482,19 +556,22 @@ def main(argv: list[str] | None = None) -> int:
         (views / "stops" / f"{sid}.json").write_text(
             json.dumps({"stop_id": sid, "rows": rows}) + "\n"
         )
+    every_name = {**stop_names(args.data), **names}
     for d, per_trip in trips.items():
+        used = sorted({r[1] for rows in per_trip.values() for r in rows})
+        named = {sid: every_name[sid] for sid in used if sid in every_name}
         (views / "trips" / f"{d}.json").write_text(json.dumps(
             {"service_date": d, "columns": ["stop_sequence", "stop_id", "is_timepoint",
              "scheduled_arrival", "arrival", "scheduled_departure", "departure", "report_source"],
-             "trips": per_trip}) + "\n")  # fmt: skip
+             "trips": per_trip, "stop_names": named}) + "\n")  # fmt: skip
     (views / "trends").mkdir(parents=True, exist_ok=True)
     (views / "trends" / "hour-weekday.json").write_text(
-        json.dumps({"days": sorted(files), **trend}, separators=(",", ":")) + "\n"
+        json.dumps({"days": window, **trend}, separators=(",", ":")) + "\n"
     )
     (views / "routes").mkdir(parents=True, exist_ok=True)
     for route, view in routes.items():
         (views / "routes" / f"{route}.json").write_text(
-            json.dumps({"days": sorted(files), **view}, separators=(",", ":")) + "\n"
+            json.dumps({"days": window, **view}, separators=(",", ":")) + "\n"
         )
     replays = replay_views(args.data, args.releases, args.replay_days) if args.replay_days else {}
     (views / "replay").mkdir(parents=True, exist_ok=True)

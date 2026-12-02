@@ -71,10 +71,16 @@ guard(() => {
     const href = t.kind === "daily" ? last?.url : `${DATA_RAW_URL}/${t.path}`;
     const when = t.kind === "daily" ? "One file per day, added nightly" : "Updated nightly";
     const size = last?.bytes ? ` · ${fileSize(+last.bytes)} for ${longDate(last.service_date)}` : "";
+    // Where the table lives, which the separate list of tables used to say
+    // (Neon's review, December 2: every table was listed three times).
+    const where = t.path
+      ? h("p", {class: "note where"}, "On the data branch: ", h("a", {href: `${DATA_RAW_URL}/${t.path}`}, h("code", {}, t.path)))
+      : t.pathPattern ? h("p", {class: "note where"}, "In Releases: ", h("code", {}, `${t.release}/${t.pathPattern}`)) : "";
     return h("li", {class: "catalog-item", "data-kind": kind(t)},
       h("div", {class: "catalog-text"},
         h("h3", {}, t.title),
         h("p", {class: "note"}, `One row is ${t.oneRowIs}. ${when}. ${(t.format ?? "").toUpperCase()}${size}.`),
+        where,
         h("p", {class: "col-chips", "aria-label": `${fields.length} columns`},
           ...fields.slice(0, 7).map(f => h("code", {}, f.name)),
           fields.length > 7 ? h("span", {class: "note"}, `and ${fields.length - 7} more`) : "")),
@@ -94,7 +100,7 @@ guard(() => {
   });
   return html`<div class="catalog-head">${shown}</div>
     <div class="chips" role="group" aria-label="Show tables in this format">${chips}</div>${list}
-    <p class="note">Every column is described in the <a href="codebook.html">Codebook</a>. Older days are listed under "Files for one day" below.</p>`;
+    <p class="note">The larger tables have one file for each service day and live in monthly Releases on GitHub: the raw archive in <code>raw-YYYY-MM</code> and everything parsed from it in <code>parsed-YYYY-MM</code>. Every column is described in the <a href="codebook.html">Codebook</a>. Older days are listed under "Files for one day" below.</p>`;
 }, "The catalog")
 ```
 :::
@@ -140,35 +146,6 @@ Every timestamp in the files is in UTC. A service day is a calendar date in
 Pacific time, and hours of the day are Pacific too. Shares are fractions
 from 0 to 1. The [codebook](codebook.qmd) explains every file and every
 column.
-
-## What's in the archive
-
-The larger tables have one file for each service day and live in monthly
-Releases on GitHub: the raw archive in `raw-YYYY-MM` and everything parsed
-from it in `parsed-YYYY-MM`.
-
-::: {.slot-tables}
-```{ojs}
-//| echo: false
-guard(() => {
-  const tables = [...(dictionary?.dailyTables ?? []), ...(dictionary?.resources ?? [])];
-  if (tables.length === 0) return emptyNote("unavailable", "The list of tables");
-  const where = t => t.path
-    ? h("a", {href: `${DATA_RAW_URL}/${t.path}`}, h("code", {}, t.path))
-    : h("code", {}, `${t.release}/${t.pathPattern}`);
-  return ch.table(tables.map(t => ({...t, columns: t.schema?.fields?.length ?? null})), {
-    caption: "Every table in the archive", wide: true, pageSize: 40,
-    columns: [
-      {key: "title", label: "Table", sortable: false},
-      {key: "oneRowIs", label: "One row is", sortable: false},
-      {key: "columns", label: "Columns", align: "right", format: count, sortable: false},
-      {key: "format", label: "Format", format: v => v === "parquet" ? "Parquet" : "CSV", sortable: false},
-      {key: "name", label: "Where", format: (v, t) => where(t), sortable: false},
-    ],
-  });
-}, "The list of tables")
-```
-:::
 
 ## Files for one day
 
@@ -288,7 +265,7 @@ guard(() => {
   return ch.table(rows.map(r => ({...r, missing: missing(r)})), {
     caption: "Monthly reports", sort: {key: "month", descending: true}, wide: true,
     columns: [
-      {key: "month", label: "Month", format: m => h("a", {href: `${DATA_URL}/reports/${m}.md`}, m)},
+      {key: "month", label: "Month", format: m => h("a", {href: `${DATA_URL}/reports/${m}.md`, class: "nowrap"}, m)},
       {key: "days_archived", label: "Days archived", align: "right", format: count},
       {key: "missing", label: "Days missing", align: "right", format: count},
       {key: "vehicle_uptime", label: "Collector uptime", align: "right", format: v => pct(v, 2)},

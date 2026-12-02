@@ -37,23 +37,37 @@ guard(() => {
     .map(r => ({...r, band: band(r.share, r.observed)}));
   if (rows.length === 0) return emptyNote("unavailable", "The route comparison");
   const filled = rows.filter(r => r.band.shape !== "ring");
+  // Fixed scales, so each label's place can be worked out in pixels and
+  // kept clear of the others (placeLabels in charts.js).
+  const lates = rows.map(r => r.late);
+  const span = Math.max(1, Math.max(...lates) - Math.min(0, ...lates));
+  const xDomain = [Math.floor(Math.min(0, ...lates) - span * 0.05), Math.ceil(Math.max(...lates) + span * 0.08)];
+  const M = {top: 24, right: 24, bottom: 40, left: 48};
   return ch.figure({
     title: "On time against typical delay, every route",
     note: `Each mark is one route, in its band's shape. The dashed line is all buses, ${pct(all)}. Routes with fewer than ${MIN_OBSERVED} departures timed are left out.`,
-    chart: ch.responsive((width, narrow) => Plot.plot({
-      ariaLabel: "Share of departures on time against typical departure delay, one mark per route",
-      ariaDescription: rows.map(r => `${r.title}: ${pct(r.share)} on time, typically ${lateness(r.deviation_s_median)}`).join("; "),
-      style: {background: "transparent", fontSize: "12px", overflow: "visible"},
-      width, height: narrow ? 320 : 380, marginLeft: 48, marginBottom: 40, marginRight: 24,
-      x: {label: "Typical departure, minutes late", grid: true, nice: true},
-      y: {label: "On time", grid: true, domain: [0, 1], tickFormat: v => pct(v)},
-      marks: [
-        all != null ? Plot.ruleY([all], {stroke: "var(--rule)", strokeDasharray: "4 3"}) : null,
-        Plot.dot(filled, {x: "late", y: "share", r: 7, symbol: d => d.band.shape, fill: d => d.band.color, stroke: "var(--surface)", strokeWidth: 1.5}),
-        narrow ? null : Plot.text(rows, {x: "late", y: "share", text: d => d.short_name || d.title, dy: -13, fill: "currentColor"}),
-        Plot.tip(rows, Plot.pointer({x: "late", y: "share", title: d => `${d.title}\n${pct(d.share)} on time\nTypically ${lateness(d.deviation_s_median)}\n${count(d.observed)} timed`})),
-      ],
-    }), {height: 380}),
+    chart: ch.responsive((width, narrow) => {
+      const height = narrow ? 320 : 380;
+      const px = v => M.left + (v - xDomain[0]) / (xDomain[1] - xDomain[0]) * (width - M.left - M.right);
+      const py = v => M.top + (1 - v) * (height - M.top - M.bottom);
+      const labels = narrow ? [] : placeLabels(rows.map(r => ({...r, px: px(r.late), py: py(r.share), text: plotLabel(r)}))).filter(d => !d.hidden);
+      // Plot's dx, dy and textAnchor are one value per mark, so each label is a mark.
+      const text = d => Plot.text([d], {x: "late", y: "share", text: "text", dx: d.dx, dy: d.dy, textAnchor: d.anchor, fill: "currentColor"});
+      return Plot.plot({
+        ariaLabel: "Share of departures on time against typical departure delay, one mark per route",
+        ariaDescription: rows.map(r => `${r.title}: ${pct(r.share)} on time, typically ${lateness(r.deviation_s_median)}`).join("; "),
+        style: {background: "transparent", fontSize: "12px", overflow: "visible"},
+        width, height, marginTop: M.top, marginLeft: M.left, marginBottom: M.bottom, marginRight: M.right,
+        x: {label: "Typical departure, minutes late", grid: true, domain: xDomain},
+        y: {label: "On time", grid: true, domain: [0, 1], tickFormat: v => pct(v)},
+        marks: [
+          all != null ? Plot.ruleY([all], {stroke: "var(--rule)", strokeDasharray: "4 3"}) : null,
+          Plot.dot(filled, {x: "late", y: "share", r: 7, symbol: d => d.band.shape, fill: d => d.band.color, stroke: "var(--surface)", strokeWidth: 1.5}),
+          ...labels.map(text),
+          Plot.tip(rows, Plot.pointer({x: "late", y: "share", title: d => `${d.title}\n${pct(d.share)} on time\nTypically ${lateness(d.deviation_s_median)}\n${count(d.observed)} timed`})),
+        ],
+      });
+    }, {height: 380}),
     tableLabel: "Show the routes as a table",
     table: ranking(rows, "The routes in the chart, with their figures"),
     methods: "on-time-performance",
@@ -90,8 +104,8 @@ their buses with our own method and our own rule.
 ```{ojs}
 //| echo: false
 //| output: false
-import {json, pct, count, longDate, emptyNote, guard, h, hourLabel, plural, band, bandIcon, routeTitle, lateness, MIN_OBSERVED} from "./lib.js"
-import {makeCharts} from "./charts.js"
+import {json, pct, count, longDate, emptyNote, guard, h, hourLabel, plural, band, bandIcon, routeTitle, plotLabel, lateness, MIN_OBSERVED} from "./lib.js"
+import {makeCharts, placeLabels} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
 cmp = json("data/compare/summary.json")
@@ -173,7 +187,9 @@ guard(() => {
   if (rows.length === 0) return html`<p class="empty">No sample is pooled yet. The first samples are taken on the next Tuesday or Thursday.${skipNote}</p>`;
   return ch.figure({
     title: "Share on time, 1 minute early to 5 minutes late",
-    note: `Open dots are the other agencies, each pooling its samples from the last eight weeks, with a bar for its 95% range. Filled dots are Island Transit over the same hours.${skipNote}`,
+    // Island Transit's same-hour figure needs the sample's day archived
+    // first, so for a day or so after a sample only the open dots are shown.
+    note: `Open dots are the other agencies, each pooling its samples from the last eight weeks, with a bar for its 95% range. ${rows.some(d => d.us) ? "Filled dots are Island Transit over the same hours." : "Island Transit over the same hours is added once the day of the latest sample has been archived, the night after it is taken."}${skipNote}`,
     chart: ch.responsive((width, narrow) => Plot.plot({
       ariaLabel: "On-time shares of other bus systems, timed with our method, beside Island Transit's over the same hours",
       ariaDescription: rows.map(d => `${d.name}: ${pct(d.value)}${d.lo != null && d.hi != null && !d.us ? `, ${pct(d.lo)} to ${pct(d.hi)}` : ""}`).join("; "),

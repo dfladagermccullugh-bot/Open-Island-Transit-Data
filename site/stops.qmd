@@ -20,7 +20,7 @@ departure. To watch every bus move over a whole day, see
 ```{ojs}
 //| echo: false
 //| output: false
-import {json, pct, count, longDate, lateness, emptyNote, guard, h, band, bandIcon, splitBar, hourLabel, islandAt, MIN_OBSERVED, fmtShare} from "./lib.js"
+import {json, pct, count, longDate, lateness, emptyNote, guard, h, band, bandIcon, splitBar, hourLabel, clock12, islandAt, routeTitle, MIN_OBSERVED, fmtShare} from "./lib.js"
 import {makeCharts} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -59,9 +59,11 @@ guard(() => {
   const count1 = h("span", {class: "score-count", role: "status"});
   const search = h("input", {type: "search", id: "stop-search", placeholder: "A stop name or number", autocomplete: "off"});
   const sort = h("select", {id: "stop-sort"},
-    h("option", {value: "timed"}, "Most departures timed"), h("option", {value: "worst"}, "Lowest share on time"),
+    h("option", {value: "timed"}, "Most timed"), h("option", {value: "worst"}, "Lowest on time"),
     h("option", {value: "name"}, "Name"));
-  const filters = [["all", "All stops"], ["Whidbey", "Whidbey"], ["Camano", "Camano"], ["ferry", "Ferry terminals"]];
+  // Short names, so the four chips and the sort fit one line in the narrow
+  // directory column (Neon's review, December 2).
+  const filters = [["all", "All"], ["Whidbey", "Whidbey"], ["Camano", "Camano"], ["ferry", "Ferries"]];
   let filter = "all";
   const list = h("ul", {class: "stop-dir"});
   const rows = stopList.map(s => {
@@ -257,7 +259,7 @@ guard(() => {
 // Route names and their address on the Routes page, from the route map.
 recentFile = json("data/ontime/recent.json")
 routeMapData = recentFile?.timepoints ? json(`data/maps/${recentFile.timepoints}.json`) : null
-routeNames = Object.fromEntries((routeMapData?.routes ?? []).map(r => [r.route_id, r.short_name ? `Route ${r.short_name}` : (r.long_name ?? r.route_id)]))
+routeNames = Object.fromEntries((routeMapData?.routes ?? []).map(r => [r.route_id, routeTitle(r)]))
 routeSlugs = Object.fromEntries((routeMapData?.routes ?? []).map(r => [r.route_id, r.short_name ? r.short_name.toLowerCase() : r.route_id]))
 ```
 
@@ -294,7 +296,7 @@ guard(() => {
         Plot.ruleY([0], {stroke: "var(--rule)"}),
         Plot.dot(timed, {x: "date", y: "minutes_late", r: 2.5, fill: "var(--series-1)", fillOpacity: 0.7}),
         Plot.tip(timed, Plot.pointer({x: "date", y: "minutes_late",
-          title: d => `${longDate(d.service_date)} ${d.scheduled}\nTrip ${d.trip_id}\n${lateness(d.minutes_late * 60)}`})),
+          title: d => `${longDate(d.service_date)} ${clock12(d.scheduled)}\nTrip ${d.trip_id}\n${lateness(d.minutes_late * 60)}`})),
       ],
     }), {height: 260}),
     methods: "arrival-and-departure-times",
@@ -312,7 +314,7 @@ viewof tripKey = {
   const options = recent.filter(r => tripDays.has(r.service_date));
   if (options.length === 0) return Object.assign(h("p", {class: "empty"}, "No trip from the last 7 days to follow."), {value: null});
   const select = h("select", {id: "trip-pick"}, ...options.map(r =>
-    h("option", {value: `${r.service_date}|${r.trip_id}`}, `${longDate(r.service_date)}, scheduled ${r.scheduled} (trip ${r.trip_id})`)));
+    h("option", {value: `${r.service_date}|${r.trip_id}`}, `${longDate(r.service_date)}, scheduled ${clock12(r.scheduled)} (trip ${r.trip_id})`)));
   const box = h("div", {class: "picker route-picker"}, h("label", {for: "trip-pick", class: "picker-label"}, "Follow a trip"), select);
   box.value = select.value;
   select.addEventListener("change", () => { box.value = select.value; box.dispatchEvent(new Event("input", {bubbles: true})); });
@@ -331,15 +333,18 @@ guard(() => {
     const day = await json(`data/views/trips/${date}.json`);
     const stops = day?.trips?.[trip];
     if (!stops) return emptyNote("unavailable", "This trip");
-    const names = Object.fromEntries(stopList.map(s => [s.stop_id, s.name]));
+    // Every stop of the trip is named (stop_names, from the crosswalk), then
+    // the stop list's timepoint names for trip files built before that.
+    const names = {...Object.fromEntries(stopList.map(s => [s.stop_id, s.name])), ...(day.stop_names ?? {})};
     const c = day.columns;
     const list = stops.map(r => Object.fromEntries(c.map((k, i) => [k, r[i]])));
     return ch.table(list, {
       caption: `Trip ${trip} on ${longDate(date)}, stop by stop`,
       columns: [
-        {key: "stop_sequence", label: "Stop", format: (v, r) => `${v}. ${names[r.stop_id] ?? r.stop_id}${r.is_timepoint ? " (timepoint)" : ""}`},
-        {key: "scheduled_departure", label: "Scheduled", format: (v, r) => v ?? r.scheduled_arrival ?? "–"},
-        {key: "departure", label: "Left", format: (v, r) => v ?? r.arrival ?? "–"},
+        // A name, not a number: left-aligned, though the sequence it sorts by is a number.
+        {key: "stop_sequence", label: "Stop", align: "left", format: (v, r) => `${v}. ${names[r.stop_id] ?? `stop ${r.stop_id}`}${r.is_timepoint ? " (timepoint)" : ""}`},
+        {key: "scheduled_departure", label: "Scheduled", format: (v, r) => clock12(v ?? r.scheduled_arrival)},
+        {key: "departure", label: "Left", format: (v, r) => clock12(v ?? r.arrival)},
         {key: "report_source", label: "Timed from", format: sourceName},
       ],
     });
@@ -356,7 +361,7 @@ guard(() => rows.length === 0 ? emptyNote("unavailable", "The departures") : ch.
   caption: `Departures from ${info?.name ?? "this stop"}`,
   columns: [
     {key: "service_date", label: "Day", format: v => longDate(v)},
-    {key: "scheduled", label: "Scheduled"},
+    {key: "scheduled", label: "Scheduled", format: v => clock12(v)},
     {key: "minutes_late", label: "Minutes late", align: "right", format: v => v == null ? "–" : v.toFixed(1)},
     {key: "result", label: "Result", format: v => RESULTS[v] ?? v},
     {key: "report_source", label: "Timed from", format: sourceName},

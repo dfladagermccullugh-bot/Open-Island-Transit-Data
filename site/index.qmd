@@ -54,16 +54,21 @@ guard(() => {
     : status === "ok" || status === "note"
       ? html`<p class="trust">Our automatic checks found nothing wrong with the figures for ${longDate(notes.latest_service_date)}. <a href="limits.html">What this data can and can't tell you</a></p>`
       : html`<p class="trust">Our automatic checks flagged ${status === "problem" ? "a problem" : "something to look at"} in the figures for ${longDate(notes.latest_service_date)}. <a href="quality.html">See the data quality page</a>, or <a href="limits.html">what this data can and can't tell you</a>.</p>`;
+  // The number sits beside its sentence; the counts, the trend and the
+  // archive's total follow the split bar (Neon's review, December 2: with
+  // them beside it the number sank to the bottom of a tall row).
   return html`<div class="headline-block"><div class="headline">
       <div class="big">${pct(o.on_time_share_of_observed)}</div>
       <div class="big-text"><p class="big-label">of departures left on time ${period}.
         <span class="note">A bus counts as on time if it leaves from 1 minute early to 5 minutes late.${scRecent ? ` ${scNote}` : ""}</span></p>
-        ${counts}
-        ${change ? html`<p class="change">${spark}<span>${change}</span></p>` : ""}
-        ${useHead ? sinceLine(head.since) : ""}
       </div>
     </div>
     ${splitBar(o)}
+    <div class="headline-context">
+      ${counts}
+      ${change ? html`<p class="change">${spark}<span>${change}</span></p>` : ""}
+      ${useHead ? sinceLine(head.since) : ""}
+    </div>
     ${stats([
       {label: "Typical departure", value: lateness(o.deviation_s_median)},
       {label: "More than 5 minutes late", value: fmtShare(o.late_share_of_observed)},
@@ -269,14 +274,9 @@ you can see on the [Data quality](quality.qmd) page.
 :::: {.card}
 ### Every number, free to check
 
-[Every few seconds, each Island Transit bus reports where it is, and each
-report vanishes as soon as the next one arrives. Our collector checks the
-feed every 20 seconds, day and night, and saves what it says. This site uses
-those saved reports to figure out how often the buses leave on time.]{.about-text}
-
-```{=html}
-<p class="live unknown" id="live"><span class="dot" aria-hidden="true"></span><span><span class="live-state" role="status">Checking the collector…</span><span class="live-age"></span></span></p>
-```
+Every file behind these figures is free to download, and the code that
+makes them is public, so anyone can check our work or build on it. The
+collector's state is in the bar at the top of every page.
 
 [Download the data](data.qmd){.btn-link} · [How the figures are made](methods.qmd) · [What they can't tell you](limits.qmd)
 ::::

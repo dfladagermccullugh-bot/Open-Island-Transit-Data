@@ -140,10 +140,22 @@ export function count(n) {
   return missing(n) ? DASH : Number(n).toLocaleString("en-US");
 }
 
-// 67% from 0.67. A value that rounds to zero never carries a minus sign.
+// The shares where an on-time band starts (BANDS below): 60% and 80%.
+const BAND_EDGES = [0.6, 0.8];
+
+// 67% from 0.67. A value that rounds to zero never carries a minus sign. A
+// share just under a band edge that would round up to it is shown with one
+// more digit, rounded down, so the number never contradicts its band's
+// shape: 0.796 is "79.6%" and 0.7999 "79.9%", never "80%" beside the 60 to
+// 79% triangle (Neon's review, December 2, option A).
 export function pct(x, digits = 0) {
   if (missing(x)) return DASH;
-  const text = (100 * x).toFixed(digits);
+  let text = (100 * x).toFixed(digits);
+  const edge = BAND_EDGES.find(e => x < e && +text >= 100 * e);
+  if (edge != null) {
+    const d = digits + 1;
+    text = (Math.floor(100 * x * 10 ** d + 1e-9) / 10 ** d).toFixed(d);
+  }
   return `${+text === 0 ? text.replace("-", "") : text}%`;
 }
 
@@ -198,6 +210,16 @@ export function hourLabel(hour) {
   return `${(+hour % 12) || 12} ${+hour < 12 ? "AM" : "PM"}`;
 }
 
+// "7:35 PM" from a 24-hour clock time such as "19:35" (the stop and trip
+// views keep 24-hour times; riders read 12-hour ones). Anything else is
+// returned as it is.
+export function clock12(hhmm) {
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(hhmm ?? ""));
+  if (!m) return hhmm ?? DASH;
+  const hour = +m[1] % 24;
+  return `${hour % 12 || 12}:${m[2]} ${hour < 12 ? "AM" : "PM"}`;
+}
+
 // "3:35 AM" Pacific from a timestamp.
 export function pacificClock(iso) {
   const d = new Date(iso);
@@ -211,14 +233,30 @@ export function pacificClock(iso) {
 // "Naswi Wkend"; readers know them as the NAS Whidbey shuttle.
 const LONG_NAMES = {"naswi am": "NAS Whidbey, morning", "naswi pm": "NAS Whidbey, afternoon", "naswi wkend": "NAS Whidbey, weekend"};
 export function longName(name) {
-  return LONG_NAMES[String(name ?? "").trim().toLowerCase()] ?? name;
+  return LONG_NAMES[String(name ?? "").trim().toLowerCase()] ?? cleanRouteName(name);
 }
 
-// "60 Freeland - Langley - Clinton" from a map of route ids to names.
+// Passio's long names, written evenly: a spaced slash and an en dash
+// between places ("Clinton Ferry / Scatchet Head", "Freeland – Langley –
+// Clinton"), where Passio writes "Ferry/ Scatchet" and "Freeland - Langley".
+export function cleanRouteName(name) {
+  if (name == null) return name;
+  return String(name).replace(/\s*\/\s*/g, " / ").replace(/\s+-\s+/g, " – ").replace(/\s{2,}/g, " ").trim();
+}
+
+// The shortest label for a route on a crowded chart: its number, or a short
+// name for the NAS Whidbey shuttles.
+const SHORT_NAMES = {"naswi am": "NAS AM", "naswi pm": "NAS PM", "naswi wkend": "NAS Wknd"};
+export function plotLabel(r) {
+  if (!r) return "";
+  return r.short_name || SHORT_NAMES[String(r.long_name ?? "").trim().toLowerCase()] || routeTitle(r);
+}
+
+// "60 Freeland – Langley – Clinton" from a map of route ids to names.
 export function routeLabel(routes, id) {
   const r = routes && routes[id];
   if (!r) return String(id);
-  return r.short_name ? `${r.short_name} ${r.long_name ?? ""}`.trim() : longName(r.long_name) || String(id);
+  return r.short_name ? `${r.short_name} ${cleanRouteName(r.long_name ?? "")}`.trim() : longName(r.long_name) || String(id);
 }
 
 // "Route 60", or the long name for routes without a number.
@@ -227,9 +265,9 @@ export function routeTitle(r) {
   return r.short_name ? `Route ${r.short_name}` : longName(r.long_name) || r.route_id || longName(r.name) || "";
 }
 
-// "Freeland - Langley - Clinton" for a numbered route, else nothing.
+// "Freeland – Langley – Clinton" for a numbered route, else nothing.
 export function routeSub(r) {
-  return r && r.short_name ? r.long_name ?? "" : "";
+  return r && r.short_name ? cleanRouteName(r.long_name ?? "") : "";
 }
 
 // Order routes as the timetables do: 1, 1C, 2, 2C, ..., 10, 58, 411C; unnamed last.
@@ -381,44 +419,6 @@ export function staleFigures(through, now = new Date()) {
   return days > 2 ? ` · the figures run through ${longDate(through)}, ${days} days ago` : "";
 }
 
-// Keep a live badge up to date. `el` holds .live-state (announced to screen
-// readers when it changes) and .live-age (not announced: it changes every
-// minute). Checks again each minute while the tab is visible. Returns a
-// function that stops it.
-export function watchLiveStatus(el, {every = 60_000, read = liveStatus} = {}) {
-  const state = el.querySelector(".live-state");
-  const ageEl = el.querySelector(".live-age");
-  const ago = s => s < 90 ? "in the last minute" : s < 5400 ? `${Math.round(s / 60)} minutes ago` : `${Math.round(s / 3600)} hours ago`;
-  const show = (cls, text, age = "") => {
-    el.classList.remove("ok", "down", "unknown");
-    el.classList.add(cls);
-    if (state.textContent !== text) state.textContent = text;
-    ageEl.textContent = age;
-  };
-  let stopped = false, timer = null;
-  async function check() {
-    if (stopped || document.hidden) return;
-    const status = await read();
-    if (stopped) return;
-    const vp = Array.isArray(status) ? status.find(d => d.feed === "vehiclePositions") : null;
-    const age = vp?.last_ok_age_s;
-    const behind = staleFigures(vp?.site_data_through);
-    if (vp == null) show("unknown", "The collector's status can't be read right now");
-    else if (age == null) show("down", "Collector delayed", " · no update in the last 2 days" + behind);
-    else if (age < 120) show("ok", "Saving now", ` · last update ${ago(age)}` + behind);
-    else show("down", "Collector delayed", ` · last update ${ago(age)}` + behind);
-  }
-  const onVisible = () => { if (!document.hidden) check(); };
-  document.addEventListener("visibilitychange", onVisible);
-  timer = setInterval(check, every);
-  check();
-  return () => {
-    stopped = true;
-    clearInterval(timer);
-    document.removeEventListener("visibilitychange", onVisible);
-  };
-}
-
 // "Nov 30" from "2026-11-30", for small labels such as the status pill.
 export function shortDate(value) {
   const d = noonUTC(value);
@@ -452,6 +452,15 @@ export function watchStatusPill(el, through, {every = 60_000, read = liveStatus}
     if (vp == null) show("unknown", "Status unknown");
     else if (age != null && age < 120) show("ok", "Collecting");
     else show("down", "Collector delayed");
+    // The home page's collector badge, which said when the site's figures had
+    // fallen behind, was removed after Neon's review (December 2); the pill
+    // says it in its tip and to screen readers.
+    const behind = staleFigures(vp?.site_data_through).replace(/^ · /, "");
+    if (behind) el.setAttribute("title", `The live site's ${behind}.`);
+    else el.removeAttribute("title");
+    let note = el.querySelector(".status-behind");
+    if (behind && !note) el.append(note = h("span", {class: "visually-hidden status-behind"}));
+    if (note) note.textContent = behind ? ` (the live site's ${behind})` : "";
   }
   const onVisible = () => { if (!document.hidden) check(); };
   document.addEventListener("visibilitychange", onVisible);
