@@ -1,5 +1,5 @@
 {
- "gaps_version": "gaps/0.6.0",
+ "gaps_version": "gaps/0.6.1",
  "days": [
   "2026-11-24",
   "2026-11-25"
@@ -9,7 +9,8 @@
  "canceled_left_out": 0,
  "thresholds": {
   "min_days": 14,
-  "min_unobserved": 30
+  "min_unobserved": 30,
+  "held": true
  },
  "rates": {
   "by_hour": {
@@ -59,7 +60,7 @@
   }
  },
  "model": null,
- "model_status": "not fitted: needs 14 days and 30 unobserved trips (have 2 and 1)",
+ "model_status": "held: not fitted until its errors allow for trips lost together on one day or one bus",
  "limits": "The model treats trips as independent. Trips lost together on one day or one bus make its standard errors too small and its p-values too confident. Days with no service are left out, and so are trips the feed marked as canceled that no bus reported.",
  "quiet": {
   "days": [

@@ -8,7 +8,7 @@ in every ``quality/days/*.json`` file and writes ``quality/gaps.json``:
   model   logistic regression of "trip not observed" on hour band, route,
           day type and number of scheduled trips in service at the trip's
           start; fitted only once there are MIN_DAYS days and MIN_UNOBSERVED
-          unobserved trips
+          unobserved trips, and not at all while HELD is true
 
 The model uses Firth's penalized likelihood, which gives finite estimates
 when a route has no unobserved trips at all (ordinary maximum likelihood
@@ -37,8 +37,11 @@ import numpy as np
 from pipeline.common import DayFiles
 from pipeline.quality import quiet, roads
 
-GAPS_VERSION = "gaps/0.6.0"  # 0.6.0: "roads", quality/roads.json (pipeline/quality/roads.py)
+GAPS_VERSION = "gaps/0.6.1"  # 0.6.1: model held back (HELD); 0.6.0: "roads"
 MIN_DAYS = 14
+# Davin, 2026-12-02: the model is not fitted or published until its errors
+# allow for trips lost together on one day or one bus (docs/decisions.md).
+HELD = True
 MIN_UNOBSERVED = 30
 MIN_ROUTE_TRIPS = 30  # routes with fewer scheduled trips are pooled as "other"
 
@@ -311,7 +314,7 @@ def summarise(days_dir: Path, files: DayFiles | None = None) -> dict[str, Any]:
         "trips": len(rows),
         "unobserved": unobserved,
         "canceled_left_out": len(every) - len(rows),
-        "thresholds": {"min_days": MIN_DAYS, "min_unobserved": MIN_UNOBSERVED},
+        "thresholds": {"min_days": MIN_DAYS, "min_unobserved": MIN_UNOBSERVED, "held": HELD},
         "rates": rates(rows) if rows else None,
         "model": None,
         "model_status": None,
@@ -320,7 +323,11 @@ def summarise(days_dir: Path, files: DayFiles | None = None) -> dict[str, Any]:
         "no service are left out, and so are trips the feed marked as canceled that no bus "
         "reported.",
     }
-    if len(used) < MIN_DAYS or unobserved < MIN_UNOBSERVED:
+    if HELD:
+        out["model_status"] = (
+            "held: not fitted until its errors allow for trips lost together on one day or one bus"
+        )
+    elif len(used) < MIN_DAYS or unobserved < MIN_UNOBSERVED:
         out["model_status"] = (
             f"not fitted: needs {MIN_DAYS} days and {MIN_UNOBSERVED} unobserved trips "
             f"(have {len(used)} and {unobserved})"

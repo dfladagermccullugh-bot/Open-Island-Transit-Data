@@ -51,10 +51,11 @@ def test_rates_and_model_gate(tmp_path):
     assert g["rates"]["by_hour"]["6"] == {"scheduled": 2, "unobserved": 1, "rate": 0.5}
     assert g["rates"]["by_hour_band"]["early (before 7)"]["rate"] == 0.5
     assert g["rates"]["by_day_type"]["weekday"]["scheduled"] == 3
-    assert g["model"] is None and g["model_status"].startswith("not fitted")
+    assert g["model"] is None and g["model_status"].startswith("held: ")
 
 
-def test_model_detects_hour_dependence(tmp_path):
+def test_model_detects_hour_dependence(tmp_path, monkeypatch):
+    monkeypatch.setattr(gaps, "HELD", False)
     rng = np.random.default_rng(7)
     start = date(2026, 11, 2).toordinal()
     for k in range(gaps.MIN_DAYS):
@@ -102,4 +103,25 @@ def test_a_canceled_trip_that_was_not_seen_is_left_out(tmp_path):
     _day_file(tmp_path, "2026-11-19", [["a", "R1", 6, 2, True], ["b", "R1", 6, 3, False]])
     g = gaps.summarise(tmp_path)
     assert (g["trips"], g["unobserved"], g["canceled_left_out"]) == (5, 2, 1)
-    assert g["thresholds"] == {"min_days": gaps.MIN_DAYS, "min_unobserved": gaps.MIN_UNOBSERVED}
+    assert g["thresholds"] == {
+        "min_days": gaps.MIN_DAYS,
+        "min_unobserved": gaps.MIN_UNOBSERVED,
+        "held": gaps.HELD,
+    }
+
+
+def test_model_is_held_back_even_with_enough_days(tmp_path, monkeypatch):
+    # gaps/0.6.1 (Davin, 2026-12-02): the model treats trips as independent, so
+    # it stays off the site until its errors allow for trips lost together.
+    rng = np.random.default_rng(3)
+    start = date(2026, 11, 2).toordinal()
+    for k in range(gaps.MIN_DAYS):
+        d = date.fromordinal(start + k).isoformat()
+        rows = [[f"t{i}", f"R{i % 3}", [5, 8, 12, 16, 19][i % 5], 1 + i % 7, rng.random() > 0.1]
+                for i in range(80)]  # fmt: skip
+        _day_file(tmp_path, d, rows)
+    g = gaps.summarise(tmp_path)
+    assert g["model"] is None and g["model_status"].startswith("held: ")
+    assert g["thresholds"]["held"] is True
+    monkeypatch.setattr(gaps, "HELD", False)
+    assert gaps.summarise(tmp_path)["model_status"] == "fitted"

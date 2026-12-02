@@ -135,10 +135,12 @@ quality file, so it is empty on the first day.
 | Stale feed | Successful fetches that list vehicles but whose newest vehicle timestamp is more than 120 s old, while service is scheduled, divided by the same successful fetches |
 | Trip gaps | For each observed trip: the longest interval with no new position, and the share of the trip spent in gaps over 90 s |
 | Item nonresponse | Share of positions missing each field |
-| Randomness of gaps | Checks whether missed trips happen at random or cluster around certain routes, times of day or busy hours. Rates: the share of scheduled trips with no position report within 30 minutes of their schedule, by hour, route, day type and number of trips in service, over all days. Model: a logistic regression of "trip not observed" on hour band (before 7, 7 to 9, 9 to 15 as the reference, 15 to 18, and 18 on), route (routes with under 30 trips pooled), day type and the number of scheduled trips in service at the trip's start. Firth's penalized likelihood (Firth, 1993) keeps estimates finite when a route has no unobserved trips. The likelihood-ratio test of all predictors together tests whether gaps are missing completely at random, meaning unrelated to anything about the trip (Little and Rubin, 2019). Fitted from 14 days and 30 unobserved trips |
+| Randomness of gaps | Checks whether missed trips happen at random or cluster around certain routes, times of day or busy hours. Rates: the share of scheduled trips with no position report within 30 minutes of their schedule, by hour, route, day type and number of trips in service, over all days. Model: a logistic regression of "trip not observed" on hour band (before 7, 7 to 9, 9 to 15 as the reference, 15 to 18, and 18 on), route (routes with under 30 trips pooled), day type and the number of scheduled trips in service at the trip's start. Firth's penalized likelihood (Firth, 1993) keeps estimates finite when a route has no unobserved trips. The likelihood-ratio test of all predictors together tests whether gaps are missing completely at random, meaning unrelated to anything about the trip (Little and Rubin, 2019). Fitted from 14 days and 30 unobserved trips; held back since December 2, 2026, until it allows for trips lost together |
 
 We publish the randomness-of-gaps rates from the first day, but the model
 behind them waits until there are 14 days and 30 trips that never showed up.
+Since December 2, 2026, we also hold the model back on purpose, even with
+enough days, for the reason in the next sentences.
 The model treats every trip as separate. In practice, trips lost on the same
 day or by the same bus tend to go missing together, as when one bus's
 tracker fails for a whole shift. That makes the model's p-values more

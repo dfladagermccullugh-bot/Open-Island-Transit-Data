@@ -548,6 +548,9 @@ guard(() => {
   const model = gaps.model;
   if (model == null) {
     const status = gaps.model_status ?? "";
+    if (status.startsWith("held: ")) return html`<p><em>We are holding this model back for now. It treats
+      every missing trip as separate, but trips on the same day or the same bus tend to go missing together,
+      so its results would look more certain than they are. We will add it once it allows for that.</em></p>`;
     return status === "" ? html`` : html`<p><em>${status.startsWith("not fitted: needs")
       ? `The model hasn't been fitted yet, because it ${status.slice("not fitted: ".length)}.`
       : `Model status: ${status}.`}</em></p>`;

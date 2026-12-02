@@ -749,6 +749,10 @@ likelihood, with odds ratios, 95% intervals, p-values and a likelihood-ratio
 test of all the predictors together. It stays `null` until there are 14
 days and 30 unobserved trips, and `model_status` says which of those is
 still short; the two numbers are also given as `thresholds`. Since
+`gaps/0.6.1` (December 2, 2026) the model is held back on purpose: it stays
+`null` whatever the counts, `model_status` starts with `held: `, and
+`thresholds.held` is `true`, until the model allows for trips lost together
+on one day or one bus. Since
 `gaps/0.3.0` a trip the feed marked as canceled, and that no bus reported, is
 left out, because there was nothing to report; `canceled_left_out` counts
 them. `limits` states what the model assumes: it treats trips as
