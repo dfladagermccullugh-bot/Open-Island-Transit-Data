@@ -81,8 +81,12 @@ def gate_summary(src: Path) -> dict[str, object] | None:
         return None
     if not gate or gate.get("passed") is not True:
         return None
+    # Since the plan of December 2 (A7): the rules' names, for the health card
+    # on the Data quality page, and how many notes the gate left.
+    names, notes = list(gate.get("rules") or []), len(gate.get("notes") or [])
     return {"rules": gate.get("rules_count"), "ran_at": gate.get("ran_at"),
-            "latest_service_date": gate.get("latest_service_date")}  # fmt: skip
+            "latest_service_date": gate.get("latest_service_date"),
+            "names": names, "notes": notes}  # fmt: skip
 
 
 def reproduce_summary(src: Path) -> dict[str, object] | None:

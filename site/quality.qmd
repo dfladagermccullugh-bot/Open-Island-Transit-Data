@@ -21,7 +21,7 @@ as the feed itself. That's why we grade the feed every day.
 ```{ojs}
 //| echo: false
 //| output: false
-import {csv, json, pct, num, count, unit, routeLabel, longDate, pacificClock, plural, isFalse, isoDate, serviceDays, recentDays, withDates, showAllToggle, emptyNote, guard, stats, h, DATA_URL, DATA_RAW_URL, periodInput, periodName, fmtShare, hourLabel, UNTIMED_REASONS, REASON_WORDS} from "./lib.js"
+import {csv, json, pct, num, count, unit, routeLabel, longDate, pacificClock, plural, isFalse, isoDate, serviceDays, recentDays, withDates, showAllToggle, emptyNote, guard, stats, h, DATA_URL, DATA_RAW_URL, periodInput, periodName, fmtShare, hourLabel, UNTIMED_REASONS, REASON_WORDS, reasonBars} from "./lib.js"
 import {makeCharts} from "./charts.js"
 import {Plot, d3} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -37,6 +37,65 @@ ev = latest?.events ?? null
 qperiods = json("data/quality/periods.json")
 routeName = id => routeLabel(latest?.routes, id)
 ```
+
+```{ojs}
+//| echo: false
+//| output: false
+build = json("data/build.json")
+headline = json("data/ontime/headline.json")
+datapackage = json("data/datapackage.json")
+// The publishing gate's rules in plain words (pipeline/invariants.py).
+RULE_NAMES = ({
+  I1: "Route tables add up", I2: "Each day adds up", I3: "Shares match their counts",
+  I4: "Daily tables match the day files", I5: "The 28-day window is right",
+  I6: "Every day uses the current code", I7: "Every day has every file",
+  I8: "Period figures match the days", I9: "One time per scheduled stop",
+  I10: "No bus runs two trips at once", I11: "A recount gives the same figures",
+  I12: "The data branch matches the archive", I13: "Comparisons recount correctly",
+  frictionless: "Tables match the data dictionary",
+})
+```
+
+::::: {.bento .health-band}
+:::: {.card .health-card}
+::: {.slot-health}
+```{ojs}
+//| echo: false
+// The publishing gate's last run (build.json, from checks/gate.json) and why
+// departures could not be timed (ontime/headline.json).
+guard(() => {
+  const gate = build?.gate;
+  const names = gate?.names ?? [];
+  const head = gate
+    ? html`<div class="health-banner ok" role="note"><span class="dot" aria-hidden="true"></span>
+        <div><strong>All checks passed.</strong> Our automatic checks found nothing wrong with the figures for ${longDate(gate.latest_service_date)}: ${gate.rules} of ${gate.rules} rules held${gate.notes ? `, with ${plural(gate.notes, "note")}` : ""}. <a href="limits.html#gate">What the checks are</a></div></div>`
+    : html`<div class="health-banner" role="note"><div>The figures on this site are published only after our automatic checks pass. The latest report can't be shown right now. <a href="limits.html#gate">What the checks are</a></div></div>`;
+  const tiles = names.length ? html`<ul class="check-tiles">${names.map(n => html`<li><span class="tick" aria-hidden="true">✓</span><span>${RULE_NAMES[n] ?? n}</span><span class="note">${n === "frictionless" ? "Frictionless" : `Rule ${n}`}</span></li>`)}</ul>` : "";
+  const u = headline?.current?.untimed;
+  const bars = reasonBars(u);
+  const why = bars ? html`<h3 class="card-sub">Why ${count(u.departures)} departures weren't timed</h3>${bars}` : "";
+  return html`<h2 class="card-title">Data quality and health checks</h2>${head}${tiles}${why}`;
+}, "The health checks")
+```
+:::
+::::
+
+:::: {.card .catalog-preview}
+## Open data catalog
+
+```{ojs}
+//| echo: false
+guard(() => {
+  const tables = (datapackage?.dailyTables ?? []).filter(t => ["stop-events", "vehicles", "trip-updates"].includes(t.name));
+  const pick = tables.length ? tables : (datapackage?.dailyTables ?? []).slice(0, 3);
+  if (!pick.length) return emptyNote("unavailable", "The catalog");
+  return html`<ul class="catalog-mini">${pick.map(t => html`<li><strong>${t.title}</strong>
+    <span class="note">One row is ${t.oneRowIs}. ${(t.format ?? "").toUpperCase()}, ${plural(t.schema?.fields?.length ?? 0, "column")}, one file per day.</span></li>`)}</ul>
+    <p><a class="btn-link" href="data.html">Every table and file, free to download</a></p>`;
+}, "The catalog")
+```
+::::
+:::::
 
 ::: {.slot-stats}
 ```{ojs}

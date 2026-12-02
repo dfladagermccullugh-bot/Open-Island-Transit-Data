@@ -46,6 +46,76 @@ copyButton = (text, label) => {
 }
 ```
 
+::::: {.bento .two-one .catalog-band}
+:::: {.card .catalog-card}
+## Open data catalog
+
+::: {.slot-catalog}
+```{ojs}
+//| echo: false
+// One card per table (datapackage.json), filtered by format: what one row
+// is, how often it changes, its columns, and the latest file to download.
+guard(() => {
+  const daily = (dictionary?.dailyTables ?? []).map(t => ({...t, kind: "daily"}));
+  const branch = (dictionary?.resources ?? []).map(t => ({...t, kind: "branch"}));
+  const all = [...branch, ...daily];
+  if (!all.length) return emptyNote("unavailable", "The catalog");
+  const latest = name => {
+    const rows = (files ?? []).filter(f => f.table === name).sort((a, b) => String(a.service_date).localeCompare(String(b.service_date)));
+    return rows.at(-1) ?? null;
+  };
+  const kind = t => t.name === "raw" || t.name === "fetch-log" ? "raw" : t.format;
+  const card = t => {
+    const fields = t.schema?.fields ?? [];
+    const last = t.kind === "daily" ? latest(t.name) : null;
+    const href = t.kind === "daily" ? last?.url : `${DATA_RAW_URL}/${t.path}`;
+    const when = t.kind === "daily" ? "One file per day, added nightly" : "Updated nightly";
+    const size = last?.bytes ? ` · ${fileSize(+last.bytes)} for ${longDate(last.service_date)}` : "";
+    return h("li", {class: "catalog-item", "data-kind": kind(t)},
+      h("div", {class: "catalog-text"},
+        h("h3", {}, t.title),
+        h("p", {class: "note"}, `One row is ${t.oneRowIs}. ${when}. ${(t.format ?? "").toUpperCase()}${size}.`),
+        h("p", {class: "col-chips", "aria-label": `${fields.length} columns`},
+          ...fields.slice(0, 7).map(f => h("code", {}, f.name)),
+          fields.length > 7 ? h("span", {class: "note"}, `and ${fields.length - 7} more`) : "")),
+      href ? h("a", {class: "btn-link", href}, t.kind === "daily" ? "Latest day" : "Download") : "");
+  };
+  const list = h("ul", {class: "catalog-list"}, ...all.map(card));
+  const shown = h("span", {class: "score-count", role: "status"}, `${all.length} tables`);
+  const chips = [["all", "All formats"], ["parquet", "Parquet"], ["csv", "CSV"], ["raw", "Raw archive"]].map(([k, text]) => {
+    const b = h("button", {type: "button", class: "chip", "aria-pressed": k === "all" ? "true" : "false"}, text);
+    b.addEventListener("click", () => {
+      for (const o of chips) o.setAttribute("aria-pressed", o === b ? "true" : "false");
+      let n = 0;
+      for (const li of list.children) { li.hidden = !(k === "all" || li.dataset.kind === k); n += !li.hidden; }
+      shown.textContent = `${n} ${n === 1 ? "table" : "tables"}`;
+    });
+    return b;
+  });
+  return html`<div class="catalog-head">${shown}</div>
+    <div class="chips" role="group" aria-label="Show tables in this format">${chips}</div>${list}
+    <p class="note">Every column is described in the <a href="codebook.html">Codebook</a>. Older days are listed under "Files for one day" below.</p>`;
+}, "The catalog")
+```
+:::
+::::
+
+:::: {.card .side-cards}
+## Load it in your own tools
+
+The Python, R and DuckDB examples further down this page read the published
+files straight from their addresses. [See the examples](#read-it-in-your-own-tools)
+
+## License and citation
+
+The tables we derive are released under the
+[Creative Commons Attribution 4.0 license (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+The raw archive holds the feed's answers exactly as received, and we claim
+no rights in it. Please credit "Open Island Transit Data, derived from
+Island Transit's public GTFS feeds." [The full terms](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/LICENSE-DATA.md)
+::::
+:::::
+
 ## Start here
 
 The daily figures are small tables you can open in a spreadsheet. Each link

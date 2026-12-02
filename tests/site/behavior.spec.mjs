@@ -304,8 +304,10 @@ test.describe("days that need special handling", () => {
     await expect(toggle).toBeVisible();
     await toggle.check();
     await settle(page);
-    await page.locator("details.as-table > summary").first().click();
-    await expect(page.locator("details.as-table").first().locator(".show-more")).toContainText("120");
+    // The "Over time" chart's table (the cards' daily chart above it has its own).
+    const overTime = page.locator("section#over-time details.as-table").first();
+    await overTime.locator("summary").click();
+    await expect(overTime.locator(".show-more")).toContainText("120");
   });
 
   test("a schedule change is explained where the figures start over", async ({page}) => {

@@ -50,12 +50,15 @@ def test_the_gate_summary_shows_only_a_passed_gate(tmp_path):
     assert site_data.gate_summary(root) is None
     (root / "checks").mkdir()
     report = {"passed": True, "rules_count": 13, "ran_at": "2026-11-28T09:02:11+00:00",
-              "latest_service_date": "2026-11-27"}  # fmt: skip
+              "latest_service_date": "2026-11-27", "rules": ["I1", "I2"],
+              "notes": ["one"]}  # fmt: skip
     (root / "checks" / "gate.json").write_text(json.dumps(report))
     assert site_data.gate_summary(root) == {
         "rules": 13,
         "ran_at": "2026-11-28T09:02:11+00:00",
         "latest_service_date": "2026-11-27",
+        "names": ["I1", "I2"],
+        "notes": 1,
     }
     (root / "checks" / "gate.json").write_text(json.dumps({**report, "passed": False}))
     assert site_data.gate_summary(root) is None
