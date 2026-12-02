@@ -73,6 +73,32 @@ MUTANTS = (
            "                end = _stored_end(data, start)",
            "                end = None",
            "tests/properties/test_ontime_and_zip.py"),
+    Mutant("3", "pipeline/events/geometry.py",
+           "        while len(keep) >= 4 and near(keep[-4], keep[-2])"
+           " and near(keep[-3], keep[-1]):",
+           "        while False:",
+           "tests/properties/test_part2.py"),
+    Mutant("33", "pipeline/glitch.py",
+           "MAX_KMH = 130.0",
+           "MAX_KMH = 1e9",
+           "tests/properties/test_part2.py"),
+    Mutant("20", "pipeline/gtfs/holidays.py",
+           "    return no_service(day, path) is None",
+           "    return True",
+           "tests/properties/test_part2.py"),
+    Mutant("25", "scripts/watchdog.py",
+           '    if all(not r.get("entity_count") for r in ok):',
+           '    if any(not r.get("entity_count") for r in ok):',
+           "tests/properties/test_part2.py"),
+    Mutant("42", "pipeline/compare.py",
+           "    return share(sum(lo <= x <= hi for x in devs), len(devs), 4)",
+           "    return share(sum(lo < x <= hi for x in devs), len(devs), 4)",
+           "tests/properties/test_part2.py"),
+    Mutant("47", ".github/workflows/compare.yml",
+           "        if: env.STAGING_BASE == env.DATA_BASE\n"
+           "        run: scripts/light_gate_promote.sh",
+           "        run: scripts/light_gate_promote.sh",
+           "tests/properties/test_part2.py"),
 )  # fmt: skip
 
 

@@ -32,7 +32,7 @@ Full design, metric definitions and phases: `docs/methods.md`,
 
 - Feeds: `https://passio3.com/islandtransit/passioTransit/gtfs/realtime/{vehiclePositions,tripUpdates,serviceAlerts}`. No key. Stated rate limit 6,000 requests per minute per IP.
 - Vehicles carry trip ID, route ID, position, bearing, speed, stop sequence, stop ID, timestamp, occupancy. Never sent: `start_date`, `start_time`, `direction_id`, `current_status`, any `delay`.
-- The header timestamp equals the request time, so staleness must come from vehicle timestamps.
+- The header timestamp is the server's answer time, within a second of the request almost always (3 to 5 seconds late 8 times in 102,000 fetches, around 9:27 PM Pacific; `scripts/check_assumptions.py`, 2026-12-02), so staleness must come from vehicle timestamps; no code reads `header_ts`.
 - Trip updates are predicted clock times, refresh about once a minute, and include upcoming trips that have no bus yet.
 - Real-time IDs match the **Passio** static GTFS, which is regenerated daily. The Passio zip sometimes arrives without its calendar files and central directory (seen at night, not in the morning); `pipeline/gtfs/zipread.py` reads it anyway.
 - Passio marks every stop as a timepoint with interpolated times. **True timepoints come from Island Transit's printed timetables** (Davin's decision, 2026-11-20): `reference/timetable-timepoints-<date>.csv`, matched to Passio stops by `pipeline/gtfs/timepoints.py`, output to `timepoints/` on the `data` branch. The **Trillium** static GTFS (different IDs; 386 of 410 stop codes overlap) is kept only for comparison.
@@ -156,6 +156,8 @@ Each line is the check made on GitHub after a pass was pushed (earlier ones are 
 - Route 58 northbound and route 1's 3:55 bus stay as listed unless Davin says otherwise.
 
 ## Waiting on Davin
+
+- **One bus, two places, one timestamp (B2, 2026-12-02).** On November 24 the feed sent 4 reports (buses 17467 twice, 20390, 21513) with an old timestamp and a new position, up to about 700 m away. `glitch.timelines` and `continuity` keep the first report seen; keeping the later one could move a stop time by seconds on those trips. Reported, not changed (`docs/invariants.md`). Other B2 findings change no figure.
 
 - **D1, `fetch_log` growth: needed before January.** About 3 MB a day, never deleted by rule; the 500 MB free limit is reached around April 2027 and the watchdog warns at 300 MB, around late January. Recommended: migration `0009`, `prune_fetch_log(day)`, deleting a Pacific day's rows only after a ranged GET confirms its `fetch-log-<date>.csv` in the Release (like `prune_raw`), logged to `prune_log`, and the "never delete `fetch_log` rows" rule rewritten. He answered "not now" on 2026-11-28.
 - D2 (close anonymous reads of raw bodies: the nightly job and `reproduce.yml` would read with their own key), D4 (Zenodo DOI per closed month) and D5 (Healthchecks.io: add `HC_PING_URL`; `scripts/ping.sh` exists): "remind me later" (2026-11-28). Anyone with the publishable key can page through `raw_response` and `raw_export` and use up the 5 GB monthly egress.
