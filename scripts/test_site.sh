@@ -15,6 +15,13 @@
 #                                least 0.95, at most 450 KB of JavaScript
 #                                (tests/site/lighthouserc.json). Set CHROME_PATH
 #                                where no Chrome is installed.
+#   scripts/test_site.sh render  Only build the site from the kept copy of the
+#                                data into site/_site, as the default does, with
+#                                no test (CI renders once and shares it).
+#   scripts/test_site.sh tests [PLAYWRIGHT ARGS...]
+#                                Every browser test on the site already in
+#                                site/_site, with any arguments passed on (CI
+#                                runs one --project per job, side by side).
 #   scripts/test_site.sh live [URL]
 #                                The same "runs clean" tests on the published
 #                                site, plus the two that load the map pages
@@ -52,7 +59,7 @@ fi
     npx playwright install --with-deps chromium
   fi
 )
-if [ "$what" != "smoke" ]; then
+if [ "$what" != "smoke" ] && [ "$what" != "tests" ]; then
   rm -rf site/data
   cp -r tests/site/fixture/data site/data
   quarto render site
@@ -62,9 +69,15 @@ if [ "$what" != "smoke" ]; then
   python scripts/prerender.py site/_site
 fi
 python scripts/check_site.py site/_site
+if [ "$what" = "render" ]; then
+  exit
+fi
 
 cd tests/site
-if [ "$what" = "smoke" ]; then
+if [ "$what" = "tests" ]; then
+  shift
+  npx playwright test "$@"
+elif [ "$what" = "smoke" ]; then
   npx playwright test smoke.spec.mjs --project=desktop-light --project=phone-dark
 else
   npx playwright test

@@ -417,14 +417,6 @@ def _dt(x: float | None) -> datetime | None:
     return datetime.fromtimestamp(x, UTC) if x is not None else None
 
 
-def _reports(per_vehicle: dict[str, dict[float, Row]], key: str | None) -> list[tuple]:
-    if not key:
-        return []
-    return sorted(
-        (ts, v["lat"], v["lon"], v["bearing"], v["speed"]) for ts, v in per_vehicle[key].items()
-    )
-
-
 def infer_day(
     day: date,
     contents: ZipContents,

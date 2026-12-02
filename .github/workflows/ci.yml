@@ -89,12 +89,14 @@ jobs:
       - run: deno check supabase/functions/collect/index.ts supabase/functions/standby-prune/index.ts
       - run: deno test --allow-read supabase/functions/collect/ supabase/functions/standby-prune/
 
-  # Renders the site with a kept copy of the data and tries every page in a
-  # browser: no errors, no accessibility violations, and the things a reader
-  # does (pick a route, resize, use the keyboard, tap) work.
+  # Renders the site with a kept copy of the data once, then tries every page
+  # in a browser in four jobs side by side, one per screen and theme, and runs
+  # Lighthouse beside them (plan of December 2, B4): no errors, no
+  # accessibility violations, and the things a reader does (pick a route,
+  # resize, use the keyboard, tap) work.
   site:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -109,21 +111,74 @@ jobs:
           cache-dependency-path: tests/site/package-lock.json
       - name: Install Quarto
         run: pip install quarto-cli==1.11.9
-      - name: Render the site and test it in a browser
-        run: scripts/test_site.sh
+      - name: Render the site
+        run: scripts/test_site.sh render
         env:
           PLAYWRIGHT_INSTALL: "1"
-      # Lighthouse on every page of the site just rendered and tested: an
-      # accessibility score of at least 0.95 and at most 450 KB of compressed
-      # JavaScript (tests/site/lighthouserc.json).
-      - name: Lighthouse
-        run: scripts/test_site.sh lighthouse
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rendered-site
+          path: site/_site
+          retention-days: 1
+
+  site-tests:
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop-light, desktop-dark, phone-light, phone-dark]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/site/package-lock.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rendered-site
+          path: site/_site
+      - name: Test every page in a browser
+        run: scripts/test_site.sh tests --project=${{ matrix.project }}
+        env:
+          PLAYWRIGHT_INSTALL: "1"
       - name: Keep the report when a test fails
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: site-test-report
-          path: |
-            tests/site/playwright-report
-            tests/site/lighthouse-report
+          name: site-test-report-${{ matrix.project }}
+          path: tests/site/playwright-report
+          retention-days: 7
+
+  # Lighthouse on every page of the rendered site: an accessibility score of at
+  # least 0.95 and at most 450 KB of compressed JavaScript
+  # (tests/site/lighthouserc.json).
+  lighthouse:
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/site/package-lock.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rendered-site
+          path: site/_site
+      - name: Lighthouse
+        run: scripts/test_site.sh lighthouse
+      - name: Keep the report when it fails
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-report
+          path: tests/site/lighthouse-report
           retention-days: 7

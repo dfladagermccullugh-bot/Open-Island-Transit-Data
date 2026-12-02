@@ -27,7 +27,7 @@ import pyarrow.parquet as pq
 from pipeline import release
 from pipeline.canceled import canceled_trips
 from pipeline.columns import QUALITY_HEADLINE as HEADLINE
-from pipeline.common import DayFiles, code_sha, load_json, run_order, write_csv
+from pipeline.common import Budget, DayFiles, budget_note, code_sha, load_json, run_order, write_csv
 from pipeline.common import sha_of as _sha
 from pipeline.config import COLLECTION_START, REPO
 from pipeline.events.infer import StaticData
@@ -390,6 +390,12 @@ def main() -> int:
     )
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", REPO))
     ap.add_argument("--max-days", type=int, default=7)
+    ap.add_argument(
+        "--budget-min",
+        type=float,
+        default=None,
+        help="start no new day after this many minutes (the first always starts)",
+    )
     args = ap.parse_args()
 
     out = args.data / "quality"
@@ -407,7 +413,11 @@ def main() -> int:
     processed = set(files.days())
     days = run_order(days, processed, args.max_days)
     failed = False
+    budget = Budget(args.budget_min)
     for day in days:
+        if not budget.more():
+            print(budget_note(budget, len(days)))
+            break
         try:
             m = compute(
                 day, args.data, args.raw_dir, args.tables_dir, args.repo, args.events_dir, files

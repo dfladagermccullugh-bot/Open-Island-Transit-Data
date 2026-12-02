@@ -179,8 +179,6 @@ h3 { margin-top: var(--sp-6); }
 
 // "Running late" (ontime/highlights.json).
 .late-callout { max-width: var(--measure); }
-.late-callout .late-list { padding-left: 0; margin: var(--sp-2) 0; }
-.late-callout .late-list li { margin: var(--sp-1) 0; }
 .slot-late:not(:has(.late-callout, .empty)) { min-height: 18rem; }
 
 // The ferry tag on routes that stop at a ferry terminal.
@@ -538,7 +536,7 @@ details.more.sure p { max-width: 38rem; }
 // "Running clearly late" as a list whose rows are the chart: the name and the
 // figure, a track with the likely range, the dot in its band's shape, and a
 // dashed line at the figure for all buses.
-.late-list { list-style: none; padding: 0; margin: var(--sp-2) 0 var(--sp-3); }
+.late-list { list-style: none; padding: 0; margin: var(--sp-2) 0; }
 .late-callout .late-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--sp-3); align-items: baseline;
   max-width: none; padding: var(--sp-3) 0; border-top: 1px solid var(--border); margin: 0; }
 .late-list .late-name { font-weight: 600; }

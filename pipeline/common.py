@@ -7,7 +7,8 @@ import csv
 import hashlib
 import json
 import os
-from collections.abc import Container, Iterable, Mapping
+import time
+from collections.abc import Callable, Container, Iterable, Mapping
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -168,6 +169,34 @@ class DayFiles:
         self.folder.mkdir(parents=True, exist_ok=True)
         (self.folder / f"{day}.json").write_text(text, encoding="utf-8")
         self._parsed[day] = json.loads(text)
+
+
+class Budget:
+    """A stage's time for one run, so one nightly run rebuilds as many days as
+    fit instead of a fixed number.
+
+    ``more()`` is asked before each day: the first day always starts, and the
+    next ones while less than ``minutes`` have passed since the budget was
+    made. With no minutes, every day starts (the stage's ``--max-days`` still
+    applies). Days left over are done by the next run, newest first after the
+    new ones (``run_order``)."""
+
+    def __init__(self, minutes: float | None, clock: Callable[[], float] = time.monotonic) -> None:
+        self.limit = None if minutes is None else 60.0 * minutes
+        self.clock = clock
+        self.start = clock()
+        self.started = 0
+
+    def more(self) -> bool:
+        ok = self.started == 0 or self.limit is None or self.clock() - self.start < self.limit
+        self.started += ok
+        return ok
+
+
+def budget_note(budget: Budget, total: int) -> str:
+    """What the log says when the budget stopped a stage."""
+    left = total - budget.started
+    return f"time budget used after {budget.started} days: {left} left for the next run"
 
 
 def run_order(days: Iterable[date], processed: Container[str], limit: int) -> list[date]:

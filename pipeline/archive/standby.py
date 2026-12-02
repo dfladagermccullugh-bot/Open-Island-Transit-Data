@@ -49,7 +49,16 @@ from pipeline import release
 from pipeline.archive.build import write_fetch_log, write_raw_parquet
 from pipeline.archive.days import pacific_date
 from pipeline.archive.store import Collector
-from pipeline.common import Row, code_sha, file_entry, load_json, save_manifest, utcnow
+from pipeline.common import (
+    Budget,
+    Row,
+    budget_note,
+    code_sha,
+    file_entry,
+    load_json,
+    save_manifest,
+    utcnow,
+)
 from pipeline.config import (
     REPO,
     STANDBY_PROJECT,
@@ -205,6 +214,12 @@ def main() -> int:
     ap.add_argument("--release", action="store_true", help="upload and update the manifest")
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", REPO))
     ap.add_argument("--max-days", type=int, default=7)
+    ap.add_argument(
+        "--budget-min",
+        type=float,
+        default=None,
+        help="start no new day after this many minutes (the first always starts)",
+    )
     args = ap.parse_args()
 
     manifest = load_json(args.manifest)
@@ -222,7 +237,11 @@ def main() -> int:
 
     standby = Collector(STANDBY_URL, STANDBY_PUBLISHABLE_KEY)
     failed = False
+    budget = Budget(args.budget_min)
     for day in days:
+        if not budget.more():
+            print(budget_note(budget, len(days)))
+            break
         d = day.isoformat()
         entry = manifest["days"][d]
         try:

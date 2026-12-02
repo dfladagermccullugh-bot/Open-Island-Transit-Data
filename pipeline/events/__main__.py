@@ -37,7 +37,9 @@ from pipeline import release
 from pipeline.canceled import canceled_trips
 from pipeline.columns import ONTIME_DAILY as DAILY
 from pipeline.common import (
+    Budget,
     DayFiles,
+    budget_note,
     code_sha,
     empty_manifest,
     load_json,
@@ -287,6 +289,12 @@ def main() -> int:
     ap.add_argument("--release", action="store_true", help="upload to GitHub Releases")
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", REPO))
     ap.add_argument("--max-days", type=int, default=7)
+    ap.add_argument(
+        "--budget-min",
+        type=float,
+        default=None,
+        help="start no new day after this many minutes (the first always starts)",
+    )
     args = ap.parse_args()
 
     days = list(args.date or [])
@@ -308,7 +316,11 @@ def main() -> int:
         return 0
 
     failed = False
+    budget = Budget(args.budget_min)
     for day in days:
+        if not budget.more():
+            print(budget_note(budget, len(days)))
+            break
         try:
             built = build(day, args.data, args.raw_dir, args.tables_dir, args.out, args.repo)
             entry = built["entry"]

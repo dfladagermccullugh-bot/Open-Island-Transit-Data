@@ -99,6 +99,11 @@ MUTANTS = (
            "        run: scripts/light_gate_promote.sh",
            "        run: scripts/light_gate_promote.sh",
            "tests/properties/test_part2.py"),
+    Mutant("budget", "pipeline/common.py",
+           "        ok = self.started == 0 or self.limit is None"
+           " or self.clock() - self.start < self.limit",
+           "        ok = self.limit is None or self.clock() - self.start < self.limit",
+           "tests/properties/test_budget.py"),
 )  # fmt: skip
 
 

@@ -122,6 +122,29 @@ Plan: `docs/plan-2026-11-27.md`. Work goes on the session's own `claude/...` bra
 
 - **DQ1, 2026-11-29: stale trip ids** (`events/0.7.0`). New `pipeline/events/stale.py` (the checks, the `Fit`, the day summary) and `_stale_pass` in `pipeline/events/infer.py` (step 6, after pass 2): a trip with no own report, not canceled, is tracked over the free reports of each bus the trip updates name for it, through `_one_trip` with every report's source `stale_trip_id`; `_pick` ranks that source first. `pipeline/events/__main__.py` reads `vehicle_id` from the trip updates (a vehicle's key is its id), leaves out trips that ended before `COLLECTION_START`, computes the canceled set before `infer_day` and passes it with `trips=scheduled`; trip tracks gain `reports_stale_trip_id`, `stale_trip_id_check`; the on-time day file gains `stale_trip_ids`. `stale.py` is a source of the events stage in the version lock. `scripts/stale_trip_ids.py` rewritten to report outcomes (`--list`). Site: `stops.qmd` names the new source; `limits.qmd` "What we can't see" has a paragraph and a line from the latest day file. Figures: `docs/decisions.md` (2026-11-29 row), `docs/corrections.md`. Evidence work (scratch, not kept): a fit of every candidate bus with neighbor lateness and alternative trips; the first run of the rule also checked 60 trips of November 19 that ended before collection began (all `not_reporting`), hence the `COLLECTION_START` filter. Comparing stop events with pandas `astype(str)` across a merge reported 2,002 changed rows that were identical; compare row dicts instead (0 of 59,981 changed). The Passio draft (`support@passiotech.com`) question 2 now gives the checked result (28 of 38).
 
+## Plan of December 2, B4 and B3 (2026-12-02)
+
+**B4, speed.** What was measured and what changed:
+
+| What | Before | After |
+|---|---|---|
+| Rebuild after a stage version bump | 7 days per run, so 2 runs dispatched by hand for 9 to 14 days, one more run per 7 days of data | Every day in one run: each stage takes `--max-days 100000` and stops starting new days after a time budget (`--budget-min`, 8 minutes for the archive, 12 for tables, events and quality, inside a 90-minute job); a day left over waits for the next of the six nightly attempts, with a line saying so |
+| Normal nightly | 69 s | unchanged (no stage does less work) |
+| CI wall clock | about 10 minutes (site job: browsers 6 min 14 s, Lighthouse 2 min 16 s, one after the other) | AFTER_CI |
+| `pytest` | 15 to 18 s | 16 s: no single test is slow (the golden replay takes 0.7 s), so the session fixture of the plan would save little |
+
+The budget changes no output: `common.Budget` only decides whether to start the next day, a property test checks that new days still come first under any budget (`tests/properties/test_budget.py`), and the mutant `budget` in `scripts/check_mutants.py` proves the test catches a budget that never stops. "100 times faster" is not what happened. The honest gain is in attention: a version bump no longer needs runs started by hand, and that gain grows with every week of data.
+
+**B3, deletion.** Coverage (82% of lines run by the tests) showed that most code nothing runs is network code (the collector checks, release uploads), which the tests cannot reach but the nightly job uses. Halving the code is not possible without breaking something. What was removed, each proved by a replay of all 12 days with old and new code at the same `--now`, byte-identical (203 of 203 files, gate 0 problems; `scripts/replay_diff.py`):
+
+| Removed | Lines |
+|---|---|
+| The watchdog's old `--data` checks over HTTP, replaced by `scripts/anomaly.py` on November 27 (`--data` now needs `--data-dir`), and their tests | 199 |
+| `infer._reports`, called by nothing | 8 |
+| Two CSS rules overridden by later ones (same computed style) | 3 |
+
+Kept on purpose, after a look: `scripts/make_fixtures.py` rebuilds four committed test fixtures byte for byte (a new test, `tests/test_fixtures.py`, now ties them together); the unused TypedDicts in `pipeline/records.py` are the one written schema of the manifest entries; the Class B conversion in `pipeline/compare.py` runs as soon as a peer row has a published share; the small helpers that look duplicated (`_num`, `_when`, `_sha`, `_seconds`) take different inputs, and `scripts/anomaly.py` must use only the standard library. Code size after the redesign and the new tests (lines of Python, shell, JavaScript, SCSS and Quarto files): `pipeline/` 15,031, `scripts/` 4,640, `tests/` 11,000, `site/` 6,486.
+
 ## Next steps, in order
 
 **Current plan, approved 2026-11-28: `docs/plan-2026-11-28.md`** (12 sessions, S1 to S12, in order: gated data branch and safe Release names, determinism and weekly rebuild proof, first and last stops with relays, honest headline with untimed reasons and ranges, Compare cut to Skagit and Intercity like for like, navbar regroup, jump box and highlights and ferry tag, pre-rendered figures and layout fixes and feedback link, citations and DEMO.md, printed times and December 27 rehearsal, resilience items D1 to D5, final pass). Davin answered every open choice on 2026-11-28 with "according to the recommendations by Neon and Grokbot": this reverses his November 21 flat-navbar rule and his November 27 "about two peers per region". Ask D1 to D6 at the start of the session that needs each.

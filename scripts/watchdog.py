@@ -15,26 +15,12 @@ Checks:
     28, 2026) is collecting, is not backing off, and is not keeping days it
     should have deleted by now
 
-With ``--data`` it checks the published figures instead (``quality/daily.csv``
-on the data branch), for signs that the numbers of the latest service day
-cannot be trusted or that something needs a person's attention:
-  - trip ids in the live feed no longer match the schedule the day was
-    measured against (the mark of a schedule change pinned to the wrong
-    version)
-  - the schedule lists no trips on a day when service is expected
-  - trip coverage far below recent days
-  - fewer printed timepoint names tied to a stop than the day before
-  - notes: a new Passio schedule version, a day whose schedule downloads
-    disagreed, trips the feed marked as canceled, and the list of no-service
-    holidays about to run out
-It exits 1 with the list, 0 if there is nothing to say, and 2 if the figures
-could not be read (then the workflow leaves its issue as it is).
-
 With ``--data --data-dir <data branch checkout>`` (how the workflow runs it
-since November 27, 2026) it runs the tiered checks of ``scripts/anomaly.py``
-instead, adding the dispatch token's expiry and the state of the scheduled
-workflows: exit 4 for a problem (the run fails), 1 for something to look
-at, 3 for notes only, 0 for nothing, 2 if the figures could not be read.
+since November 27, 2026) it checks the published figures instead, with the
+tiered checks of ``scripts/anomaly.py``, adding the dispatch token's expiry
+and the state of the scheduled workflows: exit 4 for a problem (the run
+fails), 1 for something to look at, 3 for notes only, 0 for nothing, 2 if
+the figures could not be read.
 """
 
 from __future__ import annotations
@@ -60,7 +46,6 @@ from pipeline.config import (
     USER_AGENT,
 )
 from pipeline.gtfs.holidays import last_listed, service_expected
-from pipeline.stats import median
 
 MAX_AGE_S = {"vehiclePositions": 600, "tripUpdates": 600, "serviceAlerts": 1800}
 DATABASE_WARN_BYTES = 300 * 1024 * 1024  # free tier allows 500 MB
@@ -72,15 +57,6 @@ PRUNE_MAX_AGE = timedelta(hours=36)  # the prune job runs once a day
 STANDBY_MAX_AGE_S = 900  # the standby asks once a minute
 STANDBY_OLDEST_WARN = timedelta(days=10)  # it deletes a day 3 days after it is archived
 DAILY_CSV = f"https://raw.githubusercontent.com/{REPO}/data/quality/daily.csv"
-
-# Checks on the published figures (``--data``).
-MATCH_RATE_MIN = 0.95  # share of position reports whose trip id is in the day's schedule
-COVERAGE_DROP = 0.15  # trip coverage this far below the recent median is reported
-MEDIAN_DAYS = 14  # service days the recent median is taken over
-MIN_HISTORY = 5  # earlier service days needed before coverage is compared
-RESOLVED_DROP = 0.005  # fall in the share of printed timepoint names tied to a stop
-HOLIDAY_LIST_WARN_DAYS = 60
-PIN_OVERRIDES = "reference/static-pin-overrides.csv"
 
 Row = dict[str, Any]
 
@@ -210,76 +186,6 @@ def complete_days(rows: list[dict[str, str]]) -> set[str]:
     return {r["service_date"] for r in rows if (r.get("complete") or "true").lower() != "false"}
 
 
-def _yes(value: str | None) -> bool:
-    """True for "True" (the first daily tables) and "true" (written since)."""
-    return (value or "").strip().lower() == "true"
-
-
-def _num(row: dict[str, str], key: str) -> float | None:
-    try:
-        return float(row.get(key) or "")
-    except ValueError:
-        return None
-
-
-def data_problems(
-    rows: list[dict[str, str]], today: date, last_holiday: date | None = None
-) -> list[str]:
-    """What the published figures say needs attention. ``rows``: daily.csv
-    in date order. The checks look at the latest day on which service was
-    expected; days without service are neither checked nor used for
-    comparison. A column that an older row lacks is skipped."""
-    out: list[str] = []
-    service = [r for r in rows if _yes(r.get("service_expected", "true"))]
-    if service:
-        last, earlier = service[-1], service[:-1]
-        day = last["service_date"]
-        match, trips = _num(last, "trip_id_match_rate"), _num(last, "scheduled_trips")
-        coverage = _num(last, "trip_coverage")
-        if trips == 0:
-            out.append(f"{day}: the schedule lists no trips, on a day when service is expected")
-        if match is not None and match < MATCH_RATE_MIN:
-            out.append(
-                f"{day}: only {match:.0%} of position reports carry a trip id found in the "
-                f"schedule version used ({last.get('passio_version')}). If the schedule changed "
-                f"that day, add a row for the right version to {PIN_OVERRIDES}"
-            )
-        recent = [c for r in earlier[-MEDIAN_DAYS:] if (c := _num(r, "trip_coverage")) is not None]
-        if coverage is not None and len(recent) >= MIN_HISTORY:
-            usual = median(recent)
-            if usual is not None and coverage < usual - COVERAGE_DROP:
-                out.append(
-                    f"{day}: trip coverage was {coverage:.1%}, against a median of {usual:.1%} "
-                    f"over the {len(recent)} service days before"
-                )
-        resolved = _num(last, "timepoint_names_resolved_share")
-        before = _num(earlier[-1], "timepoint_names_resolved_share") if earlier else None
-        if resolved is not None and before is not None and resolved < before - RESOLVED_DROP:
-            out.append(
-                f"{day}: {resolved:.1%} of printed timepoint names are tied to a stop, down from "
-                f"{before:.1%} the day before. Check the timetable list and its overrides"
-            )
-        if earlier and last.get("passio_version") != earlier[-1].get("passio_version"):
-            out.append(
-                f"note: {day} is the first day on a new Passio schedule version "
-                f"{last.get('passio_version')}"
-            )
-        if _yes(last.get("passio_changed_during_day")):
-            out.append(
-                f"note: {day}: the schedule downloads disagreed that day, and the version was "
-                f"pinned as: {last.get('passio_basis')}"
-            )
-        canceled = _num(last, "canceled_trips")
-        if canceled:
-            out.append(f"note: {day}: the feed marked {canceled:.0f} trips as canceled")
-    if last_holiday is not None and (last_holiday - today).days <= HOLIDAY_LIST_WARN_DAYS:
-        out.append(
-            f"the list of no-service holidays ends on {last_holiday.isoformat()}: "
-            "add next year's dates to reference/no-service-days.csv"
-        )
-    return out
-
-
 def problems(collector: Collector, now: datetime, processed: set[str] | None = None) -> list[str]:
     status = {row["feed"]: row for row in collector.status()}
     out = feed_problems(status)
@@ -402,22 +308,6 @@ def data_dir_main(now: datetime, data: Path, staging: Path | None = None) -> int
     return found.exit_code()
 
 
-def data_main(now: datetime) -> int:
-    rows = daily_rows()
-    stamp = now.isoformat(timespec="seconds")
-    if rows is None:
-        print("data check: quality/daily.csv could not be read at " + stamp)
-        return 2
-    found = data_problems(rows, now.astimezone(PACIFIC).date(), last_listed())
-    if found:
-        print("Data check at " + stamp)
-        for p in found:
-            print(f"- {p}")
-        return 1
-    print("data OK at " + stamp)
-    return 0
-
-
 def main() -> int:
     now = datetime.now(UTC)
     if "--data" in sys.argv[1:]:
@@ -427,7 +317,10 @@ def main() -> int:
             if "--staging-dir" in argv:
                 staging = Path(argv[argv.index("--staging-dir") + 1])
             return data_dir_main(now, Path(argv[argv.index("--data-dir") + 1]), staging)
-        return data_main(now)
+        # The old checks over HTTP were replaced by scripts/anomaly.py, which
+        # needs a checkout of the data branch (plan of December 2, B3).
+        print("watchdog --data needs --data-dir <data branch checkout>", file=sys.stderr)
+        return 2
     try:
         found = problems(Collector(), now, processed_days())
     except Exception as exc:

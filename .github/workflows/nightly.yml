@@ -47,7 +47,7 @@ jobs:
       group: data-writer
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -73,12 +73,16 @@ jobs:
       # Each stage records its exit code and the job goes on: one failing
       # stage must not hold back the others. What it finished is published
       # at once.
+      # Each heavy stage starts new days until its time budget is used (it
+      # always starts one), so one run rebuilds as many days as fit after a
+      # version bump, instead of 7 (pipeline/common.py Budget, plan of
+      # December 2, B4). Days left over go to the next run.
       - name: Archive pending days
         id: archive
-        timeout-minutes: 10
+        timeout-minutes: 15
         run: |
           set +e
-          python -m pipeline.archive --pending --release \
+          python -m pipeline.archive --pending --release --max-days 100000 --budget-min 8 \
             --manifest data-branch/manifest/raw.json --out work/files
           echo "code=$?" >> "$GITHUB_OUTPUT"
       - name: Publish after archive
@@ -104,10 +108,10 @@ jobs:
       - name: Build parsed tables for archived days
         id: tables
         if: always()
-        timeout-minutes: 10
+        timeout-minutes: 15
         run: |
           set +e
-          python -m pipeline.tables --pending --release \
+          python -m pipeline.tables --pending --release --max-days 100000 --budget-min 12 \
             --raw-manifest data-branch/manifest/raw.json \
             --manifest data-branch/manifest/parsed.json \
             --raw-dir work/files --out work/tables
@@ -134,10 +138,10 @@ jobs:
       - name: Infer stop events and on-time summary
         id: events
         if: always()
-        timeout-minutes: 10
+        timeout-minutes: 15
         run: |
           set +e
-          python -m pipeline.events --pending --release --data data-branch \
+          python -m pipeline.events --pending --release --max-days 100000 --budget-min 12 --data data-branch \
             --raw-dir work/files --tables-dir work/tables --out work/events
           echo "code=$?" >> "$GITHUB_OUTPUT"
       - name: Publish after events
@@ -159,10 +163,10 @@ jobs:
       - name: Compute quality metrics
         id: quality
         if: always()
-        timeout-minutes: 10
+        timeout-minutes: 15
         run: |
           set +e
-          python -m pipeline.quality --pending --data data-branch \
+          python -m pipeline.quality --pending --max-days 100000 --budget-min 12 --data data-branch \
             --raw-dir work/files --tables-dir work/tables --events-dir work/events
           echo "code=$?" >> "$GITHUB_OUTPUT"
       - name: Publish after quality

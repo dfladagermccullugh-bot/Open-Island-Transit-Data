@@ -27,6 +27,8 @@ from typing import Any
 
 from pipeline import release
 from pipeline.common import (
+    Budget,
+    budget_note,
     code_sha,
     empty_manifest,
     load_json,
@@ -85,6 +87,12 @@ def main() -> int:
     ap.add_argument("--release", action="store_true", help="upload to GitHub Releases")
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", REPO))
     ap.add_argument("--max-days", type=int, default=7, help="most days to build in one run")
+    ap.add_argument(
+        "--budget-min",
+        type=float,
+        default=None,
+        help="start no new day after this many minutes (the first always starts)",
+    )
     args = ap.parse_args()
 
     if args.raw_file:
@@ -105,7 +113,11 @@ def main() -> int:
         return 0
 
     failed = False
+    budget = Budget(args.budget_min)
     for day in days:
+        if not budget.more():
+            print(budget_note(budget, len(days)))
+            break
         try:
             raw_entry = raw["days"][day.isoformat()]
             path = raw_file(day, raw_entry, args.raw_dir, args.repo)

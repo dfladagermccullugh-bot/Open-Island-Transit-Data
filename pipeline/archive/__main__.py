@@ -25,6 +25,8 @@ from pipeline.archive.build import build_day
 from pipeline.archive.days import complete_days
 from pipeline.archive.store import Collector
 from pipeline.common import (
+    Budget,
+    budget_note,
     code_sha,
     empty_manifest,
     load_json,
@@ -68,6 +70,12 @@ def main() -> int:
     ap.add_argument("--release", action="store_true", help="upload to GitHub Releases")
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", REPO))
     ap.add_argument("--max-days", type=int, default=7, help="most days to archive in one run")
+    ap.add_argument(
+        "--budget-min",
+        type=float,
+        default=None,
+        help="start no new day after this many minutes (the first always starts)",
+    )
     args = ap.parse_args()
 
     collector = Collector()
@@ -88,7 +96,11 @@ def main() -> int:
         return 0
 
     failed = False
+    budget = Budget(args.budget_min)
     for day in days:
+        if not budget.more():
+            print(budget_note(budget, len(days)))
+            break
         try:
             entry = build_day(collector, day, args.out)
             if args.release:
