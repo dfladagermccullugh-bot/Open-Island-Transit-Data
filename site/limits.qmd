@@ -1,12 +1,23 @@
 ---
 description: "Where these figures come from, how they are made, what they leave out, and every correction so far."
-title: "What this data can and can't tell you"
-subtitle: "Where the numbers come from, and where they fall short"
+pagetitle: "What this data can and can't tell you"
 toc: true
 toc-depth: 2
 toc-title: "On this page"
-toc-location: right
+toc-location: left
 ---
+
+{{< include _docs-nav.qmd >}}
+
+{{< include _docs-pair.qmd >}}
+
+::: {.page-head}
+[Data & Docs]{.eyebrow}
+
+# What this data can and can't tell you
+
+[Where the numbers come from, and where they fall short]{.lede}
+:::
 
 ```{ojs}
 //| echo: false

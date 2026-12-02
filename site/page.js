@@ -1,8 +1,9 @@
-// Runs on every page, with or without charts: the footer's "data through"
-// date, the plain-language hints on underlined terms, the live collector
-// badge on the home page, and opening folded sections for printing.
+// Runs on every page, with or without charts: the navbar's status pill, the
+// footer's "data through" date, the data and docs tabs, the plain-language
+// hints on underlined terms, the live collector badge on the home page, and
+// opening folded sections for printing.
 
-import {longDate, watchLiveStatus} from "./lib.js";
+import {longDate, watchLiveStatus, watchStatusPill} from "./lib.js";
 
 // The site's own address, whatever page this is (the 404 page can be shown
 // at any depth).
@@ -13,14 +14,21 @@ const ROOT = new URL(".", import.meta.url);
 // Says which service day the figures run through and, when the publishing
 // gate's report is there, how many of its rules they passed and when. The
 // file is written when the site is built (scripts/site_data.py).
+// build.json, read once for the footer and the status pill.
+const BUILD = fetch(new URL("data/build.json", ROOT))
+  .then(r => (r.ok ? r.json() : null))
+  .catch(() => null);
+
 async function showDataThrough() {
   const slot = document.getElementById("data-through");
   if (!slot) return;
   try {
-    const r = await fetch(new URL("data/build.json", ROOT));
-    const build = r.ok ? await r.json() : null;
+    const build = await BUILD;
     const text = longDate(build?.data_through);
-    if (text) slot.textContent = `Data through ${text} · `;
+    if (text) {
+      slot.textContent = `Data through ${text} · `;
+      slot.dataset.date = build.data_through;
+    }
     const gate = build?.gate;
     const ran = longDate(gate?.ran_at?.slice(0, 10));
     if (gate?.rules && ran) {
@@ -155,42 +163,35 @@ function setUpCopying() {
   }
 }
 
-// --- the "Data & methods" menu ----------------------------------------------
+// --- the data and docs tabs ------------------------------------------------
 
-// Quarto draws a navbar menu's opener as a link to "#" with the role "link",
-// so a screen reader calls it a link and the space bar does nothing. It opens
-// a list, so it is a button: it says which list it controls and opens with
-// Enter or the space bar. Bootstrap's dropdown keeps aria-expanded up to date,
-// moves through the list with the arrow keys and closes it with Escape or when
-// focus leaves it.
-function setUpMenus() {
-  document.querySelectorAll(".navbar .dropdown-toggle").forEach((toggle, i) => {
-    const menu = toggle.parentElement?.querySelector(".dropdown-menu");
-    if (!menu) return;
-    if (!menu.id) menu.id = `nav-menu-list-${i + 1}`;
-    toggle.setAttribute("role", "button");
-    toggle.setAttribute("aria-controls", menu.id);
-    toggle.addEventListener("keydown", event => {
-      if (event.key !== " ") return;
-      event.preventDefault();
-      toggle.click();
-    });
-    // The open page's link in the menu says so to screen readers, as Quarto
-    // does for the links outside it, and the menu's button is highlighted, so
-    // the navbar shows which group the page belongs to.
-    const here = location.pathname;
-    for (const item of menu.querySelectorAll("a.dropdown-item[href]")) {
-      const page = new URL(item.getAttribute("href"), location.href).pathname;
-      if (page !== here && !(here.endsWith("/") && page === `${here}index.html`)) continue;
-      item.setAttribute("aria-current", "page");
-      item.classList.add("active");
-      toggle.classList.add("active");
-    }
-  });
+// The six data and docs pages share a row of tabs (_docs-nav.qmd), and
+// Methods and Limits share a pair (_docs-pair.qmd). The open page's tab says
+// so to screen readers and is highlighted; the Methods & limits tab stands
+// for both of its pages.
+function markTabs() {
+  const here = location.pathname.split("/").pop() || "index.html";
+  for (const a of document.querySelectorAll(".docs-nav a, .docs-pair a")) {
+    const pages = [a.getAttribute("href"), ...(a.dataset.also ? [a.dataset.also] : [])];
+    if (!pages.includes(here)) continue;
+    a.classList.add("active");
+    if (a.getAttribute("href") === here) a.setAttribute("aria-current", "page");
+    else a.setAttribute("aria-current", "true");
+  }
+}
+
+// --- the status pill -----------------------------------------------------------
+
+async function startStatusPill() {
+  const pill = document.getElementById("status-pill");
+  if (!pill) return;
+  const build = await BUILD;
+  watchStatusPill(pill, build?.data_through);
 }
 
 function start() {
-  setUpMenus();
+  markTabs();
+  startStatusPill();
   showDataThrough();
   setUpTerms();
   setUpPrinting();

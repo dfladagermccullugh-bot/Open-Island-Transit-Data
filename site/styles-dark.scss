@@ -1,44 +1,51 @@
 /*-- scss:defaults --*/
-// One system font stack in both themes: no web font is downloaded, and the
-// type does not change when the theme does.
+// Plus Jakarta Sans for text and JetBrains Mono for code, both served from
+// the site (site/vendor, SIL Open Font License), so no font host is asked.
+// Until they arrive the system font is used, scaled to the same width so the
+// swap does not move the page (_fonts.scss).
 $web-font-path: false;
-$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
-$body-bg: #1a1a19;
-$body-color: #f0efec;
-$primary: #62a4f1;
-$link-color: #62a4f1;
-$navbar-bg: #232322;
-$navbar-fg: #f0efec;
-$navbar-hl: #62a4f1;
+$font-family-sans-serif: "Plus Jakarta Sans", "Jakarta Fallback", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-family-monospace: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+$headings-font-weight: 700;
+$border-radius: .5rem;
+$body-bg: #0f172a;
+$body-color: #f1f5f9;
+$primary: #67cfe0;
+$link-color: #67cfe0;
+$navbar-bg: #0b3440;
+$navbar-fg: #f1f5f9;
+$navbar-hl: #ffffff;
 
 /*-- scss:rules --*/
 // The same names as the light theme, with the same contrast rules
 // (tests/test_site_tokens.py).
 :root {
-  --surface: #1a1a19;
-  --panel: #262625;
-  --panel-accent: #1c2a3b;
-  --card: #232322;
-  --text-primary: #f0efec;
-  --text-secondary: #c3c2b7;
-  --text-muted: #a3a29a;
-  --border: rgba(255, 255, 255, .15);
-  --border-strong: rgba(255, 255, 255, .35);
-  --link: #62a4f1;
-  --focus: #8dbdf6;
-  --series-1: #62a4f1;
-  --rule: #8f8e86;
-  --range: #8f8e86;
-  --status-good: #2fb5c0;
-  --status-warning: #f0b429;
-  --status-critical: #f0635c;
-  --status-none: #7d7c75;
+  --surface: #0f172a;
+  --panel: #16202f;
+  --panel-accent: #123a44;
+  --card: #1a2436;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #a4b0c0;
+  --border: rgba(241, 245, 249, .12);
+  --border-strong: rgba(241, 245, 249, .32);
+  --link: #67cfe0;
+  --focus: #8fdcea;
+  --series-1: #5fc3d4;
+  --rule: #8391a5;
+  --range: #8391a5;
+  --status-good: #2fc2a6;
+  --status-warning: #f2b544;
+  --status-critical: #f4736a;
+  --status-none: #77849a;
+  --chrome: #0b3440;
+  --chrome-text: #f1f5f9;
+  --chrome-active: #165061;
   --map-casing: #0b0b0b;
-  --map-water: #1f2a33;
-  --shadow-sm: 0 1px 4px rgba(0, 0, 0, .5);
+  --map-water: #1b2633;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, .45);
   --shadow-md: 0 4px 14px rgba(0, 0, 0, .55);
 }
+@import "fonts";
 @import "tokens";
 @import "components";
-// Darken OpenStreetMap tiles to sit on the dark page.
-.leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6); }

@@ -46,93 +46,95 @@ test.describe("picking a route", () => {
   });
 });
 
-test.describe("the Data & methods menu", () => {
-  const ITEMS = ["Data quality", "Download", "Methods", "Limits", "Codebook", "Plain words"];
+test.describe("the navbar and the data and docs tabs", () => {
+  const TABS = ["Data quality", "Download datasets", "Methods & limits", "Codebook", "Plain words guide"];
 
-  test("is a button that says what it opens, and works from the keyboard", async ({page, problems}, info) => {
-    desktopOnly({}, info);
+  test("the navbar reads in order and ends with Data & Docs", async ({page, problems}) => {
     await open(page, "index");
-    // The navbar reads, in order: five pages, then the menu.
     const top = page.locator("#navbarCollapse > ul.navbar-nav").first().locator(":scope > li > a");
-    await expect(top).toHaveText(["Home", "Routes", "Stops", "Trends", "Compare", "Data & methods"]);
-    const toggle = page.getByRole("button", {name: "Data & methods"});
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    const menu = page.locator(`#${await toggle.getAttribute("aria-controls")}`);
-    await expect(menu).toHaveClass(/dropdown-menu/);
-    await expect(menu).toBeHidden();
-    // Tab reaches it straight after Compare.
-    await page.getByRole("link", {name: "Compare", exact: true}).focus();
-    await page.keyboard.press("Tab");
-    await expect(toggle).toBeFocused();
-    // Enter opens it; the arrow keys move through its links; Escape closes
-    // it and puts the focus back on the button.
-    await page.keyboard.press("Enter");
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await expect(menu).toBeVisible();
-    await expect(menu.getByRole("link")).toHaveText(ITEMS);
-    await page.keyboard.press("ArrowDown");
-    await expect(menu.getByRole("link", {name: "Data quality"})).toBeFocused();
-    await page.keyboard.press("ArrowDown");
-    await expect(menu.getByRole("link", {name: "Download"})).toBeFocused();
-    await page.keyboard.press("Escape");
-    await expect(menu).toBeHidden();
-    await expect(toggle).toBeFocused();
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    // The space bar opens it too, as it opens any button, without scrolling.
-    const y = await page.evaluate(() => window.scrollY);
-    await page.keyboard.press(" ");
-    await expect(menu).toBeVisible();
-    expect(await page.evaluate(() => window.scrollY)).toBe(y);
-    // Enter on a link follows it.
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("ArrowDown");
-    await expect(menu.getByRole("link", {name: "Methods"})).toBeFocused();
-    await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/methods\.html$/);
+    await expect(top).toHaveText(["Home", "Routes", "Stops", "Trends", "Compare", "Data & Docs"]);
+    await expect(page.locator(".navbar a", {hasText: "Data & Docs"})).toHaveAttribute("href", /quality\.html$/);
     await expectClean(page, problems);
   });
 
-  test("closes when the focus leaves it", async ({page}, info) => {
-    desktopOnly({}, info);
-    await open(page, "index");
-    const toggle = page.getByRole("button", {name: "Data & methods"});
-    const menu = page.locator(`#${await toggle.getAttribute("aria-controls")}`);
-    await toggle.focus();
-    await page.keyboard.press("Enter");
-    await expect(menu).toBeVisible();
-    for (let i = 0; i <= ITEMS.length; i++) await page.keyboard.press("Tab");
-    await expect(menu).toBeHidden();
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  });
-
-  test("marks the page that is open, and the menu that holds it", async ({page}) => {
-    // On a phone the navbar is folded until its menu button is tapped, so
-    // these look at the markup, seen or not.
+  test("every data and docs page has the same tabs, and marks its own", async ({page}) => {
+    for (const [name, tab] of [["quality", "Data quality"], ["data", "Download datasets"], ["methods", "Methods & limits"],
+                               ["limits", "Methods & limits"], ["codebook", "Codebook"], ["glossary", "Plain words guide"]]) {
+      await open(page, name);
+      const tabs = page.locator("nav.docs-nav a");
+      await expect(tabs).toHaveText(TABS);
+      await expect(page.locator("nav.docs-nav a.active")).toHaveText(tab);
+      await expect(page.locator("nav.docs-nav a[aria-current]")).toHaveText(tab);
+      // Data & Docs in the navbar stands for all six pages.
+      await expect(page.locator(".navbar a", {hasText: "Data & Docs"})).toHaveCount(1);
+    }
     await open(page, "limits");
-    const toggle = page.getByRole("button", {name: "Data & methods", includeHidden: true});
-    await expect(toggle).toHaveClass(/\bactive\b/);
-    const menu = page.locator(`#${await toggle.getAttribute("aria-controls")}`);
-    await expect(menu.locator('[aria-current="page"]')).toHaveText("Limits");
+    await expect(page.locator('nav.docs-pair a[aria-current="page"]')).toHaveText("Limits");
+    await open(page, "methods");
+    await expect(page.locator('nav.docs-pair a[aria-current="page"]')).toHaveText("Methods");
+    await expect(page.locator('nav.docs-nav a[aria-current="page"]')).toHaveText("Methods & limits");
     await open(page, "ontime");
-    await expect(page.getByRole("button", {name: "Data & methods", includeHidden: true})).not.toHaveClass(/\bactive\b/);
+    await expect(page.locator("nav.docs-nav")).toHaveCount(0);
     await expect(page.locator('.navbar [aria-current="page"]')).toHaveText("Trends");
   });
 
-  test("opens with a tap from the navbar's menu button on a phone", async ({page, problems}, info) => {
+  test("the tabs work from the keyboard", async ({page, problems}, info) => {
+    desktopOnly({}, info);
+    await open(page, "quality");
+    await page.locator("nav.docs-nav a", {hasText: "Data quality"}).focus();
+    await page.keyboard.press("Tab");
+    await expect(page.locator("nav.docs-nav a", {hasText: "Download datasets"})).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/data\.html$/);
+    await expectClean(page, problems);
+  });
+
+  test("a tab is reached with a tap on a phone", async ({page, problems}, info) => {
     phoneOnly({}, info);
-    await open(page, "index");
-    await page.locator(".navbar-toggler").tap();
-    // Bootstrap adds "show" once the navbar has finished unfolding.
-    await expect(page.locator("#navbarCollapse")).toHaveClass(/\bshow\b/);
-    const toggle = page.getByRole("button", {name: "Data & methods"});
-    await toggle.tap();
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    const menu = page.locator(`#${await toggle.getAttribute("aria-controls")}`);
-    await expect(menu.getByRole("link")).toHaveText(ITEMS);
-    await menu.getByRole("link", {name: "Plain words"}).tap();
+    await open(page, "quality");
+    await page.locator("nav.docs-nav a", {hasText: "Plain words guide"}).tap();
     await expect(page).toHaveURL(/glossary\.html$/);
     await expectClean(page, problems);
+  });
+});
+
+test.describe("the status pill", () => {
+  test("names the collector's state and the date the figures run through, on every page", async ({page, problems}) => {
+    for (const name of ["index", "ontime", "data"]) {
+      await open(page, name);
+      const pill = page.locator("#status-pill");
+      await expect(pill.locator(".status-state")).toHaveText("Collecting");
+      await expect(pill.locator(".status-date")).toHaveText(" · Figures to Nov 20");
+      await expect(pill.locator(".status-date")).toHaveAttribute("data-date", "2026-11-20");
+    }
+    await expectClean(page, problems);
+  });
+
+  test.describe("when the status cannot be read", () => {
+    test.use({status: "down"});
+    test("says so, and logs nothing but the failed request", async ({page, problems}) => {
+      await open(page, "ontime");
+      await expect(page.locator("#status-pill .status-state")).toHaveText("Status unknown");
+      await expect(page.locator("#status-pill")).toHaveClass(/\bunknown\b/);
+      expect(problems.filter(p => !/Failed to load resource/.test(p))).toEqual([]);
+    });
+  });
+
+  test.describe("when the collector is behind", () => {
+    test.use({status: [{feed: "vehiclePositions", last_ok_age_s: 3000}]});
+    test("says it is delayed, and still gives the figures' date", async ({page}) => {
+      await open(page, "stops");
+      await expect(page.locator("#status-pill .status-state")).toHaveText("Collector delayed");
+      await expect(page.locator("#status-pill")).toHaveClass(/\bdown\b/);
+      await expect(page.locator("#status-pill .status-date")).toHaveText(" · Figures to Nov 20");
+    });
+  });
+
+  test("the pill's date and the footer's date are the same day", async ({page}) => {
+    await open(page, "routes");
+    const pill = await page.locator("#status-pill .status-date").getAttribute("data-date");
+    const foot = await page.locator("#data-through").getAttribute("data-date");
+    expect(pill).toBe(foot);
   });
 });
 
@@ -362,10 +364,10 @@ test.describe("loading", () => {
   test("the map library comes from the site itself, minified, and tiles load once", async ({page, asked}) => {
     await open(page, "index");
     expect(asked.filter(u => /leaflet/.test(u))).toEqual([]);
-    const tiles = asked.filter(u => u.includes("tile.openstreetmap.org"));
+    const tiles = asked.filter(u => u.includes(".basemaps.cartocdn.com/"));
     expect(tiles.length).toBeGreaterThan(0);
     expect(new Set(tiles).size).toBe(tiles.length);
-    const zooms = new Set(tiles.map(u => new URL(u).pathname.split("/")[1]));
+    const zooms = new Set(tiles.map(u => new URL(u).pathname.split("/")[2]));
     expect([...zooms]).toHaveLength(1);
   });
 
@@ -374,7 +376,7 @@ test.describe("loading", () => {
       // The tiles are another server's. If it is slow or silent the map has
       // no background, but the page still finishes loading and still works.
       let asked = 0;
-      await page.route("https://tile.openstreetmap.org/**", () => { asked++; });
+      await page.route("https://*.basemaps.cartocdn.com/**", () => { asked++; });
       const before = asked;
       await page.goto(`${name}.html`, {waitUntil: "load", timeout: 15_000});
       expect(before).toBe(0);
@@ -398,7 +400,7 @@ test.describe("loading", () => {
       await expect(page.locator("h1")).toBeVisible();
       await page.waitForTimeout(1500);
       expect(await map.evaluate(n => n.clientHeight)).toBeLessThanOrEqual(640);
-      expect(asked.filter(u => u.includes("tile.openstreetmap.org"))).toHaveLength(0);
+      expect(asked.filter(u => u.includes(".basemaps.cartocdn.com/"))).toHaveLength(0);
     });
   }
 

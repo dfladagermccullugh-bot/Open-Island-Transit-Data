@@ -38,7 +38,8 @@ every bus that left it. Trends follows the whole system by hour, day, week
 and month. Compare sets Island Transit beside two Washington neighbors,
 Skagit Transit and Intercity Transit, timed with the same method.
 
-The menu "Data & methods" holds the rest. Data quality asks whether the
+The "Data & Docs" link opens the rest, six pages that share a row of tabs.
+Data quality asks whether the
 tracking data can be trusted, showing how often it misses buses, drops out,
 goes stale, puts buses off their route, or predicts arrivals wrongly, and
 why some departures could not be timed. Download holds every saved update

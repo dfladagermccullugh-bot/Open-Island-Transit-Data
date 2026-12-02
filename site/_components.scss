@@ -9,16 +9,41 @@ main :is(p, li, dd, dt, blockquote) { max-width: var(--measure); }
 // A visible ring on whatever has the keyboard focus, in both themes.
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
 .navbar :focus-visible { outline-offset: -2px; }
-// A navbar link under the pointer takes the full highlight color; the theme's
-// faded one (80% opacity) fell below 4.5:1 against the navbar.
-.navbar .nav-link:hover, .navbar .nav-link:focus { color: $navbar-hl; }
-// The "Data & methods" menu takes the site's own colors, so its text passes
-// contrast in both themes; the page that is open is bold and in the link
-// color (Bootstrap would put white text on a light blue in the dark theme).
-.navbar .dropdown-menu { background: var(--card); border: 1px solid var(--border); }
-.navbar .dropdown-item { color: var(--text-primary); }
-.navbar .dropdown-item:hover, .navbar .dropdown-item:focus { background: var(--panel); color: var(--text-primary); }
-.navbar .dropdown-item.active, .navbar .dropdown-item:active { background: var(--panel); color: var(--link); font-weight: 600; }
+// --- navbar -------------------------------------------------------------------
+// The slate-teal bar (--chrome) with light text. The open page's link sits on a
+// lighter pill; a link under the pointer turns white.
+.navbar { background-color: var(--chrome) !important; }
+.navbar .navbar-logo { max-height: 34px; border-radius: 8px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .55); }
+.navbar .navbar-brand, .navbar .navbar-title { color: var(--chrome-text) !important; font-weight: 700; letter-spacing: -.01em; }
+.navbar .nav-link { color: var(--chrome-text) !important; border-radius: var(--radius-md); padding-inline: var(--sp-3) !important; font-weight: 500; }
+.navbar .nav-link:hover, .navbar .nav-link:focus { color: #ffffff !important; background: rgba(255, 255, 255, .08); }
+.navbar .nav-link.active, .navbar .nav-link[aria-current="page"] { background: var(--chrome-active); color: #ffffff !important; font-weight: 650; }
+.navbar :focus-visible { outline-color: #ffffff; }
+.navbar .navbar-toggler { border-color: rgba(255, 255, 255, .45); }
+.navbar .navbar-toggler-icon { filter: invert(1) brightness(2); }
+.navbar .quarto-color-scheme-toggle .bi { filter: invert(1) brightness(2); }
+
+// The status pill: the collector's state and the date the figures run through.
+// Its words say the state; the dot is a circle when collecting and a square
+// when delayed, never color alone. Its width is held, so filling it in does
+// not move the navbar.
+.navbar .nav-link:has(.status-pill), .navbar .nav-link:has(.status-pill):hover { background: none; padding-block: var(--sp-1) !important; }
+.status-pill { display: inline-flex; align-items: center; gap: var(--sp-2); min-width: 14.5rem; padding: .2rem .75rem;
+  border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px; background: rgba(255, 255, 255, .06);
+  font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.status-pill .dot { flex: none; width: .55rem; height: .55rem; border-radius: 50%; background: #c9d2dc; }
+.status-pill.ok .dot { background: #5fe0c4; animation: pulse 2s ease-in-out infinite; }
+.status-pill.down .dot { background: #ffb3ad; border-radius: 1px; }
+.status-pill .status-date { font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .status-pill.ok .dot { animation: none; } }
+// Between a tablet and a wide desk the navbar is tight: the pill keeps the
+// collector's state and the footer keeps the date.
+@media (min-width: 992px) and (max-width: 1239.98px) {
+  .status-pill { min-width: 9rem; }
+  .status-pill .status-date { display: none; }
+  .navbar .nav-link { padding-inline: var(--sp-2) !important; }
+}
+@media (max-width: 991.98px) { .status-pill { min-width: 0; white-space: normal; } }
 
 // Code inside a sentence or a heading, in both themes.
 main :not(pre) > code { background-color: var(--panel); color: var(--text-primary); border-radius: var(--radius-sm); padding: .1em .3em; }
@@ -39,6 +64,45 @@ details > summary { color: var(--text-primary); }
 .note { color: var(--text-secondary); font-size: var(--fs-sm); }
 .empty { color: var(--text-secondary); font-style: italic; }
 .method-note { color: var(--text-secondary); font-size: var(--fs-sm); }
+
+// --- type and numbers ---------------------------------------------------------
+// Figures line up in columns everywhere: in tables, stat rows and charts.
+:is(.data-table, .stat, .headline, .chart-value, .split-words, .reason-count, svg[class^="plot-"]) { font-variant-numeric: tabular-nums; }
+h1, h2, h3 { letter-spacing: -.015em; }
+
+// --- page heading, cards and bento grid ----------------------------------------
+// A small capital line over a page's title, the title, and one line about it.
+.page-head { margin: var(--sp-5) 0 var(--sp-6); }
+.page-head h1 { font-size: var(--fs-title); font-weight: 800; line-height: 1.1; margin: var(--sp-1) 0 var(--sp-3); }
+.page-head .lede { display: block; font-size: var(--fs-lg); color: var(--text-secondary); max-width: 48rem; }
+.eyebrow { display: block; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--text-secondary); }
+
+// A white card with a thin border: the unit every page is built from.
+.card { display: block; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
+  padding: var(--sp-5); color: var(--text-primary); min-width: 0; }
+.card > :last-child { margin-bottom: 0; }
+.card-title { font-size: var(--fs-lg); font-weight: 700; margin: 0 0 var(--sp-3); }
+.card .eyebrow { margin-bottom: var(--sp-2); }
+// Cards side by side on a desk, one under another on a phone.
+.bento { display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); margin: var(--sp-5) 0; }
+.bento > * { min-width: 0; }
+.bento.two-one { grid-template-columns: 2fr 1fr; }
+.bento.one-two { grid-template-columns: 1fr 2fr; }
+@media (max-width: 900px) { .bento.two-one, .bento.one-two { grid-template-columns: 1fr; } }
+
+// --- data and docs tabs --------------------------------------------------------
+// A row of tabs across the six data and docs pages (_docs-nav.qmd), and a pair
+// on Methods and Limits (_docs-pair.qmd). They scroll sideways on a phone.
+.docs-nav { margin: 0 0 var(--sp-3); border-bottom: 1px solid var(--border); overflow-x: auto; }
+.docs-nav ul, .docs-pair ul { list-style: none; display: flex; gap: var(--sp-1); margin: 0; padding: var(--sp-2) 0; }
+.docs-nav li, .docs-pair li { max-width: none; }
+.docs-nav a, .docs-pair a { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 var(--sp-4); border-radius: var(--radius-md);
+  color: var(--text-secondary); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.docs-nav a:hover, .docs-pair a:hover { color: var(--text-primary); background: var(--panel); }
+.docs-nav a.active, .docs-pair a.active { color: var(--text-primary); background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); }
+.docs-pair { margin: 0 0 var(--sp-2); }
+.docs-pair ul { padding-top: 0; }
+.docs-pair a { min-height: 2rem; padding: 0 var(--sp-3); font-size: var(--fs-sm); }
 
 // Minimal headings: no rule under section titles.
 h2 { border-bottom: none !important; padding-bottom: 0; margin-top: var(--sp-7); }

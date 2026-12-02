@@ -1,11 +1,20 @@
 ---
 description: "Free downloads of every saved Island Transit feed update, the parsed tables, daily figures and monthly reports."
-title: "Download the data"
-subtitle: "Free downloads of every saved update and table"
+pagetitle: "Download the data"
 include-in-header:
   - _head.html
   - _dataset.html
 ---
+
+{{< include _docs-nav.qmd >}}
+
+::: {.page-head}
+[Data & Docs]{.eyebrow}
+
+# Download the data
+
+[Free downloads of every saved update and table]{.lede}
+:::
 
 Every number on this site can be rebuilt from these files, and all of them
 are free to download.

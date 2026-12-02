@@ -48,15 +48,20 @@ PAGES = (
     "replay",
     "404",
 )
-# The navbar, in order (site/_quarto.yml): a few links, then one menu. Every
-# page in PAGES is reached from it, except the 404 page and the replay page
-# (linked from Routes and Stops). "Trends" is the On time page, renamed in
-# S6; its address stays ontime.html so that old links keep working.
+# The navbar, in order (site/_quarto.yml). "Trends" is the On time page,
+# renamed in S6; its address stays ontime.html so that old links keep working.
+# "Data & Docs" opens the Data quality page; the six data and docs pages share
+# a row of tabs (site/_docs-nav.qmd), and the Methods & limits tab covers two
+# pages, linked to each other (site/_docs-pair.qmd). Every page in PAGES is
+# reached from these, except the 404 page and the replay page (linked from
+# Routes and Stops).
 NAVBAR = (("index", "Home"), ("routes", "Routes"), ("stops", "Stops"),
-          ("ontime", "Trends"), ("compare", "Compare"))  # fmt: skip
-MENU = ("Data & methods", (("quality", "Data quality"), ("data", "Download"),
-        ("methods", "Methods"), ("limits", "Limits"), ("codebook", "Codebook"),
-        ("glossary", "Plain words")))  # fmt: skip
+          ("ontime", "Trends"), ("compare", "Compare"), ("quality", "Data & Docs"))  # fmt: skip
+DOCS_NAV = (("quality", "Data quality"), ("data", "Download datasets"),
+            ("methods", "Methods & limits"), ("codebook", "Codebook"),
+            ("glossary", "Plain words guide"))  # fmt: skip
+DOCS_PAIR = (("methods", "Methods"), ("limits", "Limits"))
+DOCS_PAGES = ("quality", "data", "methods", "limits", "codebook", "glossary")
 OFF_NAVBAR = ("404", "replay")
 FILES = (
     "lib.js",
@@ -91,6 +96,23 @@ VENDORED = {
     ),
     "vendor/plot-0.6.11/LICENSE": (
         "2c3b44516eaa6a3ef8964ac46d7db232807cf04afc48937b4d5913c8b6c7b14b"
+    ),
+    # The two typefaces, the Latin files of @fontsource-variable 5.3.0 (SIL Open
+    # Font License), served from the site so no font host is ever asked.
+    "vendor/plus-jakarta-sans-5.3.0/plus-jakarta-sans-latin-wght-normal.woff2": (
+        "153fc85b70298beeb1d61a5f723331649e7f23bb77302a66e61cb3e2fbdb5e79"
+    ),
+    "vendor/plus-jakarta-sans-5.3.0/plus-jakarta-sans-latin-wght-italic.woff2": (
+        "bb113d8f5be89636a9a31ffa0966762126546b98be171d6fa81115abb2cd5352"
+    ),
+    "vendor/plus-jakarta-sans-5.3.0/LICENSE": (
+        "e07fd1167c2aaaa6fb965dd66e1e73b13c9c95b76b2d648b6e938780f30b37af"
+    ),
+    "vendor/jetbrains-mono-5.3.0/jetbrains-mono-latin-wght-normal.woff2": (
+        "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e"
+    ),
+    "vendor/jetbrains-mono-5.3.0/LICENSE": (
+        "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b"
     ),
 }
 # The functions that bundle holds, as its entry file lists them.
@@ -171,29 +193,50 @@ def page_problems(site: Path, page: str) -> list[str]:
     return out
 
 
-def navbar(html: str) -> tuple[list[tuple[str, str]], str | None, list[tuple[str, str]]]:
-    """The navbar's links, its menu's name and the menu's links, as
-    (page, text) pairs in order, read from a page Quarto rendered."""
+def navbar(html: str) -> list[tuple[str, str]]:
+    """The navbar's links, as (page, text) pairs in order, read from a page
+    Quarto rendered. Items whose text is markup (the status pill, the GitHub
+    mark) are not counted."""
     start = html.find('id="navbarCollapse"')
     nav = html[start : html.find("</nav>", start)] if start >= 0 else ""
-    link = r'href="(?:\./)?([a-z0-9-]+)\.html"[^>]*>\s*<span class="{}">([^<]*)</span>'
-    top = re.findall(link.format("menu-text"), nav)
-    name = re.search(r'dropdown-toggle[^>]*>\s*<span class="menu-text">([^<]*)</span>', nav)
-    items = re.findall(link.format("dropdown-text"), nav)
-    return top, (unescape(name.group(1)) if name else None), items
+    link = r'href="(?:\./)?([a-z0-9-]+)\.html"[^>]*>\s*<span class="menu-text">([^<]*)</span>'
+    return [(p, unescape(t)) for p, t in re.findall(link, nav)]
+
+
+def tabs(html: str, cls: str) -> list[tuple[str, str]]:
+    """The links of the first ``<nav class="{cls}">`` (or element with that
+    class) on a rendered page, as (page, text) pairs in order."""
+    m = re.search(rf'<(nav|p|div)[^>]*class="[^"]*\b{cls}\b[^"]*"[^>]*>(.*?)</\1>', html, re.S)
+    if not m:
+        return []
+    found = re.findall(r'href="(?:\./)?([a-z0-9-]+)\.html"[^>]*>([^<]*)</a>', m.group(2))
+    return [(p, unescape(t)) for p, t in found]
 
 
 def navbar_problems(site: Path) -> list[str]:
     home = site / "index.html"
     if not home.exists():
         return []
-    top, name, items = navbar(home.read_text(encoding="utf-8"))
+    top = navbar(home.read_text(encoding="utf-8"))
     out = []
     if top != list(NAVBAR):
         out.append(f"index.html: navbar links are {top}, expected {list(NAVBAR)}")
-    if (name, items) != (MENU[0], list(MENU[1])):
-        out.append(f"index.html: navbar menu is {name} {items}, expected {MENU[0]} {list(MENU[1])}")
-    reached = {p for p, _ in (*top, *items)} | set(OFF_NAVBAR)
+    reached = {p for p, _ in top} | set(OFF_NAVBAR)
+    for page in DOCS_PAGES:
+        path = site / f"{page}.html"
+        if not path.exists():
+            continue
+        html = path.read_text(encoding="utf-8")
+        docs = tabs(html, "docs-nav")
+        if docs != list(DOCS_NAV):
+            out.append(f"{page}.html: data and docs tabs are {docs}, expected {list(DOCS_NAV)}")
+        reached |= {p for p, _ in docs}
+        if page in {p for p, _ in DOCS_PAIR}:
+            pair = tabs(html, "docs-pair")
+            if pair != list(DOCS_PAIR):
+                want = list(DOCS_PAIR)
+                out.append(f"{page}.html: methods and limits links are {pair}, expected {want}")
+            reached |= {p for p, _ in pair}
     out += [f"{p}.html is not in the navbar" for p in PAGES if p not in reached]
     return out
 
@@ -251,9 +294,15 @@ def prerender_problems(site: Path) -> list[str]:
 def problems(site: Path) -> list[str]:
     out = [f"missing {f}" for f in (*FILES, *VENDORED) if not (site / f).exists()]
     for name, sha in VENDORED.items():
-        path = site / name
-        if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() != sha:
-            out.append(f"{name} is not the published file (its SHA-256 differs)")
+        # Quarto also copies the fonts next to the compiled theme, and the
+        # pages load that copy, so it is pinned too.
+        copies = [name, f"site_libs/bootstrap/{name}"] if name.endswith(".woff2") else [name]
+        if name.endswith(".woff2") and not (site / copies[1]).exists():
+            out.append(f"missing {copies[1]}")
+        for copy in copies:
+            path = site / copy
+            if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() != sha:
+                out.append(f"{copy} is not the published file (its SHA-256 differs)")
     for page in PAGES:
         out += page_problems(site, page)
     home = site / "index.html"

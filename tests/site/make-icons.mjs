@@ -20,21 +20,25 @@ const args = process.argv.slice(2);
 const arg = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const browser = await chromium.launch(process.env.PW_CHROMIUM ? {executablePath: process.env.PW_CHROMIUM} : {});
 
-// The card's frame: 1200 by 630 pixels, the site's surface, text and link
-// colors (site/styles.scss).
+// The card's frame: 1200 by 630 pixels, the site's surface, text and chrome
+// colors (site/styles.scss), in the site's own typeface (site/vendor).
+const FONT = path.join(site, "vendor/plus-jakarta-sans-5.3.0/plus-jakarta-sans-latin-wght-normal.woff2");
+const FONT_URL = `data:font/woff2;base64,${fs.readFileSync(FONT).toString("base64")}`;
 const STYLE = `
+  @font-face { font-family: "Plus Jakarta Sans"; font-weight: 200 800; src: url(${FONT_URL}) format("woff2"); }
   html, body { margin: 0; }
-  body { width: 1200px; height: 630px; box-sizing: border-box; background: #fcfcfb; color: #0b0b0b;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
-    padding: 76px 80px 0; border-bottom: 14px solid #1f66c1; display: flex; flex-direction: column; }
-  .name { display: flex; align-items: center; gap: 22px; font-size: 32px; font-weight: 650; color: #52514e; }
+  body { width: 1200px; height: 630px; box-sizing: border-box; background: #f8fafc; color: #0f172a;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    padding: 76px 80px 0; border-bottom: 14px solid #0f4c5c; display: flex; flex-direction: column; }
+  .name { display: flex; align-items: center; gap: 22px; font-size: 32px; font-weight: 700; color: #0f4c5c; }
   .name svg { width: 84px; height: 84px; display: block; }
-  p.foot { font-size: 27px; color: #52514e; margin: auto 0 62px; white-space: nowrap; }`;
+  p.foot { font-size: 27px; color: #475569; margin: auto 0 62px; white-space: nowrap; }`;
 const NAME = `<div class="name">${svg}<span>Open Island Transit Data</span></div>`;
 
 async function shoot(html, file) {
   const card = await browser.newPage({viewport: {width: 1200, height: 630}});
   await card.setContent(html);
+  await card.evaluate(() => document.fonts.ready);
   await card.screenshot({path: file});
   await card.close();
 }
@@ -58,9 +62,9 @@ if (arg("--card-from")) {
   const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   await shoot(`<style>${STYLE}
     .figure { display: flex; align-items: flex-end; gap: 36px; margin: 54px 0 0; }
-    .big { font-size: 200px; line-height: .82; font-weight: 700; letter-spacing: -.03em; color: #0b0b0b; font-variant-numeric: tabular-nums; }
-    .what { font-size: 40px; line-height: 1.2; font-weight: 650; max-width: 640px; }
-    .when { font-size: 30px; line-height: 1.3; color: #52514e; margin: 30px 0 0; }
+    .big { font-size: 200px; line-height: .82; font-weight: 800; letter-spacing: -.03em; color: #0f172a; font-variant-numeric: tabular-nums; }
+    .what { font-size: 40px; line-height: 1.2; font-weight: 700; max-width: 640px; }
+    .when { font-size: 30px; line-height: 1.3; color: #475569; margin: 30px 0 0; }
   </style>
   ${NAME}
   <div class="figure"><div class="big">${esc(share)}</div><div class="what">of Island Transit's bus departures left on time</div></div>
@@ -86,7 +90,7 @@ for (const [name, size, rounded] of [["favicon-32.png", 32, true], ["apple-touch
 // The fixed card, shown when a link to the site is shared and no card with
 // the figure was drawn: no figure that would go out of date.
 await shoot(`<style>${STYLE}
-  h1 { font-size: 92px; line-height: 1.08; font-weight: 700; letter-spacing: -.015em; margin: 58px 0 0; max-width: 1000px; }
+  h1 { font-size: 92px; line-height: 1.08; font-weight: 800; letter-spacing: -.015em; margin: 58px 0 0; max-width: 1000px; }
 </style>
 ${NAME}
 <h1>How on time are Island Transit's buses?</h1>

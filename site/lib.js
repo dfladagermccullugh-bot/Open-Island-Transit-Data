@@ -419,6 +419,51 @@ export function watchLiveStatus(el, {every = 60_000, read = liveStatus} = {}) {
   };
 }
 
+// "Nov 30" from "2026-11-30", for small labels such as the status pill.
+export function shortDate(value) {
+  const d = noonUTC(value);
+  return d ? d.toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "UTC"}) : "";
+}
+
+// The navbar's status pill on every page: the collector's state in two or
+// three words, and the date the figures run through (build.json). The two are
+// kept apart, as they mean different things. Checks the collector again each
+// minute while the tab is visible. Returns a function that stops it.
+export function watchStatusPill(el, through, {every = 60_000, read = liveStatus} = {}) {
+  const state = el.querySelector(".status-state");
+  const date = el.querySelector(".status-date");
+  if (date) {
+    const short = shortDate(through);
+    date.textContent = short ? ` · Figures to ${short}` : "";
+    if (short) date.dataset.date = through;
+  }
+  const show = (cls, text) => {
+    el.classList.remove("ok", "down", "unknown");
+    el.classList.add(cls);
+    if (state.textContent !== text) state.textContent = text;
+  };
+  let stopped = false;
+  async function check() {
+    if (stopped || document.hidden) return;
+    const status = await read();
+    if (stopped) return;
+    const vp = Array.isArray(status) ? status.find(d => d.feed === "vehiclePositions") : null;
+    const age = vp?.last_ok_age_s;
+    if (vp == null) show("unknown", "Status unknown");
+    else if (age != null && age < 120) show("ok", "Collecting");
+    else show("down", "Collector delayed");
+  }
+  const onVisible = () => { if (!document.hidden) check(); };
+  document.addEventListener("visibilitychange", onVisible);
+  const timer = setInterval(check, every);
+  check();
+  return () => {
+    stopped = true;
+    clearInterval(timer);
+    document.removeEventListener("visibilitychange", onVisible);
+  };
+}
+
 export const SERIES = "var(--series-1)";
 
 // --- period switch --------------------------------------------------------------

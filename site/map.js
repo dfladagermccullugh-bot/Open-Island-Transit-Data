@@ -1,5 +1,6 @@
 // Route map: Island Transit's route lines (from its own schedule files,
-// maps/*.json on the data branch) on OpenStreetMap tiles, drawn with Leaflet.
+// maps/*.json on the data branch) on CARTO's muted basemap (OpenStreetMap
+// data), drawn with Leaflet.
 //
 // Each line is colored by its on-time band (lib.js BANDS). Color is never the
 // only cue: the key beside the map names the bands, every line names its
@@ -12,9 +13,17 @@
 
 import {NO_BAND, band, bandIconHTML, lateness, pct, plural, routeSub, routeTitle} from "./lib.js";
 
-const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+// CARTO's light and dark basemaps: quiet grays that let the route colors stand
+// out, free without a key for a site like this one, with OpenStreetMap's data.
+const TILES = {
+  light: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+  dark: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+};
 const ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors ' +
+  '&copy; <a href="https://carto.com/attributions">CARTO</a>';
+// Quarto marks the dark theme on the body; the map follows it.
+const theme = () => (document.body.classList.contains("quarto-dark") ? "dark" : "light");
 const LINE = 4, LINE_BOLD = 7, CASING = 7, CASING_BOLD = 10;
 // A finger needs a wider target than the eye: an unseen line this wide lies
 // over each route and takes the pointing and tapping.
@@ -199,7 +208,7 @@ export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = nul
   // Without Leaflet's stylesheet the tiles would be laid out as a column of
   // pictures, not a map, so none are fetched then.
   const styled = () => getComputedStyle(m.getPane("mapPane")).position === "absolute";
-  let size = "", destroyed = false;
+  let size = "", destroyed = false, themeWatch = null;
   const afterLoad = start => {
     if (document.readyState === "complete") start();
     else addEventListener("load", start, {once: true});
@@ -211,8 +220,16 @@ export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = nul
     m.invalidateSize({animate: false});
     if (!tiles) {
       fit();
-      tiles = L.tileLayer(TILES, {maxZoom: 18, attribution: ATTRIBUTION});
+      let shown = theme();
+      tiles = L.tileLayer(TILES[shown], {maxZoom: 18, subdomains: "abcd", attribution: ATTRIBUTION});
       afterLoad(() => { if (!destroyed && styled()) tiles.addTo(m); });
+      // The reader can switch themes; the map's tiles switch with the page.
+      themeWatch = new MutationObserver(() => {
+        if (theme() === shown) return;
+        shown = theme();
+        tiles.setUrl(TILES[shown]);
+      });
+      themeWatch.observe(document.body, {attributes: true, attributeFilter: ["class"]});
       restyle();
     } else if (!moved) {
       fit();
@@ -223,6 +240,7 @@ export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = nul
   function destroy() {
     destroyed = true;
     watcher.disconnect();
+    themeWatch?.disconnect();
     m.remove();
   }
 

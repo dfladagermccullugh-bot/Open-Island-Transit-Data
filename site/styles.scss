@@ -1,43 +1,54 @@
 /*-- scss:defaults --*/
-// One system font stack in both themes: no web font is downloaded, and the
-// type does not change when the theme does.
+// Plus Jakarta Sans for text and JetBrains Mono for code, both served from
+// the site (site/vendor, SIL Open Font License), so no font host is asked.
+// Until they arrive the system font is used, scaled to the same width so the
+// swap does not move the page (_fonts.scss).
 $web-font-path: false;
-$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
-$body-bg: #fcfcfb;
-$body-color: #0b0b0b;
-$primary: #1f66c1;
-$link-color: #1f66c1;
-$navbar-bg: #f4f3f0;
-$navbar-fg: #0b0b0b;
-$navbar-hl: #1f66c1;
+$font-family-sans-serif: "Plus Jakarta Sans", "Jakarta Fallback", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-family-monospace: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+$headings-font-weight: 700;
+$border-radius: .5rem;
+$body-bg: #f8fafc;
+$body-color: #0f172a;
+$primary: #0f4c5c;
+$link-color: #0b5c6e;
+// The navbar is the site's slate teal, with light text (8.7 to 1).
+$navbar-bg: #0f4c5c;
+$navbar-fg: #f1f5f9;
+$navbar-hl: #ffffff;
 
 /*-- scss:rules --*/
 // Every text color keeps a contrast of at least 4.5 to 1, and every color
 // that carries meaning in a chart or on the map at least 3 to 1, against the
-// surface, the card and the panel. tests/test_site_tokens.py checks it.
+// surface, the card and the panel. The four bands also stay apart for readers
+// with color blindness. tests/test_site_tokens.py checks all of it.
 :root {
-  --surface: #fcfcfb;
-  --panel: #f1f0ec;
-  --panel-accent: #e4eefa;
+  --surface: #f8fafc;
+  --panel: #f1f5f9;
+  --panel-accent: #e3eff1;
   --card: #ffffff;
-  --text-primary: #0b0b0b;
-  --text-secondary: #52514e;
-  --text-muted: #6b6a65;
-  --border: rgba(0, 0, 0, .12);
-  --border-strong: rgba(0, 0, 0, .3);
-  --link: #1f66c1;
-  --focus: #1f66c1;
-  --series-1: #1f66c1;
-  --rule: #8a8984;
-  --range: #8a8984;
-  --status-good: #0b7a8f;
-  --status-warning: #c27400;
-  --status-critical: #ab1f33;
-  --status-none: #878680;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #556274;
+  --border: rgba(15, 23, 42, .1);
+  --border-strong: rgba(15, 23, 42, .28);
+  --link: #0b5c6e;
+  --focus: #0b5c6e;
+  --series-1: #0f4c5c;
+  --rule: #7b8594;
+  --range: #7b8594;
+  --status-good: #0990a5;
+  --status-warning: #b86e00;
+  --status-critical: #b6202f;
+  --status-none: #8c8577;
+  --chrome: #0f4c5c;
+  --chrome-text: #f1f5f9;
+  --chrome-active: #1d6577;
   --map-casing: #1a1a19;
-  --map-water: #dfe9f3;
-  --shadow-sm: 0 1px 4px rgba(0, 0, 0, .18);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, .15);
+  --map-water: #dde6ea;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .06), 0 1px 3px rgba(15, 23, 42, .08);
+  --shadow-md: 0 4px 14px rgba(15, 23, 42, .12);
 }
+@import "fonts";
 @import "tokens";
 @import "components";

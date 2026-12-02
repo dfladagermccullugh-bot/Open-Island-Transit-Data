@@ -18,27 +18,38 @@ PAGE = """<!DOCTYPE html><html lang="en-US"><head>
 DATASET = '<script type="application/ld+json">{"@type": "Dataset"}</script>'
 
 
-def nav_html(top=None, menu=None) -> str:
-    """A navbar as Quarto 1.11 renders it, with a few links and one menu."""
+def nav_html(top=None) -> str:
+    """A navbar as Quarto 1.11 renders it: a row of links, then the status
+    pill, whose text is markup and is not one of the navbar's pages."""
     top = check_site.NAVBAR if top is None else top
-    name, items = check_site.MENU if menu is None else menu
     links = "".join(
         f'<li class="nav-item"><a class="nav-link" href="./{p}.html"> \n'
-        f'<span class="menu-text">{t}</span></a></li>'
+        f'<span class="menu-text">{t.replace("&", "&amp;")}</span></a></li>'
         for p, t in top
     )
-    entries = "".join(
-        f'<li><a class="dropdown-item" href="./{p}.html">\n'
-        f'<span class="dropdown-text">{t}</span></a></li>'
-        for p, t in items
+    pill = (
+        '<li class="nav-item"><a class="nav-link" href="./quality.html"> \n'
+        '<span class="menu-text"><span class="status-pill">Collecting</span></span></a></li>'
     )
     return (
         '<nav><div class="collapse navbar-collapse" id="navbarCollapse"><ul>'
-        f"{links}"
-        '<li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="#" role="link">\n'
-        f'<span class="menu-text">{name.replace("&", "&amp;")}</span></a>'
-        f'<ul class="dropdown-menu">{entries}</ul></li></ul></div></nav>'
+        f"{links}{pill}</ul></div></nav>"
     )
+
+
+def tabs_html(items=None, cls="docs-nav") -> str:
+    """The row of data and docs tabs (site/_docs-nav.qmd), or the methods and
+    limits pair (site/_docs-pair.qmd)."""
+    items = check_site.DOCS_NAV if items is None else items
+    links = "".join(f'<li><a href="{p}.html">{t.replace("&", "&amp;")}</a></li>' for p, t in items)
+    return f'<nav class="{cls}" aria-label="x"><ul>{links}</ul></nav>'
+
+
+def docs_extra(page: str) -> str:
+    if page not in check_site.DOCS_PAGES:
+        return ""
+    pair = tabs_html(check_site.DOCS_PAIR, "docs-pair") if page in ("methods", "limits") else ""
+    return tabs_html() + pair
 
 
 @pytest.fixture
@@ -48,15 +59,18 @@ def site(tmp_path):
         extra = DATASET + nav_html() if page == "index" else ""
         if page == "methods":
             extra = "".join(f'<h2 id="{a}">x</h2>' for a in check_site.METHOD_ANCHORS)
+        extra += docs_extra(page)
         (tmp_path / f"{page}.html").write_text(PAGE.format(name=page, extra=extra))
     for name in check_site.FILES:
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("x")
     for name in check_site.VENDORED:
-        path = tmp_path / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes((ROOT / "site" / name).read_bytes())
+        copies = [name, f"site_libs/bootstrap/{name}"] if name.endswith(".woff2") else [name]
+        for copy in copies:
+            path = tmp_path / copy
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes((ROOT / "site" / name).read_bytes())
     data = tmp_path / "data"
     (data / "ontime" / "recent.json").write_text(json.dumps({"timepoints": "p__t"}))
     (data / "maps").mkdir()
@@ -192,23 +206,49 @@ def test_the_bundle_holds_what_its_entry_file_lists():
 
 
 def test_the_rendered_navbar_is_read_in_order():
-    top, name, items = check_site.navbar(nav_html())
-    assert top == list(check_site.NAVBAR)
-    assert (name, items) == ("Data & methods", list(check_site.MENU[1]))
+    assert check_site.navbar(nav_html()) == list(check_site.NAVBAR)
 
 
-def test_a_page_moved_out_of_the_menu_or_renamed_is_caught(site):
-    top = [*check_site.NAVBAR[:3], ("ontime", "On time"), check_site.NAVBAR[4]]
-    items = check_site.MENU[1][:-1]
+def test_the_tabs_are_read_in_order():
+    assert check_site.tabs(tabs_html(), "docs-nav") == list(check_site.DOCS_NAV)
+    pair = tabs_html(check_site.DOCS_PAIR, "docs-pair")
+    assert check_site.tabs(pair, "docs-pair") == list(check_site.DOCS_PAIR)
+
+
+def test_a_page_moved_out_of_the_navbar_or_renamed_is_caught(site):
+    top = [*check_site.NAVBAR[:3], ("ontime", "On time"), *check_site.NAVBAR[4:]]
     html = (site / "index.html").read_text()
-    moved = nav_html(top, ("Data & methods", items))
-    (site / "index.html").write_text(html.replace(nav_html(), moved))
+    (site / "index.html").write_text(html.replace(nav_html(), nav_html(top)))
     found = check_site.problems(site)
     assert any(p.startswith("index.html: navbar links are") for p in found)
-    assert any(p.startswith("index.html: navbar menu is") for p in found)
+
+
+def test_a_page_left_out_of_the_tabs_is_caught(site):
+    short = check_site.DOCS_NAV[:-1]
+    for page in check_site.DOCS_PAGES:
+        path = site / f"{page}.html"
+        path.write_text(path.read_text().replace(tabs_html(), tabs_html(short)))
+    found = check_site.problems(site)
+    assert "quality.html: data and docs tabs are" in " ".join(found)
     assert "glossary.html is not in the navbar" in found
 
 
+def test_limits_is_reached_through_the_methods_and_limits_pair(site):
+    path = site / "methods.html"
+    pair = tabs_html(check_site.DOCS_PAIR, "docs-pair")
+    path.write_text(path.read_text().replace(pair, ""))
+    found = check_site.problems(site)
+    assert any(p.startswith("methods.html: methods and limits links are") for p in found)
+
+
 def test_every_page_is_reached_from_the_navbar_or_named_as_off_it():
-    reached = {p for p, _ in check_site.NAVBAR} | {p for p, _ in check_site.MENU[1]}
+    reached = {p for p, _ in (*check_site.NAVBAR, *check_site.DOCS_NAV, *check_site.DOCS_PAIR)}
     assert set(check_site.PAGES) == reached | set(check_site.OFF_NAVBAR)
+
+
+def test_the_font_the_pages_load_is_pinned_too(site):
+    name = next(n for n in check_site.VENDORED if n.endswith(".woff2"))
+    (site / "site_libs" / "bootstrap" / name).write_bytes(b"not the font")
+    assert check_site.problems(site) == [
+        f"site_libs/bootstrap/{name} is not the published file (its SHA-256 differs)"
+    ]

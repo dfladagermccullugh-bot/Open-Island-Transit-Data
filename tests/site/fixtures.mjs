@@ -1,12 +1,12 @@
 // What every site test starts from.
 //
 // The pages load their chart and map libraries from a CDN, map tiles from
-// OpenStreetMap and the collector's status from Supabase. The tests answer
+// CARTO and the collector's status from Supabase. The tests answer
 // all three themselves, so they need no network and give the same result
 // every time:
 //
 //   cdn.jsdelivr.net/npm/<name>@<version>/<file>  ->  node_modules/<name>/<file>
-//   tile.openstreetmap.org                        ->  one gray pixel
+//   *.basemaps.cartocdn.com (the map's tiles)     ->  one gray pixel
 //   the collector's status                        ->  STATUS below
 //
 // A request to any other outside address fails the test, and so does any
@@ -78,7 +78,7 @@ export const test = base.extend({
           headers: {"access-control-allow-origin": "*"},
         });
       }
-      if (url.hostname === "tile.openstreetmap.org") {
+      if (url.hostname.endsWith(".basemaps.cartocdn.com")) {
         return route.fulfill({body: PIXEL, contentType: "image/png"});
       }
       if (url.hostname.endsWith(".supabase.co")) {
