@@ -2,6 +2,41 @@
  "version": 1,
  "repo": "dfladagermccullugh-bot/Open-Island-Transit-Data",
  "versions": {
+  "passio-3610358253be": {
+   "source": "passio",
+   "content_sha256": "3610358253be82b8fdce11181ff4c12c35e4026ec3f6ebdd4fd422f4cf4ebe9d",
+   "files": {
+    "agency.txt": "0a39bd2da09542423aa20f68783f49936254fc1396e3b59b2ccd353dce7668f2",
+    "calendar.txt": "d93ff8fbaa4ece4ebc03bba54f7511902ae5de037f22b943dbd55fdf7062c43e",
+    "routes.txt": "fb3eee683dc2d54c8a85d1a1d28ba88891e250aaeb203b99ea30ab4c9e75fd10",
+    "shapes.txt": "ae7e80dff2a7f17b98abac367c2fd5841eb84144e0ac5766f53ff81494369717",
+    "stop_times.txt": "618385aaebaf7274f9f75cf3c12b8dd905ac4796cff3390294ab6b21bf1e7360",
+    "stops.txt": "d95cb19d562a5d73d027c2bfde6b86b1505ab965f3e2c99337d4fe6b9a07d319",
+    "trips.txt": "85a43b18fc723c3c88f3df21874a26bcfa46bb98a6a9fb4439f43cad030425b1"
+   },
+   "feed_info": {
+    "feed_publisher_name": "Passio Technologies",
+    "feed_publisher_url": "https://passiotech.com",
+    "feed_lang": "en",
+    "feed_contact_email": "support@passiotech.com",
+    "feed_contact_url": "https://passio3.com",
+    "feed_start_date": "20261130",
+    "feed_end_date": "20261231",
+    "feed_version": "20260917"
+   },
+   "first_seen": "2026-12-01T10:15:00.645+00:00",
+   "last_seen": "2026-12-01T16:30:00.952+00:00",
+   "first_day": "2026-12-01",
+   "example": {
+    "release_tag": "raw-2026-12",
+    "file": "static-2026-12-01-passio-27.zip",
+    "sha256": "95ac0bc81ab6d7169ec8133505f74f595d2451600236a0a38b25317437dfa6ca"
+   },
+   "downloads": [
+    27,
+    28
+   ]
+  },
   "passio-9b1efa882037": {
    "source": "passio",
    "content_sha256": "9b1efa882037745402a69eb435f5848330e47dbff45a3f4d15c0c3f2abecb5a9",
@@ -506,6 +541,34 @@
    "missing": [],
    "version": "passio-eb38131abfc0",
    "content_sha256": "eb38131abfc0ac8a9772dfe6a80e5783281d532eb595fd3e01f2be5948905b82"
+  },
+  "27": {
+   "static_fetch_id": 27,
+   "source": "passio",
+   "day": "2026-12-01",
+   "requested_at": "2026-12-01T10:15:00.645+00:00",
+   "release_tag": "raw-2026-12",
+   "file": "static-2026-12-01-passio-27.zip",
+   "sha256": "95ac0bc81ab6d7169ec8133505f74f595d2451600236a0a38b25317437dfa6ca",
+   "complete": true,
+   "problems": [],
+   "missing": [],
+   "version": "passio-3610358253be",
+   "content_sha256": "3610358253be82b8fdce11181ff4c12c35e4026ec3f6ebdd4fd422f4cf4ebe9d"
+  },
+  "28": {
+   "static_fetch_id": 28,
+   "source": "passio",
+   "day": "2026-12-01",
+   "requested_at": "2026-12-01T16:30:00.952+00:00",
+   "release_tag": "raw-2026-12",
+   "file": "static-2026-12-01-passio-28.zip",
+   "sha256": "ac2d40f7952299ce77dd1ac7ea8cb8ad076b0a6a08a6a62433cb7042c590f1d4",
+   "complete": true,
+   "problems": [],
+   "missing": [],
+   "version": "passio-3610358253be",
+   "content_sha256": "3610358253be82b8fdce11181ff4c12c35e4026ec3f6ebdd4fd422f4cf4ebe9d"
   }
  },
  "days": {
@@ -676,6 +739,20 @@
    },
    "crosswalk": "passio-eb38131abfc0__trillium-a4cf6ffeea6a",
    "timepoints": "passio-eb38131abfc0__timetable-2026-09-27-d7e09c5d"
+  },
+  "2026-12-01": {
+   "passio": {
+    "version": "passio-3610358253be",
+    "basis": "complete download that day",
+    "changed_during_day": false
+   },
+   "trillium": {
+    "version": "trillium-a4cf6ffeea6a",
+    "basis": "carried forward from 2026-11-30",
+    "changed_during_day": false
+   },
+   "crosswalk": "passio-3610358253be__trillium-a4cf6ffeea6a",
+   "timepoints": "passio-3610358253be__timetable-2026-09-27-d7e09c5d"
   }
  }
 }
