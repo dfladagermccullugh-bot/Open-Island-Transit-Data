@@ -785,7 +785,7 @@ test.describe("statistics", () => {
 
 test.describe("the Compare page", () => {
   test("explains the one rule between the home page and the comparisons", async ({page}) => {
-    await open(page, "compare");
+    await open(page, "compare", {hash: "#agencies"});
     const block = page.locator(".one-rule");
     await expect(block).toContainText("68% on the home page counts a bus that reaches the end of its trip early as on time.");
     await expect(block).toContainText("64.3% here counts it as early, the way most agencies do.");
@@ -793,7 +793,7 @@ test.describe("the Compare page", () => {
   });
 
   test("shows how big each peer's pooled sample is", async ({page}) => {
-    await open(page, "compare");
+    await open(page, "compare", {hash: "#agencies"});
     const table = page.locator("table", {has: page.locator("caption", {hasText: "The samples of each agency"})});
     const row = table.locator("tr", {hasText: "Skagit Transit"});
     await expect(row).toContainText("December 1, 2026, December 3, 2026");
@@ -807,12 +807,40 @@ test.describe("the Compare page", () => {
 
   test("hides an agency with no figure and waits for the first pooled sample", async ({page}) => {
     await useScenario(page, "compare-before-samples");
-    await open(page, "compare");
+    await open(page, "compare", {hash: "#agencies"});
     const main = page.locator("main");
     await expect(main).toContainText("No sample is pooled yet. The first samples are taken on the next Tuesday or Thursday.");
     await expect(main).toContainText("We left out 6 samples taken on or next to a holiday");
     await expect(main).not.toContainText("Nothing Found Transit");
     await expect(page.locator("tr", {hasText: "Intercity Transit"})).toContainText("0 min early to 5 min late");
+  });
+});
+
+test.describe("the compare tabs", () => {
+  test("open on our routes, and on the other agencies from their address", async ({page, problems}) => {
+    await open(page, "compare");
+    await expect(page.getByRole("tab", {name: "Our routes"})).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#panel-routes")).toBeVisible();
+    await expect(page.locator("#panel-agencies")).toBeHidden();
+    await expect(page.getByRole("region", {name: "Every route, ranked by its share on time"})).toBeVisible();
+    await expect(page.locator("#panel-routes figure svg[aria-description]").first()).toHaveAttribute("aria-description", /Route 60: \d+% on time/);
+    await open(page, "compare", {hash: "#agencies"});
+    await expect(page.getByRole("tab", {name: "Other agencies"})).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#panel-agencies")).toBeVisible();
+    await expect(page.locator("#panel-routes")).toBeHidden();
+    await expectClean(page, problems);
+  });
+
+  test("switch with a click or the arrow keys, and say so in the address", async ({page}, info) => {
+    desktopOnly({}, info);
+    await open(page, "compare");
+    await page.getByRole("tab", {name: "Other agencies"}).click();
+    await expect(page).toHaveURL(/compare\.html#agencies$/);
+    await expect(page.locator("#panel-agencies")).toBeVisible();
+    await page.getByRole("tab", {name: "Other agencies"}).focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.getByRole("tab", {name: "Our routes"})).toBeFocused();
+    await expect(page.locator("#panel-routes")).toBeVisible();
   });
 });
 

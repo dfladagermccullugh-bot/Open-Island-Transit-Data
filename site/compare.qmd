@@ -1,8 +1,83 @@
 ---
 description: "How Island Transit's buses compare with Skagit Transit's and Intercity Transit's, timed the same way."
-title: "Compared with other bus systems"
-subtitle: "Two Washington neighbors, timed the same way as ours"
+pagetitle: "Compare"
 ---
+
+::: {.page-head}
+[Comparisons]{.eyebrow}
+
+# Compare
+
+[Island Transit's routes side by side, and Island Transit beside two Washington neighbors, timed the same way.]{.lede}
+:::
+
+```{=html}
+<div class="chips tabbar" role="tablist" aria-label="What to compare">
+  <button type="button" role="tab" class="chip" id="tab-routes" aria-controls="panel-routes" aria-selected="true">Our routes</button>
+  <button type="button" role="tab" class="chip" id="tab-agencies" aria-controls="panel-agencies" aria-selected="false" tabindex="-1">Other agencies</button>
+</div>
+```
+
+:::: {#panel-routes .tab-panel role="tabpanel" aria-labelledby="tab-routes"}
+## Our routes, head to head {#routes}
+
+Each route's share of departures on time against how late its buses
+typically leave, over the same days as the route tables. A route up and to
+the left is on time more often and runs closer to the timetable.
+
+::: {.slot-chart}
+```{ojs}
+//| echo: false
+guard(() => {
+  const all = recent?.overall?.on_time_share_of_observed;
+  const rows = Object.entries(recent?.routes ?? {})
+    .map(([id, r]) => ({...r, route_id: id, title: routeTitle(r), share: r.observed >= MIN_OBSERVED ? r.on_time_share_of_observed : null,
+      late: r.deviation_s_median == null ? null : r.deviation_s_median / 60}))
+    .filter(r => r.share != null && r.late != null)
+    .map(r => ({...r, band: band(r.share, r.observed)}));
+  if (rows.length === 0) return emptyNote("unavailable", "The route comparison");
+  const filled = rows.filter(r => r.band.shape !== "ring");
+  return ch.figure({
+    title: "On time against typical delay, every route",
+    note: `Each mark is one route, in its band's shape. The dashed line is all buses, ${pct(all)}. Routes with fewer than ${MIN_OBSERVED} departures timed are left out.`,
+    chart: ch.responsive((width, narrow) => Plot.plot({
+      ariaLabel: "Share of departures on time against typical departure delay, one mark per route",
+      ariaDescription: rows.map(r => `${r.title}: ${pct(r.share)} on time, typically ${lateness(r.deviation_s_median)}`).join("; "),
+      style: {background: "transparent", fontSize: "12px", overflow: "visible"},
+      width, height: narrow ? 320 : 380, marginLeft: 48, marginBottom: 40, marginRight: 24,
+      x: {label: "Typical departure, minutes late", grid: true, nice: true},
+      y: {label: "On time", grid: true, domain: [0, 1], tickFormat: v => pct(v)},
+      marks: [
+        all != null ? Plot.ruleY([all], {stroke: "var(--rule)", strokeDasharray: "4 3"}) : null,
+        Plot.dot(filled, {x: "late", y: "share", r: 7, symbol: d => d.band.shape, fill: d => d.band.color, stroke: "var(--surface)", strokeWidth: 1.5}),
+        narrow ? null : Plot.text(rows, {x: "late", y: "share", text: d => d.short_name || d.title, dy: -13, fill: "currentColor"}),
+        Plot.tip(rows, Plot.pointer({x: "late", y: "share", title: d => `${d.title}\n${pct(d.share)} on time\nTypically ${lateness(d.deviation_s_median)}\n${count(d.observed)} timed`})),
+      ],
+    }), {height: 380}),
+    tableLabel: "Show the routes as a table",
+    table: ranking(rows, "The routes in the chart, with their figures"),
+    methods: "on-time-performance",
+  });
+}, "The route comparison")
+```
+:::
+
+## Head-to-head ranking
+
+```{ojs}
+//| echo: false
+guard(() => {
+  const rows = Object.entries(recent?.routes ?? {}).filter(([, r]) => r.observed > 0)
+    .map(([id, r]) => ({...r, route_id: id, title: routeTitle(r), share: r.observed >= MIN_OBSERVED ? r.on_time_share_of_observed : null,
+      band: band(r.observed >= MIN_OBSERVED ? r.on_time_share_of_observed : null, r.observed)}));
+  if (!rows.length) return emptyNote("unavailable", "The ranking");
+  return html`${ranking(rows)}<p class="note">Over the ${recent.days} days with service to ${longDate(recent.last_service_date)}. Early means more than 1 minute early; late, more than 5 minutes late.</p>`;
+}, "The ranking")
+```
+::::
+
+:::: {#panel-agencies .tab-panel role="tabpanel" aria-labelledby="tab-agencies"}
+## Other agencies {#agencies}
 
 Bus agencies don't all mean the same thing by "on time." One counts a bus up
 to 5 minutes late, another only up to 3, and some time arrivals while others
@@ -15,11 +90,24 @@ their buses with our own method and our own rule.
 ```{ojs}
 //| echo: false
 //| output: false
-import {json, pct, count, longDate, emptyNote, guard, h, hourLabel, plural} from "./lib.js"
+import {json, pct, count, longDate, emptyNote, guard, h, hourLabel, plural, band, bandIcon, routeTitle, lateness, MIN_OBSERVED} from "./lib.js"
 import {makeCharts} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
 cmp = json("data/compare/summary.json")
+recent = json("data/ontime/recent.json")
+// The routes ranked best to worst: on time, typical delay, timed, early, late.
+ranking = (rows, caption = "Every route, ranked by its share on time") => ch.table([...rows].sort((a, b) => (b.share ?? -1) - (a.share ?? -1)), {
+  caption,
+  columns: [
+    {key: "title", label: "Route", format: (v, r) => h("a", {href: `routes.html#${encodeURIComponent(r.short_name ? r.short_name.toLowerCase() : r.route_id)}`}, v)},
+    {key: "share", label: "On time", align: "right", format: (v, r) => h("span", {class: "rank-fig"}, bandIcon(r.band), v == null ? "too few" : pct(v)), sortValue: r => r.share ?? -1},
+    {key: "deviation_s_median", label: "Typical delay", align: "right", format: v => lateness(v)},
+    {key: "observed", label: "Timed", align: "right", format: count},
+    {key: "early_share_of_observed", label: "Early", align: "right", format: v => pct(v)},
+    {key: "late_share_of_observed", label: "Late", align: "right", format: v => pct(v)},
+  ],
+})
 it = cmp?.island_transit ?? null
 pool = p => p?.our_method_on_their_feed ?? null
 sampled = p => pool(p)?.on_time_share != null
@@ -173,3 +261,40 @@ mornings, evenings and weekends. Each agency picks its own timepoints, and
 routes on a small island run under different conditions than routes in a
 city. Treat the figures as a fair check on how Island Transit's buses keep
 time next to its neighbors, not as a ranking.
+::::
+
+```{=html}
+<script>
+// The two tabs: "Our routes" first, "Other agencies" when the address says
+// #agencies (or names a part of that tab). Without this script both show.
+(() => {
+  const tabs = [...document.querySelectorAll('.tabbar [role="tab"]')];
+  const panels = tabs.map(t => document.getElementById(t.getAttribute("aria-controls")));
+  const show = (i, focus = false) => {
+    tabs.forEach((t, k) => {
+      t.setAttribute("aria-selected", k === i ? "true" : "false");
+      t.tabIndex = k === i ? 0 : -1;
+      panels[k].hidden = k !== i;
+    });
+    if (focus) tabs[i].focus();
+  };
+  const fromHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id && document.getElementById(id);
+    return target && panels[1].contains(target) ? 1 : 0;
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => {
+      show(i);
+      history.replaceState(history.state, "", i === 1 ? "#agencies" : location.pathname + location.search);
+    });
+    t.addEventListener("keydown", e => {
+      const k = e.key === "ArrowRight" ? (i + 1) % tabs.length : e.key === "ArrowLeft" ? (i + tabs.length - 1) % tabs.length : null;
+      if (k != null) { e.preventDefault(); show(k, true); }
+    });
+  });
+  addEventListener("hashchange", () => show(fromHash()));
+  show(fromHash());
+})();
+</script>
+```

@@ -16,7 +16,9 @@ writes, under ``<site data folder>/views/``:
   with their scheduled and inferred times, for the trip view;
 - ``routes/<route id>.json``: for each route, the same departures counted by
   day type, by hour, by minutes from the schedule and by stop for each
-  direction (the trip's first and last timed stops), for the route page.
+  direction (the trip's first and last timed stops), for the route page;
+- ``trends/hour-weekday.json``: all departures by day of the week and hour,
+  for the heatmap on the Trends page.
 
 All of it is counted under the on-time rule of ``pipeline/events/ontime.py``;
 nothing here is a new definition.
@@ -281,6 +283,36 @@ def _median(values: list[float]) -> float | None:
     return round(m, 2) if m is not None else None
 
 
+def trend_view(stops: dict[str, list[list[Any]]]) -> dict[str, Any]:
+    """The stop views' departures by day of the week (0 is Monday) and the
+    hour they were due, for the heatmap on the Trends page."""
+    from datetime import date
+
+    cells: dict[int, dict[int, list[list[Any]]]] = defaultdict(lambda: defaultdict(list))
+    for rows in stops.values():
+        for r in rows:
+            if r[3]:
+                cells[date.fromisoformat(r[0]).weekday()][int(r[3][:2])].append(r)
+    return {
+        "weekdays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        "cells": {
+            str(w): {str(hr): _counts(rows) for hr, rows in sorted(by_hour.items())}
+            for w, by_hour in sorted(cells.items())
+        },
+    }
+
+
+def check_trend(data: Path, days: list[str], trend: dict[str, Any]) -> list[str]:
+    """The heatmap's cells add up to the day files' totals."""
+    want = {"scheduled": 0, "observed": 0, "on_time": 0}
+    for d in days:
+        day = json.loads((data / "ontime" / "days" / f"{d}.json").read_text())
+        for k in want:
+            want[k] += day[k]
+    got = {k: sum(c[k] for hours in trend["cells"].values() for c in hours.values()) for k in want}
+    return [f"heatmap {k}: {got[k]}, day files {want[k]}" for k in want if got[k] != want[k]]
+
+
 def check_routes(data: Path, days: list[str], routes: dict[str, Any]) -> list[str]:
     """Every route's scheduled, timed and on-time departures equal the sum of
     ``by_route`` in the day files of the same days."""
@@ -432,7 +464,12 @@ def main(argv: list[str] | None = None) -> int:
     index, stops, trips = build(args.data, files, args.trip_days)
     names = {s["stop_id"]: s["name"] for s in index["stops"]}
     routes = route_views(stops, names)
-    problems = check(args.data, files, stops) + check_routes(args.data, sorted(files), routes)
+    trend = trend_view(stops)
+    problems = (
+        check(args.data, files, stops)
+        + check_routes(args.data, sorted(files), routes)
+        + check_trend(args.data, sorted(files), trend)
+    )
     for p in problems:
         print(f"PROBLEM {p}", file=sys.stderr)
     if problems:
@@ -450,6 +487,10 @@ def main(argv: list[str] | None = None) -> int:
             {"service_date": d, "columns": ["stop_sequence", "stop_id", "is_timepoint",
              "scheduled_arrival", "arrival", "scheduled_departure", "departure", "report_source"],
              "trips": per_trip}) + "\n")  # fmt: skip
+    (views / "trends").mkdir(parents=True, exist_ok=True)
+    (views / "trends" / "hour-weekday.json").write_text(
+        json.dumps({"days": sorted(files), **trend}, separators=(",", ":")) + "\n"
+    )
     (views / "routes").mkdir(parents=True, exist_ok=True)
     for route, view in routes.items():
         (views / "routes" / f"{route}.json").write_text(

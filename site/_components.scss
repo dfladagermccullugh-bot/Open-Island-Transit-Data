@@ -96,9 +96,9 @@ h1, h2, h3 { letter-spacing: -.015em; }
 // Cards side by side on a desk, one under another on a phone.
 .bento { display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); margin: var(--sp-5) 0; }
 .bento > * { min-width: 0; }
-.bento.two-one { grid-template-columns: 2fr 1fr; }
-.bento.one-two { grid-template-columns: 1fr 2fr; }
-@media (max-width: 900px) { .bento.two-one, .bento.one-two { grid-template-columns: 1fr; } }
+.bento.two-one { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.bento.one-two { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+@media (max-width: 900px) { .bento.two-one, .bento.one-two { grid-template-columns: minmax(0, 1fr); } }
 
 // --- data and docs tabs --------------------------------------------------------
 // A row of tabs across the six data and docs pages (_docs-nav.qmd), and a pair
@@ -368,7 +368,7 @@ h3.chart-title { margin: var(--sp-4) 0 var(--sp-1); }
 
 // --- tables ------------------------------------------------------------------------
 .table-wrap { margin: var(--sp-2) 0 var(--sp-4); }
-.table-scroll { overflow-x: auto; max-width: 100%; }
+.table-scroll { overflow-x: auto; max-width: 100%; position: relative; }
 .data-table { border-collapse: collapse; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; width: auto; max-width: none; }
 .data-table.wide { width: 100%; }
 .data-table :is(th, td) { padding: var(--sp-2) var(--sp-3); text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); max-width: 28rem; }
@@ -677,3 +677,42 @@ details.more.sure p { max-width: 38rem; }
 .hour-strip .hour-label { font-size: var(--fs-xs); color: var(--text-secondary); white-space: nowrap; overflow: visible; }
 .slot-directory:not(:has(.stop-dir, .empty)) { min-height: 46rem; }
 .slot-stop-summary:not(:has(.stop-summary, .empty)) { min-height: 26rem; }
+
+// --- trends page (plan of December 2, A5) ---------------------------------------
+.slot-trend-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); align-items: center; margin: var(--sp-3) 0; }
+.slot-trend-chips .chips { padding: 0; }
+.three-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.slot-trend-cards:not(:has(.three-cards, .empty)) { min-height: 13.5rem; }
+@media (max-width: 640px) { .slot-trend-cards:not(:has(.three-cards, .empty)) { min-height: calc(3 * 10.25rem + 2 * var(--sp-5)); } }
+// No wrapper margin of Quarto's inside the slot, so the space held and the
+// cards' height are the same.
+.slot-trend-cards :is(.cell, .cell-output, .cell-output-display) { margin: 0 !important; }
+.slot-trend-chips:not(:has(button)) { min-height: 2.4rem; }
+@media (max-width: 640px) { .slot-trend-chips:not(:has(button)) { min-height: 10.6rem; } }
+.mini-card .spark { flex: none; }
+.stacked-charts { display: grid; gap: var(--sp-2); }
+.trend-bottom { align-items: start; }
+.trend-bottom .card h2 { margin-top: 0; font-size: var(--fs-lg); }
+// The hour by weekday table: each cell tinted by its band, its figure in the
+// text color (a tint keeps the contrast of the words).
+.heatmap :is(th, td) { padding: var(--sp-1) var(--sp-2); text-align: center; white-space: nowrap; }
+.heatmap td.heat { background: color-mix(in srgb, var(--band) 24%, var(--card)); border: 2px solid var(--card); font-variant-numeric: tabular-nums; }
+.heatmap td.heat.band-none { background: var(--panel); color: var(--text-secondary); }
+.route-rank { list-style: none; padding: 0; margin: 0; }
+.route-rank li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--sp-3); padding: var(--sp-2) 0; border-top: 1px solid var(--border); max-width: none; }
+.route-rank .rank-fig { font-weight: 700; text-align: right; white-space: nowrap; }
+.route-rank .rank-fig .band-icon { margin-right: .3em; }
+.route-rank li > .note { grid-column: 2; text-align: right; }
+// The three cards keep the height held for them, so the chart under them does
+// not move when they arrive (they can grow, never shrink below it).
+@media (min-width: 641px) { .slot-trend-cards .three-cards .mini-card { min-height: 13.5rem; } }
+@media (max-width: 640px) { .slot-trend-cards .three-cards .mini-card { min-height: 10.25rem; } }
+.slot-trend-cards .three-cards { margin: 0; }
+
+// --- compare page (plan of December 2, A6) ---------------------------------------
+.tabbar { padding: 0; margin: var(--sp-3) 0 var(--sp-4); }
+.tabbar .chip[aria-selected="true"] { background: var(--chrome); border-color: var(--chrome); color: #ffffff; }
+.tab-panel[hidden] { display: none; }
+.tab-panel > h2:first-child { margin-top: var(--sp-4); }
+.rank-fig { white-space: nowrap; font-weight: 600; }
+.rank-fig .band-icon { margin-right: .3em; }

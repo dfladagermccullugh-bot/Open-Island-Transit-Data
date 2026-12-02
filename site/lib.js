@@ -495,6 +495,27 @@ export function islandAt(lon, lat) {
   return inside([lon, lat], CAMANO) ? "Camano" : "Whidbey";
 }
 
+// A row of buttons working as one choice, for filters above a chart: the
+// pressed one says so to screen readers (aria-pressed). `options` is
+// [[value, label], ...]. The element's value is the pressed option's value,
+// and it fires "input" when it changes, as Observable's inputs do.
+export function chipGroup(options, {label, value = options[0]?.[0]} = {}) {
+  const group = h("div", {class: "chips", role: "group", "aria-label": label});
+  let current = value;
+  for (const [v, text] of options) {
+    const b = h("button", {type: "button", class: "chip", "aria-pressed": v === current ? "true" : "false", "data-value": v}, text);
+    b.addEventListener("click", () => {
+      if (current === v) return;
+      current = v;
+      for (const o of group.querySelectorAll("button")) o.setAttribute("aria-pressed", o === b ? "true" : "false");
+      group.dispatchEvent(new Event("input", {bubbles: true}));
+    });
+    group.append(b);
+  }
+  Object.defineProperty(group, "value", {get: () => current, set: v => { current = v; }});
+  return group;
+}
+
 export const SERIES = "var(--series-1)";
 
 // --- period switch --------------------------------------------------------------

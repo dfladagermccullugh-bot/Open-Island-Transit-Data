@@ -1,8 +1,15 @@
 ---
 description: "How often Island Transit's buses left on time, day by day and hour by hour, and how the figures are checked."
-title: "Trends"
-subtitle: "The whole system, by hour, day, week or month"
+pagetitle: "Trends"
 ---
+
+::: {.page-head}
+[System-wide reliability trends]{.eyebrow}
+
+# Trends
+
+[The whole system, by hour, day, week or month.]{.lede}
+:::
 
 ::: {.method-note}
 We calculate these figures ourselves from the buses' live locations, so they
@@ -13,7 +20,7 @@ how, and [Routes](routes.qmd) shows one route at a time.
 ```{ojs}
 //| echo: false
 //| output: false
-import {csv, json, pct, num, count, unit, band, lateness, longDate, hourLabel, plural, serviceDays, recentDays, withDates, showAllToggle, bandLegend, emptyNote, guard, h, MIN_OBSERVED, REPO_URL, DATA_URL, DATA_RAW_URL, RELEASES_URL, periodInput, periodName} from "./lib.js"
+import {csv, json, pct, num, count, unit, band, bandIcon, lateness, longDate, hourLabel, plural, serviceDays, recentDays, withDates, showAllToggle, bandLegend, emptyNote, guard, h, MIN_OBSERVED, REPO_URL, DATA_URL, DATA_RAW_URL, RELEASES_URL, periodInput, periodName, chipGroup, sparkline, routeTitle, routeSub} from "./lib.js"
 import {makeCharts, splitLegend} from "./charts.js"
 import {Plot, d3} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -26,6 +33,178 @@ periods = json("data/ontime/periods.json")
 // The daily table lists the day but its detail file did not load.
 noDetail = () => days.length === 0 ? emptyNote("no-days") : emptyNote("unavailable", `The details for ${longDate(latestDate)}`)
 ```
+
+```{ojs}
+//| echo: false
+//| output: false
+headline = json("data/ontime/headline.json")
+recent = json("data/ontime/recent.json")
+heat = json("data/views/trends/hour-weekday.json")
+```
+
+::: {.slot-trend-chips}
+```{ojs}
+//| echo: false
+// Which days the cards and the daily chart count. "Last 90 days" appears
+// once there are 90 days with service.
+viewof range = chipGroup([["28", "Last 28 days"], ...(days.length >= 90 ? [["90", "Last 90 days"]] : []),
+  ["all", `All time (since ${longDate(days[0]?.day ?? null) || "the start"})`]], {label: "Days counted"})
+```
+
+```{ojs}
+//| echo: false
+viewof service = chipGroup([["all", "All service"], ["weekday", "Weekdays only"], ["weekend", "Weekends only"]], {label: "Which days of the week"})
+```
+:::
+
+```{ojs}
+//| echo: false
+//| output: false
+// The service days picked: the last 28 or 90 of them, or all, then only
+// weekdays or weekends. Shares are pooled from the counts.
+picked = {
+  const last = range === "all" ? days : days.slice(-Number(range));
+  const dow = d => d.date.getUTCDay();
+  return last.filter(d => service === "all" || (service === "weekend") === (dow(d) === 0 || dow(d) === 6));
+}
+pooled = {
+  const sum = k => picked.reduce((a, d) => a + (d[k] ?? 0), 0);
+  const observed = sum("observed");
+  return {observed, on_time: sum("on_time"), scheduled: sum("scheduled"), share: observed ? sum("on_time") / observed : null};
+}
+```
+
+::: {.slot-trend-cards}
+```{ojs}
+//| echo: false
+guard(() => {
+  if (picked.length === 0) return emptyNote("unavailable", "The figures for those days");
+  const rated = picked.filter(d => d.observed >= MIN_OBSERVED && d.on_time_share_of_observed != null);
+  const best = rated.reduce((a, d) => (a == null || d.on_time_share_of_observed > a.on_time_share_of_observed ? d : a), null);
+  const worst = rated.reduce((a, d) => (a == null || d.on_time_share_of_observed < a.on_time_share_of_observed ? d : a), null);
+  const span = picked.length === 1 ? `on ${longDate(picked[0].day)}` : `over ${picked.length} days with service, ${longDate(picked[0].day)} to ${longDate(picked.at(-1).day)}`;
+  const need = headline?.previous_needs_service_days;
+  const change = range === "28" && service === "all" && headline?.change_points != null
+    ? `${Math.abs(headline.change_points).toFixed(1)} points ${headline.change_points >= 0 ? "higher" : "lower"} than the 28 days before`
+    : `A change from the days before needs ${need ?? 56} days with service; there are ${days.length} so far.`;
+  const day = d => d == null ? "–" : d.date.toLocaleDateString("en-US", {weekday: "long", month: "long", day: "numeric", timeZone: "UTC"});
+  return html`<div class="bento three-cards">
+    <div class="card mini-card"><span class="eyebrow">On time, days picked</span>
+      <p class="mini-big">${pct(pooled.share)} ${sparkline(picked.map(d => d.on_time_share_of_observed))}</p>
+      <p class="note">${count(pooled.on_time)} of ${count(pooled.observed)} departures timed ${span}.</p>
+      <p class="note">${change}</p></div>
+    <div class="card mini-card"><span class="eyebrow">Best service day</span>
+      <p class="mini-big">${best ? pct(best.on_time_share_of_observed) : "–"}</p>
+      <p class="note">${best ? `${day(best)} (${count(best.observed)} timed)` : "No day has enough departures timed."}</p></div>
+    <div class="card mini-card"><span class="eyebrow">Lowest service day</span>
+      <p class="mini-big">${worst ? pct(worst.on_time_share_of_observed) : "–"}</p>
+      <p class="note">${worst ? `${day(worst)} (${count(worst.observed)} timed)` : "No day has enough departures timed."}</p></div>
+  </div>`;
+}, "The trend figures")
+```
+:::
+
+::: {.slot-chart}
+```{ojs}
+//| echo: false
+// Each day's share on time, against the share for all the days picked
+// (dashed), with the departures timed each day under it.
+guard(() => {
+  if (picked.length < 2) return html`<p class="empty">A day-by-day line appears once two days with service are picked.</p>`;
+  const rows = picked;
+  const fmt = d => d.toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "UTC"});
+  return ch.figure({
+    title: "Daily on-time performance",
+    note: `The line is each day's share of departures on time; the dashed line is all the days picked, ${pct(pooled.share)}. The bars under it count the departures timed each day.`,
+    chart: ch.responsive(width => {
+      const wrap = h("div", {class: "stacked-charts"});
+      wrap.append(Plot.plot({
+        ariaLabel: "Share of departures on time, each day picked", style: {background: "transparent", fontSize: "12px", overflow: "visible"},
+        width, height: 220, marginLeft: 48, marginBottom: 24,
+        x: {type: "utc", label: null, tickFormat: fmt, ticks: Math.min(6, rows.length)},
+        y: {label: "On time", grid: true, domain: [0, 1], tickFormat: v => pct(v)},
+        marks: [
+          pooled.share != null ? Plot.ruleY([pooled.share], {stroke: "var(--rule)", strokeDasharray: "4 3"}) : null,
+          Plot.lineY(rows, {x: "date", y: "on_time_share_of_observed", stroke: "var(--series-1)", strokeWidth: 2}),
+          Plot.dot(rows, {x: "date", y: "on_time_share_of_observed", r: 3, fill: "var(--series-1)"}),
+          Plot.tip(rows, Plot.pointerX({x: "date", y: "on_time_share_of_observed",
+            title: d => `${longDate(d.day)}\n${pct(d.on_time_share_of_observed, 1)} on time\n${count(d.observed)} departures timed`})),
+        ],
+      }));
+      wrap.append(Plot.plot({
+        ariaLabel: "Departures timed each day picked", style: {background: "transparent", fontSize: "12px", overflow: "visible"},
+        width, height: 110, marginLeft: 48, marginBottom: 30,
+        x: {type: "utc", label: null, tickFormat: fmt, ticks: Math.min(6, rows.length)},
+        y: {label: "Timed", grid: true, ticks: 3},
+        marks: [Plot.rectY(rows, {x1: d => new Date(+d.date - 2.9e7), x2: d => new Date(+d.date + 2.9e7), y: "observed", fill: "var(--range)", fillOpacity: 0.6})],
+      }));
+      return wrap;
+    }, {height: 340}),
+    tableLabel: "Show the days as a table",
+    table: ch.table([...rows].reverse(), {
+      caption: "On time and departures timed, each day picked",
+      columns: [
+        {key: "day", label: "Service day", format: v => longDate(v)},
+        {key: "on_time_share_of_observed", label: "On time", align: "right", format: v => pct(v, 1)},
+        {key: "observed", label: "Timed", align: "right", format: count},
+        {key: "scheduled", label: "Scheduled", align: "right", format: count},
+      ],
+    }),
+    methods: "on-time-performance",
+  });
+}, "The daily chart")
+```
+:::
+
+::::: {.bento .two-one .trend-bottom}
+:::: {.card}
+## On time by hour and day of the week
+
+```{ojs}
+//| echo: false
+// From the departures of the last 28 days with service (the stop views),
+// whatever the buttons above say.
+guard(() => {
+  const cells = heat?.cells;
+  if (!cells || !Object.keys(cells).length) return emptyNote("unavailable", "This table");
+  const hoursSeen = [...new Set(Object.values(cells).flatMap(c => Object.keys(c).map(Number)))].sort((a, b) => a - b);
+  const rowsW = Object.keys(cells).map(Number).sort((a, b) => a - b);
+  const cell = c => {
+    if (!c || c.observed < MIN_OBSERVED) return html`<td class="heat band-none"><span class="visually-hidden">too few timed</span><span aria-hidden="true">–</span></td>`;
+    const s = c.on_time / c.observed, b = band(s, c.observed);
+    return html`<td class="heat band-${b.key}">${pct(s)}</td>`;
+  };
+  return html`<div class="table-scroll" tabindex="0" role="region" aria-label="On time by hour and day of the week">
+    <table class="data-table heatmap"><caption class="visually-hidden">Share of departures on time by day of the week and the hour they were due</caption>
+    <thead><tr><th scope="col">Day</th>${hoursSeen.map(hr => html`<th scope="col" class="num">${hourLabel(hr)}</th>`)}</tr></thead>
+    <tbody>${rowsW.map(w => html`<tr><th scope="row">${heat.weekdays[w]}</th>${hoursSeen.map(hr => cell(cells[w]?.[hr]))}</tr>`)}</tbody>
+    </table></div>
+    <p class="note">From the ${heat.days.length} days with service to ${longDate(heat.days.at(-1))}. A dash marks fewer than ${MIN_OBSERVED} departures timed.</p>`;
+}, "This table")
+```
+::::
+
+:::: {.card}
+## Routes, best to worst
+
+```{ojs}
+//| echo: false
+guard(() => {
+  const routes = Object.entries(recent?.routes ?? {}).map(([id, r]) => ({...r, route_id: id})).filter(r => r.observed > 0);
+  if (!routes.length) return emptyNote("unavailable", "The routes");
+  const rows = routes.map(r => ({...r, share: r.observed >= MIN_OBSERVED ? r.on_time_share_of_observed : null}))
+    .sort((a, b) => (b.share ?? -1) - (a.share ?? -1));
+  return html`<ol class="route-rank">${rows.map(r => {
+    const b = band(r.share, r.observed);
+    return html`<li><span class="rank-name"><a href="routes.html#${encodeURIComponent(r.short_name ? r.short_name.toLowerCase() : r.route_id)}">${routeTitle(r)}</a> <span class="note">${routeSub(r) ?? ""}</span></span>
+      <span class="rank-fig">${bandIcon(b)}${r.share == null ? "too few timed" : `${pct(r.share)} on time`}</span>
+      <span class="note">${count(r.observed)} timed</span></li>`;
+  })}</ol>
+  <p class="note">Over the route tables' ${recent.days} days with service, to ${longDate(recent.last_service_date)}.</p>`;
+}, "The routes")
+```
+::::
+:::::
 
 ## Over time
 

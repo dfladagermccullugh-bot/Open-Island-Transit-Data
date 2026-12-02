@@ -144,6 +144,10 @@ def test_route_views_add_up_to_the_day_files_and_to_the_stops(tmp_path, replay, 
             assert sum(b["minutes_late"]["counts"]) == b["observed"]
         assert sum(s["scheduled"] for d in r["directions"] for s in d["stops"]) == r["scheduled"]
 
+    trend = json.loads((out / "views" / "trends" / "hour-weekday.json").read_text())
+    for k in ("scheduled", "observed", "on_time"):
+        assert sum(c[k] for hours in trend["cells"].values() for c in hours.values()) == want[k]
+
     # A route figure that no longer matches the day files stops the build.
     files = site_views.stop_event_files(data, releases)
     _, stops, _ = site_views.build(data, files)
