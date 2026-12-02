@@ -13,11 +13,18 @@ writes, under ``<site data folder>/views/``:
   when we could not time it), what happened (``observed`` or the reason
   there is no time) and which reports timed it (``report_source``);
 - ``trips/<date>.json``: for the last 7 service days, every trip's stops
-  with their scheduled and inferred times, for the trip view.
+  with their scheduled and inferred times, for the trip view;
+- ``routes/<route id>.json``: for each route, the same departures counted by
+  day type, by hour, by minutes from the schedule and by stop for each
+  direction (the trip's first and last timed stops), for the route page.
+
+All of it is counted under the on-time rule of ``pipeline/events/ontime.py``;
+nothing here is a new definition.
 
 These files are part of the built site only, not the data branch, so the
 branch does not grow with them. The counts are checked against
-``by_route_stop`` in the on-time day files; a difference stops the build.
+``by_route_stop`` and ``by_route`` in the on-time day files; a difference
+stops the build.
 """
 
 from __future__ import annotations
@@ -128,6 +135,7 @@ def build(
             routes[e["stop_id"]].add(e["route_id"])
         if d in keep_trips:
             trips[d] = dict(per_trip)
+    where = _positions(data)
     index = {
         "days": sorted(files),
         "columns": [
@@ -146,6 +154,11 @@ def build(
                     "name": names.get(s, s),
                     "routes": sorted(routes[s]),
                     "departures": len(rows),
+                    # Since the plan of December 2 (A4): the stop's figures,
+                    # so the directory needs no file per stop, and where it
+                    # is (from the route map), so the page can tell the island.
+                    **_counts(rows),
+                    **where.get(s, {}),
                 }
                 for s, rows in stops.items()
             ),
@@ -153,6 +166,137 @@ def build(
         ),
     }
     return index, dict(stops), trips
+
+
+def _positions(data: Path) -> dict[str, dict[str, float]]:
+    """Stop id -> {lon, lat} from the route map of the current timetable
+    (``maps/<recent.timepoints>.json``), or nothing when it is missing."""
+    try:
+        key = json.loads((data / "ontime" / "recent.json").read_text())["timepoints"]
+        stops = json.loads((data / "maps" / f"{key}.json").read_text())["timepoint_stops"]
+    except (OSError, KeyError, TypeError, ValueError):
+        return {}
+    return {s["stop_id"]: {"lon": s["lon"], "lat": s["lat"]} for s in stops}
+
+
+RESULTS = ("on_time", "early", "late")
+
+
+def _counts(rows: list[list[Any]]) -> dict[str, int]:
+    """Scheduled, timed, on time, early and late among stop-view rows
+    ``[date, route, trip, scheduled, minutes_late, result, source]``."""
+    c = {"scheduled": len(rows), "observed": 0, "on_time": 0, "early": 0, "late": 0}
+    for r in rows:
+        if r[5] in RESULTS:
+            c["observed"] += 1
+            c[r[5]] += 1
+    return c
+
+
+def day_type(day: str) -> str:
+    """ "weekday", "saturday" or "sunday" for a service date."""
+    from datetime import date
+
+    w = date.fromisoformat(day).weekday()
+    return "saturday" if w == 5 else "sunday" if w == 6 else "weekday"
+
+
+# Minutes from the schedule, in one-minute bins from 5 early to 20 late; the
+# ends hold everything beyond them.
+HIST_FROM, HIST_TO = -5, 20
+
+
+def route_views(stops: dict[str, list[list[Any]]], names: dict[str, str]) -> dict[str, Any]:
+    """Route id -> its view: the stop views' departures regrouped by route.
+
+    A trip's direction is named by its first and last timed stops, ordered
+    by their scheduled times; trips of a route that share both make one
+    direction. Departures keep the result the stop views give them."""
+    per_route: dict[str, list[tuple[str, list[Any]]]] = defaultdict(list)
+    ends: dict[tuple[str, str], list[tuple[str, str]]] = defaultdict(list)
+    for sid, rows in stops.items():
+        for r in rows:
+            per_route[r[1]].append((sid, r))
+            ends[(r[0], r[2])].append((r[3] or "", sid))
+    direction = {k: (min(v)[1], max(v)[1]) for k, v in ends.items()}
+    out = {}
+    for route, items in sorted(per_route.items()):
+        by_type: dict[str, list[list[Any]]] = defaultdict(list)
+        by_hour: dict[int, list[list[Any]]] = defaultdict(list)
+        groups: dict[tuple[str, str], dict[str, list[list[Any]]]] = defaultdict(
+            lambda: defaultdict(list)
+        )
+        for sid, r in items:
+            by_type[day_type(r[0])].append(r)
+            if r[3]:
+                by_hour[int(r[3][:2])].append(r)
+            groups[direction[(r[0], r[2])]][sid].append(r)
+        dirs = []
+        for (first, last), by_stop in sorted(
+            groups.items(), key=lambda kv: -sum(map(len, kv[1].values()))
+        ):
+            order = sorted(
+                by_stop,
+                key=lambda sid: sorted(x[3] or "" for x in by_stop[sid])[len(by_stop[sid]) // 2],
+            )
+
+            dirs.append({
+                "from": names.get(first, first), "to": names.get(last, last),
+                "stops": [_stop_figures(sid, names, by_stop[sid]) for sid in order],
+            })  # fmt: skip
+        out[route] = {
+            "route_id": route,
+            **_summary([r for _, r in items]),
+            "by_day_type": {
+                t: _summary(by_type[t]) for t in ("weekday", "saturday", "sunday") if t in by_type
+            },
+            "by_hour": {str(h): _counts(by_hour[h]) for h in sorted(by_hour)},
+            "directions": dirs,
+        }
+    return out
+
+
+def _summary(rows: list[list[Any]]) -> dict[str, Any]:
+    """Counts, the median minutes from the schedule, and how many timed
+    departures fell in each minute (``minutes_late``: the first and last bins
+    hold everything beyond them)."""
+    hist = [0] * (HIST_TO - HIST_FROM + 1)
+    late = [r[4] for r in rows if r[4] is not None]
+    for m in late:
+        hist[min(max(int(m // 1), HIST_FROM), HIST_TO) - HIST_FROM] += 1
+    return {**_counts(rows), "minutes_late_median": _median(late),
+            "minutes_late": {"from": HIST_FROM, "to": HIST_TO, "counts": hist}}  # fmt: skip
+
+
+def _stop_figures(sid: str, names: dict[str, str], rows: list[list[Any]]) -> dict[str, Any]:
+    late = [x[4] for x in rows if x[4] is not None]
+    return {"stop_id": sid, "name": names.get(sid, sid), **_counts(rows),
+            "minutes_late_median": _median(late)}  # fmt: skip
+
+
+def _median(values: list[float]) -> float | None:
+    from pipeline.stats import median
+
+    m = median(values)
+    return round(m, 2) if m is not None else None
+
+
+def check_routes(data: Path, days: list[str], routes: dict[str, Any]) -> list[str]:
+    """Every route's scheduled, timed and on-time departures equal the sum of
+    ``by_route`` in the day files of the same days."""
+    want: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    for d in days:
+        day = json.loads((data / "ontime" / "days" / f"{d}.json").read_text())
+        for route, b in day.get("by_route", {}).items():
+            for k in ("scheduled", "observed", "on_time", "early", "late"):
+                want[route][k] += b[k]
+    out = []
+    for route in sorted(want.keys() | routes.keys()):
+        for k in ("scheduled", "observed", "on_time", "early", "late"):
+            got, exp = routes.get(route, {}).get(k, 0), want[route][k]
+            if got != exp:
+                out.append(f"route {route} {k}: {got} in the views, day files {exp}")
+    return out
 
 
 REPLAY_DAYS = 14
@@ -286,7 +430,9 @@ def main(argv: list[str] | None = None) -> int:
         print("no stop events: no views")
         return 0
     index, stops, trips = build(args.data, files, args.trip_days)
-    problems = check(args.data, files, stops)
+    names = {s["stop_id"]: s["name"] for s in index["stops"]}
+    routes = route_views(stops, names)
+    problems = check(args.data, files, stops) + check_routes(args.data, sorted(files), routes)
     for p in problems:
         print(f"PROBLEM {p}", file=sys.stderr)
     if problems:
@@ -304,6 +450,11 @@ def main(argv: list[str] | None = None) -> int:
             {"service_date": d, "columns": ["stop_sequence", "stop_id", "is_timepoint",
              "scheduled_arrival", "arrival", "scheduled_departure", "departure", "report_source"],
              "trips": per_trip}) + "\n")  # fmt: skip
+    (views / "routes").mkdir(parents=True, exist_ok=True)
+    for route, view in routes.items():
+        (views / "routes" / f"{route}.json").write_text(
+            json.dumps({"days": sorted(files), **view}, separators=(",", ":")) + "\n"
+        )
     replays = replay_views(args.data, args.releases, args.replay_days) if args.replay_days else {}
     (views / "replay").mkdir(parents=True, exist_ok=True)
     for d, day_view in replays.items():
@@ -313,7 +464,7 @@ def main(argv: list[str] | None = None) -> int:
     (views / "replay" / "index.json").write_text(json.dumps({"days": sorted(replays)}) + "\n")
     size = sum(p.stat().st_size for p in views.rglob("*.json"))
     days = f"{len(trips)} trip days, {len(replays)} replays"
-    print(f"views: {len(stops)} stops, {days}, {size / 1e6:.2f} MB")
+    print(f"views: {len(stops)} stops, {len(routes)} routes, {days}, {size / 1e6:.2f} MB")
     return 0
 
 

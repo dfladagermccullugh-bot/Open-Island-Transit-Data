@@ -8,19 +8,29 @@ include-in-header:
 ---
 
 ::: {.hero}
+[On-time figures for Island Transit, from its own live bus data]{.eyebrow}
+
 # How on time are Island Transit's buses?
 
+[An open archive of the live bus data for Whidbey and Camano Islands, measured every night.]{.lede .hero-line}
+
 ```{=html}
-<div class="jump" id="jump" role="search" aria-label="Routes and stops">
+<div class="jump search" id="jump" role="search" aria-label="Routes and stops">
   <label for="jump-input">Find a route or a stop</label>
   <div class="jump-field">
-    <input id="jump-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="jump-list" aria-describedby="jump-help" autocomplete="off" spellcheck="false" placeholder="A route number or a stop name" disabled>
+    <svg class="search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input id="jump-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="jump-list" aria-describedby="jump-help" autocomplete="off" spellcheck="false" placeholder="A route or a stop, for example Route 58 or Clinton ferry" disabled>
     <ul id="jump-list" role="listbox" aria-label="Routes and stops" hidden></ul>
   </div>
   <p class="jump-help note" id="jump-help">Type, then pick from the list with the arrow keys and Enter.</p>
   <p class="jump-status visually-hidden" role="status"></p>
 </div>
 ```
+:::
+
+::::::: {.bento .home-bento}
+:::::: {.card .headline-card}
+[System on-time performance]{.eyebrow}
 
 ::::: {.slot-headline}
 ```{ojs}
@@ -66,23 +76,75 @@ guard(() => {
 ```
 :::::
 
-::::: {.hero-about}
-[Every few seconds, each Island Transit bus reports where it is, and each
-report vanishes as soon as the next one arrives. Our collector checks the
-feed every 20 seconds, day and night, and saves what it says. This site uses
-those saved reports to figure out how often the buses leave on time.]{.lede}
+::::::
 
-```{=html}
-<p class="live unknown" id="live"><span class="dot" aria-hidden="true"></span><span><span class="live-state" role="status">Checking the collector…</span><span class="live-age"></span></span></p>
+:::::: {.card .late-card}
+## Running clearly late {#running-late}
+
+::: {.slot-late}
+```{ojs}
+//| echo: false
+// The routes and times of day that ran clearly worse than all buses over the
+// headline's 28 days (ontime/highlights.json, pipeline/periods.py), each as a
+// dot with its likely range against a dashed line at the figure for all
+// buses. The list is the chart: every row keeps its words for every reader.
+guard(() => {
+  const late = high?.running_late;
+  if (late == null) return emptyNote("unavailable", "This list");
+  const all = high.system?.on_time_share_of_observed;
+  const days = high.first_service_date === high.last_service_date ? `on ${longDate(high.last_service_date)}`
+    : `over the ${high.days} days with service to ${longDate(high.last_service_date)}`;
+  const routes = mapData?.routes ?? [];
+  const items = late.items;
+  // A scale in steps of 10 points that holds every range and the line.
+  const ends = items.flatMap(i => [i.interval95?.low ?? i.on_time_share_of_observed, i.interval95?.high ?? i.on_time_share_of_observed]);
+  const lo = Math.max(0, Math.floor((Math.min(all ?? 1, ...ends) - 0.02) * 10) / 10);
+  const hi = Math.min(1, Math.ceil((Math.max(all ?? 0, ...ends) + 0.02) * 10) / 10);
+  const at = v => `${(100 * (v - lo)) / (hi - lo || 1)}%`;
+  const ticks = [];
+  for (let t = lo; t <= hi + 1e-9; t += 0.1) ticks.push(Math.round(t * 10) / 10);
+  const track = i => {
+    const iv = i.interval95;
+    const b = band(i.on_time_share_of_observed, i.observed);
+    return html`<span class="range-track" aria-hidden="true">
+      ${all != null ? html`<span class="range-ref" style="left:${at(all)}"></span>` : ""}
+      ${iv ? html`<span class="range-bar" style="left:${at(iv.low)};width:calc(${at(iv.high)} - ${at(iv.low)})"></span>` : ""}
+      <span class="range-dot band-${b.key}" style="left:${at(i.on_time_share_of_observed)}">${bandIcon(b, 14)}</span>
+    </span>`;
+  };
+  const item = i => {
+    const iv = i.interval95;
+    const range = iv ? `, very likely between ${pct(iv.low)} and ${pct(iv.high)}` : "";
+    const fig = `${pct(i.on_time_share_of_observed)} on time${range}, of ${count(i.observed)} departures timed`;
+    const name = i.kind === "route"
+      ? (() => {
+          const r = routes.find(x => x.route_id === i.key) ?? {route_id: i.key, short_name: i.short_name, long_name: i.long_name};
+          return [h("a", {href: routeHref(i.key)}, routeTitle(r)), routeSub(r) ? h("span", {class: "late-sub"}, ` (${routeSub(r)})`) : ""];
+        })()
+      : [h("strong", {}, `Buses due ${timeOfDay(i.hours)}`)];
+    return h("li", {}, h("span", {class: "late-name"}, ...name),
+      h("span", {class: "late-big", "aria-hidden": "true"}, pct(i.on_time_share_of_observed)),
+      track(i), h("span", {class: "late-fig note"}, fig));
+  };
+  const axis = items.length ? html`<div class="range-axis" aria-hidden="true">${ticks.map((t, k) => html`<span class="${k === 0 ? "first" : k === ticks.length - 1 ? "last" : ""}" style="left:${at(t)}">${pct(t)}</span>`)}${all != null ? html`<span class="range-ref-label" style="left:${at(all)}">${pct(all)} all buses</span>` : ""}</div>` : "";
+  const body = items.length
+    ? html`<p>Of all the departures we timed ${days}, ${pct(all)} were on time. These ran clearly worse:</p>
+      ${axis}<ul class="late-list">${items.map(item)}</ul>`
+    : html`<p>Of all the departures we timed ${days}, ${pct(all)} were on time. No route and no time of day ran clearly worse than that.</p>`;
+  return html`<div class="late-callout">${body}
+    <p class="note">The dot is the share on time and the bar its likely range; the dashed line is all buses. "Clearly" means that even the top of its likely range is below ${pct(all)}, so chance alone is unlikely to explain it. <a href="methods.html#running-late-and-the-ferry-terminals">How we pick these</a></p></div>`;
+}, "This list")
 ```
-:::::
 :::
+
+::::::
+:::::::
 
 ```{ojs}
 //| echo: false
 //| output: false
 import {json, pct, count, lateness, longDate, routeMap, routeSlug, routeOrder, routeTitle, routeSub, band, bandIcon, bandLegend, emptyNote, guard, stats, h, sparkline, splitBar, fmtShare, longName, reasonBars, ferryRoutes, ferryTag, ferryWhere, sinceLine, timeOfDay} from "./lib.js"
-import {drawRouteMap, routeSummary} from "./map.js"
+import {drawRouteMap, routeScorecard} from "./map.js"
 import {jumpBox, jumpItems} from "./jump.js"
 high = json("data/ontime/highlights.json")
 stopIndex = json("data/views/stops/index.json")
@@ -131,44 +193,10 @@ howSure = (c, days, extra) => {
 ```
 
 
-## Running late {#running-late}
-
-::: {.slot-late}
-```{ojs}
-//| echo: false
-// The routes and times of day that ran clearly worse than all buses over the
-// headline's 28 days (ontime/highlights.json, pipeline/periods.py).
-guard(() => {
-  const late = high?.running_late;
-  if (late == null) return emptyNote("unavailable", "This list");
-  const all = high.system?.on_time_share_of_observed;
-  const days = high.first_service_date === high.last_service_date ? `on ${longDate(high.last_service_date)}`
-    : `over the ${high.days} days with service to ${longDate(high.last_service_date)}`;
-  const routes = mapData?.routes ?? [];
-  const item = i => {
-    const iv = i.interval95;
-    const range = iv ? `, very likely between ${pct(iv.low)} and ${pct(iv.high)}` : "";
-    const fig = `${pct(i.on_time_share_of_observed)} on time${range}, of ${count(i.observed)} departures timed`;
-    if (i.kind === "route") {
-      const r = routes.find(x => x.route_id === i.key) ?? {route_id: i.key, short_name: i.short_name, long_name: i.long_name};
-      return h("li", {}, h("a", {href: routeHref(i.key)}, routeTitle(r)), routeSub(r) ? ` (${routeSub(r)})` : "", `: ${fig}`);
-    }
-    return h("li", {}, h("strong", {}, `Buses due ${timeOfDay(i.hours)}`), `: ${fig}`);
-  };
-  const body = late.items.length
-    ? html`<p>Of all the departures we timed ${days}, ${pct(all)} were on time. These ran clearly worse:</p>
-      <ul class="late-list">${late.items.map(item)}</ul>`
-    : html`<p>Of all the departures we timed ${days}, ${pct(all)} were on time. No route and no time of day ran clearly worse than that.</p>`;
-  return html`<div class="late-callout">${body}
-    <p class="note">"Clearly" means that even the top of its likely range is below ${pct(all)}, so chance alone is unlikely to explain it. <a href="methods.html#running-late-and-the-ferry-terminals">How we pick these</a></p></div>`;
-}, "This list")
-```
-:::
-
 ## Every route at a glance
 
-Pick any route on the map or from the list under it to see how it did at
-each stop.
+Pick any route on the map or in the scorecard to see how it did at each
+stop.
 
 ```{ojs}
 //| echo: false
@@ -195,26 +223,18 @@ homeMap = {
 }
 ```
 
-::: {.slot-map}
+::: {.slot-map .wide-band}
 ```{ojs}
 //| echo: false
 guard(() => {
   if (homeMap == null) return emptyNote("unavailable", "The route map");
   const days = recent?.days ?? 0;
   const when = days > 1 ? `, last ${days} days` : days === 1 ? ", latest day" : "";
-  const links = [...mapData.routes].sort(routeOrder).map(r => {
-    const st = recent?.routes?.[r.route_id];
-    const terminals = ferry.get(r.route_id);
-    const a = h("a", {href: routeHref(r.route_id), "aria-label": `${routeTitle(r)}: ${routeSummary(st)}${terminals ? `. Stops ${ferryWhere(terminals)}` : ""}`},
-      bandIcon(band(st?.on_time_share_of_observed, st?.observed)), r.short_name || longName(r.long_name) || r.route_id,
-      ferryTag(terminals, {iconOnly: true}));
-    for (const on of ["mouseenter", "focus"]) a.addEventListener(on, () => homeMap.highlight(r.route_id));
-    for (const off of ["mouseleave", "blur"]) a.addEventListener(off, () => homeMap.highlight(null));
-    return h("li", {}, a);
-  });
-  return html`${homeMap.node}
-    ${bandLegend({title: `Departures on time${when}`})}
-    <nav class="route-links" aria-label="Routes"><ul>${links}</ul></nav>`;
+  return html`<div class="map-split">
+    <div class="map-pane">${homeMap.node}
+      ${bandLegend({title: `Departures on time${when}`})}</div>
+    ${routeScorecard(mapData, recent, {ferry, hrefFor: routeHref, highlight: id => homeMap.highlight(id)})}
+  </div>`;
 }, "The route map")
 ```
 :::
@@ -231,14 +251,33 @@ guard(() => {
 </ol>
 ```
 
+::::: {.bento .closing-band}
+:::: {.card}
+### Why this exists
+
+Island Transit doesn't publish on-time figures, and once the live feed moves
+on, its data is gone for good. Saving it lets anyone ask "Was route 60 late
+last week?" and check the code behind the answer.
+
 The feed tells us where a bus is, but it never says when the bus left a
 stop. So the script traces every bus along its route, finds the moment it
 passed each stop, and compares that moment with the printed timetable. The
 same saved data also shows how often the tracking itself breaks down, which
 you can see on the [Data quality](quality.qmd) page.
+::::
 
-## Why this exists
+:::: {.card}
+### Every number, free to check
 
-Island Transit doesn't publish on-time figures, and once the live feed moves
-on, its data is gone for good. Saving it lets anyone ask "Was route 60 late
-last week?" and check the code behind the answer.
+[Every few seconds, each Island Transit bus reports where it is, and each
+report vanishes as soon as the next one arrives. Our collector checks the
+feed every 20 seconds, day and night, and saves what it says. This site uses
+those saved reports to figure out how often the buses leave on time.]{.about-text}
+
+```{=html}
+<p class="live unknown" id="live"><span class="dot" aria-hidden="true"></span><span><span class="live-state" role="status">Checking the collector…</span><span class="live-age"></span></span></p>
+```
+
+[Download the data](data.qmd){.btn-link} · [How the figures are made](methods.qmd) · [What they can't tell you](limits.qmd)
+::::
+:::::

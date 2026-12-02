@@ -464,6 +464,37 @@ export function watchStatusPill(el, through, {every = 60_000, read = liveStatus}
   };
 }
 
+// --- islands -----------------------------------------------------------------
+
+// Camano Island, as a rough outline (longitude, latitude), drawn to lie clear
+// of Whidbey Island's east shore across Saratoga Passage. A route with any
+// point of its map inside it serves Camano; every other route serves Whidbey.
+const CAMANO = [[-122.538, 48.252], [-122.40, 48.272], [-122.355, 48.245], [-122.355, 48.10],
+                [-122.45, 48.078], [-122.532, 48.135]];
+
+function inside([x, y], poly) {
+  let hit = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
+  }
+  return hit;
+}
+
+// "Camano" or "Whidbey", from the route's own lines (maps/*.json `paths`).
+export function islandOf(route) {
+  for (const path of route?.paths ?? []) {
+    for (const point of path) if (inside(point, CAMANO)) return "Camano";
+  }
+  return "Whidbey";
+}
+
+// The same for one place [longitude, latitude]; null when it is not known.
+export function islandAt(lon, lat) {
+  if (lon == null || lat == null) return null;
+  return inside([lon, lat], CAMANO) ? "Camano" : "Whidbey";
+}
+
 export const SERIES = "var(--series-1)";
 
 // --- period switch --------------------------------------------------------------

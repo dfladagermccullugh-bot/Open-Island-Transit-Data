@@ -1,8 +1,15 @@
 ---
 description: "Pick a stop to see its recent departures against the timetable, and open any trip to see how it ran stop by stop."
-title: "Stops and trips"
-subtitle: "Every departure from a timetable stop over the last 28 days with service"
+pagetitle: "Stops and trips"
 ---
+
+::: {.page-head}
+[Stops and timing points]{.eyebrow}
+
+# Stops and trips
+
+[Every departure from a timetable stop over the last 28 days with service.]{.lede}
+:::
 
 Pick a stop to see each departure from it, how far from the timetable it
 was, and how we knew. Pick one of its trips to follow that bus stop by
@@ -13,7 +20,7 @@ departure. To watch every bus move over a whole day, see
 ```{ojs}
 //| echo: false
 //| output: false
-import {json, pct, count, longDate, lateness, emptyNote, guard, h} from "./lib.js"
+import {json, pct, count, longDate, lateness, emptyNote, guard, h, band, bandIcon, splitBar, hourLabel, islandAt, MIN_OBSERVED, fmtShare} from "./lib.js"
 import {makeCharts} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -37,6 +44,73 @@ RESULTS = ({on_time: "on time", early: "early", late: "late", gap: "no time: a g
   not_near: "no time: the bus never came near the stop", on_request: "not served: on request, and nobody asked"})
 ```
 
+:::::: {.bento .one-two .stops-bento}
+::::: {.card .directory-card}
+::: {.slot-directory}
+```{ojs}
+//| echo: false
+// The stop directory: search by name or number, keep one island or the
+// ferry terminals, and sort. Picking a stop changes the address, which the
+// picker beside it follows.
+guard(() => {
+  if (stopList.length === 0) return emptyNote("unavailable", "The list of stops");
+  const terminals = new Set((high?.ferry_terminals ?? []).map(t => t.stop_id));
+  const share = s => (s.observed ?? 0) >= MIN_OBSERVED ? s.on_time / s.observed : null;
+  const count1 = h("span", {class: "score-count", role: "status"});
+  const search = h("input", {type: "search", id: "stop-search", placeholder: "A stop name or number", autocomplete: "off"});
+  const sort = h("select", {id: "stop-sort"},
+    h("option", {value: "timed"}, "Most departures timed"), h("option", {value: "worst"}, "Lowest share on time"),
+    h("option", {value: "name"}, "Name"));
+  const filters = [["all", "All stops"], ["Whidbey", "Whidbey"], ["Camano", "Camano"], ["ferry", "Ferry terminals"]];
+  let filter = "all";
+  const list = h("ul", {class: "stop-dir"});
+  const rows = stopList.map(s => {
+    const sh = share(s), b = band(sh, s.observed);
+    const a = h("a", {href: `#${encodeURIComponent(s.stop_id)}`, class: "dir-link"}, s.name);
+    const li = h("li", {class: `dir-row band-${b.key}`, "data-stop": s.stop_id},
+      h("span", {class: "dir-main"}, a, h("span", {class: "note"}, `Stop ${s.stop_id} · ${s.routes.length === 1 ? "1 route" : `${s.routes.length} routes`}`)),
+      h("span", {class: "dir-fig"}, h("span", {class: "dir-share"}, bandIcon(b), sh == null ? "too few timed" : `${pct(sh)} on time`),
+        h("span", {class: "note"}, `${count(s.observed ?? 0)} timed`)));
+    li.stop = s;
+    return li;
+  });
+  const keep = s => (filter === "all" || (filter === "ferry" ? terminals.has(s.stop_id) : islandAt(s.lon, s.lat) === filter))
+    && search.value.toLowerCase().split(/\s+/).filter(Boolean).every(w => `${s.name} ${s.stop_id}`.toLowerCase().includes(w));
+  const order = {
+    timed: (a, b) => (b.stop.observed ?? 0) - (a.stop.observed ?? 0),
+    worst: (a, b) => (share(a.stop) ?? 2) - (share(b.stop) ?? 2),
+    name: (a, b) => a.stop.name.localeCompare(b.stop.name),
+  };
+  const draw = () => {
+    const shown = rows.filter(li => keep(li.stop)).sort(order[sort.value]);
+    list.replaceChildren(...shown);
+    count1.textContent = `${shown.length} ${shown.length === 1 ? "stop" : "stops"} showing`;
+  };
+  const chips = filters.map(([f, text]) => {
+    const b = h("button", {type: "button", class: "chip", "aria-pressed": f === "all" ? "true" : "false"}, text);
+    b.addEventListener("click", () => {
+      filter = f;
+      for (const o of chips) o.setAttribute("aria-pressed", o === b ? "true" : "false");
+      draw();
+    });
+    return b;
+  });
+  search.addEventListener("input", draw);
+  sort.addEventListener("change", draw);
+  draw();
+  return html`<div class="scorecard-head"><h2 class="card-title">Stop directory</h2>${count1}</div>
+    <div class="dir-tools">
+      <label class="visually-hidden" for="stop-search">Search the stops</label>${search}
+      <span class="sort-row"><label class="sort-label" for="stop-sort">Sort</label>${sort}</span>
+    </div>
+    <div class="chips" role="group" aria-label="Show stops">${chips}</div>
+    ${list}`;
+}, "The stop directory")
+```
+:::
+:::::
+
+::::: {.card .stop-card}
 ::: {.slot-picker}
 ```{ojs}
 //| echo: false
@@ -97,6 +171,94 @@ guard(() => {
     ${how ? html`<p class="note">${how} We don't check whether a bus met a particular sailing.</p>` : ""}
   </div>`;
 }, "The ferry note")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// Mark the picked stop in the directory, without drawing the directory again
+// (that would clear the search).
+{
+  for (const li of document.querySelectorAll(".dir-row")) {
+    const on = li.dataset.stop === stopId;
+    li.classList.toggle("on", on);
+    const a = li.querySelector("a");
+    if (on) a?.setAttribute("aria-current", "true");
+    else a?.removeAttribute("aria-current");
+  }
+}
+```
+
+::: {.slot-stop-summary}
+```{ojs}
+//| echo: false
+// The picked stop at a glance: its figures, the routes that serve it, and the
+// share on time by hour, from its departures in the stop view.
+guard(() => {
+  if (!info) return emptyNote("unavailable", "This stop");
+  const timed = rows.filter(r => r.minutes_late != null);
+  const k = c => timed.filter(r => r.result === c).length;
+  const n = timed.length;
+  const parts = {early_share_of_observed: n ? k("early") / n : 0, on_time_share_of_observed: n ? k("on_time") / n : 0,
+                 late_share_of_observed: n ? k("late") / n : 0};
+  const mins = timed.map(r => r.minutes_late).sort((a, b) => a - b);
+  const mid = mins.length ? (mins.length % 2 ? mins[(mins.length - 1) / 2] : (mins[mins.length / 2 - 1] + mins[mins.length / 2]) / 2) : null;
+  const routeIds = [...new Set(rows.map(r => r.route_id))];
+  const byRoute = routeIds.map(id => {
+    const rs = rows.filter(r => r.route_id === id), t = rs.filter(r => r.minutes_late != null);
+    const on = t.filter(r => r.result === "on_time").length;
+    const ms = t.map(r => r.minutes_late).sort((a, b) => a - b);
+    const m = ms.length ? (ms.length % 2 ? ms[(ms.length - 1) / 2] : (ms[ms.length / 2 - 1] + ms[ms.length / 2]) / 2) : null;
+    const name = routeNames[id] ?? id;
+    return {id, name, scheduled: rs.length, timed: t.length, share: t.length >= MIN_OBSERVED ? on / t.length : null, median: m};
+  }).sort((a, b) => b.timed - a.timed);
+  const perHour = new Map();
+  for (const r of rows) if (r.scheduled) {
+    const hr = +r.scheduled.slice(0, 2);
+    if (!perHour.has(hr)) perHour.set(hr, []);
+    perHour.get(hr).push(r);
+  }
+  const hours = [...perHour.entries()]
+    .map(([hr, rs]) => {
+      const t = rs.filter(r => r.minutes_late != null);
+      return {hour: +hr, timed: t.length, share: t.length >= MIN_OBSERVED ? t.filter(r => r.result === "on_time").length / t.length : null};
+    }).sort((a, b) => a.hour - b.hour);
+  const hourBars = hours.length < 2 ? "" : html`<h3 class="card-sub">On time by hour</h3>
+    <ol class="hour-strip" aria-label="Share on time by the hour the bus was due">${hours.map(x => {
+      const b = band(x.share, x.timed);
+      return html`<li class="band-${b.key}" title="${hourLabel(x.hour)}: ${x.share == null ? "too few timed" : `${pct(x.share)} on time`}">
+        <span class="hour-bar"><span style="height:${x.share == null ? 0 : 100 * x.share}%"></span></span>
+        <span class="hour-label">${hourLabel(x.hour)}</span>
+        <span class="visually-hidden">${x.share == null ? "too few timed" : `${pct(x.share)} on time`}</span></li>`;
+    })}</ol>
+    <p class="note">Hours with fewer than ${MIN_OBSERVED} departures timed have no bar.</p>`;
+  return html`<div class="stop-summary">
+    <h2 class="stop-name">${info.name} <span class="note">Stop ${info.stop_id}</span></h2>
+    <p class="note">Served by ${byRoute.map(r => r.name).join(", ")}.</p>
+    <p class="stop-line">${n ? html`<strong>${pct(parts.on_time_share_of_observed)} on time</strong> · ${pct(parts.early_share_of_observed)} early · ${pct(parts.late_share_of_observed)} late (more than 5 minutes) · ${count(n)} departures timed${mid != null ? html` · <span class="pill">Typical departure: ${lateness(mid * 60)}</span>` : ""}` : "We could not time any departure here yet."}</p>
+    ${n ? splitBar(parts) : ""}
+    <h3 class="card-sub">Routes serving this stop</h3>
+    <table class="data-table wide by-route"><caption class="visually-hidden">On time at this stop, route by route</caption>
+      <thead><tr><th scope="col">Route</th><th scope="col" class="num">On time</th><th scope="col" class="num">Timed</th><th scope="col" class="num">Typical departure</th></tr></thead>
+      <tbody>${byRoute.map(r => html`<tr class="band-${band(r.share, r.timed).key}"><th scope="row"><a href="routes.html#${encodeURIComponent(routeSlugs[r.id] ?? r.id)}">${r.name}</a></th>
+        <td class="num">${r.share == null ? "too few" : pct(r.share)}</td><td class="num">${count(r.timed)}</td>
+        <td class="num">${r.median == null ? "–" : lateness(r.median * 60)}</td></tr>`)}</tbody></table>
+    ${hourBars}
+  </div>`;
+}, "This stop")
+```
+:::
+:::::
+::::::
+
+```{ojs}
+//| echo: false
+//| output: false
+// Route names and their address on the Routes page, from the route map.
+recentFile = json("data/ontime/recent.json")
+routeMapData = recentFile?.timepoints ? json(`data/maps/${recentFile.timepoints}.json`) : null
+routeNames = Object.fromEntries((routeMapData?.routes ?? []).map(r => [r.route_id, r.short_name ? `Route ${r.short_name}` : (r.long_name ?? r.route_id)]))
+routeSlugs = Object.fromEntries((routeMapData?.routes ?? []).map(r => [r.route_id, r.short_name ? r.short_name.toLowerCase() : r.route_id]))
 ```
 
 ```{ojs}

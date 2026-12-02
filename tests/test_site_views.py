@@ -115,3 +115,61 @@ def test_views_leave_out_on_request_stops_as_the_day_files_do(tmp_path, replay, 
     pq.write_table(pa.Table.from_pylist(events, schema=table.schema), buf)
     _, after, _ = site_views.build(data, {**files, d: buf.getvalue()})
     assert len(after[e["stop_id"]]) == len(before[e["stop_id"]]) - 1
+
+
+def test_route_views_add_up_to_the_day_files_and_to_the_stops(tmp_path, replay, site_views):  # noqa: F811
+    world = tmp_path / "world"
+    assert replay(world) == 0
+    data, releases, out = world / "data-branch", world / "releases", tmp_path / "site"
+    assert site_views.main([str(data), str(out), "--releases", str(releases)]) == 0
+    index = json.loads((out / "views" / "stops" / "index.json").read_text())
+    routes = {p.stem: json.loads(p.read_text()) for p in (out / "views" / "routes").glob("*.json")}
+    assert routes, "no route view"
+    keys = ("scheduled", "observed", "on_time", "early", "late")
+    want = dict.fromkeys(keys, 0)
+    for d in index["days"]:
+        day = json.loads((data / "ontime" / "days" / f"{d}.json").read_text())
+        for k in keys:
+            want[k] += day[k]
+    for k in keys:
+        assert sum(r[k] for r in routes.values()) == want[k], k
+        assert sum(s[k] for s in index["stops"]) == want[k], k
+    for r in routes.values():
+        assert r["on_time"] + r["early"] + r["late"] == r["observed"] <= r["scheduled"]
+        for part in ("by_day_type", "by_hour"):
+            assert sum(b["scheduled"] for b in r[part].values()) == r["scheduled"], part
+            assert sum(b["on_time"] for b in r[part].values()) == r["on_time"], part
+        assert sum(r["minutes_late"]["counts"]) == r["observed"]
+        for b in r["by_day_type"].values():
+            assert sum(b["minutes_late"]["counts"]) == b["observed"]
+        assert sum(s["scheduled"] for d in r["directions"] for s in d["stops"]) == r["scheduled"]
+
+    # A route figure that no longer matches the day files stops the build.
+    files = site_views.stop_event_files(data, releases)
+    _, stops, _ = site_views.build(data, files)
+    names = {s["stop_id"]: s["name"] for s in index["stops"]}
+    views = site_views.route_views(stops, names)
+    first = next(iter(views))
+    views[first]["on_time"] += 1
+    assert site_views.check_routes(data, sorted(files), views)
+
+
+def test_day_types_follow_the_calendar(site_views):
+    assert site_views.day_type("2026-11-20") == "weekday"  # a Friday
+    assert site_views.day_type("2026-11-21") == "saturday"
+    assert site_views.day_type("2026-11-22") == "sunday"
+
+
+def test_the_stop_index_places_each_stop_from_the_route_map(tmp_path, replay, site_views):  # noqa: F811
+    world = tmp_path / "world"
+    assert replay(world) == 0
+    data, releases, out = world / "data-branch", world / "releases", tmp_path / "site"
+    assert site_views.main([str(data), str(out), "--releases", str(releases)]) == 0
+    index = json.loads((out / "views" / "stops" / "index.json").read_text())
+    key = json.loads((data / "ontime" / "recent.json").read_text())["timepoints"]
+    stops = json.loads((data / "maps" / f"{key}.json").read_text())["timepoint_stops"]
+    where = {s["stop_id"]: (s["lon"], s["lat"]) for s in stops}
+    for s in index["stops"]:
+        if s["stop_id"] in where:
+            assert (s["lon"], s["lat"]) == where[s["stop_id"]]
+    assert any("lon" in s for s in index["stops"])

@@ -1,11 +1,18 @@
 ---
 description: "On-time figures for each Island Transit route and each timetable stop, from saved bus locations."
-title: "Routes"
-subtitle: "On time, route by route and stop by stop"
+pagetitle: "Routes"
 include-in-header:
   - _head.html
   - _leaflet.html
 ---
+
+::: {.page-head}
+[Route explorer]{.eyebrow}
+
+# Routes
+
+[On time, route by route and stop by stop.]{.lede}
+:::
 
 Pick a route on the map or from the list to see how its buses did.
 We count departures only at the stops whose times are printed in Island
@@ -19,8 +26,8 @@ move over a whole day, see [Replay a day](replay.qmd).
 ```{ojs}
 //| echo: false
 //| output: false
-import {json, pct, count, band, routeTitle, routeSub, routeOrder, routeSlug, routeFromHash, lateness, plural, longDate, routeMap, withDates, bandIcon, bandTag, bandLegend, emptyNote, guard, stats, h, MIN_OBSERVED, DATA_URL, DATA_RAW_URL, ferryRoutes, ferryTag, ferryWhere} from "./lib.js"
-import {drawRouteMap, routeSummary} from "./map.js"
+import {json, pct, count, band, routeTitle, routeSub, routeOrder, routeSlug, routeFromHash, lateness, plural, longDate, routeMap, withDates, bandIcon, bandTag, bandLegend, emptyNote, guard, stats, h, MIN_OBSERVED, DATA_URL, DATA_RAW_URL, ferryRoutes, ferryTag, ferryWhere, splitBar, fmtShare, hourLabel} from "./lib.js"
+import {drawRouteMap, routeSummary, routeScorecard} from "./map.js"
 import {makeCharts} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -52,7 +59,9 @@ viewof routeId = {
     h("option", {value: ""}, "All routes"),
     ...routeList.map(r => h("option", {value: r.route_id}, name(r))));
   select.value = routeFromHash(routeList) ?? "";
-  const picker = h("div", {class: "route-picker"}, h("label", {for: "route-select"}, "Route"), select);
+  const crumb = h("p", {class: "crumb eyebrow", id: "route-crumb"}, "Routes");
+  const picker = h("div", {class: "route-picker topbar"}, crumb,
+    h("div", {class: "topbar-row"}, h("label", {for: "route-select"}, "Route"), select));
   Object.defineProperty(picker, "value", {
     get: () => select.value || null,
     set: id => { select.value = id ?? ""; },
@@ -79,10 +88,13 @@ mapView = {
 }
 ```
 
-::: {.slot-map}
+::: {.slot-map .wide-band}
 ```{ojs}
 //| echo: false
-mapView == null ? emptyNote("unavailable", "The route map") : mapView.node
+mapView == null ? emptyNote("unavailable", "The route map") : html`<div class="map-split">
+  <div class="map-pane">${mapView.node}</div>
+  <div class="side-pane" id="route-side"></div>
+</div>`
 ```
 :::
 
@@ -119,6 +131,8 @@ bandLegend({title: recent == null ? "Departures on time" : `Departures on time${
 {
   mapView?.setSelected(routeId);
   const r = routeId == null ? null : byId[routeId];
+  const crumb = document.getElementById("route-crumb");
+  if (crumb) crumb.textContent = r == null ? "Routes / All routes" : `Routes / ${routeTitle(r)}`;
   const caption = document.getElementById("map-caption");
   if (caption) {
     if (r == null) caption.replaceChildren(routeList.length ? "All routes are shown. Pick one to see its stops." : "");
@@ -151,6 +165,48 @@ guard(() => {
     ? ` Island Transit changed its schedule on ${longDate(recent.schedule_change.effective)}, so these figures start over from that day.` : "";
   return h("p", {class: "note"}, span, idle, change);
 }, "The route figures")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// This route's departures counted by day type, hour, minutes late and
+// direction (scripts/site_views.py, built with the site).
+routeView = routeId == null ? null : json(`data/views/routes/${encodeURIComponent(routeId)}.json`)
+// The day chips: which days the three figures count.
+viewof dayType = {
+  const types = [["all", "All days"], ["weekday", "Weekdays"], ["saturday", "Saturdays"], ["sunday", "Sundays"]];
+  const group = h("div", {class: "chips day-chips", role: "group", "aria-label": "Days counted in the three figures"});
+  let value = "all";
+  for (const [k, text] of types) {
+    const b = h("button", {type: "button", class: "chip", "aria-pressed": k === "all" ? "true" : "false", "data-day": k}, text);
+    b.addEventListener("click", () => {
+      value = k;
+      for (const o of group.querySelectorAll("button")) o.setAttribute("aria-pressed", o === b ? "true" : "false");
+      group.dispatchEvent(new Event("input", {bubbles: true}));
+    });
+    group.append(b);
+  }
+  Object.defineProperty(group, "value", {get: () => value, set: v => { value = v; }});
+  return group;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// The side panel: the scorecard for all routes, or the picked route's three
+// figures for the days picked.
+{
+  const side = document.getElementById("route-side");
+  if (side == null) return;
+  if (routeId == null) {
+    side.replaceChildren(routeScorecard(mapData, recent, {ferry, hrefFor: id => `#${routeSlug(byId[id], id)}`,
+      highlight: id => mapView?.highlight?.(id), level: 2}));
+    return;
+  }
+  side.replaceChildren(routeCards(byId[routeId], routeView, dayType, viewof dayType));
+}
 ```
 
 ::: {#route-detail tabindex="-1"}
@@ -213,6 +269,8 @@ detail = (r, s) => {
     {label: "Departures seen", value: `${count(s.observed)} of ${count(s.scheduled)}`,
      note: "We couldn't put a time on the others, most often because of a gap in the bus's tracking."},
   ])}
+  ${directionProfile(routeView)}
+  ${hourChart(routeView)}
   ${stopChart(s)}
   ${trendChart(s)}`;
 }
@@ -248,6 +306,109 @@ stopChart = (s) => {
         {key: "observed", label: "Seen", align: "right", format: count},
         {key: "scheduled", label: "Scheduled", align: "right", format: count},
         {key: "band", label: "Band", format: b => bandTag(b), sortValue: d => d.band.rank * 10 + (d.on_time_share_of_observed ?? 0)},
+      ],
+    }),
+  })}`;
+}
+
+// The three figures beside the map for the picked route: on time, typical
+// departure, and how many could not be timed, for the days the chips pick.
+routeCards = (r, view, day, chips) => {
+  const b = view == null ? null : day === "all" ? view : view.by_day_type?.[day] ?? null;
+  const cards = h("div", {class: "route-cards"});
+  cards.append(chips);
+  if (b == null || !b.scheduled) {
+    cards.append(h("p", {class: "empty"}, view == null ? "This route's figures by day can't be shown right now." : "No departures were scheduled on those days."));
+    return cards;
+  }
+  const share = b.observed ? b.on_time / b.observed : null;
+  const parts = {early_share_of_observed: b.observed ? b.early / b.observed : 0,
+                 on_time_share_of_observed: share ?? 0, late_share_of_observed: b.observed ? b.late / b.observed : 0};
+  const hist = b.minutes_late, top = Math.max(1, ...hist.counts);
+  const spark = h("span", {class: "mini-hist", "aria-hidden": "true"},
+    ...hist.counts.map((c, i) => h("span", {class: hist.from + i >= -1 && hist.from + i < 5 ? "in" : "", style: `height:${(100 * c) / top}%`})));
+  const missed = b.scheduled - b.observed;
+  cards.append(
+    h("div", {class: "card mini-card"}, h("span", {class: "eyebrow"}, "On time"),
+      h("p", {class: "mini-big"}, pct(share)),
+      h("p", {class: "note"}, `${count(b.on_time)} of ${count(b.observed)} departures timed`), splitBar(parts)),
+    h("div", {class: "card mini-card"}, h("span", {class: "eyebrow"}, "Typical departure"),
+      h("p", {class: "mini-big"}, b.minutes_late_median == null ? "–" : lateness(b.minutes_late_median * 60), spark),
+      h("p", {class: "note"}, "The middle of all timed departures; the small bars count them minute by minute, from 5 early to 20 late.")),
+    h("div", {class: "card mini-card"}, h("span", {class: "eyebrow"}, "Not timed"),
+      h("p", {class: "mini-big"}, fmtShare(missed / b.scheduled)),
+      h("p", {class: "note"}, `${count(missed)} of ${count(b.scheduled)} scheduled departures could not be timed.`)));
+  return cards;
+}
+
+// Stop by stop for each direction (scripts/site_views.py): the trip's first
+// and last timed stops name it.
+directionProfile = (view) => {
+  if (view == null || !(view.directions ?? []).length) return "";
+  const tabs = h("div", {class: "chips", role: "tablist", "aria-label": "Direction"});
+  const panels = h("div", {});
+  view.directions.forEach((d, i) => {
+    const id = `dir-${i}`;
+    const tab = h("button", {type: "button", role: "tab", class: "chip", id: `${id}-tab`, "aria-controls": id,
+                             "aria-selected": i === 0 ? "true" : "false", tabindex: i === 0 ? "0" : "-1"},
+      d.from === d.to ? `Loop from ${d.from}` : `${d.from} to ${d.to}`);
+    const rows = d.stops.map(s => {
+      const sb = band(s.observed ? s.on_time / s.observed : null, s.observed);
+      const share = s.observed ? s.on_time / s.observed : null;
+      return h("li", {class: `profile-row band-${sb.key}`},
+        h("span", {class: "profile-dot"}, bandIcon(sb)),
+        h("a", {class: "profile-name", href: `stops.html#${encodeURIComponent(s.stop_id)}`}, s.name),
+        h("span", {class: "profile-share"}, sb.key === "none" ? "too few timed" : `${pct(share)} on time`),
+        h("span", {class: "score-bar", "aria-hidden": "true"}, h("span", {style: `width:${sb.key === "none" ? 0 : 100 * share}%`})),
+        h("span", {class: "profile-late note"}, s.minutes_late_median == null ? "" : lateness(s.minutes_late_median * 60)),
+        h("span", {class: "profile-count note"}, `${count(s.observed)} timed`));
+    });
+    const panel = h("div", {role: "tabpanel", id, "aria-labelledby": `${id}-tab`, hidden: i !== 0 ? "" : null},
+      h("ol", {class: "profile"}, ...rows));
+    if (i !== 0) panel.hidden = true;
+    tab.addEventListener("click", () => {
+      for (const t of tabs.children) { t.setAttribute("aria-selected", t === tab ? "true" : "false"); t.tabIndex = t === tab ? 0 : -1; }
+      for (const p of panels.children) p.hidden = p !== panel;
+    });
+    tab.addEventListener("keydown", e => {
+      const all = [...tabs.children], k = all.indexOf(tab);
+      const next = e.key === "ArrowRight" ? all[(k + 1) % all.length] : e.key === "ArrowLeft" ? all[(k - 1 + all.length) % all.length] : null;
+      if (next) { e.preventDefault(); next.click(); next.focus(); }
+    });
+    tabs.append(tab);
+    panels.append(panel);
+  });
+  return html`<h3>Stop by stop, by direction</h3>
+    <p class="note">Each list follows the trips that start and end at the same two timed stops, in the order the buses reach them.</p>
+    ${tabs}${panels}`;
+}
+
+// The share on time by the hour the bus was due, against the figure for all
+// buses (dashed).
+hourChart = (view) => {
+  const hours = Object.entries(view?.by_hour ?? {}).map(([hr, b]) => ({
+    hour: +hr, label: hourLabel(+hr), share: b.observed >= MIN_OBSERVED ? b.on_time / b.observed : null, b}))
+    .sort((x, y) => x.hour - y.hour);
+  if (hours.length < 2) return "";
+  const all = recent?.overall?.on_time_share_of_observed;
+  return html`<h3>Reliability by time of day</h3>${ch.figure({
+    chart: ch.bars(hours, {
+      category: "label", value: "share", upright: true, sorted: false,
+      fill: d => band(d.share, d.b.observed).color, references: all != null ? [all] : [],
+      axisLabel: "On time",
+      ariaLabel: "Share of this route's departures on time by the hour they were due",
+      tip: d => `${d.label}
+${d.share == null ? "too few timed" : `${pct(d.share)} on time`}
+${plural(d.b.observed, "departure")} timed`,
+    }),
+    note: `Hours with fewer than ${MIN_OBSERVED} departures timed have no bar. The dashed line is all buses${all != null ? `, ${pct(all)}` : ""}.`,
+    tableLabel: "Show the hours as a table",
+    table: ch.table(hours, {
+      caption: "This route's on-time share by hour",
+      columns: [
+        {key: "label", label: "Hour", sortValue: d => d.hour},
+        {key: "share", label: "On time", align: "right", format: v => pct(v)},
+        {key: "b", label: "Timed", align: "right", format: b => count(b.observed), sortValue: d => d.b.observed},
       ],
     }),
   })}`;
