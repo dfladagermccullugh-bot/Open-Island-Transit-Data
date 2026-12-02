@@ -83,10 +83,12 @@ guard(() => {
   const best = rated.reduce((a, d) => (a == null || d.on_time_share_of_observed > a.on_time_share_of_observed ? d : a), null);
   const worst = rated.reduce((a, d) => (a == null || d.on_time_share_of_observed < a.on_time_share_of_observed ? d : a), null);
   const span = picked.length === 1 ? `on ${longDate(picked[0].day)}` : `over ${picked.length} days with service, ${longDate(picked[0].day)} to ${longDate(picked.at(-1).day)}`;
-  const need = headline?.previous_needs_service_days;
+  // The 28-day window plus the days before it that a comparison needs
+  // (previous_needs_service_days counts only the days before the window).
+  const need = (headline?.window_service_days ?? 28) + (headline?.previous_needs_service_days ?? 14);
   const change = range === "28" && service === "all" && headline?.change_points != null
     ? `${Math.abs(headline.change_points).toFixed(1)} points ${headline.change_points >= 0 ? "higher" : "lower"} than the 28 days before`
-    : `A change from the days before needs ${need ?? 56} days with service; there are ${days.length} so far.`;
+    : `A change from the days before needs ${need} days with service; there are ${days.length} so far.`;
   const day = d => d == null ? "–" : d.date.toLocaleDateString("en-US", {weekday: "long", month: "long", day: "numeric", timeZone: "UTC"});
   return html`<div class="bento three-cards">
     <div class="card mini-card"><span class="eyebrow">On time, days picked</span>

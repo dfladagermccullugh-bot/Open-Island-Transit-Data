@@ -66,3 +66,19 @@ def test_a_day_made_by_an_older_version_is_not_compared(tmp_path, replay, monkey
     path.write_text(json.dumps(m))
     code, report = run(world, tmp_path / "work", "2026-11-24")
     assert code == 2 and report["skipped"][0]["service_date"] == "2026-11-24"
+
+
+def test_an_edited_roads_file_is_reported(tmp_path, replay, monkeypatch):  # noqa: F811
+    # reproduce/0.1.1: the daily roads file (quality/roads/<date>.json, since
+    # quality/0.11.0) is compared too.
+    world = tmp_path / "world"
+    assert replay(world) == 0
+    monkeypatch.setattr(sys, "argv", sys.argv)
+    path = world / "data-branch" / "quality" / "roads" / "2026-11-24.json"
+    road = json.loads(path.read_text())
+    road["edited"] = True
+    path.write_text(json.dumps(road))
+    code, report = run(world, tmp_path / "work", "2026-11-24")
+    assert code == 1 and not report["all_identical"]
+    [roads] = [f for f in report["days"][0]["day_files"] if f["name"].startswith("quality/roads/")]
+    assert roads["same"] is False

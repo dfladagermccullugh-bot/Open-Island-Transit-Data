@@ -38,7 +38,8 @@ function manifest(): Manifest {
 }
 
 Deno.test("only archived, confirmed-in-the-list days older than 3 days are planned", () => {
-  const { plans, kept } = daysToPrune(manifest(), "2026-12-04", now);
+  const stored = ["2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08"];
+  const { plans, kept } = daysToPrune(manifest(), stored, now);
   assertEquals(plans.map((p) => p.day), ["2026-12-05"]);
   assertEquals(plans[0].files.map((f) => f.name), ["standby-fetch-log-2026-12-05.csv"]);
   assertEquals(plans[0].fetchRows, 2880);
@@ -48,6 +49,25 @@ Deno.test("only archived, confirmed-in-the-list days older than 3 days are plann
 
 Deno.test("nothing stored, nothing planned", () => {
   assertEquals(daysToPrune(manifest(), null, now), { plans: [], kept: [] });
+  assertEquals(daysToPrune(manifest(), [], now), { plans: [], kept: [] });
+});
+
+Deno.test("a day kept for good does not starve later days", () => {
+  // standby-prune/0.1.1: before, the scan ran from the oldest stored day, so a
+  // day kept for good plus 14 days pruned already filled the cap every run.
+  const m = manifest();
+  for (let d = 9; d <= 30; d++) {
+    const day = `2026-11-${String(d).padStart(2, "0")}`;
+    m.days[day] = {
+      release_tag: "raw-2026-11",
+      files: [file(`standby-fetch-log-${day}.csv`)],
+      standby: { status: "ok", fetch_rows: 1, digest: "d", files: [`standby-fetch-log-${day}.csv`] },
+    };
+  }
+  m.days["2026-11-08"] = { release_tag: "raw-2026-11", files: [], standby: { status: "unavailable" } };
+  const { plans, kept } = daysToPrune(m, ["2026-11-30", "2026-11-08", "2026-12-05"], now);
+  assertEquals(plans.map((p) => p.day), ["2026-11-30", "2026-12-05"]);
+  assertEquals(kept, ["2026-11-08"]);
 });
 
 Deno.test("a size is confirmed only by a 206 with the right total", () => {

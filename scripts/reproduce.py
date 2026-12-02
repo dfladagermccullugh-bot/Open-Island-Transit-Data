@@ -60,7 +60,7 @@ from pipeline.events.validate import VALIDATE_VERSION  # noqa: E402
 from pipeline.quality.metrics import QUALITY_VERSION  # noqa: E402
 from pipeline.tables.build import TABLES_VERSION  # noqa: E402
 
-REPRODUCE_VERSION = "reproduce/0.1.0"
+REPRODUCE_VERSION = "reproduce/0.1.1"  # 0.1.1: quality/roads/<date>.json compared too
 STAMPS = {"computed_at", "built_at", "archived_at", "code_sha"}
 CURRENT = {
     ("parsed", "tables_version"): TABLES_VERSION,
@@ -277,6 +277,18 @@ def compare_day(published: Path, rebuilt: Path, day: str) -> dict[str, Any]:
         pub = load_json(published / rel_path)
         new = load_json(rebuilt / rel_path)
         docs[folder] = (pub, new)
+        day_files.append(
+            {
+                "name": rel_path,
+                "same": new is not None and without_stamps(pub) == without_stamps(new),
+            }
+        )
+    # Since reproduce/0.1.1: the daily roads file (quality/0.11.0 on), when
+    # the published day has one.
+    rel_path = f"quality/roads/{day}.json"
+    pub = load_json(published / rel_path)
+    if pub is not None:
+        new = load_json(rebuilt / rel_path)
         day_files.append(
             {
                 "name": rel_path,

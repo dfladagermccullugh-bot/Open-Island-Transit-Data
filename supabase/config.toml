@@ -1,0 +1,14 @@
+# Supabase CLI settings for this repository's Edge Functions.
+#
+# Both functions are called by pg_cron through pg_net with a shared secret
+# (x-collector-secret, checked against Supabase Vault), not with a user's
+# JWT, so JWT verification must stay off. Without these lines a deploy from
+# the CLI that forgets --no-verify-jwt would turn it on, and every call from
+# the scheduler would be refused: collection would stop.
+project_id = "open-island-transit-data"
+
+[functions.collect]
+verify_jwt = false
+
+[functions.standby-prune]
+verify_jwt = false

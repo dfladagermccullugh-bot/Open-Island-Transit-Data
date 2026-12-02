@@ -132,8 +132,9 @@ hc?.bounds?.low != null ? html`<p>Over the same days, that range runs from ${pct
 Our script also records why each missed departure has no time: the feed
 went quiet near the stop, the bus left out a part of the route that the
 schedule includes, the bus stopped reporting before it got there, the trip
-sent nothing at all, or the bus was already past the stop when it first
-reported. The Data quality page follows each reason over time.
+sent nothing at all, the bus was already past the stop when it first
+reported, or the bus never came within 100 meters (about 330 feet) of the
+stop. The Data quality page follows each reason over time.
 
 Since November 29, 2026, our script also looks closely at the first and
 third reasons, where the feed seems to go quiet. About half of those
@@ -321,8 +322,10 @@ That is a small slice of their service: it misses early mornings, evenings
 and weekends, and each agency picks its own timepoints. Samples taken on a
 federal holiday or the day before or after one are left out, because
 service and traffic are unusual then. The first samples, on November 27,
-2026, the day after Thanksgiving, were left out this way, so the first
-pooled figures come from the samples of December 1, 2026.
+2026, the day after Thanksgiving, were left out this way. The samples
+planned for Tuesday, December 1, 2026, were taken on the morning of
+Wednesday, December 2, because GitHub started the job about 20 hours late.
+Since then a scheduled job on our database starts it at the planned time.
 
 The Compare page also counts our own buses a little more strictly than the
 home page does. The home page counts a bus that reaches the end of its trip

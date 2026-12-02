@@ -6,7 +6,7 @@
 
 import { assetUrl, daysToPrune, type Manifest, sizeConfirmed } from "./logic.ts";
 
-const VERSION = "standby-prune/0.1.0";
+const VERSION = "standby-prune/0.1.1";
 const USER_AGENT =
   "OpenIslandTransitData/0.3 (+https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data)";
 const REPO = "dfladagermccullugh-bot/Open-Island-Transit-Data";
@@ -56,8 +56,8 @@ async function prune(): Promise<Json> {
     throw new Error(`manifest: HTTP ${res.status}`);
   }
   const manifest = (await res.json()) as Manifest;
-  const oldest = (await rpc("standby_oldest_day", {})) as string | null;
-  const { plans, kept } = daysToPrune(manifest, oldest, new Date());
+  const stored = (await rpc("standby_stored_days", {})) as string[] | null;
+  const { plans, kept } = daysToPrune(manifest, stored, new Date());
 
   const results: Json[] = [];
   for (const p of plans) {

@@ -243,20 +243,24 @@ def standby_check(now: datetime) -> list[str]:
         return [f"could not read the standby collector: {exc}"]
 
 
-def outside_checks(collector: Collector | None = None) -> tuple[datetime | None, date | None]:
+def outside_checks(
+    collector: Collector | None = None,
+) -> tuple[datetime | None, date | None, int | None]:
     """(When the dispatch token expires, the day the live site's figures run
-    through), as the collector last saw them (``status_now``, migration
-    0007); None for what is not known. GitHub sends no expiry for a token
-    that has none."""
+    through, the HTTP status of the last token check), as the collector last
+    saw them (``status_now``, migrations 0007 and 0011); None for what is not
+    known. GitHub sends no expiry for a token that has none."""
     try:
         rows = (collector or Collector()).status()
     except Exception:  # unreadable status is reported by the collector check
-        return None, None
+        return None, None, None
     expires = next((_when(r["dispatch_token_expires_at"]) for r in rows
                     if r.get("dispatch_token_expires_at")), None)  # fmt: skip
     through = next((date.fromisoformat(r["site_data_through"]) for r in rows
                     if r.get("site_data_through")), None)  # fmt: skip
-    return expires, through
+    status = next((int(r["dispatch_token_status"]) for r in rows
+                   if r.get("dispatch_token_status") is not None), None)  # fmt: skip
+    return expires, through, status
 
 
 def workflow_states(repo: str = REPO) -> dict[str, str]:
@@ -297,12 +301,12 @@ def data_dir_main(now: datetime, data: Path, staging: Path | None = None) -> int
     if not (data / "quality" / "daily.csv").exists():
         print("data check: quality/daily.csv could not be read at " + now.isoformat())
         return 2
-    expires, site_through = outside_checks()
+    expires, site_through, token_status = outside_checks()
     if staging is not None and not staging.is_dir():
         staging = None
     found = anomaly.evaluate(
         data, now, last_listed(), expires, workflow_states(), site_through=site_through,
-        staging=staging, heads=(head(data), head(staging)),
+        staging=staging, heads=(head(data), head(staging)), token_status=token_status,
     )  # fmt: skip
     print(anomaly.report(found, now))
     return found.exit_code()

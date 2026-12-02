@@ -315,7 +315,15 @@ def _when(text: Any) -> datetime | None:
         return None
 
 
-def check_token(f: Findings, expires: datetime | None, now: datetime) -> None:
+def check_token(
+    f: Findings, expires: datetime | None, now: datetime, status: int | None = None
+) -> None:
+    """The dispatch token's expiry, and since migration 0011 the HTTP status
+    of the collector's last check of it: anything but a 2xx means GitHub
+    refused it, and the jobs the collector starts on GitHub stop."""
+    if status is not None and not 200 <= status < 300:
+        f.add("problem", f"GitHub refused the dispatch token at its last check (HTTP {status}); "
+              "make a new one and store it as github_dispatch_token")  # fmt: skip
     if expires is None:
         return
     days = (expires - now).total_seconds() / 86400
@@ -486,18 +494,26 @@ def read_rows(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(fh))
 
 
+def latest_service_day(ontime: list[dict[str, str]]) -> str | None:
+    """The last day with service in ``ontime/daily.csv``: the day after a
+    holiday, the last row is the holiday, which has no figures to check."""
+    service = service_rows(ontime)
+    return service[-1]["service_date"] if service else None
+
+
 def evaluate(data: Path, now: datetime, last_holiday: date | None = None,
              token_expires: datetime | None = None, workflows: dict[str, str] | None = None,
              gate: bool = True, site_through: date | None = None,
              staging: Path | None = None,
-             heads: tuple[str | None, str | None] = (None, None)) -> Findings:  # fmt: skip
+             heads: tuple[str | None, str | None] = (None, None),
+             token_status: int | None = None) -> Findings:  # fmt: skip
     """Every finding for a data branch checkout (and, with ``staging``, the
     data-staging checkout beside it)."""
     f = Findings()
     quality = read_rows(data / "quality" / "daily.csv")
     ontime_path = data / "ontime" / "daily.csv"
     ontime = read_rows(ontime_path) if ontime_path.exists() else []
-    latest = ontime[-1]["service_date"] if ontime else None
+    latest = latest_service_day(ontime)
     day_path = data / "ontime" / "days" / f"{latest}.json"
     ontime_day = json.loads(day_path.read_text()) if latest and day_path.exists() else None
     if gate:
@@ -510,7 +526,7 @@ def evaluate(data: Path, now: datetime, last_holiday: date | None = None,
     raw = json.loads((data / "manifest" / "raw.json").read_text()) if (
         data / "manifest" / "raw.json").exists() else {"days": {}}  # fmt: skip
     check_processed(f, quality, min(raw["days"], default=None), now)
-    check_token(f, token_expires, now)
+    check_token(f, token_expires, now, token_status)
     check_site(f, site_through, now)
     check_workflows(f, workflows or {})
     check_holidays(f, last_holiday, now.astimezone(PACIFIC).date())

@@ -75,9 +75,15 @@
     "pipeline/events/continuity.py",
     "pipeline/events/stale.py",
     "pipeline/events/onrequest.py",
-    "pipeline/gtfs/timepoints.py::day_type_applies"
+    "pipeline/gtfs/timepoints.py::day_type_applies",
+    "pipeline/gtfs/timepoints.py::timepoint_keys",
+    "pipeline/gtfs/timepoints.py::is_timepoint",
+    "pipeline/gtfs/timepoints.py::_applying",
+    "pipeline/gtfs/timepoints.py::ANY_DIRECTION",
+    "pipeline/canceled.py",
+    "pipeline/gtfs/holidays.py"
    ],
-   "hash": "5b09933760639f5c1df69b75bae99129655f78843e216b6ba3af3ee1955f44fe"
+   "hash": "7a0a48953e5ae73eb253d1cfb5c6cf3ff1918cb417911378935914e0451c20a3"
   },
   "ontime": {
    "version": "ontime/0.9.0",
@@ -145,9 +151,14 @@
     "pipeline/events/infer.py::MOVING_MS",
     "pipeline/events/infer.py::STOP_PASS_M",
     "pipeline/events/infer.py::MAX_STOP_OFFSET_M",
-    "pipeline/events/infer.py::UNPLACED_COST_M"
+    "pipeline/events/infer.py::UNPLACED_COST_M",
+    "pipeline/events/ontime.py::HOUR_BANDS",
+    "pipeline/events/ontime.py::POSITIONS",
+    "pipeline/events/ontime.py::not_requested",
+    "pipeline/events/ontime.py::position",
+    "pipeline/events/ontime.py::reason_counts"
    ],
-   "hash": "94a799fdbdfb23f64869da3ee31f2afa1eabd3a19eadb853d3c6ab215e211c45"
+   "hash": "4ac9cfc95423d3e30bcf6beac3653bc0dfaf9a77228d31b8a391bc939db9c56e"
   },
   "gaps": {
    "version": "gaps/0.6.1",

@@ -59,21 +59,24 @@ export interface Plan {
 }
 
 /**
- * Days to try, oldest first, from the oldest stored standby day up to 3 days
- * before today (Pacific). A day whose block is missing or not "ok", or that
- * names a file the day's file list lacks, is left out: it stays stored.
+ * Days to try, oldest first: the Pacific days the standby still stores
+ * (`standby_stored_days`, standby migration 0002), up to 3 days before today
+ * (Pacific). A day whose block is missing or not "ok", or that names a file
+ * the day's file list lacks, is left out: it stays stored. Since
+ * standby-prune/0.1.1 only stored days are listed, so a day kept for good no
+ * longer fills the cap with days pruned already and starves later days.
  */
 export function daysToPrune(
   manifest: Manifest,
-  oldestDay: string | null,
+  storedDays: string[] | null,
   now: Date,
   maxDays = 14,
 ): { plans: Plan[]; kept: string[] } {
   const plans: Plan[] = [];
   const kept: string[] = [];
-  if (!oldestDay) return { plans, kept };
   const last = addDays(pacificDate(now), -3);
-  for (let day = oldestDay; day <= last; day = addDays(day, 1)) {
+  for (const day of [...new Set(storedDays ?? [])].sort()) {
+    if (day > last) break;
     const entry = manifest.days?.[day];
     const s = entry?.standby;
     const names = s?.files ?? [];

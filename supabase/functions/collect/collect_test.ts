@@ -97,21 +97,19 @@ Deno.test("prune: only archived days at least 3 days old", () => {
     },
   };
   const now = new Date("2026-11-25T20:00:00Z"); // Nov 25, noon Pacific
-  assertEquals(daysToPrune(manifest, "2026-11-19T21:24:41Z", now), [
-    "2026-11-19",
-    "2026-11-20",
-    "2026-11-22",
-  ]);
-  // Older days already pruned: start from the oldest day that still has data.
-  assertEquals(daysToPrune(manifest, "2026-11-22T09:00:00Z", now), ["2026-11-22"]);
+  const stored = ["2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23"];
+  assertEquals(daysToPrune(manifest, stored, now), ["2026-11-19", "2026-11-20", "2026-11-22"]);
+  // Older days already pruned: only the days still stored are tried.
+  assertEquals(daysToPrune(manifest, ["2026-11-22", "2026-11-23"], now), ["2026-11-22"]);
 });
 
 Deno.test("prune: nothing without stored data, a manifest entry, or a release tag", () => {
   const now = new Date("2026-11-25T20:00:00Z");
-  assertEquals(daysToPrune({ days: {} }, "2026-11-19T21:24:41Z", now), []);
+  assertEquals(daysToPrune({ days: {} }, ["2026-11-19"], now), []);
   assertEquals(daysToPrune({ days: { "2026-11-19": entry("2026-11-19") } }, null, now), []);
+  assertEquals(daysToPrune({ days: { "2026-11-19": entry("2026-11-19") } }, [], now), []);
   assertEquals(
-    daysToPrune({ days: { "2026-11-19": entry("2026-11-19", null) } }, "2026-11-19T21:24:41Z", now),
+    daysToPrune({ days: { "2026-11-19": entry("2026-11-19", null) } }, ["2026-11-19"], now),
     [],
   );
 });
@@ -122,9 +120,25 @@ Deno.test("prune: capped per run", () => {
     const day = `2026-10-${String(d).padStart(2, "0")}`;
     days[day] = entry(day, "raw-2026-10");
   }
-  const got = daysToPrune({ days }, "2026-10-01T10:00:00Z", new Date("2026-11-25T20:00:00Z"));
+  const stored = Object.keys(days).reverse(); // order does not matter
+  const got = daysToPrune({ days }, stored, new Date("2026-11-25T20:00:00Z"));
   assertEquals(got.length, 14);
   assertEquals(got[0], "2026-10-01");
+});
+
+Deno.test("prune: a day that can never be pruned does not starve later days", () => {
+  // collect/0.3.1. October 1 stays stored (its archive never matches), and
+  // October 2 to 15 were pruned already. Before, the scan started at October 1
+  // and the cap of 14 was filled by October 1 to 14, so October 16 on were
+  // never tried again and the database would fill up.
+  const days: Manifest["days"] = {};
+  for (let d = 1; d <= 28; d++) {
+    const day = `2026-10-${String(d).padStart(2, "0")}`;
+    days[day] = entry(day, "raw-2026-10");
+  }
+  const stored = ["2026-10-01", "2026-10-16", "2026-10-17", "2026-10-16"];
+  const got = daysToPrune({ days }, stored, new Date("2026-11-25T20:00:00Z"));
+  assertEquals(got, ["2026-10-01", "2026-10-16", "2026-10-17"]);
 });
 
 Deno.test("content-range total is read; other forms give null", () => {

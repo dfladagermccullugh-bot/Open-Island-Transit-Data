@@ -46,20 +46,23 @@ function addDays(day: string, n: number): string {
 }
 
 /**
- * Days to try, oldest first: from the oldest day that still has stored
- * responses up to 3 days before today (Pacific), limited to those present in
- * the manifest with a release tag.
+ * Days to try, oldest first: the Pacific days that still have stored
+ * responses (`stored_raw_days`, migration 0009), up to 3 days before today
+ * (Pacific), limited to those present in the manifest with a release tag.
+ * Since collect/0.3.1 the list comes from the days actually stored, not from
+ * the oldest stored day onward: one day that can never be pruned no longer
+ * fills the cap with days pruned already and starves every later day.
  */
 export function daysToPrune(
   manifest: Manifest,
-  oldestRawAt: string | null,
+  storedDays: string[] | null,
   now: Date,
   maxDays = 14,
 ): string[] {
-  if (!oldestRawAt) return [];
   const last = addDays(pacificDate(now), -3);
   const out: string[] = [];
-  for (let day = pacificDate(new Date(oldestRawAt)); day <= last; day = addDays(day, 1)) {
+  for (const day of [...new Set(storedDays ?? [])].sort()) {
+    if (day > last) break;
     const entry = manifest.days?.[day];
     if (entry && entry.release_tag && entry.files?.length) out.push(day);
     if (out.length >= maxDays) break;

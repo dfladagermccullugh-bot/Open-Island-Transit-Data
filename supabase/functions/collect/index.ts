@@ -14,7 +14,7 @@ import { summariseFeed } from "./protobuf.ts";
 import { scanZip } from "./zipscan.ts";
 import { assetUrl, daysToPrune, type Manifest, sizeConfirmed } from "./prune.ts";
 
-const VERSION = "collect/0.3.0";
+const VERSION = "collect/0.3.1";
 const USER_AGENT =
   "OpenIslandTransitData/0.3 (+https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data)";
 
@@ -212,8 +212,8 @@ async function prune(): Promise<Json> {
   }
   const manifest = (await res.json()) as Manifest;
 
-  const health = (await rpc("collector_health", {})) as { oldest_raw_at: string | null }[];
-  const days = daysToPrune(manifest, health[0]?.oldest_raw_at ?? null, new Date());
+  const stored = (await rpc("stored_raw_days", {})) as string[] | null;
+  const days = daysToPrune(manifest, stored, new Date());
 
   const results: Json[] = [];
   for (const day of days) {
@@ -224,11 +224,9 @@ async function prune(): Promise<Json> {
           throw new Error(`archive file not confirmed: ${f.name}`);
         }
       }
-      const deleted = await rpc("prune_raw", {
-        p_date: day,
-        p_raw_rows: entry.raw_rows,
-        p_digest: entry.digest,
-      });
+      // Static downloads first: once a day's responses are gone the day is no
+      // longer listed, so a static clear that failed after them would never
+      // be tried again (collect/0.3.1).
       const archivedStatic = (entry.static ?? []).filter((s) => s.file && s.sha256);
       const staticCleared = archivedStatic.length
         ? await rpc("prune_static", {
@@ -236,6 +234,11 @@ async function prune(): Promise<Json> {
           p_sha256: archivedStatic.map((s) => s.sha256),
         })
         : 0;
+      const deleted = await rpc("prune_raw", {
+        p_date: day,
+        p_raw_rows: entry.raw_rows,
+        p_digest: entry.digest,
+      });
       results.push({
         service_date: day,
         files_confirmed: entry.files.length,

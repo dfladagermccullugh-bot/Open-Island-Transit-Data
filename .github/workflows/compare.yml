@@ -9,9 +9,13 @@ name: Compare
 # stored. A missing sample is normal: feeds move and go down. `mode:
 # discover` lists the peers' open feeds in the Mobility Database catalog
 # instead (scripts/peer_feeds.py).
+#
+# Started by the Supabase job `dispatch-compare` (migration 0010) at 19:17 UTC
+# on Tuesdays and Thursdays (11:17 AM Pacific standard time, 12:17 PM in
+# summer), not by a GitHub schedule: GitHub started the run of Tuesday,
+# December 1, 2026 about 20 hours late, on Wednesday morning, so the sample
+# fell on the wrong day and hours. A dispatch with no inputs samples every peer.
 on:
-  schedule:
-    - cron: "17 19 * * 2,4" # 11:17 AM Pacific standard time (12:17 PM in summer)
   workflow_dispatch:
     inputs:
       mode:
@@ -45,7 +49,7 @@ jobs:
       - run: python scripts/peer_feeds.py
 
   plan:
-    if: github.event_name == 'schedule' || inputs.mode == 'sample'
+    if: inputs.mode == 'sample' || inputs.mode == ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:

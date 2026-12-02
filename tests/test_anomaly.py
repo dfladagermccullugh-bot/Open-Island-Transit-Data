@@ -347,3 +347,26 @@ def test_the_standby_collector_checks():
     f = anomaly.Findings()
     anomaly.check_standby(f, raw, now)
     assert f.looks == ["2026-12-01: the standby collector could not be read for this day"]
+
+
+def test_a_refused_dispatch_token_is_a_problem():
+    # Migration 0011: the collector keeps the HTTP status of its daily token
+    # check. Before, a 401 still moved the check's date on and nothing showed.
+    f = anomaly.Findings()
+    anomaly.check_token(f, None, NOW, status=401)
+    assert len(f.problems) == 1 and "401" in f.problems[0]
+    g = anomaly.Findings()
+    anomaly.check_token(g, None, NOW, status=200)
+    anomaly.check_token(g, None, NOW, status=None)
+    assert g.problems == [] and g.looks == []
+
+
+def test_the_latest_on_time_day_skips_a_day_without_service(tmp_path):
+    # The day after a holiday, the latest row is the holiday; the trip-offset
+    # check must read the last day with service instead.
+    data = tmp_path / "data-branch"
+    shutil.copytree(GOLDEN, data)
+    rows = list(csv.DictReader((data / "ontime" / "daily.csv").open(encoding="utf-8")))
+    service = [r["service_date"] for r in rows if r.get("service_expected", "true") == "true"]
+    assert anomaly.latest_service_day(rows) == service[-1]
+    assert anomaly.latest_service_day([]) is None
