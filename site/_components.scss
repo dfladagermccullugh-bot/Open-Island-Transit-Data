@@ -303,8 +303,6 @@ h3 { margin-top: var(--sp-6); }
 // Leaflet's own stylesheet loads after ours, so these rules name the map to
 // outrank it; otherwise its white controls show up on the dark page.
 .route-map.leaflet-container { font: inherit; background: var(--map-water); }
-// OpenStreetMap's colorful tiles, made a quiet gray so the route colors stand out.
-.route-map .leaflet-tile-pane { filter: grayscale(1) brightness(1.06) contrast(.82); }
 .route-map.leaflet-container a { color: var(--link); }
 // Underlined, so a link is told apart from the text around it by more than color.
 .route-map .leaflet-control-attribution a { text-decoration: underline; }
