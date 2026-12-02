@@ -1,0 +1,51 @@
+{
+ "checked_at": "2026-12-02T14:12:48+00:00",
+ "feeds": {
+  "tripUpdates": {
+   "responses": 179,
+   "rules": [
+    {
+     "code": "W009",
+     "occurrences": 10162,
+     "responses": 179,
+     "severity": "WARNING",
+     "title": "schedule_relationship not populated"
+    }
+   ]
+  },
+  "vehiclePositions": {
+   "responses": 179,
+   "rules": [
+    {
+     "code": "E029",
+     "occurrences": 35,
+     "responses": 35,
+     "severity": "ERROR",
+     "title": "Vehicle position far from trip shape"
+    },
+    {
+     "code": "W004",
+     "occurrences": 17,
+     "responses": 17,
+     "severity": "WARNING",
+     "title": "vehicle speed is unrealistic"
+    },
+    {
+     "code": "W009",
+     "occurrences": 3129,
+     "responses": 179,
+     "severity": "WARNING",
+     "title": "schedule_relationship not populated"
+    }
+   ]
+  }
+ },
+ "hour": {
+  "from": "2026-12-01T10:00:00-08:00",
+  "to": "2026-12-01T11:00:00-08:00"
+ },
+ "schedule_version": "passio-3610358253be",
+ "service_date": "2026-12-01",
+ "validation_version": "feedcheck/0.1.0",
+ "validator": "MobilityData gtfs-realtime-validator, commit 7041fa3f"
+}

@@ -1,0 +1,34 @@
+{
+ "checked_at": "2026-12-02T14:12:37+00:00",
+ "date_for_validation": "2026-12-01",
+ "errors": 4,
+ "file": "static-2026-12-01-passio-27.zip",
+ "infos": 3,
+ "notices": [
+  {
+   "code": "start_and_end_range_out_of_order",
+   "count": 4,
+   "severity": "ERROR"
+  },
+  {
+   "code": "stop_too_far_from_shape_using_user_distance",
+   "count": 14,
+   "severity": "WARNING"
+  },
+  {
+   "code": "stops_match_shape_out_of_order",
+   "count": 1,
+   "severity": "WARNING"
+  },
+  {
+   "code": "service_window_outside_feed_period",
+   "count": 3,
+   "severity": "INFO"
+  }
+ ],
+ "schedule_version": "passio-3610358253be",
+ "validation_version": "feedcheck/0.1.0",
+ "validator": "MobilityData gtfs-validator 8.0.1",
+ "validator_version": "8.0.1",
+ "warnings": 15
+}
