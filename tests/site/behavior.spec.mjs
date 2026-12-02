@@ -256,6 +256,7 @@ test.describe("terms that explain themselves", () => {
 test.describe("tables", () => {
   test("sort from the keyboard and say how they are sorted", async ({page}) => {
     await open(page, "routes");
+    await page.locator("#route-detail details.all-routes > summary").click();
     const header = page.locator("#route-detail th", {hasText: "On time"});
     await expect(header).toHaveAttribute("aria-sort", "none");
     await header.locator("button").focus();
@@ -273,6 +274,7 @@ test.describe("tables", () => {
 
   test("the band column sorts by band, best first", async ({page}) => {
     await open(page, "routes");
+    await page.locator("#route-detail details.all-routes > summary").click();
     const header = page.locator("#route-detail th", {hasText: "Band"});
     await header.locator("button").click();
     await header.locator("button").click();
@@ -555,7 +557,7 @@ test.describe("the download page", () => {
     await page.route("**/data/files.csv", route => route.fulfill({status: 404, body: ""}));
     await page.route("**/data/datapackage.json", route => route.fulfill({status: 404, body: ""}));
     await open(page, "data");
-    await expect(page.locator("main")).toContainText("The list of tables can't be shown right now.");
+    await expect(page.locator("main")).toContainText("The catalog can't be shown right now.");
     await expect(page.locator("main")).toContainText("The list of files can't be shown right now.");
     await expect(page.locator("#file-day")).toBeHidden();
     await expectClean(page, problems.filter(p => !/Failed to load resource.*404/.test(p)));

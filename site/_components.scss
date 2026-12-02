@@ -13,6 +13,9 @@ main :is(p, li, dd, dt, blockquote) { max-width: var(--measure); }
 // The slate-teal bar (--chrome) with light text. The open page's link sits on a
 // lighter pill; a link under the pointer turns white.
 .navbar { background-color: var(--chrome) !important; }
+// The same height in both themes: the dark theme's own padding made the bar
+// about 17 px taller (79 px against 62 px at a laptop width).
+.navbar { padding-top: .625rem !important; padding-bottom: .625rem !important; }
 // The site's mark beside its name, drawn by CSS so the brand stays one link
 // with one name (a separate logo link had no text of its own).
 .navbar .navbar-title { display: inline-flex; align-items: center; gap: var(--sp-2); }
