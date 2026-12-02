@@ -13,7 +13,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.13", "types-requests"]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.13", "types-requests", "hypothesis>=6.100"]
+# Symbolic checks of the small pure functions (tests/contracts), run weekly.
+proof = ["crosshair-tool>=0.0.100"]
 
 [build-system]
 requires = ["setuptools>=68"]

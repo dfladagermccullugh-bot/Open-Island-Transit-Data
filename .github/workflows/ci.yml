@@ -33,6 +33,9 @@ jobs:
       # A change to the code behind a stage's numbers needs a new version.
       - run: python scripts/check_versions.py
       - run: pytest -q
+      # Each fixed bug, put back one at a time, must fail its property test
+      # (docs/property-tests.md); a property that stops guarding it fails CI.
+      - run: python scripts/check_mutants.py
       # The published tables against the data dictionary, with Frictionless
       # (the Open Knowledge Foundation's validator), on the made-up archive.
       - name: Validate the tables against datapackage.json

@@ -1,0 +1,105 @@
+# Every fixed bug as a property test
+
+Part B1 of the plan of December 2, 2026 (`docs/plan-2026-12-02.md`).
+
+An example test checks one case. A property test states a rule that must hold
+for every input, and the Hypothesis library tries hundreds of inputs to break
+it. The tests live in `tests/properties/`.
+
+To show that a property really guards its bug, `scripts/check_mutants.py` puts
+the bug back into the code, one at a time, runs the property, and puts the
+code back. A property that still passes with its bug in place proves nothing,
+so the script fails.
+
+There are two profiles, chosen with `HYPOTHESIS_PROFILE`:
+- `ci`, the default: the same 100 examples on every run, so a CI result never
+  depends on luck.
+- `deep`: 5,000 random examples, run by the weekly workflow.
+
+```bash
+python -m pytest -q tests/properties
+python scripts/check_mutants.py
+HYPOTHESIS_PROFILE=deep python -m pytest -q tests/properties
+```
+
+## The bugs
+
+The 47 bugs come from `docs/decisions.md`, `docs/build-notes.md` and
+`docs/corrections.md`. "Mutant" names the entry in `scripts/check_mutants.py`
+that puts the bug back. Rows marked "part 2" are covered by an example test
+today and get their property in the second B1 session.
+
+| # | Bug | Module | Property | Mutant |
+|---|---|---|---|---|
+| 1 | On loop routes the next trip's id showed early, so tracking anchored on the wrong positions | `events/infer.py` | part 2 | |
+| 2 | Loop stops placed greedily at the end of the shape | `infer.place_stops` | part 2 | |
+| 3 | 1C shapes drawn three times over | `geometry.drop_retraced` | part 2 | |
+| 4 | Tracking stopped where the bus leaves out part of its shape | `infer` | part 2 | |
+| 5 | Next-day predictions swamped the prediction error | `quality/stops.py` | part 2 | |
+| 6 | Mean prediction miss swamped by far-off predictions | `quality/stops.py` | part 2 | |
+| 7 | Field timings taken at the stop scored as departures | `events/field.py` | part 2 | |
+| 8 | Two visits to a loop terminal confused in the field check | `field.py` | part 2 | |
+| 9 | Prune checked with HEAD and never pruned | `collect/prune.ts` | Deno test (TypeScript) | |
+| 10 | `prune_static` 72-hour rule could never be met | migration `0006` | part 2 (Postgres job) | |
+| 11 | Tracking ended short, so the last arrival had no time | `infer` | part 2 | |
+| 12 | An unplaceable stop got the previous stop's time | `infer` | part 2 | |
+| 13 | One unreadable trip stopped the whole day | `infer` | part 2 | |
+| 14 | 411C weekday and Saturday timepoints counted on both | `gtfs/timepoints.py` | part 2 | |
+| 15 | A trip counted as observed when its id was seen at any hour | `quality/metrics.py` | part 2 | |
+| 16 | A position counted twice; an empty fetch also counted stale | `quality/metrics.py` | part 2 | |
+| 17 | Trip gaps mixed vehicles; uptime slots off-phase | `quality/metrics.py` | part 2 | |
+| 18 | Off-route share had uncompared reports in its denominator | `quality/stops.py` | part 2 | |
+| 19 | Three different median rules | `stats.py` | `quantile` equals numpy's linear interpolation, the even median is the mean of the middle two, rises with q, ignores order (`test_shared_helpers.py`) | `19` |
+| 20 | Thanksgiving would have counted every trip as unobserved | `gtfs/holidays.py` | part 2 | |
+| 21 | A later download could re-pin a published day | `gtfs/versions.py` | part 2 | |
+| 22 | A rebuilt table left later stages pointing at a missing file | `gtfs/__main__`, `quality` | part 2 | |
+| 23 | A day permanently pinned to the 2:15 AM download | `versions.py` | part 2 | |
+| 24 | The 28-day window pooled across timetables | `events/routes.py` | part 2 | |
+| 25 | The watchdog alarmed on a single empty fetch and on holidays | `scripts/watchdog.py` | part 2 | |
+| 26 | An oldest-first backlog would have delayed yesterday | `common.run_order` | New days come first, oldest first, then rebuilds newest first; the output is a subset of the input of the right length (`test_shared_helpers.py`) | `26` |
+| 27 | A last-bit floating-point tie on trip 1155435 | `events/geometry.py` | The day's summary does not depend on the order of its events (`test_day_accounting.py`); the geometry tie itself in part 2 | |
+| 28 | CSV cells written as `True` and `6.3e-05` | `common.csv_cell` | Every cell reads back as the same value, with no exponent and lowercase true and false (`test_shared_helpers.py`) | `28` |
+| 29 | Monthly report: missing days, missing `short_name`, dates not spelled out | `monthly.py` | part 2 | |
+| 30 | The monthly digest hashed timestamps | `monthly.py` | Changing only the stamps leaves what the digest reads unchanged, and no stamp is left at any depth (`test_shared_helpers.py`) | `30` |
+| 31 | Replays never byte-equal (clock not fixed) | `common.utcnow` | Golden test (`tests/test_golden.py`) | |
+| 32 | Timepoints matched across direction | `timepoints.py` | part 2 | |
+| 33 | GPS glitches timed stops | `glitch.py` | part 2 | |
+| 34 | Borrowing without a limit timed a trip with the bus's next run | `events/continuity.py` | part 2 | |
+| 35 | A quality file without stop events counted as processed | `quality`, `catch_up`, `watchdog` | part 2 | |
+| 36 | Canceled trips counted in on-time | `ontime.py` | Canceled trips are left out of every count and counted apart, for any mix of trips (`test_day_accounting.py`) | `36` |
+| 37 | The site's light gate failed after every version bump | `invariants` | part 2 | |
+| 38 | The watchdog said "OK" on a day with 67 jumps | `scripts/anomaly.py` | part 2 | |
+| 39 | An empty schedule fell back to the UTC service date | `compare_sample.py` | part 2 | |
+| 40 | The `asset` column typed as a number | `datapackage.py` | part 2 | |
+| 41 | Buses waiting in bays left first and last stops untimed | `infer._terminal` | part 2 | |
+| 42 | Recount from rounded deviations; a sample on the day after Thanksgiving | `compare.py` | part 2 | |
+| 43 | Trips ended before collection entered the stale-id rule | `events/__main__.py` | part 2 | |
+| 44 | On-request stops counted | `infer._near_checks`, `onrequest.py` | On-request stops are left out of every count and counted apart (`test_day_accounting.py`); the near checks in part 2 | `44` |
+| 45 | Site views kept on-request and canceled stops | `scripts/site_views.py` | part 2 | |
+| 46 | A 404 body left unread hung a page | `site/lib.js` | Browser scenario `before-highlights` | |
+| 47 | Compare and validator jobs promoted on code older than the data | workflows | part 2 (workflow test) | |
+
+## Rules of the on-time definition, guarded the same way
+
+These are not bugs but the definition itself, so a change to them must fail a
+test.
+
+| Rule | Property | Mutant |
+|---|---|---|
+| The window is 1 minute early to 5 minutes late, both ends included | Every deviation falls in exactly one class by its value alone; 300 s and −60 s are on time (`test_ontime_and_zip.py`) | `window` |
+| An arrival at the last stop is never early (invariant I13) | No deviation makes a last-stop arrival early | `I13` |
+| A missing time is never counted as on time, early or late | Not observed exactly when a time is missing | |
+| Every day adds up (invariants I2 and I3) | On time, early and late add up to timed; untimed is the rest; every breakdown adds up to the day (`test_day_accounting.py`) | |
+| A share lies between 0 and 1 | `share(num, den)` for 0 ≤ num ≤ den, and None for den 0 | `share` |
+
+## What the properties found
+
+- **December 2, 2026, the zip reader** (`pipeline/gtfs/zipread.py`). The new
+  property found that a zip cut off before its central directory lost every
+  file stored without compression and followed by a data descriptor; the
+  reader said "cannot size" and stopped. Such an entry can be recovered: the
+  descriptor after the data gives its size and checksum, and the reader now
+  takes the first descriptor that fits (`_stored_end`). No archived schedule
+  file was affected: the old and new readers give the same files and problems
+  for all 25 archived zips, so no published file changes (`timepoints`
+  recorded with `check_versions.py --update` alone).

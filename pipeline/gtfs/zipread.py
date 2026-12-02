@@ -85,6 +85,20 @@ def load_zip(path: Path, sha256: str) -> ZipContents:
     return _load(str(path), sha256)
 
 
+def _stored_end(data: bytes, start: int) -> int | None:
+    """Where a stored entry written with a data descriptor ends: the first
+    signed descriptor after ``start`` whose compressed size equals the bytes
+    before it and whose CRC is theirs. None when there is no such descriptor
+    (found by a property test, tests/properties/test_ontime_and_zip.py)."""
+    at = start
+    while (j := data.find(DATA_DESCRIPTOR, at)) >= 0 and j + 16 <= len(data):
+        crc, size = struct.unpack("<II", data[j + 4 : j + 12])
+        if size == j - start and zlib.crc32(data[start:j]) == crc:
+            return j
+        at = j + 1
+    return None
+
+
 def _walk_local_headers(data: bytes) -> ZipContents:
     out = ZipContents(has_directory=False)
     pos = 0
@@ -101,11 +115,19 @@ def _walk_local_headers(data: bytes) -> ZipContents:
 
         if method == 0:  # stored
             if has_descriptor:
-                out.problems.append(f"{name}: stored entry with data descriptor, cannot size")
-                break
-            body = data[start : start + comp_size]
-            consumed = comp_size
-            complete = len(body) == comp_size
+                # The size comes after the data, in the descriptor. Take the
+                # first descriptor whose size and checksum fit what precedes it.
+                end = _stored_end(data, start)
+                if end is None:
+                    out.problems.append(f"{name}: stored entry with data descriptor, cannot size")
+                    break
+                body = data[start:end]
+                consumed = end - start
+                complete = True
+            else:
+                body = data[start : start + comp_size]
+                consumed = comp_size
+                complete = len(body) == comp_size
         elif method == 8:  # deflate
             inflater = zlib.decompressobj(-zlib.MAX_WBITS)
             try:

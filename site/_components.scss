@@ -13,7 +13,11 @@ main :is(p, li, dd, dt, blockquote) { max-width: var(--measure); }
 // The slate-teal bar (--chrome) with light text. The open page's link sits on a
 // lighter pill; a link under the pointer turns white.
 .navbar { background-color: var(--chrome) !important; }
-.navbar .navbar-logo { max-height: 34px; border-radius: 8px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .55); }
+// The site's mark beside its name, drawn by CSS so the brand stays one link
+// with one name (a separate logo link had no text of its own).
+.navbar .navbar-title { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.navbar .navbar-title::before { content: ""; flex: none; width: 1.9rem; height: 1.9rem; border-radius: 7px;
+  background: url("favicon.svg") center / contain no-repeat; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .55); }
 .navbar .navbar-brand, .navbar .navbar-title { color: var(--chrome-text) !important; font-weight: 700; letter-spacing: -.01em; }
 .navbar .nav-link { color: var(--chrome-text) !important; border-radius: var(--radius-md); padding-inline: var(--sp-3) !important; font-weight: 500; }
 .navbar .nav-link:hover, .navbar .nav-link:focus { color: #ffffff !important; background: rgba(255, 255, 255, .08); }
