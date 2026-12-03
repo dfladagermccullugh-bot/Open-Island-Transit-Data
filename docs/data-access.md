@@ -67,18 +67,26 @@ trips. In the call, in this order:
 2. Their own records: a few days of vehicle locations or departure times
    (for example November 19 to 25), and whether their on-time figures for
    the same days can be compared with ours (he offered).
-3. Route 9: our positions show buses never driving Barrington Dr at Post
-   Office, SE Ireland St or Midway Blvd at the end of the loop (printed as
-   regular timepoints at :40 and :41; buses return from Erie St at Walmart
-   along the start of the route). He says route 9 follows its published
-   path.
-4. Route 60: buses serve South Whidbey High School on every trip, by
-   Maxwelton Rd both ways, northbound stop across the street. Our route
-   shape runs down Maxwelton Rd twice near Castle Park; ask whether the
-   map is right, and what the `st` mark on the first four Clinton Park &
-   Ride times means.
-5. Whether on-request calls are logged, and whether the public feed shows
-   anything for a Not in Service run.
+3. Route 9: over 13 service days through December 2, only 29 of 93
+   departures at Barrington Dr at Post Office and 28 of 93 at SE Ireland
+   St were timed, against 73 or 74 of 93 at every other route 9
+   timepoint (printed as regular timepoints at :40 and :41; buses mostly
+   return from Erie St at Walmart along the start of the route). He says
+   route 9 follows its published path.
+4. Their on-time method, so the figures can be compared: departure or
+   arrival, which stops, how they treat trips with no AVL data and
+   canceled trips, and by route and day or by month.
+5. November 30 and December 1: 17 and 14 trips sent nothing under their
+   own id (64 over the 9 days November 19 to 27). Were trips canceled
+   those days?
+6. Route 60: our data agree that buses serve South Whidbey High School on
+   every trip (282 of 283 and 274 of 275 tracked trips). Only the route
+   shape is in question: it runs down Maxwelton Rd twice near Castle Park.
+   Also what the `st` mark on the first four Clinton Park & Ride times
+   means.
+7. Whether on-request calls are logged, and whether the public feed shows
+   anything for a Not in Service run. The feed's alert channel has been
+   empty since November 19, so cancellations never reach it.
 
 If the call brings no records by about December 11, a request under Washington's
 Public Records Act (RCW 42.56) is the formal route to the same records.
