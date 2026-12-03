@@ -6,18 +6,18 @@
  ],
  "island_transit": {
   "first_service_date": "2026-11-19",
-  "last_service_date": "2026-12-01",
-  "service_days": 12,
-  "departures": 22865,
-  "observed": 22865,
-  "on_time": 17154,
-  "headline_on_time_share": 0.7502,
-  "last_stop_early_arrivals": 970,
-  "recount_on_time": 16184,
-  "recount_under_our_rule": 0.7078,
-  "deviation_s_p25": 51.0,
-  "deviation_s_median": 146.0,
-  "deviation_s_p75": 286.0
+  "last_service_date": "2026-12-02",
+  "service_days": 13,
+  "departures": 25360,
+  "observed": 25360,
+  "on_time": 18971,
+  "headline_on_time_share": 0.7481,
+  "last_stop_early_arrivals": 1057,
+  "recount_on_time": 17914,
+  "recount_under_our_rule": 0.7064,
+  "deviation_s_p25": 52.0,
+  "deviation_s_median": 147.0,
+  "deviation_s_p75": 287.0
  },
  "assumed_scales": [
   0.4,
@@ -115,9 +115,11 @@
     ]
    },
    "island_same_hours": {
-    "service_dates": [],
-    "departures": 0,
-    "recount_under_our_rule": null
+    "service_dates": [
+     "2026-12-02"
+    ],
+    "departures": 525,
+    "recount_under_our_rule": 0.8
    }
   },
   {
@@ -141,7 +143,7 @@
     "R",
     "A"
    ],
-   "island_under_their_rule": 0.67,
+   "island_under_their_rule": 0.6685,
    "our_method_on_their_feed": {
     "pool_first_date": "2026-10-08",
     "pool_last_date": "2026-12-02",
@@ -210,9 +212,11 @@
     ]
    },
    "island_same_hours": {
-    "service_dates": [],
-    "departures": 0,
-    "recount_under_our_rule": null
+    "service_dates": [
+     "2026-12-02"
+    ],
+    "departures": 525,
+    "recount_under_our_rule": 0.8
    }
   }
  ]
