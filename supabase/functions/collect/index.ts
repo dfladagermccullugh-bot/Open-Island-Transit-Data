@@ -3,6 +3,9 @@
 // Invoked by pg_cron (see supabase/migrations/0002_schedule.sql).
 //   { kind: "realtime", targets: ["vehiclePositions", "tripUpdates"], scheduled_at }
 //   { kind: "static",   targets: ["passio"],                          scheduled_at }
+//   { kind: "agency_alerts", targets: ["simplifytransit"],            scheduled_at }
+//                       Island Transit's own rider alerts (collect/0.4.0,
+//                       migration 0012); kept apart from fetch_log
 //   { kind: "prune" }   delete days already archived on GitHub (see prune.ts)
 //
 // For every target it makes one HTTP request, stores the exact response bytes
@@ -14,7 +17,7 @@ import { summariseFeed } from "./protobuf.ts";
 import { scanZip } from "./zipscan.ts";
 import { assetUrl, daysToPrune, type Manifest, sizeConfirmed } from "./prune.ts";
 
-const VERSION = "collect/0.3.1";
+const VERSION = "collect/0.4.0";
 const USER_AGENT =
   "OpenIslandTransitData/0.3 (+https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data)";
 
@@ -26,6 +29,13 @@ const REALTIME_FEEDS = new Set(["vehiclePositions", "tripUpdates", "serviceAlert
 const STATIC_URLS: Record<string, string> = {
   passio: "https://passio3.com/islandtransit/passioTransit/gtfs/google_transit.zip",
   trillium: "https://data.trilliumtransit.com/gtfs/islandtransit-wa-us/islandtransit-wa-us.zip",
+};
+
+// Island Transit posts its rider alerts through Simplify Transit, which
+// publishes them as GTFS-Realtime Service Alerts. Passio's serviceAlerts feed
+// has been empty since collection began (docs/decisions.md, December 3, 2026).
+const AGENCY_ALERT_URLS: Record<string, string> = {
+  simplifytransit: "https://cdn.simplifytransit.com/islandtransit/alerts/service-alerts.pb",
 };
 
 const REALTIME_TIMEOUT_MS = 8_000;
@@ -113,6 +123,42 @@ async function collectRealtime(feed: string, scheduledAt: string | null): Promis
         row.header_ts = iso(s.headerTs);
         row.entity_count = s.entityCount;
         row.newest_entity_ts = iso(s.newestEntityTs);
+      } catch (err) {
+        row.error_class = "decode";
+        row.error_msg = (err as Error).message.slice(0, 500);
+      }
+    }
+  }
+  return row;
+}
+
+async function collectAgencyAlerts(source: string, scheduledAt: string | null): Promise<Json> {
+  const url = AGENCY_ALERT_URLS[source];
+  const f = await timedFetch(url, REALTIME_TIMEOUT_MS);
+  const row: Json = {
+    source,
+    url,
+    scheduled_at: scheduledAt,
+    requested_at: f.requestedAt.toISOString(),
+    responded_at: f.respondedAt?.toISOString() ?? null,
+    latency_ms: f.respondedAt ? f.respondedAt.getTime() - f.requestedAt.getTime() : null,
+    http_status: f.status,
+    bytes: f.body?.length ?? null,
+    sha256: null,
+    header_ts: null,
+    entity_count: null,
+    error_class: f.errorClass,
+    error_msg: f.errorMsg,
+    collector_version: VERSION,
+  };
+  if (f.body) {
+    row.sha256 = await sha256Hex(f.body);
+    row.body_gz_b64 = encodeBase64(await gzip(f.body));
+    if (f.status === 200) {
+      try {
+        const s = summariseFeed(f.body);
+        row.header_ts = iso(s.headerTs);
+        row.entity_count = s.entityCount;
       } catch (err) {
         row.error_class = "decode";
         row.error_msg = (err as Error).message.slice(0, 500);
@@ -319,6 +365,13 @@ Deno.serve(async (req: Request) => {
       const sources = targets.filter((t) => t in STATIC_URLS);
       for (const source of sources) {
         await rpc("record_static", { p_row: await collectStatic(source) });
+      }
+      return Response.json({ ok: true, recorded: sources.length });
+    }
+    if (payload.kind === "agency_alerts") {
+      const sources = targets.filter((t) => t in AGENCY_ALERT_URLS);
+      for (const source of sources) {
+        await rpc("record_agency_alert", { p_row: await collectAgencyAlerts(source, scheduledAt) });
       }
       return Response.json({ ok: true, recorded: sources.length });
     }
