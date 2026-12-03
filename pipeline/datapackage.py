@@ -49,7 +49,7 @@ from pipeline.events.routes import ROUTE_COLUMNS
 from pipeline.quality.__main__ import HEADLINE
 from pipeline.tables.build import SPECS
 
-DICTIONARY_VERSION = "dictionary/0.1.7"  # 0.1.7: quality daily untimed_not_near; statuses
+DICTIONARY_VERSION = "dictionary/0.1.8"  # 0.1.8: plainer "one row is" wording
 CODEBOOK = Path(__file__).resolve().parents[1] / "docs" / "codebook.md"
 SITE = "https://islandtransitdata.org/"
 
@@ -176,25 +176,26 @@ def tables() -> list[Table]:
     raw = dict(_arrow(RAW_SCHEMA))
     out = [
         Table("raw", "Raw archive", "raw-YYYY-MM-DD.parquet", "raw-YYYY-MM",
-              "one attempt to fetch a feed, with the exact response",
+              "one fetch of a feed, with the exact response",
               _arrow(RAW_SCHEMA), ("raw-YYYY-MM-DD.parquet",), ("fetch_id",)),
         Table("fetch-log", "Fetch log", "fetch-log-YYYY-MM-DD.csv", "raw-YYYY-MM",
-              "one attempt to fetch a feed, without the response body",
+              "one fetch of a feed, without the response body",
               [(c, raw[c]) for c in FETCH_LOG_COLUMNS], ("raw-YYYY-MM-DD.parquet",),
               ("fetch_id",)),
         Table("standby", "Standby responses", "standby-YYYY-MM-DD.parquet", "raw-YYYY-MM",
               "one good response from the standby collector, in a minute the main collector "
               "missed", _arrow(RAW_SCHEMA), ("raw-YYYY-MM-DD.parquet",), ("fetch_id",)),
         Table("standby-fetch-log", "Standby fetch log", "standby-fetch-log-YYYY-MM-DD.csv",
-              "raw-YYYY-MM", "one attempt of the standby collector to fetch a feed",
+              "raw-YYYY-MM", "one fetch of a feed by the standby collector",
               [(c, raw[c]) for c in FETCH_LOG_COLUMNS], ("raw-YYYY-MM-DD.parquet",),
               ("fetch_id",)),
     ]  # fmt: skip
+    once = "kept once for the consecutive fetches that returned it unchanged"
     rows = {
-        "vehicles": "one run of fetches in which a vehicle reported the same values",
-        "trip-updates": "one run of fetches in which a trip's update stayed the same",
-        "trip-update-stops": "one run of fetches in which a stop's prediction stayed the same",
-        "alerts": "one run of fetches in which an alert stayed the same",
+        "vehicles": f"one bus report, {once}",
+        "trip-updates": f"one trip update, {once}",
+        "trip-update-stops": f"one stop prediction, {once}",
+        "alerts": f"one alert, {once}",
     }
     # The codebook explains the trip columns once, under vehicles, and the
     # columns every parsed table ends with once, under "Parsed tables".
@@ -208,11 +209,12 @@ def tables() -> list[Table]:
         )  # fmt: skip
     out += [
         Table("stop-events", "Stop events", "stop-events-YYYY-MM-DD.parquet", "parsed-YYYY-MM",
-              "one scheduled stop of one scheduled trip, observed or not",
+              "one scheduled stop of one scheduled trip, timed or not",
               _arrow(EVENT_SCHEMA), ("stop-events-YYYY-MM-DD.parquet",),
               ("trip_id", "stop_sequence")),
         Table("trip-tracks", "Trip tracks", "trip-tracks-YYYY-MM-DD.parquet", "parsed-YYYY-MM",
-              "one scheduled trip, with how its bus was followed",
+              "one scheduled trip, with how its bus was followed and any parts of the route "
+              "it skipped",
               _arrow(TRACK_SCHEMA), ("trip-tracks-YYYY-MM-DD.parquet",), ("trip_id",)),
         Table("quality-daily", "Daily feed-quality figures", "quality/daily.csv", None,
               "one service day", _csv(name for name, _ in HEADLINE), ("quality/daily.csv",),

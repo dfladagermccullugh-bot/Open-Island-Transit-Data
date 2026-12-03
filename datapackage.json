@@ -5,7 +5,7 @@
  "description": "Island Transit's (Whidbey and Camano Islands, Washington) GTFS-Realtime feeds, saved every 20 seconds since November 19, 2026, with daily measures of the feed's quality and on-time figures inferred from vehicle positions.",
  "homepage": "https://islandtransitdata.org/",
  "repository": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data",
- "version": "dictionary/0.1.7",
+ "version": "dictionary/0.1.8",
  "dataFormat": "format/0.2.0",
  "licenses": [
   {
@@ -577,7 +577,7 @@
    "addresses": "files.csv",
    "format": "parquet",
    "mediatype": "application/vnd.apache.parquet",
-   "oneRowIs": "one attempt to fetch a feed, with the exact response",
+   "oneRowIs": "one fetch of a feed, with the exact response",
    "schema": {
     "fields": [
      {
@@ -691,7 +691,7 @@
    "addresses": "files.csv",
    "format": "csv",
    "mediatype": "text/csv",
-   "oneRowIs": "one attempt to fetch a feed, without the response body",
+   "oneRowIs": "one fetch of a feed, without the response body",
    "schema": {
     "fields": [
      {
@@ -919,7 +919,7 @@
    "addresses": "files.csv",
    "format": "csv",
    "mediatype": "text/csv",
-   "oneRowIs": "one attempt of the standby collector to fetch a feed",
+   "oneRowIs": "one fetch of a feed by the standby collector",
    "schema": {
     "fields": [
      {
@@ -1033,7 +1033,7 @@
    "addresses": "files.csv",
    "format": "parquet",
    "mediatype": "application/vnd.apache.parquet",
-   "oneRowIs": "one run of fetches in which a vehicle reported the same values",
+   "oneRowIs": "one bus report, kept once for the consecutive fetches that returned it unchanged",
    "schema": {
     "fields": [
      {
@@ -1190,7 +1190,7 @@
    "addresses": "files.csv",
    "format": "parquet",
    "mediatype": "application/vnd.apache.parquet",
-   "oneRowIs": "one run of fetches in which a trip's update stayed the same",
+   "oneRowIs": "one trip update, kept once for the consecutive fetches that returned it unchanged",
    "schema": {
     "fields": [
      {
@@ -1292,7 +1292,7 @@
    "addresses": "files.csv",
    "format": "parquet",
    "mediatype": "application/vnd.apache.parquet",
-   "oneRowIs": "one run of fetches in which a stop's prediction stayed the same",
+   "oneRowIs": "one stop prediction, kept once for the consecutive fetches that returned it unchanged",
    "schema": {
     "fields": [
      {
@@ -1440,7 +1440,7 @@
    "addresses": "files.csv",
    "format": "parquet",
    "mediatype": "application/vnd.apache.parquet",
-   "oneRowIs": "one run of fetches in which an alert stayed the same",
+   "oneRowIs": "one alert, kept once for the consecutive fetches that returned it unchanged",
    "schema": {
     "fields": [
      {
@@ -1535,7 +1535,7 @@
    "addresses": "files.csv",
    "format": "parquet",
    "mediatype": "application/vnd.apache.parquet",
-   "oneRowIs": "one scheduled stop of one scheduled trip, observed or not",
+   "oneRowIs": "one scheduled stop of one scheduled trip, timed or not",
    "schema": {
     "fields": [
      {
@@ -1672,7 +1672,7 @@
    "addresses": "files.csv",
    "format": "parquet",
    "mediatype": "application/vnd.apache.parquet",
-   "oneRowIs": "one scheduled trip, with how its bus was followed",
+   "oneRowIs": "one scheduled trip, with how its bus was followed and any parts of the route it skipped",
    "schema": {
     "fields": [
      {
