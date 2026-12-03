@@ -100,7 +100,8 @@ filter, integer types. The Firth test fix goes with EB1.
 | N1. Agency comparison | Compare our on-time figures with Island Transit's, by route and day or month. First learn their method: departure or arrival, which stops, how they treat missing AVL data and canceled trips. A script first, then a page section if the figures hold up | After the call; needs their figures |
 | N2. Canceled and missed trips | If dispatch shares its record, a reviewed `reference/canceled-trips.csv`. Trips that did not run would be excluded and reported separately, as feed-marked cancellations are now (`pipeline/canceled.py`). This changes a definition: Davin decides, with numbers | After the call; needs their record |
 | N3. Call pack | An updated list of trips that sent nothing, through December 2 (the November 30 and December 1 groups included), and the route 9 counts, as CSVs Davin can send after the call | Before the call |
-| N4. Feed alerts on the page | One plain sentence on Limits and Data quality: the feed has carried no alerts since collection began | With the copy items of EB1.3 |
+| N4. Feed alerts on the page | One plain sentence on Limits and Data quality: Passio's feed has carried no alerts since collection began | With the copy items of EB1.3 |
+| N5. Archive Island Transit's own alerts | Found December 3: Simplify Transit publishes Island Transit's rider alerts as a GTFS-Realtime feed (`docs/decisions.md`). Collect it every 5 minutes with the bus feeds (`collect` redeploy, instrument change), then parse it and match its Trillium route ids through the crosswalk. Gives detours and, if posted, canceled trips, which the bus feed never carries | Soon: the feed keeps only current alerts, and the parade detours of December 5 and 6 are in it now. Needs Davin |
 
 **Two topics added to the call list** (`docs/data-access.md`, December 3): how they
 compute their on-time figures (for N1), and what happened on November 30
