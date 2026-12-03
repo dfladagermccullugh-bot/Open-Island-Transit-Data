@@ -1,6 +1,6 @@
 ---
 description: "Free downloads of every saved Island Transit feed update, the parsed tables, daily figures and monthly reports."
-pagetitle: "Download the data"
+pagetitle: "Download data"
 include-in-header:
   - _head.html
   - _dataset.html
@@ -11,13 +11,22 @@ include-in-header:
 ::: {.page-head}
 [Data & Docs]{.eyebrow}
 
-# Download the data
+# Download data
 
 [Free downloads of every saved update and table]{.lede}
 :::
 
-Every number on this site can be rebuilt from these files, and all of them
-are free to download.
+You can rebuild every number on this site from these files, and all of them
+are free.
+
+::: {.download-list .quick-start}
+**Quick start.** The daily summaries are small CSV files that open in any
+spreadsheet: [`ontime/daily.csv`](https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/data/ontime/daily.csv),
+[`ontime/routes.csv`](https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/data/ontime/routes.csv) and
+[`quality/daily.csv`](https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/data/quality/daily.csv).
+[`datapackage.json`](https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/data/datapackage.json) describes every table and
+column for programs.
+:::
 
 ```{ojs}
 //| echo: false
@@ -117,35 +126,30 @@ files straight from their addresses. [See the examples](#read-it-in-your-own-too
 The tables we derive are released under the
 [Creative Commons Attribution 4.0 license (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 The raw archive holds the feed's answers exactly as received, and we claim
-no rights in it. Please credit "Open Island Transit Data, derived from
-Island Transit's public GTFS feeds." [The full terms](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/LICENSE-DATA.md)
+no rights in it. When we started collecting, Island Transit's feeds carried
+no published license or terms of use.
+
+Please credit "Open Island Transit Data, derived from Island Transit's
+public GTFS feeds," with the date you downloaded the data.
+[The full terms](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/LICENSE-DATA.md) ·
+[Citation file](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/CITATION.cff)
 ::::
 :::::
 
-## Start here
-
-The daily figures are small tables you can open in a spreadsheet. Each link
-opens the latest version of the file; your browser may show it as plain
-text, and you can save it from there.
-
-::: {.download-list}
-- [`ontime/daily.csv`](https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/data/ontime/daily.csv) has the share of departures on time, one row per day.
-- [`ontime/routes.csv`](https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/data/ontime/routes.csv) has the same figures for each route on each day.
-- [`quality/daily.csv`](https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/data/quality/daily.csv) has the daily grades of the tracking feed.
-- [`files.csv`](https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/data/files.csv) lists every larger file with its address and its SHA-256, a fingerprint for checking a download.
-- [`datapackage.json`](https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/data/datapackage.json) describes every table and column in a form a program can read.
-:::
-
-::: {.link-row}
-[All the larger files (Releases)](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases)
-[Browse the data branch](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/tree/data)
-[License](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/LICENSE-DATA.md)
-:::
+## Good to know
 
 Every timestamp in the files is in UTC. A service day is a calendar date in
 Pacific time, and hours of the day are Pacific too. Shares are fractions
 from 0 to 1. The [codebook](codebook.qmd) explains every file and every
 column.
+
+Each download link opens the latest version of its file. Your browser may
+show a CSV as plain text; you can save it from there.
+
+::: {.link-row}
+[All the larger files (Releases)](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases)
+[Browse the data branch](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/tree/data)
+:::
 
 ## Files for one day
 
@@ -185,13 +189,16 @@ guard(() => {
 ```
 :::
 
-To check a download, compute its SHA-256 and compare it with the one listed
-here or in `files.csv`. On macOS and Linux that is
-`shasum -a 256 <file>` or `sha256sum <file>`. Once a month is complete, its
-Release also holds a `SHA256SUMS` file that `sha256sum -c` can check in one
-step.
+To check a download, compute its SHA-256 (a fingerprint of the file) and
+compare it with the one listed here or in `files.csv`. On macOS and Linux,
+run `shasum -a 256 <file>` or `sha256sum <file>`. Once a month is complete,
+its Release also holds a `SHA256SUMS` file that `sha256sum -c` can check in
+one step.
 
 ## Read it in your own tools
+
+Each example reads the daily summary CSV files. It then downloads and opens
+the latest day's stop events, one row per scheduled stop of every trip.
 
 <details class="more"><summary>Python</summary>
 
@@ -250,9 +257,8 @@ guard(() => {
 
 ## Monthly reports
 
-Once a month is over, we write up a summary of it and add a checksum
-verification file to its downloads, so you can confirm that your copies
-match ours exactly.
+Once a month is over, we publish a summary report. We also add a checksum
+file to its Release, so you can confirm that your copies match ours.
 
 ::: {.slot-reports}
 ```{ojs}
@@ -270,21 +276,11 @@ guard(() => {
       {key: "missing", label: "Days missing", align: "right", format: count},
       {key: "vehicle_uptime", label: "Collector uptime", align: "right", format: v => pct(v, 2)},
       {key: "trip_coverage", label: "Trip coverage", align: "right", format: v => pct(v, 1)},
-      {key: "timepoint_observed_share", label: "Timepoint events observed", align: "right", format: v => pct(v, 1)},
-      {key: "on_time_share_of_observed", label: "On time (of observed)", align: "right", format: v => pct(v, 1)},
+      {key: "timepoint_observed_share", label: "Departures timed", align: "right", format: v => pct(v, 1)},
+      {key: "on_time_share_of_observed", label: "On time (of timed)", align: "right", format: v => pct(v, 1)},
       {key: "bytes", label: "Size", align: "right", format: v => megabytes(v)},
     ],
   });
 }, "The list of monthly reports")
 ```
 :::
-
-## Using and citing the data
-
-When we started collecting, Island Transit's feeds carried no published
-license or terms of use. Our [license file](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/LICENSE-DATA.md)
-explains how we share the archived data. If you use the data or the figures,
-please credit them as "Open Island Transit Data, derived from Island
-Transit's public GTFS feeds," with the date you downloaded them. The
-repository's [citation file](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/CITATION.cff)
-has the same information in a form reference managers can read.

@@ -407,7 +407,7 @@ export function showAllToggle(days) {
   return label;
 }
 
-// " · the figures run through <date>" when the site's figures (as the
+// " · data through <date>, N days ago" when the site's data (as the
 // collector last read them from the site, status_now.site_data_through) are
 // more than two days old; empty otherwise. Holidays and the nightly job's
 // hour make one or two days ordinary.
@@ -416,7 +416,7 @@ export function staleFigures(through, now = new Date()) {
   const today = new Date(now.toLocaleString("en-US", {timeZone: "America/Los_Angeles"}));
   const day = new Date(`${through}T12:00:00`);
   const days = Math.floor((today - day) / 86_400_000);
-  return days > 2 ? ` · the figures run through ${longDate(through)}, ${days} days ago` : "";
+  return days > 2 ? ` · data through ${longDate(through)}, ${days} days ago` : "";
 }
 
 // "Nov 30" from "2026-11-30", for small labels such as the status pill.
@@ -434,7 +434,7 @@ export function watchStatusPill(el, through, {every = 60_000, read = liveStatus}
   const date = el.querySelector(".status-date");
   if (date) {
     const short = shortDate(through);
-    date.textContent = short ? ` · Figures to ${short}` : "";
+    date.textContent = short ? ` · Through ${short}` : "";
     if (short) date.dataset.date = through;
   }
   const show = (cls, text) => {
@@ -456,11 +456,11 @@ export function watchStatusPill(el, through, {every = 60_000, read = liveStatus}
     // fallen behind, was removed after Neon's review (December 2); the pill
     // says it in its tip and to screen readers.
     const behind = staleFigures(vp?.site_data_through).replace(/^ · /, "");
-    if (behind) el.setAttribute("title", `The live site's ${behind}.`);
+    if (behind) el.setAttribute("title", `The live site has ${behind}.`);
     else el.removeAttribute("title");
     let note = el.querySelector(".status-behind");
     if (behind && !note) el.append(note = h("span", {class: "visually-hidden status-behind"}));
-    if (note) note.textContent = behind ? ` (the live site's ${behind})` : "";
+    if (note) note.textContent = behind ? ` (the live site has ${behind})` : "";
   }
   const onVisible = () => { if (!document.hidden) check(); };
   document.addEventListener("visibilitychange", onVisible);

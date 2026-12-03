@@ -191,7 +191,7 @@ howSure = (c, days, extra) => {
   const worst = b?.low != null && missed > 0
     ? html`<li><strong>Hard limits: ${range(b)}.</strong> If every untimed departure was late, ${pct(b.low)} of all scheduled departures left on time. If every one was on time, ${pct(b.high)} did. The true share is in that range, whatever those buses did.</li>` : "";
   const bars = reasonBars(u);
-  const reasons = bars ? html`<p class="reasons-title">Why ${count(u.departures)} departures weren't timed</p>${bars}` : "";
+  const reasons = bars ? html`<p class="reasons-title">Why ${count(u.departures)} departures were untimed</p>${bars}` : "";
   const items = [chance, adjusted, worst].filter(Boolean);
   return html`<details class="more sure"><summary>How sure are we?</summary>
     ${items.length ? html`<ul class="sure-list">${items}</ul>` : ""}${reasons}

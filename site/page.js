@@ -34,7 +34,7 @@ async function showDataThrough() {
     if (gate?.rules && ran) {
       const link = document.createElement("a");
       link.href = new URL("limits.html#gate", ROOT).href;
-      link.textContent = `Every figure here passed ${gate.rules} automatic checks on ${ran}`;
+      link.textContent = `Passed ${gate.rules} data consistency checks on ${ran}`;
       slot.append(text ? " · " : "", link);
     }
   } catch (e) {

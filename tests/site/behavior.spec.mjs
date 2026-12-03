@@ -49,7 +49,7 @@ test.describe("picking a route", () => {
 });
 
 test.describe("the navbar and the data and docs tabs", () => {
-  const TABS = ["Data quality", "Download datasets", "Methods & limits", "Codebook", "Plain words guide"];
+  const TABS = ["Data quality", "Download data", "Methods & limits", "Codebook", "Glossary"];
 
   test("the navbar reads in order and ends with Data & Docs", async ({page, problems}) => {
     await open(page, "index");
@@ -60,8 +60,8 @@ test.describe("the navbar and the data and docs tabs", () => {
   });
 
   test("every data and docs page has the same tabs, and marks its own", async ({page}) => {
-    for (const [name, tab] of [["quality", "Data quality"], ["data", "Download datasets"], ["methods", "Methods & limits"],
-                               ["limits", "Methods & limits"], ["codebook", "Codebook"], ["glossary", "Plain words guide"]]) {
+    for (const [name, tab] of [["quality", "Data quality"], ["data", "Download data"], ["methods", "Methods & limits"],
+                               ["limits", "Methods & limits"], ["codebook", "Codebook"], ["glossary", "Glossary"]]) {
       await open(page, name);
       const tabs = page.locator("nav.docs-nav a");
       await expect(tabs).toHaveText(TABS);
@@ -85,7 +85,7 @@ test.describe("the navbar and the data and docs tabs", () => {
     await open(page, "quality");
     await page.locator("nav.docs-nav a", {hasText: "Data quality"}).focus();
     await page.keyboard.press("Tab");
-    await expect(page.locator("nav.docs-nav a", {hasText: "Download datasets"})).toBeFocused();
+    await expect(page.locator("nav.docs-nav a", {hasText: "Download data"})).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/data\.html$/);
     await expectClean(page, problems);
@@ -94,7 +94,7 @@ test.describe("the navbar and the data and docs tabs", () => {
   test("a tab is reached with a tap on a phone", async ({page, problems}, info) => {
     phoneOnly({}, info);
     await open(page, "quality");
-    await page.locator("nav.docs-nav a", {hasText: "Plain words guide"}).tap();
+    await page.locator("nav.docs-nav a", {hasText: "Glossary"}).tap();
     await expect(page).toHaveURL(/glossary\.html$/);
     await expectClean(page, problems);
   });
@@ -106,7 +106,7 @@ test.describe("the status pill", () => {
       await open(page, name);
       const pill = page.locator("#status-pill");
       await expect(pill.locator(".status-state")).toHaveText("Collecting");
-      await expect(pill.locator(".status-date")).toHaveText(" · Figures to Nov 20");
+      await expect(pill.locator(".status-date")).toHaveText(" · Through Nov 20");
       await expect(pill.locator(".status-date")).toHaveAttribute("data-date", "2026-11-20");
     }
     await expectClean(page, problems);
@@ -128,7 +128,7 @@ test.describe("the status pill", () => {
       await open(page, "stops");
       await expect(page.locator("#status-pill .status-state")).toHaveText("Collector delayed");
       await expect(page.locator("#status-pill")).toHaveClass(/\bdown\b/);
-      await expect(page.locator("#status-pill .status-date")).toHaveText(" · Figures to Nov 20");
+      await expect(page.locator("#status-pill .status-date")).toHaveText(" · Through Nov 20");
     });
   });
 
@@ -312,7 +312,7 @@ test.describe("days that need special handling", () => {
       await route.fulfill({body: [...lines.slice(0, -1), cells.join(",")].join("\n")});
     });
     await open(page, "quality");
-    const stat = page.locator(".stat", {hasText: "Are buses where the route says?"});
+    const stat = page.locator(".stat", {hasText: "Do buses follow the route shape?"});
     await expect(stat.locator(".value")).toHaveText("–");
   });
 
@@ -361,8 +361,8 @@ test.describe("the collector pill", () => {
     test("says which day the figures run through", async ({page}) => {
       await open(page, "index");
       await expect(page.locator("#status-pill .status-state")).toHaveText("Collecting");
-      await expect(page.locator("#status-pill")).toHaveAttribute("title", /figures run through January 2, 2026/);
-      await expect(page.locator("#status-pill .status-behind")).toContainText("figures run through January 2, 2026");
+      await expect(page.locator("#status-pill")).toHaveAttribute("title", /^The live site has data through January 2, 2026, \d+ days ago\.$/);
+      await expect(page.locator("#status-pill .status-behind")).toContainText("the live site has data through January 2, 2026");
     });
   });
 
@@ -615,7 +615,7 @@ test.describe("the home page headline", () => {
     await expect(fold).toContainText("Hard limits: 61%–72%.");
     await expect(fold).toContainText("If every untimed departure was late, 61% of all scheduled departures left on time.");
     await expect(fold.locator(".sure-list > li")).toHaveCount(3);
-    await expect(fold.locator(".reasons-title")).toHaveText("Why 437 departures weren't timed");
+    await expect(fold.locator(".reasons-title")).toHaveText("Why 437 departures were untimed");
     const bars = fold.locator(".reason-bars li");
     await expect(bars).toHaveCount(5);
     await expect(bars.first()).toContainText("No usable reports near stop");
@@ -652,14 +652,14 @@ test.describe("where the feed goes quiet", () => {
     await open(page, "quality");
     const more = page.locator("details.more", {has: page.locator("summary", {hasText: "Where the feed goes quiet"})});
     await more.locator("summary").click();
-    await expect(more).toContainText("224 departures at timepoints went untimed this way");
-    await expect(more).toContainText("In 119 of them the bus kept sending its location");
+    await expect(more).toContainText("224 departures at timepoints were untimed this way");
+    await expect(more.locator(".quiet-list > li").first()).toContainText("119: the bus kept reporting.");
     await expect(more).toContainText("never failed during these silences");
     await expect(more).toContainText(/most often on routes 2C .+, 1C .+ and 9 /);
     await expect(more).toContainText("No place shows buses losing their signal");
     const rows = more.locator("table tbody tr");
     await expect(rows.first()).toContainText("Harbor Station");
-    await expect(rows.first()).toContainText("Buses waiting at the end of the route");
+    await expect(rows.first()).toContainText("Layover at route end");
     expect(problems).toEqual([]);
   });
 });
@@ -853,6 +853,42 @@ test.describe("the Compare page", () => {
 });
 
 test.describe("copy of December 3", () => {
+  test("Data quality says what its checks cover and lists them in order", async ({page}) => {
+    await open(page, "quality");
+    await expect(page.locator("h1")).toHaveText("Data quality");
+    const banner = page.locator(".health-banner");
+    await expect(banner).toContainText("Consistency checks passed: 13 of 13.");
+    await expect(banner).toContainText("not the feed's accuracy");
+    const tiles = page.locator(".check-tiles li");
+    await expect(tiles.first()).toHaveAttribute("title", "Rule I1");
+    await expect(page.locator(".check-tiles")).not.toContainText("Rule I");
+    const titles = await tiles.evaluateAll(els => els.map(e => e.title));
+    const nums = titles.filter(t => /^Rule I\d+$/.test(t)).map(t => +t.slice(6));
+    expect(nums).toEqual([...nums].sort((a, b) => a - b));
+    // Each section of the details names the kind of error that it measures.
+    await expect(page.locator("summary", {hasText: "Arrival predictions"}).locator(".tse")).toHaveText("Measurement error");
+  });
+
+  test("the Download page lists each summary file once and the license once", async ({page}) => {
+    await open(page, "data");
+    await expect(page.locator("h1")).toHaveText("Download data");
+    // One short quick-start line instead of a second list of the catalog's files.
+    await expect(page.getByRole("heading", {name: "Start here"})).toHaveCount(0);
+    await expect(page.locator(".quick-start a", {hasText: "ontime/daily.csv"})).toHaveCount(1);
+    await expect(page.getByRole("heading", {name: "License and citation"})).toHaveCount(1);
+    await expect(page.getByRole("heading", {name: "Using and citing the data"})).toHaveCount(0);
+  });
+
+  test("the Glossary defines a term without repeating its name", async ({page}) => {
+    await open(page, "glossary");
+    await expect(page.locator("h1")).toHaveText("Glossary");
+    const trip = page.locator(".glossary dt", {hasText: /^Trip$/});
+    await expect(trip.locator("xpath=following-sibling::dd[1]")).toHaveText("One scheduled run of a bus along a route, from its first stop to its last.");
+    for (const term of ["Route shape", "On-time band", "95% range", "Relay", "Standby collector", "Consistency checks"]) {
+      await expect(page.locator(".glossary dt", {hasText: term})).toHaveCount(1);
+    }
+  });
+
   test("a peer sample outside the planned window is explained under the samples", async ({page}) => {
     await useScenario(page, "off-plan-sample");
     await open(page, "compare", {hash: "#agencies"});
@@ -930,7 +966,7 @@ test.describe("the footer", () => {
   test("says how many checks of the publishing gate the figures passed, and when", async ({page}) => {
     await open(page, "index");
     const gate = page.locator("#data-through a");
-    await expect(gate).toHaveText("Every figure here passed 13 automatic checks on November 21, 2026");
+    await expect(gate).toHaveText("Passed 13 data consistency checks on November 21, 2026");
     await gate.click();
     await expect(page).toHaveURL(/limits\.html#gate$/);
     await expect(page.locator("#gate")).toBeVisible();
@@ -942,7 +978,7 @@ test.describe("the footer", () => {
 test.describe("telling us about a problem", () => {
   test("the footer links to the forms, and Limits says a GitHub account is needed", async ({page}) => {
     await open(page, "routes");
-    const tell = page.locator("footer a", {hasText: "Spotted something off? Tell us"});
+    const tell = page.locator("footer a", {hasText: "Report an issue"});
     await expect(tell).toHaveAttribute("href", "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/issues/new/choose");
     await open(page, "limits", {hash: "#feedback"});
     await expect(page.locator("#feedback")).toContainText("needs a free GitHub account");

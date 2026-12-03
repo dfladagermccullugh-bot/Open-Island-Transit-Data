@@ -1,6 +1,6 @@
 ---
 description: "How complete and accurate Island Transit's live bus tracking is: trips seen, gaps, location age and prediction misses."
-pagetitle: "Can the data be trusted?"
+pagetitle: "Data quality"
 
 ---
 
@@ -9,14 +9,14 @@ pagetitle: "Can the data be trusted?"
 ::: {.page-head}
 [Data & Docs]{.eyebrow}
 
-# Can the data be trusted?
+# Data quality
 
-[How reliable Island Transit's bus-tracking feed is, checked every day]{.lede}
+[Can the data be trusted? We grade Island Transit's tracking feed every day.]{.lede}
 :::
 
-Trip-planning apps, this site, and anyone else who studies Island Transit
-all lean on the same live feed, so every number built on it is only as good
-as the feed itself. That's why we grade the feed every day.
+Trip-planning apps, this site and anyone else who studies Island Transit all
+rely on the same live feed. Every number built on it is only as good as the
+feed, so we grade the feed every day.
 
 ```{ojs}
 //| echo: false
@@ -68,13 +68,17 @@ guard(() => {
   const names = gate?.names ?? [];
   const head = gate
     ? html`<div class="health-banner ok" role="note"><span class="dot" aria-hidden="true"></span>
-        <div><strong>All checks passed.</strong> Our automatic checks found nothing wrong with the figures for ${longDate(gate.latest_service_date)}: ${gate.rules} of ${gate.rules} rules held${gate.notes ? `, with ${plural(gate.notes, "note")}` : ""}. <a href="limits.html#gate">What the checks are</a></div></div>`
-    : html`<div class="health-banner" role="note"><div>The figures on this site are published only after our automatic checks pass. The latest report can't be shown right now. <a href="limits.html#gate">What the checks are</a></div></div>`;
-  const tiles = names.length ? html`<ul class="check-tiles">${names.map(n => html`<li><span class="tick" aria-hidden="true">✓</span><span>${RULE_NAMES[n] ?? n}</span><span class="note">${n === "frictionless" ? "Frictionless" : `Rule ${n}`}</span></li>`)}</ul>` : "";
+        <div><strong>Consistency checks passed: ${gate.rules} of ${gate.rules}.</strong> Our processing of the data through ${longDate(gate.latest_service_date)} passed every automatic check${gate.notes ? `, with ${plural(gate.notes, "note")}` : ""}. These checks test our own arithmetic, files and tables, not the feed's accuracy. The grades below cover the feed. <a href="limits.html#gate">What the checks are</a></div></div>`
+    : html`<div class="health-banner" role="note"><div>We publish new data only after our automatic checks pass. The latest report can't be shown right now. <a href="limits.html#gate">What the checks are</a></div></div>`;
+  // In the rules' own order (I1, I2, ... I13, then Frictionless); each rule's
+  // code is in the tile's tip, not on it (the review of December 3).
+  const order = n => n === "frictionless" ? 1e3 : Number(String(n).replace(/^I/, "")) || 999;
+  const sorted = [...names].sort((a, b) => order(a) - order(b));
+  const tiles = sorted.length ? html`<ul class="check-tiles">${sorted.map(n => html`<li title="${n === "frictionless" ? "Frictionless data package check" : `Rule ${n}`}"><span class="tick" aria-hidden="true">✓</span><span>${RULE_NAMES[n] ?? n}</span></li>`)}</ul>` : "";
   const u = headline?.current?.untimed;
   const bars = reasonBars(u);
-  const why = bars ? html`<h3 class="card-sub">Why ${count(u.departures)} departures weren't timed</h3>${bars}` : "";
-  return html`<h2 class="card-title">Data quality and health checks</h2>${head}${tiles}${why}`;
+  const why = bars ? html`<h3 class="card-sub">Why ${count(u.departures)} departures were untimed</h3>${bars}` : "";
+  return html`<h2 class="card-title">Consistency checks</h2>${head}${tiles}${why}`;
 }, "The health checks")
 ```
 :::
@@ -108,32 +112,34 @@ guard(() => {
   return html`<p class="note">These grades are for ${longDate(latestDate)}.${partial ? ` Collection began at ${pacificClock(latest.paradata.observed_from)} Pacific that day, so the grades cover only part of it.` : ""}</p>
   ${stats([
     {label: "Did every scheduled trip show up?", value: fmtShare(lq.trip_coverage),
-     note: `of ${count(lq.scheduled_trips)} scheduled trips appeared in the tracking around the time they were due`},
+     note: `of ${count(lq.scheduled_trips)} scheduled trips appeared in the feed around their scheduled time`},
     {label: "Did the collector keep running?", value: fmtShare(lq.vehicle_uptime),
      note: "of 20-second checks got a good answer from the feed"},
     {label: "How fresh are bus locations?", value: unit(lq.position_age_s_median, "second"),
-     note: "typical age of a location when it first appears"},
+     note: "median age of a location when it first appears"},
     {label: "How close are arrival predictions?", value: unit(lq.prediction_min_5min, "min", 1, "min"),
-     note: `typical miss, for predictions made 5 minutes before the bus arrived${far ? `; ${pct(far)} were off by more than 30 minutes` : ""}`},
-    {label: "Are buses where the route says?", value: lq.off_shape_share == null ? "–" : fmtShare(1 - lq.off_shape_share),
-     note: "of locations were within 100 meters (about 330 feet) of the bus's published route"},
+     note: `median miss for predictions made 5 minutes ahead${far ? ` (${pct(far)} were off by more than 30 minutes)` : ""}`},
+    {label: "Do buses follow the route shape?", value: lq.off_shape_share == null ? "–" : fmtShare(1 - lq.off_shape_share),
+     note: "of locations were within 100 meters (about 330 feet) of the route shape"},
   ])}`;
 }, "The day's grades")
 ```
 :::
 
-We sort the details below the way survey researchers grade any source of
-data, into [coverage]{.term tip="Coverage asks whether every scheduled trip shows up in the tracking at all."},
+The details below follow the way survey researchers grade data, by five
+kinds of error:
+[coverage]{.term tip="Coverage asks whether every scheduled trip shows up in the tracking at all."},
 [nonresponse]{.term tip="Nonresponse is data that should be there but is missing, such as a failed request, an empty feed, or a gap in a bus's reports."},
 [measurement error]{.term tip="Measurement error is data that is there but wrong, such as GPS wobble, a bus that seems to jump, an old location, or a prediction that misses."},
 [processing error]{.term tip="A processing error happens when data can't be matched up, such as a trip in the feed that isn't in the schedule."}
 and [paradata]{.term tip="Paradata is data about the collection itself: every request the collector made, how long it took, and whether it worked."}.
-Hover over or tap each term for a plain explanation, or see the
-[Methods](methods.qmd) page for the exact definitions.
+Each section carries a tag for the kind that it measures. Hover over or tap
+a term for a short definition. [Methods](methods.qmd) has the exact
+definitions.
 
 ## Over time
 
-Each small chart follows one measure. Pick how to group the days; a week
+Each small chart follows one measure. Pick how to group the days. A week
 runs Monday to Sunday, Pacific time.
 
 ::: {.slot-period}
@@ -157,13 +163,13 @@ viewof showAll = period === "day" ? showAllToggle(days.length) : Object.assign(h
 series = [
   {key: "trip_coverage", pooled: "trip_coverage", title: "Scheduled trips seen in the feed", share: true},
   {key: "vehicle_uptime", pooled: "vehicle_uptime", title: "Collector uptime (vehicle locations)", share: true},
-  {key: "timepoint_coverage", pooled: "timepoint_coverage", title: "Departures at timetable stops we could time", share: true},
-  {key: "off_shape_share", pooled: "off_shape_share", title: "Locations more than 100 meters off the route", share: true},
-  {key: "position_age_s_median", pooled: null, title: "Typical age of a bus location when first seen", word: "second"},
-  {key: "longest_gap_s_median", pooled: null, title: "Typical longest tracking gap per trip", word: "second"},
-  {key: "prediction_min_5min", pooled: null, title: "Typical arrival prediction miss, 5 minutes ahead", word: "minute"},
+  {key: "timepoint_coverage", pooled: "timepoint_coverage", title: "Timetable departures timed", share: true},
+  {key: "off_shape_share", pooled: "off_shape_share", title: "Locations over 100 m off the route shape", share: true},
+  {key: "position_age_s_median", pooled: null, title: "Median age of a bus location when first seen", word: "second"},
+  {key: "longest_gap_s_median", pooled: null, title: "Median longest tracking gap per trip", word: "second"},
+  {key: "prediction_min_5min", pooled: null, title: "Median prediction miss, 5 minutes ahead", word: "minute"},
 ]
-howMeasured = html`<p class="how-measured"><a href="methods.html#feed-quality-metrics">How we measured these</a></p>`
+howMeasured = html`<p class="how-measured"><a href="methods.html#feed-quality-metrics">How we measure these</a></p>`
 say = (s, v) => s.share ? fmtShare(v) : unit(v, s.word, 1)
 // The rows a small chart draws for the chosen period: service days from the
 // daily table, or weeks and months from the period file.
@@ -197,7 +203,7 @@ guard(() => {
     const drawn = series.filter(s => s.pooled && periodRows(s, period).length);
     const none = series.filter(s => !drawn.includes(s)).map(s => s.title.toLowerCase());
     if (drawn.length === 0) return emptyNote("unavailable", `The figures by ${period}`);
-    return html`<p class="note">Each ${period} pools its service days: the ${period}'s seen trips over its scheduled trips, and so on, so a busier day counts for more.${none.length ? ` Shown by day only: ${none.join("; ")}.` : ""}</p>
+    return html`<p class="note">Each ${period} pools its service days, for example all its trips seen over all its scheduled trips. So a busier day counts for more.${none.length ? ` Shown by day only: ${none.join("; ")}.` : ""}</p>
       <div class="chart-grid small">${drawn.map(s => {
         const rows = periodRows(s, period);
         return rows.length < 2
@@ -225,11 +231,11 @@ guard(() => {
 ```
 :::
 
-## Why departures weren't timed {#untimed}
+## Why departures were untimed {#untimed}
 
-When we can't put a time on a departure, our script records why. Each small
-chart follows one reason, as a share of the scheduled departures at
-timetable stops, grouped the same way as the charts above.
+When a departure is untimed, the pipeline records why. Each small chart
+follows one reason, as a share of scheduled departures at timetable stops,
+grouped like the charts above.
 
 ::: {.slot-untimed}
 ```{ojs}
@@ -249,7 +255,7 @@ guard(() => {
               partial: r.partial, value: m.value, n: m.numerator, of: m.denominator};
     });
   const drawn = UNTIMED_REASONS.map(reason => ({reason, rows: rowsOf(reason)})).filter(s => s.rows.length);
-  if (drawn.length === 0) return emptyNote("unavailable", "The reasons departures weren't timed");
+  if (drawn.length === 0) return emptyNote("unavailable", "The reasons departures were untimed");
   return html`<div class="chart-grid small">${drawn.map(({reason, rows}) => {
     const title = REASON_WORDS[reason];
     const last = rows.at(-1);
@@ -263,7 +269,7 @@ guard(() => {
             tip: d => `${d.label}${d.partial ? " (part)" : ""}\n${fmtShare(d.value)}\n${count(d.n)} of ${count(d.of)}`}),
         });
   })}</div><p class="how-measured"><a href="methods.html#how-sure-we-are">How we use these</a></p>`;
-}, "The reasons departures weren't timed")
+}, "The reasons departures were untimed")
 ```
 :::
 
@@ -275,7 +281,7 @@ guard(() => latest == null ? noData() : html`<p>These details are for ${longDate
   ? html`, measured against Passio schedule version <code>${latest.schedule.passio_version}</code>` : ""}.</p>`, "The day's details")
 ```
 
-<details class="more"><summary>Trip coverage by route</summary>
+<details class="more"><summary>Trip coverage by route <span class="tse">Coverage</span></summary>
 
 ```{ojs}
 //| echo: false
@@ -304,10 +310,10 @@ guard(() => {
 
 </details>
 
-<details class="more"><summary>Timepoint events observed, by route</summary>
+<details class="more"><summary>Departures timed, by route <span class="tse">Nonresponse</span></summary>
 
-This shows how many scheduled departures at printed timepoints (or arrivals,
-at a trip's last stop) we could put a time on, using the bus locations.
+The share of scheduled departures at printed timepoints that we timed from
+the bus locations. At a trip's last stop, we time the arrival instead.
 
 ```{ojs}
 //| echo: false
@@ -317,19 +323,19 @@ guard(() => {
   if (rows.length === 0) return noData();
   return ch.figure({
     chart: ch.bars(rows, {
-      category: "route", value: "coverage", axisLabel: "Share of scheduled timepoint events observed",
-      ariaLabel: `Share of scheduled timepoint events we could time, by route, ${longDate(latestDate)}`,
-      tip: d => `${d.route}\n${count(d.observed)} of ${count(d.scheduled)} events (${pct(d.coverage)})\nPositions off the route shape: ${pct(d.off_shape_share, 1)}`,
+      category: "route", value: "coverage", axisLabel: "Share of scheduled timepoint departures timed",
+      ariaLabel: `Share of scheduled timepoint departures timed, by route, ${longDate(latestDate)}`,
+      tip: d => `${d.route}\n${count(d.observed)} of ${count(d.scheduled)} departures (${pct(d.coverage)})\nPositions off the route shape: ${pct(d.off_shape_share, 1)}`,
     }),
     table: ch.table(rows, {
-      caption: `Scheduled timepoint events we could time, by route, ${longDate(latestDate)}`,
+      caption: `Scheduled timepoint departures timed, by route, ${longDate(latestDate)}`,
       sort: {key: "coverage", descending: true}, pageSize: 40,
       columns: [
         {key: "route", label: "Route"},
-        {key: "coverage", label: "Events timed", align: "right", format: v => pct(v)},
+        {key: "coverage", label: "Share timed", align: "right", format: v => pct(v)},
         {key: "observed", label: "Timed", align: "right", format: count},
         {key: "scheduled", label: "Scheduled", align: "right", format: count},
-        {key: "off_shape_share", label: "Locations off route", align: "right", format: v => pct(v, 1)},
+        {key: "off_shape_share", label: "Off route shape", align: "right", format: v => pct(v, 1)},
       ],
     }),
   });
@@ -338,11 +344,11 @@ guard(() => {
 
 </details>
 
-<details class="more"><summary>Arrival predictions</summary>
+<details class="more"><summary>Arrival predictions <span class="tse">Measurement error</span></summary>
 
-For each prediction, we compare the arrival time that the feed showed a
-given number of minutes ahead with the arrival time that we estimated from
-the bus's locations. In the chart and the table, a positive number means
+For each prediction, we take the arrival time that the feed showed a given
+number of minutes ahead. We compare it with the arrival time that we
+estimated from the bus's locations. In the chart and the table, a positive number means
 that the bus came later than predicted, and a negative number means sooner.
 The day files store the opposite sign (predicted minus our time).
 
@@ -373,7 +379,7 @@ guard(() => {
   const say = `Of 20 buses the feed said would arrive in 5 minutes, about ${near} came within a minute of that, ${late} came more than 2 minutes later and ${early} more than 2 minutes sooner.`;
   return ch.figure({
     title: `Arrival predictions made 5 minutes ahead, ${longDate(latestDate)}`,
-    note: `${say} Each dot stands for 1 in 20 predictions; a hollow dot at an edge stands for a miss of more than ${-LO} minutes sooner or ${HI} minutes later.`,
+    note: `${say} Each dot stands for 1 in 20 predictions. A hollow dot at an edge stands for a miss of more than ${-LO} minutes sooner or ${HI} minutes later.`,
     chart: ch.responsive((width) => Plot.plot({
       ariaLabel: "Twenty dots, each 1 in 20 arrival predictions made 5 minutes ahead, by how many minutes later than predicted the bus came",
       ariaDescription: say,
@@ -421,11 +427,10 @@ guard(() => {
 
 </details>
 
-<details class="more"><summary>Fields the feed leaves empty</summary>
+<details class="more"><summary>Fields the feed leaves empty <span class="tse">Nonresponse</span></summary>
 
-This table shows how often each field is missing from the position reports.
-When a field is missing from every single report, the feed simply doesn't
-send it.
+How often each field is missing from the position reports. A field missing
+from every report is one that the feed never sends.
 
 ```{ojs}
 //| echo: false
@@ -444,7 +449,7 @@ guard(() => {
 
 </details>
 
-<details class="more"><summary>Other figures for the day</summary>
+<details class="more"><summary>Other measures for the day <span class="tse">Several kinds</span></summary>
 
 ```{ojs}
 //| echo: false
@@ -467,7 +472,7 @@ guard(() => {
     ["Median response time, vehicle positions", unit(q.paradata?.vehiclePositions?.latency_ms_median, "millisecond")],
     ...(refresh == null ? [] : [
       ["Checks 20 seconds apart in which a trip's prediction had changed", pct(refresh.changed_share, 1)],
-      ["Typical time between new predictions for a trip", unit(refresh.update_interval_s_median, "second")],
+      ["Median time between new predictions for a trip", unit(refresh.update_interval_s_median, "second")],
     ]),
     ["Distinct vehicles reporting", count(q.coverage?.vehicles_seen)],
     ...(ev == null ? [] : [
@@ -477,15 +482,15 @@ guard(() => {
           ["first", "middle", "last"].map(p => pct(ev.stop_coverage.timepoints.by_position[p]?.coverage, 1)).join(", ")],
       ]),
       ...(ev.between_trips == null ? [] : [
-        ["Positions sent between trips, while a bus drove to the next one, waited or went to the depot", pct(ev.between_trips.between_trips_share, 1)],
-        ["Positions between trips we could not explain", pct(ev.between_trips.unassigned_share, 2)],
+        ["Positions between trips, explained (driving to the next trip, waiting or to the depot)", pct(ev.between_trips.between_trips_share, 1)],
+        ["Positions between trips, unexplained", pct(ev.between_trips.unassigned_share, 2)],
       ]),
       ["Positions more than 100 meters (about 330 feet) off the route shape", pct(fit.off_shape_share, 1)],
       ["Positions moving against the route shape", pct(fit.wrong_direction_share, 1)],
-      ["Trips that left out part of the published route shape", fit.trips_skipping_part_of_shape == null ? "–"
+      ["Trips that skipped part of the route shape", fit.trips_skipping_part_of_shape == null ? "–"
         : `${count(fit.trips_skipping_part_of_shape)} (${num(fit.skipped_km, 1)} km, about ${num(fit.skipped_km * 0.621371, 1)} miles)`],
-      ["Route shapes that draw segments three times (corrected)", of(ev.retraced_shapes?.shapes_retraced, ev.retraced_shapes?.shapes_used)],
-      ["Trip ids seen that are not scheduled that day", of(ev.assignment?.unassignable, ev.assignment?.observed_trip_ids)],
+      ["Route shapes that cover one stretch three times (corrected)", of(ev.retraced_shapes?.shapes_retraced, ev.retraced_shapes?.shapes_used)],
+      ["Trip IDs seen but not scheduled that day", of(ev.assignment?.unassignable, ev.assignment?.observed_trip_ids)],
       ["Position jitter at terminals, 95th percentile", ev.jitter?.jitter_m_p95 == null ? "–"
         : `${num(ev.jitter.jitter_m_p95, 1)} meters (about ${num(ev.jitter.jitter_m_p95 * 3.28084)} feet)`],
       ["Vehicles seen in the previous 30 days but not this day",
@@ -493,7 +498,7 @@ guard(() => {
     ]),
   ].map(([measure, value]) => ({measure, value}));
   return ch.table(rows, {
-    caption: `Other quality figures for ${longDate(latestDate)}`, pageSize: 40,
+    caption: `Other quality measures for ${longDate(latestDate)}`, pageSize: 40,
     columns: [{key: "measure", label: "Measure", sortable: false}, {key: "value", label: "Value", align: "right", sortable: false}],
   });
 }, "The day's other figures")
@@ -501,11 +506,11 @@ guard(() => {
 
 </details>
 
-<details class="more"><summary>Randomness of gaps</summary>
+<details class="more"><summary>Randomness of gaps <span class="tse">Coverage</span></summary>
 
-When the feed misses a trip, is that bad luck spread evenly, or does it
-tend to happen at certain hours, on certain routes, or when lots of buses
-are out at once? The tables below show the share of scheduled trips that
+When the feed misses a trip, is that bad luck spread evenly? Or does it tend
+to happen at certain hours, on certain routes, or when many buses are out at
+once? The tables below show the share of scheduled trips that
 sent no position report around the time they were due, over every day so
 far. A statistical model called a logistic regression can test all of these
 at once. Its status is at the end of this section.
@@ -583,10 +588,9 @@ guard(() => {
   Firth's penalized likelihood, which keeps the estimates sensible even when a route never missed a trip.
   Testing all the predictors together gives χ² = ${num(test.statistic, 1)},
   df = ${count(test.df)}, p ${pval(test.p)}.
-  A small p-value means the gaps are not missing completely at random, so something about the hour, the route,
-  the day or the number of buses out is tied to which trips go missing. The model treats every trip as
-  separate, but trips lost on the same day or the same bus tend to go missing together, so the p-values
-  here are more confident than they should be. Each odds ratio compares a group with
+  A small p-value means that the gaps are not missing completely at random. Something about the hour, the route,
+  the day or the number of buses out is tied to which trips go missing. The model treats every trip as separate. But trips lost on the same day or on the same bus tend to go missing
+  together, so these p-values are more confident than they should be. Each odds ratio compares a group with
   ${level("hour_band")}, route ${routeName(level("route"))}
   and ${level("day_type")}.${model.converged ? "" : " The model did not settle on a stable answer (it did not converge), so treat these numbers with caution."}</p>
   ${ch.table(terms, {
@@ -606,17 +610,17 @@ guard(() => {
 //| echo: false
 html`<p>The model and the data behind it are in
 <a href="${DATA_RAW_URL}/quality/gaps.json"><code>quality/gaps.json</code></a>.
-Holidays on which Island Transit runs no buses are left out.</p>`
+Holidays on which Island Transit runs no buses are excluded.</p>`
 ```
 
 </details>
 
-<details class="more"><summary>Where the feed goes quiet</summary>
+<details class="more"><summary>Where the feed goes quiet <span class="tse">Nonresponse</span></summary>
 
-Some departures have no time because the feed went quiet near the stop, or
-because the bus stopped reporting before it got there. For each of them our
-script looks at what the bus and the rest of the feed were doing at that
-moment, to find out why.
+Some departures are untimed because the feed went quiet near the stop, or
+because the bus stopped reporting before it got there. For each of them, the
+pipeline checks what the bus and the rest of the feed were doing at that
+moment.
 
 ```{ojs}
 //| echo: false
@@ -628,32 +632,36 @@ guard(() => {
   // Number-like keys come back in numeric order: sort by the count.
   const kept = Object.entries(q.kept_reporting_by_route ?? {}).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
     .slice(0, 3).map(([id]) => routeName(id));
-  const ours = c.our_requests ? `In ${count(c.our_requests)} our own requests to the feed failed while the bus was quiet.`
+  const ours = c.our_requests ? `In ${count(c.our_requests)}, our own requests to the feed failed while the bus was quiet.`
     : "Our own requests to the feed never failed during these silences.";
-  const wide = c.feed_wide ? ` In ${count(c.feed_wide)} every bus fell silent at once.`
+  const wide = c.feed_wide ? ` In ${count(c.feed_wide)}, every bus fell silent at once.`
     : " The whole feed never went quiet at once, so each silence belonged to one bus.";
   const PATTERN = {
-    layover: "Buses waiting at the end of the route",
-    rest_of_day: "Buses that stopped reporting for the day",
-    dead_spot: "Buses driving through a spot with no signal",
+    layover: "Layover at route end",
+    rest_of_day: "Done for the day",
+    dead_spot: "Spot with no signal",
     mixed: "Mixed",
   };
   const places = (q.places ?? []).slice(0, 8).map(p => ({...p, looks: PATTERN[p.pattern] ?? p.pattern}));
   const deadSpots = (q.places ?? []).filter(p => p.pattern === "dead_spot").length;
   return html`
-    <p>Over ${plural(q.days?.length ?? 0, "day")}, ${count(q.departures)} departures at timepoints went
-      untimed this way. In ${count(c.kept_reporting)} of them the bus kept sending its location, but it
-      drove that part of the route in another order, the other way or on another road than the route map
-      we follow, so our script could not match it${kept.length ? `; this happened most often on routes ${andList(kept)}` : ""}.
-      In ${count(c.layover)} the bus went quiet while it waited at the end of its route, and it came back
-      only after it had left. In ${count(c.rest_of_day)} the bus sent nothing more that day, and in
-      ${count(c.along_route)} it went quiet somewhere along the route. ${ours}${wide}</p>
-    <p>When a bus went quiet, its last location was typically ${num(q.first_seen_age_s_median, 1)} seconds
+    <p>Over ${plural(q.days?.length ?? 0, "day")}, ${count(q.departures)} departures at timepoints were
+      untimed this way:</p>
+    <ul class="quiet-list">
+      <li><strong>${count(c.kept_reporting)}: the bus kept reporting.</strong> It drove that part of the route
+        in another order, the other way or on another road than the route shape. So it could not be matched.${kept.length ? ` This happened most often on routes ${andList(kept)}.` : ""}</li>
+      <li><strong>${count(c.layover)}: layover.</strong> The bus went quiet while it waited at the end of its
+        route, and it came back only after it had left.</li>
+      <li><strong>${count(c.rest_of_day)}: done for the day.</strong> The bus sent nothing more that day.</li>
+      <li><strong>${count(c.along_route)}: along the route.</strong> The bus went quiet somewhere along the route.</li>
+    </ul>
+    <p>${ours}${wide}</p>
+    <p>When a bus went quiet, its last location was a median ${num(q.first_seen_age_s_median, 1)} seconds
       old when we first saw it, against ${num(q.all_reports_first_seen_age_s_median_of_days, 1)} seconds for
-      all locations, and the feed kept showing it for about ${count(Math.round(q.last_seen_age_s_median ?? 0))}
+      all locations. The feed kept showing it for about ${count(Math.round(q.last_seen_age_s_median ?? 0))}
       seconds before it dropped the bus. ${deadSpots ? "" : "No place shows buses losing their signal again and again while they drive."}</p>
     ${ch.table(places, {
-      caption: "Places where buses went quiet, by the departures we could not time", pageSize: 8,
+      caption: "Places where buses went quiet, by untimed departures", pageSize: 8,
       columns: [
         {key: "stop_name", label: "Near the stop"},
         {key: "departures", label: "Departures untimed", align: "right", format: count},
@@ -668,20 +676,20 @@ guard(() => {
 
 ```{ojs}
 //| echo: false
-html`<p>The places are named by the nearest stop. Each day's quiet spells, with the bus, the time
-and where it came back, are under <code>events.quiet</code> in the day files in
-<a href="${DATA_URL}/quality/days"><code>quality/days/</code></a>, and the ranking is under
+html`<p>The places are named by the nearest stop. Each day's quiet spells, with the bus, the time and where it came back, are
+under <code>events.quiet</code> in the day files in
+<a href="${DATA_URL}/quality/days"><code>quality/days/</code></a>. The ranking is under
 <code>quiet</code> in <a href="${DATA_RAW_URL}/quality/gaps.json"><code>quality/gaps.json</code></a>.</p>`
 ```
 
 </details>
 
-<details class="more"><summary>Parts of routes buses leave out</summary>
+<details class="more"><summary>Parts of routes buses leave out <span class="tse">Processing error</span></summary>
 
 Some departures are untimed because the bus skipped the part of the route
 where the stop is. Here we compare every bus's locations with the route
-shapes in Island Transit's schedule file, to see which parts of each route
-the buses really drive. This comparison is a measurement only. It changes no
+shapes in Island Transit's schedule file. This shows which parts of each
+route the buses really drive. This comparison is a measurement only. It changes no
 published time.
 
 ```{ojs}
@@ -698,7 +706,7 @@ guard(() => {
   const stops = r.skipped_stops.slice(0, 8).map(s => ({
     ...s, where: `${s.route} · ${s.stop_name}`, left: s.skipped_share, near: s.came_near_share,
   }));
-  // A route with several route maps can list the same stretch once for each: merge those.
+  // A route with several route shapes can list the same stretch once for each: merge those.
   const merged = new Map();
   for (const s of r.stretches ?? []) {
     const where = `${s.route} · ${s.after_stop ?? "the start"} to ${s.before_stop ?? "the end of the route"}`;
@@ -781,11 +789,11 @@ guard(() => {
       {key: "trip_coverage", label: "Trips seen", align: "right", format: v => pct(v, 1)},
       {key: "vehicle_uptime", label: "Collector uptime", align: "right", format: v => pct(v, 2)},
       {key: "stale_in_service_rate", label: "Feed over 2 minutes behind", align: "right", format: v => pct(v, 1)},
-      {key: "position_age_s_median", label: "Location age (seconds)", align: "right", format: v => num(v, 1)},
-      {key: "longest_gap_s_median", label: "Longest gap per trip (seconds)", align: "right", format: v => num(v, 1)},
-      {key: "timepoint_coverage", label: "Timepoint events timed", align: "right", format: v => pct(v, 1)},
-      {key: "off_shape_share", label: "Locations off route", align: "right", format: v => pct(v, 1)},
-      {key: "predict", label: "Typical prediction miss, 5 minutes ahead (minutes)", align: "right", format: v => num(v, 1)},
+      {key: "position_age_s_median", label: "Median location age (seconds)", align: "right", format: v => num(v, 1)},
+      {key: "longest_gap_s_median", label: "Median longest gap per trip (seconds)", align: "right", format: v => num(v, 1)},
+      {key: "timepoint_coverage", label: "Departures timed", align: "right", format: v => pct(v, 1)},
+      {key: "off_shape_share", label: "Off route shape", align: "right", format: v => pct(v, 1)},
+      {key: "predict", label: "Median prediction miss, 5 min ahead (minutes)", align: "right", format: v => num(v, 1)},
     ],
   });
 }, "The table of all days")

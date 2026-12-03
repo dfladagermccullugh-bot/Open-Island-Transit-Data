@@ -401,6 +401,10 @@ details.more { margin: var(--sp-2) 0; border-top: 1px solid var(--border); paddi
 details.more:last-of-type { border-bottom: 1px solid var(--border); }
 details.more > summary { cursor: pointer; color: var(--text-primary); font-weight: 600; font-size: var(--fs-lg); list-style-position: outside; min-height: 1.75rem; }
 details.more > summary .note { font-weight: 400; margin-left: .4rem; }
+// The kind of error a Data quality section measures (coverage, nonresponse...).
+details.more > summary .tse { display: inline-block; font-size: var(--fs-xs, .75rem); font-weight: 600; color: var(--text-secondary); border: 1px solid var(--border); border-radius: 999px; padding: 0 .5rem; margin-left: .5rem; vertical-align: middle; letter-spacing: .02em; }
+.quiet-list { max-width: 44rem; padding-left: 1.2rem; }
+.quiet-list li { margin-bottom: var(--sp-2); }
 details.more[open] > summary { margin-bottom: var(--sp-3); }
 details.as-table { margin: var(--sp-1) 0 0; }
 details.as-table > summary { cursor: pointer; font-size: var(--fs-sm); color: var(--text-secondary); min-height: 1.75rem; width: fit-content; }

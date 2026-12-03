@@ -48,7 +48,7 @@ test("a missing page shows the 404 page with working styles and links", async ({
   const build = await (await page.request.get(new URL("/data/build.json", page.url()).href)).json();
   const gate = page.locator("#data-through a");
   if (build.gate) {
-    await expect(gate).toHaveText(/^Every figure here passed \d+ automatic checks on [A-Z][a-z]+ \d{1,2}, \d{4}$/);
+    await expect(gate).toHaveText(/^Passed \d+ data consistency checks on [A-Z][a-z]+ \d{1,2}, \d{4}$/);
     expect(new URL(await gate.getAttribute("href")).pathname).toBe("/limits.html");
   } else {
     await expect(gate).toHaveCount(0);

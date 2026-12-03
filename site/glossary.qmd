@@ -1,6 +1,6 @@
 ---
-description: "Plain-language meanings of the terms used on Open Island Transit Data."
-pagetitle: "Plain words"
+description: "Short definitions of the terms used on Open Island Transit Data."
+pagetitle: "Glossary"
 
 ---
 
@@ -9,99 +9,143 @@ pagetitle: "Plain words"
 ::: {.page-head}
 [Data & Docs]{.eyebrow}
 
-# Plain words
+# Glossary
 
 [What the terms on this site mean]{.lede}
 :::
 
 ::: {.glossary}
 Bus location (vehicle position)
-: A bus location is where a bus is, as reported by its GPS. Each report also
-  says which trip the bus is on, how fast it is going, and how full it is.
+: Where a bus is, as reported by its GPS. Each report also names the bus's
+  trip, its speed and how full it is.
 
 Live feed
-: The live feed is the stream of bus locations, arrival predictions and
-  alerts that Island Transit publishes for trip-planning apps. It uses a
-  standard format called GTFS-Realtime. Each update replaces the one before
-  it, so nothing is kept unless someone saves it.
+: The stream of bus locations, arrival predictions and alerts that Island
+  Transit publishes for trip-planning apps. Its standard format is called
+  GTFS-Realtime. Each update replaces the one before it, so nothing is kept
+  unless someone saves it.
 
 Collector
-: The collector is this project's program. Every 20 seconds it asks the feed
-  for its latest bus locations and arrival predictions, and every 5 minutes
-  for service alerts, and it saves exactly what comes back.
+: This project's program that saves the feed. Every 20 seconds it asks for
+  the latest bus locations and arrival predictions, and every 5 minutes for
+  service alerts. It saves exactly what comes back.
+
+Standby collector
+: A second collector that runs in another region and asks the feed once a
+  minute. Its answers fill only the minutes that the main collector missed.
 
 Schedule (static GTFS)
-: The schedule is Island Transit's timetable written in a standard file
-  format. It lists every trip, every stop and every scheduled time.
+: Island Transit's timetable in a standard file format. It lists every
+  trip, every stop and every scheduled time.
+
+Route shape
+: The line in the schedule file that traces the roads of a route. We match
+  each bus's locations to it. It is not the printed route map.
 
 Trip
-: A trip is one run of a bus along a route, from its first stop to its last,
-  at a scheduled time.
+: One scheduled run of a bus along a route, from its first stop to its last.
+
+Relay
+: A trip that a second bus takes over partway. We join the two buses'
+  reports into one trip.
+
+Deadhead
+: Driving without passengers: from the depot to a first stop, between
+  trips, or back to the depot.
 
 Timepoint
-: A timepoint is a stop whose time is printed in Island Transit's timetables.
-  Those are the times riders are promised, so that is where we measure
-  whether buses are on time.
+: A stop whose time Island Transit prints in its timetables. These are the
+  times riders are promised, so we measure on-time performance only there.
 
 Departure
-: A departure is the moment a bus leaves a timepoint. At the last stop of a
-  trip, we use the arrival instead.
+: The moment a bus leaves a timepoint. At the last stop of a trip, we use
+  the arrival instead.
 
 On time
-: A bus is on time if it leaves from 1 minute early to 5 minutes late. At the last stop, an early arrival also counts as on time.
+: Leaving from 1 minute early to 5 minutes late. At the last stop of a trip,
+  an early arrival also counts as on time.
 
-Typical departure
-: The typical departure is the middle value of how early or late the buses
-  left, so half left earlier than this and half left later. Statisticians
-  call it the median.
+On-time band
+: The group that a route, stop or hour falls in on the maps and charts. A
+  circle means 80% or more on time, a triangle 60% to 79%, and a square under
+  60%. A
+  ring means fewer than 10 timed departures, too few to rate.
 
-Seen (observed)
-: A departure is seen when the tracking data was good enough for us to figure
-  out a time for it. We report the departures we couldn't see separately,
-  and we never count them as late.
+Median
+: The middle value. For departures, half left earlier than the median and
+  half left later. The site's "median departure" is how late the middle
+  departure was.
+
+Timed
+: A departure is timed when the tracking data was good enough for us to
+  figure out when the bus left.
+
+Untimed
+: A departure that we could not time. We exclude untimed departures from
+  the on-time share and report them separately. We never count them as
+  late.
+
+Seen
+: A trip or bus is seen when it appears in the feed. A trip can be seen
+  and still have untimed departures.
+
+95% range
+: The range that a share very likely falls in, allowing for chance. We find
+  it by drawing whole trips at random, 2,000 times, and keeping the middle
+  95% of the results (a bootstrap).
+
+Adjusted share
+: An estimate of the on-time share for all scheduled departures. It assumes
+  that untimed departures ran like timed ones with the same route, time of
+  day and point along the trip.
+
+Hard limits
+: The lowest and highest possible on-time share for all scheduled
+  departures. The lowest assumes that every untimed departure was late, and
+  the highest that every one was on time.
 
 Service day
-: A service day is one calendar day in Pacific time. No Island Transit trip
-  runs past midnight, so each trip belongs to exactly one day.
+: One calendar day in Pacific time. No Island Transit trip runs past
+  midnight, so each trip belongs to exactly one day.
 
 Coverage
-: Coverage asks whether every scheduled trip shows up in the tracking at
-  all.
+: Whether every scheduled trip shows up in the feed at all.
 
 Nonresponse
-: Nonresponse is data that should be there but is missing, such as a request
-  that failed, a feed that came back empty, or a gap in a bus's reports.
+: Data that should be there but is missing, such as a failed request, an
+  empty feed or a gap in a bus's reports.
 
 Measurement error
-: Measurement error is data that is there but wrong. GPS wobble, a bus that
-  seems to jump across the map, an old location, and an arrival prediction
-  that misses are all examples.
+: Data that is there but wrong. Examples are GPS wobble, a bus that seems
+  to jump across the map, an old location and a prediction that misses.
 
 Processing error
-: A processing error happens when data can't be matched up, for example when
-  the feed names a trip that isn't in the schedule, or a bus can't be tied
-  to any trip.
+: Data that can't be matched up. Examples are a trip in the feed that isn't
+  in the schedule and a bus that can't be tied to any trip.
 
 Paradata
-: Paradata is data about the data collection itself. It records every
-  request the collector made, how long it took, and whether it worked.
+: Data about the collection itself: every request the collector made, how
+  long it took and whether it worked.
 
 Uptime
-: Uptime is the share of 20-second time slots in which the collector got a
-  good response from the feed.
+: The share of 20-second time slots in which the collector got a good
+  response from the feed.
 
 Arrival prediction
-: An arrival prediction is a time like "arriving at 3:42" that the feed gives
-  for an upcoming stop. This site checks those predictions against when the
-  bus actually arrived.
+: A time such as "arriving at 3:42" that the feed gives for an upcoming
+  stop. We check each prediction against when the bus actually arrived.
+
+Consistency checks
+: The automatic checks that each night's data must pass before we publish
+  it. They test our own arithmetic, files and tables, not the feed's
+  accuracy.
 
 Release
-: A release is a download page on GitHub. Each one holds a month of files.
+: A download page on GitHub. Each one holds a month of files.
 
 Parquet
-: Parquet is a compact file format for tables. Free tools such as Python, R
-  and DuckDB can open it.
+: A compact file format for tables. Free tools such as Python, R and DuckDB
+  can open it.
 :::
 
-The exact definitions behind every number are on the [Methods](methods.qmd)
-page.
+[Methods](methods.qmd) has the exact definitions behind every number.

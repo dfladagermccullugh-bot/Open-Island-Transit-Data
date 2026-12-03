@@ -57,9 +57,9 @@ PAGES = (
 # Routes and Stops).
 NAVBAR = (("index", "Home"), ("routes", "Routes"), ("stops", "Stops"),
           ("ontime", "Trends"), ("compare", "Compare"), ("quality", "Data & Docs"))  # fmt: skip
-DOCS_NAV = (("quality", "Data quality"), ("data", "Download datasets"),
+DOCS_NAV = (("quality", "Data quality"), ("data", "Download data"),
             ("methods", "Methods & limits"), ("codebook", "Codebook"),
-            ("glossary", "Plain words guide"))  # fmt: skip
+            ("glossary", "Glossary"))  # fmt: skip
 DOCS_PAIR = (("methods", "Methods"), ("limits", "Limits"))
 DOCS_PAGES = ("quality", "data", "methods", "limits", "codebook", "glossary")
 OFF_NAVBAR = ("404", "replay")
