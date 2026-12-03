@@ -8,7 +8,7 @@ pagetitle: "Compare"
 
 # Compare
 
-[Island Transit's routes side by side, and Island Transit beside two Washington neighbors, timed the same way.]{.lede}
+[Island Transit's routes compared with each other, and with two Washington neighbors timed the same way.]{.lede}
 :::
 
 ```{=html}
@@ -21,9 +21,9 @@ pagetitle: "Compare"
 :::: {#panel-routes .tab-panel role="tabpanel" aria-labelledby="tab-routes"}
 ## Our routes, head to head {#routes}
 
-Each route's share of departures on time against how late its buses
-typically leave, over the same days as the route tables. A route up and to
-the left is on time more often and runs closer to the timetable.
+Each route's on-time share against its median departure, over the same
+days as the Routes page. A route up and to the left is on time more often
+and runs closer to the timetable.
 
 ::: {.slot-chart}
 ```{ojs}
@@ -44,8 +44,8 @@ guard(() => {
   const xDomain = [Math.floor(Math.min(0, ...lates) - span * 0.05), Math.ceil(Math.max(...lates) + span * 0.08)];
   const M = {top: 24, right: 24, bottom: 40, left: 48};
   return ch.figure({
-    title: "On time against typical delay, every route",
-    note: `Each mark is one route, in its band's shape. The dashed line is all buses, ${pct(all)}. Routes with fewer than ${MIN_OBSERVED} departures timed are left out.`,
+    title: "On time against median delay, every route",
+    note: `Each mark is one route, shaped by its on-time band. The dashed line is all buses (${pct(all)}). Routes with fewer than ${MIN_OBSERVED} timed departures are not shown. The ranking below lists every route.`,
     chart: ch.responsive((width, narrow) => {
       const height = narrow ? 320 : 380;
       const px = v => M.left + (v - xDomain[0]) / (xDomain[1] - xDomain[0]) * (width - M.left - M.right);
@@ -54,22 +54,20 @@ guard(() => {
       // Plot's dx, dy and textAnchor are one value per mark, so each label is a mark.
       const text = d => Plot.text([d], {x: "late", y: "share", text: "text", dx: d.dx, dy: d.dy, textAnchor: d.anchor, fill: "currentColor"});
       return Plot.plot({
-        ariaLabel: "Share of departures on time against typical departure delay, one mark per route",
-        ariaDescription: rows.map(r => `${r.title}: ${pct(r.share)} on time, typically ${lateness(r.deviation_s_median)}`).join("; "),
+        ariaLabel: "Share of departures on time against median departure delay, one mark per route",
+        ariaDescription: rows.map(r => `${r.title}: ${pct(r.share)} on time, median ${lateness(r.deviation_s_median)}`).join("; "),
         style: {background: "transparent", fontSize: "12px", overflow: "visible"},
         width, height, marginTop: M.top, marginLeft: M.left, marginBottom: M.bottom, marginRight: M.right,
-        x: {label: "Typical departure, minutes late", grid: true, domain: xDomain},
+        x: {label: "Median departure, minutes late", grid: true, domain: xDomain},
         y: {label: "On time", grid: true, domain: [0, 1], tickFormat: v => pct(v)},
         marks: [
           all != null ? Plot.ruleY([all], {stroke: "var(--rule)", strokeDasharray: "4 3"}) : null,
           Plot.dot(filled, {x: "late", y: "share", r: 7, symbol: d => d.band.shape, fill: d => d.band.color, stroke: "var(--surface)", strokeWidth: 1.5}),
           ...labels.map(text),
-          Plot.tip(rows, Plot.pointer({x: "late", y: "share", title: d => `${d.title}\n${pct(d.share)} on time\nTypically ${lateness(d.deviation_s_median)}\n${count(d.observed)} timed`})),
+          Plot.tip(rows, Plot.pointer({x: "late", y: "share", title: d => `${d.title}\n${pct(d.share)} on time\nMedian ${lateness(d.deviation_s_median)}\n${count(d.observed)} timed`})),
         ],
       });
     }, {height: 380}),
-    tableLabel: "Show the routes as a table",
-    table: ranking(rows, "The routes in the chart, with their figures"),
     methods: "on-time-performance",
   });
 }, "The route comparison")
@@ -85,7 +83,7 @@ guard(() => {
     .map(([id, r]) => ({...r, route_id: id, title: routeTitle(r), share: r.observed >= MIN_OBSERVED ? r.on_time_share_of_observed : null,
       band: band(r.observed >= MIN_OBSERVED ? r.on_time_share_of_observed : null, r.observed)}));
   if (!rows.length) return emptyNote("unavailable", "The ranking");
-  return html`${ranking(rows)}<p class="note">Over the ${recent.days} days with service to ${longDate(recent.last_service_date)}. Early means more than 1 minute early; late, more than 5 minutes late.</p>`;
+  return html`${ranking(rows)}<p class="note">Over the ${recent.days} service days through ${longDate(recent.last_service_date)}. Early means more than 1 minute early, and late means more than 5 minutes late.</p>`;
 }, "The ranking")
 ```
 ::::
@@ -94,12 +92,11 @@ guard(() => {
 ## Other agencies {#agencies}
 
 Bus agencies don't all mean the same thing by "on time." One counts a bus up
-to 5 minutes late, another only up to 3, and some time arrivals while others
-time departures. So two published percentages can't be set side by side as
-they are. We compare Island Transit with two other Washington agencies,
-Skagit Transit and Intercity Transit, because they publish the live
-locations of their buses just as Island Transit does. That lets us time
-their buses with our own method and our own rule.
+to 5 minutes late, another only up to 3. Some time arrivals, and others time
+departures. So their published percentages can't be compared directly. We
+compare Island Transit with two other Washington agencies, Skagit Transit
+and Intercity Transit. Both publish live bus locations, as Island Transit
+does, so we can time their buses with our own method and rule.
 
 ```{ojs}
 //| echo: false
@@ -110,13 +107,13 @@ import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
 cmp = json("data/compare/summary.json")
 recent = json("data/ontime/recent.json")
-// The routes ranked best to worst: on time, typical delay, timed, early, late.
+// The routes ranked best to worst: on time, median delay, timed, early, late.
 ranking = (rows, caption = "Every route, ranked by its share on time") => ch.table([...rows].sort((a, b) => (b.share ?? -1) - (a.share ?? -1)), {
   caption,
   columns: [
     {key: "title", label: "Route", format: (v, r) => h("a", {href: `routes.html#${encodeURIComponent(r.short_name ? r.short_name.toLowerCase() : r.route_id)}`}, v)},
     {key: "share", label: "On time", align: "right", format: (v, r) => h("span", {class: "rank-fig"}, bandIcon(r.band), v == null ? "too few" : pct(v)), sortValue: r => r.share ?? -1},
-    {key: "deviation_s_median", label: "Typical delay", align: "right", format: v => lateness(v)},
+    {key: "deviation_s_median", label: "Median delay", align: "right", format: v => lateness(v)},
     {key: "observed", label: "Timed", align: "right", format: count},
     {key: "early_share_of_observed", label: "Early", align: "right", format: v => pct(v)},
     {key: "late_share_of_observed", label: "Late", align: "right", format: v => pct(v)},
@@ -141,6 +138,17 @@ hoursText = hours => {
 WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 interval = v => Array.isArray(v) && v.every(Number.isFinite) ? ` (${pct(v[0])} to ${pct(v[1])})` : ""
 skipped = (cmp?.peers ?? []).flatMap(p => pool(p)?.samples_skipped ?? [])
+// Samples are planned for Tuesdays and Thursdays around midday. A run that
+// starts late can take one on another day and at other hours (GitHub started
+// the run of December 1, 2026 about 20 hours late); say so under the table,
+// so the hours listed there don't contradict the text above it.
+offPlanNote = ps => {
+  const off = [...new Set(ps.flatMap(p => pool(p)?.service_dates ?? []))]
+    .filter(d => ![2, 4].includes(new Date(`${d}T12:00:00Z`).getUTCDay())).sort();
+  if (!off.length) return "";
+  const names = off.map(d => `${WEEK[(new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7]}, ${longDate(d)}`);
+  return html`<p class="note off-plan">${off.length === 1 ? "The sample of" : "The samples of"} ${names.join(" and ")} fell outside the planned Tuesday and Thursday midday window, because the run that took ${off.length === 1 ? "it" : "them"} started late. That is why the hours above differ. Island Transit's figure beside each agency uses the same weekdays and hours as its samples.</p>`;
+}
 ```
 
 ## One rule, two figures {#one-rule}
@@ -153,26 +161,29 @@ guard(() => {
   if (it.recount_under_our_rule == null || it.last_stop_early_arrivals == null)
     return html`<p class="empty">The recount under the stricter rule isn't ready yet.</p>`;
   return html`<div class="one-rule">
-    <p><strong class="big">${pct(it.headline_on_time_share)}</strong> on the home page counts a bus that reaches the end of its trip early as on time.</p>
-    <p><strong class="big">${pct(it.recount_under_our_rule, 1)}</strong> here counts it as early, the way most agencies do.</p>
+    <p><strong class="big">${pct(it.headline_on_time_share)}</strong> Home page rule: an early arrival at the end of a trip counts as on time.</p>
+    <p><strong class="big">${pct(it.recount_under_our_rule, 1)}</strong> Comparison rule: an early arrival at the end of a trip counts as early, as most agencies count it.</p>
   </div>
-  <p>The two figures cover the same ${count(it.observed)} departures we could time from ${longDate(it.first_service_date)} to ${longDate(it.last_service_date)}. They differ by exactly ${plural(it.last_stop_early_arrivals, "arrival")}: the times a bus reached the last stop of its trip more than a minute early. A rider waiting at the last stop isn't hurt by an early bus, so the home page counts it as on time. Most agencies count it as early, so we use their way whenever we set our buses beside theirs.</p>`;
+  <p>Both figures cover the same ${count(it.observed)} timed departures, ${longDate(it.first_service_date)} through ${longDate(it.last_service_date)}. They differ by exactly ${plural(it.last_stop_early_arrivals, "arrival")}: buses that reached the last stop of their trip more than a minute early. An early bus does not hurt a rider waiting at the last stop, so the home page counts it as on time. Most agencies count it as early, so we use their rule for every comparison with them.</p>`;
 }, "The comparison of the two rules")
 ```
 :::
 
 ## Their buses and ours, timed the same way {#same-way}
 
-On Tuesdays and Thursdays around midday, we read each agency's live bus
-locations every 20 seconds for two hours and run them through the same
-method we use for Island Transit: the same 40 meter (about 130 foot) circle
-around each stop, the timepoints the agency's own schedule marks, and the
-same rule, 1 minute early to 5 minutes late. We pool every sample from the
-last eight weeks. Beside each agency we show Island Transit counted over
-the same weekdays and the same hours of the day, with an early arrival at a
-last stop counted as early. The range around each agency's figure shows how
-much it could move by chance, from which trips happened to be in the
-samples.
+On Tuesdays and Thursdays around midday, we record each agency's live bus
+locations every 20 seconds for two hours. We time those buses with the
+method that we use for Island Transit:
+
+- the same 40-meter (about 130-foot) circle around each stop;
+- the timepoints marked in the agency's own schedule;
+- the same on-time window, 1 minute early to 5 minutes late.
+
+We pool every sample from the last eight weeks. Beside each agency, we show
+Island Transit over the same weekdays and hours, with an early arrival at a
+last stop counted as early. The bar around each agency's figure is its 95%
+range. It shows how much the figure could move by chance, depending on which
+trips fell in the samples.
 
 ::: {.slot-chart}
 ```{ojs}
@@ -183,13 +194,13 @@ guard(() => {
     {name: p.agency, value: pool(p).on_time_share, lo: pool(p).on_time_interval_95?.[0] ?? pool(p).on_time_share, hi: pool(p).on_time_interval_95?.[1] ?? pool(p).on_time_share, group: p.agency},
     {name: `Island Transit, same hours as ${p.agency}`, value: p.island_same_hours?.recount_under_our_rule, lo: null, hi: null, group: p.agency, us: true},
   ]).filter(d => d.value != null);
-  const skipNote = skipped.length ? ` We left out ${plural(skipped.length, "sample")} taken on or next to a holiday (${[...new Set(skipped.map(s => `${longDate(s.service_date)}, ${s.reason}`))].join("; ")}), when service and traffic are unlike other weekdays.` : "";
+  const skipNote = skipped.length ? ` We excluded ${plural(skipped.length, "sample")} taken on or next to a holiday (${[...new Set(skipped.map(s => `${longDate(s.service_date)}, ${s.reason}`))].join("; ")}), because service and traffic differ then.` : "";
   if (rows.length === 0) return html`<p class="empty">No sample is pooled yet. The first samples are taken on the next Tuesday or Thursday.${skipNote}</p>`;
   return ch.figure({
     title: "Share on time, 1 minute early to 5 minutes late",
     // Island Transit's same-hour figure needs the sample's day archived
     // first, so for a day or so after a sample only the open dots are shown.
-    note: `Open dots are the other agencies, each pooling its samples from the last eight weeks, with a bar for its 95% range. ${rows.some(d => d.us) ? "Filled dots are Island Transit over the same hours." : "Island Transit over the same hours is added once the day of the latest sample has been archived, the night after it is taken."}${skipNote}`,
+    note: `Open dots are the other agencies, each pooling its samples from the last eight weeks. The bar is the 95% range. ${rows.some(d => d.us) ? "Filled dots are Island Transit over the same hours." : "Island Transit over the same hours appears the night after the latest sample, once that day is archived."}${skipNote}`,
     chart: ch.responsive((width, narrow) => Plot.plot({
       ariaLabel: "On-time shares of other bus systems, timed with our method, beside Island Transit's over the same hours",
       ariaDescription: rows.map(d => `${d.name}: ${pct(d.value)}${d.lo != null && d.hi != null && !d.us ? `, ${pct(d.lo)} to ${pct(d.hi)}` : ""}`).join("; "),
@@ -228,7 +239,7 @@ guard(() => {
   }));
   if (rows.length === 0) return html`<p class="empty">No sample is pooled yet.</p>`;
   return html`${ch.table(rows, {
-    caption: "The samples of each agency's live feed that the figures above pool",
+    caption: "The samples of each agency's live feed that the chart above pools",
     columns: [
       {key: "agency", label: "Agency"},
       {key: "samples", label: "Samples", align: "right", format: v => count(v)},
@@ -239,7 +250,7 @@ guard(() => {
       {key: "inSchedule", label: "Trips found in their schedule", align: "right", format: v => pct(v)},
     ],
   })}
-  <p class="note">"Trips found in their schedule" is the share of the trips the buses reported that the agency's own schedule lists. When it is low, the feed and the schedule don't agree and we can't time those buses.</p>`;
+  <p class="note">"Trips found in their schedule" is the share of reported trips that the agency's own schedule lists. A low share means that the feed and the schedule disagree, and we cannot time those buses.</p>${offPlanNote(peers.filter(sampled))}`;
 }, "The samples")
 ```
 
@@ -271,12 +282,11 @@ guard(() => {
 }, "The comparison table")
 ```
 
-These comparisons have limits. Two hours on two weekdays a week is a slice
-of each agency's service, not all of it, and the samples miss early
-mornings, evenings and weekends. Each agency picks its own timepoints, and
-routes on a small island run under different conditions than routes in a
-city. Treat the figures as a fair check on how Island Transit's buses keep
-time next to its neighbors, not as a ranking.
+These comparisons have limits. Two hours on two weekdays a week is only a
+slice of each agency's service. The samples miss early mornings, evenings
+and weekends. Each agency picks its own timepoints, and routes on a small
+island run under different conditions than routes in a city. Treat these
+numbers as a fair check against the neighbors, not as a ranking.
 ::::
 
 ```{=html}

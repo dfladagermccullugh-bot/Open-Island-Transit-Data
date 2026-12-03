@@ -8,14 +8,13 @@ pagetitle: "Stops and trips"
 
 # Stops and trips
 
-[Every departure from a timetable stop over the last 28 days with service.]{.lede}
+[Every departure from each timetable stop, over up to the last 28 service days.]{.lede}
 :::
 
-Pick a stop to see each departure from it, how far from the timetable it
-was, and how we knew. Pick one of its trips to follow that bus stop by
-stop. Times are in Pacific time; a dash means we could not time that
-departure. To watch every bus move over a whole day, see
-[Replay a day](replay.qmd).
+Pick a stop to see each departure, how far it was from the timetable, and
+which reports timed it. Pick one of its trips to follow that bus stop by
+stop. Times are Pacific, and a dash marks an untimed departure. To watch
+every bus over a whole day, open [Replay a day](replay.qmd).
 
 ```{ojs}
 //| echo: false
@@ -28,20 +27,39 @@ index = json("data/views/stops/index.json")
 high = json("data/ontime/highlights.json")
 stopList = (index?.stops ?? []).filter(s => s && s.stop_id)
 fromHash = () => decodeURIComponent(location.hash.slice(1))
-SOURCES = ({own: "the trip's own reports", borrowed_before: "the bus before it showed this trip",
-  borrowed_after: "the bus after it stopped showing this trip", borrowed_within: "the bus while it showed no trip",
-  relay: "a second bus that took over the trip",
-  stale_trip_id: "the bus named for this trip, while it showed another trip"})
+// Short labels for the "Timed from" and "Result" cells; sourceKey explains
+// them once, under the tables (the review of December 3).
+SOURCES = ({own: "Trip's own reports", borrowed_before: "Same bus, previous trip ID",
+  borrowed_after: "Same bus, next trip ID", borrowed_within: "Same bus, no trip ID",
+  relay: "Relay bus", stale_trip_id: "Assigned bus, other trip ID"})
 sourceName = v => v == null ? "–" : v.startsWith("terminal_")
-  ? `${SOURCES[v.slice(9)] ?? v.slice(9)}, timed 100 meters (about 330 feet) from the stop`
+  ? `${SOURCES[v.slice(9)] ?? v.slice(9)}, 100 m circle`
   : v.startsWith("nearest_")
-  ? `${SOURCES[v.slice(8)] ?? v.slice(8)}, timed where it passed closest to the stop`
+  ? `${SOURCES[v.slice(8)] ?? v.slice(8)}, nearest pass`
   : SOURCES[v] ?? v
-RESULTS = ({on_time: "on time", early: "early", late: "late", gap: "no time: a gap in the bus's reports",
-  not_reached: "no time: tracking ended first", past_when_first_seen: "no time: the bus was past it when first seen",
-  no_reports: "no time: no reports for this trip", skipped: "no time: the bus left out this part of the route",
-  unplaced: "no time: the stop is off the route's line",
-  not_near: "no time: the bus never came near the stop", on_request: "not served: on request, and nobody asked"})
+RESULTS = ({on_time: "On time", early: "Early", late: "Late", gap: "Untimed: report gap",
+  not_reached: "Untimed: tracking ended", past_when_first_seen: "Untimed: started past stop",
+  no_reports: "Untimed: no trip reports", skipped: "Untimed: route part skipped",
+  unplaced: "Untimed: stop off route shape",
+  not_near: "Untimed: not within 100 m", on_request: "Not served: on request"})
+// "routes 1, 60 and 58" from "Route 1", "Route 60", "Route 58"; a route
+// without a number keeps its name, after a semicolon, since some names hold a
+// comma ("routes 1 and 6; NAS Whidbey, morning").
+servedBy = names => {
+  const and = xs => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
+  const nums = names.filter(n => /^Route /.test(n)).map(n => n.slice(6));
+  const others = names.filter(n => !/^Route /.test(n));
+  const parts = [nums.length ? `${nums.length === 1 ? "route" : "routes"} ${and(nums)}` : "", ...others].filter(Boolean);
+  return parts.length > 1 ? `${parts.slice(0, -1).join("; ")}; ${parts.at(-1)}` : parts.join("");
+}
+sourceKey = html`<ul class="note source-key">
+  <li>"Same bus" means the bus's own reports, sent while it still showed the previous trip, already showed the next one, or showed no trip.</li>
+  <li>A relay bus took over the trip partway.</li>
+  <li>An assigned bus is the one that the trip's predictions named while it showed another trip.</li>
+  <li>"100 m circle" means a first or last stop, timed where the bus crossed a circle of 100 meters (about 330 feet) around it.</li>
+  <li>"Nearest pass" means a stop that the bus passed off its route shape, timed where it came closest.</li>
+  <li>"Not served: on request" is an on-request stop that nobody asked for. It is not counted.</li>
+</ul>`
 ```
 
 :::::: {.bento .one-two .stops-bento}
@@ -121,7 +139,7 @@ viewof stopId = {
   const wanted = fromHash();
   const start = stopList.some(s => s.stop_id === wanted) ? wanted : stopList[0].stop_id;
   const select = h("select", {id: "stop-pick"}, ...stopList.map(s =>
-    h("option", {value: s.stop_id, selected: s.stop_id === start ? "" : null}, `${s.name} (routes ${s.routes.length})`)));
+    h("option", {value: s.stop_id, selected: s.stop_id === start ? "" : null}, `${s.name} (${s.routes.length === 1 ? "1 route" : `${s.routes.length} routes`})`)));
   const label = h("label", {for: "stop-pick", class: "picker-label"}, "Stop");
   const box = h("div", {class: "picker route-picker"}, label, select);
   box.value = start;
@@ -161,16 +179,14 @@ guard(() => {
   const leaves = t.routes.filter(r => r.position !== "last" && r.observed > 0).map(routeNo);
   const list = xs => xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
   const how = [
-    ends.length ? `${ends.length === 1 ? "Route" : "Routes"} ${list(ends)} ${ends.length === 1 ? "ends" : "end"} here, so we time ${ends.length === 1 ? "its" : "their"} arrival, and arriving early counts as on time.` : "",
-    leaves.length ? `For ${leaves.length === 1 ? "route" : "routes"} ${list(leaves)} we time the bus as it leaves.` : "",
+    ends.length ? `${ends.length === 1 ? "Route" : "Routes"} ${list(ends)} ${ends.length === 1 ? "ends" : "end"} here, so we time ${ends.length === 1 ? "its" : "their"} arrival. An early arrival counts as on time.` : "",
+    leaves.length ? `${leaves.length === 1 ? "Route" : "Routes"} ${list(leaves)} ${leaves.length === 1 ? "is" : "are"} timed as ${leaves.length === 1 ? "it leaves" : "they leave"}.` : "",
   ].filter(Boolean).join(" ");
-  const days = high.days === 1 ? longDate(high.last_service_date) : `the last ${high.days} days with service, to ${longDate(high.last_service_date)}`;
-  const fig = t.observed > 0
-    ? `Of the ${count(t.observed)} buses we timed at the ${t.terminal} ferry terminal ${high.days === 1 ? "on" : "over"} ${days}, ${pct(t.on_time_share_of_observed)} were on time, from 1 minute early to 5 minutes late.`
-    : `We have not timed a bus at the ${t.terminal} ferry terminal ${high.days === 1 ? "on" : "over"} ${days}.`;
+  // The share on time is in the stop's summary just below, so the callout
+  // only says how the buses here are timed (the review of December 3).
   return html`<div class="ferry-callout" role="note" aria-label="Ferry terminal">
-    <p><strong>Ferry terminal for the ${t.ferry_route} ferry.</strong> ${fig}</p>
-    ${how ? html`<p class="note">${how} We don't check whether a bus met a particular sailing.</p>` : ""}
+    <p><strong>Ferry terminal for the ${t.ferry_route} ferry.</strong> ${how}</p>
+    <p class="note">We measure buses against the bus timetable, not against ferry sailings.</p>
   </div>`;
 }, "The ferry note")
 ```
@@ -233,15 +249,15 @@ guard(() => {
         <span class="hour-label">${hourLabel(x.hour)}</span>
         <span class="visually-hidden">${x.share == null ? "too few timed" : `${pct(x.share)} on time`}</span></li>`;
     })}</ol>
-    <p class="note">Hours with fewer than ${MIN_OBSERVED} departures timed have no bar.</p>`;
+    <p class="note">Hours with fewer than ${MIN_OBSERVED} timed departures have no bar.</p>`;
   return html`<div class="stop-summary">
     <h2 class="stop-name">${info.name} <span class="note">Stop ${info.stop_id}</span></h2>
-    <p class="note">Served by ${byRoute.map(r => r.name).join(", ")}.</p>
-    <p class="stop-line">${n ? html`<strong>${pct(parts.on_time_share_of_observed)} on time</strong> · ${pct(parts.early_share_of_observed)} early · ${pct(parts.late_share_of_observed)} late (more than 5 minutes) · ${count(n)} departures timed${mid != null ? html` · <span class="pill">Typical departure: ${lateness(mid * 60)}</span>` : ""}` : "We could not time any departure here yet."}</p>
+    <p class="note">Served by ${servedBy(byRoute.map(r => r.name))}.</p>
+    <p class="stop-line">${n ? html`<strong>${pct(parts.on_time_share_of_observed)} on time</strong> · ${count(n)} timed${mid != null ? " · " : ""}${mid != null ? html`<span class="pill">Median: ${lateness(mid * 60)}</span>` : ""}` : "No departure here has been timed yet."}</p>
     ${n ? splitBar(parts) : ""}
     <h3 class="card-sub">Routes serving this stop</h3>
     <table class="data-table wide by-route"><caption class="visually-hidden">On time at this stop, route by route</caption>
-      <thead><tr><th scope="col">Route</th><th scope="col" class="num">On time</th><th scope="col" class="num">Timed</th><th scope="col" class="num">Typical departure</th></tr></thead>
+      <thead><tr><th scope="col">Route</th><th scope="col" class="num">On time</th><th scope="col" class="num">Timed</th><th scope="col" class="num">Median</th></tr></thead>
       <tbody>${byRoute.map(r => html`<tr class="band-${band(r.share, r.timed).key}"><th scope="row"><a href="routes.html#${encodeURIComponent(routeSlugs[r.id] ?? r.id)}">${r.name}</a></th>
         <td class="num">${r.share == null ? "too few" : pct(r.share)}</td><td class="num">${count(r.timed)}</td>
         <td class="num">${r.median == null ? "–" : lateness(r.median * 60)}</td></tr>`)}</tbody></table>
@@ -280,10 +296,10 @@ guard(() => {
   if (!info) return emptyNote("unavailable", "This stop");
   const timed = rows.filter(r => r.minutes_late != null);
   const onTime = timed.filter(r => r.result === "on_time").length;
-  const say = timed.length ? `${pct(onTime / timed.length)} of the ${count(timed.length)} departures we could time were on time; we could not time ${count(rows.length - timed.length)}.` : "We could not time any departure here yet.";
+  const say = timed.length ? `${pct(onTime / timed.length)} of the ${count(timed.length)} timed departures were on time. ${count(rows.length - timed.length)} were untimed.` : "No departure here has been timed yet.";
   return ch.figure({
     title: info.name,
-    note: `${say} Each dot is one departure; the shaded band is 1 minute early to 5 minutes late.`,
+    note: `${say} Each dot is one departure. The shaded band is the on-time window, 1 minute early to 5 minutes late.`,
     chart: ch.responsive((width) => Plot.plot({
       ariaLabel: `Minutes from the timetable of each departure from ${info.name}, by day`,
       ariaDescription: say,
@@ -314,7 +330,7 @@ viewof tripKey = {
   const options = recent.filter(r => tripDays.has(r.service_date));
   if (options.length === 0) return Object.assign(h("p", {class: "empty"}, "No trip from the last 7 days to follow."), {value: null});
   const select = h("select", {id: "trip-pick"}, ...options.map(r =>
-    h("option", {value: `${r.service_date}|${r.trip_id}`}, `${longDate(r.service_date)}, scheduled ${clock12(r.scheduled)} (trip ${r.trip_id})`)));
+    h("option", {value: `${r.service_date}|${r.trip_id}`}, `${routeNames[r.route_id] ? `${routeNames[r.route_id]} · ` : ""}${longDate(r.service_date)}, ${clock12(r.scheduled)} (trip ${r.trip_id})`)));
   const box = h("div", {class: "picker route-picker"}, h("label", {for: "trip-pick", class: "picker-label"}, "Follow a trip"), select);
   box.value = select.value;
   select.addEventListener("change", () => { box.value = select.value; box.dispatchEvent(new Event("input", {bubbles: true})); });
@@ -348,7 +364,7 @@ guard(() => {
         {key: "report_source", label: "Timed from", format: sourceName},
       ],
     });
-  })();
+  })().then(table => table?.nodeType ? html`${table}${sourceKey.cloneNode(true)}` : table);
 }, "The trip view")
 ```
 :::
@@ -368,6 +384,11 @@ guard(() => rows.length === 0 ? emptyNote("unavailable", "The departures") : ch.
     {key: "trip_id", label: "Trip"},
   ],
 }), "The departures table")
+```
+
+```{ojs}
+//| echo: false
+rows.length ? sourceKey : html``
 ```
 
 </details>

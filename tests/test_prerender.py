@@ -52,8 +52,8 @@ def test_pct_rounds_halves_as_javascript_does():
 def test_sentence_and_period():
     fig = prerender.figure(HEAD)
     assert fig["sentence"] == (
-        "74% of Island Transit's bus departures left on time (1 minute early to "
-        "5 minutes late) over the last 28 days with service, to November 27, 2026."
+        "74% of Island Transit's timed bus departures left on time (1 minute early to "
+        "5 minutes late) over the last 28 service days, through November 27, 2026."
     )
     one = {**HEAD, "current": {**HEAD["current"], "days": 1}}
     assert prerender.figure(one)["period"] == "on November 27, 2026"
@@ -68,7 +68,7 @@ def test_pages_carry_the_figure_and_a_second_run_changes_nothing(tmp_path):
     assert '<meta name="description" content="74% of Island Transit' in html
     assert "2026. How often Island Transit’s buses run on time." in html
     assert '<div class="big">74%</div>' in html
-    assert "That is 9,719 of the 13,095 departures we could time, out of 15,000 scheduled." in html
+    assert "That is 9,719 of the 13,095 timed departures, out of 15,000 scheduled." in html
     # No card was drawn: the fixed one stays.
     assert 'content="https://example.org/social-card.png"' in html
     assert prerender.prerender(s) == 0
@@ -107,6 +107,13 @@ def test_the_site_check_catches_a_stale_description(tmp_path):
     page.write_text(page.read_text().replace("74% of Island", "73% of Island"))
     found = check_site.prerender_problems(s)
     assert any("description does not open with the figure 74%" in f for f in found)
+
+
+def test_a_sentence_in_the_older_wording_is_replaced():
+    # Pages from before the wording of December 3 said "bus departures"
+    # without "timed"; a run must still find and replace that sentence.
+    old = "71% of Island Transit's bus departures left on time (x) on May 1, 2026. Rest."
+    assert prerender.own_description(old) == "Rest."
 
 
 def test_no_headline_leaves_the_pages_alone(tmp_path):

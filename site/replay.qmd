@@ -1,31 +1,40 @@
 ---
 description: "Watch a whole day of Island Transit's buses on the map again, each colored by how far it ran from the timetable."
-title: "Replay a day"
-subtitle: "Every bus we saw, minute by minute, on one of the last 14 days with service"
+pagetitle: "Replay a day"
 include-in-header:
   - _head.html
   - _leaflet.html
 ---
 
-Pick a day and move the slider, or press Play, to watch the buses go. Each
-bus takes the color and shape of its last timed stop: on time (1 minute
-early to 5 minutes late), early, or late. A bus that has not passed a
-timed stop on its trip yet, or is not running a trip, is drawn as a ring.
-Point at a bus, or tap it, to see its route and the routes it ran that
-day: buses often change routes during the day. Buses at the same place, such
-as several waiting at a transfer center, are drawn side by side around it.
-Times are in Pacific time.
+::: {.page-head}
+[Replay]{.eyebrow}
+
+# Replay a day
+
+[Every bus we saw, minute by minute, on one of the last 14 days in the archive.]{.lede}
+:::
+
+Pick a day, then move the slider or press Play. Each bus takes the color and
+shape of its last timed stop: on time (1 minute early to 5 minutes late),
+early or late. A ring marks a bus that has not reached a timed stop on its
+trip yet, or is not running a trip. Point at a bus, or tap it, to see its
+route and every route it ran that day. Buses often change routes during the
+day. Buses at the same place, such as several at a transfer center, are
+drawn side by side. Times are Pacific.
 
 ```{ojs}
 //| echo: false
 //| output: false
-import {json, routeMap, routeTitle, longDate, lateness, emptyNote, guard, h, BANDS, NO_BAND, bandIconHTML, bandIcon, plural} from "./lib.js"
+import {json, routeMap, routeTitle, plotLabel, longDate, lateness, emptyNote, guard, h, BANDS, NO_BAND, bandIconHTML, bandIcon, plural} from "./lib.js"
 import {drawRouteMap} from "./map.js"
 import {makeCharts} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
 L = require(new URL("vendor/leaflet-1.9.4/leaflet.js", document.baseURI).href)
 recent = json("data/ontime/recent.json")
+// Days with no service (holidays) are labeled in the day picker.
+head = json("data/ontime/headline.json")
+noService = new Set([...(head?.days_without_service ?? []), ...(recent?.days_without_service ?? [])])
 mapData = routeMap(recent?.timepoints)
 replayIndex = json("data/views/replay/index.json")
 replayDays = (replayIndex?.days ?? []).filter(d => typeof d === "string")
@@ -52,7 +61,7 @@ viewof day = {
   const wanted = decodeURIComponent(location.hash.slice(1));
   const start = replayDays.includes(wanted) ? wanted : replayDays.at(-1);
   const select = h("select", {id: "day-pick"}, ...[...replayDays].reverse().map(d =>
-    h("option", {value: d, selected: d === start ? "" : null}, longDate(d))));
+    h("option", {value: d, selected: d === start ? "" : null}, noService.has(d) ? `${longDate(d)} (no service)` : longDate(d))));
   const box = h("div", {class: "picker route-picker"}, h("label", {for: "day-pick"}, "Day"), select);
   box.value = start;
   select.addEventListener("change", () => {
@@ -285,15 +294,19 @@ guard(() => {
     columns: [
       {key: "bus", label: "Bus"},
       {key: "route", label: "Route"},
-      {key: "late", label: "Last timed stop", format: (v, r) => v == null ? "Not timed yet" : `${lateness(v)} (${r.state.short})`},
-      {key: "runs", label: "Routes that day", format: v => v.map(r => routeName(r.route)).join(", ") || "–"},
+      {key: "late", label: "Last timed stop", format: v => v == null ? "Not timed yet" : lateness(v).replace(/^o/, "O")},
+      {key: "state", label: "Status", format: v => v.short[0].toUpperCase() + v.short.slice(1), sortValue: r => r.state.key},
+      // Short route names in the order the bus ran them, a repeat in a row
+      // shown once ("411W → 2 → 10 → 2").
+      {key: "runs", label: "Routes that day", format: v => v.map(r => routeById[r.route] ? plotLabel(routeById[r.route]) : String(r.route ?? ""))
+        .filter((x, i, xs) => x && x !== xs[i - 1]).join(" → ") || "–"},
     ],
   })}`;
 }, "The list of buses")
 ```
 
-The buses' places come from the live feed every 20 seconds, with GPS glitches
-taken out as they are for the on-time figures. Between two reports less than
-2 minutes apart, a bus is drawn along the straight line between them, so it
-can cut a corner. The timetable times come from Island Transit's printed
-timetables, as on the rest of this site.
+Bus positions come from the live feed every 20 seconds, with GPS glitches
+removed as they are for the on-time results. Between two reports less than 2
+minutes apart, a bus moves along a straight line, so it can cut a corner.
+Scheduled times come from Island Transit's printed timetables, as on the
+rest of the site.

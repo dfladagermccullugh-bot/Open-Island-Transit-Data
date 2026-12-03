@@ -58,7 +58,7 @@ if (arg("--card-from")) {
   const share = `${+text === 0 ? text.replace("-", "") : text}%`;
   const last = new Date(`${head.last_service_date}T12:00:00Z`)
     .toLocaleDateString("en-US", {month: "long", day: "numeric", year: "numeric", timeZone: "UTC"});
-  const period = c.days === 1 ? `on ${last}` : `over the last ${c.days} days with service, to ${last}`;
+  const period = c.days === 1 ? `on ${last}` : `over the last ${c.days} service days, through ${last}`;
   const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   await shoot(`<style>${STYLE}
     .figure { display: flex; align-items: flex-end; gap: 36px; margin: 54px 0 0; }
@@ -67,7 +67,7 @@ if (arg("--card-from")) {
     .when { font-size: 30px; line-height: 1.3; color: #475569; margin: 30px 0 0; }
   </style>
   ${NAME}
-  <div class="figure"><div class="big">${esc(share)}</div><div class="what">of Island Transit's bus departures left on time</div></div>
+  <div class="figure"><div class="big">${esc(share)}</div><div class="what">of Island Transit's timed bus departures left on time</div></div>
   <p class="when">${esc(period[0].toUpperCase() + period.slice(1))}. On time is 1 minute early to 5 minutes late.</p>
   <p class="foot">islandtransitdata.org · Not affiliated with Island Transit.</p>`, path.join(out, "social-card-figure.png"));
   fs.writeFileSync(path.join(out, "social-card-figure.json"),
@@ -90,9 +90,9 @@ for (const [name, size, rounded] of [["favicon-32.png", 32, true], ["apple-touch
 // The fixed card, shown when a link to the site is shared and no card with
 // the figure was drawn: no figure that would go out of date.
 await shoot(`<style>${STYLE}
-  h1 { font-size: 92px; line-height: 1.08; font-weight: 800; letter-spacing: -.015em; margin: 58px 0 0; max-width: 1000px; }
+  h1 { font-size: 80px; line-height: 1.08; font-weight: 800; letter-spacing: -.015em; margin: 58px 0 0; max-width: 1060px; }
 </style>
 ${NAME}
-<h1>How on time are Island Transit's buses?</h1>
+<h1>How often are Island Transit's buses on time?</h1>
 <p class="foot">Saved from the live feed every 20 seconds. Not affiliated with Island Transit.</p>`, path.join(site, "social-card.png"));
 await browser.close();

@@ -7,7 +7,7 @@ reader's browser. A link preview, a search engine or a reader with
 JavaScript off sees none of them. This step, run after ``quarto render``,
 reads ``data/ontime/headline.json`` from the rendered site and:
 
-1. puts the headline sentence ("74% of Island Transit's bus departures left
+1. puts the headline sentence ("74% of Island Transit's timed bus departures left
    on time ...") at the front of every page's ``description``,
    ``og:description`` and ``twitter:description``;
 2. writes the number, its period and its counts into the home page's
@@ -72,7 +72,7 @@ def long_date(value: str) -> str:
 def period(head: dict[str, Any]) -> str:
     """The period words of the home headline (site/index.qmd, ``period``)."""
     days, last = head["current"]["days"], long_date(head["last_service_date"])
-    return f"on {last}" if days == 1 else f"over the last {days} days with service, to {last}"
+    return f"on {last}" if days == 1 else f"over the last {days} service days, through {last}"
 
 
 def figure(head: dict[str, Any] | None) -> dict[str, str] | None:
@@ -87,10 +87,12 @@ def figure(head: dict[str, Any] | None) -> dict[str, str] | None:
         "share": share,
         "period": when,
         "last_service_date": head["last_service_date"],
-        "sentence": (f"{share} of Island Transit's bus departures left on time ({WINDOW}) {when}."),
+        "sentence": (
+            f"{share} of Island Transit's timed bus departures left on time ({WINDOW}) {when}."
+        ),
         "counts": (
-            f"That is {count(c['on_time'])} of the {count(c['observed'])} departures "
-            f"we could time, out of {count(c['scheduled'])} scheduled."
+            f"That is {count(c['on_time'])} of the {count(c['observed'])} timed departures, "
+            f"out of {count(c['scheduled'])} scheduled."
         ),
     }
 
@@ -101,7 +103,7 @@ def static_block(fig: dict[str, str]) -> str:
     return (
         f'{STATIC_START}<div class="headline-block headline-static"><div class="headline">'
         f'<div class="big">{escape(fig["share"])}</div>'
-        f'<div class="big-text"><p class="big-label">of departures left on time '
+        f'<div class="big-text"><p class="big-label">of timed departures left on time '
         f"{escape(fig['period'])}."
         f' <span class="note">A bus counts as on time if it leaves from {WINDOW}.</span></p>'
         f'<p class="counts">{escape(fig["counts"])}</p></div></div></div>{STATIC_END}'
@@ -124,7 +126,9 @@ def _set(html: str, attr: str, name: str, value: str) -> str:
 
 def own_description(text: str) -> str:
     """A page's description without a sentence an earlier run put in front."""
-    earlier = r"^\d+(?:\.\d+)?% of Island Transit's bus departures left on time .*?, \d{4}\. "
+    earlier = (
+        r"^\d+(?:\.\d+)?% of Island Transit's (?:timed )?bus departures left on time .*?, \d{4}\. "
+    )
     return re.sub(earlier, "", text)
 
 

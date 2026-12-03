@@ -340,14 +340,16 @@ guard(() => {
 
 <details class="more"><summary>Arrival predictions</summary>
 
-For each prediction, we take the arrival time the feed was showing a given
-number of minutes ahead and subtract the arrival time we estimated from the
-bus's locations. A positive error means the bus showed up earlier than the
-feed said it would. Some predictions carry the wrong day's date, so we count
-those separately and leave them out of the error figures. A few others are
-off by hours, which pulls the mean far from the typical miss, so the table
-gives both the mean and the median and counts the predictions that were off
-by more than 30 minutes.
+For each prediction, we compare the arrival time that the feed showed a
+given number of minutes ahead with the arrival time that we estimated from
+the bus's locations. In the chart and the table, a positive number means
+that the bus came later than predicted, and a negative number means sooner.
+The day files store the opposite sign (predicted minus our time).
+
+Some predictions carry the wrong day's date. We exclude them from the error
+figures and report them separately. A few others are off by hours, which
+pulls the mean far from the typical miss. So the table gives both the mean
+and the median, and it counts the predictions off by more than 30 minutes.
 
 ::: {.slot-chart}
 ```{ojs}
@@ -397,14 +399,17 @@ guard(() => {
   const rows = Object.entries(ev?.prediction_error?.by_horizon_min ?? {}).map(([ahead, b]) => ({ahead: +ahead, ...b}));
   if (rows.length === 0) return noData();
   const seconds = v => num(v, 1);
+  // The day files hold predicted minus our time; shown here as our time
+  // minus predicted, the sign of the chart above (positive: later).
+  const later = v => v == null ? v : num(v === 0 ? 0 : -v, 1);
   return ch.table(rows, {
     caption: `Arrival prediction error by minutes ahead, ${longDate(latestDate)}`, wide: true,
     columns: [
       {key: "ahead", label: "Minutes ahead", align: "right"},
       {key: "n", label: "Predictions", align: "right", format: count},
-      {key: "bias_s", label: "Mean error (seconds)", align: "right", format: seconds},
-      {key: "median_s", label: "Median error (seconds)", align: "right", format: seconds},
-      {key: "median_abs_s", label: "Typical miss (seconds)", align: "right", format: seconds},
+      {key: "bias_s", label: "Mean, later than predicted (seconds)", align: "right", format: later, sortValue: r => r.bias_s == null ? null : -r.bias_s},
+      {key: "median_s", label: "Median, later than predicted (seconds)", align: "right", format: later, sortValue: r => r.median_s == null ? null : -r.median_s},
+      {key: "median_abs_s", label: "Median miss (seconds)", align: "right", format: seconds},
       {key: "mae_s", label: "Mean miss (seconds)", align: "right", format: seconds},
       {key: "within_60s_share", label: "Within 60 seconds", align: "right", format: v => pct(v, 1)},
       {key: "over_30min", label: "Off by over 30 minutes", align: "right", format: count},
@@ -502,14 +507,22 @@ When the feed misses a trip, is that bad luck spread evenly, or does it
 tend to happen at certain hours, on certain routes, or when lots of buses
 are out at once? The tables below show the share of scheduled trips that
 sent no position report around the time they were due, over every day so
-far. Once there are enough days and enough missed trips, a statistical model
-called a logistic regression will test all of these at the same time.
+far. A statistical model called a logistic regression can test all of these
+at once. Its status is at the end of this section.
 
 ```{ojs}
 //| echo: false
 //| output: false
 gaps = json("data/quality/gaps.json")
 pval = p => p == null ? "–" : p < 0.0001 ? "< 0.0001" : `= ${num(p, 4)}`
+groupName = k => {
+  const ampm = x => `${x % 12 || 12} ${x < 12 ? "AM" : "PM"}`;
+  const t = String(k)
+    .replace(/\((\d+)-(\d+)\)/, (_, a, b) => `(${ampm(+a)} to ${ampm(+b)})`)
+    .replace(/\(before (\d+)\)/, (_, a) => `(before ${ampm(+a)})`)
+    .replace(/\((\d+) on\)/, (_, a) => `(from ${ampm(+a)})`);
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
 ```
 
 ```{ojs}
@@ -518,10 +531,13 @@ guard(() => {
   const rates = gaps?.rates;
   if (rates == null || Object.keys(rates).length === 0) return noData();
   const named = Object.fromEntries(Object.entries(rates.by_route ?? {}).map(([id, v]) => [routeName(id), v]));
+  // The file's group names, written for readers: "evening (18 on)" is
+  // "Evening (from 6 PM)", "saturday" is "Saturday".
+  const relabel = t => Object.fromEntries(Object.entries(t ?? {}).map(([k, v]) => [groupName(k), v]));
   const groups = [
-    ["Hour band (Pacific)", rates.by_hour_band, false],
+    ["Hour band (Pacific)", relabel(rates.by_hour_band), false],
     ["Trips in service at the trip's start", rates.by_trips_in_service, false],
-    ["Day type", rates.by_day_type, false],
+    ["Day type", relabel(rates.by_day_type), false],
     ["Route", named, true],
   ].filter(([, t]) => t && Object.keys(t).length);
   return html`
@@ -662,10 +678,11 @@ and where it came back, are under <code>events.quiet</code> in the day files in
 
 <details class="more"><summary>Parts of routes buses leave out</summary>
 
-Some departures have no time because the bus left out the part of the route
-the stop is on. Our script compares every bus's locations with the route map
-in Island Transit's schedule file, to see which parts of each route the buses
-really drive. This only measures; it does not change any time we publish.
+Some departures are untimed because the bus skipped the part of the route
+where the stop is. Here we compare every bus's locations with the route
+shapes in Island Transit's schedule file, to see which parts of each route
+the buses really drive. This comparison is a measurement only. It changes no
+published time.
 
 ```{ojs}
 //| echo: false
@@ -706,36 +723,36 @@ guard(() => {
   const twice = stretches.filter(s => s.twice).length;
   return html`
     <p>Over ${plural(r.days?.length ?? 0, "day")}, ${count(r.timepoint_departures_skipped)} departures at
-      timepoints went untimed because the bus left out that part of the route.
-      ${count(r.skipped_every_trip)} stops were left out on nearly every trip. For each stop we also check
+      timepoints were untimed because the bus skipped that part of the route.
+      ${count(r.skipped_every_trip)} stops were skipped on nearly every trip. For each stop we also check
       whether the bus came within 100 meters (about 330 feet) of it. When it did, the stop sits at the edge
-      of a stretch the bus left out, and the bus most likely passed it.</p>
+      of a skipped stretch, and the bus most likely passed it.</p>
     ${ch.table(stops, {
-      caption: "Stops buses left out most often", pageSize: 8,
+      caption: "Stops buses skipped most often", pageSize: 8,
       columns: [
         {key: "where", label: "Route and stop"},
-        {key: "skipped", label: "Trips left out", align: "right", format: count},
+        {key: "skipped", label: "Trips skipped", align: "right", format: count},
         {key: "left", label: "Share of trips", align: "right", format: v => pct(v)},
         {key: "near", label: "Bus came near", align: "right", format: v => pct(v)},
       ],
     })}
     <p>These are the stretches of 500 meters (about a third of a mile) or more where buses do not follow
-      the route map.${twice ? ` In ${twice === 1 ? "one" : count(twice)} of them the map draws the same
-      road twice, out and back, while the buses drive it once.` : ""}</p>
+      the route shape.${twice ? ` In ${twice === 1 ? "one" : count(twice)} of them the shape doubles back
+      over the same road, while the buses drive it once.` : ""}</p>
     ${ch.table(stretches, {
-      caption: "Stretches of route maps buses do not follow", pageSize: 15,
+      caption: "Stretches of route shapes that buses do not follow", pageSize: 15,
       columns: [
         {key: "where", label: "Route, between stops"},
         {key: "long", label: "Length"},
         {key: "what", label: "What buses did"},
         {key: "trips", label: "Trips", align: "right"},
-        {key: "twice", label: "Map draws the road twice"},
+        {key: "twice", label: "Shape doubles back"},
       ],
     })}
-    <p>Since November 29, 2026, our script gives a stop a time only when the bus came within 100 meters
-      of it, and it times a stop it first thought was left out when the bus did pass that close. A stop the
-      guide marks as served on request, which the bus never came near, is not counted as a scheduled
-      departure at all, because nobody asked for it.</p>`;
+    <p>The timing rules, which are separate from this measurement, use the same 100-meter test. A stop
+      gets a time only when the bus came within 100 meters of it. A stop that looked skipped is still timed
+      when the bus passed that close. An on-request stop that the bus never came near is not counted as a
+      scheduled departure, because nobody asked for it.</p>`;
 }, "Parts of routes buses leave out")
 ```
 

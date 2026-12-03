@@ -495,6 +495,9 @@ svg text.row-on { font-weight: 700; fill: var(--text-primary); text-decoration: 
 :is(.headline, .headline-context) .counts { font-size: var(--fs-sm); color: var(--text-secondary); margin: var(--sp-1) 0 0; font-variant-numeric: tabular-nums; }
 details.more.sure { max-width: 40rem; margin-top: var(--sp-3); }
 details.more.sure p { max-width: 38rem; }
+details.more.sure .sure-list { max-width: 38rem; padding-left: 1.2rem; margin: var(--sp-2) 0; }
+details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
+.how-measured .trust { font-size: inherit; margin: 0; }
 .reasons-title { font-weight: 600; margin: var(--sp-3) 0 var(--sp-1); }
 .reason-bars { list-style: none; padding: 0; margin: 0 0 var(--sp-3); display: grid; grid-template-columns: minmax(10rem, 18rem) minmax(4rem, 1fr) auto; gap: var(--sp-1) var(--sp-3); align-items: center; font-size: var(--fs-sm); }
 .reason-bars li { display: contents; }

@@ -461,8 +461,8 @@ test.describe("before the scripts run", () => {
     await page.goto("index.html");
     const plain = page.locator(".slot-headline .headline-static");
     await expect(plain.locator(".big")).toHaveText("68%");
-    await expect(plain).toContainText("of departures left on time over the last 2 days with service, to November 20, 2026.");
-    await expect(plain).toContainText("That is 2,390 of the 3,492 departures we could time, out of 3,929 scheduled.");
+    await expect(plain).toContainText("of timed departures left on time over the last 2 service days, through November 20, 2026.");
+    await expect(plain).toContainText("That is 2,390 of the 3,492 timed departures, out of 3,929 scheduled.");
     await context.close();
   });
 
@@ -476,7 +476,7 @@ test.describe("before the scripts run", () => {
     for (const name of PAGES) {
       await page.goto(`${name}.html`, {waitUntil: "domcontentloaded"});
       const meta = sel => page.locator(sel).getAttribute("content");
-      const sentence = "68% of Island Transit's bus departures left on time (1 minute early to 5 minutes late) over the last 2 days with service, to November 20, 2026.";
+      const sentence = "68% of Island Transit's timed bus departures left on time (1 minute early to 5 minutes late) over the last 2 service days, through November 20, 2026.";
       for (const sel of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
         expect(await meta(sel), `${sel} on ${name}`).toMatch(new RegExp(`^${sentence.replace(/[.()]/g, "\\$&")} \\S`));
       }
@@ -578,7 +578,7 @@ test.describe("the period switch", () => {
     await expect(page.locator("main")).toContainText("Week of November 16, 2026");
     await page.keyboard.press("Home");
     await settle(page);
-    await expect(page.locator("main")).toContainText("grouped by the hour");
+    await expect(page.locator("main")).toContainText("by scheduled hour (Pacific time)");
   });
 
   test("a link with a period opens on it", async ({page}) => {
@@ -592,12 +592,15 @@ test.describe("the home page headline", () => {
   test("pools the latest service days and says when it can first compare", async ({page}) => {
     await open(page, "index");
     const head = page.locator(".slot-headline");
-    await expect(head).toContainText("over the last 2 days with service, to November 20, 2026");
-    await expect(head).toContainText("Not enough days yet to compare");
+    await expect(head).toContainText("over the last 2 service days, through November 20, 2026");
+    await expect(head).toContainText("A comparison with the previous period starts after 42 service days (28, plus 14 before them). So far: 2.");
     await expect(head.locator(".split-words")).toContainText("on time");
-    await expect(head.locator(".trust")).toContainText("found nothing wrong");
-    await expect(head.locator("a", {hasText: "How we measured this"})).toHaveAttribute("href", "methods.html#on-time-performance");
-    await expect(head.locator(".cell .counts")).toHaveText("That is 2,390 of the 3,492 departures we could time, out of 3,929 scheduled.");
+    await expect(head.locator(".trust")).toHaveText("The data through November 20, 2026 passed our automatic consistency checks.");
+    await expect(head.locator("a", {hasText: "How we measure"})).toHaveAttribute("href", "methods.html#on-time-performance");
+    await expect(head.locator(".cell .counts")).toHaveText("That is 2,390 of the 3,492 timed departures, out of 3,929 scheduled.");
+    // Two figures that the split bar and the counts do not already give.
+    await expect(head.locator(".cell .stat-row dt")).toHaveText(["Median departure", "Untimed"]);
+    await expect(head.locator(".cell .stat-row")).toContainText("437 of 3,929 scheduled");
   });
 
   test("folds how sure it is: chance, the missed departures, the worst case and why", async ({page}) => {
@@ -606,17 +609,18 @@ test.describe("the home page headline", () => {
     await expect(fold).not.toHaveAttribute("open", "");
     await expect(fold.locator(".reason-bars")).toBeHidden();
     await fold.locator("summary").click();
-    await expect(fold).toContainText("very likely between 65% and 72%");
+    await expect(fold).toContainText("Chance: 95% range 65%–72%.");
     await expect(fold).toContainText("We could not time 437 of the 3,929 scheduled departures (11%)");
-    await expect(fold).toContainText("about 68% of all scheduled departures left on time, very likely between 65% and 71%");
-    await expect(fold).toContainText("only 61% of all scheduled departures would have left on time");
-    await expect(fold).toContainText("72% would have");
+    await expect(fold).toContainText("Adjusted for untimed departures: about 68% (95% range 65%–71%).");
+    await expect(fold).toContainText("Hard limits: 61%–72%.");
+    await expect(fold).toContainText("If every untimed departure was late, 61% of all scheduled departures left on time.");
+    await expect(fold.locator(".sure-list > li")).toHaveCount(3);
     await expect(fold.locator(".reasons-title")).toHaveText("Why 437 departures weren't timed");
     const bars = fold.locator(".reason-bars li");
     await expect(bars).toHaveCount(5);
-    await expect(bars.first()).toContainText("The feed went quiet");
+    await expect(bars.first()).toContainText("No usable reports near stop");
     await expect(bars.first()).toContainText("156 (36%)");
-    await expect(fold.locator("a", {hasText: "More on how sure these figures are"})).toHaveAttribute("href", "limits.html#how-sure");
+    await expect(fold.locator("a", {hasText: "More on how sure we are"})).toHaveAttribute("href", "limits.html#how-sure");
   });
 
   test("says it can't weigh the missed departures yet when a weight is too large", async ({page}) => {
@@ -624,8 +628,8 @@ test.describe("the home page headline", () => {
     await open(page, "index");
     const fold = page.locator(".slot-headline details.sure");
     await fold.locator("summary").click();
-    await expect(fold).toContainText("so we don't adjust the figure for them yet");
-    await expect(fold).not.toContainText("of all scheduled departures left on time, very likely");
+    await expect(fold).toContainText("so we do not adjust the share for them yet");
+    await expect(fold).not.toContainText("Adjusted for untimed departures");
   });
 });
 
@@ -634,7 +638,7 @@ test.describe("why departures weren't timed", () => {
     await open(page, "quality");
     const slot = page.locator(".slot-untimed");
     await expect(slot.locator("figure")).toHaveCount(5);
-    await expect(slot.locator("figure").first()).toContainText("The feed went quiet");
+    await expect(slot.locator("figure").first()).toContainText("No usable reports near stop");
     const group = page.getByRole("radiogroup", {name: "Show the figures by"});
     await group.getByRole("radio", {name: "Hour"}).click();
     await expect(slot).toContainText("not counted by hour");
@@ -665,8 +669,8 @@ test.describe("parts of routes buses leave out", () => {
     await open(page, "quality");
     const more = page.locator("details.more", {has: page.locator("summary", {hasText: "Parts of routes buses leave out"})});
     await more.locator("summary").click();
-    await expect(more).toContainText("116 departures at timepoints went untimed because the bus left out that part of the route");
-    await expect(more).toContainText("3 stops were left out on nearly every trip");
+    await expect(more).toContainText("116 departures at timepoints were untimed because the bus skipped that part of the route");
+    await expect(more).toContainText("3 stops were skipped on nearly every trip");
     const stops = more.locator("table").first().locator("tbody tr");
     await expect(stops.first()).toContainText("1C · Cama Beach");
     await expect(stops.first()).toContainText("0%");
@@ -675,10 +679,13 @@ test.describe("parts of routes buses leave out", () => {
     await expect(stretches).toContainText("10.8 km");
     await expect(stretches).toContainText("No bus drove it");
     await expect(stretches).toContainText("Driven the other way");
-    // Route 1 has the same stretch on two route maps: one row.
+    // Route 1 has the same stretch on two route shapes: one row.
     await expect(stretches.locator("tbody tr", {hasText: "1 · Barrington Dr at Walmart"})).toHaveCount(1);
-    await expect(more).toContainText("gives a stop a time only when the bus came within 100 meters");
-    await expect(more).toContainText("is not counted as a scheduled departure at all");
+    await expect(more).toContainText("A stop gets a time only when the bus came within 100 meters of it.");
+    await expect(more).toContainText("is not counted as a scheduled departure, because nobody asked for it");
+    // One sentence says the measurement changes no time; nothing contradicts it.
+    await expect(more).toContainText("This comparison is a measurement only. It changes no published time.");
+    await expect(more).not.toContainText("Since November 29");
     await expect(more).toContainText("quality/roads.json");
     expect(problems).toEqual([]);
   });
@@ -750,7 +757,7 @@ test.describe("what this data can and can't tell you", () => {
 
   test("is linked from the home page headline", async ({page}) => {
     await open(page, "index");
-    await expect(page.locator(".slot-headline a", {hasText: "What these figures can't tell you"})).toHaveAttribute("href", "limits.html");
+    await expect(page.locator(".slot-headline a", {hasText: "Limits"})).toHaveAttribute("href", "limits.html");
   });
 });
 
@@ -759,7 +766,7 @@ test.describe("stops and trips", () => {
     await open(page, "stops", {hash: "#178409"});
     await expect(page.locator("#stop-pick")).toHaveValue("178409");
     await expect(page.locator("main")).toContainText("Clinton Ferry Terminal");
-    await expect(page.locator("main")).toContainText("departures we could time were on time");
+    await expect(page.locator("main")).toContainText("timed departures were on time");
     const trip = page.locator("table", {has: page.locator("caption", {hasText: /^Trip \d+ on /})});
     await expect(trip).toBeVisible();
     await expect(trip).toContainText("(timepoint)");
@@ -800,7 +807,7 @@ test.describe("statistics", () => {
   test("the headline gives its range in the fold, and predictions are drawn as 20 dots", async ({page}) => {
     await open(page, "index");
     await page.locator("details.sure > summary").click();
-    await expect(page.locator("details.sure")).toContainText("very likely between 65% and 72%");
+    await expect(page.locator("details.sure")).toContainText("95% range 65%–72%");
     await open(page, "quality");
     await page.locator("summary", {hasText: "Arrival predictions"}).click();
     const fig = page.locator("figure", {hasText: "Arrival predictions made 5 minutes ahead"});
@@ -814,9 +821,9 @@ test.describe("the Compare page", () => {
   test("explains the one rule between the home page and the comparisons", async ({page}) => {
     await open(page, "compare", {hash: "#agencies"});
     const block = page.locator(".one-rule");
-    await expect(block).toContainText("68% on the home page counts a bus that reaches the end of its trip early as on time.");
-    await expect(block).toContainText("64.3% here counts it as early, the way most agencies do.");
-    await expect(page.locator("main")).toContainText("They differ by exactly 143 arrivals: the times a bus reached the last stop of its trip more than a minute early.");
+    await expect(block).toContainText("68% Home page rule: an early arrival at the end of a trip counts as on time.");
+    await expect(block).toContainText("64.3% Comparison rule: an early arrival at the end of a trip counts as early, as most agencies count it.");
+    await expect(page.locator("main")).toContainText("They differ by exactly 143 arrivals: buses that reached the last stop of their trip more than a minute early.");
   });
 
   test("shows how big each peer's pooled sample is", async ({page}) => {
@@ -825,6 +832,8 @@ test.describe("the Compare page", () => {
     const row = table.locator("tr", {hasText: "Skagit Transit"});
     await expect(row).toContainText("December 1, 2026, December 3, 2026");
     await expect(row).toContainText("Tuesdays and Thursdays, 11 AM to 2 PM");
+    // Every sample in the plan: no note under the table.
+    await expect(page.locator(".off-plan")).toHaveCount(0);
     for (const cell of ["2", "163", "441", "100%"]) await expect(row.locator("td", {hasText: new RegExp(`^${cell}$`)})).toHaveCount(1);
     // The chart pools each agency beside Island Transit over the same hours.
     const fig = page.locator("figure", {hasText: "Share on time, 1 minute early to 5 minutes late"});
@@ -837,9 +846,55 @@ test.describe("the Compare page", () => {
     await open(page, "compare", {hash: "#agencies"});
     const main = page.locator("main");
     await expect(main).toContainText("No sample is pooled yet. The first samples are taken on the next Tuesday or Thursday.");
-    await expect(main).toContainText("We left out 6 samples taken on or next to a holiday");
+    await expect(main).toContainText("We excluded 6 samples taken on or next to a holiday");
     await expect(main).not.toContainText("Nothing Found Transit");
     await expect(page.locator("tr", {hasText: "Intercity Transit"})).toContainText("0 min early to 5 min late");
+  });
+});
+
+test.describe("copy of December 3", () => {
+  test("a peer sample outside the planned window is explained under the samples", async ({page}) => {
+    await useScenario(page, "off-plan-sample");
+    await open(page, "compare", {hash: "#agencies"});
+    const note = page.locator(".off-plan");
+    await expect(note).toContainText("The sample of Wednesday, December 2, 2026 fell outside the planned Tuesday and Thursday midday window");
+    await expect(note).toContainText("the same weekdays and hours as its samples");
+  });
+
+  test("the stop picker counts routes in words", async ({page}) => {
+    await open(page, "stops", {hash: "#178409"});
+    const option = page.locator('#stop-pick option[value="178409"]');
+    await expect(option).toHaveText(/^Clinton Ferry Terminal \(\d+ routes?\)$/);
+    await expect(page.locator("#stop-pick")).not.toContainText("(routes");
+    await expect(page.locator(".stop-line")).toContainText(/ timed · Median: /);
+    await expect(page.locator(".stop-summary")).toContainText("Served by routes 1, 60 and 58.");
+    // The split bar under it gives early and late; the line does not repeat them.
+    await expect(page.locator(".stop-line")).not.toContainText("early");
+  });
+
+  test("a replay day with no service says so in the picker", async ({page}) => {
+    await useScenario(page, "replay-holiday");
+    await open(page, "replay", {hash: "#2026-11-20"});
+    await expect(page.locator('#day-pick option[value="2026-11-20"]')).toHaveText("November 20, 2026 (no service)");
+  });
+
+  test("Trends shows the wait for a comparison only for the last 28 days of all service", async ({page}) => {
+    await open(page, "ontime");
+    const card = page.locator(".three-cards .mini-card").first();
+    await expect(card).toContainText("A comparison with the previous period starts after 42 service days (28, plus 14 before them). So far: 2.");
+    await page.getByRole("button", {name: "Weekdays only"}).click();
+    await expect(card).not.toContainText("A comparison with the previous period");
+  });
+
+  test("the prediction table uses the chart's sign: positive is later than predicted", async ({page}) => {
+    await open(page, "quality");
+    await page.locator("summary", {hasText: "Arrival predictions"}).click();
+    const table = page.locator("table", {has: page.locator("caption", {hasText: "Arrival prediction error by minutes ahead"})});
+    await expect(table.locator("thead")).toContainText("Mean, later than predicted (seconds)");
+    // The day file holds predicted minus our time (417.2 and -58.0 at 5 minutes ahead).
+    const row = table.locator("tbody tr", {has: page.locator("td", {hasText: /^5$/})});
+    await expect(row).toContainText("-417.2");
+    await expect(row).toContainText("58.0");
   });
 });
 
@@ -952,7 +1007,7 @@ test.describe("finding a route or a stop from the home page", () => {
     await expect(page.locator("#stop-pick")).toHaveValue("178409");
     await page.evaluate(() => { location.hash = "#178134"; });
     await expect(page.locator("#stop-pick")).toHaveValue("178134");
-    await expect(page.locator(".ferry-callout")).toContainText("Coupeville ferry terminal");
+    await expect(page.locator(".ferry-callout")).toContainText("Port Townsend/Coupeville ferry");
   });
 });
 
@@ -960,11 +1015,11 @@ test.describe("highlights on the home page", () => {
   test("names what ran clearly worse, with its range, and how they are picked", async ({page}) => {
     await open(page, "index");
     const late = page.locator(".slot-late");
-    await expect(late).toContainText("Of all the departures we timed over the 2 days with service to November 20, 2026, 68% were on time. These ran clearly worse:");
+    await expect(late).toContainText("Of all the departures we timed over the 2 service days through November 20, 2026, 68% were on time. These ran clearly worse:");
     const items = late.locator(".late-list li");
     await expect(items).toHaveCount(3);
     await expect(items.nth(0)).toContainText("Route 60");
-    await expect(items.nth(0)).toContainText("43% on time, very likely between");
+    await expect(items.nth(0)).toContainText(/43% on time · 95% range \d+%–\d+% · [\d,]+ timed/);
     await expect(items.nth(0).locator("a")).toHaveAttribute("href", "routes.html#60");
     await expect(items.nth(2)).toContainText("Buses due 3 to 6 PM");
     await expect(late.locator("a", {hasText: "How we pick these"})).toHaveAttribute("href", "methods.html#running-late-and-the-ferry-terminals");
@@ -994,7 +1049,7 @@ test.describe("highlights on the home page", () => {
   test("says how long we have been tracking", async ({page}) => {
     await open(page, "index");
     await expect(page.locator(".slot-headline .since")).toHaveText(
-      "Updated daily. Tracking since November 19, 2026. 3,492 departures timed so far.");
+      "Updated nightly. Tracking since November 19, 2026. 3,492 departures timed so far.");
   });
 });
 
@@ -1011,16 +1066,18 @@ test.describe("ferries", () => {
     await open(page, "routes", {hash: "#58"});
     const title = page.locator(".route-title");
     await expect(title.locator(".ferry-tag")).toContainText("Ferry");
-    await expect(page.locator("#route-detail")).toContainText("This route stops at the Clinton ferry terminal: Clinton Ferry Terminal, for the Mukilteo/Clinton ferry.");
+    await expect(page.locator("#route-detail")).toContainText("Serves Clinton Ferry Terminal (Mukilteo/Clinton ferry).");
   });
 
-  test("a terminal's stop page says how its buses did", async ({page}) => {
+  test("a terminal's stop page says how its buses are timed", async ({page}) => {
     await open(page, "stops", {hash: "#178409"});
     const note = page.locator(".ferry-callout");
     await expect(note).toContainText("Ferry terminal for the Mukilteo/Clinton ferry.");
-    await expect(note).toContainText("Of the 178 buses we timed at the Clinton ferry terminal over the last 2 days with service, to November 20, 2026, 63% were on time, from 1 minute early to 5 minutes late.");
-    await expect(note).toContainText("Route 1 ends here, so we time its arrival");
-    await expect(note).toContainText("For routes 58 and 60 we time the bus as it leaves.");
+    await expect(note).toContainText("Route 1 ends here, so we time its arrival. An early arrival counts as on time.");
+    await expect(note).toContainText("Routes 58 and 60 are timed as they leave.");
+    await expect(note).toContainText("not against ferry sailings");
+    // The share on time is in the stop's summary below it, not repeated.
+    await expect(note).not.toContainText("% were on time");
     // Picked from the directory, which works at every width (the picker
     // beside it is not shown on a desk).
     await page.locator('.dir-row[data-stop="178376"] a').click();

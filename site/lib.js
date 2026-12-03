@@ -309,7 +309,7 @@ export const BANDS = [
   {key: "warning", rank: 2, min: 0.6, label: "60 to 79% on time", shape: "triangle", color: "var(--status-warning)"},
   {key: "critical", rank: 1, min: 0, label: "Under 60% on time", shape: "square", color: "var(--status-critical)"},
 ];
-export const NO_BAND = {key: "none", rank: 0, label: "Too few departures seen", shape: "ring", color: "var(--status-none)"};
+export const NO_BAND = {key: "none", rank: 0, label: `Fewer than ${MIN_OBSERVED} timed`, shape: "ring", color: "var(--status-none)"};
 
 export function band(share, observed) {
   if (missing(share) || missing(observed) || observed < MIN_OBSERVED) return NO_BAND;
@@ -689,12 +689,12 @@ export function parseCsv(text) {
 // page's fold and the Data quality page.
 export const UNTIMED_REASONS = ["gap", "skipped", "not_reached", "no_reports", "past_when_first_seen", "not_near"];
 export const REASON_WORDS = {
-  gap: "The feed went quiet",
-  skipped: "The bus left out that part of the route",
-  not_reached: "The bus stopped reporting before it got there",
-  no_reports: "The trip sent nothing",
-  past_when_first_seen: "The bus was already past when it first reported",
-  not_near: "The bus never came near the stop",
+  gap: "No usable reports near stop",
+  skipped: "Bus skipped that part of route",
+  not_reached: "Tracking ended before stop",
+  no_reports: "No reports for the trip",
+  past_when_first_seen: "Tracking started past stop",
+  not_near: "Bus never within 100 m of stop",
   unknown: "No reason recorded",
 };
 
@@ -760,9 +760,28 @@ export function ferryTag(terminals, {iconOnly = false} = {}) {
   return tag;
 }
 
-// "Updated daily. Tracking since November 19, 2026. 15,490 departures timed so far."
+// The collector started at 1:24 PM Pacific on November 19, 2026, so that
+// first service day has no morning departures.
+export const COLLECTION_START_DAY = "2026-11-19";
+
+// A sentence for a table that pools days by weekday and hour, when its days
+// include the first, partial day.
+export function firstDayNote(days) {
+  if (!(days ?? []).includes(COLLECTION_START_DAY)) return "";
+  return " Collection began at 1:24 PM on Thursday, November 19, 2026, so some cells stay blank until more days of that weekday come in.";
+}
+
+// The line shown while a period cannot yet be compared with the one before
+// it: the window (28 service days) plus the days before it that a comparison
+// needs (previous_needs_service_days, 14), from ontime/headline.json.
+export function comparisonWait(head, sofar) {
+  const window = head?.window_service_days ?? 28, before = head?.previous_needs_service_days ?? 14;
+  return `A comparison with the previous period starts after ${window + before} service days (${window}, plus ${before} before them). So far: ${count(sofar)}.`;
+}
+
+// "Updated nightly. Tracking since November 19, 2026. 15,490 departures timed so far."
 export function sinceLine(since) {
   if (!since?.first_service_date) return "";
   const timed = since.departures_timed ? ` ${count(since.departures_timed)} departures timed so far.` : "";
-  return h("p", {class: "since"}, `Updated daily. Tracking since ${longDate(since.first_service_date)}.${timed}`);
+  return h("p", {class: "since"}, `Updated nightly. Tracking since ${longDate(since.first_service_date)}.${timed}`);
 }

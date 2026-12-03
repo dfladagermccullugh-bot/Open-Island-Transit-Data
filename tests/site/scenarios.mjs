@@ -188,6 +188,25 @@ export const SCENARIOS = {
     for (const g of h.running_late.groups) g.below_system = false;
     return JSON.stringify(h);
   },
+  // A peer sample taken on a Wednesday morning, as when GitHub started the
+  // run of December 1, 2026 about 20 hours late.
+  "off-plan-sample": (rel, text) => {
+    if (rel !== "compare/summary.json") return text;
+    const c = JSON.parse(text);
+    for (const p of c.peers ?? []) {
+      const o = p.our_method_on_their_feed;
+      if (!o?.service_dates) continue;
+      o.service_dates = [...o.service_dates, "2026-12-02"].sort();
+      o.hours = {...o.hours, Wednesday: [7, 8, 9]};
+    }
+    return JSON.stringify(c);
+  },
+  // The latest replay day is a day with no service.
+  "replay-holiday": (rel, text) => {
+    if (rel !== "ontime/headline.json") return text;
+    const h = JSON.parse(text);
+    return JSON.stringify({...h, days_without_service: [...(h.days_without_service ?? []), "2026-11-20"]});
+  },
   nulls: (rel, text) => (isJson(rel) && !rel.startsWith("maps/") ? JSON.stringify(nullLeaves(JSON.parse(text))) : text),
 
   // Files present, whole sections missing.

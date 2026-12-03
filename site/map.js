@@ -11,7 +11,7 @@
 // window or turning a phone neither rebuilds it nor undoes the reader's
 // zooming, and `destroy()` takes it down cleanly.
 
-import {NO_BAND, band, bandIcon, bandIconHTML, ferryTag, ferryWhere, h, islandOf, lateness, longName, pct, plural, routeOrder, routeSub, routeTitle} from "./lib.js";
+import {MIN_OBSERVED, NO_BAND, band, bandIcon, bandIconHTML, ferryTag, ferryWhere, h, islandOf, lateness, longName, pct, plural, routeOrder, routeSub, routeTitle} from "./lib.js";
 
 // CARTO's light and dark basemaps (Positron and Dark Matter): quiet grays that
 // let the route colors stand out, with OpenStreetMap's data. Since September
@@ -37,18 +37,18 @@ function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 }
 
-// "67% on time, typically 3.2 min late", or why there is no figure.
+// "67% on time, median 3.2 min late", or why there is no figure.
 export function routeSummary(stats) {
   const b = band(stats?.on_time_share_of_observed, stats?.observed);
   return stats && b !== NO_BAND
-    ? `${pct(stats.on_time_share_of_observed)} on time, typically ${lateness(stats.deviation_s_median)}`
-    : "Too few departures seen to rate";
+    ? `${pct(stats.on_time_share_of_observed)} on time, median ${lateness(stats.deviation_s_median)}`
+    : `Fewer than ${MIN_OBSERVED} timed, not rated`;
 }
 
 function stopSummary(s) {
   return band(s.on_time_share_of_observed, s.observed) === NO_BAND
-    ? `${plural(s.observed, "departure")} seen, too few to rate`
-    : `${pct(s.on_time_share_of_observed)} on time, typically ${lateness(s.deviation_s_median)}`;
+    ? `${plural(s.observed, "departure")} timed, too few to rate`
+    : `${pct(s.on_time_share_of_observed)} on time, median ${lateness(s.deviation_s_median)}`;
 }
 
 function routeTip(r, stats) {

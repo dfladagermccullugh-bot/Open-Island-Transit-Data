@@ -8,11 +8,11 @@ include-in-header:
 ---
 
 ::: {.hero}
-[On-time figures for Island Transit, from its own live bus data]{.eyebrow}
+[Independent on-time tracking for Whidbey and Camano Islands]{.eyebrow}
 
-# How on time are Island Transit's buses?
+# How often are Island Transit's buses on time?
 
-[An open archive of the live bus data for Whidbey and Camano Islands, measured every night.]{.lede .hero-line}
+[We save Island Transit's live bus feed every 20 seconds and publish on-time results every night.]{.lede .hero-line}
 
 ```{=html}
 <div class="jump search" id="jump" role="search" aria-label="Routes and stops">
@@ -22,7 +22,7 @@ include-in-header:
     <input id="jump-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="jump-list" aria-describedby="jump-help" autocomplete="off" spellcheck="false" placeholder="A route or a stop, for example Route 58 or Clinton ferry" disabled>
     <ul id="jump-list" role="listbox" aria-label="Routes and stops" hidden></ul>
   </div>
-  <p class="jump-help note" id="jump-help">Type, then pick from the list with the arrow keys and Enter.</p>
+  <p class="jump-help note" id="jump-help">Type a route number or stop name, then choose a result.</p>
   <p class="jump-status visually-hidden" role="status"></p>
 </div>
 ```
@@ -40,7 +40,7 @@ guard(() => {
   const change = !useHead ? null
     : head.change_points != null
       ? `${Math.abs(head.change_points).toFixed(1)} points ${head.change_points >= 0 ? "higher" : "lower"} than the ${head.previous?.days ?? 28} service days before`
-      : `Not enough days yet to compare with the ${head.window_service_days ?? 28} days before.`;
+      : comparisonWait(head, head.since?.service_days ?? nDays);
   const spark = useHead ? sparkline((head.spark ?? []).map(d => d.on_time_share_of_observed)) : null;
   // A schedule change stays beside the number for a week, then moves into
   // the fold below.
@@ -48,18 +48,20 @@ guard(() => {
   const scNote = sc ? `Island Transit changed its schedule on ${longDate(sc.effective)}; the route tables below start over from that day.` : null;
   const scRecent = sc && lastDay && (new Date(`${lastDay}T12:00:00Z`) - new Date(`${sc.effective}T12:00:00Z`)) / 864e5 < 7;
   const counts = o.scheduled > 0
-    ? html`<p class="counts">That is ${count(o.on_time)} of the ${count(o.observed)} departures we could time, out of ${count(o.scheduled)} scheduled.</p>` : "";
+    ? html`<p class="counts">That is ${count(o.on_time)} of the ${count(o.observed)} timed departures, out of ${count(o.scheduled)} scheduled.</p>` : "";
+  // One line under the card: the consistency checks, then the two links
+  // (the review of December 3: three lines linked to the Limits page).
   const status = notes?.status;
-  const trust = status == null ? null
+  const trust = status == null ? ""
     : status === "ok" || status === "note"
-      ? html`<p class="trust">Our automatic checks found nothing wrong with the figures for ${longDate(notes.latest_service_date)}. <a href="limits.html">What this data can and can't tell you</a></p>`
-      : html`<p class="trust">Our automatic checks flagged ${status === "problem" ? "a problem" : "something to look at"} in the figures for ${longDate(notes.latest_service_date)}. <a href="quality.html">See the data quality page</a>, or <a href="limits.html">what this data can and can't tell you</a>.</p>`;
+      ? html`<span class="trust">The data through ${longDate(notes.latest_service_date)} passed our automatic consistency checks.</span>`
+      : html`<span class="trust">Our automatic checks flagged ${status === "problem" ? "a problem" : "something to look at"} in the data through ${longDate(notes.latest_service_date)}: see <a href="quality.html">Data quality</a>.</span>`;
   // The number sits beside its sentence; the counts, the trend and the
   // archive's total follow the split bar (Neon's review, December 2: with
   // them beside it the number sank to the bottom of a tall row).
   return html`<div class="headline-block"><div class="headline">
       <div class="big">${pct(o.on_time_share_of_observed)}</div>
-      <div class="big-text"><p class="big-label">of departures left on time ${period}.
+      <div class="big-text"><p class="big-label">of timed departures left on time ${period}.
         <span class="note">A bus counts as on time if it leaves from 1 minute early to 5 minutes late.${scRecent ? ` ${scNote}` : ""}</span></p>
       </div>
     </div>
@@ -70,13 +72,12 @@ guard(() => {
       ${useHead ? sinceLine(head.since) : ""}
     </div>
     ${stats([
-      {label: "Typical departure", value: lateness(o.deviation_s_median)},
-      {label: "More than 5 minutes late", value: fmtShare(o.late_share_of_observed)},
-      {label: "Departures checked", value: count(o.observed)},
+      {label: "Median departure", value: lateness(o.deviation_s_median)},
+      o.scheduled > 0 ? {label: "Untimed", value: fmtShare((o.scheduled - o.observed) / o.scheduled),
+                         note: `${count(o.scheduled - o.observed)} of ${count(o.scheduled)} scheduled`} : null,
     ])}
     ${howSure(useHead ? head.current : null, nDays, scRecent ? null : scNote)}
-    ${trust}
-    <p class="how-measured"><a href="methods.html#on-time-performance">How we measured this</a> · <a href="limits.html">What these figures can't tell you</a></p></div>`;
+    <p class="how-measured">${trust}${trust ? " " : ""}<a href="methods.html#on-time-performance">How we measure</a> · <a href="limits.html">Limits</a></p></div>`;
 }, "The on-time figures")
 ```
 :::::
@@ -98,7 +99,7 @@ guard(() => {
   if (late == null) return emptyNote("unavailable", "This list");
   const all = high.system?.on_time_share_of_observed;
   const days = high.first_service_date === high.last_service_date ? `on ${longDate(high.last_service_date)}`
-    : `over the ${high.days} days with service to ${longDate(high.last_service_date)}`;
+    : `over the ${high.days} service days through ${longDate(high.last_service_date)}`;
   const routes = mapData?.routes ?? [];
   const items = late.items;
   // A scale in steps of 10 points that holds every range and the line.
@@ -119,8 +120,8 @@ guard(() => {
   };
   const item = i => {
     const iv = i.interval95;
-    const range = iv ? `, very likely between ${pct(iv.low)} and ${pct(iv.high)}` : "";
-    const fig = `${pct(i.on_time_share_of_observed)} on time${range}, of ${count(i.observed)} departures timed`;
+    const range = iv ? ` · 95% range ${pct(iv.low)}–${pct(iv.high)}` : "";
+    const fig = `${pct(i.on_time_share_of_observed)} on time${range} · ${count(i.observed)} timed`;
     const name = i.kind === "route"
       ? (() => {
           const r = routes.find(x => x.route_id === i.key) ?? {route_id: i.key, short_name: i.short_name, long_name: i.long_name};
@@ -137,7 +138,7 @@ guard(() => {
       ${axis}<ul class="late-list">${items.map(item)}</ul>`
     : html`<p>Of all the departures we timed ${days}, ${pct(all)} were on time. No route and no time of day ran clearly worse than that.</p>`;
   return html`<div class="late-callout">${body}
-    <p class="note">The dot is the share on time and the bar its likely range; the dashed line is all buses. "Clearly" means that even the top of its likely range is below ${pct(all)}, so chance alone is unlikely to explain it. <a href="methods.html#running-late-and-the-ferry-terminals">How we pick these</a></p></div>`;
+    <p class="note">Each dot is an on-time share, and its bar is the 95% range. The dashed line is all buses (${pct(all)}). We list a route or time of day only when its whole range is below ${pct(all)}, so chance alone is unlikely to explain it. <a href="methods.html#running-late-and-the-ferry-terminals">How we pick these</a></p></div>`;
 }, "This list")
 ```
 :::
@@ -148,7 +149,7 @@ guard(() => {
 ```{ojs}
 //| echo: false
 //| output: false
-import {json, pct, count, lateness, longDate, routeMap, routeSlug, routeOrder, routeTitle, routeSub, band, bandIcon, bandLegend, emptyNote, guard, stats, h, sparkline, splitBar, fmtShare, longName, reasonBars, ferryRoutes, ferryTag, ferryWhere, sinceLine, timeOfDay} from "./lib.js"
+import {json, pct, count, lateness, longDate, comparisonWait, routeMap, routeSlug, routeOrder, routeTitle, routeSub, band, bandIcon, bandLegend, emptyNote, guard, stats, h, sparkline, splitBar, fmtShare, longName, reasonBars, ferryRoutes, ferryTag, ferryWhere, sinceLine, timeOfDay} from "./lib.js"
 import {drawRouteMap, routeScorecard} from "./map.js"
 import {jumpBox, jumpItems} from "./jump.js"
 high = json("data/ontime/highlights.json")
@@ -166,7 +167,7 @@ lastDay = useHead ? head.last_service_date : recent?.last_service_date
 nDays = useHead ? head.current.days : recent?.days
 period = o == null ? "" : nDays === 1
   ? `on ${longDate(lastDay)}`
-  : useHead ? `over the last ${nDays} days with service, to ${longDate(lastDay)}` : `over the ${nDays} days to ${longDate(lastDay)}`
+  : useHead ? `over the last ${nDays} service days, through ${longDate(lastDay)}` : `over the ${nDays} service days through ${longDate(lastDay)}`
 ```
 
 ```{ojs}
@@ -177,22 +178,25 @@ period = o == null ? "" : nDays === 1
 howSure = (c, days, extra) => {
   if (c == null || !c.observed) return extra ? html`<p class="note">${extra}</p>` : "";
   const iv = c.on_time_share_interval95;
+  const range = r => `${pct(r.low)}–${pct(r.high)}`;
   const chance = iv?.low != null && days > 1
-    ? html`<p>Part of any figure is luck, since these days are only a sample of how the buses run. Allowing for chance, the share above is very likely between ${pct(iv.low)} and ${pct(iv.high)}.</p>` : "";
+    ? html`<li><strong>Chance: 95% range ${range(iv)}.</strong> These ${count(days)} days are a sample. Another set of days would give a slightly different share.</li>` : "";
   const a = c.adjusted, u = c.untimed;
   const missed = c.scheduled - c.observed;
+  const untimed = `We could not time ${count(missed)} of the ${count(c.scheduled)} scheduled departures (${fmtShare(missed / c.scheduled)}).`;
   const adjusted = a?.shown && a.value != null
-    ? html`<p>We could not time ${count(missed)} of the ${count(c.scheduled)} scheduled departures (${fmtShare(missed / c.scheduled)}). If those buses ran like the ones we timed on the same route, at the same time of day and at the same place along the trip, about ${pct(a.value)} of all scheduled departures left on time${a.interval95 ? `, very likely between ${pct(a.interval95.low)} and ${pct(a.interval95.high)}` : ""}.</p>`
-    : a ? html`<p>We could not time ${count(missed)} of the ${count(c.scheduled)} scheduled departures (${fmtShare(missed / c.scheduled)}). Some groups of departures have too few timed ones to stand in for the rest, so we don't adjust the figure for them yet.</p>` : "";
+    ? html`<li><strong>Adjusted for untimed departures: about ${pct(a.value)}${a.interval95 ? ` (95% range ${range(a.interval95)})` : ""}.</strong> ${untimed} This estimate assumes that they ran like timed departures with the same route, time of day and point along the trip.</li>`
+    : a ? html`<li><strong>No adjustment yet.</strong> ${untimed} Some groups have too few timed departures to represent the rest, so we do not adjust the share for them yet.</li>` : "";
   const b = c.bounds;
   const worst = b?.low != null && missed > 0
-    ? html`<p>If every departure we missed had been late, only ${pct(b.low)} of all scheduled departures would have left on time. If every one had been on time, ${pct(b.high)} would have. Whatever those buses did, the true share lies somewhere in that range.</p>` : "";
+    ? html`<li><strong>Hard limits: ${range(b)}.</strong> If every untimed departure was late, ${pct(b.low)} of all scheduled departures left on time. If every one was on time, ${pct(b.high)} did. The true share is in that range, whatever those buses did.</li>` : "";
   const bars = reasonBars(u);
   const reasons = bars ? html`<p class="reasons-title">Why ${count(u.departures)} departures weren't timed</p>${bars}` : "";
+  const items = [chance, adjusted, worst].filter(Boolean);
   return html`<details class="more sure"><summary>How sure are we?</summary>
-    ${chance}${adjusted}${worst}${reasons}
+    ${items.length ? html`<ul class="sure-list">${items}</ul>` : ""}${reasons}
     ${extra ? html`<p class="note">${extra}</p>` : ""}
-    <p class="how-measured"><a href="limits.html#how-sure">More on how sure these figures are</a></p>
+    <p class="how-measured"><a href="limits.html#how-sure">More on how sure we are</a></p>
   </details>`;
 }
 ```
@@ -249,10 +253,10 @@ guard(() => {
 ```{=html}
 <ol class="how-flow">
   <li><span class="who">Island Transit</span><span class="what">The bus</span><span class="does">GPS on board reports where it is</span></li>
-  <li><span class="who">Island Transit</span><span class="what">The live feed</span><span class="does">what trip apps read; each update replaces the last one</span></li>
-  <li class="ours"><span class="who">This project</span><span class="what">Our collector</span><span class="does">checks the feed every 20 seconds, day and night, and saves what it says</span></li>
-  <li class="ours"><span class="who">This project</span><span class="what">Nightly checks</span><span class="does">figure out when buses left each stop; grade the tracking data</span></li>
-  <li class="ours"><span class="who">This project</span><span class="what">You</span><span class="does">this site's charts and map, plus every file to download</span></li>
+  <li><span class="who">Island Transit</span><span class="what">The live feed</span><span class="does">read by trip apps, each update replacing the last</span></li>
+  <li class="ours"><span class="who">This project</span><span class="what">Our collector</span><span class="does">saves the feed every 20 seconds, day and night</span></li>
+  <li class="ours"><span class="who">This project</span><span class="what">Nightly pipeline</span><span class="does">times each bus at each stop and grades the tracking data</span></li>
+  <li class="ours"><span class="who">Open data</span><span class="what">Charts and files</span><span class="does">this site, and every file free to download</span></li>
 </ol>
 ```
 
@@ -265,19 +269,19 @@ on, its data is gone for good. Saving it lets anyone ask "Was route 60 late
 last week?" and check the code behind the answer.
 
 The feed tells us where a bus is, but it never says when the bus left a
-stop. So the script traces every bus along its route, finds the moment it
-passed each stop, and compares that moment with the printed timetable. The
-same saved data also shows how often the tracking itself breaks down, which
-you can see on the [Data quality](quality.qmd) page.
+stop. So each night we trace every bus along its route, find the moment it
+passed each timetable stop, and compare that moment with the schedule. The
+same saved data shows how often the tracking itself breaks down. The
+[Data quality](quality.qmd) page reports it.
 ::::
 
 :::: {.card}
 ### Every number, free to check
 
-Every file behind these figures is free to download, and the code that
-makes them is public, so anyone can check our work or build on it. The
-collector's state is in the bar at the top of every page.
+Every file behind these numbers is free to download, and the code that
+makes them is public. Anyone can check our work or build on it. The bar at
+the top of every page shows whether the collector is running.
 
-[Download the data](data.qmd){.btn-link} · [How the figures are made](methods.qmd) · [What they can't tell you](limits.qmd)
+[Download data](data.qmd){.btn-link} · [How we measure](methods.qmd) · [Limits](limits.qmd)
 ::::
 :::::

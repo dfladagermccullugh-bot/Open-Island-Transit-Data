@@ -14,14 +14,13 @@ include-in-header:
 [On time, route by route and stop by stop.]{.lede}
 :::
 
-Pick a route on the map or from the list to see how its buses did.
-We count departures only at the stops whose times are printed in Island
-Transit's timetables, called
-[timepoints]{.term tip="The stops whose times are printed in Island Transit's timetables. These are the times the agency publishes for riders."},
-because those are the times riders are promised. A bus is
-[on time]{.term tip="A bus is on time if it leaves from 1 minute early to 5 minutes late. At the last stop of a trip, its arrival counts instead."}
-if it leaves from 1 minute early to 5 minutes late. To watch every bus
-move over a whole day, see [Replay a day](replay.qmd).
+Pick a route on the map or the list to see its record, stop by stop. We
+score only
+[timepoints]{.term tip="Island Transit prints these times in its timetables, so they are the times riders are promised."},
+the stops whose times Island Transit prints in its timetables. A bus is
+[on time]{.term tip="At the last stop of a trip we time the arrival instead, and an early arrival counts as on time."}
+if it leaves from 1 minute early to 5 minutes late. To watch every bus over
+a whole day, open [Replay a day](replay.qmd).
 
 ```{ojs}
 //| echo: false
@@ -157,12 +156,12 @@ bandLegend({title: recent == null ? "Departures on time" : `Departures on time${
 guard(() => {
   if (recent == null) return emptyNote("unavailable", "The route figures");
   const span = recent.days === 1
-    ? `These figures cover ${longDate(recent.last_service_date)}.`
-    : `These figures cover the ${recent.days} days from ${longDate(recent.first_service_date)} to ${longDate(recent.last_service_date)}.`;
+    ? `Covers ${longDate(recent.last_service_date)}.`
+    : `Covers ${recent.days} service days, ${longDate(recent.first_service_date)} through ${longDate(recent.last_service_date)}.`;
   const idle = recent.days_without_service?.length
-    ? ` Days with no service are left out (${recent.days_without_service.map(d => longDate(d)).join(", ")}).` : "";
+    ? ` Days with no service are excluded: ${recent.days_without_service.map(d => longDate(d)).join(", ")}.` : "";
   const change = recent.schedule_change
-    ? ` Island Transit changed its schedule on ${longDate(recent.schedule_change.effective)}, so these figures start over from that day.` : "";
+    ? ` Island Transit changed its schedule on ${longDate(recent.schedule_change.effective)}, so the count starts over from that day.` : "";
   return h("p", {class: "note"}, span, idle, change);
 }, "The route figures")
 ```
@@ -240,7 +239,7 @@ overview = () => {
   // The scorecard beside the map already lists every route, so the sortable
   // table is folded under it (Neon's review, December 2).
   return html`<details class="more all-routes"><summary>All routes as a sortable table</summary>
-    <p class="note">We don't rate a route until we've seen at least ${MIN_OBSERVED} of its departures.</p>
+    <p class="note">A route needs at least ${MIN_OBSERVED} timed departures to be rated.</p>
     ${ch.table(rows, {
       caption: "On-time figures for every route",
       sort: {key: "seen", descending: true}, pageSize: 40,
@@ -249,8 +248,8 @@ overview = () => {
          format: (v, r) => h("span", {}, h("a", {href: `#${routeSlug(r.route, r.route.route_id)}`}, v), ferryTag(ferry.get(r.route.route_id)))},
         {key: "where", label: "Serves"},
         {key: "on_time", label: "On time", align: "right", format: v => pct(v)},
-        {key: "typical", label: "Typical departure", align: "right", format: v => lateness(v)},
-        {key: "seen", label: "Departures seen", align: "right", format: count},
+        {key: "typical", label: "Median departure", align: "right", format: v => lateness(v)},
+        {key: "seen", label: "Timed", align: "right", format: count},
         {key: "band", label: "Band", format: b => bandTag(b), sortValue: r => r.band.rank * 10 + (r.on_time ?? 0)},
       ],
     })}</details>`;
@@ -258,7 +257,7 @@ overview = () => {
 
 detail = (r, s) => {
   const terminals = ferry.get(r.route_id);
-  const ferryNote = terminals ? html`<p class="note">This route stops ${ferryWhere(terminals)}: ${terminals.map((t, i) => html`${i ? " and " : ""}<a href="stops.html#${encodeURIComponent(t.stop_id)}">${t.stop_name}</a>`)}, for the ${terminals.map(t => t.ferry_route).join(" and ")} ${terminals.length === 1 ? "ferry" : "ferries"}.</p>` : "";
+  const ferryNote = terminals ? html`<p class="note">Serves ${terminals.map((t, i) => html`${i ? " and " : ""}<a href="stops.html#${encodeURIComponent(t.stop_id)}">${t.stop_name}</a>`)} (${terminals.map(t => t.ferry_route).join(" and ")} ${terminals.length === 1 ? "ferry" : "ferries"}).</p>` : "";
   const title = html`<h2 class="route-title">${routeTitle(r)} <span class="route-sub">${routeSub(r)}</span>${ferryTag(terminals)}</h2>${ferryNote}`;
   if (s == null) return html`${title}
     <p class="empty">None of this route's timepoint departures were scheduled during this period.</p>`;
@@ -266,9 +265,9 @@ detail = (r, s) => {
   // line here adds only the band and the middle half, which the cards don't
   // show (Neon's review, December 2: the same three numbers stood twice).
   const b = band(s.on_time_share_of_observed, s.observed);
-  const spread = s.deviation_s_p25 == null ? "" : ` Half of its departures fell between ${lateness(s.deviation_s_p25)} and ${lateness(s.deviation_s_p75)}.`;
+  const spread = s.deviation_s_p25 == null ? "" : ` The middle 50% of its departures fell between ${lateness(s.deviation_s_p25)} and ${lateness(s.deviation_s_p75)}.`;
   return html`${title}
-  <p class="route-band">${bandTag(b)}<span class="note">${spread} We couldn't put a time on the departures we didn't see, most often because of a gap in the bus's tracking.</span></p>
+  <p class="route-band">${bandTag(b)}<span class="note">${spread} Untimed departures are excluded. The Untimed card counts them, and <a href="quality.html">Data quality</a> explains the causes.</span></p>
   ${directionProfile(routeView)}
   ${hourChart(routeView)}
   ${trendChart(s)}`;
@@ -295,12 +294,12 @@ routeCards = (r, view, day, chips) => {
     h("div", {class: "card mini-card"}, h("span", {class: "eyebrow"}, "On time"),
       h("p", {class: "mini-big"}, pct(share)),
       h("p", {class: "note"}, `${count(b.on_time)} of ${count(b.observed)} departures timed`), splitBar(parts)),
-    h("div", {class: "card mini-card"}, h("span", {class: "eyebrow"}, "Typical departure"),
+    h("div", {class: "card mini-card"}, h("span", {class: "eyebrow"}, "Median departure"),
       h("p", {class: "mini-big"}, b.minutes_late_median == null ? "–" : lateness(b.minutes_late_median * 60), spark),
-      h("p", {class: "note"}, "The middle of all timed departures; the small bars count them minute by minute, from 5 early to 20 late.")),
-    h("div", {class: "card mini-card"}, h("span", {class: "eyebrow"}, "Not timed"),
+      h("p", {class: "note"}, "The bars count timed departures minute by minute, from 5 early to 20 late.")),
+    h("div", {class: "card mini-card"}, h("span", {class: "eyebrow"}, "Untimed"),
       h("p", {class: "mini-big"}, fmtShare(missed / b.scheduled)),
-      h("p", {class: "note"}, `${count(missed)} of ${count(b.scheduled)} scheduled departures could not be timed.`)));
+      h("p", {class: "note"}, `${count(missed)} of ${count(b.scheduled)} scheduled departures were untimed.`)));
   return cards;
 }
 
@@ -347,7 +346,7 @@ directionProfile = (view) => {
     panels.append(panel);
   });
   return html`<h3>Stop by stop</h3>
-    <p class="note">Pick a direction. Each list follows the trips that start and end at the same two timed stops, in the order the buses reach them, and the chart under it shows how spread out the departures were at each stop.</p>
+    <p class="note">Pick a direction. Stops are listed in the order the buses reach them. The chart below shows how spread out the departures were at each stop.</p>
     ${tabs}${panels}`;
 }
 
@@ -366,13 +365,13 @@ spreadChart = (dirStops) => {
     label: "name", mid: "med", lo: "lo", hi: "hi", band: "band", window: [-1, 5],
     text: d => d.band.key === "none" ? "–" : pct(d.share),
     axisLabel: "Minutes late (negative: early)",
-    ariaLabel: "Typical departure at each timepoint stop in this direction, in minutes late",
+    ariaLabel: "Median departure at each timepoint stop in this direction, in minutes late",
     describe: stops.map(d => `${d.name}: ${lateness(d.med * 60)}, ${pct(d.share)} on time`).join("; "),
-    tip: d => `${d.name}\nTypically ${lateness(d.med * 60)}\n${pct(d.share)} on time (${plural(d.observed, "departure")} timed)`,
+    tip: d => `${d.name}\nMedian ${lateness(d.med * 60)}\n${pct(d.share)} on time (${plural(d.observed, "departure")} timed)`,
     onPoint: d => linked.map?.highlightStop(d?.stop_id ?? null),
   });
   return {chart, node: ch.figure({
-    note: "Each mark shows the typical departure at that stop, and the gray bar covers the middle half of all departures there. Anything inside the shaded band counts as on time. The figure at the right is the share of departures that were on time.",
+    note: "Each mark is the median departure at that stop. The gray bar spans the middle 50% of departures. The shaded band is the on-time window, and the number at the right is the stop's on-time share.",
     chart,
     methods: "on-time-performance",
   })};
@@ -396,7 +395,7 @@ hourChart = (view) => {
 ${d.share == null ? "too few timed" : `${pct(d.share)} on time`}
 ${plural(d.b.observed, "departure")} timed`,
     }),
-    note: `Hours with fewer than ${MIN_OBSERVED} departures timed have no bar. The dashed line is all buses${all != null ? `, ${pct(all)}` : ""}.`,
+    note: `${all != null ? `The dashed line is all buses (${pct(all)}). ` : ""}Hours with fewer than ${MIN_OBSERVED} timed departures have no bar.`,
     tableLabel: "Show the hours as a table",
     table: ch.table(hours, {
       caption: "This route's on-time share by hour",
@@ -416,8 +415,8 @@ trendChart = (s) => {
     chart: ch.trend(days, {
       y: "on_time_share_of_observed", format: v => pct(v), yLabel: "On time",
       ariaLabel: "Share of this route's departures on time, by service day",
-      describe: `From ${longDate(days[0].day)} to ${longDate(days.at(-1).day)}. On the latest day, ${pct(days.at(-1).on_time_share_of_observed)} of the departures seen were on time.`,
-      tip: d => `${longDate(d.day)}\n${pct(d.on_time_share_of_observed)} on time\n${pct(d.observed_share)} of departures seen`,
+      describe: `From ${longDate(days[0].day)} to ${longDate(days.at(-1).day)}. On the latest day, ${pct(days.at(-1).on_time_share_of_observed)} of timed departures were on time.`,
+      tip: d => `${longDate(d.day)}\n${pct(d.on_time_share_of_observed)} on time\n${pct(d.observed_share)} of departures timed`,
     }),
     tableLabel: "Show the days as a table",
     table: ch.table([...days].reverse(), {
@@ -425,7 +424,7 @@ trendChart = (s) => {
       columns: [
         {key: "day", label: "Service day", format: v => longDate(v)},
         {key: "on_time_share_of_observed", label: "On time", align: "right", format: v => pct(v)},
-        {key: "observed_share", label: "Departures seen", align: "right", format: v => pct(v)},
+        {key: "observed_share", label: "Share timed", align: "right", format: v => pct(v)},
       ],
     }),
   })}`;
@@ -434,7 +433,7 @@ trendChart = (s) => {
 
 ```{ojs}
 //| echo: false
-html`<p class="note">We calculate these figures ourselves from Island Transit's public data, so
-they aren't official Island Transit numbers. The <a href="methods.html">Methods</a> page
-explains how, and you can download <a href="${DATA_RAW_URL}/ontime/recent.json">the data behind this page</a>.</p>`
+html`<p class="note">These are our own estimates from Island Transit's public data, not
+official Island Transit figures. <a href="methods.html">Methods</a> explains how. You can
+download <a href="${DATA_RAW_URL}/ontime/recent.json">the data behind this page</a>.</p>`
 ```
