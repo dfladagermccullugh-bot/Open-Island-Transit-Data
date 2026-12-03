@@ -28,54 +28,59 @@ answer, and record answers in `docs/decisions.md` first.
 | Tracker clocks and GPS positions are right | Every time we publish | Island Transit's own departure records; timings in person |
 | Departure means the bus moved 40 meters (about 130 feet) past the stop, timed by straight-line interpolation between reports up to 120 seconds apart | Every time we publish | The same, plus Passio's answer on how often trackers report |
 | The trip a bus is on, where the feed shows another (DQ1, 28 trips) | Trips timed by `stale_trip_id` | Passio, question 2 of November 29 |
-| A bus showing a trip is serving it | Every time we publish | Island Transit and Passio on "Not in Service" runs (sent November 29) |
-| Whether the 36 trips that sent nothing ran | Untimed `no_reports` | Island Transit's dispatch records (asked November 29) |
-| Why trackers go silent at layovers (engine off) | 314 untimed departures | Island Transit and Passio (sent November 29). Partly settled on November 28: Davin saw a route 1 driver switch the bus off at the Clinton ferry, and the archive shows that bus (17429) silent for 8 minutes 53 seconds while it stood there, back about 2.5 minutes before it left (`docs/field-check.md`) |
-| Which schedule is right where the printed guide and the file differ (3.2% of printed times) | The 3.2% | Island Transit (asked November 29) |
-| Why route 9 buses never drive Barrington Dr at Post Office and SE Ireland St, which the guide prints as regular timepoints (the 1C, 2C, 411W, 4 and 412 stretches are on request, in the guide); since `events/0.9.0` those 24 departures count as `not_near`, untimed | 346 `skipped` departures where the bus never came near, and the 73 times drawn across a skipped stretch | Island Transit and Passio (sent November 29); the December 4 call (details below) |
-| That an on-request stop the bus never came near was not requested | 333 departures left out as on request since `events/0.9.0` (Davin's decision, November 29) | Island Transit: whether requests are logged, and whether a request is ever missed |
+| A bus showing a trip is serving it | Every time we publish | Island Transit and Passio on "Not in Service" runs (sent November 29). Island Transit, December 3 (Nathan Schultz): deadhead runs show on their internal CAD/AVL system, and a run with advance notice gets a logged rider alert. What the public feed shows for such a run is still unknown |
+| Whether the 36 trips that sent nothing ran | Untimed `no_reports` | Island Transit's dispatch records (asked November 29). Island Transit, December 3 (Nathan Schultz): dispatch and operations keep a record of canceled and missed trips; he asks for a call first, to understand what we need |
+| Why trackers go silent at layovers (engine off) | 314 untimed departures | **Settled by Island Transit, December 3**: buses are powered down during layover or recovery time when there is enough of it, Harbor Station included; on some routes the signal also drops in rural areas. Earlier evidence on November 28: Davin saw a route 1 driver switch the bus off at the Clinton ferry, and the archive shows that bus (17429) silent for 8 minutes 53 seconds while it stood there, back about 2.5 minutes before it left (`docs/field-check.md`) |
+| Which schedule is right where the printed guide and the file differ (3.2% of printed times) | The 3.2% | **Settled by Island Transit, December 3**: the schedule file is correct; the changes went on shelter signs, social media and the website, and into the guide of December 27 |
+| Why route 9 buses never drive Barrington Dr at Post Office and SE Ireland St, which the guide prints as regular timepoints (the 1C, 2C, 411W, 4 and 412 stretches are on request, in the guide); since `events/0.9.0` those 24 departures count as `not_near`, untimed | 346 `skipped` departures where the bus never came near, and the 73 times drawn across a skipped stretch | Island Transit and Passio (sent November 29). Island Transit, December 3 (Nathan Schultz): route 9 follows its published path and changes only for a deviation, which our positions do not show. For the call (details below) |
+| That an on-request stop the bus never came near was not requested | 333 departures left out as on request since `events/0.9.0` (Davin's decision, November 29) | Island Transit: whether requests are logged, and whether a request is ever missed. Island Transit, December 3 (Nathan Schultz): Cama Beach and Russell Rd at Sunrise Blvd are on request, and the 1C and 2C on-request areas vary trip to trip |
 | The untimed departures behave like the timed ones | The weighted headline only; the worst-case range assumes nothing | Shrinks as the questions above are answered |
 
 ## Questions asked
 
 | Sent | To | About | Answer |
 |---|---|---|---|
-| November 28, 2026 | `info@islandtransit.org` | Trips that send nothing; places the feed goes quiet; stops buses leave out; their own on-time definition; which schedule is official; the right contact | None yet |
+| November 28, 2026 | `info@islandtransit.org` | Trips that send nothing; places the feed goes quiet; stops buses leave out; their own on-time definition; which schedule is official; the right contact | December 3, 2026, 21:15 UTC, Nathan Schultz (Associate Transit Planner, `schultz@islandtransit.org`, 360-678-9547), for all four Island Transit notes, in a new thread: he is our contact; canceled and missed trips are logged by dispatch; quiet buses are lost signal or powered down; Cama Beach and Russell Rd at Sunrise Blvd are on request; route 60 serves South Whidbey High School both ways on every trip; on-time is 1 minute early to 5 minutes late, and they would compare figures with ours; the Passio file is official, Trillium is legacy (`docs/decisions.md`, December 3) |
 | November 28, 2026 | `info@passiotech.com` | Reporting interval and buffering; absent trips; how trip ids switch; missing fields; header time; next-day predictions; the November 18 zip and shape 74560 | None yet |
 | November 29, 2026, 01:54 UTC | `support@passiotech.com` (ticket 00449385) | The same nine questions with the DQ1 result (stale trip ids), the validator's E029, the December 27 schedule | Automatic receipt; then the partial reply of November 30 (next rows) |
-| November 29, 2026, 01:55 UTC | `info@islandtransit.org` | Did the 36 trips run (list attached); printed guide against the schedule file (route 1's 4:05 against 3:55, 411C at Conway); does the file change on December 27 | None yet |
+| November 29, 2026, 01:55 UTC | `info@islandtransit.org` | Did the 36 trips run (list attached); printed guide against the schedule file (route 1's 4:05 against 3:55, 411C at Conway); does the file change on December 27 | December 3 (Nathan Schultz): the 36 trips need a call first; the schedule file is right where it differs from the guide; the feed shows the new trips from the morning of December 27 |
 | November 29, 2026, about 03:40 UTC | `support@passiotech.com` | Silences are one bus at a time, mostly at layovers; does the tracker stop with the engine and how long it takes to report again; no stored positions; what the feed shows for a bus run Not in Service; are the 1C, 2C and 9 shapes current | November 30, 13:32 UTC, Evan Blitzer (Passio support), for the whole ticket: he fixed "timepoints being incorrect and out of order" in the schedule file. That was route 6's departure times at two stops near West Beach (22 trips); arrivals there are still out of order. No other question answered yet. No figure changes (`docs/decisions.md`, November 30) |
-| November 29, 2026, about 03:40 UTC | `info@islandtransit.org` | Correction (layovers, not dead zones); engines off at Harbor Station; Not in Service runs and any record of them; how cancellations are announced; route 60 northbound near South Whidbey High School; the 1C, 2C and 9 loops and route map | None yet |
+| November 29, 2026, about 03:40 UTC | `info@islandtransit.org` | Correction (layovers, not dead zones); engines off at Harbor Station; Not in Service runs and any record of them; how cancellations are announced; route 60 northbound near South Whidbey High School; the 1C, 2C and 9 loops and route map | December 3 (Nathan Schultz): our findings match how they operate; buses are powered down at layovers, Harbor Station included; deadheads show on their CAD/AVL; cancellations go out as rider alerts (social media, text, email); route 60 uses Maxwelton Rd past the school both ways, northbound stop across the street; 1C, 2C and 9 follow their correct paths |
 | November 30, 2026, about 15:10 UTC | `support@passiotech.com` (reply to Evan Blitzer) | Thanks; the Norcliffe arrival time still to fix; four short questions: should a bus keep an old trip_id, does the tracker stop with the engine, what the feed shows for Not in Service, when the December 27 schedule is published | November 30, 16:40 UTC: he fixed "all the arrival issues" (4 of the 22 route 6 trips still depart before they arrive at Norcliffe; changes may take up to 24 hours; still so on December 1, 17:06 UTC); the four questions not answered yet |
 | December 2, 2026, about 02:25 UTC | `support@passiotech.com` (reply to Evan Blitzer) | Trips 1155450 to 1155453 still depart Norcliffe (178484) a minute before they arrive (checked in that day's file); please pass the four questions to whoever runs the live feed | None yet |
-| December 2, 2026, about 02:25 UTC | `info@islandtransit.org` | Short follow-up: who looks after the live data Passio publishes; a few days of their own vehicle location or departure records (for example November 19 to 25) | None yet |
+| December 2, 2026, about 02:25 UTC | `info@islandtransit.org` | Short follow-up: who looks after the live data Passio publishes; a few days of their own vehicle location or departure records (for example November 19 to 25) | December 3 (Nathan Schultz): he looks after our questions; their own records not offered yet, to ask in the call |
 
-Asked on December 2, 2026 (the follow-up above): a few days of Island
-Transit's own vehicle location or departure records, to check our times
-against theirs. That is the single most useful thing they could give. Ask
-again in the call if there is no answer.
+Asked on December 2, 2026: a few days of Island Transit's own vehicle
+location or departure records, to check our times against theirs. That is
+still the single most useful thing they could give. Nathan Schultz did not
+answer it in writing; ask in the call.
 
-## If there is no answer
+## The call with Nathan Schultz
 
-On Friday, December 4, 2026, Davin calls Island Transit (360-678-7771) and
-asks who looks after the Passio data. In the call, in this order: (1) can
-they share a few days of their own vehicle location or departure records;
-(2) did the 36 trips run, and is there a record of canceled trips; (3) what
-the tracker does when a driver switches the bus off or to Not in Service;
-(4) whether the route maps for 1C, 2C, 9 and route 60 northbound near the
-high school match the roads driven. DQ3 gives the details to ask about
-(November 29, from positions alone): the 2C south loop, Cama Beach, the Russell Rd loops and Arrowhead Rd are on
-request in the guide, so ask only how often they are requested; on route 9,
-do buses drive
-Barrington Dr at Post Office, SE Ireland St and Midway Blvd at the end of
-the loop (printed as regular timepoints at :40 and :41, but buses return
-from Erie St at Walmart along the start of the route; the last 2 km of the
-map is never driven); on route 60 northbound,
-the map runs down Maxwelton Rd, back up and down again near Castle Park,
-where buses drive it once; and what the `st` mark on route 60's first four
-Clinton Park & Ride times means (the guide has no legend for it).
+Nathan Schultz (Associate Transit Planner, 360-678-9547) asked on December
+3, 2026 for a call, or a few times that suit, before he checks the 36
+trips. In the call, in this order:
 
-If that brings nothing by about December 11, a request under Washington's
+1. The 36 trips (`trips-with-no-locations-2026-11-19-to-27.csv`): what we
+   need is whether each ran, from dispatch's log of canceled and missed
+   trips.
+2. Their own records: a few days of vehicle locations or departure times
+   (for example November 19 to 25), and whether their on-time figures for
+   the same days can be compared with ours (he offered).
+3. Route 9: our positions show buses never driving Barrington Dr at Post
+   Office, SE Ireland St or Midway Blvd at the end of the loop (printed as
+   regular timepoints at :40 and :41; buses return from Erie St at Walmart
+   along the start of the route). He says route 9 follows its published
+   path.
+4. Route 60: buses serve South Whidbey High School on every trip, by
+   Maxwelton Rd both ways, northbound stop across the street. Our route
+   shape runs down Maxwelton Rd twice near Castle Park; ask whether the
+   map is right, and what the `st` mark on the first four Clinton Park &
+   Ride times means.
+5. Whether on-request calls are logged, and whether the public feed shows
+   anything for a Not in Service run.
+
+If the call brings no records by about December 11, a request under Washington's
 Public Records Act (RCW 42.56) is the formal route to the same records.
 Claude drafts it; Davin decides whether to send it.
 

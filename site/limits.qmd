@@ -48,8 +48,9 @@ of the site.
 ## Independent estimates, not agency records {#independent}
 
 Island Transit does not publish on-time figures. We figure them out from its
-public live feed, so they are not official Island Transit figures. The feed
-never says
+public live feed, so they are not official Island Transit figures. Island
+Transit tracks on-time performance internally with the same window that we
+use. The feed never says
 when a bus left a stop. So we infer each departure from where the bus was
 just before and just after it passed, about 20 seconds apart.
 
@@ -70,8 +71,9 @@ Some stops are served only when a rider calls ahead. Island Transit's
 printed guide marks whole loops on the Camano routes this way, and a few
 stops on routes 411W, 4 and 412. When the bus never came near such a stop,
 nobody asked for it, so it is not counted as a scheduled departure. Route
-9's guide lists two stops in Oak Harbor that buses do not drive past, and
-we have asked Island Transit why.
+9's guide lists two stops in Oak Harbor that buses do not drive past.
+Island Transit says route 9 follows its published path, so we are checking
+this with them.
 [On-time performance](methods.qmd#on-time-performance)
 
 ## Some departures are untimed {#untimed}
@@ -92,7 +94,9 @@ hc?.untimed ? html`<p class="reasons-title">Why ${count(hc.untimed.departures)} 
 Where the feed seems to go quiet, about half the time the bus kept sending
 its location. It just drove that part of the route in a way that did not
 match the route shape. Most other silences came while a bus waited at the end of its route.
-Its tracker often stays quiet there until the bus pulls out. The [Data quality](quality.qmd) page follows each reason over
+Island Transit confirms that drivers power the bus down during a long
+layover, so its tracker stays quiet until the bus pulls out. On some rural
+roads the signal also drops. The [Data quality](quality.qmd) page follows each reason over
 time. [Feed-quality metrics](methods.qmd#feed-quality-metrics)
 
 ## How sure are we? {#how-sure}
@@ -126,7 +130,9 @@ adj = hc?.adjusted
 ## Canceled trips look like missing ones {#canceled}
 
 The feed has never marked a trip as canceled. So a bus that did not run
-looks the same as a bus whose tracking failed. If the feed flags a canceled
+looks the same as a bus whose tracking failed. Island Transit announces
+cancellations through rider alerts and keeps its own log of canceled and
+missed trips. We are asking to compare it with the trips that sent nothing. If the feed flags a canceled
 trip, we exclude it from the on-time counts and report it separately. [Feed-quality metrics](methods.qmd#feed-quality-metrics)
 
 ## Buses change routes and trip IDs {#trip-ids}
