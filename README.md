@@ -4,7 +4,7 @@
 [![Nightly archive](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/actions/workflows/nightly.yml/badge.svg)](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/actions/workflows/nightly.yml)
 [![Site](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/actions/workflows/pages.yml/badge.svg)](https://islandtransitdata.org/)
 
-How on time are Island Transit's buses? Every few seconds, each bus on
+How often are Island Transit's buses on time? Every few seconds, each bus on
 Whidbey and Camano Islands in Washington reports where it is, and each
 report vanishes as soon as the next one arrives. This project checks the
 feed every 20 seconds, day and night, and saves what it says. From that it

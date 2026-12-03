@@ -40,6 +40,10 @@ website:
         text: Trends
       - href: compare.qmd
         text: Compare
+      # Replay a day, on the navbar since December 3 (it was linked only
+      # from Routes and Stops); the navbar still fits one row at 992 px.
+      - href: replay.qmd
+        text: Replay
       # One link to the Data quality page; the six data and docs pages share
       # a row of tabs (_docs-nav.qmd) instead of a menu.
       - href: quality.qmd

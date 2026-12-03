@@ -53,16 +53,17 @@ PAGES = (
 # "Data & Docs" opens the Data quality page; the six data and docs pages share
 # a row of tabs (site/_docs-nav.qmd), and the Methods & limits tab covers two
 # pages, linked to each other (site/_docs-pair.qmd). Every page in PAGES is
-# reached from these, except the 404 page and the replay page (linked from
-# Routes and Stops).
+# reached from these, except the 404 page. Replay joined the navbar on
+# December 3.
 NAVBAR = (("index", "Home"), ("routes", "Routes"), ("stops", "Stops"),
-          ("ontime", "Trends"), ("compare", "Compare"), ("quality", "Data & Docs"))  # fmt: skip
+          ("ontime", "Trends"), ("compare", "Compare"), ("replay", "Replay"),
+          ("quality", "Data & Docs"))  # fmt: skip
 DOCS_NAV = (("quality", "Data quality"), ("data", "Download data"),
             ("methods", "Methods & limits"), ("codebook", "Codebook"),
             ("glossary", "Glossary"))  # fmt: skip
 DOCS_PAIR = (("methods", "Methods"), ("limits", "Limits"))
 DOCS_PAGES = ("quality", "data", "methods", "limits", "codebook", "glossary")
-OFF_NAVBAR = ("404", "replay")
+OFF_NAVBAR = ("404",)
 FILES = (
     "lib.js",
     "charts.js",

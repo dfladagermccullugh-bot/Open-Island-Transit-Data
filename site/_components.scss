@@ -55,14 +55,20 @@ main :is(p, li, dd, dt, blockquote) { max-width: var(--measure); }
 // Between a tablet and a wide desk the navbar is tight: the pill keeps the
 // collector's state and the footer keeps the date; the pill hugs its words,
 // and the name, the mark and the links are a little smaller, so the navbar
-// stays one row (about 60 px) from 992 to 1,259 px.
-@media (min-width: 992px) and (max-width: 1259.98px) {
+// stays one row (about 60 px) from 992 to 1,319 px (1,259 px until Replay
+// joined the navbar on December 3).
+@media (min-width: 992px) and (max-width: 1319.98px) {
   .status-pill { min-width: 0; padding-inline: .6rem; }
   .status-pill .status-date { display: none; }
   .navbar .nav-link { padding-inline: .45rem !important; font-size: .95rem; }
   .navbar .navbar-title { font-size: 1.05rem !important; gap: .45rem; }
   .navbar .navbar-title::before { width: 1.5rem; height: 1.5rem; border-radius: 5px; }
   .navbar .navbar-brand { margin-right: .5rem; }
+}
+// With Replay on the navbar (December 3) the narrowest of those widths is
+// about 30 px short, so the links there take a little less room again.
+@media (min-width: 992px) and (max-width: 1099.98px) {
+  .navbar .nav-link { padding-inline: .32rem !important; font-size: .92rem; }
 }
 @media (max-width: 991.98px) { .status-pill { min-width: 0; white-space: normal; } }
 
@@ -546,7 +552,7 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 .late-card h2, .closing-band .card h3, .scorecard .card-title { margin-top: 0; font-size: var(--fs-xl); font-weight: 700; }
 .late-card .late-callout { max-width: none; }
 
-// "Running clearly late" as a list whose rows are the chart: the name and the
+// "Clearly below the system average" as a list whose rows are the chart: the name and the
 // figure, a track with the likely range, the dot in its band's shape, and a
 // dashed line at the figure for all buses.
 .late-list { list-style: none; padding: 0; margin: var(--sp-2) 0; }

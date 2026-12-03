@@ -54,7 +54,7 @@ test.describe("the navbar and the data and docs tabs", () => {
   test("the navbar reads in order and ends with Data & Docs", async ({page, problems}) => {
     await open(page, "index");
     const top = page.locator("#navbarCollapse > ul.navbar-nav").first().locator(":scope > li > a");
-    await expect(top).toHaveText(["Home", "Routes", "Stops", "Trends", "Compare", "Data & Docs"]);
+    await expect(top).toHaveText(["Home", "Routes", "Stops", "Trends", "Compare", "Replay", "Data & Docs"]);
     await expect(page.locator(".navbar a", {hasText: "Data & Docs"})).toHaveAttribute("href", /quality\.html$/);
     await expectClean(page, problems);
   });
@@ -171,7 +171,7 @@ test.describe("resizing and turning the screen", () => {
     // Neon's review (December 2): at 1,000 px the name was cut to "Open
     // Island Transit D" and "Data & Docs" wrapped onto three lines.
     await open(page, "index");
-    for (const width of [992, 1000, 1100, 1200, 1259, 1280]) {
+    for (const width of [992, 1000, 1100, 1200, 1259, 1280, 1300, 1319, 1320, 1440]) {
       await page.setViewportSize({width, height: 900});
       await page.waitForTimeout(150);
       const m = await page.evaluate(() => {
@@ -853,6 +853,11 @@ test.describe("the Compare page", () => {
 });
 
 test.describe("copy of December 3", () => {
+  test("the late list is headed by what it shows", async ({page}) => {
+    await open(page, "index");
+    await expect(page.locator("#running-late")).toContainText("Clearly below the system average");
+  });
+
   test("Data quality says what its checks cover and lists them in order", async ({page}) => {
     await open(page, "quality");
     await expect(page.locator("h1")).toHaveText("Data quality");
