@@ -48,9 +48,14 @@ def test_views_match_the_day_files_and_refuse_a_changed_file(tmp_path, replay, s
     stops[first] = stops[first][1:]
     assert site_views.check(data, files, stops)
 
-    # A Release file that is not the published one is refused.
-    name = next(releases.rglob("stop-events-*.parquet"))
-    name.write_bytes(name.read_bytes() + b"x")
+    # A Release file that is not the published one is refused. Change a file
+    # the views read (every copy of its day's file): the first file that rglob
+    # lists depends on the machine and may be one they never read.
+    day = sorted(files)[0]
+    names = sorted(releases.rglob(f"stop-events-{day}*.parquet"))
+    assert names
+    for name in names:
+        name.write_bytes(name.read_bytes() + b"x")
     with pytest.raises(SystemExit, match="SHA-256"):
         site_views.stop_event_files(data, releases)
 
