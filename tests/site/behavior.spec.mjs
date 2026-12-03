@@ -730,13 +730,14 @@ test.describe("what this data can and can't tell you", () => {
   test("fills every figure from the published files and lists the corrections", async ({page}) => {
     await open(page, "limits");
     const main = page.locator("main");
-    await expect(main).toContainText("we put a time on 88.9% of the departures");
+    await expect(main).toContainText("we timed 88.9% of the departures at timepoints");
     // The three ranges of "How sure are we?", from ontime/headline.json.
     const sure = page.locator("#how-sure");
     await expect(sure).toBeVisible();
-    await expect(main).toContainText("very likely between 65.2% and 71.7%");
-    await expect(main).toContainText("about 67.9% of all scheduled departures left on time");
-    await expect(main).toContainText("runs from 60.8% to 72.0% of the 3,929 scheduled departures");
+    await expect(sure.locator(".limits-list > li")).toHaveCount(3);
+    await expect(main).toContainText("with a 95% range of 65.2%–71.7%");
+    await expect(main).toContainText("Weighted for them, about 67.9% of all scheduled departures left on time");
+    await expect(main).toContainText("between 60.8% and 72.0% of the 3,929 scheduled departures left on time");
     await expect(main.locator(".reason-bars li")).toHaveCount(5);
     await expect(main).toContainText("ran two or more routes");
     // The printed timetable check, from build.json (timepoints/printed-check.json).
@@ -746,6 +747,11 @@ test.describe("what this data can and can't tell you", () => {
     // The visible text: the hidden source of each cell also holds the words.
     expect(await main.innerText()).not.toContain("not yet known");
     await expect(page.locator(".corrections table")).toContainText("events/0.5.0");
+    // A short brief: one heading, no changelog dates in the explanations.
+    await expect(page.locator("h1")).toHaveText("Limits");
+    expect(await page.locator("main").innerText()).not.toMatch(/\bSince November \d+, 2026\b/);
+    // The corrections list does not point at the page it is shown on.
+    await expect(page.locator(".corrections")).not.toContainText("shows this list");
   });
 
   test("says so when the printed timetable check is not published yet", async ({page, problems}) => {

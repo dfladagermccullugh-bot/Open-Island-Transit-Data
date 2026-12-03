@@ -1,6 +1,6 @@
 ---
-description: "Where these figures come from, how they are made, what they leave out, and every correction so far."
-pagetitle: "What this data can and can't tell you"
+description: "What Open Island Transit Data can and can't tell you, in brief, with every correction so far."
+pagetitle: "Limits"
 toc: true
 toc-depth: 2
 toc-title: "On this page"
@@ -14,9 +14,9 @@ toc-location: left
 ::: {.page-head}
 [Data & Docs]{.eyebrow}
 
-# What this data can and can't tell you
+# Limits
 
-[Where the numbers come from, and where they fall short]{.lede}
+[What this data can and can't tell you]{.lede}
 :::
 
 ```{ojs}
@@ -35,220 +35,181 @@ hc = head?.current ?? null
 // A figure in a sentence, or a plain word when it is not there.
 say = (value, format) => value == null || Number.isNaN(value) ? "not yet known" : format(value)
 when = lastQ ? longDate(lastQ.service_date) : "the latest day"
+lastDay = lastO ? longDate(lastO.service_date) : "the latest day"
+range = r => `${pct(r.low, 1)}–${pct(r.high, 1)}`
 ```
 
-These figures are careful estimates, not official numbers. This page says
-where they come from, what they can tell you, and where they fall short, so
-you can judge them for yourself. Each figure on this page is read from the
-same published files as the rest of the site.
+These numbers are careful estimates, not official ones. This page lists
+their main limits in brief, so you can judge them for yourself. Each limit
+links to the part of [Methods](methods.qmd) that gives the full detail.
+Every figure on this page comes from the same published files as the rest
+of the site.
 
-## Where the data comes from
+## Independent estimates, not agency records {#independent}
 
-Every Island Transit bus sends its location to a live feed, and the feed
-also says which trip the bus is on and when it expects to reach each stop.
-Trip planning apps read this feed. Island Transit does not keep it, and each
-update replaces the one before. Our collector, a small program on a free
-database service, checks the feed every 20 seconds, day and night, and saves
-what it says. It has done so since November 19, 2026. The schedule comes from the same
-company that runs the feed, Passio, and is saved twice a day.
+Island Transit does not publish on-time figures. We figure them out from its
+public live feed, so they are not official Island Transit figures. The feed
+never says
+when a bus left a stop. So we infer each departure from where the bus was
+just before and just after it passed, about 20 seconds apart.
 
-Since November 28, 2026, a second copy of the collector runs on another free
-database in another part of the country and checks the feed once a minute.
-It is a spare. Each night our script looks for minutes in which the main
-collector got no good answer, and only for those minutes it uses the spare's
-answer instead. A minute filled this way has one look at the buses instead
-of three, so it shows them less sharply than usual.
+These numbers can't tell you why a bus was late, how long anyone waited or
+how crowded a bus was. They start on November 19, 2026, so they can't
+compare service with earlier years. And they rest on one feed: if it
+reports wrong locations in a way that our checks miss, our numbers are
+wrong too. [How a departure is timed](methods.qmd#arrival-and-departure-times)
+
+## Only timepoints are scored {#timepoints}
+
+We score only the stops whose times Island Transit prints in its
+timetables, called timepoints, because those are the times that riders are
+promised. A bus is on time if it leaves from 1 minute early to 5 minutes
+late. Other stops are not scored.
+
+Some stops are served only when a rider calls ahead. Island Transit's
+printed guide marks whole loops on the Camano routes this way, and a few
+stops on routes 411W, 4 and 412. When the bus never came near such a stop,
+nobody asked for it, so it is not counted as a scheduled departure. Route
+9's guide lists two stops in Oak Harbor that buses do not drive past, and
+we have asked Island Transit why.
+[On-time performance](methods.qmd#on-time-performance)
+
+## Some departures are untimed {#untimed}
+
+```{ojs}
+//| echo: false
+html`<p>Over the last ${say(hc?.days, count)} service days, we timed ${say(hc?.observed_share, x => pct(x, 1))} of the departures at timepoints. The rest are the main gap in this data: we can't say whether those buses were on time.</p>`
+```
+
+Untimed departures are never treated as late. We exclude them from the
+on-time share and report them separately, with the reason for each:
+
+```{ojs}
+//| echo: false
+hc?.untimed ? html`<p class="reasons-title">Why ${count(hc.untimed.departures)} departures were untimed over the last ${say(hc?.days, count)} service days:</p>${reasonBars(hc.untimed)}` : html``
+```
+
+Where the feed seems to go quiet, about half the time the bus kept sending
+its location. It just drove that part of the route in a way that did not
+match the route shape. Most other silences came while a bus waited at the end of its route.
+Its tracker often stays quiet there until the bus pulls out. The [Data quality](quality.qmd) page follows each reason over
+time. [Feed-quality metrics](methods.qmd#feed-quality-metrics)
+
+## How sure are we? {#how-sure}
+
+A share can be off for three reasons. The home page gives a range for each
+under "How sure are we?":
+
+```{ojs}
+//| echo: false
+iv = hc?.on_time_share_interval95
+adj = hc?.adjusted
+```
+
+```{ojs}
+//| echo: false
+{
+  const chance = iv?.low != null
+    ? html`<li><strong>Chance.</strong> These days are a sample, and other days would give a slightly different share. Over the last ${say(hc?.days, count)} service days, the share was ${pct(hc.on_time_share_of_observed, 1)}, with a 95% range of ${range(iv)}.</li>` : "";
+  const adjusted = adj?.value != null
+    ? html`<li><strong>Untimed departures.</strong> ${adj.shown
+        ? `Weighted for them, about ${pct(adj.value, 1)} of all scheduled departures left on time${adj.interval95 ? ` (95% range ${range(adj.interval95)})` : ""}.`
+        : "Some groups have too few timed departures to represent the rest, so the weighted share is not shown yet."} The weighting assumes that untimed departures ran like timed ones with the same route, time of day and point along the trip.</li>` : "";
+  const bounds = hc?.bounds?.low != null
+    ? html`<li><strong>Hard limits.</strong> Assuming nothing about the untimed departures, between ${pct(hc.bounds.low, 1)} and ${pct(hc.bounds.high, 1)} of the ${say(hc.scheduled, count)} scheduled departures left on time. The low end counts every untimed departure as late, and the high end counts every one as on time.</li>` : "";
+  return html`<ul class="limits-list">${chance}${adjusted}${bounds}</ul>`;
+}
+```
+
+[How sure we are](methods.qmd#how-sure-we-are)
+
+## Canceled trips look like missing ones {#canceled}
+
+The feed has never marked a trip as canceled. So a bus that did not run
+looks the same as a bus whose tracking failed. If the feed flags a canceled
+trip, we exclude it from the on-time counts and report it separately. [Feed-quality metrics](methods.qmd#feed-quality-metrics)
+
+## Buses change routes and trip IDs {#trip-ids}
+
+Buses start the day at the depot between Greenbank and Coupeville and drive
+to their first stop. During the day, one bus often runs several routes, and
+drivers sometimes change partway along a route. The feed's trip ID changes
+at those moments, often a little early or late. So we follow each bus, not
+each trip ID. Buses also wait in bays up to 160 meters (about 520 feet) from the
+scheduled first or last stop. So a bus within 100 meters (about 330 feet)
+of such a stop counts as there.
+
+```{ojs}
+//| echo: false
+day?.continuity == null ? html`` : html`<p>On ${lastDay}, ${say(day?.continuity?.trips_with_borrowed_reports, n => plural(n, "trip"))} used locations that their bus sent under another trip ID, and ${say(day?.continuity?.vehicles_on_two_or_more_routes, n => plural(n, "bus", "buses"))} ran two or more routes.</p>`
+```
+
+Sometimes a bus runs a whole trip under the wrong ID, so the trip sends
+nothing under its own ID. The feed's arrival predictions still name the bus
+assigned to each trip. We then trace that bus's locations that no other trip
+used. We keep those times only if the bus passed the trip's stops in order and
+close to the schedule, and if no other trip fits as well.
+
+```{ojs}
+//| echo: false
+day?.stale_trip_ids == null || !day.stale_trip_ids.trips_checked ? html`` : html`<p>On ${lastDay}, ${say(day.stale_trip_ids.trips_checked, n => plural(n, "trip"))} sent nothing under ${day.stale_trip_ids.trips_checked === 1 ? "its" : "their"} own ID but had a bus named, and we timed ${say(day.stale_trip_ids.trips_timed, count)} of them from that bus.</p>`
+```
+
+GPS sometimes puts a bus somewhere it can't be. When a bus seems to jump
+faster than 130 km/h (about 80 mph) to a spot and straight back, we drop
+that location. A jump with no jump back stays in and is counted, because we
+can't tell which side is wrong.
+
+```{ojs}
+//| echo: false
+html`<p>On ${when}, ${say(lastQ?.glitch_reports_removed, n => plural(n, "location"))} ${lastQ?.glitch_reports_removed === 1 ? "was" : "were"} dropped this way, and ${say(lastQ?.unresolved_jumps, n => plural(n, "jump"))} stayed in.</p>`
+```
+
+[How a departure is timed](methods.qmd#arrival-and-departure-times)
+
+## Collection began November 19, 2026 {#collection}
+
+The collector is a small program on a free database service. It has saved
+the feed every 20 seconds, day and night, since 1:24 PM Pacific on November
+19, 2026. That first day is partial: it has no morning departures. The schedule
+comes from Passio, the company that runs the feed, and is saved twice a day.
+Island Transit does not keep the feed: each update replaces the one before.
+
+A standby collector in another part of the country checks the feed once a
+minute. Its answers fill only the minutes in which the main collector got
+no good answer. Because the standby asks once a minute instead of every 20
+seconds, bus positions in those minutes are less precise.
 
 ```{ojs}
 //| echo: false
 html`<p>On ${when}, the collector got a good answer to ${say(lastQ?.vehicle_uptime, x => pct(x, 1))} of its requests for bus locations, and ${say(lastQ?.trip_coverage, x => pct(x, 1))} of the trips on the schedule showed up in the feed.</p>`
 ```
 
-## How a departure is timed
+[Collection](methods.qmd#collection)
 
-The feed never says when a bus left a stop. Our script figures it out from
-where the bus was just before and just after it passed, about 20 seconds
-apart. We only score the stops Island Transit prints in its timetables, its
-timepoints, because those are the times the agency promises. A bus counts as
-on time if it leaves from 1 minute early to 5 minutes late. A departure we
-could not time is never counted as late; it is left out and counted apart.
+## How we check our work {#checks}
 
-```{ojs}
-//| echo: false
-html`<p>Over the last ${say(hc?.days, count)} days with service, we put a time on ${say(hc?.observed_share, x => pct(x, 1))} of the departures at timepoints. The rest are the main gap in these figures: we can't say whether those buses were on time.</p>`
-```
-
-## How sure are we? {#how-sure}
-
-A figure can be off for three different reasons, so the home page gives
-three ranges under "How sure are we?".
-
-The first is chance. The days we have are a sample of how the buses run,
-and a different handful of days would give a slightly different share. To
-see how much, our script makes 2,000 new sets of trips by drawing at random
-from the real ones, figures out the on-time share of each, and keeps the
-middle 95% of those shares.
+Two automatic checks test every departure time. The first compares it with
+the feed's own note of which stop the bus is heading for. The second makes
+sure that no travel time runs backwards or implies an impossible speed. We
+also time buses in person, but so far only on route 60.
 
 ```{ojs}
 //| echo: false
-iv = hc?.on_time_share_interval95
+html`<p>On ${lastDay}, ${say(lastO?.feed_agreement_share, x => pct(x, 1))} of our departure times agreed with the feed within 30 seconds. Timed in person, our times were off by ${say(fc?.overall?.mae_s, x => unit(x, "second", 1))} on average, over ${say(fc?.overall?.n, count)} moments, all on route 60.</p>`
 ```
 
-```{ojs}
-//| echo: false
-iv?.low != null ? html`<p>Over the last ${say(hc?.days, count)} days with service, the share was ${pct(hc.on_time_share_of_observed, 1)}, and allowing for chance it is very likely between ${pct(iv.low, 1)} and ${pct(iv.high, 1)}.</p>` : html``
-```
-
-The second is the departures we could not time. Our share counts only the
-departures we timed. If the buses we missed ran differently, for example
-because tracking breaks down more often in the evening, the share leans one
-way. So our script also figures out a weighted share, the way surveys adjust
-for people who didn't answer. It sorts every scheduled departure by its
-route, the time of day and its place along the trip, and lets each timed
-departure stand in for the missed ones like it. The weighted share is shown
-only while no timed departure has to stand in for ten or more.
-
-```{ojs}
-//| echo: false
-adj = hc?.adjusted
-```
-
-```{ojs}
-//| echo: false
-adj?.value != null ? html`<p>${adj.shown ? `Weighted this way, about ${pct(adj.value, 1)} of all scheduled departures left on time${adj.interval95 ? `, very likely between ${pct(adj.interval95.low, 1)} and ${pct(adj.interval95.high, 1)}` : ""}.` : "Some groups of departures have too few timed ones to stand in for the rest, so the weighted share is not shown yet."} It still assumes that the buses we missed ran like the ones we timed on the same route, at the same time of day and at the same place along the trip.</p>` : html``
-```
-
-The third is the worst case, which assumes nothing at all about the
-departures we missed. If every one had been late, the share of scheduled
-departures that left on time would be at its lowest; if every one had been
-on time, at its highest. The true share lies somewhere in between, whatever
-those buses did.
-
-```{ojs}
-//| echo: false
-hc?.bounds?.low != null ? html`<p>Over the same days, that range runs from ${pct(hc.bounds.low, 1)} to ${pct(hc.bounds.high, 1)} of the ${say(hc.scheduled, count)} scheduled departures.</p>` : html``
-```
-
-Our script also records why each missed departure has no time: the feed
-went quiet near the stop, the bus left out a part of the route that the
-schedule includes, the bus stopped reporting before it got there, the trip
-sent nothing at all, the bus was already past the stop when it first
-reported, or the bus never came within 100 meters (about 330 feet) of the
-stop. The Data quality page follows each reason over time.
-
-Since November 29, 2026, our script also looks closely at the first and
-third reasons, where the feed seems to go quiet. About half of those
-departures were not silence at all: the bus kept sending its location, but
-it drove that part of the route in a way that did not match the route map
-we follow. Most of the others happened while a bus waited at the end of its
-route, where its tracker often goes quiet until the bus has pulled out. The
-Data quality page shows where this happens.
-
-We also compare the roads the buses really drive with the route maps in the
-schedule file. On the Camano routes whole loops of the map are never driven:
-Island Transit's printed guide says those loops, and a few stops on routes
-411W, 4 and 412, are served only when a rider calls ahead. Since November 29,
-2026, an on-request stop that the bus never came near is not counted as a
-scheduled departure. Our script also gives a stop a time only when the bus
-came within 100 meters (about 330 feet) of it, and it times a stop on route
-60 near South Whidbey High School, where the route map draws one road twice,
-at the moment the bus passed closest. On route 9 the guide lists two stops in
-Oak Harbor that buses do not drive past, and we have asked Island Transit why.
-
-```{ojs}
-//| echo: false
-hc?.untimed ? html`<p>Why ${count(hc.untimed.departures)} departures weren't timed over the last ${say(hc?.days, count)} days with service:</p>${reasonBars(hc.untimed)}` : html``
-```
-
-## What we can't see
-
-Some first and last stops are hard to time. Buses start the day at the
-depot between Greenbank and Coupeville and drive to their first stop. During
-the day one bus often runs several routes, and drivers sometimes change
-partway along a route. The feed's trip name changes at those moments, often
-a little early or late. Since November 27, 2026, our script follows each bus
-rather than each trip name, which cut the last stops we could not time by
-more than half. Buses also wait in bays up to 160 meters (about 520 feet)
-from where the schedule puts the first or last stop, so since November 28,
-2026, a bus coming within 100 meters (about 330 feet) of such a stop counts as
-there. On the six days to November 25, that raised the last stops we could
-time from 73% to 90%, about as often as the stops in between.
-
-```{ojs}
-//| echo: false
-day?.continuity == null ? html`` : html`<p>On ${lastO ? longDate(lastO.service_date) : "the latest day"}, ${say(day?.continuity?.trips_with_borrowed_reports, n => plural(n, "trip"))} used locations their bus sent under another trip's name, and ${say(day?.continuity?.vehicles_on_two_or_more_routes, n => plural(n, "bus", "buses"))} ran two or more routes.</p>`
-```
-
-Sometimes a bus runs a whole trip under the wrong name. It keeps showing an
-earlier trip's name, or shows its next trip's name too soon, so the trip it
-really drove sends nothing under its own name. The feed's predictions still
-say which bus should run each trip. Since November 29, 2026, when a trip
-sends nothing, our script follows the bus the predictions name, over the
-driving no other trip used. It keeps those times only if the bus passed the
-trip's stops in order, close to the schedule, and no other trip fits that
-driving as well. That matters on Camano Island, where routes 1C, 2C, 3C and
-411C share roads. Over the eight days with service to November 27, this
-timed 28 of the 64 trips that sent nothing. The departures we could not time
-fell from 1,899 to 1,741 of 17,389, and the on-time share moved from 75.2%
-to 75.1%, because 99 of the 158 newly timed departures were on time. For the
-other trips, 26 had no bus named at all, and for 10 the named bus's
-locations did not fit the trip well enough.
-
-```{ojs}
-//| echo: false
-day?.stale_trip_ids == null || !day.stale_trip_ids.trips_checked ? html`` : html`<p>On ${lastO ? longDate(lastO.service_date) : "the latest day"}, ${say(day.stale_trip_ids.trips_checked, n => plural(n, "trip"))} sent nothing under ${day.stale_trip_ids.trips_checked === 1 ? "its" : "their"} own name but had a bus named, and our script timed ${say(day.stale_trip_ids.trips_timed, count)} of them from that bus.</p>`
-```
-
-GPS sometimes puts a bus somewhere it can't be. When a bus seems to jump
-faster than 130 km/h (about 80 mph) to a spot and straight back, our script
-leaves that location out. A jump with no jump back stays in and is counted,
-because we can't tell which side is wrong.
-
-```{ojs}
-//| echo: false
-html`<p>On ${when}, ${say(lastQ?.glitch_reports_removed, n => plural(n, "location"))} ${lastQ?.glitch_reports_removed === 1 ? "was" : "were"} left out this way, and ${say(lastQ?.unresolved_jumps, n => plural(n, "jump"))} stayed in.</p>`
-```
-
-The feed has never marked a trip as canceled, so a bus that did not run
-looks the same as a bus whose tracking failed. We would count a canceled
-trip apart the day the feed starts saying so.
-
-## How we check ourselves
-
-Our script compares every departure time it figures out with the feed's own
-note of which stop the bus is heading for. We also time buses in person on
-route 60 and compare. Before the site is rebuilt each night, other checks
-make sure every number on it adds up from the day files, and the site keeps
-the previous night's figures if they don't.
-
-```{ojs}
-//| echo: false
-html`<p>On ${lastO ? longDate(lastO.service_date) : "the latest day"}, ${say(lastO?.feed_agreement_share, x => pct(x, 1))} of our departure times agreed with the feed within 30 seconds. Timed in person, our times were off by ${say(fc?.overall?.mae_s, x => unit(x, "second", 1))} on average, over ${say(fc?.overall?.n, count)} moments, all on route 60.</p>`
-```
+[Validation](methods.qmd#validation)
 
 ### Nothing unchecked reaches the site {#gate}
 
-Each night our programs write their new figures to a holding copy of the
-data first. Then a set of automatic rules, our publishing gate, checks that
-copy. The rules make sure every total adds up from the day files, that no bus
-is in two places at once, that every file we point to is really there with
-the same contents, and that every table matches its description. Only when
-every rule passes do the figures move to the public copy of the data, the
-one this site, the examples and anyone downloading the data read. If a rule
-fails, the public copy and this site keep the last figures that passed, and
-we get a note naming the rule.
-
-The gate's own report sits beside the data as `checks/gate.json`. It lists
-the rules it ran, what they found, and when. The comparisons with other bus
-systems and the reports from the official feed validators are added during
-the day; they pass the rules that read only the data at once and the whole gate the next
-night.
-
-The large files, such as each day's bus positions and departures, are kept
-on GitHub. Each new one gets a name that includes a short fingerprint of its
-contents, so a rebuilt file is saved beside the old one instead of over it,
-and an old file is removed only after the public copy has stopped pointing
-to it.
+Each night, new data goes to a holding copy first. Automatic consistency
+checks then test that copy. They make sure that every total adds up from
+the day files and that no bus is in two places at once. They also check
+that every file we point to exists with the same contents, and that every
+table matches its description. Only when every check passes does the
+public copy move forward. If one fails, the site keeps the last data that
+passed. These checks test our arithmetic, not the buses.
 
 ```{ojs}
 //| echo: false
@@ -257,17 +218,16 @@ build = json("data/build.json")
 
 ```{ojs}
 //| echo: false
-build?.gate?.rules ? html`<p>The figures on this site passed all ${count(build.gate.rules)} rules on ${longDate(build.gate.ran_at.slice(0, 10))}.</p>` : html``
+build?.gate?.rules ? html`<p>The data on this site passed all ${count(build.gate.rules)} checks on ${longDate(build.gate.ran_at.slice(0, 10))}.</p>` : html``
 ```
 
 ### Anyone can rebuild a day {#rebuild}
 
-Every figure here comes from the saved feed and the code in our repository,
-so anyone can make it again. Once a week, a fresh computer at GitHub picks
-three past days at random, rebuilds each one from its raw files with the
-current code, and compares every file it makes with the published one. The
-same code on the same raw files should give the same bytes, down to the last
-digit, on any machine.
+Every number here comes from the saved feed and the code in our repository.
+Once a week, a fresh computer at GitHub picks three past days at random. It
+rebuilds each one from its raw files with the current code and compares
+every file with the published one. The same code on the same raw files
+should give the same bytes on any machine.
 
 ```{ojs}
 //| echo: false
@@ -287,9 +247,9 @@ pip install -e .
 python scripts/reproduce.py --date 2026-11-20
 ```
 
-It downloads that day's raw files, checks each one against its published
-fingerprint, rebuilds the day, and prints whether every file came out the
-same, with the day's main figures side by side.
+The command downloads the day's raw files and checks each one against its
+published fingerprint. It then rebuilds the day and shows whether every
+file came out the same, with the day's main figures side by side.
 
 ### The printed timetable and the feed's schedule {#printed-times}
 
@@ -300,52 +260,39 @@ pr = build?.printed
 
 ```{ojs}
 //| echo: false
-pr ? html`<p>We also checked the schedule itself. Island Transit's service guides print the time each trip is due at each timepoint. We copied ${count(pr.printed_times)} of those times from the guides for the timetable that took effect on ${longDate(pr.reference)} and compared each one with the schedule the feed follows. A weekend time is checked against both the Saturday and the Sunday schedule, which makes ${count(pr.compared)} comparisons. Of those, ${pct(pr.exact / pr.compared, 1)} matched to the minute and ${pct(pr.within_1_min / pr.compared, 1)} came within a minute: ${count(pr.within_1_min - pr.exact)} were a minute apart and ${count(pr.compared - pr.within_1_min)} differed by more. The larger differences, such as a time printed an hour off in one column, look like typing errors in the guide or in our reading of it. A few tables our PDF reader could not read cleanly were left out rather than guessed. Every time and every difference is in our data, in the file <a href="https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/data/timepoints/printed-check.json">timepoints/printed-check.json</a>, and a new timetable is checked the same way when it takes effect.</p>` : html`<p>We also check the schedule itself against the times Island Transit prints in its service guides. That comparison has not been published yet.</p>`
+pr ? html`<p>We also check the schedule itself. Island Transit's service guides print the time that each trip is due at each timepoint. We copied ${count(pr.printed_times)} of those times from the guides for the timetable that took effect on ${longDate(pr.reference)}. We compare each one with the schedule that the feed follows. A weekend time is checked against both the Saturday and the Sunday schedule, which makes ${count(pr.compared)} comparisons. Of those, ${pct(pr.exact / pr.compared, 1)} matched to the minute and ${pct(pr.within_1_min / pr.compared, 1)} came within a minute: ${count(pr.within_1_min - pr.exact)} were a minute apart and ${count(pr.compared - pr.within_1_min)} differed by more.</p>
+  <p>The larger differences, such as a time printed an hour off in one column, look like typing errors in the guide or in our reading of it. We excluded a few tables that our PDF reader could not read cleanly, rather than guess. Every time and every difference is in <a href="https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/data/timepoints/printed-check.json">timepoints/printed-check.json</a>. Each new timetable is checked the same way when it takes effect.</p>` : html`<p>We also check the schedule itself against the times that Island Transit prints in its service guides. That comparison has not been published yet.</p>`
 ```
 
-## What these figures can't tell you
+## Comparisons cover a small slice {#comparisons}
 
-They can't tell you why a bus was late, how long anyone waited, or how
-crowded a bus was. They cover the stops Island Transit prints in its
-timetables, not every stop. They start on November 19, 2026, so they can't
-say how service compares with earlier years. And they rest on one feed: if
-it reports wrong locations in a way our checks don't catch, our figures are
-wrong too. The [Methods](methods.qmd) page has the full details.
+The [Compare](compare.qmd) page times two Washington neighbors, Skagit
+Transit and Intercity Transit, with our own method. The samples are two
+hours long, taken on Tuesdays and Thursdays around midday, and pooled over
+eight weeks. They miss early mornings, evenings and weekends, and each
+agency picks its own timepoints. We exclude samples taken on a federal
+holiday or on the day before or after one. The first samples, on November
+27, 2026, the day after Thanksgiving, were excluded this way.
 
-## How far the comparisons go {#comparisons}
+GitHub started the samples planned for Tuesday, December 1, 2026, about 20
+hours late. They were taken on the morning of Wednesday, December 2. A scheduled job on our database now starts it at the planned
+time.
 
-The [Compare](compare.qmd) page sets Island Transit beside two Washington
-neighbors, Skagit Transit and Intercity Transit. We time their buses with
-our own method, from two-hour samples of their live feeds taken on Tuesdays
-and Thursdays around midday, and pool the samples of the last eight weeks.
-That is a small slice of their service: it misses early mornings, evenings
-and weekends, and each agency picks its own timepoints. Samples taken on a
-federal holiday or the day before or after one are left out, because
-service and traffic are unusual then. The first samples, on November 27,
-2026, the day after Thanksgiving, were left out this way. The samples
-planned for Tuesday, December 1, 2026, were taken on the morning of
-Wednesday, December 2, because GitHub started the job about 20 hours late.
-Since then a scheduled job on our database starts it at the planned time.
+For these comparisons, an early arrival at the end of a trip counts as
+early, as most agencies count it. The home page counts it as on time.
+[Comparisons](methods.qmd#comparisons)
 
-The Compare page also counts our own buses a little more strictly than the
-home page does. The home page counts a bus that reaches the end of its trip
-early as on time; the Compare page counts it as early, the way most
-agencies do, so that both sides are counted alike. Over November 19 to 25,
-2026, that moved our figure from 74.2% to 70.0%. A check before every
-update makes sure the two figures differ by exactly the number of those
-early arrivals.
+## Report a problem {#feedback}
 
-## Spotted something off? {#feedback}
-
-If a figure looks wrong, a page doesn't work, or you have a question about
-the data, please [tell us on GitHub](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/issues/new/choose).
-You pick a short form, say what you saw, and it goes on the project's public
+If a number looks wrong, a page doesn't work, or you have a question about
+the data, please
+[tell us on GitHub](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/issues/new/choose).
+You pick a short form and say what you saw. It goes on the project's public
 list of issues, where anyone can read the answer. Sending one needs a free
 GitHub account. We don't publish an email address, so that every question
-and every fix stays in the open next to the code and the data. Questions
-about the buses themselves, such as fares, schedules or a lost item, go to
-[Island Transit](https://www.islandtransit.org/), since this project is
-independent of it.
+and every fix stays in the open, next to the code and the data. This project is independent of Island Transit. Questions about the buses
+themselves, such as fares, schedules or a lost item, go to
+[Island Transit](https://www.islandtransit.org/).
 
 ::: {.corrections}
 {{< include ../docs/corrections.md >}}

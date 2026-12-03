@@ -106,8 +106,8 @@ h1, h2, h3 { letter-spacing: -.015em; }
 // Methods and Codebook come from docs/*.md, whose first heading and the
 // italic line under it read as the page head of the other Data & Docs pages.
 .doc-eyebrow { margin-top: var(--sp-5); }
-.doc-page section.level1 > h1 { font-size: var(--fs-title); font-weight: 800; line-height: 1.1; margin: var(--sp-1) 0 var(--sp-3); }
-.doc-page section.level1 > h1 + p > em:only-child { display: block; font-style: normal; font-size: var(--fs-lg); color: var(--text-secondary); max-width: 48rem; margin-bottom: var(--sp-5); }
+.doc-page > h1, .doc-page section.level1 > h1 { font-size: var(--fs-title); font-weight: 800; line-height: 1.1; margin: var(--sp-1) 0 var(--sp-3); }
+.doc-page > h1 + p > em:only-child, .doc-page section.level1 > h1 + p > em:only-child { display: block; font-style: normal; font-size: var(--fs-lg); color: var(--text-secondary); max-width: 48rem; margin-bottom: var(--sp-5); }
 
 // A white card with a thin border: the unit every page is built from.
 .card { display: block; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
