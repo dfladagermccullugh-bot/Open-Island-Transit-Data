@@ -125,3 +125,21 @@ and December 1 (17 and 14 trips sent nothing).
 2. Phase 0: shall Claude build the call pack before the call?
 3. D1 (`fetch_log` pruning): now due before mid-January, earlier than thought.
 4. Later, with numbers: the phase 2 batch; the "chance" range; the N2 rule.
+
+## 6. Davin's answers (December 3)
+
+- N5 alerts feed: **approved and done** (`collect/0.4.0`, collection from
+  December 3, 23:20 UTC). Archiving and parsing still to do.
+- EB1.4 constants cleanup, EB1.5 quieter nightly, the correctness rebuild,
+  EB3 rule sensitivity, EB4 the limits table, EB6 December 27 (week of
+  December 20): agreed.
+- EB1.3 copy fixes: agreed.
+- Field check: only route 60 is practical for Davin; it stays a route 60
+  spot check.
+- Open, explained to Davin the same day: the gaps model's value (EB1.1),
+  why trips fail in groups (EB2), what the agency comparison is for (N1),
+  how often a canceled-trip record needs to come (N2), the call itself (N3).
+- D1 storage: Davin asked about moving old data to an outside archive. The
+  raw responses and the daily fetch logs are already copied to GitHub
+  Releases each night; only the database copy of the fetch log grows. Answer
+  pending.
