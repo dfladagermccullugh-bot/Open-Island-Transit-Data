@@ -63,7 +63,7 @@ def track(route, reports, off, wrong, used=None, vehicles=1, skips=0, before=0, 
         "position_reports": reports,
         "off_shape_reports": off,
         "wrong_direction_reports": wrong,
-        "reports_used": reports - off - wrong if used is None else used,
+        "reports_used": reports - before - after - off - wrong if used is None else used,
         "vehicles_with_trip_id": vehicles,
     }
 
@@ -79,6 +79,12 @@ def test_shape_fit_and_assignment():
     # Reports never compared with the shape are not in the denominator.
     waiting = shape_fit([track("R1", 100, 10, 0, before=40, after=10)])
     assert waiting["tracked_reports"] == 50 and waiting["off_shape_share"] == 0.2
+    # Reports borrowed from before the trip (the bus's previous trip id) are
+    # tracked and dropped like the trip's own, but are not in
+    # position_reports: the total is every report compared with the shape.
+    borrowed = {**track("R1", 20, 2, 0, before=30, used=18)}
+    fit = shape_fit([borrowed])
+    assert fit["tracked_reports"] == 20 and fit["off_shape_share"] == 0.1
     # A trip that could not be read is counted, not added in.
     broken = {**track("R1", 5, 0, 0), "reports_used": None, "problem": "KeyError: 'S2'"}
     assert shape_fit([broken])["trips_not_readable"] == 1
@@ -153,6 +159,20 @@ def test_jitter_needs_stationary_reports_at_a_terminal():
     assert out["dwells"] == 1
     assert out["reports"] == 4
     assert 0.5 < out["jitter_m_p95"] < 2.5
+
+
+def test_jitter_counts_each_report_once_and_leaves_glitches_out():
+    """Since quality/0.13.0 (outside review of December 2): the vehicles
+    table repeats a report in several rows, and a GPS glitch far away split
+    one dwell in two. Jitter now reads each report once, glitches removed
+    (pipeline/glitch.py), as the stop events do."""
+    term = (48.2, -122.6)
+    rows = [report("v1", k, 48.2 + 0.00001 * k, -122.6) for k in range(6)]
+    rows += [dict(r) for r in rows[:3]]  # the same reports, fetched again
+    rows.insert(3, report("v1", 2.5, 48.26, -122.6))  # 6.7 km away for 30 s: a glitch
+    out = jitter(rows, [term])
+    assert out["dwells"] == 1
+    assert out["reports"] == 6
 
 
 def test_missing_vehicles():

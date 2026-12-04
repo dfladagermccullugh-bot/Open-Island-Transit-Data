@@ -147,3 +147,13 @@ def test_the_committed_times_files_are_well_formed():
             key = (r["route_short_name"], r["day_type"], r["direction"], r["trip"], r["column"])
             assert key not in seen, r
             seen.add(key)
+
+
+def test_a_weekend_label_with_more_words_covers_only_weekends():
+    """printed/0.2.0 (outside review of December 2): "weekend AM" was read
+    as covering weekdays too; only "daily" and "every day" do. No such
+    label is in the reference files yet."""
+    assert printed.kinds_of("weekend AM") == ["saturday", "sunday"]
+    assert printed.kinds_of("Weekend") == ["saturday", "sunday"]
+    assert printed.kinds_of("daily") == ["saturday", "sunday", "weekday"]
+    assert printed.kinds_of("weekday AM and PM") == ["weekday"]

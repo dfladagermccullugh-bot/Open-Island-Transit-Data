@@ -68,7 +68,9 @@ from pipeline.gtfs.tables import seconds as _seconds
 from pipeline.gtfs.timepoints import is_timepoint
 from pipeline.gtfs.zipread import ZipContents
 
-EVENTS_VERSION = "events/0.9.0"  # 0.9.0: near-pass checks and on-request stops (DQ3 decisions)
+# 0.10.0: stop order across unplaced stops, relay spans (session 3, December 4);
+# 0.9.0: near-pass checks and on-request stops (DQ3 decisions)
+EVENTS_VERSION = "events/0.10.0"
 
 WINDOW_MIN = 30
 OFF_SHAPE_M = 100.0
@@ -184,9 +186,16 @@ def order_stops(cands: list[list[tuple[float, float]]]) -> list[Placement]:
             )
             if best is not None:
                 row.append((best[0], along, best[1], off))
-        # Unplaced: carry the cheapest previous state's distance forward.
+        # Unplaced: carry the cheapest previous state's distance forward, and
+        # also every earlier state that reached a shorter distance and is not
+        # beaten on both cost and distance by another (since events/0.10.0).
+        # Carrying only the cheapest could lock later stops out: on a loop
+        # its distance may lie past them. The extra states come after the
+        # cheapest, so where they do not help, ties resolve as before.
         k = min(range(len(prev)), key=lambda k: prev[k][0])
         row.append((prev[k][0] + UNPLACED_COST_M, prev[k][1], k, None))
+        for m in _shorter_front(prev, k):
+            row.append((prev[m][0] + UNPLACED_COST_M, prev[m][1], m, None))
         rows.append(row)
         prev = row
     j = min(range(len(prev)), key=lambda k: prev[k][0])
@@ -196,6 +205,23 @@ def order_stops(cands: list[list[tuple[float, float]]]) -> list[Placement]:
         out.append((at, offset) if offset is not None else (None, None))
         j = back
     return out[::-1]
+
+
+def _shorter_front(states: list[tuple[float, float, int, float | None]], k: int) -> list[int]:
+    """Indices of the states that reached a shorter distance than state
+    ``k`` and that no other state beats or equals on both cost and distance
+    (the first of equals is kept), in order of distance."""
+    out: list[int] = []
+    best_cost = math.inf
+    # Walking from the shortest distance up, a state is kept only if it is
+    # cheaper than every state at a shorter or equal distance.
+    for m in sorted(range(len(states)), key=lambda m: (states[m][1], states[m][0], m)):
+        if states[m][1] >= states[k][1]:
+            break
+        if states[m][0] < best_cost:
+            out.append(m)
+            best_cost = states[m][0]
+    return out
 
 
 @dataclass
@@ -474,6 +500,7 @@ def infer_day(
     # sent under another trip id or none (pipeline/events/continuity.py).
     order = continuity.vehicle_order(todo, [p[0] for p in picked], [p[1] for p in picked])
     results: dict[int, tuple[list[Row], Row]] = {}
+    own_spans: dict[int, tuple[float, float]] = {}  # the trip's own bus, relay left out
     for vehicle_key, indexes in order.items():
         prev_end: float | None = None
         for pos, i in enumerate(indexes):
@@ -489,18 +516,20 @@ def infer_day(
             window = continuity.trip_window(trip, margin, prev_end, next_leaves)
             relay = relays[i]
             reports, sources = continuity.reports_for(own, line, window, relay)
-            stop_events, summary, last = _one_trip(
+            stop_events, summary, span = _one_trip(
                 trip, static, reports, sources, timepoints, origin, vehicle_key, n_vehicles,
                 n_dropped, relay, on_request,
             )  # fmt: skip
-            if last is not None:
-                prev_end = last
+            if span is not None:
+                prev_end = span[1]
+                own_spans[i] = span
             results[i] = (stop_events, summary)
 
     if named:
         _stale_pass(
-            todo, picked, results, lines, static, timepoints, origin, named, canceled, on_request
-        )
+            todo, picked, results, lines, static, timepoints, origin, named, canceled, on_request,
+            own_spans,
+        )  # fmt: skip
 
     events: list[Row] = []
     trips_out: list[Row] = []
@@ -522,17 +551,17 @@ def _stale_pass(
     named: dict[str, set[str]],
     canceled: set[str] | frozenset[str],
     on_request: onrequest.OnRequest | None = None,
+    own_spans: dict[int, tuple[float, float]] | None = None,
 ) -> None:
     """Step 6: time the trips no report names from the free reports of a
     bus the trip updates name for them (``pipeline/events/stale.py``).
     Changes ``results`` in place."""
     margin = timedelta(minutes=WINDOW_MIN).total_seconds()
     taken: dict[str, list[tuple[float, float]]] = defaultdict(list)  # vehicle -> spans used
-    for _, summary in results.values():
-        if summary["vehicle_key"] and summary.get("first_report_used"):
-            taken[summary["vehicle_key"]].append(
-                (_epoch(summary["first_report_used"]), _epoch(summary["last_report_used"]))
-            )
+    for i, (_, summary) in results.items():
+        span = (own_spans or {}).get(i)
+        if summary["vehicle_key"] and span is not None:
+            taken[summary["vehicle_key"]].append(span)
         if summary.get("relay_vehicle_key") and summary.get("relay_from"):
             taken[summary["relay_vehicle_key"]].append(
                 (_epoch(summary["relay_from"]), _epoch(summary["relay_to"]))
@@ -637,11 +666,19 @@ def _one_trip(
     n_dropped: int,
     relay: continuity.Relay | None = None,
     on_request: onrequest.OnRequest | None = None,
-) -> tuple[list[Row], Row, float | None]:
-    """Stop events and the trip summary of one trip, and the time of the last
-    report it used (None if it used none)."""
+) -> tuple[list[Row], Row, tuple[float, float] | None]:
+    """Stop events and the trip summary of one trip, and the span (first,
+    last epoch seconds) of the reports of the trip's own bus it used (None if
+    it used none).
+
+    Since ``events/0.10.0`` the relay columns (``relay_vehicle_key``,
+    ``reports_relay``, ``relay_from``, ``relay_to``) count only the relay
+    bus's reports that tracking or the terminal rule used, and the time
+    returned leaves the relay bus's reports out. Before, a relay bus's
+    reports never compared with the shape widened its span, and after an
+    "after" relay its last report closed the window from which the first
+    bus's next trip may borrow, and held the first bus as busy in step 6."""
     counts = Counter(sources[r[0]] for r in reports)
-    relay_times = [r[0] for r in reports if sources[r[0]] == "relay"]
     summary: Row = {
         "trip_id": trip.trip_id,
         "route_id": trip.route_id,
@@ -654,10 +691,10 @@ def _one_trip(
         "reports_borrowed_before": counts["borrowed_before"],
         "reports_borrowed_after": counts["borrowed_after"],
         "reports_borrowed_within": counts["borrowed_within"],
-        "relay_vehicle_key": relay.vehicle_key if relay and relay_times else None,
-        "reports_relay": len(relay_times),
-        "relay_from": _dt(min(relay_times)) if relay_times else None,
-        "relay_to": _dt(max(relay_times)) if relay_times else None,
+        "relay_vehicle_key": None,
+        "reports_relay": 0,
+        "relay_from": None,
+        "relay_to": None,
         "reports_stale_trip_id": counts[stale.SOURCE],
         "stale_trip_id_check": None,
         "problem": None,
@@ -682,11 +719,17 @@ def _one_trip(
         return [], summary, None
     for e in stop_events:
         e["vehicle_key"] = vehicle_key
+    relay_times = [t for t in used if sources.get(t) == "relay"]
+    mine = [t for t in used if sources.get(t) != "relay"]
     summary.update(
         {
+            "relay_vehicle_key": relay.vehicle_key if relay and relay_times else None,
+            "reports_relay": len(relay_times),
+            "relay_from": _dt(min(relay_times)) if relay_times else None,
+            "relay_to": _dt(max(relay_times)) if relay_times else None,
             "reports_used": len(tr.dists),
             "first_report_used": _dt(used[0]) if used else None,
-            "last_report_used": _dt(used[1]) if used else None,
+            "last_report_used": _dt(used[-1]) if used else None,
             "reports_before_start": tr.before_start,
             "reports_after_end": tr.after_end,
             "off_shape_reports": tr.off_shape,
@@ -698,7 +741,7 @@ def _one_trip(
             "skipped_m": round(sum(b - a for a, b in tr.skips), 1),
         }
     )
-    return stop_events, summary, (used[1] if used else None)
+    return stop_events, summary, ((mine[0], mine[-1]) if mine else None)
 
 
 def _point(static: StaticData, stop_rows: list[Row], i: int) -> tuple[float, float] | None:
@@ -746,9 +789,11 @@ def _trip_events(
     ends: tuple[tuple[float, float] | None, tuple[float, float] | None] = (None, None),
     clear: tuple[bool, bool] = (False, False),
     on_request: onrequest.OnRequest | None = None,
-) -> tuple[Track, list[Row], tuple[float, float] | None]:
+) -> tuple[Track, list[Row], list[float]]:
     """Track one trip and time its stops. Also returns the span (first, last
-    epoch seconds) of the reports used, by the track or the terminal rule."""
+    epoch seconds) of the reports used, by the track or the terminal rule;
+    since ``events/0.10.0`` every such time, sorted (empty if none), so the
+    caller can tell which bus each came from."""
     n = len(stop_rows)
     last_sd = placed[-1][0] if placed else None
     if shape is not None:
@@ -801,7 +846,7 @@ def _trip_events(
                 row["report_before"], row["report_after"] = (_dt(x) for x in around)
         row["report_source"] = _pick(found)
         out.append(row)
-    used = [tr.times[0], tr.times[-1]] if tr.times else []
+    used = list(tr.times)
     if sources is not None and n >= 2:
         terminals = ((0, "departure", ends[0], clear[0]), (n - 1, "arrival", ends[1], clear[1]))
         for i, kind, point, ok in terminals:
@@ -821,7 +866,7 @@ def _trip_events(
         path = [r for r in reports if span[0] - 0.001 <= r[0] <= span[1] + 0.001]
         sched = [(_seconds(st["arrival_time"]), _seconds(st["departure_time"])) for st in stop_rows]
         _near_checks(out, shape, path, sources, sched, on_request or set())
-    return tr, out, (min(used), max(used)) if used else None
+    return tr, out, sorted(set(used))
 
 
 def _nearest(

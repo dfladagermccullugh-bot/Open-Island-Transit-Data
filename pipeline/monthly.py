@@ -33,11 +33,11 @@ from pathlib import Path
 from typing import Any
 
 from pipeline import release
-from pipeline.common import asset_of, code_sha, load_json, stamp, utcnow
+from pipeline.common import RELEASE_MANIFESTS, asset_of, code_sha, load_json, stamp, utcnow
 from pipeline.config import PACIFIC, REPO
 from pipeline.stats import share
 
-REPORT_VERSION = "monthly/0.2.0"
+REPORT_VERSION = "monthly/0.3.0"
 GRACE_DAYS = 7
 FEEDS = ("vehiclePositions", "tripUpdates", "serviceAlerts")
 ONTIME_COUNTS = ("scheduled", "observed", "on_time", "early", "late")
@@ -49,8 +49,10 @@ def _load(path: Path) -> Any:
 
 
 def _manifests(data: Path) -> dict[str, dict[str, Any]]:
+    """Each manifest that names Release files (``common.RELEASE_MANIFESTS``;
+    since ``monthly/0.3.0`` also ``agency-alerts``): its days."""
     out = {}
-    for name in ("raw", "parsed", "events"):
+    for name in RELEASE_MANIFESTS:
         m = _load(data / "manifest" / f"{name}.json")
         out[name] = m["days"] if m else {}
     return out
@@ -347,7 +349,9 @@ def build(data: Path, month: str, today: date | None = None) -> dict[str, Any]:
     releases = _releases(data, month)
 
     def _versions(source: dict[str, Any], key: str) -> list[str]:
-        return sorted({v[key] for v in source.values() if v.get(key)})
+        # Only the month's own days (since monthly/0.3.0; before, every
+        # archived day of the manifests).
+        return sorted({v[key] for d, v in source.items() if d.startswith(month) and v.get(key)})
 
     return {
         "report_version": REPORT_VERSION,
@@ -387,7 +391,8 @@ def _pct(x: float | None, digits: int = 1) -> str:
 
 def _pacific(ts: str) -> str:
     t = datetime.fromisoformat(ts).astimezone(PACIFIC)
-    return t.strftime("%-I:%M %p Pacific")
+    # %I and lstrip, not %-I, which works only on Linux (monthly/0.3.0).
+    return t.strftime("%I:%M %p Pacific").lstrip("0")
 
 
 def _long(day: str) -> str:

@@ -193,3 +193,14 @@ def test_the_agency_alerts_manifest_is_indexed(tmp_path):
     assert release.named_files(tmp_path)["parsed-2026-12"] == {
         "agency-alerts-2026-12-03.parquet": {"agency-alerts-2026-12-03-efefefef.parquet"}
     }
+
+
+def test_count_columns_of_the_daily_quality_table_are_integers():
+    """dictionary/0.1.10 (outside review of December 2): eight counts in
+    quality/daily.csv were typed number."""
+    from pipeline.datapackage import INTEGERS
+
+    for column in ("glitch_reports_removed", "unresolved_jumps", "untimed_gap",
+                   "untimed_skipped", "untimed_not_reached", "untimed_no_reports",
+                   "untimed_past_when_first_seen", "untimed_not_near"):  # fmt: skip
+        assert column in INTEGERS

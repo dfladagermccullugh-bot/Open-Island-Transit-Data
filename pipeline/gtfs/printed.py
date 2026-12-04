@@ -45,7 +45,7 @@ from pipeline.gtfs.timepoints import REFERENCE_DIR
 from pipeline.gtfs.zipread import ZipContents
 from pipeline.stats import share
 
-PRINTED_VERSION = "printed/0.1.0"
+PRINTED_VERSION = "printed/0.2.0"
 MATCH_WITHIN_MIN = 10
 EXACT_NOTE_BELOW = 0.95  # scripts/anomaly.py notes a share of exact times below this
 WORST = 20
@@ -67,8 +67,11 @@ def kinds_of(day_type: str) -> list[str]:
     label = day_type.strip().lower()
     if label.startswith("weekday"):
         return ["weekday"]
-    if label.startswith("weekend") or label in ("daily", "every day"):
-        return ["saturday", "sunday"] + (["weekday"] if label != "weekend" else [])
+    if label.startswith("weekend"):
+        # Since printed/0.2.0; before, "weekend AM" also covered weekdays.
+        return ["saturday", "sunday"]
+    if label in ("daily", "every day"):
+        return ["saturday", "sunday", "weekday"]
     return [k for k in ("saturday", "sunday") if label.startswith(k)]
 
 

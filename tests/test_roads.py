@@ -152,6 +152,17 @@ def _vehicles():
              "bearing": br, "speed": sp} for t, a, b, br, sp in drive(EAST, 90)]  # fmt: skip
 
 
+def test_trip_reports_leave_glitches_out():
+    """Since quality/0.13.0: a GPS glitch (a report far off for one moment)
+    is not one of the bus's positions, as in the stop events."""
+    vehicles = _vehicles()
+    spike = {**vehicles[5], "vehicle_ts": vehicles[5]["vehicle_ts"] + timedelta(seconds=10),
+             "lat": vehicles[5]["lat"] + 0.05}  # fmt: skip
+    reports = roads.trip_reports([_track()], [*vehicles, spike])
+    assert len(reports["T1"]) == 21
+    assert all(abs(r[1] - LAT) < 0.01 for r in reports["T1"])
+
+
 def test_skipped_stops_and_the_near_check():
     static, stops = _static()
     tracks = [_track()]

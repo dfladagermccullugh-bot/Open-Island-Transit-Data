@@ -1,5 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
+import pytest
+
 from pipeline.events.validate import feed_agreement, travel_times
 
 T0 = datetime(2026, 11, 19, 22, 0, tzinfo=UTC)
@@ -57,6 +59,24 @@ def test_travel_times_flags_fast_segments_and_ignores_skipped_stretches():
     assert out["fastest"][0]["from"] == "departure 4" and out["fastest"][0]["to"] == "arrival 5"
     # American spelling in what is published, and the distance is still there.
     assert out["fastest"][0]["meters"] == 420 and "metres" not in out["fastest"][0]
+
+
+@pytest.mark.parametrize("status", ["not_near", "on_request"])
+def test_travel_times_treat_stops_left_out_like_skipped_ones(status):
+    """Since validate/0.4.0 (outside review of December 2): a stop whose time
+    was dropped because the bus never came near it (``not_near``), or an
+    on-request stop nobody asked for (``on_request``), is a stretch the bus
+    left out, like ``skipped``: the distance across it is not driven."""
+    left_out = {**ev(3, 3000), "arrival_status": status, "departure_status": status}
+    events = [
+        ev(1, 0, dep=0, first=True),
+        ev(2, 1000, arr=60, dep=70),
+        left_out,
+        ev(4, 9000, arr=120, last=True),  # 7,960 m in 50 s unless the loop is left out
+    ]
+    out = travel_times(events)
+    assert out["across_skipped_stretch"] == 1
+    assert out["over_max_speed"] == 0
 
 
 def _trip(trip, route, shift_s, spread_s=0.0, stops=8):

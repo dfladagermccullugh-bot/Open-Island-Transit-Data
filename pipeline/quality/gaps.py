@@ -37,7 +37,9 @@ import numpy as np
 from pipeline.common import DayFiles
 from pipeline.quality import quiet, roads
 
-GAPS_VERSION = "gaps/0.6.1"  # 0.6.1: model held back (HELD); 0.6.0: "roads"
+# 0.6.2: quiet counts standby answers, roads without glitches; 0.6.1: model held
+# back (HELD); 0.6.0: "roads"
+GAPS_VERSION = "gaps/0.6.2"
 MIN_DAYS = 14
 # Davin, 2026-12-02: the model is not fitted or published until its errors
 # allow for trips lost together on one day or one bus (docs/decisions.md).

@@ -18,6 +18,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 from typing import Any
 
+from pipeline import glitch
 from pipeline.common import Row
 from pipeline.config import PACIFIC
 from pipeline.events.geometry import drop_retraced
@@ -179,13 +180,19 @@ def shape_fit(tracks: list[Row]) -> dict[str, Any]:
     the share lying more than 100 m from it, and the share moving against
     it. Reports before tracking began or after the bus reached the end of
     the shape were never compared with the shape, so they are left out of
-    both the count and the total."""
+    both the count and the total. The total is every report compared with
+    the shape (``reports_used`` plus the two kinds dropped), since
+    ``quality/0.13.0``: it includes reports borrowed from the bus's trips
+    before and after, a relay bus and a stale trip id, as the dropped counts
+    do. Before, it was the trip's own reports less those never compared,
+    which left the borrowed ones out of the total but not out of the
+    counts."""
     by_route: dict[str, Counter[str]] = defaultdict(Counter)
     total: Counter[str] = Counter()
     for t in tracks:
         if t.get("reports_used") is None:  # the trip could not be read
             continue
-        tracked = t["position_reports"] - t["reports_before_start"] - t["reports_after_end"]
+        tracked = t["reports_used"] + t["off_shape_reports"] + t["wrong_direction_reports"]
         for c in (total, by_route[t["route_id"]]):
             c["position_reports"] += t["position_reports"]
             c["tracked"] += tracked
@@ -349,14 +356,25 @@ def prediction_error(predictions: list[Row], events: list[Row]) -> dict[str, Any
 # --- jitter -----------------------------------------------------------------------
 
 
-def jitter(vehicles: list[Row], terminals: list[tuple[float, float]]) -> dict[str, Any]:
+def jitter(
+    vehicles: list[Row],
+    terminals: list[tuple[float, float]],
+    removed: set[tuple[str, datetime]] | None = None,
+) -> dict[str, Any]:
     """Spread of reported positions while a bus stands at a terminal.
 
     A dwell is a run of at least ``DWELL_MIN_REPORTS`` consecutive reports
     from one vehicle, each with speed under ``STATIONARY_MS`` and within
     ``TERMINAL_M`` of a trip's first or last stop, no more than
     ``DWELL_GAP_S`` apart. Jitter is each report's distance from the dwell's
-    median position."""
+    median position.
+
+    Since ``quality/0.13.0`` each report counts once (the vehicles table
+    repeats a report in several rows) and GPS glitches are left out
+    (``removed``, from ``pipeline.glitch.flag``, computed here if not
+    given), as in the stop events."""
+    if removed is None:
+        removed = glitch.flag(vehicles).removed
 
     def near_terminal(lat: float, lon: float) -> bool:
         return any(
@@ -366,14 +384,19 @@ def jitter(vehicles: list[Row], terminals: list[tuple[float, float]]) -> dict[st
             for a, b in terminals
         )
 
-    by_vehicle: dict[str, list[Row]] = defaultdict(list)
+    by_vehicle: dict[str, dict[datetime, Row]] = defaultdict(dict)
     for v in vehicles:
-        if v["vehicle_ts"] is not None and v["lat"] is not None and v["speed"] is not None:
-            by_vehicle[v["vehicle_key"]].append(v)
+        if (
+            v["vehicle_ts"] is not None
+            and v["lat"] is not None
+            and v["speed"] is not None
+            and (v["vehicle_key"], v["vehicle_ts"]) not in removed
+        ):
+            by_vehicle[v["vehicle_key"]].setdefault(v["vehicle_ts"], v)
 
     dwells: list[list[Row]] = []
-    for rows in by_vehicle.values():
-        rows.sort(key=lambda r: r["vehicle_ts"])
+    for reports in by_vehicle.values():
+        rows = [reports[t] for t in sorted(reports)]
         cur: list[Row] = []
         for r in rows:
             still = r["speed"] < STATIONARY_MS and near_terminal(r["lat"], r["lon"])

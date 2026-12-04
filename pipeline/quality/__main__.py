@@ -24,7 +24,7 @@ from typing import Any
 
 import pyarrow.parquet as pq
 
-from pipeline import release
+from pipeline import glitch, release
 from pipeline.canceled import canceled_trips
 from pipeline.columns import QUALITY_HEADLINE as HEADLINE
 from pipeline.common import Budget, DayFiles, budget_note, code_sha, load_json, run_order, write_csv
@@ -159,6 +159,22 @@ def terminals(contents: ZipContents) -> list[tuple[float, float]]:
     )
 
 
+def standby_answers(raw: dict[str, Any], raw_dir: Path, repo: str) -> list[dict]:
+    """The standby collector's answers the archive kept for the day (minutes
+    the main collector missed, ``pipeline/archive/standby.py``), with the
+    raw file's fetch columns; empty if none. Since ``quality/0.13.0`` the
+    quiet-spell check counts them as good answers to our requests: their
+    positions are in the vehicles table already."""
+    name = f"standby-{raw['service_date']}.parquet"
+    if name not in ((raw.get("standby") or {}).get("files") or []):
+        return []
+    entry = next((f for f in raw["files"] if f["name"] == name), None)
+    if entry is None:
+        return []
+    path = release.fetch(raw["release_tag"], repo, name, raw_dir, entry["sha256"])
+    return pq.read_table(path, columns=FETCH_COLUMNS).to_pylist()
+
+
 def event_metrics(
     day: date,
     data: Path,
@@ -191,6 +207,7 @@ def event_metrics(
     tracks = table("trip-tracks")
     out = data / "quality"
     today_ids = {v["vehicle_id"] for v in vehicles if v["vehicle_id"] is not None}
+    removed = glitch.flag(vehicles).removed  # since quality/0.13.0: jitter and roads
     stops = {
         s["stop_id"]: (s.get("stop_name", ""), float(s["stop_lat"]), float(s["stop_lon"]))
         for s in _csv(passio, "stops.txt")
@@ -205,7 +222,7 @@ def event_metrics(
         "assignment": stop_metrics.assignment(vehicles, tracks, static_trip_ids, todays_trip_ids),
         "between_trips": stop_metrics.between_trips(distinct_reports(vehicles), tracks),
         "prediction_error": stop_metrics.prediction_error(predictions, events),
-        "jitter": stop_metrics.jitter(vehicles, terminals(passio)),
+        "jitter": stop_metrics.jitter(vehicles, terminals(passio), removed),
         "missing_vehicles": stop_metrics.missing_vehicles(
             today_ids, previous_vehicles(out, day, files=files)
         ),
@@ -214,7 +231,7 @@ def event_metrics(
     }
     # Since quality/0.11.0: stops buses leave out, and the roads they drive
     # (pipeline/quality/roads.py). Measurement only: no stop is timed here.
-    reports = roads.trip_reports(tracks, vehicles)
+    reports = roads.trip_reports(tracks, vehicles, removed)
     static = StaticData.of(passio)
     metrics["skipped"] = roads.skipped_stops(events, tracks, reports, static, stops)
     metrics["driven"] = roads.driven(tracks, reports, static, {k: v[0] for k, v in stops.items()})
@@ -238,6 +255,7 @@ def compute(
     raw_name = f"raw-{d}.parquet"
     raw_path = release.fetch(raw["release_tag"], repo, raw_name, raw_dir, _sha(raw, raw_name))
     fetches = pq.read_table(raw_path, columns=FETCH_COLUMNS).to_pylist()
+    standby_fetches = standby_answers(raw, raw_dir, repo)
 
     veh_name = f"vehicles-{d}.parquet"
     veh_path = release.fetch(
@@ -322,7 +340,7 @@ def compute(
     )
     m["events"], event_inputs = event_metrics(
         day, data, events_dir or tables_dir, repo, stop_updates, vehicles, passio,
-        ids["trips"], {t.trip_id for t in trips}, files, fetches,
+        ids["trips"], {t.trip_id for t in trips}, files, fetches + standby_fetches,
     )  # fmt: skip
     # A day file written before the day's stop events existed is not
     # complete: the nightly catch-up and the watchdog treat it as

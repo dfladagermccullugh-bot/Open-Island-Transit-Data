@@ -51,7 +51,7 @@ from pipeline.events.routes import ROUTE_COLUMNS
 from pipeline.quality.__main__ import HEADLINE
 from pipeline.tables.build import SPECS
 
-DICTIONARY_VERSION = "dictionary/0.1.9"  # 0.1.9: Island Transit's rider alerts
+DICTIONARY_VERSION = "dictionary/0.1.10"  # 0.1.10: eight counts typed integer
 CODEBOOK = Path(__file__).resolve().parents[1] / "docs" / "codebook.md"
 SITE = "https://islandtransitdata.org/"
 
@@ -92,6 +92,10 @@ INTEGERS = {
     "order", "bytes", "stop_sequence", "passio_stop_times", "trillium_stop_times",
     "trillium_timepoint_stop_times", "nearest_trillium_minus_passio_s", "fetch_id",
     "latency_ms", "http_status", "entity_count",
+    # Since dictionary/0.1.10: counts of quality/daily.csv once typed number.
+    "glitch_reports_removed", "unresolved_jumps", "untimed_gap", "untimed_skipped",
+    "untimed_not_reached", "untimed_no_reports", "untimed_past_when_first_seen",
+    "untimed_not_near",
 }  # fmt: skip
 STRINGS = {
     "passio_version", "passio_basis", "quality_version", "ontime_version", "route_id",

@@ -196,3 +196,52 @@ def test_a_pass_by_the_last_stop_on_the_way_out_is_not_the_arrival():
     assert last["arrival_status"] == "observed" and last["report_source"] == "terminal_own"
     # Not about 290 s, when the bus passed 80 m from S3 on the way out.
     assert last["arrival_time"].timestamp() - T0 > 880
+
+
+# Relays, plan of December 4, 2026, session 3 (outside review of December 2).
+
+
+def test_a_relays_span_is_the_reports_it_actually_used():
+    """``relay_from`` and ``relay_to`` (and ``reports_relay``) count only the
+    relay bus's reports that tracking used. Here V1, the relay, first sends
+    T1's id from 1 km off the route (on its way from the depot): those
+    reports are never compared with the shape and were wrongly counted."""
+    away = [at(t, 3000, north=1000) for t in (-400, -380, -360)]
+    first = drive(-60, 0, 2800, speed=10.0)
+    second = drive(340, 2800, 6000, vehicle="V2", speed=10.0)
+    end = 340 + 20 * len(second)
+    second += [at(end + 20 * k, 6000, vehicle="V2", speed=0.0) for k in range(12)]
+    _, tracks = infer_day(DAY, two_trips_zip(), away + first + second)
+    track = next(x for x in tracks if x["trip_id"] == "T1")
+    assert track["vehicle_key"] == "V2" and track["relay_vehicle_key"] == "V1"
+    assert track["relay_from"] == first[0]["vehicle_ts"]
+    assert track["relay_to"] == first[-1]["vehicle_ts"]
+    assert track["reports_relay"] == len(first)
+
+
+def test_after_a_relay_the_first_bus_is_free_from_its_own_last_report():
+    """V1 drives T1 to 2,800 m and hands it to V2. V1's next trip may borrow
+    its reports from its own last report on T1 on, not from V2's last
+    report: V1 drives back to the start, waits, and leaves on T2 (06:12),
+    whose id it shows only from 2,000 m on, so T2's first departure needs
+    those reports. Before ``events/0.10.0`` V2's last report (06:13) closed
+    that window."""
+    t1 = drive(-60, 0, 2800, speed=10.0)
+    t1 += [at(240 + 20 * k, 2800, speed=0.0) for k in range(10)]  # most reports: chosen
+    relay = drive(460, 2800, 6000, vehicle="V2", speed=10.0)
+    back = [at(440 + 20 * k, 2800 - 300 * k, trip=None, bearing=270.0, speed=15.0)
+            for k in range(10)]  # fmt: skip
+    back += [at(t, 0, trip=None, speed=0.0) for t in range(640, 740, 20)]
+    back += drive(740, 200, 1800, trip=None, speed=10.0)
+    t2 = drive(920, 2000, 6000, trip="T2", speed=10.0)
+    events, tracks = infer_day(DAY, two_trips_zip(second_start=12), t1 + relay + back + t2)
+    track = next(x for x in tracks if x["trip_id"] == "T1")
+    assert track["vehicle_key"] == "V1" and track["relay_vehicle_key"] == "V2"
+    s0 = events_of(events, "T2")["S0"]
+    assert s0["departure_status"] == "observed" and s0["report_source"] == "borrowed_before"
+
+
+def test_a_stop_timed_at_the_relay_buses_nearest_pass_is_the_relay_buses():
+    from pipeline import invariants
+
+    assert "nearest_relay" in invariants.RELAY_SOURCES

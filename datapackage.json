@@ -5,7 +5,7 @@
  "description": "Island Transit's (Whidbey and Camano Islands, Washington) GTFS-Realtime feeds, saved every 20 seconds since November 19, 2026, with daily measures of the feed's quality and on-time figures inferred from vehicle positions.",
  "homepage": "https://islandtransitdata.org/",
  "repository": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data",
- "version": "dictionary/0.1.9",
+ "version": "dictionary/0.1.10",
  "dataFormat": "format/0.2.0",
  "licenses": [
   {
@@ -241,12 +241,12 @@
      },
      {
       "name": "glitch_reports_removed",
-      "type": "number",
+      "type": "integer",
       "description": "Position reports excluded as GPS glitches: a bus jumping somewhere impossible and back (`measurement.glitches` in the day file)"
      },
      {
       "name": "unresolved_jumps",
-      "type": "number",
+      "type": "integer",
       "description": "Impossible jumps that were not excluded, because there was no jump back, or the bus could have made it by driving fast (often a timestamp a few seconds off)"
      },
      {
@@ -286,32 +286,32 @@
      },
      {
       "name": "untimed_gap",
-      "type": "number",
+      "type": "integer",
       "description": "Scheduled timepoint departures untimed for the reason `gap` (a count)"
      },
      {
       "name": "untimed_skipped",
-      "type": "number",
+      "type": "integer",
       "description": "Scheduled timepoint departures untimed for the reason `skipped` (a count)"
      },
      {
       "name": "untimed_not_reached",
-      "type": "number",
+      "type": "integer",
       "description": "Scheduled timepoint departures untimed for the reason `not_reached` (a count)"
      },
      {
       "name": "untimed_no_reports",
-      "type": "number",
+      "type": "integer",
       "description": "Scheduled timepoint departures untimed for the reason `no_reports` (a count)"
      },
      {
       "name": "untimed_past_when_first_seen",
-      "type": "number",
+      "type": "integer",
       "description": "Scheduled timepoint departures untimed for the reason `past_when_first_seen` (a count)"
      },
      {
       "name": "untimed_not_near",
-      "type": "number",
+      "type": "integer",
       "description": "Scheduled timepoint departures untimed for the reason `not_near` (a count)"
      },
      {

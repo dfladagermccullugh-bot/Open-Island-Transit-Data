@@ -167,3 +167,32 @@ def test_pool_ranks_places_and_names_their_pattern():
     assert hill["pattern"] == "dead_spot" and hill["by_hour_band"]["evening"] == 3
     assert p["spells"] == 6 and p["kept_reporting_by_route"] == {"R1": 3}
     assert quiet.pattern(Counter(along_route=1), 1, 1, 1, 1) == "mixed"
+
+
+def test_minutes_the_standby_filled_count_as_answers(tmp_path):
+    """Since quality/0.13.0 (outside review of December 2): the standby
+    collector's answers that the archive kept for minutes the main collector
+    missed are good answers too. The quality stage reads them from the
+    day's standby file and adds them to the main fetches."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    from pipeline.common import sha256_file
+    from pipeline.quality.__main__ import FETCH_COLUMNS, standby_answers
+
+    v = reports("B1", [(t, 20 * t) for t in range(0, 101, 20)] + [(700, 9000)])
+    ev = [event("T1", "MID", 3, 300, "gap", before=100, after=700)]
+    main = [f for f in EVERY_20 if not 100 < (f["requested_at"] - T0).total_seconds() < 400]
+    filled = [{**f, "fetch_id": -k} for k, f in enumerate(fetches(range(120, 400, 60)), 1)]
+    day = "2026-11-24"
+    path = tmp_path / f"standby-{day}.parquet"
+    cols = {c: [f.get(c) for f in filled] for c in FETCH_COLUMNS}
+    pq.write_table(pa.table(cols), path)
+    raw = {"service_date": day, "release_tag": "raw-2026-11",
+           "files": [{"name": path.name, "sha256": sha256_file(path)}],
+           "standby": {"status": "ok", "files": [path.name]}}  # fmt: skip
+    standby = standby_answers(raw, tmp_path, "owner/repo")
+    assert len(standby) == len(filled)
+    q = quiet.measure(ev, [], v + other_bus(), main + standby, STOPS, START)
+    assert q["by_class"]["our_requests"] == 0
+    assert standby_answers({**raw, "standby": {"status": "ok", "files": []}}, tmp_path, "x") == []

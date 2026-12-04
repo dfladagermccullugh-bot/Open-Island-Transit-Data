@@ -440,3 +440,22 @@ def test_an_untimed_departure_carries_the_reports_either_side_of_it():
     assert s3["report_after"] is None
     assert by["S1"]["departure_status"] == "observed"
     assert by["S1"]["report_before"] is None and by["S1"]["report_after"] is None
+
+
+def test_stop_order_keeps_every_useful_state_across_an_unplaced_stop():
+    """Plan of December 4, session 3 (outside review of December 2): a stop
+    left out must not carry only the cheapest earlier state forward. Here
+    stop 1's cheapest place is late on the shape (900 m, say the far side of
+    a loop), stop 2 cannot be placed, and stop 3 lies at 200 m. Carrying
+    only the cheapest state locks stop 3 out; the best placement puts stop 1
+    at 100 m, leaves stop 2 out and places stop 3."""
+    from pipeline.events.infer import order_stops
+
+    placed = order_stops([[(900.0, 5.0), (100.0, 20.0)], [], [(200.0, 5.0)]])
+    assert placed == [(100.0, 20.0), (None, None), (200.0, 5.0)]
+    # When nothing better exists, the cheapest choice is unchanged.
+    assert order_stops([[(100.0, 5.0), (900.0, 20.0)], [], [(200.0, 5.0)]]) == [
+        (100.0, 5.0),
+        (None, None),
+        (200.0, 5.0),
+    ]

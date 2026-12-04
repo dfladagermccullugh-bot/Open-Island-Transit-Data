@@ -49,6 +49,7 @@ import csv
 import json
 import random
 import sys
+from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from collections.abc import Sequence
 from datetime import date, datetime, timedelta
@@ -148,7 +149,11 @@ def _shift_to(
         return None
 
     def at(delta: float) -> float:
-        return sum(lo <= x + delta <= hi for x in xs) / len(xs)
+        # Deviations with lo <= x + delta <= hi, by binary search on the same
+        # sum x + delta (which grows with x), so the count is exactly the
+        # linear one's.
+        key = lambda x: x + delta  # noqa: E731
+        return (bisect_right(xs, hi, key=key) - bisect_left(xs, lo, key=key)) / len(xs)
 
     # The share is highest at some shift and falls on either side of it.
     # Find that shift by scanning (to the nearest 10 seconds), then search

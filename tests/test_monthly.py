@@ -246,3 +246,44 @@ def test_a_route_without_a_number_has_an_empty_short_name_not_a_missing_one(tmp_
     r = monthly.build(tmp_path, "2026-11", date(2026, 12, 1))
     assert r["ontime"]["by_route"]["shuttle"]["short_name"] == ""
     assert "| Base Shuttle |" in monthly.markdown(r)
+
+
+# monthly/0.3.0 (plan of December 4, 2026, session 3; outside review of December 2).
+
+
+def test_the_versions_line_names_only_the_months_own_days(tmp_path):
+    make_branch(tmp_path, ["2026-11-29", "2026-11-30", "2026-12-01"])
+    parsed = json.loads((tmp_path / "manifest/parsed.json").read_text())
+    parsed["days"]["2026-12-01"]["tables_version"] = "tables/0.2.0"
+    write(tmp_path / "manifest/parsed.json", parsed)
+    events = {"days": {"2026-11-30": {"events_version": "events/0.9.0", "files": []},
+                       "2026-12-01": {"events_version": "events/0.10.0", "files": []}}}  # fmt: skip
+    write(tmp_path / "manifest/events.json", events)
+    r = monthly.build(tmp_path, "2026-11", today=date(2026, 12, 9))
+    assert r["versions"]["tables"] == ["tables/0.1.0"]
+    assert r["versions"]["events"] == ["events/0.9.0"]
+
+
+def test_the_checksums_list_the_parsed_rider_alerts(tmp_path):
+    make_branch(tmp_path, ["2026-12-03"])
+    write(
+        tmp_path / "manifest/agency-alerts.json",
+        {
+            "days": {
+                "2026-12-03": {
+                    "release_tag": "parsed-2026-12",
+                    "files": [
+                        {"name": "agency-alerts-2026-12-03.parquet", "bytes": 9, "sha256": "c" * 64}
+                    ],
+                }
+            }
+        },
+    )
+    sums = monthly.checksums(tmp_path, "2026-12")
+    assert [f["name"] for f in sums["parsed-2026-12"]] == [
+        "agency-alerts-2026-12-03.parquet", "vehicles-2026-12-03.parquet"]  # fmt: skip
+
+
+def test_pacific_clock_times_have_no_leading_zero():
+    assert monthly._pacific("2026-11-24T17:05:00+00:00") == "9:05 AM Pacific"
+    assert monthly._pacific("2026-11-24T20:30:00+00:00") == "12:30 PM Pacific"

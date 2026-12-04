@@ -32,7 +32,8 @@ from pipeline.common import Row
 from pipeline.events.infer import STOP_RADIUS_M
 from pipeline.stats import quantile, share
 
-VALIDATE_VERSION = "validate/0.3.0"  # 0.3.0: trip offsets
+# 0.4.0: travel times skip not_near and on_request; 0.3.0: trip offsets
+VALIDATE_VERSION = "validate/0.4.0"
 TOLERANCE_S = 30.0
 MAX_SEGMENT_MS = 35.0  # 126 km/h
 OFFSET_MIN_STOPS = 4
@@ -108,6 +109,9 @@ def feed_agreement(events: list[Row], vehicles: list[Row]) -> dict[str, Any]:
     }
 
 
+LEFT_OUT = frozenset({"skipped", "not_near", "on_request"})  # travel_times
+
+
 def travel_times(events: list[Row]) -> dict[str, Any]:
     by_trip: dict[str, list[Row]] = defaultdict(list)
     for e in events:
@@ -121,7 +125,10 @@ def travel_times(events: list[Row]) -> dict[str, Any]:
         times: list[tuple[datetime, float, bool, Row, str]] = []
         skip = False
         for r in rows:
-            skip = skip or "skipped" in (r["arrival_status"], r["departure_status"])
+            # A stretch the bus left out: skipped, or since validate/0.4.0 a
+            # time dropped because the bus never came near (not_near) or an
+            # on-request stop nobody asked for (on_request).
+            skip = skip or bool(LEFT_OUT & {r["arrival_status"], r["departure_status"]})
             for kind, offset in (("arrival", -STOP_RADIUS_M), ("departure", STOP_RADIUS_M)):
                 t = r[f"{kind}_time"]
                 if t is not None and r["stop_distance_m"] is not None:

@@ -99,10 +99,12 @@ from pipeline.config import COLLECTION_START, REPO
 from pipeline.events.routes import COUNTS, WINDOW_DAYS, window_of
 from pipeline.stats import quantile, share
 
-GATE_VERSION = "gate/0.2.0"  # 0.2.0: statuses not_near and on_request
+# 0.3.0: nearest_relay is a relay source (I10); 0.2.0: statuses not_near and on_request
+GATE_VERSION = "gate/0.3.0"
 LOCK = Path(__file__).with_name("versions.lock.json")
 TOLERANCE_S = 30.0  # I10: a report may time one trip's end and the next one's start
-RELAY_SOURCES = frozenset({"relay", "terminal_relay"})  # I10: timed by a relay vehicle
+# I10: timed by a relay vehicle (nearest_relay since gate/0.3.0)
+RELAY_SOURCES = frozenset({"relay", "terminal_relay", "nearest_relay"})
 MAX_DEVIATION_S = 7200.0  # I10
 STATUSES = {
     "observed",

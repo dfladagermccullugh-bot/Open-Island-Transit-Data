@@ -53,7 +53,7 @@
    "hash": "7745daf37b4e005c3bb2c95007eab6d70176ebefcf7e1818ee2dc6942e2e0aed"
   },
   "printed": {
-   "version": "printed/0.1.0",
+   "version": "printed/0.2.0",
    "constant": "pipeline/gtfs/printed.py::PRINTED_VERSION",
    "sources": [
     "pipeline/gtfs/printed.py",
@@ -61,7 +61,7 @@
     "pipeline/gtfs/schedule.py::active_services",
     "pipeline/stats.py::share"
    ],
-   "hash": "fe0596ffb45489ace3a54c0521882b9aa2d1f232c9cbda67aaa4cf9d027aea98"
+   "hash": "49b0ee335f73c64872849b3f3569172408fed31eeaecfdf821b5598b693e6d8e"
   },
   "pin": {
    "version": "pin/0.2.0",
@@ -73,7 +73,7 @@
    "hash": "bc9e67031b19d343e47595b3abf766b3678a2aec26446d16d19233453c39bddb"
   },
   "events": {
-   "version": "events/0.9.0",
+   "version": "events/0.10.0",
    "constant": "pipeline/events/infer.py::EVENTS_VERSION",
    "sources": [
     "pipeline/events/infer.py",
@@ -95,7 +95,7 @@
     "pipeline/canceled.py",
     "pipeline/gtfs/holidays.py"
    ],
-   "hash": "7a0a48953e5ae73eb253d1cfb5c6cf3ff1918cb417911378935914e0451c20a3"
+   "hash": "c2ebce09650c011aed9faf557b375bc80a941fc1f4c25104a91bbf4324795f0b"
   },
   "ontime": {
    "version": "ontime/0.9.0",
@@ -108,14 +108,14 @@
    "hash": "66370177caf3680a8c510a582da45ef656d3f7d72166f4f9bdf6303bd8b8c7b6"
   },
   "validate": {
-   "version": "validate/0.3.0",
+   "version": "validate/0.4.0",
    "constant": "pipeline/events/validate.py::VALIDATE_VERSION",
    "sources": [
     "pipeline/events/validate.py",
     "pipeline/stats.py",
     "pipeline/events/infer.py::STOP_RADIUS_M"
    ],
-   "hash": "bb0beb3f12e5a23f574ae0a9d544a301f32924a3d6794f15dafb7c205b3ad133"
+   "hash": "042c4a9532123d8d3a50502da5d55c4aad134a3b30001c2355edc3036666fdc5"
   },
   "routes": {
    "version": "routes/0.2.0",
@@ -137,7 +137,7 @@
    "hash": "1c9ae40195076e09f9246adaf9ceb131a8e5ff0a544cec8d5b8e7ab71b3fbdb0"
   },
   "quality": {
-   "version": "quality/0.12.0",
+   "version": "quality/0.13.0",
    "constant": "pipeline/quality/metrics.py::QUALITY_VERSION",
    "sources": [
     "pipeline/quality/metrics.py",
@@ -173,10 +173,10 @@
     "pipeline/events/infer.py::NEAR_STOP_M",
     "pipeline/events/infer.py::MAX_GAP_S"
    ],
-   "hash": "e81c080b860ffc93e5fe136ac8fb49f3e326dfa6bf4eeec1eeb84c1354c8fff5"
+   "hash": "a51e47f039316ce186e2459d7cd6e13b968e337007f6496530adb9f9ffcce113"
   },
   "gaps": {
-   "version": "gaps/0.6.1",
+   "version": "gaps/0.6.2",
    "constant": "pipeline/quality/gaps.py::GAPS_VERSION",
    "sources": [
     "pipeline/quality/gaps.py",
@@ -188,16 +188,16 @@
     "pipeline/events/infer.py::MAX_SPEED_MS",
     "pipeline/events/infer.py::MOVING_MS"
    ],
-   "hash": "12fc0fc2e30a87cf6937e7f245c7c73b97e77a693004dad587aa6de632b24402"
+   "hash": "d2cc9722160463b2b0c793e9d1a741e7f94f10dc87c476686a720a214dc42b7b"
   },
   "monthly": {
-   "version": "monthly/0.2.0",
+   "version": "monthly/0.3.0",
    "constant": "pipeline/monthly.py::REPORT_VERSION",
    "sources": [
     "pipeline/monthly.py",
     "pipeline/stats.py"
    ],
-   "hash": "bb3e32ab16df08dcbc678cb8ec80a4304eea98a104fa994a06974f01dd25aa9a"
+   "hash": "d5ed13e3175664ed65d2a20db4416e9492ae11b532ecfcbbb58e1ff48e4e8157"
   },
   "format": {
    "version": "format/0.2.0",
@@ -209,12 +209,12 @@
    "hash": "88774869ecf393f53bd511fd3f6a9ca40d51b8f1e205383ac783a68baa529941"
   },
   "dictionary": {
-   "version": "dictionary/0.1.9",
+   "version": "dictionary/0.1.10",
    "constant": "pipeline/datapackage.py::DICTIONARY_VERSION",
    "sources": [
     "pipeline/datapackage.py"
    ],
-   "hash": "e7a77c92d50dad5935c1dc46223c94878472c00e869202b6846a19bd99801ff3"
+   "hash": "cdff83cf319edaa62cf7ce44167063673194733786b3c582122b35fa57b09911"
   },
   "periods": {
    "version": "periods/0.5.0",
@@ -233,7 +233,7 @@
     "pipeline/stats.py",
     "pipeline/gtfs/holidays.py"
    ],
-   "hash": "237326d26e8ebc7fbf1f68f951cdc0c2e259a3a4733bea4e2e0d6be87fd1f53c"
+   "hash": "8ed8f1ce750a8b518415bd961085d14c4a9be007436a32b214c803ee815ec5a8"
   },
   "feedcheck": {
    "version": "feedcheck/0.1.0",

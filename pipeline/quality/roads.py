@@ -68,6 +68,7 @@ from typing import Any
 
 import numpy as np
 
+from pipeline import glitch
 from pipeline.common import Row
 from pipeline.events.geometry import _KX, _KY, Shape, to_xy
 from pipeline.events.infer import MAX_GAP_S, MAX_SPEED_MS, MOVING_MS, NEAR_STOP_M, StaticData
@@ -445,13 +446,22 @@ def _epoch(t: datetime | None) -> float | None:
     return t.timestamp() if t is not None else None
 
 
-def trip_reports(tracks: list[Row], vehicles: list[Row]) -> dict[str, list[tuple]]:
+def trip_reports(
+    tracks: list[Row], vehicles: list[Row], removed: set[tuple[str, datetime]] | None = None
+) -> dict[str, list[tuple]]:
     """trip id -> the positions of the bus tracking followed on the trip,
     from the first to the last report it used (the relay bus during a
-    relay): (epoch seconds, lat, lon, bearing, speed), sorted, one per time."""
+    relay): (epoch seconds, lat, lon, bearing, speed), sorted, one per time.
+    GPS glitches are left out since ``quality/0.13.0`` (``removed``, from
+    ``pipeline.glitch.flag``, computed here if not given), as in the stop
+    events."""
+    if removed is None:
+        removed = glitch.flag(vehicles).removed
     per_bus: dict[str, dict[float, tuple]] = defaultdict(dict)
     for v in vehicles:
         if v["vehicle_key"] and v["vehicle_ts"] is not None and v["lat"] is not None:
+            if (v["vehicle_key"], v["vehicle_ts"]) in removed:
+                continue
             t = v["vehicle_ts"].timestamp()
             row = (t, v["lat"], v["lon"], v["bearing"], v["speed"])
             per_bus[v["vehicle_key"]].setdefault(t, row)
