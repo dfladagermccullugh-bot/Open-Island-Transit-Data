@@ -129,7 +129,7 @@
      {
       "name": "off_shape_share",
       "type": "number",
-      "description": "Position reports more than 100 meters (about 330 feet) from the trip's shape, divided by the reports tracked along it",
+      "description": "Position reports more than 100 meters (about 330 feet) from the trip's shape, divided by every report compared with it (used, off the shape, or moving against it), borrowed and relay reports included",
       "unit": "fraction from 0 to 1"
      },
      {

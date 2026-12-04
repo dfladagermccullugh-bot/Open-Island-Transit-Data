@@ -351,7 +351,7 @@ into `quality/roads.json` and `roads` in `quality/gaps.json` by
 | Position age | Fetch time minus vehicle timestamp: median and 95th percentile |
 | Impossible jumps | Consecutive positions from one vehicle implying more than 130 km/h (about 80 mph) |
 | GPS glitches | Positions removed before tracking because the bus would have had to jump somewhere and back faster than 130 km/h (section 3, step 2), and impossible jumps that were kept because there was no jump back (unresolved) |
-| Off-route positions | Positions more than 100 meters (about 330 feet) from the trip's shape, divided by the positions tracked along that shape |
+| Off-route positions | Positions more than 100 meters (about 330 feet) from the trip's shape, divided by every position compared with that shape. Those include positions borrowed from the bus's trips before and after, and from a relay bus |
 | Jitter | Displacement while the bus is stationary at a terminal: 95th percentile, meters |
 | Clock anomalies | Vehicle timestamps in the future or going backwards |
 | Prediction error | Predicted minus inferred actual arrival at 1, 2, 5, 10, 15 and 30 minutes ahead: bias, median miss (median absolute error), mean absolute error, share within 60 s, and the number off by more than 30 minutes |
@@ -395,7 +395,8 @@ than 120 seconds apart. Each report moves slower than 0.5 m/s (about 1 mph)
 and lies within 150 meters (about 490 feet) of a trip's first or last
 stop. Jitter is the
 distance of each report from the median position of its dwell. Speed is
-whatever the vehicle itself reports.
+whatever the vehicle itself reports. Each report counts once, and GPS
+glitches are excluded, as in the stop times.
 
 ### Data that doesn't match up (processing error)
 
@@ -485,8 +486,10 @@ them about 21 km (13 miles) too long. We report the meters removed as a
 processing error.
 
 A stop that cannot be placed in order within 150 meters of the shape is
-marked `unplaced` and gets no time. Each placed stop's distance from the
-shape is written beside it.
+marked `unplaced` and gets no time. The search weighs every way of placing
+the stops, including those that leave one out, so leaving out one stop never
+pushes later stops out of order. Each placed stop's distance from the shape
+is written beside it.
 
 ### Step 2: Remove GPS glitches
 
@@ -584,7 +587,10 @@ The first bus's positions under the trip's ID must end no more than 5
 minutes before the second bus's begin, and within 300 meters (about 1,000
 feet) of where they begin. A second bus
 that shows the trip's ID while the first is still driving it is showing the
-wrong ID, and we exclude it.
+wrong ID, and we exclude it. The trip records list the relay bus, and the
+span of its positions, only when tracking used at least one of them. The
+first bus is free for its next trip from its own last position on the trip,
+not the relay bus's.
 
 **Measured November 19 to 25, 2026.** There were two relays, both before the
 trip's first departure, so no stop time came from them.
@@ -968,7 +974,9 @@ departures agreed. The first report naming the next stop came a median of
 
 For check 3, consider our times along a trip, from the departure at one stop
 to the arrival at the next. They must never run backwards or imply a speed
-above 35 m/s (about 78 mph). We don't measure segments across a skipped stretch. On
+above 35 m/s (about 78 mph). We don't measure segments across a stretch the
+bus left out: a skipped stop, a stop it never came near, or an on-request
+stop nobody asked for. On
 November 19, 2026, none ran backwards, and 29 of 5,919 went faster than
 35 m/s. Every one of those fell within a single 16 to 40 second gap between
 reports on a fast road. There the projection can jump ahead as far as the

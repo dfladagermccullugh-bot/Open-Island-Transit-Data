@@ -1159,7 +1159,7 @@ from the day files.
 | `impossible_jumps` | Consecutive reports of one vehicle implying more than 130 km/h (about 80 mph) |
 | `timepoint_coverage` | Share of scheduled timepoint events with an inferred time |
 | `stop_coverage` | Share of scheduled stop events at every stop, not only timepoints, with an inferred time |
-| `off_shape_share` | Position reports more than 100 meters (about 330 feet) from the trip's shape, divided by the reports tracked along it |
+| `off_shape_share` | Position reports more than 100 meters (about 330 feet) from the trip's shape, divided by every report compared with it (used, off the shape, or moving against it), borrowed and relay reports included |
 | `prediction_mae_s_5min` | Mean absolute error of arrival predictions published 5 minutes ahead, in seconds |
 | `prediction_median_abs_s_5min` | The median absolute error of those predictions, in seconds |
 | `prediction_over_30min_share_5min` | Share of those predictions off by more than 30 minutes |

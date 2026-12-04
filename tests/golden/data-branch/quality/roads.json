@@ -1,5 +1,5 @@
 {
- "gaps_version": "gaps/0.6.1",
+ "gaps_version": "gaps/0.6.2",
  "days": [
   "2026-11-24",
   "2026-11-25"
@@ -7,40 +7,7 @@
  "skipped_stops": {
   "stop_events_skipped": 0,
   "timepoint_departures_skipped": 0,
-  "rows": [
-   {
-    "route_id": "R1",
-    "route": "1",
-    "stop_id": "S1",
-    "stop_name": "Old Depot",
-    "is_timepoint": false,
-    "tracked": 7,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 6,
-    "came_near_share": 0.8571,
-    "skipped_came_near": 0,
-    "timed_not_near": 1,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 0,
-    "days_tracked": 2,
-    "by_day": {
-     "2026-11-24": [
-      0,
-      3
-     ],
-     "2026-11-25": [
-      0,
-      4
-     ]
-    },
-    "trips_skipped": {},
-    "shape_class_at_stop": {
-     "driven": 7
-    }
-   }
-  ]
+  "rows": []
  },
  "routes": [
   {
@@ -74,11 +41,7 @@
     }
    ],
    "off_shape_places": [],
-   "off_shape_scattered": {
-    "places": 1,
-    "positions": 3,
-    "trips": 1
-   }
+   "off_shape_scattered": {}
   }
  ],
  "params": {

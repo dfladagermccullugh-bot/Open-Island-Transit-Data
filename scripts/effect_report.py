@@ -6,7 +6,9 @@ Both folders are replays written by ``scripts/rehearse_nightly.py --replay``
 with the same ``--now``: ``data-branch/`` and ``releases/<tag>/``. The report
 gives, before and after:
 
-1. the headline figures of ``ontime/recent.json``;
+1. the headline figures of ``ontime/recent.json``, and those of the home
+   page's window in ``ontime/headline.json`` (``current``: the shares, the
+   ranges and the untimed departures by reason);
 2. each day's on-time and quality figures that moved;
 3. how often a stop's moment was observed, by first, middle and last stop,
    and the count of each status (from the stop-event files);
@@ -117,6 +119,29 @@ def positions(root: Path) -> tuple[Counter, Counter]:
     return seen, status
 
 
+def headline_rows(a: dict[str, Any], b: dict[str, Any]) -> list[tuple[str, Any, Any]]:
+    """(figure, before, after) for the window of ``ontime/headline.json``."""
+
+    def get(d: dict[str, Any], *path: str) -> Any:
+        for k in path:
+            d = d.get(k) if isinstance(d, dict) else None  # type: ignore[assignment]
+        return d
+
+    paths = [
+        ("scheduled",), ("observed",), ("observed_share",), ("on_time",),
+        ("on_time_share_of_observed",),
+        ("on_time_share_interval95", "low"), ("on_time_share_interval95", "high"),
+        ("adjusted", "value"), ("adjusted", "interval95", "low"),
+        ("adjusted", "interval95", "high"), ("bounds", "low"), ("bounds", "high"),
+        ("untimed", "departures"),
+    ]  # fmt: skip
+    reasons = sorted(
+        set(get(a, "untimed", "by_reason") or {}) | set(get(b, "untimed", "by_reason") or {})
+    )
+    paths += [("untimed", "by_reason", r) for r in reasons]
+    return [(" ".join(p), get(a, *p), get(b, *p)) for p in paths]
+
+
 def report(base: Path, new: Path) -> str:
     lines = [f"Effect report: {base.name} -> {new.name}", ""]
     a = _json(base / "data-branch" / "ontime" / "recent.json") or {}
@@ -128,6 +153,15 @@ def report(base: Path, new: Path) -> str:
         ["figure", "before", "after", "change"],
         [[k, ao.get(k), bo.get(k), _change(ao.get(k), bo.get(k))] for k in HEADLINE],
     )
+
+    ha = (_json(base / "data-branch" / "ontime" / "headline.json") or {}).get("current") or {}
+    hb = (_json(new / "data-branch" / "ontime" / "headline.json") or {}).get("current") or {}
+    if ha or hb:
+        lines += ["", f"Home page window ({hb.get('days')} days, ontime/headline.json)", ""]
+        lines += table(
+            ["figure", "before", "after", "change"],
+            [[k, x, y, _change(x, y)] for k, x, y in headline_rows(ha, hb)],
+        )
 
     rows = []
     for name, cols in (("ontime", ONTIME), ("quality", QUALITY)):
