@@ -70,16 +70,16 @@ import numpy as np
 
 from pipeline.common import Row
 from pipeline.events.geometry import _KX, _KY, Shape, to_xy
-from pipeline.events.infer import MAX_SPEED_MS, MOVING_MS, StaticData
+from pipeline.events.infer import MAX_GAP_S, MAX_SPEED_MS, MOVING_MS, NEAR_STOP_M, StaticData
 from pipeline.geo import meters_between
 from pipeline.stats import share
 
 BIN_M = 100.0  # the shape is cut into bins this long
 NEAR_M = 50.0  # a position this close to the shape is on it
-STOP_NEAR_M = 100.0  # the bus came this close to a stop's place on the shape: it passed the stop
+STOP_NEAR_M = NEAR_STOP_M  # the bus came this close to a stop's place on the shape: it passed
 SAME_DEG = 60.0  # bearing this close to the shape's heading: driving the shape's way
 OTHER_WAY_DEG = 120.0  # bearing this far from it: driving the other way
-PAIR_S = 120.0  # two reports further apart than this leave the stretch between unseen
+PAIR_S = MAX_GAP_S  # two reports further apart than this leave the stretch between unseen
 PATH_RATIO = 1.5  # along the shape at most this times the straight line ...
 PATH_SLACK_M = 100.0  # ... plus this, and at most MAX_SPEED_MS times the time plus this
 OFF_M = 100.0  # a position farther than this from the trip's shape is off it

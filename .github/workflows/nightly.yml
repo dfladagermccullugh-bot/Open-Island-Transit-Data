@@ -276,6 +276,13 @@ jobs:
         if: always()
         run: scripts/publish_data.sh data-staging "After index:"
 
+      # A run that found no new day and rebuilt nothing changes no file but
+      # the gate's report: it then makes no gate commit, promotes nothing and
+      # starts no Site run. The gate and the ping below still run.
+      - name: Check whether anything is new
+        if: always()
+        run: scripts/nothing_new.sh
+
       - name: Validate the published tables against datapackage.json
         id: frictionless
         if: always()
@@ -307,11 +314,11 @@ jobs:
             "${extra[@]}"
           echo "code=$?" >> "$GITHUB_OUTPUT"
       - name: Record the gate's report on data-staging
-        if: always()
+        if: always() && env.NOTHING_NEW != '1'
         run: scripts/publish_data.sh data-staging "Gate:"
       - name: Move data to the checked commit
         id: promote
-        if: always() && steps.gate.outputs.code == '0'
+        if: always() && steps.gate.outputs.code == '0' && env.NOTHING_NEW != '1'
         run: scripts/promote_data.sh
       # Release files that neither the new data commit nor the one before it
       # (which the live site was built from) names; raw releases are never
@@ -341,7 +348,7 @@ jobs:
             work/events/*
 
       - name: Redeploy the site with the new data
-        if: always() && env.PROMOTED == '1'
+        if: always() && env.PROMOTED == '1' && env.NOTHING_NEW != '1'
         run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
 
       - name: Tell the outside monitor how the run ended

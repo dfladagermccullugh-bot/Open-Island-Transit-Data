@@ -29,6 +29,7 @@ from functools import partial
 from typing import Any
 
 from pipeline.common import Row
+from pipeline.events.infer import STOP_RADIUS_M
 from pipeline.stats import quantile, share
 
 VALIDATE_VERSION = "validate/0.3.0"  # 0.3.0: trip offsets
@@ -121,7 +122,7 @@ def travel_times(events: list[Row]) -> dict[str, Any]:
         skip = False
         for r in rows:
             skip = skip or "skipped" in (r["arrival_status"], r["departure_status"])
-            for kind, offset in (("arrival", -40.0), ("departure", 40.0)):
+            for kind, offset in (("arrival", -STOP_RADIUS_M), ("departure", STOP_RADIUS_M)):
                 t = r[f"{kind}_time"]
                 if t is not None and r["stop_distance_m"] is not None:
                     times.append((t, r["stop_distance_m"] + offset, skip, r, kind))

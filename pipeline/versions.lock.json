@@ -112,9 +112,10 @@
    "constant": "pipeline/events/validate.py::VALIDATE_VERSION",
    "sources": [
     "pipeline/events/validate.py",
-    "pipeline/stats.py"
+    "pipeline/stats.py",
+    "pipeline/events/infer.py::STOP_RADIUS_M"
    ],
-   "hash": "fefdd8c50140dbe9338e6007f23a56295ed24dd71b4e09ffa875cb502780baa3"
+   "hash": "bb0beb3f12e5a23f574ae0a9d544a301f32924a3d6794f15dafb7c205b3ad133"
   },
   "routes": {
    "version": "routes/0.2.0",
@@ -168,9 +169,11 @@
     "pipeline/events/ontime.py::POSITIONS",
     "pipeline/events/ontime.py::not_requested",
     "pipeline/events/ontime.py::position",
-    "pipeline/events/ontime.py::reason_counts"
+    "pipeline/events/ontime.py::reason_counts",
+    "pipeline/events/infer.py::NEAR_STOP_M",
+    "pipeline/events/infer.py::MAX_GAP_S"
    ],
-   "hash": "4ac9cfc95423d3e30bcf6beac3653bc0dfaf9a77228d31b8a391bc939db9c56e"
+   "hash": "e81c080b860ffc93e5fe136ac8fb49f3e326dfa6bf4eeec1eeb84c1354c8fff5"
   },
   "gaps": {
    "version": "gaps/0.6.1",
@@ -179,9 +182,13 @@
     "pipeline/quality/gaps.py",
     "pipeline/stats.py",
     "pipeline/quality/quiet.py",
-    "pipeline/quality/roads.py"
+    "pipeline/quality/roads.py",
+    "pipeline/events/infer.py::NEAR_STOP_M",
+    "pipeline/events/infer.py::MAX_GAP_S",
+    "pipeline/events/infer.py::MAX_SPEED_MS",
+    "pipeline/events/infer.py::MOVING_MS"
    ],
-   "hash": "8e0351fa59f80295ae54a2ac7fea60883edc5ff3d7be5c5f858436e1f573bd19"
+   "hash": "12fc0fc2e30a87cf6937e7f245c7c73b97e77a693004dad587aa6de632b24402"
   },
   "monthly": {
    "version": "monthly/0.2.0",

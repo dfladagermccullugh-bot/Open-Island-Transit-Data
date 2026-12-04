@@ -142,3 +142,42 @@ def test_promotion_refuses_a_non_fast_forward(tmp_path: Path, remote: Path) -> N
     done = run("promote_data.sh", cwd=work, remote=remote, env_file=env_file)
     assert done.returncode == 1 and "not an ancestor" in done.stderr
     assert tip(remote, "data") == hand
+
+
+def nothing_new(work: Path, data_base: str | None) -> tuple[str, str]:
+    """Run scripts/nothing_new.sh in ``work``; return its output and $GITHUB_ENV."""
+    env_file = work / "env-nothing-new"
+    env_file.write_text("")
+    env = {**os.environ, "GITHUB_ENV": str(env_file)}
+    env.pop("DATA_BASE", None)
+    if data_base is not None:
+        env["DATA_BASE"] = data_base
+    done = subprocess.run(["bash", str(SCRIPTS / "nothing_new.sh")], cwd=work, env=env,
+                          capture_output=True, text=True)  # fmt: skip
+    assert done.returncode == 0, done.stderr
+    return done.stdout, env_file.read_text()
+
+
+def commit_file(repo: Path, rel: str, text: str) -> str:
+    (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+    (repo / rel).write_text(text)
+    git("add", "-A", cwd=repo)
+    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", rel, cwd=repo)
+    return git("rev-parse", "HEAD", cwd=repo)
+
+
+def test_a_run_that_changed_only_the_gate_report_is_nothing_new(tmp_path: Path):
+    work = tmp_path / "run"
+    repo = work / "data-branch"
+    repo.mkdir(parents=True)
+    git("init", "-q", "-b", "data-staging", str(repo), cwd=tmp_path)
+    base = commit_file(repo, "ontime/headline.json", "{}")
+    commit_file(repo, "checks/gate.json", '{"ran_at": "later"}')
+    out, env = nothing_new(work, base)
+    assert env == "NOTHING_NEW=1\n" and "nothing new" in out
+    # A new day file: the run is new, and the job promotes as before.
+    commit_file(repo, "ontime/days/2026-12-04.json", "{}")
+    out, env = nothing_new(work, base)
+    assert env == "" and "new files" in out
+    # No data commit to compare with (an empty data branch): new.
+    assert nothing_new(work, None)[1] == ""
