@@ -1,7 +1,7 @@
 {
  "service_date": "2026-11-22",
- "quality_version": "quality/0.12.0",
- "computed_at": "2026-11-29T05:42:28+00:00",
+ "quality_version": "quality/0.13.0",
+ "computed_at": "2026-12-04T22:37:22+00:00",
  "scheduled_service": {
   "trips": 168,
   "trips_ended_before_collection": 0,
@@ -1790,7 +1790,7 @@
   }
  },
  "events": {
-  "events_version": "events/0.9.0",
+  "events_version": "events/0.10.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 1261,
@@ -1972,11 +1972,11 @@
   },
   "shape_fit": {
    "position_reports": 19860,
-   "tracked_reports": 16978,
+   "tracked_reports": 19687,
    "off_shape": 640,
-   "off_shape_share": 0.037696,
+   "off_shape_share": 0.032509,
    "wrong_direction": 72,
-   "wrong_direction_share": 0.004241,
+   "wrong_direction_share": 0.003657,
    "threshold_m": 100,
    "trips_skipping_part_of_shape": 30,
    "skipped_km": 192.7,
@@ -1990,91 +1990,91 @@
    "by_route": {
     "6737": {
      "position_reports": 1400,
-     "tracked_reports": 1161,
+     "tracked_reports": 1478,
      "off_shape": 102,
-     "off_shape_share": 0.087855,
+     "off_shape_share": 0.069012,
      "wrong_direction": 5,
-     "wrong_direction_share": 0.004307
+     "wrong_direction_share": 0.003383
     },
     "6744": {
      "position_reports": 2062,
-     "tracked_reports": 1819,
+     "tracked_reports": 2045,
      "off_shape": 66,
-     "off_shape_share": 0.036284,
+     "off_shape_share": 0.032274,
      "wrong_direction": 8,
-     "wrong_direction_share": 0.004398
+     "wrong_direction_share": 0.003912
     },
     "7913": {
      "position_reports": 582,
-     "tracked_reports": 112,
+     "tracked_reports": 584,
      "off_shape": 23,
-     "off_shape_share": 0.205357,
+     "off_shape_share": 0.039384,
      "wrong_direction": 6,
-     "wrong_direction_share": 0.053571
+     "wrong_direction_share": 0.010274
     },
     "7914": {
      "position_reports": 1292,
-     "tracked_reports": 883,
+     "tracked_reports": 1171,
      "off_shape": 91,
-     "off_shape_share": 0.103058,
+     "off_shape_share": 0.077711,
      "wrong_direction": 4,
-     "wrong_direction_share": 0.00453
+     "wrong_direction_share": 0.003416
     },
     "7915": {
      "position_reports": 1004,
-     "tracked_reports": 595,
+     "tracked_reports": 893,
      "off_shape": 15,
-     "off_shape_share": 0.02521,
+     "off_shape_share": 0.016797,
      "wrong_direction": 2,
-     "wrong_direction_share": 0.003361
+     "wrong_direction_share": 0.00224
     },
     "7918": {
      "position_reports": 1859,
-     "tracked_reports": 1821,
+     "tracked_reports": 2007,
      "off_shape": 142,
-     "off_shape_share": 0.077979,
+     "off_shape_share": 0.070752,
      "wrong_direction": 13,
-     "wrong_direction_share": 0.007139
+     "wrong_direction_share": 0.006477
     },
     "7920": {
      "position_reports": 1072,
-     "tracked_reports": 908,
+     "tracked_reports": 1003,
      "off_shape": 60,
-     "off_shape_share": 0.066079,
+     "off_shape_share": 0.059821,
      "wrong_direction": 11,
-     "wrong_direction_share": 0.012115
+     "wrong_direction_share": 0.010967
     },
     "7922": {
      "position_reports": 1799,
-     "tracked_reports": 1749,
+     "tracked_reports": 1800,
      "off_shape": 7,
-     "off_shape_share": 0.004002,
+     "off_shape_share": 0.003889,
      "wrong_direction": 2,
-     "wrong_direction_share": 0.001144
+     "wrong_direction_share": 0.001111
     },
     "7924": {
      "position_reports": 712,
-     "tracked_reports": 580,
+     "tracked_reports": 710,
      "off_shape": 19,
-     "off_shape_share": 0.032759,
+     "off_shape_share": 0.026761,
      "wrong_direction": 3,
-     "wrong_direction_share": 0.005172
+     "wrong_direction_share": 0.004225
     },
     "9404": {
      "position_reports": 6005,
-     "tracked_reports": 5486,
+     "tracked_reports": 5924,
      "off_shape": 115,
-     "off_shape_share": 0.020962,
+     "off_shape_share": 0.019413,
      "wrong_direction": 16,
-     "wrong_direction_share": 0.002917
+     "wrong_direction_share": 0.002701
     },
     "9430": {
      "position_reports": 2073,
-     "tracked_reports": 1864,
+     "tracked_reports": 2072,
      "off_shape": 0,
      "off_shape_share": 0.0,
      "wrong_direction": 2,
-     "wrong_direction_share": 0.001073
+     "wrong_direction_share": 0.000965
     }
    }
   },
@@ -3308,7 +3308,7 @@
   "raw_sha256": "8d7cce1c8240712d7b15c1cc2563a1032c8a1e10e3594e2001a0461b75239753",
   "vehicles_sha256": "8f5f0e4ba7e6478a0e27e53efaf2d56076c41f6cd7a9b57326671c81767f36ad",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "e41485edafec75c7060f3ef8e311845f76b5d16fc24777e48c842e08e14db79e",
-  "code_sha": "66df531bdb11e372e8068423cdf493b5e025fdb1"
+  "stop_events_sha256": "ec2232c7eebea9a74fb3fcbbd20fde6986ea6816dd0523279a6aa380a6bbfcf4",
+  "code_sha": "3d03173624e2ac2cbecba9b2aa37a1e2857f8f40"
  }
 }

@@ -1,5 +1,5 @@
 {
- "gaps_version": "gaps/0.6.1",
+ "gaps_version": "gaps/0.6.2",
  "days": [
   "2026-11-19",
   "2026-11-20",
@@ -4460,9 +4460,9 @@
     "tracked": 176,
     "skipped": 14,
     "skipped_share": 0.0795,
-    "came_near": 174,
-    "came_near_share": 0.9886,
-    "skipped_came_near": 14,
+    "came_near": 173,
+    "came_near_share": 0.983,
+    "skipped_came_near": 13,
     "timed_not_near": 0,
     "on_request": 0,
     "pattern": "rarely",
@@ -11934,78 +11934,6 @@
     },
     "shape_class_at_stop": {
      "varies": 312
-    }
-   },
-   {
-    "route_id": "7919",
-    "route": "411W",
-    "stop_id": "178239",
-    "stop_name": "SR 20 at DeGraff Rd",
-    "is_timepoint": false,
-    "tracked": 130,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 128,
-    "came_near_share": 0.9846,
-    "skipped_came_near": 0,
-    "timed_not_near": 1,
-    "on_request": 0,
-    "pattern": "rarely",
-    "days_skipped": 0,
-    "days_tracked": 12,
-    "by_day": {
-     "2026-11-19": [
-      0,
-      6
-     ],
-     "2026-11-20": [
-      0,
-      13
-     ],
-     "2026-11-21": [
-      0,
-      5
-     ],
-     "2026-11-23": [
-      0,
-      12
-     ],
-     "2026-11-24": [
-      0,
-      13
-     ],
-     "2026-11-25": [
-      0,
-      13
-     ],
-     "2026-11-27": [
-      0,
-      13
-     ],
-     "2026-11-28": [
-      0,
-      5
-     ],
-     "2026-11-30": [
-      0,
-      12
-     ],
-     "2026-12-01": [
-      0,
-      12
-     ],
-     "2026-12-02": [
-      0,
-      13
-     ],
-     "2026-12-03": [
-      0,
-      13
-     ]
-    },
-    "trips_skipped": {},
-    "shape_class_at_stop": {
-     "driven": 130
     }
    },
    {
@@ -24515,9 +24443,9 @@
        "class": "varies",
        "trips_seen": 176,
        "trips_drove": 141,
-       "trips_out_of_order": 2,
+       "trips_out_of_order": 1,
        "trips_other_way": 0,
-       "trips_left_out": 33,
+       "trips_left_out": 34,
        "same_every_trip": false,
        "shape_doubles_back_share": 1.0,
        "stops_inside": [

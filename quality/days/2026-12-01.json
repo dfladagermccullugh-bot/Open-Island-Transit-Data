@@ -1,7 +1,7 @@
 {
  "service_date": "2026-12-01",
- "quality_version": "quality/0.12.0",
- "computed_at": "2026-12-02T08:41:30+00:00",
+ "quality_version": "quality/0.13.0",
+ "computed_at": "2026-12-04T22:36:18+00:00",
  "scheduled_service": {
   "trips": 341,
   "trips_ended_before_collection": 0,
@@ -3229,7 +3229,7 @@
   }
  },
  "events": {
-  "events_version": "events/0.9.0",
+  "events_version": "events/0.10.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 2669,
@@ -3451,11 +3451,11 @@
   },
   "shape_fit": {
    "position_reports": 44832,
-   "tracked_reports": 36496,
+   "tracked_reports": 43263,
    "off_shape": 1183,
-   "off_shape_share": 0.032415,
+   "off_shape_share": 0.027344,
    "wrong_direction": 116,
-   "wrong_direction_share": 0.003178,
+   "wrong_direction_share": 0.002681,
    "threshold_m": 100,
    "trips_skipping_part_of_shape": 68,
    "skipped_km": 709.3,
@@ -3474,123 +3474,123 @@
    "by_route": {
     "6737": {
      "position_reports": 2582,
-     "tracked_reports": 1892,
+     "tracked_reports": 2476,
      "off_shape": 174,
-     "off_shape_share": 0.091966,
+     "off_shape_share": 0.070275,
      "wrong_direction": 7,
-     "wrong_direction_share": 0.0037
+     "wrong_direction_share": 0.002827
     },
     "6743": {
      "position_reports": 1229,
-     "tracked_reports": 668,
+     "tracked_reports": 1195,
      "off_shape": 0,
      "off_shape_share": 0.0,
      "wrong_direction": 3,
-     "wrong_direction_share": 0.004491
+     "wrong_direction_share": 0.00251
     },
     "6744": {
      "position_reports": 2830,
-     "tracked_reports": 2168,
+     "tracked_reports": 2755,
      "off_shape": 0,
      "off_shape_share": 0.0,
      "wrong_direction": 4,
-     "wrong_direction_share": 0.001845
+     "wrong_direction_share": 0.001452
     },
     "7913": {
      "position_reports": 1790,
-     "tracked_reports": 1060,
+     "tracked_reports": 1665,
      "off_shape": 71,
-     "off_shape_share": 0.066981,
+     "off_shape_share": 0.042643,
      "wrong_direction": 18,
-     "wrong_direction_share": 0.016981
+     "wrong_direction_share": 0.010811
     },
     "7914": {
      "position_reports": 2541,
-     "tracked_reports": 1984,
+     "tracked_reports": 2388,
      "off_shape": 147,
-     "off_shape_share": 0.074093,
+     "off_shape_share": 0.061558,
      "wrong_direction": 5,
-     "wrong_direction_share": 0.00252
+     "wrong_direction_share": 0.002094
     },
     "7915": {
      "position_reports": 1726,
-     "tracked_reports": 1355,
+     "tracked_reports": 1666,
      "off_shape": 139,
-     "off_shape_share": 0.102583,
+     "off_shape_share": 0.083433,
      "wrong_direction": 3,
-     "wrong_direction_share": 0.002214
+     "wrong_direction_share": 0.001801
     },
     "7916": {
      "position_reports": 1746,
-     "tracked_reports": 1197,
+     "tracked_reports": 1437,
      "off_shape": 114,
-     "off_shape_share": 0.095238,
+     "off_shape_share": 0.079332,
      "wrong_direction": 6,
-     "wrong_direction_share": 0.005013
+     "wrong_direction_share": 0.004175
     },
     "7918": {
      "position_reports": 2760,
-     "tracked_reports": 2542,
+     "tracked_reports": 2838,
      "off_shape": 84,
-     "off_shape_share": 0.033045,
+     "off_shape_share": 0.029598,
      "wrong_direction": 15,
-     "wrong_direction_share": 0.005901
+     "wrong_direction_share": 0.005285
     },
     "7919": {
      "position_reports": 2748,
-     "tracked_reports": 2218,
+     "tracked_reports": 2739,
      "off_shape": 35,
-     "off_shape_share": 0.01578,
+     "off_shape_share": 0.012778,
      "wrong_direction": 7,
-     "wrong_direction_share": 0.003156
+     "wrong_direction_share": 0.002556
     },
     "7920": {
      "position_reports": 1428,
-     "tracked_reports": 1210,
+     "tracked_reports": 1421,
      "off_shape": 149,
-     "off_shape_share": 0.12314,
+     "off_shape_share": 0.104856,
      "wrong_direction": 3,
-     "wrong_direction_share": 0.002479
+     "wrong_direction_share": 0.002111
     },
     "7922": {
      "position_reports": 6223,
-     "tracked_reports": 4933,
+     "tracked_reports": 5822,
      "off_shape": 47,
-     "off_shape_share": 0.009528,
+     "off_shape_share": 0.008073,
      "wrong_direction": 23,
-     "wrong_direction_share": 0.004662
+     "wrong_direction_share": 0.003951
     },
     "7923": {
      "position_reports": 1021,
-     "tracked_reports": 682,
+     "tracked_reports": 1064,
      "off_shape": 118,
-     "off_shape_share": 0.173021,
+     "off_shape_share": 0.110902,
      "wrong_direction": 3,
-     "wrong_direction_share": 0.004399
+     "wrong_direction_share": 0.00282
     },
     "9404": {
      "position_reports": 14586,
-     "tracked_reports": 13057,
+     "tracked_reports": 14161,
      "off_shape": 100,
-     "off_shape_share": 0.007659,
+     "off_shape_share": 0.007062,
      "wrong_direction": 12,
-     "wrong_direction_share": 0.000919
+     "wrong_direction_share": 0.000847
     },
     "9431": {
      "position_reports": 934,
-     "tracked_reports": 870,
+     "tracked_reports": 945,
      "off_shape": 0,
      "off_shape_share": 0.0,
      "wrong_direction": 2,
-     "wrong_direction_share": 0.002299
+     "wrong_direction_share": 0.002116
     },
     "9432": {
      "position_reports": 688,
-     "tracked_reports": 660,
+     "tracked_reports": 691,
      "off_shape": 5,
-     "off_shape_share": 0.007576,
+     "off_shape_share": 0.007236,
      "wrong_direction": 5,
-     "wrong_direction_share": 0.007576
+     "wrong_direction_share": 0.007236
     }
    }
   },
@@ -5222,7 +5222,7 @@
   "raw_sha256": "1423caf39d292d25f308206d9667fe88a18a837d38b5b76c764903f525ed5261",
   "vehicles_sha256": "f6eccdc422bceb30645aebb96408865a601a9a00888a18878247375981f3629d",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "ba86f66f9cbcc33beb3c3dd91b5736ace1fd785fc5a1d5101353c314b5b1e893",
-  "code_sha": "97b3227af23979da6a734a5744004de34e86c874"
+  "stop_events_sha256": "66fa6adc0226ff466d8c1a0a1c8b5643db006f27ec5162b751ce23402ec91bfd",
+  "code_sha": "3d03173624e2ac2cbecba9b2aa37a1e2857f8f40"
  }
 }

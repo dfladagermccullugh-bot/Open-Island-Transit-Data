@@ -1,7 +1,7 @@
 {
  "service_date": "2026-11-25",
- "quality_version": "quality/0.12.0",
- "computed_at": "2026-11-29T05:41:51+00:00",
+ "quality_version": "quality/0.13.0",
+ "computed_at": "2026-12-04T22:36:57+00:00",
  "scheduled_service": {
   "trips": 341,
   "trips_ended_before_collection": 0,
@@ -3222,7 +3222,7 @@
   }
  },
  "events": {
-  "events_version": "events/0.9.0",
+  "events_version": "events/0.10.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 2669,
@@ -3444,11 +3444,11 @@
   },
   "shape_fit": {
    "position_reports": 46476,
-   "tracked_reports": 37089,
+   "tracked_reports": 45350,
    "off_shape": 1636,
-   "off_shape_share": 0.04411,
+   "off_shape_share": 0.036075,
    "wrong_direction": 166,
-   "wrong_direction_share": 0.004476,
+   "wrong_direction_share": 0.00366,
    "threshold_m": 100,
    "trips_skipping_part_of_shape": 68,
    "skipped_km": 724.1,
@@ -3466,123 +3466,123 @@
    "by_route": {
     "6737": {
      "position_reports": 2354,
-     "tracked_reports": 1698,
+     "tracked_reports": 2283,
      "off_shape": 281,
-     "off_shape_share": 0.165489,
+     "off_shape_share": 0.123084,
      "wrong_direction": 9,
-     "wrong_direction_share": 0.0053
+     "wrong_direction_share": 0.003942
     },
     "6743": {
      "position_reports": 1453,
-     "tracked_reports": 1062,
+     "tracked_reports": 1174,
      "off_shape": 149,
-     "off_shape_share": 0.140301,
+     "off_shape_share": 0.126917,
      "wrong_direction": 11,
-     "wrong_direction_share": 0.010358
+     "wrong_direction_share": 0.00937
     },
     "6744": {
      "position_reports": 3086,
-     "tracked_reports": 2488,
+     "tracked_reports": 3027,
      "off_shape": 102,
-     "off_shape_share": 0.040997,
+     "off_shape_share": 0.033697,
      "wrong_direction": 7,
-     "wrong_direction_share": 0.002814
+     "wrong_direction_share": 0.002313
     },
     "7913": {
      "position_reports": 2076,
-     "tracked_reports": 1070,
+     "tracked_reports": 1940,
      "off_shape": 77,
-     "off_shape_share": 0.071963,
+     "off_shape_share": 0.039691,
      "wrong_direction": 19,
-     "wrong_direction_share": 0.017757
+     "wrong_direction_share": 0.009794
     },
     "7914": {
      "position_reports": 2445,
-     "tracked_reports": 1816,
+     "tracked_reports": 2612,
      "off_shape": 182,
-     "off_shape_share": 0.10022,
+     "off_shape_share": 0.069678,
      "wrong_direction": 7,
-     "wrong_direction_share": 0.003855
+     "wrong_direction_share": 0.00268
     },
     "7915": {
      "position_reports": 1517,
-     "tracked_reports": 1011,
+     "tracked_reports": 1650,
      "off_shape": 58,
-     "off_shape_share": 0.057369,
+     "off_shape_share": 0.035152,
      "wrong_direction": 3,
-     "wrong_direction_share": 0.002967
+     "wrong_direction_share": 0.001818
     },
     "7916": {
      "position_reports": 1866,
-     "tracked_reports": 1283,
+     "tracked_reports": 1639,
      "off_shape": 143,
-     "off_shape_share": 0.111458,
+     "off_shape_share": 0.087248,
      "wrong_direction": 9,
-     "wrong_direction_share": 0.007015
+     "wrong_direction_share": 0.005491
     },
     "7918": {
      "position_reports": 2904,
-     "tracked_reports": 2740,
+     "tracked_reports": 3011,
      "off_shape": 161,
-     "off_shape_share": 0.058759,
+     "off_shape_share": 0.053471,
      "wrong_direction": 24,
-     "wrong_direction_share": 0.008759
+     "wrong_direction_share": 0.007971
     },
     "7919": {
      "position_reports": 3032,
-     "tracked_reports": 2155,
+     "tracked_reports": 3056,
      "off_shape": 32,
-     "off_shape_share": 0.014849,
+     "off_shape_share": 0.010471,
      "wrong_direction": 3,
-     "wrong_direction_share": 0.001392
+     "wrong_direction_share": 0.000982
     },
     "7920": {
      "position_reports": 1297,
-     "tracked_reports": 1028,
+     "tracked_reports": 1275,
      "off_shape": 67,
-     "off_shape_share": 0.065175,
+     "off_shape_share": 0.052549,
      "wrong_direction": 18,
-     "wrong_direction_share": 0.01751
+     "wrong_direction_share": 0.014118
     },
     "7922": {
      "position_reports": 6217,
-     "tracked_reports": 5389,
+     "tracked_reports": 6117,
      "off_shape": 82,
-     "off_shape_share": 0.015216,
+     "off_shape_share": 0.013405,
      "wrong_direction": 14,
-     "wrong_direction_share": 0.002598
+     "wrong_direction_share": 0.002289
     },
     "7923": {
      "position_reports": 1084,
-     "tracked_reports": 772,
+     "tracked_reports": 914,
      "off_shape": 15,
-     "off_shape_share": 0.01943,
+     "off_shape_share": 0.016411,
      "wrong_direction": 2,
-     "wrong_direction_share": 0.002591
+     "wrong_direction_share": 0.002188
     },
     "9404": {
      "position_reports": 15366,
-     "tracked_reports": 13124,
+     "tracked_reports": 14883,
      "off_shape": 283,
-     "off_shape_share": 0.021564,
+     "off_shape_share": 0.019015,
      "wrong_direction": 37,
-     "wrong_direction_share": 0.002819
+     "wrong_direction_share": 0.002486
     },
     "9431": {
      "position_reports": 1039,
-     "tracked_reports": 762,
+     "tracked_reports": 1031,
      "off_shape": 0,
      "off_shape_share": 0.0,
      "wrong_direction": 1,
-     "wrong_direction_share": 0.001312
+     "wrong_direction_share": 0.00097
     },
     "9432": {
      "position_reports": 740,
-     "tracked_reports": 691,
+     "tracked_reports": 738,
      "off_shape": 4,
-     "off_shape_share": 0.005789,
+     "off_shape_share": 0.00542,
      "wrong_direction": 2,
-     "wrong_direction_share": 0.002894
+     "wrong_direction_share": 0.00271
     }
    }
   },
@@ -4920,7 +4920,7 @@
   "raw_sha256": "2b08759e5b679008ff3efa9d830ab826bf7e6ce0ddf4b87511a6cf03b76c1fb3",
   "vehicles_sha256": "d8382f67c0f2577d564af43506df63f2f615db4f84ae204524696a4bab8071d1",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "671aef93366702b8f076a578f111af6a6c4d96d718aa833fc3ab4a358842f13a",
-  "code_sha": "66df531bdb11e372e8068423cdf493b5e025fdb1"
+  "stop_events_sha256": "8f20ebbe881b4112a07e44e6f55c5dcc231e2327b4e396752b75d680f2f3cd3d",
+  "code_sha": "3d03173624e2ac2cbecba9b2aa37a1e2857f8f40"
  }
 }

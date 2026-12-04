@@ -1,7 +1,7 @@
 {
  "service_date": "2026-11-29",
- "quality_version": "quality/0.12.0",
- "computed_at": "2026-11-30T08:41:18+00:00",
+ "quality_version": "quality/0.13.0",
+ "computed_at": "2026-12-04T22:36:35+00:00",
  "scheduled_service": {
   "trips": 168,
   "trips_ended_before_collection": 0,
@@ -1793,7 +1793,7 @@
   }
  },
  "events": {
-  "events_version": "events/0.9.0",
+  "events_version": "events/0.10.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 1262,
@@ -1975,11 +1975,11 @@
   },
   "shape_fit": {
    "position_reports": 21157,
-   "tracked_reports": 16610,
+   "tracked_reports": 20274,
    "off_shape": 625,
-   "off_shape_share": 0.037628,
+   "off_shape_share": 0.030828,
    "wrong_direction": 64,
-   "wrong_direction_share": 0.003853,
+   "wrong_direction_share": 0.003157,
    "threshold_m": 100,
    "trips_skipping_part_of_shape": 25,
    "skipped_km": 179.7,
@@ -1993,91 +1993,91 @@
    "by_route": {
     "6737": {
      "position_reports": 1272,
-     "tracked_reports": 924,
+     "tracked_reports": 1194,
      "off_shape": 118,
-     "off_shape_share": 0.127706,
+     "off_shape_share": 0.098827,
      "wrong_direction": 4,
-     "wrong_direction_share": 0.004329
+     "wrong_direction_share": 0.00335
     },
     "6744": {
      "position_reports": 2406,
-     "tracked_reports": 1734,
+     "tracked_reports": 2283,
      "off_shape": 25,
-     "off_shape_share": 0.014418,
+     "off_shape_share": 0.010951,
      "wrong_direction": 8,
-     "wrong_direction_share": 0.004614
+     "wrong_direction_share": 0.003504
     },
     "7913": {
      "position_reports": 755,
-     "tracked_reports": 350,
+     "tracked_reports": 578,
      "off_shape": 27,
-     "off_shape_share": 0.077143,
+     "off_shape_share": 0.046713,
      "wrong_direction": 5,
-     "wrong_direction_share": 0.014286
+     "wrong_direction_share": 0.008651
     },
     "7914": {
      "position_reports": 1040,
-     "tracked_reports": 600,
+     "tracked_reports": 989,
      "off_shape": 60,
-     "off_shape_share": 0.1,
+     "off_shape_share": 0.060667,
      "wrong_direction": 3,
-     "wrong_direction_share": 0.005
+     "wrong_direction_share": 0.003033
     },
     "7915": {
      "position_reports": 885,
-     "tracked_reports": 613,
+     "tracked_reports": 812,
      "off_shape": 16,
-     "off_shape_share": 0.026101,
+     "off_shape_share": 0.019704,
      "wrong_direction": 1,
-     "wrong_direction_share": 0.001631
+     "wrong_direction_share": 0.001232
     },
     "7918": {
      "position_reports": 1993,
-     "tracked_reports": 1874,
+     "tracked_reports": 1966,
      "off_shape": 51,
-     "off_shape_share": 0.027215,
+     "off_shape_share": 0.025941,
      "wrong_direction": 11,
-     "wrong_direction_share": 0.00587
+     "wrong_direction_share": 0.005595
     },
     "7920": {
      "position_reports": 1283,
-     "tracked_reports": 1018,
+     "tracked_reports": 1266,
      "off_shape": 100,
-     "off_shape_share": 0.098232,
+     "off_shape_share": 0.078989,
      "wrong_direction": 5,
-     "wrong_direction_share": 0.004912
+     "wrong_direction_share": 0.003949
     },
     "7922": {
      "position_reports": 2034,
-     "tracked_reports": 1674,
+     "tracked_reports": 1921,
      "off_shape": 2,
-     "off_shape_share": 0.001195,
+     "off_shape_share": 0.001041,
      "wrong_direction": 3,
-     "wrong_direction_share": 0.001792
+     "wrong_direction_share": 0.001562
     },
     "7924": {
      "position_reports": 846,
-     "tracked_reports": 572,
+     "tracked_reports": 933,
      "off_shape": 67,
-     "off_shape_share": 0.117133,
+     "off_shape_share": 0.071811,
      "wrong_direction": 10,
-     "wrong_direction_share": 0.017483
+     "wrong_direction_share": 0.010718
     },
     "9404": {
      "position_reports": 6352,
-     "tracked_reports": 5533,
+     "tracked_reports": 6142,
      "off_shape": 96,
-     "off_shape_share": 0.01735,
+     "off_shape_share": 0.01563,
      "wrong_direction": 10,
-     "wrong_direction_share": 0.001807
+     "wrong_direction_share": 0.001628
     },
     "9430": {
      "position_reports": 2291,
-     "tracked_reports": 1718,
+     "tracked_reports": 2190,
      "off_shape": 63,
-     "off_shape_share": 0.036671,
+     "off_shape_share": 0.028767,
      "wrong_direction": 4,
-     "wrong_direction_share": 0.002328
+     "wrong_direction_share": 0.001826
     }
    }
   },
@@ -2103,13 +2103,13 @@
   },
   "between_trips": {
    "position_reports": 21959,
-   "in_trips": 20056,
-   "between_trips": 1903,
-   "between_trips_share": 0.086662,
-   "deadhead": 1683,
+   "in_trips": 20055,
+   "between_trips": 1904,
+   "between_trips_share": 0.086707,
+   "deadhead": 1684,
    "deadhead_by": {
     "between_two_trips": 1233,
-    "to_or_from_the_depot": 449,
+    "to_or_from_the_depot": 450,
     "depot_area": 1
    },
    "unassigned": 220,
@@ -2964,7 +2964,7 @@
   "raw_sha256": "b8a01fee56274006eab689a393058b3745cae7c47452bb885ee01986b64a0c92",
   "vehicles_sha256": "3de5817c8cce83b62861ca9b889138b8e9f9c94e29009e2ee08b798883b4473a",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "45a6e4cb8f9da480e75ad6de10c04a1c87e271d2dbd58deaf51b27c0c434dbbc",
-  "code_sha": "a55eb6df3b371c9993c14f8a56b32153cfe61838"
+  "stop_events_sha256": "2d69cdba812bfa436c34bc3a2b3c55553fc774c93e3dd00b5f739b5aeaaa75d7",
+  "code_sha": "3d03173624e2ac2cbecba9b2aa37a1e2857f8f40"
  }
 }

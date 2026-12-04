@@ -1,5 +1,5 @@
 {
- "gaps_version": "gaps/0.6.1",
+ "gaps_version": "gaps/0.6.2",
  "days": [
   "2026-11-19",
   "2026-11-20",
@@ -2033,7 +2033,7 @@
     "pattern": "some_trips"
    }
   ],
-  "timed_not_near": 14,
+  "timed_not_near": 13,
   "timed_not_near_at_timepoints": 0,
   "timed_not_near_stops": [
    {
@@ -2061,20 +2061,6 @@
     "came_near": 11,
     "came_near_share": 0.2292,
     "timed_not_near": 3,
-    "on_request": 0,
-    "pattern": "rarely"
-   },
-   {
-    "route": "411W",
-    "stop_id": "178239",
-    "stop_name": "SR 20 at DeGraff Rd",
-    "is_timepoint": false,
-    "tracked": 130,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 128,
-    "came_near_share": 0.9846,
-    "timed_not_near": 1,
     "on_request": 0,
     "pattern": "rarely"
    }

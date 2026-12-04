@@ -1,7 +1,7 @@
 {
  "service_date": "2026-11-20",
- "quality_version": "quality/0.12.0",
- "computed_at": "2026-11-29T05:43:58+00:00",
+ "quality_version": "quality/0.13.0",
+ "computed_at": "2026-12-04T22:37:33+00:00",
  "scheduled_service": {
   "trips": 341,
   "trips_ended_before_collection": 0,
@@ -3225,7 +3225,7 @@
   }
  },
  "events": {
-  "events_version": "events/0.9.0",
+  "events_version": "events/0.10.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 2670,
@@ -3447,11 +3447,11 @@
   },
   "shape_fit": {
    "position_reports": 46561,
-   "tracked_reports": 37011,
+   "tracked_reports": 44360,
    "off_shape": 1621,
-   "off_shape_share": 0.043798,
+   "off_shape_share": 0.036542,
    "wrong_direction": 195,
-   "wrong_direction_share": 0.005269,
+   "wrong_direction_share": 0.004396,
    "threshold_m": 100,
    "trips_skipping_part_of_shape": 64,
    "skipped_km": 637.0,
@@ -3470,123 +3470,123 @@
    "by_route": {
     "6737": {
      "position_reports": 2269,
-     "tracked_reports": 1530,
+     "tracked_reports": 2348,
      "off_shape": 110,
-     "off_shape_share": 0.071895,
+     "off_shape_share": 0.046848,
      "wrong_direction": 12,
-     "wrong_direction_share": 0.007843
+     "wrong_direction_share": 0.005111
     },
     "6743": {
      "position_reports": 1559,
-     "tracked_reports": 877,
+     "tracked_reports": 1003,
      "off_shape": 45,
-     "off_shape_share": 0.051311,
+     "off_shape_share": 0.044865,
      "wrong_direction": 7,
-     "wrong_direction_share": 0.007982
+     "wrong_direction_share": 0.006979
     },
     "6744": {
      "position_reports": 2982,
-     "tracked_reports": 2372,
+     "tracked_reports": 2889,
      "off_shape": 109,
-     "off_shape_share": 0.045953,
+     "off_shape_share": 0.037729,
      "wrong_direction": 7,
-     "wrong_direction_share": 0.002951
+     "wrong_direction_share": 0.002423
     },
     "7913": {
      "position_reports": 2326,
-     "tracked_reports": 1590,
+     "tracked_reports": 1986,
      "off_shape": 133,
-     "off_shape_share": 0.083648,
+     "off_shape_share": 0.066969,
      "wrong_direction": 21,
-     "wrong_direction_share": 0.013208
+     "wrong_direction_share": 0.010574
     },
     "7914": {
      "position_reports": 2951,
-     "tracked_reports": 2191,
+     "tracked_reports": 2717,
      "off_shape": 335,
-     "off_shape_share": 0.152898,
+     "off_shape_share": 0.123298,
      "wrong_direction": 6,
-     "wrong_direction_share": 0.002738
+     "wrong_direction_share": 0.002208
     },
     "7915": {
      "position_reports": 1500,
-     "tracked_reports": 1072,
+     "tracked_reports": 1524,
      "off_shape": 29,
-     "off_shape_share": 0.027052,
+     "off_shape_share": 0.019029,
      "wrong_direction": 3,
-     "wrong_direction_share": 0.002799
+     "wrong_direction_share": 0.001969
     },
     "7916": {
      "position_reports": 1814,
-     "tracked_reports": 1076,
+     "tracked_reports": 1328,
      "off_shape": 183,
-     "off_shape_share": 0.170074,
+     "off_shape_share": 0.137801,
      "wrong_direction": 3,
-     "wrong_direction_share": 0.002788
+     "wrong_direction_share": 0.002259
     },
     "7918": {
      "position_reports": 2698,
-     "tracked_reports": 2555,
+     "tracked_reports": 2856,
      "off_shape": 133,
-     "off_shape_share": 0.052055,
+     "off_shape_share": 0.046569,
      "wrong_direction": 17,
-     "wrong_direction_share": 0.006654
+     "wrong_direction_share": 0.005952
     },
     "7919": {
      "position_reports": 2946,
-     "tracked_reports": 2234,
+     "tracked_reports": 3024,
      "off_shape": 36,
-     "off_shape_share": 0.016115,
+     "off_shape_share": 0.011905,
      "wrong_direction": 7,
-     "wrong_direction_share": 0.003133
+     "wrong_direction_share": 0.002315
     },
     "7920": {
      "position_reports": 1224,
-     "tracked_reports": 993,
+     "tracked_reports": 1184,
      "off_shape": 70,
-     "off_shape_share": 0.070493,
+     "off_shape_share": 0.059122,
      "wrong_direction": 21,
-     "wrong_direction_share": 0.021148
+     "wrong_direction_share": 0.017736
     },
     "7922": {
      "position_reports": 6544,
-     "tracked_reports": 5134,
+     "tracked_reports": 6175,
      "off_shape": 13,
-     "off_shape_share": 0.002532,
+     "off_shape_share": 0.002105,
      "wrong_direction": 33,
-     "wrong_direction_share": 0.006428
+     "wrong_direction_share": 0.005344
     },
     "7923": {
      "position_reports": 1200,
-     "tracked_reports": 804,
+     "tracked_reports": 1133,
      "off_shape": 100,
-     "off_shape_share": 0.124378,
+     "off_shape_share": 0.088261,
      "wrong_direction": 2,
-     "wrong_direction_share": 0.002488
+     "wrong_direction_share": 0.001765
     },
     "9404": {
      "position_reports": 14889,
-     "tracked_reports": 13173,
+     "tracked_reports": 14488,
      "off_shape": 319,
-     "off_shape_share": 0.024216,
+     "off_shape_share": 0.022018,
      "wrong_direction": 48,
-     "wrong_direction_share": 0.003644
+     "wrong_direction_share": 0.003313
     },
     "9431": {
      "position_reports": 976,
-     "tracked_reports": 884,
+     "tracked_reports": 1014,
      "off_shape": 0,
      "off_shape_share": 0.0,
      "wrong_direction": 2,
-     "wrong_direction_share": 0.002262
+     "wrong_direction_share": 0.001972
     },
     "9432": {
      "position_reports": 683,
-     "tracked_reports": 526,
+     "tracked_reports": 691,
      "off_shape": 6,
-     "off_shape_share": 0.011407,
+     "off_shape_share": 0.008683,
      "wrong_direction": 6,
-     "wrong_direction_share": 0.011407
+     "wrong_direction_share": 0.008683
     }
    }
   },
@@ -3842,7 +3842,7 @@
   },
   "jitter": {
    "dwells": 383,
-   "reports": 7244,
+   "reports": 7242,
    "jitter_m_median": 2.6,
    "jitter_m_p95": 7.6,
    "definition": "distance from the dwell's median position; speed under 0.5 m/s, within 150 m of a first or last stop, at least 3 reports"
@@ -4679,7 +4679,7 @@
   "raw_sha256": "fc0784b1fefbec2decb6c2e94f77c6c015abe0ab8de0a401549e625ed75616db",
   "vehicles_sha256": "1b901907fd85bbc5ed2371e1641d72b1d48e03d0094abb610eaeedac75aef985",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "c72c70f48981c53a35c301478d08149bf617ab294682237620e9c3e411537f86",
-  "code_sha": "66df531bdb11e372e8068423cdf493b5e025fdb1"
+  "stop_events_sha256": "6a417e887b05711287290f6b2403f30d7bb479a319b75e4d8619c7e6b21b30d4",
+  "code_sha": "3d03173624e2ac2cbecba9b2aa37a1e2857f8f40"
  }
 }
