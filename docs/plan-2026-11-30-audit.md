@@ -143,3 +143,25 @@ and December 1 (17 and 14 trips sent nothing).
   raw responses and the daily fetch logs are already copied to GitHub
   Releases each night; only the database copy of the fetch log grows. Answer
   pending.
+
+## 7. Davin's decisions (December 3, evening)
+
+Davin took the three recommendations:
+
+1. **The new order (section 4) is approved.** A fresh plan built on it comes
+   next, for a new session.
+2. **The gaps model is parked.** It stays held (`gaps/0.6.1`, `HELD`); the
+   site keeps the descriptive tables and the weighted share. EB1.1 leaves the
+   plan; revisit only if agency data raise new questions.
+3. **D1 approved:** delete a day's `fetch_log` rows from the database once a
+   ranged GET confirms its `fetch-log-<date>.csv` in the Release, like
+   `prune_raw`, logged to `prune_log`; due before mid-January. The working
+   rule "never delete `fetch_log` rows" is rewritten with it.
+
+Set aside for later (Davin): Zenodo (D4), the one-bus-two-places choice
+(B2, kept as is), closing anonymous raw reads (D2), GitHub settings, README
+wording, moving the repository.
+
+Call pack for the December 4 call: `island-transit-call-pack.xlsx` (66 trips
+with no usable locations, November 19 from 1:24 PM to December 2; counts by
+day; route 9 timepoints), sent to Davin privately, not in the repository.
