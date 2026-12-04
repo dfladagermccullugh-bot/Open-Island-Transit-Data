@@ -1,9 +1,9 @@
 {
- "report_version": "monthly/0.2.0",
+ "report_version": "monthly/0.3.0",
  "month": "2026-11",
- "computed_at": "2026-12-01T08:42:15+00:00",
- "code_sha": "b759d424a29aa12bb4540ff918aa21cf5b885b26",
- "inputs_digest": "3aea9a0967c3de4cedc1ef5b00d707634c38b7663859973285971dc6248df3fd",
+ "computed_at": "2026-12-04T22:37:49+00:00",
+ "code_sha": "3d03173624e2ac2cbecba9b2aa37a1e2857f8f40",
+ "inputs_digest": "bbcc8e95a3a73c0d609bc85d10df3717c63f86ec8b047afb49d29bdbf09d159c",
  "period": {
   "days_in_month": 30,
   "first_service_date": "2026-11-19",
@@ -418,10 +418,10 @@
   },
   "off_shape_share": {
    "days": 11,
-   "min": 0.037628,
+   "min": 0.030828,
    "min_date": "2026-11-29",
-   "median": 0.04325,
-   "max": 0.063526,
+   "median": 0.036075,
+   "max": 0.052867,
    "max_date": "2026-11-19"
   },
   "prediction_mae_s_5min": {
@@ -660,10 +660,10 @@
  "releases": {
   "parsed-2026-11": {
    "files": 72,
-   "bytes": 24552909,
+   "bytes": 24552414,
    "checksums_file": "SHA256SUMS-parsed-2026-11.txt",
    "checksums_bytes": 7620,
-   "checksums_sha256": "2e952cd63f3300d4fa4bd1377a53d1e96afef5959f845144355569859a1f8ee3"
+   "checksums_sha256": "cd142aaf62b83585899dba4d49a27d3b4f418b86f45e78d1316d51ad95e7996b"
   },
   "raw-2026-11": {
    "files": 52,
@@ -683,10 +683,10 @@
    "tables/0.2.0"
   ],
   "events": [
-   "events/0.9.0"
+   "events/0.10.0"
   ],
   "quality": [
-   "quality/0.12.0"
+   "quality/0.13.0"
   ],
   "ontime": [
    "ontime/0.9.0"
