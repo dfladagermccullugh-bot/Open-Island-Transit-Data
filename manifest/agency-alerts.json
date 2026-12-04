@@ -1,0 +1,30 @@
+{
+ "version": 1,
+ "repo": "dfladagermccullugh-bot/Open-Island-Transit-Data",
+ "days": {
+  "2026-12-03": {
+   "service_date": "2026-12-03",
+   "agency_alerts_version": "agency-alerts/0.1.0",
+   "rows": 3,
+   "fetches": {
+    "attempted": 104,
+    "parsed": 104,
+    "failed": 0,
+    "decode_errors": 0
+   },
+   "files": [
+    {
+     "name": "agency-alerts-2026-12-03.parquet",
+     "bytes": 11981,
+     "sha256": "76b1f3095da95cc387844092c069341c9f85a5a3653478154f29be08938c6112",
+     "asset": "agency-alerts-2026-12-03-76b1f309.parquet"
+    }
+   ],
+   "raw_sha256": "cb3086f91ff1b4b5722dae574f2a8790d0ba3ea69eac5cbdbacac7d62a80ea58",
+   "crosswalk": "passio-3610358253be__trillium-a4cf6ffeea6a",
+   "release_tag": "parsed-2026-12",
+   "built_at": "2026-12-04T08:41:19+00:00",
+   "code_sha": "2f414c71b8e11ee67a4ea8dd249a5a014f65d9d5"
+  }
+ }
+}
