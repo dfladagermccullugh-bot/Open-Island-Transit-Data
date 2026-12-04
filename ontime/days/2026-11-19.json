@@ -3447,7 +3447,7 @@
  "no_service_day": null,
  "passio_version": "passio-9b1efa882037",
  "timepoints": "passio-9b1efa882037__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.9.0",
+ "events_version": "events/0.10.0",
  "routes": {
   "7920": {
    "short_name": "2",
@@ -3519,7 +3519,7 @@
   }
  },
  "validation": {
-  "validate_version": "validate/0.3.0",
+  "validate_version": "validate/0.4.0",
   "feed_agreement": {
    "compared": 3776,
    "inside_change_interval_share": 0.6634,
@@ -3607,8 +3607,8 @@
   "travel_times": {
    "segments": 7866,
    "negative": 3,
-   "over_max_speed": 54,
-   "across_skipped_stretch": 25,
+   "over_max_speed": 41,
+   "across_skipped_stretch": 59,
    "max_speed_ms": 7552.2,
    "max_allowed_ms": 35.0,
    "fastest": [
@@ -3673,43 +3673,43 @@
      "report_gap_s": 16.0
     },
     {
-     "trip_id": "1155005",
-     "route_id": "6737",
-     "from": "departure 32",
-     "to": "arrival 34",
-     "meters": 17509,
-     "seconds": 182.4,
-     "speed_ms": 96.0,
-     "report_gap_s": 20.0
+     "trip_id": "1155583",
+     "route_id": "7922",
+     "from": "departure 20",
+     "to": "arrival 21",
+     "meters": 1443,
+     "seconds": 28.5,
+     "speed_ms": 50.6,
+     "report_gap_s": 24.0
     },
     {
-     "trip_id": "1155003",
-     "route_id": "6737",
-     "from": "departure 32",
-     "to": "arrival 34",
-     "meters": 17509,
-     "seconds": 183.3,
-     "speed_ms": 95.5,
-     "report_gap_s": 20.0
+     "trip_id": "1155576",
+     "route_id": "7922",
+     "from": "departure 20",
+     "to": "arrival 21",
+     "meters": 1443,
+     "seconds": 28.8,
+     "speed_ms": 50.1,
+     "report_gap_s": 25.0
     },
     {
-     "trip_id": "1154996",
-     "route_id": "6737",
-     "from": "departure 32",
-     "to": "arrival 34",
-     "meters": 17509,
-     "seconds": 190.2,
-     "speed_ms": 92.1,
-     "report_gap_s": 20.0
+     "trip_id": "1155568",
+     "route_id": "7922",
+     "from": "departure 20",
+     "to": "arrival 21",
+     "meters": 1443,
+     "seconds": 32.0,
+     "speed_ms": 45.1,
+     "report_gap_s": 16.0
     },
     {
-     "trip_id": "1155003",
-     "route_id": "6737",
-     "from": "departure 21",
-     "to": "arrival 23",
-     "meters": 4747,
-     "seconds": 52.1,
-     "speed_ms": 91.2,
+     "trip_id": "1155577",
+     "route_id": "7922",
+     "from": "departure 20",
+     "to": "arrival 21",
+     "meters": 1443,
+     "seconds": 32.2,
+     "speed_ms": 44.8,
      "report_gap_s": 20.0
     }
    ]

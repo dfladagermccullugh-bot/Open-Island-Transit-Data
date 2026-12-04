@@ -4940,7 +4940,7 @@
  "no_service_day": null,
  "passio_version": "passio-3610358253be",
  "timepoints": "passio-3610358253be__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.9.0",
+ "events_version": "events/0.10.0",
  "routes": {
   "7920": {
    "short_name": "2",
@@ -5012,7 +5012,7 @@
   }
  },
  "validation": {
-  "validate_version": "validate/0.3.0",
+  "validate_version": "validate/0.4.0",
   "feed_agreement": {
    "compared": 8723,
    "inside_change_interval_share": 0.5895,
@@ -5105,8 +5105,8 @@
   "travel_times": {
    "segments": 18101,
    "negative": 8,
-   "over_max_speed": 121,
-   "across_skipped_stretch": 58,
+   "over_max_speed": 87,
+   "across_skipped_stretch": 116,
    "max_speed_ms": 24906.6,
    "max_allowed_ms": 35.0,
    "fastest": [

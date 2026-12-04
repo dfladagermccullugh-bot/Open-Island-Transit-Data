@@ -3087,7 +3087,7 @@
  "no_service_day": null,
  "passio_version": "passio-9b1efa882037",
  "timepoints": "passio-9b1efa882037__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.9.0",
+ "events_version": "events/0.10.0",
  "routes": {
   "7920": {
    "short_name": "2",
@@ -3159,7 +3159,7 @@
   }
  },
  "validation": {
-  "validate_version": "validate/0.3.0",
+  "validate_version": "validate/0.4.0",
   "feed_agreement": {
    "compared": 4080,
    "inside_change_interval_share": 0.6093,
@@ -3232,8 +3232,8 @@
   "travel_times": {
    "segments": 8405,
    "negative": 2,
-   "over_max_speed": 32,
-   "across_skipped_stretch": 18,
+   "over_max_speed": 19,
+   "across_skipped_stretch": 50,
    "max_speed_ms": 328.0,
    "max_allowed_ms": 35.0,
    "fastest": [
@@ -3328,13 +3328,13 @@
      "report_gap_s": 20.0
     },
     {
-     "trip_id": "1154978",
-     "route_id": "6737",
-     "from": "departure 21",
-     "to": "arrival 23",
-     "meters": 4747,
-     "seconds": 54.0,
-     "speed_ms": 87.9,
+     "trip_id": "1155558",
+     "route_id": "7922",
+     "from": "departure 20",
+     "to": "arrival 21",
+     "meters": 1443,
+     "seconds": 22.9,
+     "speed_ms": 63.0,
      "report_gap_s": 20.0
     }
    ]
