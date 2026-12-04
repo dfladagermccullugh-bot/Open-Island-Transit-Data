@@ -165,10 +165,10 @@ def plain_name(asset: str) -> str:
 def named_files(data: Path) -> dict[str, dict[str, set[str]]]:
     """Release tag -> plain name -> the names in the release that the data
     folder's manifests and monthly reports point to."""
-    from pipeline.common import asset_of
+    from pipeline.common import RELEASE_MANIFESTS, asset_of
 
     out: dict[str, dict[str, set[str]]] = {}
-    for manifest in ("raw", "parsed", "events"):
+    for manifest in RELEASE_MANIFESTS:
         days = (load_json(data / "manifest" / f"{manifest}.json") or {}).get("days", {})
         for entry in days.values():
             tag = entry.get("release_tag")

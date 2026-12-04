@@ -40,6 +40,9 @@ import pipeline.archive.build as archive_build
 import pipeline.release as rel
 from pipeline.common import local_release_file
 
+# Steps whose failure never fails the nightly job (nightly.yml).
+BACKUP_STEPS = ("pipeline.archive.standby", "pipeline.archive.agency_alerts",
+                "pipeline.agency_alerts")  # fmt: skip
 RAW_KEPT = ("manifest/raw.json", "README.md")
 
 
@@ -125,6 +128,9 @@ def main(argv: list[str] | None = None) -> int:
         ("pipeline.archive.standby", ["--pending", "--release", "--manifest",
                                       f"{data}/manifest/raw.json", "--out", f"{work}/files",
                                       "--raw-dir", f"{work}/files"]),
+        ("pipeline.archive.agency_alerts", ["--pending", "--release", "--manifest",
+                                            f"{data}/manifest/raw.json", "--out",
+                                            f"{work}/files"]),
         ("pipeline.tables", ["--pending", "--release", "--raw-manifest",
                              f"{data}/manifest/raw.json", "--manifest",
                              f"{data}/manifest/parsed.json", "--raw-dir", f"{work}/files",
@@ -134,6 +140,13 @@ def main(argv: list[str] | None = None) -> int:
                            "--tables-dir", f"{work}/tables", *static_args,
                            "--crosswalk-dir", f"{data}/crosswalk", "--timepoints-dir",
                            f"{data}/timepoints"]),
+        ("pipeline.agency_alerts", ["--pending", "--release", "--raw-manifest",
+                                    f"{data}/manifest/raw.json", "--static-manifest",
+                                    f"{data}/manifest/static.json", "--crosswalk-dir",
+                                    f"{data}/crosswalk", "--manifest",
+                                    f"{data}/manifest/agency-alerts.json", "--json-dir",
+                                    f"{data}/alerts/agency", "--raw-dir", f"{work}/files",
+                                    "--out", f"{work}/agency-alerts"]),
         ("pipeline.events", ["--pending", "--release", "--data", str(data), "--raw-dir",
                              f"{work}/files", "--tables-dir", f"{work}/tables", "--out",
                              f"{work}/events"]),
@@ -151,7 +164,7 @@ def main(argv: list[str] | None = None) -> int:
                                  "--days", "0"]),
     ]  # fmt: skip
     if args.replay:
-        steps = steps[2:]
+        steps = steps[3:]  # no archive, standby or alerts archive: those read the collector
     if args.max_days:
         for module, argv in steps:
             if module in ("pipeline.tables", "pipeline.events", "pipeline.quality"):
@@ -162,8 +175,8 @@ def main(argv: list[str] | None = None) -> int:
         try:
             runpy.run_module(module, run_name="__main__")
         except SystemExit as exc:
-            if exc.code and module == "pipeline.archive.standby":
-                print(f"{module} exited with {exc.code}: the standby is a backup, going on")
+            if exc.code and module in BACKUP_STEPS:
+                print(f"{module} exited with {exc.code}: it never stops the night, going on")
             elif exc.code:
                 print(f"{module} exited with {exc.code}")
                 return 1

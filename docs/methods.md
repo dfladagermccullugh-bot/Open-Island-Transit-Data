@@ -90,6 +90,28 @@ in `supabase/standby/` and `supabase/functions/standby-prune/`; the nightly
 comparison in `pipeline/archive/standby.py`; setup in
 `docs/collector-setup.md`.)
 
+### Island Transit's own rider alerts
+
+Passio's alerts feed has been empty on every fetch since collection began.
+Island Transit posts its rider alerts (detours, cancellations, holiday
+service) through a second feed, run by Simplify Transit. Since December 3,
+2026, the collector asks that feed for data every 5 minutes.
+
+Each night the pipeline archives the day's alert fetches in one file that
+needs no other day. It checks the day's row count and a digest of every row
+against the database first. A second step parses the alerts into their own
+table. It adds the Passio route ids that match the Trillium route ids that
+the alerts use. The Data quality page lists the alerts seen each day.
+
+This is measurement only. No on-time or data quality figure reads these
+alerts yet. Canceled trips still come only from Passio's feed. Whether
+Island Transit's alerts should mark trips as canceled is a separate decision,
+to be made with numbers.
+
+(Code: `pipeline/archive/agency_alerts.py`, `pipeline/agency_alerts.py`;
+the collector's table in `supabase/migrations/0012_agency_alerts.sql` and
+its digest in `0013_agency_alerts_archive.sql`.)
+
 ## 2. Feed-quality metrics
 
 We compute these measures for each service day, and also by route and by
@@ -765,9 +787,9 @@ unless an alert or a `CANCELED` flag says so. We look for both every day and
 publish the count of canceled trips with the data quality figures. A trip
 that the feed says was canceled is excluded from the on-time counts, because
 a bus that did not run cannot be on time or late. The number of its
-timepoints excluded is published. Through November 20, 2026, the feed had
-sent no such flag and no alert at all. So a bus that did not run still looks
-the same as a bus that did not report. That is why we always show the
+timepoints excluded is published. Passio's feed has sent no such flag and
+no alert at all since collection began. So a bus that did not run still
+looks the same as a bus that did not report. That is why we always show the
 on-time figures next to the share of scheduled departures that we timed.
 
 We report the median deviation. Figures for a route over the last 28 days

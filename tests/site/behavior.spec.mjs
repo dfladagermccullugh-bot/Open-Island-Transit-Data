@@ -691,6 +691,36 @@ test.describe("parts of routes buses leave out", () => {
   });
 });
 
+test.describe("rider alerts", () => {
+  test("lists Island Transit's own alerts, with routes and dates", async ({page, problems}) => {
+    await open(page, "quality");
+    const slot = page.locator(".slot-alerts");
+    await expect(slot.locator(".alerts-count")).toHaveText("3 alerts seen in Island Transit's feed on December 3, 2026.");
+    const rows = slot.locator("table tbody tr");
+    await expect(rows).toHaveCount(3);
+    await expect(slot).toContainText("Freeland Holiday Parade");
+    await expect(rows.filter({hasText: "Freeland Holiday Parade"})).toContainText("1, 60");
+    await expect(rows.first()).toContainText("Detour");
+    await expect(page.locator("#rider-alerts")).toBeVisible();
+    await expect(page.locator("main")).toContainText("has sent no alerts since collection began");
+    await expect(page.locator("main")).toContainText("No figure on this site uses these alerts yet.");
+    expect(problems).toEqual([]);
+  });
+
+  test("says when no day is processed yet", async ({page}) => {
+    await useScenario(page, "no-rider-alerts-yet");
+    await open(page, "quality");
+    await expect(page.locator(".slot-alerts")).toContainText("No day of rider alerts has been processed yet.");
+  });
+
+  test("keeps the page when the file is missing", async ({page}) => {
+    await useScenario(page, "before-rider-alerts");
+    await open(page, "quality");
+    await expect(page.locator(".slot-alerts")).toContainText("The rider alerts can't be shown right now.");
+    await expect(page.locator(".slot-untimed figure").first()).toBeVisible();
+  });
+});
+
 test.describe("weight", () => {
   // The JavaScript a page loads, compressed as a server sends it, stays
   // within 450 KB (the plan of November 27, 2026; Lighthouse checks the same

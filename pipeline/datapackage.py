@@ -41,15 +41,17 @@ from typing import Any
 
 import pyarrow as pa
 
+from pipeline.agency_alerts import SPEC as AGENCY_ALERTS
+from pipeline.archive.agency_alerts import SCHEMA as AGENCY_ALERTS_RAW
 from pipeline.archive.build import FETCH_LOG_COLUMNS, RAW_SCHEMA
-from pipeline.common import DATA_FORMAT_VERSION, asset_of, load_json, write_csv
+from pipeline.common import DATA_FORMAT_VERSION, RELEASE_MANIFESTS, asset_of, load_json, write_csv
 from pipeline.config import REPO
 from pipeline.events.__main__ import DAILY, EVENT_SCHEMA, TRACK_SCHEMA
 from pipeline.events.routes import ROUTE_COLUMNS
 from pipeline.quality.__main__ import HEADLINE
 from pipeline.tables.build import SPECS
 
-DICTIONARY_VERSION = "dictionary/0.1.8"  # 0.1.8: plainer "one row is" wording
+DICTIONARY_VERSION = "dictionary/0.1.9"  # 0.1.9: Island Transit's rider alerts
 CODEBOOK = Path(__file__).resolve().parents[1] / "docs" / "codebook.md"
 SITE = "https://islandtransitdata.org/"
 
@@ -189,6 +191,12 @@ def tables() -> list[Table]:
               "raw-YYYY-MM", "one fetch of a feed by the standby collector",
               [(c, raw[c]) for c in FETCH_LOG_COLUMNS], ("raw-YYYY-MM-DD.parquet",),
               ("fetch_id",)),
+        Table("raw-agency-alerts", "Island Transit's rider alerts, raw",
+              "raw-agency-alerts-YYYY-MM-DD.parquet", "raw-YYYY-MM",
+              "one fetch of Island Transit's own alerts feed, with the exact response",
+              _arrow(AGENCY_ALERTS_RAW),
+              ("raw-agency-alerts-YYYY-MM-DD.parquet", "raw-YYYY-MM-DD.parquet"),
+              ("alert_fetch_id",)),
     ]  # fmt: skip
     once = "kept once for the consecutive fetches that returned it unchanged"
     rows = {
@@ -207,6 +215,12 @@ def tables() -> list[Table]:
                   rows[spec.name], _arrow(spec.schema),
                   (own, *(s for s in shared if s != own)))
         )  # fmt: skip
+    out.append(
+        Table("agency-alerts", "Island Transit's rider alerts, parsed",
+              "agency-alerts-YYYY-MM-DD.parquet", "parsed-YYYY-MM",
+              f"one Island Transit alert, {once}", _arrow(AGENCY_ALERTS.schema),
+              ("agency-alerts-YYYY-MM-DD.parquet", "alerts-YYYY-MM-DD.parquet", "Parsed tables"))
+    )  # fmt: skip
     out += [
         Table("stop-events", "Stop events", "stop-events-YYYY-MM-DD.parquet", "parsed-YYYY-MM",
               "one scheduled stop of one scheduled trip, timed or not",
@@ -445,7 +459,7 @@ def files_index(data: Path, repo: str = REPO) -> list[list[Any]]:
     """One row for every file the manifests record in a Release, by day,
     release and name. A file listed by two manifests appears once."""
     seen: dict[tuple[str, str], list[Any]] = {}
-    for manifest in ("raw", "parsed", "events"):
+    for manifest in RELEASE_MANIFESTS:
         days = (load_json(data / "manifest" / f"{manifest}.json") or {}).get("days", {})
         for day, entry in days.items():
             tag = entry.get("release_tag")

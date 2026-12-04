@@ -1,7 +1,8 @@
 """Island Transit's own rider alerts (collect/0.4.0, migration 0012):
 ``record_agency_alert`` logs every fetch and keeps the response bytes only
 when they differ from the last bytes kept for the same source; a fetch whose
-bytes were not kept names the fetch that holds them (``same_as``).
+bytes were not kept names the fetch that holds them (``same_as``). Migration
+0013: ``agency_alert_day_digest``, the count and digest the archive checks.
 
 Runs against a throwaway Postgres named by ``OITD_PG``, like
 ``tests/test_prune_sql.py``; skipped when it is not set."""
@@ -21,6 +22,7 @@ import pytest
 PG = os.environ.get("OITD_PG")
 MIGRATIONS = Path(__file__).resolve().parents[1] / "supabase" / "migrations"
 MIGRATION = MIGRATIONS / "0012_agency_alerts.sql"
+DIGEST = MIGRATIONS / "0013_agency_alerts_archive.sql"
 
 pytestmark = pytest.mark.skipif(not PG, reason="no Postgres (set OITD_PG)")
 
@@ -47,8 +49,15 @@ def schema():
         returns bigint language sql as
         $f$ insert into cron.jobs values (p_name, p_schedule, p_command); select 1::bigint $f$;
     """)  # noqa: E501
-    subprocess.run(["psql", PG, "-v", "ON_ERROR_STOP=1", "-q", "-f", str(MIGRATION)], check=True,
-                   capture_output=True)  # fmt: skip
+    # pacific_day_start comes from migration 0003.
+    sql("""
+      create or replace function public.pacific_day_start(p_date date) returns timestamptz
+        language sql immutable set search_path = '' as
+        $f$ select (p_date::timestamp at time zone 'America/Los_Angeles') $f$;
+    """)
+    for path in (MIGRATION, DIGEST):
+        subprocess.run(["psql", PG, "-v", "ON_ERROR_STOP=1", "-q", "-f", str(path)], check=True,
+                       capture_output=True)  # fmt: skip
 
 
 def record(body: bytes | None, source: str = "simplifytransit", status: int | None = 200) -> int:
@@ -124,3 +133,50 @@ def test_scheduled_every_five_minutes():
     out = sql("select schedule, command from cron.jobs where name = 'collect-agency-alerts'")
     assert out.startswith("*/5 * * * *|")
     assert "collector_tick('agency_alerts', array['simplifytransit'])" in out
+
+
+def at(fetch_id: int, logged_at: str) -> None:
+    sql(f"update public.agency_alert_fetch set logged_at = '{logged_at}' "
+        f"where alert_fetch_id = {fetch_id}")  # fmt: skip
+
+
+def day_digest(day: str) -> tuple[int, int, str]:
+    rows, bodies, digest = sql(
+        f"select fetch_rows, bodies, digest from public.agency_alert_day_digest('{day}')"
+    ).split("|")
+    return int(rows), int(bodies), digest
+
+
+def test_day_digest_covers_every_row_of_the_pacific_day():
+    sql("truncate public.agency_alert_fetch restart identity")
+    a = record(b"alerts A")  # 1
+    same = record(b"alerts A")  # 2: same_as 1, no body
+    failed = record(None, status=None)  # 3: no hash
+    late = record(b"alerts B")  # 4: next Pacific day
+    early = record(b"alerts C")  # 5: the day before
+    at(a, "2026-12-04T08:00:00Z")  # midnight Pacific, December 4
+    at(same, "2026-12-04T20:00:00Z")
+    at(failed, "2026-12-05T07:59:59Z")  # 11:59:59 PM Pacific
+    at(late, "2026-12-05T08:00:00Z")
+    at(early, "2026-12-04T07:59:59Z")
+    sha_a = hashlib.sha256(b"alerts A").hexdigest()
+    want = hashlib.md5(f"1:{sha_a},2:{sha_a},3:-".encode()).hexdigest()
+    assert day_digest("2026-12-04") == (3, 1, want)
+    # The Python side computes the same digest from the archived rows.
+    from pipeline.archive.agency_alerts import alerts_digest
+
+    rows = [{"alert_fetch_id": 2, "sha256": sha_a}, {"alert_fetch_id": 3, "sha256": None},
+            {"alert_fetch_id": 1, "sha256": sha_a}]  # fmt: skip
+    assert alerts_digest(rows) == want
+
+
+def test_day_digest_of_an_empty_day():
+    sql("truncate public.agency_alert_fetch restart identity")
+    assert day_digest("2026-12-01") == (0, 0, hashlib.md5(b"").hexdigest())
+
+
+def test_anyone_may_read_the_digest():
+    out = sql(
+        "select has_function_privilege('anon', 'public.agency_alert_day_digest(date)', 'execute')"
+    )
+    assert out == "t"

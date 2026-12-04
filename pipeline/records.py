@@ -53,6 +53,30 @@ class StandbyBlock(TypedDict, total=False):
     code_sha: str | None
 
 
+class AgencyAlertsBlock(TypedDict, total=False):
+    """``manifest/raw.json`` ``agency_alerts``: Island Transit's own rider
+    alerts for the day (``pipeline/archive/agency_alerts.py``). ``status`` is
+    ``ok`` (every row read, checked against the database's digest and
+    archived), ``empty`` (no fetch logged that day) or ``unavailable`` (it
+    could not be read for 14 days). ``bodies`` counts the bodies the database
+    kept that day; ``carried`` the bodies read from earlier days so the file
+    stands alone. ``partial`` says when collection began, on the first day."""
+
+    status: str
+    source: str
+    fetch_rows: int
+    bodies: int
+    carried: int
+    good_rows: int
+    digest: str
+    first_fetch_id: int
+    last_fetch_id: int
+    partial: str
+    files: list[str]
+    error: str
+    code_sha: str | None
+
+
 class RawDay(TypedDict, total=False):
     """``manifest/raw.json``: one archived service day."""
 
@@ -69,6 +93,7 @@ class RawDay(TypedDict, total=False):
     archived_at: str
     code_sha: str | None
     standby: StandbyBlock
+    agency_alerts: AgencyAlertsBlock
 
 
 class ParsedDay(TypedDict, total=False):

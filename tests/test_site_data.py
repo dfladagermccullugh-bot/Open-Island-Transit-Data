@@ -109,3 +109,51 @@ def test_the_printed_summary_is_the_timetable_in_effect(tmp_path):
     assert "worst" not in got
     path.write_text(json.dumps({"current": "2026-12-27", "references": [entry, preview]}))
     assert site_data.printed_summary(root) is None
+
+
+def alert_day(root, day, *alerts):
+    path = root / "alerts" / "agency" / f"{day}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({
+        "service_date": day, "fetches": {"attempted": 288, "parsed": 288},
+        "alerts_seen": len(alerts), "alerts_active": len(alerts),
+        "alerts": [{"entity_id": e, "header": h, "effect": "DETOUR", "routes": ["60"],
+                    "active_periods": []} for e, h in alerts],
+    }))  # fmt: skip
+
+
+def test_rider_alerts_are_listed_once_with_their_first_and_last_day(tmp_path):
+    alert_day(tmp_path, "2026-12-03", ("a", "Parade detour"))
+    alert_day(tmp_path, "2026-12-04", ("a", "Parade detour, updated"), ("b", "Snow"))
+    out = site_data.agency_alerts_recent(tmp_path)
+    assert (out["first_day"], out["last_day"]) == ("2026-12-03", "2026-12-04")
+    assert [d["alerts_seen"] for d in out["days"]] == [1, 2]
+    a, b = out["alerts"]
+    assert (a["entity_id"], a["header"], a["first_day"], a["last_day"], a["days_seen"]) == (
+        "a", "Parade detour, updated", "2026-12-03", "2026-12-04", 2)  # fmt: skip
+    assert (b["first_day"], b["days_seen"]) == ("2026-12-04", 1)
+
+
+def test_rider_alerts_keep_only_the_last_28_days(tmp_path):
+    for n in range(1, 31):
+        alert_day(tmp_path, f"2026-12-{n:02d}")
+    out = site_data.agency_alerts_recent(tmp_path)
+    assert len(out["days"]) == 28 and out["first_day"] == "2026-12-03"
+
+
+def test_rider_alerts_file_is_written_before_the_first_day(tmp_path):
+    """The page always finds the file, so the smoke test sees no 404."""
+    root = branch(tmp_path / "src")
+    assert site_data.agency_alerts_recent(root) == {
+        "first_day": None, "last_day": None, "days": [], "alerts": []}  # fmt: skip
+    import sys
+
+    argv = sys.argv
+    sys.argv = ["site_data.py", str(root), str(tmp_path / "out")]
+    try:
+        assert site_data.main() == 0
+    finally:
+        sys.argv = argv
+    assert (
+        json.loads((tmp_path / "out" / "alerts" / "agency-recent.json").read_text())["days"] == []
+    )

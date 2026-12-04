@@ -21,7 +21,7 @@ feed, so we grade the feed every day.
 ```{ojs}
 //| echo: false
 //| output: false
-import {csv, json, pct, num, count, unit, routeLabel, longDate, pacificClock, plural, isFalse, isoDate, serviceDays, recentDays, withDates, showAllToggle, emptyNote, guard, stats, h, DATA_URL, DATA_RAW_URL, periodInput, periodName, fmtShare, hourLabel, UNTIMED_REASONS, REASON_WORDS, reasonBars} from "./lib.js"
+import {csv, json, pct, num, count, unit, routeLabel, longDate, shortDate, pacificClock, plural, isFalse, isoDate, serviceDays, recentDays, withDates, showAllToggle, emptyNote, guard, stats, h, DATA_URL, DATA_RAW_URL, periodInput, periodName, fmtShare, hourLabel, UNTIMED_REASONS, REASON_WORDS, reasonBars} from "./lib.js"
 import {makeCharts} from "./charts.js"
 import {Plot, d3} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -807,3 +807,63 @@ day. You can download it as
 ```
 
 </details>
+
+## Rider alerts {#rider-alerts}
+
+Island Transit posts rider alerts about detours, canceled trips and holiday
+service. Passio's live feed, the source of every other figure on this site,
+has sent no alerts since collection began. So since December 3, 2026, we
+also collect Island Transit's own alerts feed every 5 minutes. No figure on
+this site uses these alerts yet.
+
+::: {.slot-alerts}
+```{ojs}
+//| echo: false
+//| output: false
+riderAlerts = json("data/alerts/agency-recent.json")
+```
+
+```{ojs}
+//| echo: false
+guard(() => {
+  if (riderAlerts == null) return emptyNote("unavailable", "The rider alerts");
+  const list = riderAlerts.alerts ?? [];
+  if (!riderAlerts.days?.length) return html`<p class="empty">No day of rider alerts has been processed yet. A day appears the night after it ends.</p>`;
+  const span = riderAlerts.first_day === riderAlerts.last_day
+    ? `on ${longDate(riderAlerts.last_day)}`
+    : `from ${longDate(riderAlerts.first_day)} through ${longDate(riderAlerts.last_day)}`;
+  const intro = html`<p class="alerts-count">${plural(list.length, "alert")} seen in Island Transit's feed ${span}.</p>`;
+  if (list.length === 0) return intro;
+  const pacific = iso => iso ? new Date(iso).toLocaleString("en-US", {month: "short", day: "numeric",
+    hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles"}) : "open";
+  const words = v => v ? v.charAt(0) + v.slice(1).toLowerCase().replaceAll("_", " ") : "";
+  const rows = list.map(a => ({
+    header: a.header ?? "",
+    effect: words(a.effect),
+    routes: (a.routes ?? []).length ? a.routes.join(", ") : "None named",
+    period: (a.active_periods ?? []).map(p => `${pacific(p.start)} to ${pacific(p.end)}`).join("; ") || "Not given",
+    seen: a.first_day === a.last_day ? shortDate(a.first_day) : `${shortDate(a.first_day)} to ${shortDate(a.last_day)}`,
+    first_day: a.first_day,
+  }));
+  return html`${intro}${ch.table(rows, {
+    caption: `Island Transit rider alerts ${span}`, wide: true, pageSize: 10,
+    sort: {key: "seen", descending: true},
+    columns: [
+      {key: "header", label: "Alert"},
+      {key: "effect", label: "Effect"},
+      {key: "routes", label: "Routes"},
+      {key: "period", label: "In effect (Pacific)"},
+      {key: "seen", label: "Seen", sortValue: d => d.first_day},
+    ],
+  })}`;
+}, "The rider alerts")
+```
+:::
+
+```{ojs}
+//| echo: false
+html`<p>Each day's alerts are in
+<a href="${DATA_URL}/alerts/agency"><code>alerts/agency/</code></a>, one file a day. Every fetch, with
+the exact response, is in the <code>raw-agency-alerts</code> files of the
+<a href="data.html">Releases</a>, and the parsed table in the <code>agency-alerts</code> files.</p>`
+```

@@ -207,6 +207,11 @@ export const SCENARIOS = {
     const h = JSON.parse(text);
     return JSON.stringify({...h, days_without_service: [...(h.days_without_service ?? []), "2026-11-20"]});
   },
+  // Island Transit's rider alerts: a site built before they were gathered
+  // (no file), and one built before the first day was processed.
+  "before-rider-alerts": (rel, text) => (rel === "alerts/agency-recent.json" ? null : text),
+  "no-rider-alerts-yet": (rel, text) => (rel === "alerts/agency-recent.json"
+    ? JSON.stringify({first_day: null, last_day: null, days: [], alerts: []}) : text),
   nulls: (rel, text) => (isJson(rel) && !rel.startsWith("maps/") ? JSON.stringify(nullLeaves(JSON.parse(text))) : text),
 
   // Files present, whole sections missing.

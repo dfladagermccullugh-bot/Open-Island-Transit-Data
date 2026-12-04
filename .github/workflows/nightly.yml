@@ -105,6 +105,22 @@ jobs:
         if: always()
         run: scripts/publish_data.sh data-staging "After standby:"
 
+      # Island Transit's own rider alerts (agency_alert_fetch): one file a day
+      # in raw-YYYY-MM. Measurement only; a failure never fails the run, and
+      # the day is tried again next run (for 14 days).
+      - name: Archive Island Transit's rider alerts
+        id: agency_alerts
+        if: always()
+        timeout-minutes: 5
+        run: |
+          set +e
+          python -m pipeline.archive.agency_alerts --pending --release \
+            --manifest data-branch/manifest/raw.json --out work/files
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Publish after the rider alerts
+        if: always()
+        run: scripts/publish_data.sh data-staging "After rider alerts:"
+
       - name: Build parsed tables for archived days
         id: tables
         if: always()
@@ -134,6 +150,25 @@ jobs:
       - name: Publish after static
         if: always()
         run: scripts/publish_data.sh data-staging "After static:"
+
+      # Island Transit's rider alerts, parsed into their own table and a day
+      # summary for the site (measurement only: no figure reads them).
+      - name: Parse Island Transit's rider alerts
+        id: agency_alerts_parse
+        if: always()
+        timeout-minutes: 5
+        run: |
+          set +e
+          python -m pipeline.agency_alerts --pending --release --budget-min 3 \
+            --raw-manifest data-branch/manifest/raw.json \
+            --static-manifest data-branch/manifest/static.json \
+            --crosswalk-dir data-branch/crosswalk \
+            --manifest data-branch/manifest/agency-alerts.json \
+            --json-dir data-branch/alerts/agency --raw-dir work/files --out work/agency-alerts
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Publish after the parsed rider alerts
+        if: always()
+        run: scripts/publish_data.sh data-staging "After parsed rider alerts:"
 
       - name: Infer stop events and on-time summary
         id: events

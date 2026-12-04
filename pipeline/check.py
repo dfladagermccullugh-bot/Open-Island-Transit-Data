@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from pipeline import release
-from pipeline.common import asset_of, load_json
+from pipeline.common import RELEASE_MANIFESTS, asset_of, load_json
 from pipeline.config import REPO
 
 Assets = Callable[[str], dict[str, int]]
@@ -50,7 +50,7 @@ def gh_assets(repo: str) -> Assets:
 def check(data: Path, assets: Assets) -> tuple[list[str], dict[str, int]]:
     problems: list[str] = []
     counts = {"days": 0, "files": 0}
-    manifests = {m: _load(data / "manifest" / f"{m}.json") for m in ("raw", "parsed", "events")}
+    manifests = {m: _load(data / "manifest" / f"{m}.json") for m in RELEASE_MANIFESTS}
     days: set[str] = set()
     for name, manifest in manifests.items():
         for day, entry in manifest["days"].items():

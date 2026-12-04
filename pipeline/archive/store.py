@@ -103,6 +103,32 @@ class Collector:
         """The standby collector's count and digest of every row of a day."""
         return self._rpc("standby_day_digest", {"p_date": day.isoformat()})[0]
 
+    def agency_alerts(self, day: date) -> list[Row]:
+        """Every ``agency_alert_fetch`` row of a Pacific day (Island Transit's
+        own rider alerts, migration 0012), ``body_gz`` as sent by the REST
+        interface: hex text (``\\x1f8b...``) or None."""
+        return list(self._pages("agency_alert_fetch", day, "alert_fetch_id", 100))
+
+    def agency_alert_digest(self, day: date) -> Row:
+        """The database's count and digest of every alerts row of a day
+        (``agency_alert_day_digest``, migration 0013)."""
+        return self._rpc("agency_alert_day_digest", {"p_date": day.isoformat()})[0]
+
+    def agency_alerts_by_ids(self, ids: list[int], page: int = 50) -> list[Row]:
+        """Alerts rows by id, any day: the stored bodies a day's rows point to
+        with ``same_as``."""
+        out: list[Row] = []
+        for i in range(0, len(ids), page):
+            chunk = ids[i : i + page]
+            out += self._get(
+                "agency_alert_fetch",
+                [
+                    ("select", "alert_fetch_id,sha256,bytes,body_gz"),
+                    ("alert_fetch_id", f"in.({','.join(map(str, chunk))})"),
+                ],
+            )
+        return out
+
     def raw_by_ids(self, ids: list[int], page: int = 100) -> dict[int, bytes]:
         """Exact response bytes of the given fetches, checked against their
         logged hash. Raises if one is missing."""

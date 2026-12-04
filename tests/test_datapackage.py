@@ -159,6 +159,8 @@ def test_the_file_index_lists_every_release_file_once():
         ("fetch-log-2026-11-20.csv", "fetch-log"),
         ("static-2026-11-20-passio-3.zip", "static-passio"),
         ("static-2026-11-19-trillium-2.zip", "static-trillium"),
+        ("raw-agency-alerts-2026-12-03.parquet", "raw-agency-alerts"),
+        ("agency-alerts-2026-12-03.parquet", "agency-alerts"),
     ],
 )
 def test_the_kind_of_table_is_read_from_the_file_name(name, table):
@@ -174,3 +176,20 @@ def test_a_content_addressed_file_is_listed_under_its_release_name(tmp_path):
     [row] = datapackage.files_index(tmp_path, "o/r")
     assert row[3:5] == ["stop-events-2026-11-24.parquet", "stop-events-2026-11-24-ab12cd34.parquet"]
     assert row[7].endswith("/parsed-2026-11/stop-events-2026-11-24-ab12cd34.parquet")
+
+
+def test_the_agency_alerts_manifest_is_indexed(tmp_path):
+    """Island Transit's parsed alerts have their own manifest; files.csv, the
+    coverage check and the release prune all read it."""
+    entry = {"name": "agency-alerts-2026-12-03.parquet", "bytes": 5, "sha256": "ef" * 32,
+             "asset": "agency-alerts-2026-12-03-efefefef.parquet"}  # fmt: skip
+    (tmp_path / "manifest").mkdir()
+    (tmp_path / "manifest" / "agency-alerts.json").write_text(json.dumps(
+        {"days": {"2026-12-03": {"release_tag": "parsed-2026-12", "files": [entry]}}}))  # fmt: skip
+    [row] = datapackage.files_index(tmp_path, "o/r")
+    assert row[1:4] == ["agency-alerts", "parsed-2026-12", "agency-alerts-2026-12-03.parquet"]
+    from pipeline import release
+
+    assert release.named_files(tmp_path)["parsed-2026-12"] == {
+        "agency-alerts-2026-12-03.parquet": {"agency-alerts-2026-12-03-efefefef.parquet"}
+    }

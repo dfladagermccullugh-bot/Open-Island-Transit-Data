@@ -170,6 +170,35 @@ read the standby file beside the raw file. So a bus seen only by the
 standby still appears in them, with its standby fetch id made negative (see
 Parsed tables).
 
+## `raw-agency-alerts-YYYY-MM-DD.parquet`
+
+Island Transit posts its own rider alerts (detours, cancellations, holiday
+service) through Simplify Transit. Simplify Transit publishes them as a
+GTFS-Realtime Service Alerts feed. Since December 3, 2026, at 3:20 PM
+Pacific, the collector asks that feed for data every 5 minutes. December 3
+is a partial day. Passio's own alerts feed, the `serviceAlerts` rows of the
+raw file, has been empty on every fetch since November 19, 2026.
+
+This file has one row for every fetch of Island Transit's alerts that day,
+including failed ones. It sits in the day's `raw-YYYY-MM` release, and the
+`agency_alerts` block of `manifest/raw.json` describes it. Its columns are
+those of the raw file above, without `feed` and `newest_entity_ts`, and with
+these:
+
+| Column | Type | Meaning |
+|---|---|---|
+| `alert_fetch_id` | integer | Unique, increasing id of the fetch, separate from `fetch_id` |
+| `source` | text | `simplifytransit` |
+| `url` | text | The address fetched |
+| `same_as` | integer | When the database did not keep this fetch's bytes because they equal an earlier fetch's, the id of that fetch. Empty otherwise |
+| `body_kept` | boolean | True when the database kept this fetch's own bytes |
+
+Every good fetch carries its `body`, even when `body_kept` is false. In that
+case the bytes come from the `same_as` fetch, read from the database by id
+if it was logged on an earlier day. So each day's file stands alone. The
+archive checks every body against its `sha256` and `bytes`, and checks the
+day's row count and digest against the database before it writes the file.
+
 ## `static-YYYY-MM-DD-<source>-<id>.zip`
 
 Each of these is a schedule download, saved exactly as it arrived. The
@@ -295,6 +324,45 @@ This table has one row per alert per run, identified by the alert's
 | `route_ids` | Routes that the alert applies to |
 | `stop_ids` | Stops that the alert applies to |
 | `trip_ids` | Trips that the alert applies to |
+
+### `agency-alerts-YYYY-MM-DD.parquet`
+
+This table holds Island Transit's own rider alerts, parsed from
+`raw-agency-alerts-YYYY-MM-DD.parquet` by `pipeline/agency_alerts.py`
+(`agency-alerts/0.1.0`). It has the columns of `alerts-YYYY-MM-DD.parquet`
+and of every parsed table, one row per alert per run, and one more column:
+
+| Column | Meaning |
+|---|---|
+| `passio_route_ids` | The Passio route ids that match `route_ids`, from the day's crosswalk (`crosswalk/<pin>/routes.csv`). Island Transit's alerts name routes by their Trillium ids, which `route_ids` keeps as sent |
+
+`first_fetch_id` and `last_fetch_id` are `alert_fetch_id` values. A run of
+this table ends when the alert changes, drops out of the feed, or a fetch
+fails, as in the other parsed tables. The feed's header time changes on every
+fetch and does not end a run.
+
+This table is kept apart from `alerts-YYYY-MM-DD.parquet` on purpose. That
+table, from Passio's feed, is the one that the stop events read for canceled
+trips. No figure on the site reads this one yet.
+
+### `alerts/agency/YYYY-MM-DD.json`
+
+One small file per day on the `data` branch, for the site: every Island
+Transit alert seen in the feed that day.
+
+| Field | Meaning |
+|---|---|
+| `service_date`, `agency_alerts_version` | The day and the version of the code |
+| `fetches` | Fetches `attempted`, `parsed`, `failed` and `decode_errors` that day |
+| `alerts_seen` | Alerts in the feed at any time that day |
+| `alerts_active` | Of those, alerts whose active period overlaps the day (Pacific time), or that have no period |
+| `alerts[].entity_id`, `header`, `description`, `cause`, `effect` | The alert as last seen that day |
+| `alerts[].route_ids`, `passio_route_ids`, `routes` | Trillium ids as sent, the matching Passio ids, and their route numbers |
+| `alerts[].stop_ids`, `trip_ids` | Stops and trips named, as sent |
+| `alerts[].active_periods` | Start and end times, UTC |
+| `alerts[].active_today` | True when an active period overlaps the day |
+| `alerts[].first_seen`, `last_seen` | First and last fetch that showed the alert that day |
+| `alerts[].times_seen`, `runs` | Fetches that showed it, and the runs they form (more than one when it was edited or a fetch failed) |
 
 ## `timepoints/<passio version>__timetable-<date>-<hash>/`
 
@@ -1471,6 +1539,7 @@ release, in the format that `sha256sum -c` can check.
 | `days.<date>.release_tag` | The release that holds the files |
 | `days.<date>.code_sha` | Commit of the code that built the files |
 | `days.<date>.standby` | What the standby collector held that day (below). Since November 28, 2026 |
+| `days.<date>.agency_alerts` | Island Transit's own rider alerts that day (below). Since December 3, 2026 |
 
 The `standby` block:
 
@@ -1486,6 +1555,25 @@ The `standby` block:
 - `files`: the standby files, which are also listed in `files`.
 
 The main collector's counts and digest above never include the standby.
+
+The `agency_alerts` block:
+
+- `status`: `ok` (every row was read, checked and archived), `empty` (no
+  fetch was logged that day) or `unavailable` (it could not be read for 14
+  days).
+- `source`: `simplifytransit`.
+- `fetch_rows` and `digest`: the database's own count and digest of every
+  row of the day (MD5 of `alert_fetch_id:sha256`, with `-` for no hash,
+  comma-joined in id order; `agency_alert_day_digest`).
+- `bodies`: rows whose bytes the database kept; `carried`: bodies read from
+  earlier days so the file stands alone; `good_rows`: fetches with HTTP 200
+  and no error.
+- `first_fetch_id`, `last_fetch_id`: the day's first and last
+  `alert_fetch_id`.
+- `partial`: on December 3, 2026 only, when collection began.
+- `files`: the alerts file, which is also listed in `files`.
+
+The main collector's counts and digest above never include these rows.
 
 ## `manifest/events.json`
 
@@ -1509,6 +1597,16 @@ The main collector's counts and digest above never include the standby.
 | `days.<date>.duplicate_keys` | Items that appeared twice in one message (both are kept) |
 | `days.<date>.raw_sha256` | SHA-256 of the raw file that the tables were built from |
 | `days.<date>.standby_sha256` | SHA-256 of the standby file read beside it, or empty when there was none. A day is rebuilt when this changes |
+| `days.<date>.files`, `release_tag`, `code_sha` | As in `manifest/raw.json` |
+
+## `manifest/agency-alerts.json`
+
+| Field | Meaning |
+|---|---|
+| `days.<date>.agency_alerts_version` | Version of the code. A day is rebuilt when this changes |
+| `days.<date>.rows`, `fetches` | Rows in the parsed table, and the fetch counts of `alerts/agency/<date>.json` |
+| `days.<date>.raw_sha256` | SHA-256 of the alerts file that the table was built from. A day is rebuilt when this changes |
+| `days.<date>.crosswalk` | The crosswalk folder whose routes gave `passio_route_ids`. A day is rebuilt when this changes |
 | `days.<date>.files`, `release_tag`, `code_sha` | As in `manifest/raw.json` |
 
 ## `manifest/static.json`
@@ -1619,5 +1717,8 @@ Anyone can read the collector's live tables with the public key in
 kept permanently, while `raw_export` and `static_export` keep only recent
 days. There is also the `status_now` view; the `prune_log` table, which
 records each run of the job that clears archived days; and two functions,
-`day_digest(date)` and `collector_health()`. The full list is in
+`day_digest(date)` and `collector_health()`. Since December 3, 2026,
+`agency_alert_fetch` holds every fetch of Island Transit's own rider alerts,
+and `agency_alert_day_digest(date)` gives the count and digest that the
+archive checks. The full list is in
 `docs/collector-setup.md`.

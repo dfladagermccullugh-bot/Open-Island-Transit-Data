@@ -9,7 +9,10 @@ small ``build.json`` says which service day the figures run through and, from
 when (shown in every page's footer), from ``checks/reproduce.json`` the
 last weekly rebuild from raw, and from ``timepoints/printed-check.json`` how
 the printed timetable in effect compares with the schedule (both shown on
-the Limits page). Exits 1
+the Limits page). ``alerts/agency-recent.json`` gathers Island Transit's
+rider alerts of the last 28 archived days (``alerts/agency/<date>.json``)
+for the Data quality page; it is written even before the first day, so the
+page never asks for a missing file. Exits 1
 if a file the home page depends on is missing, so a broken checkout cannot
 replace the live site with an empty one.
 """
@@ -127,6 +130,50 @@ def printed_summary(src: Path) -> dict[str, object] | None:
     return {k: entry.get(k) for k in keys}
 
 
+ALERT_DAYS = 28
+
+
+def agency_alerts_recent(src: Path, days: int = ALERT_DAYS) -> dict[str, object]:
+    """Island Transit's rider alerts over the last ``days`` archived days, one
+    entry per alert (``pipeline/agency_alerts.py`` writes one file a day).
+    An alert seen on several days is listed once, with its first and last
+    day and its text as last seen."""
+    folder = src / "alerts" / "agency"
+    paths = sorted(folder.glob("????-??-??.json")) if folder.is_dir() else []
+    out_days: list[dict[str, object]] = []
+    alerts: dict[str, dict[str, object]] = {}
+    for path in paths[-days:]:
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        day = doc.get("service_date")
+        out_days.append({
+            "service_date": day,
+            "fetches": (doc.get("fetches") or {}).get("attempted"),
+            "parsed": (doc.get("fetches") or {}).get("parsed"),
+            "alerts_seen": doc.get("alerts_seen"),
+            "alerts_active": doc.get("alerts_active"),
+        })  # fmt: skip
+        for a in doc.get("alerts") or []:
+            prev = alerts.get(a["entity_id"])
+            keep = ("header", "description", "cause", "effect", "routes", "active_periods")
+            alerts[a["entity_id"]] = {
+                "entity_id": a["entity_id"],
+                **{k: a.get(k) for k in keep},
+                "first_day": prev["first_day"] if prev else day,
+                "last_day": day,
+                "days_seen": (int(prev["days_seen"]) if prev else 0) + 1,  # type: ignore[call-overload]
+            }
+    listed = sorted(alerts.values(), key=lambda a: (str(a["first_day"]), str(a["entity_id"])))
+    return {
+        "first_day": out_days[0]["service_date"] if out_days else None,
+        "last_day": out_days[-1]["service_date"] if out_days else None,
+        "days": out_days,
+        "alerts": listed,
+    }
+
+
 def main() -> int:
     src, dst = Path(sys.argv[1]), Path(sys.argv[2])
     files, missing = wanted(src)
@@ -142,6 +189,10 @@ def main() -> int:
     if not reports.exists():  # no month is complete yet: an empty list, not a missing file
         reports.parent.mkdir(parents=True, exist_ok=True)
         reports.write_text("[]\n", encoding="utf-8")
+    alerts = dst / "alerts" / "agency-recent.json"
+    alerts.parent.mkdir(parents=True, exist_ok=True)
+    alerts.write_text(json.dumps(agency_alerts_recent(src), ensure_ascii=False) + "\n",
+                      encoding="utf-8")  # fmt: skip
     recent = json.loads((src / "ontime" / "recent.json").read_text(encoding="utf-8"))
     build = {
         "built_at": datetime.now(UTC).isoformat(timespec="seconds"),

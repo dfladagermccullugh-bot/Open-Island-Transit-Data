@@ -242,6 +242,7 @@ h3 { margin-top: var(--sp-6); }
 .slot-day-picker:not(:has(select)) { min-height: 6rem; }
 .slot-files:not(:has(table, .empty)) { min-height: 140rem; }
 .slot-days:not(:has(table, .empty)) { min-height: 13rem; }
+.slot-alerts:not(:has(.alerts-count, .empty)) { min-height: 6rem; }
 .slot-reports:not(:has(table, .empty)) { min-height: 2.5rem; }
 @media (min-width: 1000px) {
   .slot-day-picker:not(:has(select)) { min-height: 4rem; }

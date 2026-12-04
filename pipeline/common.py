@@ -86,6 +86,12 @@ def load_json(path: Path, default: Any = None) -> Any:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
 
+# The manifests that record files in the Releases, by file name under
+# ``manifest/``. ``agency-alerts`` (December 4, 2026): Island Transit's rider
+# alerts, parsed (``pipeline.agency_alerts``).
+RELEASE_MANIFESTS = ("raw", "parsed", "events", "agency-alerts")
+
+
 def empty_manifest() -> Manifest:
     """A manifest before its first day."""
     return {"version": 1, "repo": REPO, "days": {}}

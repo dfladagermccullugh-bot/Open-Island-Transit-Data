@@ -5,7 +5,7 @@
  "description": "Island Transit's (Whidbey and Camano Islands, Washington) GTFS-Realtime feeds, saved every 20 seconds since November 19, 2026, with daily measures of the feed's quality and on-time figures inferred from vehicle positions.",
  "homepage": "https://islandtransitdata.org/",
  "repository": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data",
- "version": "dictionary/0.1.8",
+ "version": "dictionary/0.1.9",
  "dataFormat": "format/0.2.0",
  "licenses": [
   {
@@ -1025,6 +1025,129 @@
    }
   },
   {
+   "name": "raw-agency-alerts",
+   "title": "Island Transit's rider alerts, raw",
+   "pathPattern": "raw-agency-alerts-YYYY-MM-DD.parquet",
+   "release": "raw-YYYY-MM",
+   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-YYYY-MM/raw-agency-alerts-YYYY-MM-DD-<sha8>.parquet",
+   "addresses": "files.csv",
+   "format": "parquet",
+   "mediatype": "application/vnd.apache.parquet",
+   "oneRowIs": "one fetch of Island Transit's own alerts feed, with the exact response",
+   "schema": {
+    "fields": [
+     {
+      "name": "alert_fetch_id",
+      "type": "integer",
+      "description": "Unique, increasing id of the fetch, separate from `fetch_id`"
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "description": "`simplifytransit`"
+     },
+     {
+      "name": "url",
+      "type": "string",
+      "description": "The address fetched"
+     },
+     {
+      "name": "scheduled_at",
+      "type": "datetime",
+      "description": "When the scheduler fired",
+      "timezone": "UTC"
+     },
+     {
+      "name": "requested_at",
+      "type": "datetime",
+      "description": "When the request was sent. Empty for ticks skipped during backoff",
+      "timezone": "UTC"
+     },
+     {
+      "name": "responded_at",
+      "type": "datetime",
+      "description": "When the whole response had arrived. Empty if there was none",
+      "timezone": "UTC"
+     },
+     {
+      "name": "latency_ms",
+      "type": "integer",
+      "description": "`responded_at` minus `requested_at`",
+      "unit": "milliseconds"
+     },
+     {
+      "name": "http_status",
+      "type": "integer",
+      "description": "HTTP status. Empty if no response arrived"
+     },
+     {
+      "name": "bytes",
+      "type": "integer",
+      "description": "Size of the response body",
+      "unit": "bytes"
+     },
+     {
+      "name": "sha256",
+      "type": "string",
+      "description": "SHA-256 of the response body"
+     },
+     {
+      "name": "header_ts",
+      "type": "datetime",
+      "description": "The feed's own header timestamp. In practice it equals the request time, so it does not show whether the data is fresh",
+      "timezone": "UTC"
+     },
+     {
+      "name": "entity_count",
+      "type": "integer",
+      "description": "Number of entities in the feed message (vehicles, trip updates or alerts)"
+     },
+     {
+      "name": "error_class",
+      "type": "string",
+      "description": "Empty for success. Otherwise `timeout`, `network` (no response), `http` (status other than 200), `decode` (the body is not a feed message) or `backoff_skip` (a tick skipped after repeated failures)"
+     },
+     {
+      "name": "error_msg",
+      "type": "string",
+      "description": "Detail for the error"
+     },
+     {
+      "name": "collector_version",
+      "type": "string",
+      "description": "Version of the collector code that made the attempt"
+     },
+     {
+      "name": "same_as",
+      "type": "integer",
+      "description": "When the database did not keep this fetch's bytes because they equal an earlier fetch's, the id of that fetch. Empty otherwise"
+     },
+     {
+      "name": "body_kept",
+      "type": "boolean",
+      "description": "True when the database kept this fetch's own bytes"
+     },
+     {
+      "name": "logged_at",
+      "type": "datetime",
+      "description": "When the row was written",
+      "timezone": "UTC"
+     },
+     {
+      "name": "body",
+      "type": "string",
+      "description": "The response body exactly as received (a GTFS-Realtime protobuf message when the fetch succeeded). Empty when there was no response"
+     }
+    ],
+    "missingValues": [
+     ""
+    ],
+    "primaryKey": [
+     "alert_fetch_id"
+    ]
+   }
+  },
+  {
    "name": "vehicles",
    "title": "Parsed vehicles",
    "pathPattern": "vehicles-YYYY-MM-DD.parquet",
@@ -1492,6 +1615,106 @@
       "name": "trip_ids",
       "type": "array",
       "description": "Trips that the alert applies to"
+     },
+     {
+      "name": "first_fetch_id",
+      "type": "integer",
+      "description": "First fetch of the run; join it to the fetch log. A negative id is a standby fetch: `-1234` is fetch 1234 of the standby fetch log"
+     },
+     {
+      "name": "last_fetch_id",
+      "type": "integer",
+      "description": "Last fetch of the run. Negative for a standby fetch, as in `first_fetch_id`"
+     },
+     {
+      "name": "first_requested_at",
+      "type": "datetime",
+      "description": "When the run's first fetch was requested",
+      "timezone": "UTC"
+     },
+     {
+      "name": "last_requested_at",
+      "type": "datetime",
+      "description": "When the run's last fetch was requested",
+      "timezone": "UTC"
+     },
+     {
+      "name": "times_seen",
+      "type": "integer",
+      "description": "Number of fetches in the run"
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "agency-alerts",
+   "title": "Island Transit's rider alerts, parsed",
+   "pathPattern": "agency-alerts-YYYY-MM-DD.parquet",
+   "release": "parsed-YYYY-MM",
+   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/agency-alerts-YYYY-MM-DD-<sha8>.parquet",
+   "addresses": "files.csv",
+   "format": "parquet",
+   "mediatype": "application/vnd.apache.parquet",
+   "oneRowIs": "one Island Transit alert, kept once for the consecutive fetches that returned it unchanged",
+   "schema": {
+    "fields": [
+     {
+      "name": "entity_id",
+      "type": "string",
+      "description": "The alert's id in the feed"
+     },
+     {
+      "name": "active_periods",
+      "type": "array",
+      "description": "List of start and end times"
+     },
+     {
+      "name": "cause",
+      "type": "string",
+      "description": "The alert's cause, as sent"
+     },
+     {
+      "name": "effect",
+      "type": "string",
+      "description": "The alert's effect, as sent"
+     },
+     {
+      "name": "header",
+      "type": "string",
+      "description": "Header text, in English (or the first translation)"
+     },
+     {
+      "name": "description",
+      "type": "string",
+      "description": "Description text, in English (or the first translation)"
+     },
+     {
+      "name": "url",
+      "type": "string",
+      "description": "Link, in English (or the first translation)"
+     },
+     {
+      "name": "route_ids",
+      "type": "array",
+      "description": "Routes that the alert applies to"
+     },
+     {
+      "name": "stop_ids",
+      "type": "array",
+      "description": "Stops that the alert applies to"
+     },
+     {
+      "name": "trip_ids",
+      "type": "array",
+      "description": "Trips that the alert applies to"
+     },
+     {
+      "name": "passio_route_ids",
+      "type": "array",
+      "description": "The Passio route ids that match `route_ids`, from the day's crosswalk (`crosswalk/<pin>/routes.csv`). Island Transit's alerts name routes by their Trillium ids, which `route_ids` keeps as sent"
      },
      {
       "name": "first_fetch_id",
