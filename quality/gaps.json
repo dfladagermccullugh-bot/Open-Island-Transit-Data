@@ -13,10 +13,11 @@
   "2026-11-29",
   "2026-11-30",
   "2026-12-01",
-  "2026-12-02"
+  "2026-12-02",
+  "2026-12-03"
  ],
- "trips": 3561,
- "unobserved": 103,
+ "trips": 3902,
+ "unobserved": 105,
  "canceled_left_out": 0,
  "thresholds": {
   "min_days": 14,
@@ -26,183 +27,183 @@
  "rates": {
   "by_hour": {
    "3": {
-    "scheduled": 24,
+    "scheduled": 27,
     "unobserved": 0,
     "rate": 0.0
    },
    "4": {
-    "scheduled": 56,
+    "scheduled": 63,
     "unobserved": 0,
     "rate": 0.0
    },
    "5": {
-    "scheduled": 144,
+    "scheduled": 162,
     "unobserved": 1,
-    "rate": 0.006944
+    "rate": 0.006173
    },
    "6": {
-    "scheduled": 208,
+    "scheduled": 230,
     "unobserved": 0,
     "rate": 0.0
    },
    "7": {
-    "scheduled": 236,
+    "scheduled": 260,
     "unobserved": 5,
-    "rate": 0.021186
+    "rate": 0.019231
    },
    "8": {
-    "scheduled": 232,
+    "scheduled": 254,
     "unobserved": 0,
     "rate": 0.0
    },
    "9": {
-    "scheduled": 224,
+    "scheduled": 245,
     "unobserved": 1,
-    "rate": 0.004464
+    "rate": 0.004082
    },
    "10": {
-    "scheduled": 224,
+    "scheduled": 245,
     "unobserved": 2,
-    "rate": 0.008929
+    "rate": 0.008163
    },
    "11": {
-    "scheduled": 244,
+    "scheduled": 267,
     "unobserved": 2,
-    "rate": 0.008197
+    "rate": 0.007491
    },
    "12": {
-    "scheduled": 266,
+    "scheduled": 291,
     "unobserved": 4,
-    "rate": 0.015038
+    "rate": 0.013746
    },
    "13": {
-    "scheduled": 250,
+    "scheduled": 272,
     "unobserved": 5,
-    "rate": 0.02
+    "rate": 0.018382
    },
    "14": {
-    "scheduled": 275,
+    "scheduled": 298,
     "unobserved": 10,
-    "rate": 0.036364
+    "rate": 0.033557
    },
    "15": {
-    "scheduled": 254,
+    "scheduled": 276,
     "unobserved": 13,
-    "rate": 0.051181
+    "rate": 0.047101
    },
    "16": {
-    "scheduled": 268,
-    "unobserved": 11,
-    "rate": 0.041045
+    "scheduled": 292,
+    "unobserved": 12,
+    "rate": 0.041096
    },
    "17": {
-    "scheduled": 269,
+    "scheduled": 294,
     "unobserved": 15,
-    "rate": 0.055762
+    "rate": 0.05102
    },
    "18": {
-    "scheduled": 248,
+    "scheduled": 272,
     "unobserved": 20,
-    "rate": 0.080645
+    "rate": 0.073529
    },
    "19": {
-    "scheduled": 130,
-    "unobserved": 14,
-    "rate": 0.107692
+    "scheduled": 144,
+    "unobserved": 15,
+    "rate": 0.104167
    },
    "20": {
-    "scheduled": 9,
+    "scheduled": 10,
     "unobserved": 0,
     "rate": 0.0
    }
   },
   "by_hour_band": {
    "early (before 7)": {
-    "scheduled": 432,
+    "scheduled": 482,
     "unobserved": 1,
-    "rate": 0.002315
+    "rate": 0.002075
    },
    "morning peak (7-9)": {
-    "scheduled": 468,
+    "scheduled": 514,
     "unobserved": 5,
-    "rate": 0.010684
+    "rate": 0.009728
    },
    "midday (9-15)": {
-    "scheduled": 1483,
+    "scheduled": 1618,
     "unobserved": 24,
-    "rate": 0.016183
+    "rate": 0.014833
    },
    "afternoon peak (15-18)": {
-    "scheduled": 791,
-    "unobserved": 39,
-    "rate": 0.049305
+    "scheduled": 862,
+    "unobserved": 40,
+    "rate": 0.046404
    },
    "evening (18 on)": {
-    "scheduled": 387,
-    "unobserved": 34,
-    "rate": 0.087855
+    "scheduled": 426,
+    "unobserved": 35,
+    "rate": 0.08216
    }
   },
   "by_route": {
    "6737": {
-    "scheduled": 172,
+    "scheduled": 188,
     "unobserved": 10,
-    "rate": 0.05814
+    "rate": 0.053191
    },
    "6743": {
-    "scheduled": 93,
+    "scheduled": 104,
     "unobserved": 4,
-    "rate": 0.043011
+    "rate": 0.038462
    },
    "6744": {
-    "scheduled": 338,
+    "scheduled": 366,
     "unobserved": 3,
-    "rate": 0.008876
+    "rate": 0.008197
    },
    "7913": {
-    "scheduled": 293,
-    "unobserved": 14,
-    "rate": 0.047782
+    "scheduled": 323,
+    "unobserved": 15,
+    "rate": 0.04644
    },
    "7914": {
-    "scheduled": 164,
+    "scheduled": 180,
     "unobserved": 9,
-    "rate": 0.054878
+    "rate": 0.05
    },
    "7915": {
-    "scheduled": 144,
+    "scheduled": 158,
     "unobserved": 5,
-    "rate": 0.034722
+    "rate": 0.031646
    },
    "7916": {
-    "scheduled": 86,
+    "scheduled": 96,
     "unobserved": 8,
-    "rate": 0.093023
+    "rate": 0.083333
    },
    "7918": {
-    "scheduled": 265,
-    "unobserved": 8,
-    "rate": 0.030189
+    "scheduled": 288,
+    "unobserved": 9,
+    "rate": 0.03125
    },
    "7919": {
-    "scheduled": 240,
+    "scheduled": 266,
     "unobserved": 10,
-    "rate": 0.041667
+    "rate": 0.037594
    },
    "7920": {
-    "scheduled": 162,
+    "scheduled": 175,
     "unobserved": 1,
-    "rate": 0.006173
+    "rate": 0.005714
    },
    "7922": {
-    "scheduled": 560,
+    "scheduled": 617,
     "unobserved": 6,
-    "rate": 0.010714
+    "rate": 0.009724
    },
    "7923": {
-    "scheduled": 170,
+    "scheduled": 190,
     "unobserved": 23,
-    "rate": 0.135294
+    "rate": 0.121053
    },
    "7924": {
     "scheduled": 20,
@@ -210,9 +211,9 @@
     "rate": 0.05
    },
    "9404": {
-    "scheduled": 698,
+    "scheduled": 766,
     "unobserved": 1,
-    "rate": 0.001433
+    "rate": 0.001305
    },
    "9430": {
     "scheduled": 80,
@@ -220,12 +221,12 @@
     "rate": 0.0
    },
    "9431": {
-    "scheduled": 40,
+    "scheduled": 45,
     "unobserved": 0,
     "rate": 0.0
    },
    "9432": {
-    "scheduled": 36,
+    "scheduled": 40,
     "unobserved": 0,
     "rate": 0.0
    }
@@ -242,26 +243,26 @@
     "rate": 0.020833
    },
    "weekday": {
-    "scheduled": 2889,
-    "unobserved": 92,
-    "rate": 0.031845
+    "scheduled": 3230,
+    "unobserved": 94,
+    "rate": 0.029102
    }
   },
   "by_trips_in_service": {
    "1-9": {
-    "scheduled": 596,
-    "unobserved": 16,
-    "rate": 0.026846
+    "scheduled": 620,
+    "unobserved": 17,
+    "rate": 0.027419
    },
    "10-14": {
-    "scheduled": 1383,
+    "scheduled": 1515,
     "unobserved": 19,
-    "rate": 0.013738
+    "rate": 0.012541
    },
    "15-19": {
-    "scheduled": 1582,
-    "unobserved": 68,
-    "rate": 0.042984
+    "scheduled": 1767,
+    "unobserved": 69,
+    "rate": 0.039049
    }
   }
  },
@@ -282,66 +283,67 @@
    "2026-11-29",
    "2026-11-30",
    "2026-12-01",
-   "2026-12-02"
+   "2026-12-02",
+   "2026-12-03"
   ],
-  "departures": 1460,
+  "departures": 1663,
   "by_class": {
-   "kept_reporting": 778,
+   "kept_reporting": 846,
    "our_requests": 0,
    "feed_wide": 0,
-   "rest_of_day": 138,
-   "layover": 453,
-   "along_route": 91,
+   "rest_of_day": 150,
+   "layover": 564,
+   "along_route": 103,
    "unmatched": 0
   },
   "by_reason": {
    "gap": {
-    "kept_reporting": 489,
+    "kept_reporting": 523,
     "our_requests": 0,
     "feed_wide": 0,
     "rest_of_day": 0,
-    "layover": 428,
-    "along_route": 45,
+    "layover": 539,
+    "along_route": 56,
     "unmatched": 0
    },
    "not_reached": {
-    "kept_reporting": 289,
+    "kept_reporting": 323,
     "our_requests": 0,
     "feed_wide": 0,
-    "rest_of_day": 138,
+    "rest_of_day": 150,
     "layover": 25,
-    "along_route": 46,
+    "along_route": 47,
     "unmatched": 0
    }
   },
   "kept_reporting_by_route": {
-   "6737": 235,
-   "7914": 215,
+   "6737": 252,
+   "7914": 234,
    "6743": 122,
-   "7923": 44,
-   "7922": 36,
-   "7916": 33,
-   "9404": 27,
+   "7923": 55,
+   "7922": 43,
+   "7916": 36,
+   "9404": 28,
    "7920": 17,
+   "7918": 15,
    "6744": 13,
-   "7913": 12,
-   "7915": 11,
-   "7918": 7,
+   "7913": 13,
+   "7915": 12,
    "7919": 4,
    "7924": 2
   },
-  "spells": 356,
+  "spells": 402,
   "spells_by_class": {
    "kept_reporting": 0,
    "our_requests": 0,
    "feed_wide": 0,
-   "rest_of_day": 70,
-   "layover": 223,
-   "along_route": 63,
+   "rest_of_day": 75,
+   "layover": 257,
+   "along_route": 70,
    "unmatched": 0
   },
-  "quiet_s_median": 781.5,
-  "first_seen_age_s_median": 8.2,
+  "quiet_s_median": 773.0,
+  "first_seen_age_s_median": 8.5,
   "last_seen_age_s_median": 108.8,
   "all_reports_first_seen_age_s_median_of_days": 4.0,
   "places": [
@@ -350,20 +352,20 @@
     "stop_ids": [
      "178398"
     ],
-    "spells": 153,
-    "departures": 371,
-    "buses": 32,
-    "days": 13,
+    "spells": 175,
+    "departures": 470,
+    "buses": 33,
+    "days": 14,
     "by_class": {
      "rest_of_day": 1,
-     "layover": 152
+     "layover": 174
     },
     "by_hour_band": {
-     "early": 11,
-     "morning": 26,
-     "midday": 59,
-     "afternoon": 40,
-     "evening": 17
+     "early": 13,
+     "morning": 30,
+     "midday": 70,
+     "afternoon": 41,
+     "evening": 21
     },
     "route_ids": [
      "6743",
@@ -375,8 +377,8 @@
      "9431",
      "9432"
     ],
-    "quiet_s_median": 851.5,
-    "moved_m_median": 288.4,
+    "quiet_s_median": 835.5,
+    "moved_m_median": 286.4,
     "pattern": "layover"
    },
    {
@@ -384,21 +386,21 @@
     "stop_ids": [
      "178409"
     ],
-    "spells": 54,
-    "departures": 63,
-    "buses": 19,
-    "days": 12,
+    "spells": 61,
+    "departures": 77,
+    "buses": 20,
+    "days": 13,
     "by_class": {
-     "rest_of_day": 2,
-     "layover": 50,
+     "rest_of_day": 3,
+     "layover": 56,
      "along_route": 2
     },
     "by_hour_band": {
      "early": 5,
-     "morning": 4,
-     "midday": 20,
-     "afternoon": 11,
-     "evening": 14
+     "morning": 5,
+     "midday": 21,
+     "afternoon": 13,
+     "evening": 17
     },
     "route_ids": [
      "7922",
@@ -441,19 +443,19 @@
     "stop_ids": [
      "178376"
     ],
-    "spells": 24,
-    "departures": 30,
-    "buses": 7,
-    "days": 11,
+    "spells": 30,
+    "departures": 36,
+    "buses": 8,
+    "days": 12,
     "by_class": {
      "rest_of_day": 1,
-     "layover": 15,
-     "along_route": 8
+     "layover": 20,
+     "along_route": 9
     },
     "by_hour_band": {
-     "early": 3,
-     "morning": 4,
-     "midday": 13,
+     "early": 4,
+     "morning": 6,
+     "midday": 16,
      "afternoon": 4,
      "evening": 0
     },
@@ -461,10 +463,11 @@
      "6737",
      "7913",
      "7914",
-     "7915"
+     "7915",
+     "7916"
     ],
-    "quiet_s_median": 877.0,
-    "moved_m_median": 269.0,
+    "quiet_s_median": 850.0,
+    "moved_m_median": 234.6,
     "pattern": "layover"
    },
    {
@@ -473,20 +476,20 @@
      "178250",
      "178252"
     ],
-    "spells": 21,
-    "departures": 21,
+    "spells": 23,
+    "departures": 23,
     "buses": 13,
-    "days": 11,
+    "days": 12,
     "by_class": {
-     "rest_of_day": 13,
+     "rest_of_day": 15,
      "along_route": 8
     },
     "by_hour_band": {
      "early": 0,
      "morning": 0,
-     "midday": 12,
+     "midday": 13,
      "afternoon": 3,
-     "evening": 6
+     "evening": 7
     },
     "route_ids": [
      "7922"
@@ -582,26 +585,54 @@
     "stop_ids": [
      "178167"
     ],
-    "spells": 4,
-    "departures": 6,
-    "buses": 3,
-    "days": 4,
+    "spells": 6,
+    "departures": 10,
+    "buses": 4,
+    "days": 5,
     "by_class": {
-     "along_route": 4
+     "along_route": 6
     },
     "by_hour_band": {
      "early": 1,
-     "morning": 0,
-     "midday": 3,
+     "morning": 1,
+     "midday": 4,
      "afternoon": 0,
      "evening": 0
     },
     "route_ids": [
      "7922"
     ],
-    "quiet_s_median": 203.0,
-    "moved_m_median": 667.1,
+    "quiet_s_median": 209.0,
+    "moved_m_median": 677.0,
     "pattern": "dead_spot"
+   },
+   {
+    "stop_name": "Terry Rd at Main St, Coupeville HS",
+    "stop_ids": [
+     "197250"
+    ],
+    "spells": 6,
+    "departures": 6,
+    "buses": 4,
+    "days": 6,
+    "by_class": {
+     "rest_of_day": 5,
+     "along_route": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 6
+    },
+    "route_ids": [
+     "7918",
+     "9404"
+    ],
+    "quiet_s_median": 2281.0,
+    "moved_m_median": 3570.7,
+    "pattern": "rest_of_day"
    },
    {
     "stop_name": "Maxwelton Rd at SW High School",
@@ -630,32 +661,30 @@
     "pattern": "mixed"
    },
    {
-    "stop_name": "Terry Rd at Main St, Coupeville HS",
+    "stop_name": "Camano Ave at Langley P&R",
     "stop_ids": [
-     "197250"
+     "178171"
     ],
-    "spells": 5,
+    "spells": 3,
     "departures": 5,
-    "buses": 4,
-    "days": 5,
+    "buses": 3,
+    "days": 1,
     "by_class": {
-     "rest_of_day": 4,
-     "along_route": 1
+     "along_route": 3
     },
     "by_hour_band": {
-     "early": 0,
+     "early": 1,
      "morning": 0,
      "midday": 0,
-     "afternoon": 0,
-     "evening": 5
+     "afternoon": 2,
+     "evening": 0
     },
     "route_ids": [
-     "7918",
-     "9404"
+     "7922"
     ],
-    "quiet_s_median": 2281.0,
-    "moved_m_median": 3570.7,
-    "pattern": "rest_of_day"
+    "quiet_s_median": 521.0,
+    "moved_m_median": 6743.1,
+    "pattern": "mixed"
    },
    {
     "stop_name": "Anacortes: SR 20 at Flea Market/Sharpes Corner",
@@ -737,6 +766,32 @@
     "pattern": "dead_spot"
    },
    {
+    "stop_name": "March Point",
+    "stop_ids": [
+     "197263"
+    ],
+    "spells": 4,
+    "departures": 4,
+    "buses": 3,
+    "days": 4,
+    "by_class": {
+     "layover": 4
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 3,
+     "afternoon": 1,
+     "evening": 0
+    },
+    "route_ids": [
+     "7919"
+    ],
+    "quiet_s_median": 413.0,
+    "moved_m_median": 323.2,
+    "pattern": "layover"
+   },
+   {
     "stop_name": "Camano Ave at South Whidbey Community Center",
     "stop_ids": [
      "178387"
@@ -761,6 +816,32 @@
     "quiet_s_median": 328.0,
     "moved_m_median": 4886.8,
     "pattern": "dead_spot"
+   },
+   {
+    "stop_name": "Cresent Harbor Rd at Western Dr",
+    "stop_ids": [
+     "218479"
+    ],
+    "spells": 2,
+    "departures": 4,
+    "buses": 2,
+    "days": 2,
+    "by_class": {
+     "along_route": 2
+    },
+    "by_hour_band": {
+     "early": 2,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 0
+    },
+    "route_ids": [
+     "9431"
+    ],
+    "quiet_s_median": 1013.5,
+    "moved_m_median": 6312.7,
+    "pattern": "mixed"
    },
    {
     "stop_name": "Maxwelton Rd at South Whidbey Elementary",
@@ -1026,32 +1107,6 @@
     "pattern": "rest_of_day"
    },
    {
-    "stop_name": "March Point",
-    "stop_ids": [
-     "197263"
-    ],
-    "spells": 3,
-    "departures": 3,
-    "buses": 3,
-    "days": 3,
-    "by_class": {
-     "layover": 3
-    },
-    "by_hour_band": {
-     "early": 0,
-     "morning": 0,
-     "midday": 2,
-     "afternoon": 1,
-     "evening": 0
-    },
-    "route_ids": [
-     "7919"
-    ],
-    "quiet_s_median": 393.0,
-    "moved_m_median": 257.7,
-    "pattern": "layover"
-   },
-   {
     "stop_name": "Monroe Landing Rd at AJ Eisenberg Airport",
     "stop_ids": [
      "197230"
@@ -1208,32 +1263,6 @@
     ],
     "quiet_s_median": 3745.5,
     "moved_m_median": 2114.8,
-    "pattern": "mixed"
-   },
-   {
-    "stop_name": "Cresent Harbor Rd at Western Dr",
-    "stop_ids": [
-     "218479"
-    ],
-    "spells": 1,
-    "departures": 2,
-    "buses": 1,
-    "days": 1,
-    "by_class": {
-     "along_route": 1
-    },
-    "by_hour_band": {
-     "early": 1,
-     "morning": 0,
-     "midday": 0,
-     "afternoon": 0,
-     "evening": 0
-    },
-    "route_ids": [
-     "9431"
-    ],
-    "quiet_s_median": 1110.0,
-    "moved_m_median": 6732.6,
     "pattern": "mixed"
    },
    {
@@ -1781,6 +1810,32 @@
     "quiet_s_median": 284.0,
     "moved_m_median": 4458.2,
     "pattern": "mixed"
+   },
+   {
+    "stop_name": "Terry Rd at Main St, Coupeville High School",
+    "stop_ids": [
+     "197234"
+    ],
+    "spells": 1,
+    "departures": 1,
+    "buses": 1,
+    "days": 1,
+    "by_class": {
+     "rest_of_day": 1
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 1
+    },
+    "route_ids": [
+     "9404"
+    ],
+    "quiet_s_median": null,
+    "moved_m_median": null,
+    "pattern": "rest_of_day"
    }
   ],
   "params": {
@@ -1802,10 +1857,11 @@
    "2026-11-29",
    "2026-11-30",
    "2026-12-01",
-   "2026-12-02"
+   "2026-12-02",
+   "2026-12-03"
   ],
-  "stop_events_skipped": 2325,
-  "timepoint_departures_skipped": 121,
+  "stop_events_skipped": 2559,
+  "timepoint_departures_skipped": 133,
   "skipped_every_trip": 5,
   "skipped_stops": [
    {
@@ -1813,13 +1869,13 @@
     "stop_id": "178124",
     "stop_name": "Cama Beach",
     "is_timepoint": true,
-    "tracked": 165,
-    "skipped": 160,
-    "skipped_share": 0.9697,
+    "tracked": 181,
+    "skipped": 176,
+    "skipped_share": 0.9724,
     "came_near": 0,
     "came_near_share": 0.0,
     "timed_not_near": 0,
-    "on_request": 152,
+    "on_request": 167,
     "pattern": "every_trip"
    },
    {
@@ -1827,9 +1883,9 @@
     "stop_id": "197216",
     "stop_name": "S Camano Dr at Eagle Ridge Dr",
     "is_timepoint": false,
-    "tracked": 160,
-    "skipped": 154,
-    "skipped_share": 0.9625,
+    "tracked": 176,
+    "skipped": 170,
+    "skipped_share": 0.9659,
     "came_near": 0,
     "came_near_share": 0.0,
     "timed_not_near": 0,
@@ -1841,9 +1897,9 @@
     "stop_id": "197217",
     "stop_name": "S Camano Dr at S Bayside Rd",
     "is_timepoint": false,
-    "tracked": 160,
-    "skipped": 154,
-    "skipped_share": 0.9625,
+    "tracked": 176,
+    "skipped": 170,
+    "skipped_share": 0.9659,
     "came_near": 0,
     "came_near_share": 0.0,
     "timed_not_near": 0,
@@ -1855,9 +1911,9 @@
     "stop_id": "197218",
     "stop_name": "S Camano Dr at Bernie Rd",
     "is_timepoint": false,
-    "tracked": 160,
-    "skipped": 154,
-    "skipped_share": 0.9625,
+    "tracked": 176,
+    "skipped": 170,
+    "skipped_share": 0.9659,
     "came_near": 0,
     "came_near_share": 0.0,
     "timed_not_near": 0,
@@ -1869,11 +1925,11 @@
     "stop_id": "197215",
     "stop_name": "E Camano Dr at Garrison Rd",
     "is_timepoint": false,
-    "tracked": 160,
-    "skipped": 142,
-    "skipped_share": 0.8875,
-    "came_near": 12,
-    "came_near_share": 0.075,
+    "tracked": 176,
+    "skipped": 156,
+    "skipped_share": 0.8864,
+    "came_near": 14,
+    "came_near_share": 0.0795,
     "timed_not_near": 0,
     "on_request": 0,
     "pattern": "some_trips"
@@ -1883,11 +1939,11 @@
     "stop_id": "197214",
     "stop_name": "E Camano Dr at Tyee Store",
     "is_timepoint": false,
-    "tracked": 160,
-    "skipped": 141,
-    "skipped_share": 0.8812,
-    "came_near": 13,
-    "came_near_share": 0.0813,
+    "tracked": 176,
+    "skipped": 155,
+    "skipped_share": 0.8807,
+    "came_near": 15,
+    "came_near_share": 0.0852,
     "timed_not_near": 0,
     "on_request": 0,
     "pattern": "some_trips"
@@ -1897,13 +1953,13 @@
     "stop_id": "218433",
     "stop_name": "Russell Rd at Sunrise Blvd",
     "is_timepoint": true,
-    "tracked": 160,
-    "skipped": 136,
-    "skipped_share": 0.85,
+    "tracked": 176,
+    "skipped": 151,
+    "skipped_share": 0.858,
     "came_near": 1,
-    "came_near_share": 0.0063,
+    "came_near_share": 0.0057,
     "timed_not_near": 0,
-    "on_request": 136,
+    "on_request": 151,
     "pattern": "some_trips"
    },
    {
@@ -1911,13 +1967,13 @@
     "stop_id": "218433",
     "stop_name": "Russell Rd at Sunrise Blvd",
     "is_timepoint": true,
-    "tracked": 165,
-    "skipped": 131,
-    "skipped_share": 0.7939,
+    "tracked": 181,
+    "skipped": 147,
+    "skipped_share": 0.8122,
     "came_near": 0,
     "came_near_share": 0.0,
     "timed_not_near": 0,
-    "on_request": 125,
+    "on_request": 140,
     "pattern": "some_trips"
    },
    {
@@ -1925,11 +1981,11 @@
     "stop_id": "178186",
     "stop_name": "Humphrey Rd at SR 525",
     "is_timepoint": false,
-    "tracked": 251,
-    "skipped": 119,
-    "skipped_share": 0.4741,
-    "came_near": 240,
-    "came_near_share": 0.9562,
+    "tracked": 276,
+    "skipped": 129,
+    "skipped_share": 0.4674,
+    "came_near": 263,
+    "came_near_share": 0.9529,
     "timed_not_near": 0,
     "on_request": 0,
     "pattern": "some_trips"
@@ -1939,11 +1995,11 @@
     "stop_id": "178187",
     "stop_name": "Central Ave at Berg Rd",
     "is_timepoint": false,
-    "tracked": 251,
-    "skipped": 119,
-    "skipped_share": 0.4741,
-    "came_near": 20,
-    "came_near_share": 0.0797,
+    "tracked": 276,
+    "skipped": 129,
+    "skipped_share": 0.4674,
+    "came_near": 23,
+    "came_near_share": 0.0833,
     "timed_not_near": 0,
     "on_request": 0,
     "pattern": "some_trips"
@@ -1953,11 +2009,11 @@
     "stop_id": "178407",
     "stop_name": "Humphrey Road Park & Ride",
     "is_timepoint": false,
-    "tracked": 251,
-    "skipped": 119,
-    "skipped_share": 0.4741,
-    "came_near": 20,
-    "came_near_share": 0.0797,
+    "tracked": 276,
+    "skipped": 129,
+    "skipped_share": 0.4674,
+    "came_near": 23,
+    "came_near_share": 0.0833,
     "timed_not_near": 0,
     "on_request": 0,
     "pattern": "some_trips"
@@ -1967,17 +2023,17 @@
     "stop_id": "178346",
     "stop_name": "Troxell at Monkey Hill Rd (on request)",
     "is_timepoint": true,
-    "tracked": 118,
-    "skipped": 99,
-    "skipped_share": 0.839,
-    "came_near": 15,
-    "came_near_share": 0.1271,
+    "tracked": 131,
+    "skipped": 108,
+    "skipped_share": 0.8244,
+    "came_near": 19,
+    "came_near_share": 0.145,
     "timed_not_near": 0,
-    "on_request": 94,
+    "on_request": 103,
     "pattern": "some_trips"
    }
   ],
-  "timed_not_near": 11,
+  "timed_not_near": 14,
   "timed_not_near_at_timepoints": 0,
   "timed_not_near_stops": [
    {
@@ -1985,12 +2041,12 @@
     "stop_id": "218462",
     "stop_name": "Broadway & California - NB",
     "is_timepoint": false,
-    "tracked": 35,
+    "tracked": 40,
     "skipped": 0,
     "skipped_share": 0.0,
-    "came_near": 15,
-    "came_near_share": 0.4286,
-    "timed_not_near": 7,
+    "came_near": 16,
+    "came_near_share": 0.4,
+    "timed_not_near": 10,
     "on_request": 0,
     "pattern": "rarely"
    },
@@ -1999,11 +2055,11 @@
     "stop_id": "218458",
     "stop_name": "Event Center, Everett",
     "is_timepoint": false,
-    "tracked": 43,
+    "tracked": 48,
     "skipped": 0,
     "skipped_share": 0.0,
     "came_near": 11,
-    "came_near_share": 0.2558,
+    "came_near_share": 0.2292,
     "timed_not_near": 3,
     "on_request": 0,
     "pattern": "rarely"
@@ -2013,11 +2069,11 @@
     "stop_id": "178239",
     "stop_name": "SR 20 at DeGraff Rd",
     "is_timepoint": false,
-    "tracked": 117,
+    "tracked": 130,
     "skipped": 0,
     "skipped_share": 0.0,
-    "came_near": 115,
-    "came_near_share": 0.9829,
+    "came_near": 128,
+    "came_near_share": 0.9846,
     "timed_not_near": 1,
     "on_request": 0,
     "pattern": "rarely"
@@ -2032,8 +2088,8 @@
     "after_stop": "SR 525 at Smugglers Cove Rd",
     "before_stop": "Day Rd at Christenson Rd",
     "stops_inside": [],
-    "trips_seen": 20,
-    "trips_same": 20,
+    "trips_seen": 22,
+    "trips_same": 22,
     "same_every_trip": true,
     "shape_doubles_back_share": 0.0
    },
@@ -2045,8 +2101,8 @@
     "after_stop": "SR 525 at Smugglers Cove Rd",
     "before_stop": "Day Rd at Christenson Rd",
     "stops_inside": [],
-    "trips_seen": 109,
-    "trips_same": 109,
+    "trips_seen": 120,
+    "trips_same": 120,
     "same_every_trip": true,
     "shape_doubles_back_share": 0.0
    },
@@ -2058,8 +2114,8 @@
     "after_stop": "SR 525 at Smugglers Cove Rd",
     "before_stop": "Day Rd at Christenson Rd",
     "stops_inside": [],
-    "trips_seen": 8,
-    "trips_same": 8,
+    "trips_seen": 9,
+    "trips_same": 9,
     "same_every_trip": true,
     "shape_doubles_back_share": 0.0
    },
@@ -2121,8 +2177,8 @@
     "stops_inside": [
      "Russell Rd at Sunrise Blvd"
     ],
-    "trips_seen": 133,
-    "trips_same": 133,
+    "trips_seen": 149,
+    "trips_same": 149,
     "same_every_trip": true,
     "shape_doubles_back_share": 0.5909
    },
@@ -2139,8 +2195,8 @@
      "N Arrowhead Rd at East North Camano Dr",
      "E North Camano Dr at Terry Heights Ln"
     ],
-    "trips_seen": 133,
-    "trips_same": 125,
+    "trips_seen": 149,
+    "trips_same": 141,
     "same_every_trip": true,
     "shape_doubles_back_share": 0.3846
    },
@@ -2154,8 +2210,8 @@
     "stops_inside": [
      "Cama Beach"
     ],
-    "trips_seen": 133,
-    "trips_same": 131,
+    "trips_seen": 149,
+    "trips_same": 147,
     "same_every_trip": true,
     "shape_doubles_back_share": 0.7568
    },
@@ -2167,8 +2223,8 @@
     "after_stop": "Russell Rd at Sunrise Blvd",
     "before_stop": "Camano Plaza at E Camano Dr",
     "stops_inside": [],
-    "trips_seen": 133,
-    "trips_same": 132,
+    "trips_seen": 149,
+    "trips_same": 147,
     "same_every_trip": true,
     "shape_doubles_back_share": 1.0
    },
@@ -2176,12 +2232,12 @@
     "route": "1C",
     "shape_id": "74560",
     "class": "other_way",
-    "length_m": 1300.0,
+    "length_m": 1400.0,
     "after_stop": "Russell Rd at Sunrise Blvd",
     "before_stop": "Camano Plaza at E Camano Dr",
     "stops_inside": [],
-    "trips_seen": 133,
-    "trips_same": 109,
+    "trips_seen": 149,
+    "trips_same": 124,
     "same_every_trip": false,
     "shape_doubles_back_share": 0.0
    },
@@ -2193,8 +2249,8 @@
     "after_stop": "Russell Rd at Sunrise Blvd",
     "before_stop": "Camano Plaza at E Camano Dr",
     "stops_inside": [],
-    "trips_seen": 133,
-    "trips_same": 129,
+    "trips_seen": 149,
+    "trips_same": 144,
     "same_every_trip": true,
     "shape_doubles_back_share": 1.0
    },
@@ -2212,8 +2268,8 @@
      "S Camano Dr at S Bayside Rd",
      "S Camano Dr at Bernie Rd"
     ],
-    "trips_seen": 160,
-    "trips_same": 160,
+    "trips_seen": 176,
+    "trips_same": 176,
     "same_every_trip": true,
     "shape_doubles_back_share": 0.0093
    },
@@ -2227,8 +2283,8 @@
     "stops_inside": [
      "Russell Rd at Sunrise Blvd"
     ],
-    "trips_seen": 160,
-    "trips_same": 159,
+    "trips_seen": 176,
+    "trips_same": 175,
     "same_every_trip": true,
     "shape_doubles_back_share": 0.0
    },
@@ -2245,8 +2301,8 @@
      "N Arrowhead Rd at East North Camano Dr",
      "E North Camano Dr at Terry Heights Ln"
     ],
-    "trips_seen": 160,
-    "trips_same": 155,
+    "trips_seen": 176,
+    "trips_same": 171,
     "same_every_trip": true,
     "shape_doubles_back_share": 0.0
    },
@@ -2273,8 +2329,8 @@
     "after_stop": "Pacific Ave & Rockefeller Ave SB",
     "before_stop": "Broadway & California SB",
     "stops_inside": [],
-    "trips_seen": 43,
-    "trips_same": 43,
+    "trips_seen": 48,
+    "trips_same": 48,
     "same_every_trip": true,
     "shape_doubles_back_share": 0.8
    },
@@ -2286,8 +2342,8 @@
     "after_stop": "92nd Ave at 532",
     "before_stop": "Terry's Corner",
     "stops_inside": [],
-    "trips_seen": 30,
-    "trips_same": 27,
+    "trips_seen": 34,
+    "trips_same": 31,
     "same_every_trip": true,
     "shape_doubles_back_share": 0.0
    },
@@ -2299,8 +2355,8 @@
     "after_stop": "Engle Rd at Hill Rd",
     "before_stop": "Engle Rd at Fort Casey State Park",
     "stops_inside": [],
-    "trips_seen": 121,
-    "trips_same": 120,
+    "trips_seen": 132,
+    "trips_same": 131,
     "same_every_trip": true,
     "shape_doubles_back_share": 1.0
    },
@@ -2315,16 +2371,16 @@
      "Central Ave at Berg Rd",
      "Humphrey Road Park & Ride"
     ],
-    "trips_seen": 243,
-    "trips_same": 223,
+    "trips_seen": 266,
+    "trips_same": 243,
     "same_every_trip": true,
     "shape_doubles_back_share": 0.0
    }
   ],
   "metres": {
-   "driven": 1492574.2,
-   "varies": 124143.8,
-   "not_driven": 65000.0,
+   "driven": 1491274.2,
+   "varies": 125343.8,
+   "not_driven": 65100.0,
    "out_of_order": 200.0,
    "other_way": 1500.0,
    "few_trips": 13664.0
