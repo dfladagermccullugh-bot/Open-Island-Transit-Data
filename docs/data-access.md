@@ -50,17 +50,21 @@ answer, and record answers in `docs/decisions.md` first.
 | November 30, 2026, about 15:10 UTC | `support@passiotech.com` (reply to Evan Blitzer) | Thanks; the Norcliffe arrival time still to fix; four short questions: should a bus keep an old trip_id, does the tracker stop with the engine, what the feed shows for Not in Service, when the December 27 schedule is published | November 30, 16:40 UTC: he fixed "all the arrival issues" (4 of the 22 route 6 trips still depart before they arrive at Norcliffe; changes may take up to 24 hours; still so on December 1, 17:06 UTC); the four questions not answered yet |
 | December 2, 2026, about 02:25 UTC | `support@passiotech.com` (reply to Evan Blitzer) | Trips 1155450 to 1155453 still depart Norcliffe (178484) a minute before they arrive (checked in that day's file); please pass the four questions to whoever runs the live feed | None yet |
 | December 2, 2026, about 02:25 UTC | `info@islandtransit.org` | Short follow-up: who looks after the live data Passio publishes; a few days of their own vehicle location or departure records (for example November 19 to 25) | December 3 (Nathan Schultz): he looks after our questions; their own records not offered yet, to ask in the call |
+| December 4, 2026, 19:58 UTC | `schultz@islandtransit.org`, Selene Muldowney-Stratton in copy (reply in his thread) | Email instead of a call (Davin's choice, for the record); four points: did each of the 36 trips on the November 29 list run, get canceled or get missed; a few days of their departure or AVL records and on-time figures (November 19 to 25); their on-time method; route 9 at Barrington Dr at Post Office and SE Ireland St | None yet |
 
 Asked on December 2, 2026: a few days of Island Transit's own vehicle
 location or departure records, to check our times against theirs. That is
 still the single most useful thing they could give. Nathan Schultz did not
-answer it in writing; ask in the call.
+answer it in writing; asked again by email on December 4.
 
-## The call with Nathan Schultz
+## Follow-up with Nathan Schultz (by email, not a call)
 
 Nathan Schultz (Associate Transit Planner, 360-678-9547) asked on December
 3, 2026 for a call, or a few times that suit, before he checks the 36
-trips. In the call, in this order:
+trips. Davin chose email instead (December 4), so every answer is on record.
+The email of December 4 asked items 1 to 4 below. Items 5 to 7 are for a
+later message, once he has answered. The full list, as prepared for the
+call:
 
 1. The 36 trips (`trips-with-no-locations-2026-11-19-to-27.csv`): what we
    need is whether each ran, from dispatch's log of canceled and missed
@@ -93,7 +97,7 @@ trips. In the call, in this order:
    trip, or only the route? Their first alerts were three holiday-parade
    detours on routes 1 and 60, naming routes only.
 
-If the call brings no records by about December 11, a request under Washington's
+If the email brings no records by about December 11, a request under Washington's
 Public Records Act (RCW 42.56) is the formal route to the same records.
 Claude drafts it; Davin decides whether to send it.
 

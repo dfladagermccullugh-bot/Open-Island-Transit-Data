@@ -63,10 +63,19 @@ repository.
   runs once a day: the collector reads that manifest and deletes its own copy of a
   day only if the day is at least 3 days old, every listed file can be
   downloaded at its recorded size, and the database's row count and digest for
-  the day equal the manifest's. The fetch log is never deleted. The day's
-  schedule zips are cleared by the same rule, once the Pacific date they were
-  downloaded on is at least 3 days past. Every run is
-  recorded in `prune_log`:
+  the day equal the manifest's. The day's schedule zips are cleared by the
+  same rule, once the Pacific date they were downloaded on is at least 3 days
+  past. Since `collect/0.5.0` (migration `0014`, December 4, 2026) the same
+  run deletes a day's `fetch_log` rows once the day is at least 7 days old,
+  no stored response of the day remains, its `fetch-log-<date>.csv` downloads
+  at its recorded size, and the row count and first and last fetch ids equal
+  the manifest's (`prune_fetch_log`); and a day's rider alerts
+  (`agency_alert_fetch`) once its `raw-agency-alerts-<date>.parquet` is
+  confirmed and the count and digest equal its `agency_alerts` block
+  (`prune_agency_alerts`, which also keeps a row that a later day not yet
+  archived still names). `status_now.collecting_since` stays the first fetch
+  (`collector_state.collecting_since`). Every run is recorded in `prune_log`
+  (`kind`: `raw`, `fetch_log` or `agency_alerts`):
   `select * from prune_log order by prune_id desc limit 5;`
 - The watchdog (`.github/workflows/watchdog.yml`, `scripts/watchdog.py`) runs
   every 30 minutes. It fails and opens an issue if a feed has no recent successful

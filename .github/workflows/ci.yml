@@ -76,7 +76,9 @@ jobs:
             pyproject.toml
             constraints.txt
       - run: pip install -e ".[dev]" -c constraints.txt
-      - run: pytest -q tests/test_prune_sql.py tests/test_stored_days_sql.py tests/test_agency_alerts_sql.py
+      - run: >-
+          pytest -q tests/test_prune_sql.py tests/test_stored_days_sql.py
+          tests/test_agency_alerts_sql.py tests/test_prune_fetch_log_sql.py
 
   collector:
     runs-on: ubuntu-latest

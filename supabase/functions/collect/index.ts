@@ -6,7 +6,9 @@
 //   { kind: "agency_alerts", targets: ["simplifytransit"],            scheduled_at }
 //                       Island Transit's own rider alerts (collect/0.4.0,
 //                       migration 0012); kept apart from fetch_log
-//   { kind: "prune" }   delete days already archived on GitHub (see prune.ts)
+//   { kind: "prune" }   delete days already archived on GitHub (see prune.ts):
+//                       stored responses after 3 days, and since collect/0.5.0
+//                       the fetch log and rider alerts after 7 (migration 0014)
 //
 // For every target it makes one HTTP request, stores the exact response bytes
 // and logs the attempt, whatever the outcome. It never retries within a tick:
@@ -15,9 +17,20 @@
 import { encodeBase64 } from "jsr:@std/encoding@1/base64";
 import { summariseFeed } from "./protobuf.ts";
 import { scanZip } from "./zipscan.ts";
-import { assetUrl, daysToPrune, type Manifest, sizeConfirmed } from "./prune.ts";
+import {
+  agencyAlertsFile,
+  alertDaysToPrune,
+  archivedAlertDays,
+  assetUrl,
+  daysToPrune,
+  fetchLogDaysToPrune,
+  fetchLogFile,
+  type Manifest,
+  type ManifestFile,
+  sizeConfirmed,
+} from "./prune.ts";
 
-const VERSION = "collect/0.4.0";
+const VERSION = "collect/0.5.0";
 const USER_AGENT =
   "OpenIslandTransitData/0.3 (+https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data)";
 
@@ -242,34 +255,24 @@ async function logPrune(rows: Json[]): Promise<void> {
   }
 }
 
-async function prune(): Promise<Json> {
-  const res = await fetch(MANIFEST_URL, {
-    headers: { "User-Agent": USER_AGENT },
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (res.status === 404) {
-    await res.body?.cancel();
-    await logPrune([{ note: "no archive manifest yet" }]);
-    return { ok: true, note: "no archive manifest yet", days: [] };
+async function confirm(tag: string, f: ManifestFile): Promise<void> {
+  if (!(await assetConfirmed(tag, f.name, f.bytes))) {
+    throw new Error(`archive file not confirmed: ${f.name}`);
   }
-  if (!res.ok) {
-    await logPrune([{ error: `manifest: HTTP ${res.status}` }]);
-    throw new Error(`manifest: HTTP ${res.status}`);
-  }
-  const manifest = (await res.json()) as Manifest;
+}
 
-  const stored = (await rpc("stored_raw_days", {})) as string[] | null;
-  const days = daysToPrune(manifest, stored, new Date());
+async function storedDays(name: string): Promise<string[] | null> {
+  return (await rpc(name, {})) as string[] | null;
+}
 
+/** Stored responses and static downloads of days at least 3 days old. */
+async function pruneRaw(manifest: Manifest, now: Date): Promise<Json[]> {
+  const days = daysToPrune(manifest, await storedDays("stored_raw_days"), now);
   const results: Json[] = [];
   for (const day of days) {
     const entry = manifest.days[day];
     try {
-      for (const f of entry.files) {
-        if (!(await assetConfirmed(entry.release_tag!, f.name, f.bytes))) {
-          throw new Error(`archive file not confirmed: ${f.name}`);
-        }
-      }
+      for (const f of entry.files) await confirm(entry.release_tag!, f);
       // Static downloads first: once a day's responses are gone the day is no
       // longer listed, so a static clear that failed after them would never
       // be tried again (collect/0.3.1).
@@ -286,15 +289,134 @@ async function prune(): Promise<Json> {
         p_digest: entry.digest,
       });
       results.push({
+        kind: "raw",
         service_date: day,
         files_confirmed: entry.files.length,
         deleted,
         static_cleared: staticCleared,
       });
     } catch (err) {
-      results.push({ service_date: day, error: (err as Error).message.slice(0, 300) });
+      results.push({
+        kind: "raw",
+        service_date: day,
+        error: (err as Error).message.slice(0, 300),
+      });
     }
   }
+  return results;
+}
+
+/** The fetch log of days at least 7 days old (collect/0.5.0, D1). */
+async function pruneFetchLog(manifest: Manifest, now: Date): Promise<Json[]> {
+  const results: Json[] = [];
+  let days: string[];
+  try {
+    days = fetchLogDaysToPrune(
+      manifest,
+      await storedDays("stored_fetch_log_days"),
+      now,
+    );
+  } catch (err) {
+    return [{ kind: "fetch_log", error: (err as Error).message.slice(0, 300) }];
+  }
+  for (const day of days) {
+    const entry = manifest.days[day];
+    try {
+      await confirm(entry.release_tag!, fetchLogFile(day, entry)!);
+      const deleted = await rpc("prune_fetch_log", {
+        p_date: day,
+        p_fetch_rows: entry.fetch_rows,
+        p_first_fetch_id: entry.first_fetch_id,
+        p_last_fetch_id: entry.last_fetch_id,
+      });
+      results.push({
+        kind: "fetch_log",
+        service_date: day,
+        files_confirmed: 1,
+        deleted,
+      });
+    } catch (err) {
+      results.push({
+        kind: "fetch_log",
+        service_date: day,
+        error: (err as Error).message.slice(0, 300),
+      });
+    }
+  }
+  return results;
+}
+
+/** Island Transit's rider alerts of days at least 7 days old (collect/0.5.0). */
+async function pruneAgencyAlerts(
+  manifest: Manifest,
+  now: Date,
+): Promise<Json[]> {
+  const results: Json[] = [];
+  let days: string[];
+  try {
+    days = alertDaysToPrune(
+      manifest,
+      await storedDays("stored_agency_alert_days"),
+      now,
+    );
+  } catch (err) {
+    return [{
+      kind: "agency_alerts",
+      error: (err as Error).message.slice(0, 300),
+    }];
+  }
+  const archived = archivedAlertDays(manifest);
+  for (const day of days) {
+    const entry = manifest.days[day];
+    const block = entry.agency_alerts!;
+    try {
+      await confirm(entry.release_tag!, agencyAlertsFile(day, entry)!);
+      const deleted = await rpc("prune_agency_alerts", {
+        p_date: day,
+        p_fetch_rows: block.fetch_rows,
+        p_digest: block.digest,
+        p_archived_days: archived,
+      });
+      results.push({
+        kind: "agency_alerts",
+        service_date: day,
+        files_confirmed: 1,
+        deleted,
+      });
+    } catch (err) {
+      results.push({
+        kind: "agency_alerts",
+        service_date: day,
+        error: (err as Error).message.slice(0, 300),
+      });
+    }
+  }
+  return results;
+}
+
+async function prune(): Promise<Json> {
+  const res = await fetch(MANIFEST_URL, {
+    headers: { "User-Agent": USER_AGENT },
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (res.status === 404) {
+    await res.body?.cancel();
+    await logPrune([{ note: "no archive manifest yet" }]);
+    return { ok: true, note: "no archive manifest yet", days: [] };
+  }
+  if (!res.ok) {
+    await logPrune([{ error: `manifest: HTTP ${res.status}` }]);
+    throw new Error(`manifest: HTTP ${res.status}`);
+  }
+  const manifest = (await res.json()) as Manifest;
+
+  const now = new Date();
+  const results: Json[] = [];
+  results.push(...(await pruneRaw(manifest, now)));
+  // The fetch log after the responses: prune_fetch_log refuses a day while any
+  // of its responses is still stored.
+  results.push(...(await pruneFetchLog(manifest, now)));
+  results.push(...(await pruneAgencyAlerts(manifest, now)));
   await logPrune(results.length ? results : [{ note: "nothing to prune" }]);
   return { ok: true, days: results };
 }

@@ -1713,12 +1713,14 @@ comparison only. The true timepoints are in `timepoints/`.
 ## The collector's live tables
 
 Anyone can read the collector's live tables with the public key in
-`.env.example`, until a day has been archived and pruned. `fetch_log` is
-kept permanently, while `raw_export` and `static_export` keep only recent
-days. There is also the `status_now` view; the `prune_log` table, which
-records each run of the job that clears archived days; and two functions,
-`day_digest(date)` and `collector_health()`. Since December 3, 2026,
-`agency_alert_fetch` holds every fetch of Island Transit's own rider alerts,
-and `agency_alert_day_digest(date)` gives the count and digest that the
-archive checks. The full list is in
+`.env.example`, until a day has been archived and pruned. `raw_export` and
+`static_export` keep 3 days. `fetch_log` and `agency_alert_fetch` keep 7 days;
+every older row is in the day's Release files (`fetch-log-<date>.csv` and
+`raw-agency-alerts-<date>.parquet`). There is also the `status_now` view; the
+`prune_log` table, which records each run of the job that clears archived
+days (`kind` says which rows: `raw`, `fetch_log` or `agency_alerts`); and two
+functions, `day_digest(date)` and `collector_health()`. Since December 3,
+2026, `agency_alert_fetch` holds every fetch of Island Transit's own rider
+alerts, and `agency_alert_day_digest(date)` gives the count and digest that
+the archive checks. The full list is in
 `docs/collector-setup.md`.

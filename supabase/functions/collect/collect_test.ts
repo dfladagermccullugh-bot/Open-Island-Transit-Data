@@ -3,7 +3,11 @@ import { assertEquals, assertThrows } from "jsr:@std/assert@1";
 import { summariseFeed } from "./protobuf.ts";
 import { scanZip } from "./zipscan.ts";
 import {
+  agencyAlertsFile,
+  alertDaysToPrune,
+  archivedAlertDays,
   daysToPrune,
+  fetchLogDaysToPrune,
   type Manifest,
   pacificDate,
   sizeConfirmed,
@@ -154,4 +158,106 @@ Deno.test("a file is confirmed only by a 206 stating the recorded size", () => {
   assertEquals(sizeConfirmed(200, null, 1158375), false); // no size stated
   assertEquals(sizeConfirmed(401, null, 1158375), false);
   assertEquals(sizeConfirmed(404, "bytes 0-0/1158375", 1158375), false);
+});
+
+// collect/0.5.0 (migration 0014): the fetch log and rider alerts after 7 days.
+const logEntry = (day: string, alerts: string | null = "ok") => ({
+  ...entry(day),
+  fetch_rows: 3,
+  first_fetch_id: 10,
+  last_fetch_id: 12,
+  files: [
+    { name: `raw-${day}.parquet`, bytes: 1, sha256: "y" },
+    { name: `fetch-log-${day}.csv`, bytes: 2, sha256: "z" },
+    ...(alerts ? [{ name: `raw-agency-alerts-${day}.parquet`, bytes: 3, sha256: "w" }] : []),
+  ],
+  ...(alerts
+    ? {
+      agency_alerts: {
+        status: alerts,
+        fetch_rows: 4,
+        digest: "d",
+        files: [`raw-agency-alerts-${day}.parquet`],
+      },
+    }
+    : {}),
+});
+
+Deno.test("fetch log: only archived days at least 7 days old", () => {
+  const manifest: Manifest = { days: {} };
+  for (const d of ["2026-11-19", "2026-11-20", "2026-11-22", "2026-11-25"]) {
+    manifest.days[d] = logEntry(d);
+  }
+  const now = new Date("2026-11-28T20:00:00Z"); // Nov 28, noon Pacific: up to Nov 21
+  const stored = [
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-21",
+    "2026-11-22",
+    "2026-11-25",
+  ];
+  assertEquals(fetchLogDaysToPrune(manifest, stored, now), [
+    "2026-11-19",
+    "2026-11-20",
+  ]);
+  // Stored responses still go after 3 days.
+  assertEquals(daysToPrune(manifest, stored, now), [
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-22",
+    "2026-11-25",
+  ]);
+});
+
+Deno.test("fetch log: a day without its file or counts is not tried", () => {
+  const now = new Date("2026-11-28T20:00:00Z");
+  const noFile = {
+    ...logEntry("2026-11-19"),
+    files: [{ name: "raw-2026-11-19.parquet", bytes: 1, sha256: "y" }],
+  };
+  const noIds = { ...logEntry("2026-11-20"), first_fetch_id: null };
+  const manifest: Manifest = {
+    days: { "2026-11-19": noFile, "2026-11-20": noIds },
+  };
+  assertEquals(
+    fetchLogDaysToPrune(manifest, ["2026-11-19", "2026-11-20"], now),
+    [],
+  );
+});
+
+Deno.test("rider alerts: only days whose block reads ok and whose file is listed", () => {
+  const manifest: Manifest = {
+    days: {
+      "2026-12-03": logEntry("2026-12-03"),
+      "2026-12-04": logEntry("2026-12-04", "unavailable"),
+      "2026-12-05": logEntry("2026-12-05", null),
+      "2026-12-06": logEntry("2026-12-06"),
+      "2026-12-12": logEntry("2026-12-12"),
+    },
+  };
+  const now = new Date("2026-12-13T20:00:00Z"); // up to Dec 6
+  const stored = [
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-05",
+    "2026-12-06",
+    "2026-12-12",
+  ];
+  assertEquals(alertDaysToPrune(manifest, stored, now), [
+    "2026-12-03",
+    "2026-12-06",
+  ]);
+  assertEquals(archivedAlertDays(manifest), [
+    "2026-12-03",
+    "2026-12-06",
+    "2026-12-12",
+  ]);
+  assertEquals(
+    agencyAlertsFile("2026-12-03", manifest.days["2026-12-03"])?.bytes,
+    3,
+  );
+  assertEquals(
+    agencyAlertsFile("2026-12-04", manifest.days["2026-12-04"]),
+    undefined,
+  );
 });
