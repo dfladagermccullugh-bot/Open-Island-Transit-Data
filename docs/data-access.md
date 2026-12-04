@@ -19,6 +19,7 @@ answer, and record answers in `docs/decisions.md` first.
 | Silences belong to one bus at a time | No quiet spell had every bus fall silent (DQ2) |
 | Which parts of the route maps buses drive | From positions alone, every trip (DQ3, `quality/roads.json`): the 2C south loop, the 1C and 2C Russell Rd loops, Cama Beach, the end of the 1C and 2C maps and the end of route 9's map are never driven; route 60's map draws Maxwelton Rd twice |
 | Which stops are on request, drop only or by appointment | Island Transit's own service guides of September 27, 2026, every legend and note (`reference/service-guide-*-2026-09-27.ocr.md`) |
+| Island Transit's own rider alerts, every 5 minutes since December 3, 2026, 3:20 PM Pacific | Each day's fetches are archived in one file (`raw-agency-alerts-D.parquet`), checked against the database's count and digest, and parsed into `agency-alerts-D.parquet`; the Data quality page lists them. Passio's alerts feed stays empty |
 | Whether the bus came near a stop | For every tracked trip and stop (DQ3): of 506 untimed `skipped` timepoint departures, the bus came within 100 meters in 160 |
 
 ## What our figures still assume
@@ -86,7 +87,11 @@ trips. In the call, in this order:
    means.
 7. Whether on-request calls are logged, and whether the public feed shows
    anything for a Not in Service run. The feed's alert channel has been
-   empty since November 19, so cancellations never reach it.
+   empty since November 19, so cancellations never reach it. Since December
+   3 we archive Island Transit's own rider alerts (Simplify Transit): is
+   every canceled or missed trip posted there, and does an alert name the
+   trip, or only the route? Their first alerts were three holiday-parade
+   detours on routes 1 and 60, naming routes only.
 
 If the call brings no records by about December 11, a request under Washington's
 Public Records Act (RCW 42.56) is the formal route to the same records.

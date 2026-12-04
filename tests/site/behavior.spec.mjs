@@ -766,6 +766,15 @@ test.describe("what this data can and can't tell you", () => {
     await expect(sure).toBeVisible();
     await expect(sure.locator(".limits-list > li")).toHaveCount(3);
     await expect(main).toContainText("with a 95% range of 65.2%–71.7%");
+    // The range resamples trips, not days, and says what it leaves out.
+    await expect(main).toContainText("The trips we timed are a sample");
+    await expect(main).toContainText("It does not yet cover swings from one day to the next");
+    // The assumptions under every time, and how far the field check reaches.
+    await expect(main).toContainText("tracker clocks are right, and so are their GPS positions");
+    await expect(main).toContainText("So far that covers one route, route 60: 5 moments on 1 day.");
+    // Canceled trips and the two alert feeds.
+    await expect(page.locator("#canceled")).toContainText("its alerts channel has been empty since collection began");
+    await expect(main.locator('a[href$="quality.html#rider-alerts"]')).toBeVisible();
     await expect(main).toContainText("Weighted for them, about 67.9% of all scheduled departures left on time");
     await expect(main).toContainText("between 60.8% and 72.0% of the 3,929 scheduled departures left on time");
     await expect(main.locator(".reason-bars li")).toHaveCount(5);

@@ -54,6 +54,15 @@ use. The feed never says
 when a bus left a stop. So we infer each departure from where the bus was
 just before and just after it passed, about 20 seconds apart.
 
+Every time we publish rests on two assumptions: the buses' tracker clocks
+are right, and so are their GPS positions. The feed alone cannot test
+either one.
+
+```{ojs}
+//| echo: false
+html`<p>Timing buses in person tests both. So far that covers one route, route 60: ${say(fc?.overall?.n, n => plural(n, "moment"))} on ${say(fc?.days?.length, n => plural(n, "day"))}. Island Transit's own departure records would test them across every route, and we have asked for a few days of them.</p>`
+```
+
 These numbers can't tell you why a bus was late, how long anyone waited or
 how crowded a bus was. They start on November 19, 2026, so they can't
 compare service with earlier years. And they rest on one feed: if it
@@ -114,7 +123,7 @@ adj = hc?.adjusted
 //| echo: false
 {
   const chance = iv?.low != null
-    ? html`<li><strong>Chance.</strong> These days are a sample, and other days would give a slightly different share. Over the last ${say(hc?.days, count)} service days, the share was ${pct(hc.on_time_share_of_observed, 1)}, with a 95% range of ${range(iv)}.</li>` : "";
+    ? html`<li><strong>Chance.</strong> The trips we timed are a sample, and other trips would give a slightly different share. Over the last ${say(hc?.days, count)} service days, the share was ${pct(hc.on_time_share_of_observed, 1)}, with a 95% range of ${range(iv)}. That range treats each trip as independent. It does not yet cover swings from one day to the next, so the true range is somewhat wider.</li>` : "";
   const adjusted = adj?.value != null
     ? html`<li><strong>Untimed departures.</strong> ${adj.shown
         ? `Weighted for them, about ${pct(adj.value, 1)} of all scheduled departures left on time${adj.interval95 ? ` (95% range ${range(adj.interval95)})` : ""}.`
@@ -129,11 +138,16 @@ adj = hc?.adjusted
 
 ## Canceled trips look like missing ones {#canceled}
 
-The feed has never marked a trip as canceled. So a bus that did not run
-looks the same as a bus whose tracking failed. Island Transit announces
-cancellations through rider alerts and keeps its own log of canceled and
-missed trips. We are asking to compare it with the trips that sent nothing. If the feed flags a canceled
-trip, we exclude it from the on-time counts and report it separately. [Feed-quality metrics](methods.qmd#feed-quality-metrics)
+The feed has never marked a trip as canceled, and its alerts channel has
+been empty since collection began. So a bus that did not run looks the same
+as a bus whose tracking failed. If the feed flags a canceled trip, we
+exclude it from the on-time counts and report it separately.
+
+Island Transit announces cancellations and detours through its own rider
+alerts. Since December 3, 2026, we archive those alerts too, and the
+[Data quality](quality.qmd#rider-alerts) page lists them. No figure uses
+them yet. Island Transit also keeps a log of canceled and missed trips. We
+are asking to compare it with the trips that sent nothing. [Feed-quality metrics](methods.qmd#feed-quality-metrics)
 
 ## Buses change routes and trip IDs {#trip-ids}
 
