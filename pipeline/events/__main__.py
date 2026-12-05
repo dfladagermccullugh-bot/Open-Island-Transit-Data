@@ -26,6 +26,7 @@ import os
 import re
 import sys
 import traceback
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -163,7 +164,24 @@ def pending(data: Path) -> list[date]:
     return sorted(out)
 
 
-def build(day: date, data: Path, raw_dir: Path, tables_dir: Path, out: Path, repo: str) -> dict:
+@dataclass(frozen=True)
+class DayInputs:
+    """Everything ``infer_day`` reads for one service day, and the files it came
+    from. ``scripts/sensitivity.py`` reruns the inference on these with other
+    rule constants (EB3 of the plan of December 4, 2026)."""
+
+    parsed: dict
+    pins: dict
+    veh_name: str
+    vehicles: list[dict]
+    passio: Any
+    pairs: Any
+    on_request: Any
+    canceled: dict[str, str]
+    named: dict[str, set[str]]
+
+
+def day_inputs(day: date, data: Path, raw_dir: Path, tables_dir: Path, repo: str) -> DayInputs:
     d = day.isoformat()
     parsed = _load(data / "manifest" / "parsed.json")["days"][d]
     static = _load(data / "manifest" / "static.json")
@@ -209,9 +227,22 @@ def build(day: date, data: Path, raw_dir: Path, tables_dir: Path, out: Path, rep
         if u["trip_id"] and u["vehicle_id"] and str(u["trip_id"]) not in ended:
             named.setdefault(str(u["trip_id"]), set()).add(str(u["vehicle_id"]))
 
-    events, tracks = infer_day(
-        day, passio, vehicles, pairs, named=named, canceled=set(canceled), on_request=on_request
-    )
+    return DayInputs(parsed, pins, veh_name, vehicles, passio, pairs, on_request, canceled, named)
+
+
+def infer_inputs(day: date, x: DayInputs) -> tuple[list, list]:
+    return infer_day(
+        day, x.passio, x.vehicles, x.pairs, named=x.named, canceled=set(x.canceled),
+        on_request=x.on_request,
+    )  # fmt: skip
+
+
+def build(day: date, data: Path, raw_dir: Path, tables_dir: Path, out: Path, repo: str) -> dict:
+    d = day.isoformat()
+    x = day_inputs(day, data, raw_dir, tables_dir, repo)
+    parsed, pins, veh_name, vehicles, passio = x.parsed, x.pins, x.veh_name, x.vehicles, x.passio
+    canceled = x.canceled
+    events, tracks = infer_inputs(day, x)
     out.mkdir(parents=True, exist_ok=True)
     files = []
     for name, rows, schema in (
