@@ -1,0 +1,4584 @@
+{
+ "sensitivity_version": "sensitivity/0.1.0",
+ "service_dates": [
+  "2026-11-19",
+  "2026-11-20",
+  "2026-11-21",
+  "2026-11-22",
+  "2026-11-23",
+  "2026-11-24",
+  "2026-11-25",
+  "2026-11-26",
+  "2026-11-27",
+  "2026-11-28",
+  "2026-11-29",
+  "2026-11-30",
+  "2026-12-01",
+  "2026-12-02",
+  "2026-12-03"
+ ],
+ "window_s": [
+  -60,
+  300
+ ],
+ "checks": {
+  "control_matches_published_events": true,
+  "control_counts_match_day_files": true,
+  "zero_shift_matches_day_files": true
+ },
+ "variants": {
+  "control": {
+   "scheduled": 32992,
+   "observed": 27787,
+   "on_time": 20641,
+   "early": 507,
+   "late": 6639,
+   "on_request_left_out": 582,
+   "untimed": {
+    "gap": 1118,
+    "skipped": 133,
+    "not_reached": 545,
+    "no_reports": 3215,
+    "past_when_first_seen": 145,
+    "not_near": 49
+   },
+   "on_time_share_of_observed": 0.742829,
+   "observed_share": 0.842234,
+   "on_time_share_change_pp": 0.0,
+   "observed_change": 0
+  },
+  "radius_30m": {
+   "scheduled": 32992,
+   "observed": 27810,
+   "on_time": 20531,
+   "early": 654,
+   "late": 6625,
+   "on_request_left_out": 582,
+   "untimed": {
+    "gap": 1103,
+    "skipped": 115,
+    "not_reached": 553,
+    "no_reports": 3215,
+    "past_when_first_seen": 147,
+    "not_near": 49
+   },
+   "on_time_share_of_observed": 0.73826,
+   "observed_share": 0.842932,
+   "on_time_share_change_pp": -0.46,
+   "observed_change": 23
+  },
+  "radius_50m": {
+   "scheduled": 32992,
+   "observed": 27761,
+   "on_time": 20667,
+   "early": 437,
+   "late": 6657,
+   "on_request_left_out": 582,
+   "untimed": {
+    "gap": 1133,
+    "skipped": 147,
+    "not_reached": 546,
+    "no_reports": 3215,
+    "past_when_first_seen": 140,
+    "not_near": 50
+   },
+   "on_time_share_of_observed": 0.744462,
+   "observed_share": 0.841446,
+   "on_time_share_change_pp": 0.16,
+   "observed_change": -26
+  },
+  "max_gap_90s": {
+   "scheduled": 33038,
+   "observed": 27751,
+   "on_time": 20621,
+   "early": 506,
+   "late": 6624,
+   "on_request_left_out": 536,
+   "untimed": {
+    "gap": 1228,
+    "skipped": 133,
+    "not_reached": 544,
+    "no_reports": 3215,
+    "past_when_first_seen": 145,
+    "not_near": 22
+   },
+   "on_time_share_of_observed": 0.743072,
+   "observed_share": 0.839972,
+   "on_time_share_change_pp": 0.02,
+   "observed_change": -36
+  },
+  "max_gap_180s": {
+   "scheduled": 32826,
+   "observed": 27804,
+   "on_time": 20652,
+   "early": 508,
+   "late": 6644,
+   "on_request_left_out": 748,
+   "untimed": {
+    "gap": 884,
+    "skipped": 133,
+    "not_reached": 549,
+    "no_reports": 3215,
+    "past_when_first_seen": 145,
+    "not_near": 96
+   },
+   "on_time_share_of_observed": 0.742771,
+   "observed_share": 0.847012,
+   "on_time_share_change_pp": -0.01,
+   "observed_change": 17
+  },
+  "terminal_75m": {
+   "scheduled": 32992,
+   "observed": 27690,
+   "on_time": 20565,
+   "early": 500,
+   "late": 6625,
+   "on_request_left_out": 582,
+   "untimed": {
+    "gap": 1131,
+    "skipped": 133,
+    "not_reached": 598,
+    "no_reports": 3215,
+    "past_when_first_seen": 176,
+    "not_near": 49
+   },
+   "on_time_share_of_observed": 0.742687,
+   "observed_share": 0.839294,
+   "on_time_share_change_pp": -0.01,
+   "observed_change": -97
+  },
+  "terminal_150m": {
+   "scheduled": 32992,
+   "observed": 27885,
+   "on_time": 20740,
+   "early": 486,
+   "late": 6659,
+   "on_request_left_out": 582,
+   "untimed": {
+    "gap": 1090,
+    "skipped": 133,
+    "not_reached": 498,
+    "no_reports": 3215,
+    "past_when_first_seen": 122,
+    "not_near": 49
+   },
+   "on_time_share_of_observed": 0.743769,
+   "observed_share": 0.845205,
+   "on_time_share_change_pp": 0.09,
+   "observed_change": 98
+  },
+  "near_stop_75m": {
+   "scheduled": 32926,
+   "observed": 27711,
+   "on_time": 20596,
+   "early": 506,
+   "late": 6609,
+   "on_request_left_out": 648,
+   "untimed": {
+    "gap": 1118,
+    "skipped": 119,
+    "not_reached": 545,
+    "no_reports": 3215,
+    "past_when_first_seen": 145,
+    "not_near": 73
+   },
+   "on_time_share_of_observed": 0.743243,
+   "observed_share": 0.841615,
+   "on_time_share_change_pp": 0.04,
+   "observed_change": -76
+  },
+  "near_stop_150m": {
+   "scheduled": 32992,
+   "observed": 27834,
+   "on_time": 20666,
+   "early": 510,
+   "late": 6658,
+   "on_request_left_out": 582,
+   "untimed": {
+    "gap": 1118,
+    "skipped": 112,
+    "not_reached": 545,
+    "no_reports": 3215,
+    "past_when_first_seen": 145,
+    "not_near": 23
+   },
+   "on_time_share_of_observed": 0.742473,
+   "observed_share": 0.843659,
+   "on_time_share_change_pp": -0.04,
+   "observed_change": 47
+  }
+ },
+ "overrides": {
+  "control": {},
+  "radius_30m": {
+   "STOP_RADIUS_M": 30.0
+  },
+  "radius_50m": {
+   "STOP_RADIUS_M": 50.0
+  },
+  "max_gap_90s": {
+   "MAX_GAP_S": 90.0
+  },
+  "max_gap_180s": {
+   "MAX_GAP_S": 180.0
+  },
+  "terminal_75m": {
+   "TERMINAL_RADIUS_M": 75.0
+  },
+  "terminal_150m": {
+   "TERMINAL_RADIUS_M": 150.0
+  },
+  "near_stop_75m": {
+   "NEAR_STOP_M": 75.0
+  },
+  "near_stop_150m": {
+   "NEAR_STOP_M": 150.0
+  }
+ },
+ "shift": {
+  "-30": {
+   "scheduled": 32992,
+   "observed": 27787,
+   "on_time": 21361,
+   "early": 737,
+   "late": 5689,
+   "on_request_left_out": 582,
+   "untimed": {
+    "gap": 1118,
+    "skipped": 133,
+    "not_reached": 545,
+    "no_reports": 3215,
+    "past_when_first_seen": 145,
+    "not_near": 49
+   },
+   "on_time_share_of_observed": 0.768741,
+   "observed_share": 0.842234,
+   "on_time_share_change_pp": 2.59,
+   "observed_change": 0
+  },
+  "-15": {
+   "scheduled": 32992,
+   "observed": 27787,
+   "on_time": 21012,
+   "early": 618,
+   "late": 6157,
+   "on_request_left_out": 582,
+   "untimed": {
+    "gap": 1118,
+    "skipped": 133,
+    "not_reached": 545,
+    "no_reports": 3215,
+    "past_when_first_seen": 145,
+    "not_near": 49
+   },
+   "on_time_share_of_observed": 0.756181,
+   "observed_share": 0.842234,
+   "on_time_share_change_pp": 1.34,
+   "observed_change": 0
+  },
+  "0": {
+   "scheduled": 32992,
+   "observed": 27787,
+   "on_time": 20641,
+   "early": 507,
+   "late": 6639,
+   "on_request_left_out": 582,
+   "untimed": {
+    "gap": 1118,
+    "skipped": 133,
+    "not_reached": 545,
+    "no_reports": 3215,
+    "past_when_first_seen": 145,
+    "not_near": 49
+   },
+   "on_time_share_of_observed": 0.742829,
+   "observed_share": 0.842234,
+   "on_time_share_change_pp": 0.0,
+   "observed_change": 0
+  },
+  "15": {
+   "scheduled": 32992,
+   "observed": 27787,
+   "on_time": 20160,
+   "early": 446,
+   "late": 7181,
+   "on_request_left_out": 582,
+   "untimed": {
+    "gap": 1118,
+    "skipped": 133,
+    "not_reached": 545,
+    "no_reports": 3215,
+    "past_when_first_seen": 145,
+    "not_near": 49
+   },
+   "on_time_share_of_observed": 0.725519,
+   "observed_share": 0.842234,
+   "on_time_share_change_pp": -1.73,
+   "observed_change": 0
+  },
+  "30": {
+   "scheduled": 32992,
+   "observed": 27787,
+   "on_time": 19635,
+   "early": 395,
+   "late": 7757,
+   "on_request_left_out": 582,
+   "untimed": {
+    "gap": 1118,
+    "skipped": 133,
+    "not_reached": 545,
+    "no_reports": 3215,
+    "past_when_first_seen": 145,
+    "not_near": 49
+   },
+   "on_time_share_of_observed": 0.706625,
+   "observed_share": 0.842234,
+   "on_time_share_change_pp": -3.62,
+   "observed_change": 0
+  }
+ },
+ "bounds": {
+  "low": {
+   "scheduled": 32992,
+   "observed": 27787,
+   "on_time": 19666,
+   "early": 717,
+   "late": 7404,
+   "on_request_left_out": 582,
+   "untimed": {
+    "gap": 1118,
+    "skipped": 133,
+    "not_reached": 545,
+    "no_reports": 3215,
+    "past_when_first_seen": 145,
+    "not_near": 49
+   },
+   "on_time_share_of_observed": 0.707741,
+   "observed_share": 0.842234,
+   "on_time_share_change_pp": -3.51,
+   "observed_change": 0
+  },
+  "high": {
+   "scheduled": 32992,
+   "observed": 27787,
+   "on_time": 21377,
+   "early": 430,
+   "late": 5980,
+   "on_request_left_out": 582,
+   "untimed": {
+    "gap": 1118,
+    "skipped": 133,
+    "not_reached": 545,
+    "no_reports": 3215,
+    "past_when_first_seen": 145,
+    "not_near": 49
+   },
+   "on_time_share_of_observed": 0.769317,
+   "observed_share": 0.842234,
+   "on_time_share_change_pp": 2.65,
+   "observed_change": 0
+  }
+ },
+ "days": [
+  {
+   "service_date": "2026-11-19",
+   "published": {
+    "scheduled": 1180,
+    "observed": 1069,
+    "on_time": 651,
+    "early": 23,
+    "late": 395,
+    "on_request_left_out": 24,
+    "untimed": {
+     "gap": 52,
+     "skipped": 7,
+     "not_reached": 33,
+     "no_reports": 14,
+     "past_when_first_seen": 5,
+     "not_near": 0
+    }
+   },
+   "control": {
+    "scheduled": 1180,
+    "observed": 1069,
+    "on_time": 651,
+    "early": 23,
+    "late": 395,
+    "on_request_left_out": 24,
+    "untimed": {
+     "gap": 52,
+     "skipped": 7,
+     "not_reached": 33,
+     "no_reports": 14,
+     "past_when_first_seen": 5,
+     "not_near": 0
+    }
+   },
+   "control_matches_published_events": true,
+   "radius_30m": {
+    "scheduled": 1180,
+    "observed": 1069,
+    "on_time": 645,
+    "early": 29,
+    "late": 395,
+    "on_request_left_out": 24,
+    "untimed": {
+     "gap": 52,
+     "skipped": 6,
+     "not_reached": 33,
+     "no_reports": 14,
+     "past_when_first_seen": 6,
+     "not_near": 0
+    }
+   },
+   "radius_50m": {
+    "scheduled": 1180,
+    "observed": 1070,
+    "on_time": 650,
+    "early": 22,
+    "late": 398,
+    "on_request_left_out": 24,
+    "untimed": {
+     "gap": 53,
+     "skipped": 7,
+     "not_reached": 33,
+     "no_reports": 14,
+     "past_when_first_seen": 3,
+     "not_near": 0
+    }
+   },
+   "max_gap_90s": {
+    "scheduled": 1182,
+    "observed": 1068,
+    "on_time": 651,
+    "early": 23,
+    "late": 394,
+    "on_request_left_out": 22,
+    "untimed": {
+     "gap": 55,
+     "skipped": 7,
+     "not_reached": 33,
+     "no_reports": 14,
+     "past_when_first_seen": 5,
+     "not_near": 0
+    }
+   },
+   "max_gap_180s": {
+    "scheduled": 1174,
+    "observed": 1069,
+    "on_time": 650,
+    "early": 24,
+    "late": 395,
+    "on_request_left_out": 30,
+    "untimed": {
+     "gap": 42,
+     "skipped": 7,
+     "not_reached": 33,
+     "no_reports": 14,
+     "past_when_first_seen": 5,
+     "not_near": 4
+    }
+   },
+   "terminal_75m": {
+    "scheduled": 1180,
+    "observed": 1062,
+    "on_time": 645,
+    "early": 23,
+    "late": 394,
+    "on_request_left_out": 24,
+    "untimed": {
+     "gap": 53,
+     "skipped": 7,
+     "not_reached": 38,
+     "no_reports": 14,
+     "past_when_first_seen": 6,
+     "not_near": 0
+    }
+   },
+   "terminal_150m": {
+    "scheduled": 1180,
+    "observed": 1076,
+    "on_time": 653,
+    "early": 22,
+    "late": 401,
+    "on_request_left_out": 24,
+    "untimed": {
+     "gap": 51,
+     "skipped": 7,
+     "not_reached": 29,
+     "no_reports": 14,
+     "past_when_first_seen": 3,
+     "not_near": 0
+    }
+   },
+   "near_stop_75m": {
+    "scheduled": 1176,
+    "observed": 1066,
+    "on_time": 651,
+    "early": 23,
+    "late": 392,
+    "on_request_left_out": 28,
+    "untimed": {
+     "gap": 52,
+     "skipped": 6,
+     "not_reached": 33,
+     "no_reports": 14,
+     "past_when_first_seen": 5,
+     "not_near": 0
+    }
+   },
+   "near_stop_150m": {
+    "scheduled": 1180,
+    "observed": 1070,
+    "on_time": 651,
+    "early": 23,
+    "late": 396,
+    "on_request_left_out": 24,
+    "untimed": {
+     "gap": 52,
+     "skipped": 6,
+     "not_reached": 33,
+     "no_reports": 14,
+     "past_when_first_seen": 5,
+     "not_near": 0
+    }
+   },
+   "shift": {
+    "-30": {
+     "scheduled": 1180,
+     "observed": 1069,
+     "on_time": 682,
+     "early": 31,
+     "late": 356,
+     "on_request_left_out": 24,
+     "untimed": {
+      "gap": 52,
+      "skipped": 7,
+      "not_reached": 33,
+      "no_reports": 14,
+      "past_when_first_seen": 5,
+      "not_near": 0
+     }
+    },
+    "-15": {
+     "scheduled": 1180,
+     "observed": 1069,
+     "on_time": 663,
+     "early": 28,
+     "late": 378,
+     "on_request_left_out": 24,
+     "untimed": {
+      "gap": 52,
+      "skipped": 7,
+      "not_reached": 33,
+      "no_reports": 14,
+      "past_when_first_seen": 5,
+      "not_near": 0
+     }
+    },
+    "0": {
+     "scheduled": 1180,
+     "observed": 1069,
+     "on_time": 651,
+     "early": 23,
+     "late": 395,
+     "on_request_left_out": 24,
+     "untimed": {
+      "gap": 52,
+      "skipped": 7,
+      "not_reached": 33,
+      "no_reports": 14,
+      "past_when_first_seen": 5,
+      "not_near": 0
+     }
+    },
+    "15": {
+     "scheduled": 1180,
+     "observed": 1069,
+     "on_time": 638,
+     "early": 20,
+     "late": 411,
+     "on_request_left_out": 24,
+     "untimed": {
+      "gap": 52,
+      "skipped": 7,
+      "not_reached": 33,
+      "no_reports": 14,
+      "past_when_first_seen": 5,
+      "not_near": 0
+     }
+    },
+    "30": {
+     "scheduled": 1180,
+     "observed": 1069,
+     "on_time": 621,
+     "early": 15,
+     "late": 433,
+     "on_request_left_out": 24,
+     "untimed": {
+      "gap": 52,
+      "skipped": 7,
+      "not_reached": 33,
+      "no_reports": 14,
+      "past_when_first_seen": 5,
+      "not_near": 0
+     }
+    }
+   },
+   "bounds": {
+    "low": {
+     "scheduled": 1180,
+     "observed": 1069,
+     "on_time": 617,
+     "early": 30,
+     "late": 422,
+     "on_request_left_out": 24,
+     "untimed": {
+      "gap": 52,
+      "skipped": 7,
+      "not_reached": 33,
+      "no_reports": 14,
+      "past_when_first_seen": 5,
+      "not_near": 0
+     }
+    },
+    "high": {
+     "scheduled": 1180,
+     "observed": 1069,
+     "on_time": 680,
+     "early": 20,
+     "late": 369,
+     "on_request_left_out": 24,
+     "untimed": {
+      "gap": 52,
+      "skipped": 7,
+      "not_reached": 33,
+      "no_reports": 14,
+      "past_when_first_seen": 5,
+      "not_near": 0
+     }
+    }
+   }
+  },
+  {
+   "service_date": "2026-11-20",
+   "published": {
+    "scheduled": 2670,
+    "observed": 2467,
+    "on_time": 1756,
+    "early": 59,
+    "late": 652,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 105,
+     "skipped": 10,
+     "not_reached": 34,
+     "no_reports": 32,
+     "past_when_first_seen": 16,
+     "not_near": 6
+    }
+   },
+   "control": {
+    "scheduled": 2670,
+    "observed": 2467,
+    "on_time": 1756,
+    "early": 59,
+    "late": 652,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 105,
+     "skipped": 10,
+     "not_reached": 34,
+     "no_reports": 32,
+     "past_when_first_seen": 16,
+     "not_near": 6
+    }
+   },
+   "control_matches_published_events": true,
+   "radius_30m": {
+    "scheduled": 2670,
+    "observed": 2472,
+    "on_time": 1753,
+    "early": 69,
+    "late": 650,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 102,
+     "skipped": 8,
+     "not_reached": 34,
+     "no_reports": 32,
+     "past_when_first_seen": 16,
+     "not_near": 6
+    }
+   },
+   "radius_50m": {
+    "scheduled": 2670,
+    "observed": 2462,
+    "on_time": 1759,
+    "early": 50,
+    "late": 653,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 108,
+     "skipped": 13,
+     "not_reached": 34,
+     "no_reports": 32,
+     "past_when_first_seen": 15,
+     "not_near": 6
+    }
+   },
+   "max_gap_90s": {
+    "scheduled": 2674,
+    "observed": 2463,
+    "on_time": 1753,
+    "early": 59,
+    "late": 651,
+    "on_request_left_out": 51,
+    "untimed": {
+     "gap": 119,
+     "skipped": 10,
+     "not_reached": 34,
+     "no_reports": 32,
+     "past_when_first_seen": 16,
+     "not_near": 0
+    }
+   },
+   "max_gap_180s": {
+    "scheduled": 2653,
+    "observed": 2467,
+    "on_time": 1754,
+    "early": 59,
+    "late": 654,
+    "on_request_left_out": 72,
+    "untimed": {
+     "gap": 79,
+     "skipped": 10,
+     "not_reached": 35,
+     "no_reports": 32,
+     "past_when_first_seen": 16,
+     "not_near": 14
+    }
+   },
+   "terminal_75m": {
+    "scheduled": 2670,
+    "observed": 2458,
+    "on_time": 1748,
+    "early": 58,
+    "late": 652,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 107,
+     "skipped": 10,
+     "not_reached": 40,
+     "no_reports": 32,
+     "past_when_first_seen": 17,
+     "not_near": 6
+    }
+   },
+   "terminal_150m": {
+    "scheduled": 2670,
+    "observed": 2471,
+    "on_time": 1764,
+    "early": 56,
+    "late": 651,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 104,
+     "skipped": 10,
+     "not_reached": 33,
+     "no_reports": 32,
+     "past_when_first_seen": 14,
+     "not_near": 6
+    }
+   },
+   "near_stop_75m": {
+    "scheduled": 2662,
+    "observed": 2457,
+    "on_time": 1748,
+    "early": 58,
+    "late": 651,
+    "on_request_left_out": 63,
+    "untimed": {
+     "gap": 105,
+     "skipped": 8,
+     "not_reached": 34,
+     "no_reports": 32,
+     "past_when_first_seen": 16,
+     "not_near": 10
+    }
+   },
+   "near_stop_150m": {
+    "scheduled": 2670,
+    "observed": 2472,
+    "on_time": 1758,
+    "early": 59,
+    "late": 655,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 105,
+     "skipped": 8,
+     "not_reached": 34,
+     "no_reports": 32,
+     "past_when_first_seen": 16,
+     "not_near": 3
+    }
+   },
+   "shift": {
+    "-30": {
+     "scheduled": 2670,
+     "observed": 2467,
+     "on_time": 1844,
+     "early": 74,
+     "late": 549,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 105,
+      "skipped": 10,
+      "not_reached": 34,
+      "no_reports": 32,
+      "past_when_first_seen": 16,
+      "not_near": 6
+     }
+    },
+    "-15": {
+     "scheduled": 2670,
+     "observed": 2467,
+     "on_time": 1803,
+     "early": 66,
+     "late": 598,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 105,
+      "skipped": 10,
+      "not_reached": 34,
+      "no_reports": 32,
+      "past_when_first_seen": 16,
+      "not_near": 6
+     }
+    },
+    "0": {
+     "scheduled": 2670,
+     "observed": 2467,
+     "on_time": 1756,
+     "early": 59,
+     "late": 652,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 105,
+      "skipped": 10,
+      "not_reached": 34,
+      "no_reports": 32,
+      "past_when_first_seen": 16,
+      "not_near": 6
+     }
+    },
+    "15": {
+     "scheduled": 2670,
+     "observed": 2467,
+     "on_time": 1733,
+     "early": 53,
+     "late": 681,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 105,
+      "skipped": 10,
+      "not_reached": 34,
+      "no_reports": 32,
+      "past_when_first_seen": 16,
+      "not_near": 6
+     }
+    },
+    "30": {
+     "scheduled": 2670,
+     "observed": 2467,
+     "on_time": 1690,
+     "early": 46,
+     "late": 731,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 105,
+      "skipped": 10,
+      "not_reached": 34,
+      "no_reports": 32,
+      "past_when_first_seen": 16,
+      "not_near": 6
+     }
+    }
+   },
+   "bounds": {
+    "low": {
+     "scheduled": 2670,
+     "observed": 2467,
+     "on_time": 1686,
+     "early": 75,
+     "late": 706,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 105,
+      "skipped": 10,
+      "not_reached": 34,
+      "no_reports": 32,
+      "past_when_first_seen": 16,
+      "not_near": 6
+     }
+    },
+    "high": {
+     "scheduled": 2670,
+     "observed": 2467,
+     "on_time": 1829,
+     "early": 52,
+     "late": 586,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 105,
+      "skipped": 10,
+      "not_reached": 34,
+      "no_reports": 32,
+      "past_when_first_seen": 16,
+      "not_near": 6
+     }
+    }
+   }
+  },
+  {
+   "service_date": "2026-11-21",
+   "published": {
+    "scheduled": 1270,
+    "observed": 1191,
+    "on_time": 962,
+    "early": 21,
+    "late": 208,
+    "on_request_left_out": 12,
+    "untimed": {
+     "gap": 39,
+     "skipped": 2,
+     "not_reached": 22,
+     "no_reports": 11,
+     "past_when_first_seen": 4,
+     "not_near": 1
+    }
+   },
+   "control": {
+    "scheduled": 1270,
+    "observed": 1191,
+    "on_time": 962,
+    "early": 21,
+    "late": 208,
+    "on_request_left_out": 12,
+    "untimed": {
+     "gap": 39,
+     "skipped": 2,
+     "not_reached": 22,
+     "no_reports": 11,
+     "past_when_first_seen": 4,
+     "not_near": 1
+    }
+   },
+   "control_matches_published_events": true,
+   "radius_30m": {
+    "scheduled": 1270,
+    "observed": 1191,
+    "on_time": 960,
+    "early": 25,
+    "late": 206,
+    "on_request_left_out": 12,
+    "untimed": {
+     "gap": 39,
+     "skipped": 2,
+     "not_reached": 22,
+     "no_reports": 11,
+     "past_when_first_seen": 4,
+     "not_near": 1
+    }
+   },
+   "radius_50m": {
+    "scheduled": 1270,
+    "observed": 1191,
+    "on_time": 963,
+    "early": 18,
+    "late": 210,
+    "on_request_left_out": 12,
+    "untimed": {
+     "gap": 39,
+     "skipped": 2,
+     "not_reached": 22,
+     "no_reports": 11,
+     "past_when_first_seen": 4,
+     "not_near": 1
+    }
+   },
+   "max_gap_90s": {
+    "scheduled": 1270,
+    "observed": 1191,
+    "on_time": 962,
+    "early": 21,
+    "late": 208,
+    "on_request_left_out": 12,
+    "untimed": {
+     "gap": 40,
+     "skipped": 2,
+     "not_reached": 22,
+     "no_reports": 11,
+     "past_when_first_seen": 4,
+     "not_near": 0
+    }
+   },
+   "max_gap_180s": {
+    "scheduled": 1267,
+    "observed": 1191,
+    "on_time": 962,
+    "early": 21,
+    "late": 208,
+    "on_request_left_out": 15,
+    "untimed": {
+     "gap": 36,
+     "skipped": 2,
+     "not_reached": 22,
+     "no_reports": 11,
+     "past_when_first_seen": 4,
+     "not_near": 1
+    }
+   },
+   "terminal_75m": {
+    "scheduled": 1270,
+    "observed": 1186,
+    "on_time": 958,
+    "early": 21,
+    "late": 207,
+    "on_request_left_out": 12,
+    "untimed": {
+     "gap": 40,
+     "skipped": 2,
+     "not_reached": 24,
+     "no_reports": 11,
+     "past_when_first_seen": 6,
+     "not_near": 1
+    }
+   },
+   "terminal_150m": {
+    "scheduled": 1270,
+    "observed": 1194,
+    "on_time": 965,
+    "early": 21,
+    "late": 208,
+    "on_request_left_out": 12,
+    "untimed": {
+     "gap": 39,
+     "skipped": 2,
+     "not_reached": 22,
+     "no_reports": 11,
+     "past_when_first_seen": 1,
+     "not_near": 1
+    }
+   },
+   "near_stop_75m": {
+    "scheduled": 1270,
+    "observed": 1191,
+    "on_time": 962,
+    "early": 21,
+    "late": 208,
+    "on_request_left_out": 12,
+    "untimed": {
+     "gap": 39,
+     "skipped": 2,
+     "not_reached": 22,
+     "no_reports": 11,
+     "past_when_first_seen": 4,
+     "not_near": 1
+    }
+   },
+   "near_stop_150m": {
+    "scheduled": 1270,
+    "observed": 1191,
+    "on_time": 962,
+    "early": 21,
+    "late": 208,
+    "on_request_left_out": 12,
+    "untimed": {
+     "gap": 39,
+     "skipped": 2,
+     "not_reached": 22,
+     "no_reports": 11,
+     "past_when_first_seen": 4,
+     "not_near": 1
+    }
+   },
+   "shift": {
+    "-30": {
+     "scheduled": 1270,
+     "observed": 1191,
+     "on_time": 974,
+     "early": 36,
+     "late": 181,
+     "on_request_left_out": 12,
+     "untimed": {
+      "gap": 39,
+      "skipped": 2,
+      "not_reached": 22,
+      "no_reports": 11,
+      "past_when_first_seen": 4,
+      "not_near": 1
+     }
+    },
+    "-15": {
+     "scheduled": 1270,
+     "observed": 1191,
+     "on_time": 967,
+     "early": 29,
+     "late": 195,
+     "on_request_left_out": 12,
+     "untimed": {
+      "gap": 39,
+      "skipped": 2,
+      "not_reached": 22,
+      "no_reports": 11,
+      "past_when_first_seen": 4,
+      "not_near": 1
+     }
+    },
+    "0": {
+     "scheduled": 1270,
+     "observed": 1191,
+     "on_time": 962,
+     "early": 21,
+     "late": 208,
+     "on_request_left_out": 12,
+     "untimed": {
+      "gap": 39,
+      "skipped": 2,
+      "not_reached": 22,
+      "no_reports": 11,
+      "past_when_first_seen": 4,
+      "not_near": 1
+     }
+    },
+    "15": {
+     "scheduled": 1270,
+     "observed": 1191,
+     "on_time": 946,
+     "early": 16,
+     "late": 229,
+     "on_request_left_out": 12,
+     "untimed": {
+      "gap": 39,
+      "skipped": 2,
+      "not_reached": 22,
+      "no_reports": 11,
+      "past_when_first_seen": 4,
+      "not_near": 1
+     }
+    },
+    "30": {
+     "scheduled": 1270,
+     "observed": 1191,
+     "on_time": 927,
+     "early": 14,
+     "late": 250,
+     "on_request_left_out": 12,
+     "untimed": {
+      "gap": 39,
+      "skipped": 2,
+      "not_reached": 22,
+      "no_reports": 11,
+      "past_when_first_seen": 4,
+      "not_near": 1
+     }
+    }
+   },
+   "bounds": {
+    "low": {
+     "scheduled": 1270,
+     "observed": 1191,
+     "on_time": 921,
+     "early": 33,
+     "late": 237,
+     "on_request_left_out": 12,
+     "untimed": {
+      "gap": 39,
+      "skipped": 2,
+      "not_reached": 22,
+      "no_reports": 11,
+      "past_when_first_seen": 4,
+      "not_near": 1
+     }
+    },
+    "high": {
+     "scheduled": 1270,
+     "observed": 1191,
+     "on_time": 986,
+     "early": 16,
+     "late": 189,
+     "on_request_left_out": 12,
+     "untimed": {
+      "gap": 39,
+      "skipped": 2,
+      "not_reached": 22,
+      "no_reports": 11,
+      "past_when_first_seen": 4,
+      "not_near": 1
+     }
+    }
+   }
+  },
+  {
+   "service_date": "2026-11-22",
+   "published": {
+    "scheduled": 1261,
+    "observed": 1169,
+    "on_time": 1055,
+    "early": 20,
+    "late": 94,
+    "on_request_left_out": 17,
+    "untimed": {
+     "gap": 49,
+     "skipped": 2,
+     "not_reached": 25,
+     "no_reports": 11,
+     "past_when_first_seen": 4,
+     "not_near": 1
+    }
+   },
+   "control": {
+    "scheduled": 1261,
+    "observed": 1169,
+    "on_time": 1055,
+    "early": 20,
+    "late": 94,
+    "on_request_left_out": 17,
+    "untimed": {
+     "gap": 49,
+     "skipped": 2,
+     "not_reached": 25,
+     "no_reports": 11,
+     "past_when_first_seen": 4,
+     "not_near": 1
+    }
+   },
+   "control_matches_published_events": true,
+   "radius_30m": {
+    "scheduled": 1261,
+    "observed": 1169,
+    "on_time": 1054,
+    "early": 20,
+    "late": 95,
+    "on_request_left_out": 17,
+    "untimed": {
+     "gap": 47,
+     "skipped": 2,
+     "not_reached": 26,
+     "no_reports": 11,
+     "past_when_first_seen": 5,
+     "not_near": 1
+    }
+   },
+   "radius_50m": {
+    "scheduled": 1261,
+    "observed": 1169,
+    "on_time": 1056,
+    "early": 18,
+    "late": 95,
+    "on_request_left_out": 17,
+    "untimed": {
+     "gap": 49,
+     "skipped": 2,
+     "not_reached": 25,
+     "no_reports": 11,
+     "past_when_first_seen": 4,
+     "not_near": 1
+    }
+   },
+   "max_gap_90s": {
+    "scheduled": 1261,
+    "observed": 1167,
+    "on_time": 1053,
+    "early": 20,
+    "late": 94,
+    "on_request_left_out": 17,
+    "untimed": {
+     "gap": 51,
+     "skipped": 2,
+     "not_reached": 25,
+     "no_reports": 11,
+     "past_when_first_seen": 4,
+     "not_near": 1
+    }
+   },
+   "max_gap_180s": {
+    "scheduled": 1257,
+    "observed": 1172,
+    "on_time": 1058,
+    "early": 20,
+    "late": 94,
+    "on_request_left_out": 21,
+    "untimed": {
+     "gap": 41,
+     "skipped": 2,
+     "not_reached": 25,
+     "no_reports": 11,
+     "past_when_first_seen": 4,
+     "not_near": 2
+    }
+   },
+   "terminal_75m": {
+    "scheduled": 1261,
+    "observed": 1169,
+    "on_time": 1054,
+    "early": 21,
+    "late": 94,
+    "on_request_left_out": 17,
+    "untimed": {
+     "gap": 49,
+     "skipped": 2,
+     "not_reached": 25,
+     "no_reports": 11,
+     "past_when_first_seen": 4,
+     "not_near": 1
+    }
+   },
+   "terminal_150m": {
+    "scheduled": 1261,
+    "observed": 1170,
+    "on_time": 1056,
+    "early": 20,
+    "late": 94,
+    "on_request_left_out": 17,
+    "untimed": {
+     "gap": 49,
+     "skipped": 2,
+     "not_reached": 24,
+     "no_reports": 11,
+     "past_when_first_seen": 4,
+     "not_near": 1
+    }
+   },
+   "near_stop_75m": {
+    "scheduled": 1261,
+    "observed": 1164,
+    "on_time": 1050,
+    "early": 20,
+    "late": 94,
+    "on_request_left_out": 17,
+    "untimed": {
+     "gap": 49,
+     "skipped": 2,
+     "not_reached": 25,
+     "no_reports": 11,
+     "past_when_first_seen": 4,
+     "not_near": 6
+    }
+   },
+   "near_stop_150m": {
+    "scheduled": 1261,
+    "observed": 1169,
+    "on_time": 1055,
+    "early": 20,
+    "late": 94,
+    "on_request_left_out": 17,
+    "untimed": {
+     "gap": 49,
+     "skipped": 2,
+     "not_reached": 25,
+     "no_reports": 11,
+     "past_when_first_seen": 4,
+     "not_near": 1
+    }
+   },
+   "shift": {
+    "-30": {
+     "scheduled": 1261,
+     "observed": 1169,
+     "on_time": 1070,
+     "early": 30,
+     "late": 69,
+     "on_request_left_out": 17,
+     "untimed": {
+      "gap": 49,
+      "skipped": 2,
+      "not_reached": 25,
+      "no_reports": 11,
+      "past_when_first_seen": 4,
+      "not_near": 1
+     }
+    },
+    "-15": {
+     "scheduled": 1261,
+     "observed": 1169,
+     "on_time": 1065,
+     "early": 23,
+     "late": 81,
+     "on_request_left_out": 17,
+     "untimed": {
+      "gap": 49,
+      "skipped": 2,
+      "not_reached": 25,
+      "no_reports": 11,
+      "past_when_first_seen": 4,
+      "not_near": 1
+     }
+    },
+    "0": {
+     "scheduled": 1261,
+     "observed": 1169,
+     "on_time": 1055,
+     "early": 20,
+     "late": 94,
+     "on_request_left_out": 17,
+     "untimed": {
+      "gap": 49,
+      "skipped": 2,
+      "not_reached": 25,
+      "no_reports": 11,
+      "past_when_first_seen": 4,
+      "not_near": 1
+     }
+    },
+    "15": {
+     "scheduled": 1261,
+     "observed": 1169,
+     "on_time": 1043,
+     "early": 17,
+     "late": 109,
+     "on_request_left_out": 17,
+     "untimed": {
+      "gap": 49,
+      "skipped": 2,
+      "not_reached": 25,
+      "no_reports": 11,
+      "past_when_first_seen": 4,
+      "not_near": 1
+     }
+    },
+    "30": {
+     "scheduled": 1261,
+     "observed": 1169,
+     "on_time": 1027,
+     "early": 13,
+     "late": 129,
+     "on_request_left_out": 17,
+     "untimed": {
+      "gap": 49,
+      "skipped": 2,
+      "not_reached": 25,
+      "no_reports": 11,
+      "past_when_first_seen": 4,
+      "not_near": 1
+     }
+    }
+   },
+   "bounds": {
+    "low": {
+     "scheduled": 1261,
+     "observed": 1169,
+     "on_time": 1025,
+     "early": 29,
+     "late": 115,
+     "on_request_left_out": 17,
+     "untimed": {
+      "gap": 49,
+      "skipped": 2,
+      "not_reached": 25,
+      "no_reports": 11,
+      "past_when_first_seen": 4,
+      "not_near": 1
+     }
+    },
+    "high": {
+     "scheduled": 1261,
+     "observed": 1169,
+     "on_time": 1074,
+     "early": 16,
+     "late": 79,
+     "on_request_left_out": 17,
+     "untimed": {
+      "gap": 49,
+      "skipped": 2,
+      "not_reached": 25,
+      "no_reports": 11,
+      "past_when_first_seen": 4,
+      "not_near": 1
+     }
+    }
+   }
+  },
+  {
+   "service_date": "2026-11-23",
+   "published": {
+    "scheduled": 2671,
+    "observed": 2474,
+    "on_time": 1901,
+    "early": 44,
+    "late": 529,
+    "on_request_left_out": 54,
+    "untimed": {
+     "gap": 84,
+     "skipped": 4,
+     "not_reached": 33,
+     "no_reports": 46,
+     "past_when_first_seen": 19,
+     "not_near": 11
+    }
+   },
+   "control": {
+    "scheduled": 2671,
+    "observed": 2474,
+    "on_time": 1901,
+    "early": 44,
+    "late": 529,
+    "on_request_left_out": 54,
+    "untimed": {
+     "gap": 84,
+     "skipped": 4,
+     "not_reached": 33,
+     "no_reports": 46,
+     "past_when_first_seen": 19,
+     "not_near": 11
+    }
+   },
+   "control_matches_published_events": true,
+   "radius_30m": {
+    "scheduled": 2671,
+    "observed": 2476,
+    "on_time": 1882,
+    "early": 69,
+    "late": 525,
+    "on_request_left_out": 54,
+    "untimed": {
+     "gap": 83,
+     "skipped": 2,
+     "not_reached": 34,
+     "no_reports": 46,
+     "past_when_first_seen": 19,
+     "not_near": 11
+    }
+   },
+   "radius_50m": {
+    "scheduled": 2671,
+    "observed": 2472,
+    "on_time": 1900,
+    "early": 42,
+    "late": 530,
+    "on_request_left_out": 54,
+    "untimed": {
+     "gap": 85,
+     "skipped": 4,
+     "not_reached": 34,
+     "no_reports": 46,
+     "past_when_first_seen": 19,
+     "not_near": 11
+    }
+   },
+   "max_gap_90s": {
+    "scheduled": 2677,
+    "observed": 2468,
+    "on_time": 1897,
+    "early": 44,
+    "late": 527,
+    "on_request_left_out": 48,
+    "untimed": {
+     "gap": 105,
+     "skipped": 4,
+     "not_reached": 33,
+     "no_reports": 46,
+     "past_when_first_seen": 19,
+     "not_near": 2
+    }
+   },
+   "max_gap_180s": {
+    "scheduled": 2656,
+    "observed": 2473,
+    "on_time": 1900,
+    "early": 44,
+    "late": 529,
+    "on_request_left_out": 69,
+    "untimed": {
+     "gap": 57,
+     "skipped": 4,
+     "not_reached": 34,
+     "no_reports": 46,
+     "past_when_first_seen": 19,
+     "not_near": 23
+    }
+   },
+   "terminal_75m": {
+    "scheduled": 2671,
+    "observed": 2467,
+    "on_time": 1896,
+    "early": 43,
+    "late": 528,
+    "on_request_left_out": 54,
+    "untimed": {
+     "gap": 85,
+     "skipped": 4,
+     "not_reached": 38,
+     "no_reports": 46,
+     "past_when_first_seen": 20,
+     "not_near": 11
+    }
+   },
+   "terminal_150m": {
+    "scheduled": 2671,
+    "observed": 2488,
+    "on_time": 1916,
+    "early": 42,
+    "late": 530,
+    "on_request_left_out": 54,
+    "untimed": {
+     "gap": 79,
+     "skipped": 4,
+     "not_reached": 28,
+     "no_reports": 46,
+     "past_when_first_seen": 15,
+     "not_near": 11
+    }
+   },
+   "near_stop_75m": {
+    "scheduled": 2666,
+    "observed": 2469,
+    "on_time": 1898,
+    "early": 44,
+    "late": 527,
+    "on_request_left_out": 59,
+    "untimed": {
+     "gap": 84,
+     "skipped": 2,
+     "not_reached": 33,
+     "no_reports": 46,
+     "past_when_first_seen": 19,
+     "not_near": 13
+    }
+   },
+   "near_stop_150m": {
+    "scheduled": 2671,
+    "observed": 2480,
+    "on_time": 1905,
+    "early": 44,
+    "late": 531,
+    "on_request_left_out": 54,
+    "untimed": {
+     "gap": 84,
+     "skipped": 2,
+     "not_reached": 33,
+     "no_reports": 46,
+     "past_when_first_seen": 19,
+     "not_near": 7
+    }
+   },
+   "shift": {
+    "-30": {
+     "scheduled": 2671,
+     "observed": 2474,
+     "on_time": 1974,
+     "early": 61,
+     "late": 439,
+     "on_request_left_out": 54,
+     "untimed": {
+      "gap": 84,
+      "skipped": 4,
+      "not_reached": 33,
+      "no_reports": 46,
+      "past_when_first_seen": 19,
+      "not_near": 11
+     }
+    },
+    "-15": {
+     "scheduled": 2671,
+     "observed": 2474,
+     "on_time": 1939,
+     "early": 53,
+     "late": 482,
+     "on_request_left_out": 54,
+     "untimed": {
+      "gap": 84,
+      "skipped": 4,
+      "not_reached": 33,
+      "no_reports": 46,
+      "past_when_first_seen": 19,
+      "not_near": 11
+     }
+    },
+    "0": {
+     "scheduled": 2671,
+     "observed": 2474,
+     "on_time": 1901,
+     "early": 44,
+     "late": 529,
+     "on_request_left_out": 54,
+     "untimed": {
+      "gap": 84,
+      "skipped": 4,
+      "not_reached": 33,
+      "no_reports": 46,
+      "past_when_first_seen": 19,
+      "not_near": 11
+     }
+    },
+    "15": {
+     "scheduled": 2671,
+     "observed": 2474,
+     "on_time": 1843,
+     "early": 40,
+     "late": 591,
+     "on_request_left_out": 54,
+     "untimed": {
+      "gap": 84,
+      "skipped": 4,
+      "not_reached": 33,
+      "no_reports": 46,
+      "past_when_first_seen": 19,
+      "not_near": 11
+     }
+    },
+    "30": {
+     "scheduled": 2671,
+     "observed": 2474,
+     "on_time": 1789,
+     "early": 36,
+     "late": 649,
+     "on_request_left_out": 54,
+     "untimed": {
+      "gap": 84,
+      "skipped": 4,
+      "not_reached": 33,
+      "no_reports": 46,
+      "past_when_first_seen": 19,
+      "not_near": 11
+     }
+    }
+   },
+   "bounds": {
+    "low": {
+     "scheduled": 2671,
+     "observed": 2474,
+     "on_time": 1798,
+     "early": 62,
+     "late": 614,
+     "on_request_left_out": 54,
+     "untimed": {
+      "gap": 84,
+      "skipped": 4,
+      "not_reached": 33,
+      "no_reports": 46,
+      "past_when_first_seen": 19,
+      "not_near": 11
+     }
+    },
+    "high": {
+     "scheduled": 2671,
+     "observed": 2474,
+     "on_time": 1971,
+     "early": 38,
+     "late": 465,
+     "on_request_left_out": 54,
+     "untimed": {
+      "gap": 84,
+      "skipped": 4,
+      "not_reached": 33,
+      "no_reports": 46,
+      "past_when_first_seen": 19,
+      "not_near": 11
+     }
+    }
+   }
+  },
+  {
+   "service_date": "2026-11-24",
+   "published": {
+    "scheduled": 2669,
+    "observed": 2425,
+    "on_time": 1769,
+    "early": 38,
+    "late": 618,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 98,
+     "skipped": 14,
+     "not_reached": 35,
+     "no_reports": 73,
+     "past_when_first_seen": 14,
+     "not_near": 10
+    }
+   },
+   "control": {
+    "scheduled": 2669,
+    "observed": 2425,
+    "on_time": 1769,
+    "early": 38,
+    "late": 618,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 98,
+     "skipped": 14,
+     "not_reached": 35,
+     "no_reports": 73,
+     "past_when_first_seen": 14,
+     "not_near": 10
+    }
+   },
+   "control_matches_published_events": true,
+   "radius_30m": {
+    "scheduled": 2669,
+    "observed": 2424,
+    "on_time": 1754,
+    "early": 55,
+    "late": 615,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 99,
+     "skipped": 12,
+     "not_reached": 37,
+     "no_reports": 73,
+     "past_when_first_seen": 14,
+     "not_near": 10
+    }
+   },
+   "radius_50m": {
+    "scheduled": 2669,
+    "observed": 2425,
+    "on_time": 1768,
+    "early": 35,
+    "late": 622,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 98,
+     "skipped": 14,
+     "not_reached": 35,
+     "no_reports": 73,
+     "past_when_first_seen": 14,
+     "not_near": 10
+    }
+   },
+   "max_gap_90s": {
+    "scheduled": 2674,
+    "observed": 2419,
+    "on_time": 1766,
+    "early": 37,
+    "late": 616,
+    "on_request_left_out": 51,
+    "untimed": {
+     "gap": 115,
+     "skipped": 14,
+     "not_reached": 34,
+     "no_reports": 73,
+     "past_when_first_seen": 14,
+     "not_near": 5
+    }
+   },
+   "max_gap_180s": {
+    "scheduled": 2656,
+    "observed": 2428,
+    "on_time": 1772,
+    "early": 38,
+    "late": 618,
+    "on_request_left_out": 69,
+    "untimed": {
+     "gap": 79,
+     "skipped": 14,
+     "not_reached": 35,
+     "no_reports": 73,
+     "past_when_first_seen": 14,
+     "not_near": 13
+    }
+   },
+   "terminal_75m": {
+    "scheduled": 2669,
+    "observed": 2419,
+    "on_time": 1765,
+    "early": 38,
+    "late": 616,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 98,
+     "skipped": 14,
+     "not_reached": 39,
+     "no_reports": 73,
+     "past_when_first_seen": 16,
+     "not_near": 10
+    }
+   },
+   "terminal_150m": {
+    "scheduled": 2669,
+    "observed": 2434,
+    "on_time": 1779,
+    "early": 37,
+    "late": 618,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 96,
+     "skipped": 14,
+     "not_reached": 30,
+     "no_reports": 73,
+     "past_when_first_seen": 12,
+     "not_near": 10
+    }
+   },
+   "near_stop_75m": {
+    "scheduled": 2663,
+    "observed": 2417,
+    "on_time": 1765,
+    "early": 38,
+    "late": 614,
+    "on_request_left_out": 62,
+    "untimed": {
+     "gap": 98,
+     "skipped": 13,
+     "not_reached": 35,
+     "no_reports": 73,
+     "past_when_first_seen": 14,
+     "not_near": 13
+    }
+   },
+   "near_stop_150m": {
+    "scheduled": 2669,
+    "observed": 2431,
+    "on_time": 1773,
+    "early": 38,
+    "late": 620,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 98,
+     "skipped": 12,
+     "not_reached": 35,
+     "no_reports": 73,
+     "past_when_first_seen": 14,
+     "not_near": 6
+    }
+   },
+   "shift": {
+    "-30": {
+     "scheduled": 2669,
+     "observed": 2425,
+     "on_time": 1850,
+     "early": 52,
+     "late": 523,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 98,
+      "skipped": 14,
+      "not_reached": 35,
+      "no_reports": 73,
+      "past_when_first_seen": 14,
+      "not_near": 10
+     }
+    },
+    "-15": {
+     "scheduled": 2669,
+     "observed": 2425,
+     "on_time": 1817,
+     "early": 43,
+     "late": 565,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 98,
+      "skipped": 14,
+      "not_reached": 35,
+      "no_reports": 73,
+      "past_when_first_seen": 14,
+      "not_near": 10
+     }
+    },
+    "0": {
+     "scheduled": 2669,
+     "observed": 2425,
+     "on_time": 1769,
+     "early": 38,
+     "late": 618,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 98,
+      "skipped": 14,
+      "not_reached": 35,
+      "no_reports": 73,
+      "past_when_first_seen": 14,
+      "not_near": 10
+     }
+    },
+    "15": {
+     "scheduled": 2669,
+     "observed": 2425,
+     "on_time": 1726,
+     "early": 31,
+     "late": 668,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 98,
+      "skipped": 14,
+      "not_reached": 35,
+      "no_reports": 73,
+      "past_when_first_seen": 14,
+      "not_near": 10
+     }
+    },
+    "30": {
+     "scheduled": 2669,
+     "observed": 2425,
+     "on_time": 1678,
+     "early": 27,
+     "late": 720,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 98,
+      "skipped": 14,
+      "not_reached": 35,
+      "no_reports": 73,
+      "past_when_first_seen": 14,
+      "not_near": 10
+     }
+    }
+   },
+   "bounds": {
+    "low": {
+     "scheduled": 2669,
+     "observed": 2425,
+     "on_time": 1679,
+     "early": 52,
+     "late": 694,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 98,
+      "skipped": 14,
+      "not_reached": 35,
+      "no_reports": 73,
+      "past_when_first_seen": 14,
+      "not_near": 10
+     }
+    },
+    "high": {
+     "scheduled": 2669,
+     "observed": 2425,
+     "on_time": 1848,
+     "early": 31,
+     "late": 546,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 98,
+      "skipped": 14,
+      "not_reached": 35,
+      "no_reports": 73,
+      "past_when_first_seen": 14,
+      "not_near": 10
+     }
+    }
+   }
+  },
+  {
+   "service_date": "2026-11-25",
+   "published": {
+    "scheduled": 2669,
+    "observed": 2492,
+    "on_time": 1762,
+    "early": 42,
+    "late": 688,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 87,
+     "skipped": 17,
+     "not_reached": 48,
+     "no_reports": 12,
+     "past_when_first_seen": 7,
+     "not_near": 6
+    }
+   },
+   "control": {
+    "scheduled": 2669,
+    "observed": 2492,
+    "on_time": 1762,
+    "early": 42,
+    "late": 688,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 87,
+     "skipped": 17,
+     "not_reached": 48,
+     "no_reports": 12,
+     "past_when_first_seen": 7,
+     "not_near": 6
+    }
+   },
+   "control_matches_published_events": true,
+   "radius_30m": {
+    "scheduled": 2669,
+    "observed": 2494,
+    "on_time": 1761,
+    "early": 52,
+    "late": 681,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 86,
+     "skipped": 15,
+     "not_reached": 49,
+     "no_reports": 12,
+     "past_when_first_seen": 7,
+     "not_near": 6
+    }
+   },
+   "radius_50m": {
+    "scheduled": 2669,
+    "observed": 2487,
+    "on_time": 1765,
+    "early": 35,
+    "late": 687,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 89,
+     "skipped": 19,
+     "not_reached": 48,
+     "no_reports": 12,
+     "past_when_first_seen": 7,
+     "not_near": 7
+    }
+   },
+   "max_gap_90s": {
+    "scheduled": 2676,
+    "observed": 2488,
+    "on_time": 1760,
+    "early": 42,
+    "late": 686,
+    "on_request_left_out": 49,
+    "untimed": {
+     "gap": 102,
+     "skipped": 17,
+     "not_reached": 48,
+     "no_reports": 12,
+     "past_when_first_seen": 7,
+     "not_near": 2
+    }
+   },
+   "max_gap_180s": {
+    "scheduled": 2653,
+    "observed": 2498,
+    "on_time": 1768,
+    "early": 42,
+    "late": 688,
+    "on_request_left_out": 72,
+    "untimed": {
+     "gap": 58,
+     "skipped": 17,
+     "not_reached": 48,
+     "no_reports": 12,
+     "past_when_first_seen": 7,
+     "not_near": 13
+    }
+   },
+   "terminal_75m": {
+    "scheduled": 2669,
+    "observed": 2488,
+    "on_time": 1758,
+    "early": 42,
+    "late": 688,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 88,
+     "skipped": 17,
+     "not_reached": 50,
+     "no_reports": 12,
+     "past_when_first_seen": 8,
+     "not_near": 6
+    }
+   },
+   "terminal_150m": {
+    "scheduled": 2669,
+    "observed": 2500,
+    "on_time": 1768,
+    "early": 42,
+    "late": 690,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 84,
+     "skipped": 17,
+     "not_reached": 45,
+     "no_reports": 12,
+     "past_when_first_seen": 5,
+     "not_near": 6
+    }
+   },
+   "near_stop_75m": {
+    "scheduled": 2661,
+    "observed": 2483,
+    "on_time": 1757,
+    "early": 42,
+    "late": 684,
+    "on_request_left_out": 64,
+    "untimed": {
+     "gap": 87,
+     "skipped": 16,
+     "not_reached": 48,
+     "no_reports": 12,
+     "past_when_first_seen": 7,
+     "not_near": 8
+    }
+   },
+   "near_stop_150m": {
+    "scheduled": 2669,
+    "observed": 2498,
+    "on_time": 1766,
+    "early": 42,
+    "late": 690,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 87,
+     "skipped": 15,
+     "not_reached": 48,
+     "no_reports": 12,
+     "past_when_first_seen": 7,
+     "not_near": 2
+    }
+   },
+   "shift": {
+    "-30": {
+     "scheduled": 2669,
+     "observed": 2492,
+     "on_time": 1839,
+     "early": 63,
+     "late": 590,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 87,
+      "skipped": 17,
+      "not_reached": 48,
+      "no_reports": 12,
+      "past_when_first_seen": 7,
+      "not_near": 6
+     }
+    },
+    "-15": {
+     "scheduled": 2669,
+     "observed": 2492,
+     "on_time": 1794,
+     "early": 56,
+     "late": 642,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 87,
+      "skipped": 17,
+      "not_reached": 48,
+      "no_reports": 12,
+      "past_when_first_seen": 7,
+      "not_near": 6
+     }
+    },
+    "0": {
+     "scheduled": 2669,
+     "observed": 2492,
+     "on_time": 1762,
+     "early": 42,
+     "late": 688,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 87,
+      "skipped": 17,
+      "not_reached": 48,
+      "no_reports": 12,
+      "past_when_first_seen": 7,
+      "not_near": 6
+     }
+    },
+    "15": {
+     "scheduled": 2669,
+     "observed": 2492,
+     "on_time": 1711,
+     "early": 37,
+     "late": 744,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 87,
+      "skipped": 17,
+      "not_reached": 48,
+      "no_reports": 12,
+      "past_when_first_seen": 7,
+      "not_near": 6
+     }
+    },
+    "30": {
+     "scheduled": 2669,
+     "observed": 2492,
+     "on_time": 1661,
+     "early": 34,
+     "late": 797,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 87,
+      "skipped": 17,
+      "not_reached": 48,
+      "no_reports": 12,
+      "past_when_first_seen": 7,
+      "not_near": 6
+     }
+    }
+   },
+   "bounds": {
+    "low": {
+     "scheduled": 2669,
+     "observed": 2492,
+     "on_time": 1654,
+     "early": 66,
+     "late": 772,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 87,
+      "skipped": 17,
+      "not_reached": 48,
+      "no_reports": 12,
+      "past_when_first_seen": 7,
+      "not_near": 6
+     }
+    },
+    "high": {
+     "scheduled": 2669,
+     "observed": 2492,
+     "on_time": 1833,
+     "early": 34,
+     "late": 625,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 87,
+      "skipped": 17,
+      "not_reached": 48,
+      "no_reports": 12,
+      "past_when_first_seen": 7,
+      "not_near": 6
+     }
+    }
+   }
+  },
+  {
+   "service_date": "2026-11-26",
+   "published": {
+    "scheduled": 2725,
+    "observed": 0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_request_left_out": 0,
+    "untimed": {
+     "gap": 0,
+     "skipped": 0,
+     "not_reached": 0,
+     "no_reports": 2725,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "control": {
+    "scheduled": 2725,
+    "observed": 0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_request_left_out": 0,
+    "untimed": {
+     "gap": 0,
+     "skipped": 0,
+     "not_reached": 0,
+     "no_reports": 2725,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "control_matches_published_events": true,
+   "radius_30m": {
+    "scheduled": 2725,
+    "observed": 0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_request_left_out": 0,
+    "untimed": {
+     "gap": 0,
+     "skipped": 0,
+     "not_reached": 0,
+     "no_reports": 2725,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "radius_50m": {
+    "scheduled": 2725,
+    "observed": 0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_request_left_out": 0,
+    "untimed": {
+     "gap": 0,
+     "skipped": 0,
+     "not_reached": 0,
+     "no_reports": 2725,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "max_gap_90s": {
+    "scheduled": 2725,
+    "observed": 0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_request_left_out": 0,
+    "untimed": {
+     "gap": 0,
+     "skipped": 0,
+     "not_reached": 0,
+     "no_reports": 2725,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "max_gap_180s": {
+    "scheduled": 2725,
+    "observed": 0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_request_left_out": 0,
+    "untimed": {
+     "gap": 0,
+     "skipped": 0,
+     "not_reached": 0,
+     "no_reports": 2725,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "terminal_75m": {
+    "scheduled": 2725,
+    "observed": 0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_request_left_out": 0,
+    "untimed": {
+     "gap": 0,
+     "skipped": 0,
+     "not_reached": 0,
+     "no_reports": 2725,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "terminal_150m": {
+    "scheduled": 2725,
+    "observed": 0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_request_left_out": 0,
+    "untimed": {
+     "gap": 0,
+     "skipped": 0,
+     "not_reached": 0,
+     "no_reports": 2725,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "near_stop_75m": {
+    "scheduled": 2725,
+    "observed": 0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_request_left_out": 0,
+    "untimed": {
+     "gap": 0,
+     "skipped": 0,
+     "not_reached": 0,
+     "no_reports": 2725,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "near_stop_150m": {
+    "scheduled": 2725,
+    "observed": 0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_request_left_out": 0,
+    "untimed": {
+     "gap": 0,
+     "skipped": 0,
+     "not_reached": 0,
+     "no_reports": 2725,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "shift": {
+    "-30": {
+     "scheduled": 2725,
+     "observed": 0,
+     "on_time": 0,
+     "early": 0,
+     "late": 0,
+     "on_request_left_out": 0,
+     "untimed": {
+      "gap": 0,
+      "skipped": 0,
+      "not_reached": 0,
+      "no_reports": 2725,
+      "past_when_first_seen": 0,
+      "not_near": 0
+     }
+    },
+    "-15": {
+     "scheduled": 2725,
+     "observed": 0,
+     "on_time": 0,
+     "early": 0,
+     "late": 0,
+     "on_request_left_out": 0,
+     "untimed": {
+      "gap": 0,
+      "skipped": 0,
+      "not_reached": 0,
+      "no_reports": 2725,
+      "past_when_first_seen": 0,
+      "not_near": 0
+     }
+    },
+    "0": {
+     "scheduled": 2725,
+     "observed": 0,
+     "on_time": 0,
+     "early": 0,
+     "late": 0,
+     "on_request_left_out": 0,
+     "untimed": {
+      "gap": 0,
+      "skipped": 0,
+      "not_reached": 0,
+      "no_reports": 2725,
+      "past_when_first_seen": 0,
+      "not_near": 0
+     }
+    },
+    "15": {
+     "scheduled": 2725,
+     "observed": 0,
+     "on_time": 0,
+     "early": 0,
+     "late": 0,
+     "on_request_left_out": 0,
+     "untimed": {
+      "gap": 0,
+      "skipped": 0,
+      "not_reached": 0,
+      "no_reports": 2725,
+      "past_when_first_seen": 0,
+      "not_near": 0
+     }
+    },
+    "30": {
+     "scheduled": 2725,
+     "observed": 0,
+     "on_time": 0,
+     "early": 0,
+     "late": 0,
+     "on_request_left_out": 0,
+     "untimed": {
+      "gap": 0,
+      "skipped": 0,
+      "not_reached": 0,
+      "no_reports": 2725,
+      "past_when_first_seen": 0,
+      "not_near": 0
+     }
+    }
+   },
+   "bounds": {
+    "low": {
+     "scheduled": 2725,
+     "observed": 0,
+     "on_time": 0,
+     "early": 0,
+     "late": 0,
+     "on_request_left_out": 0,
+     "untimed": {
+      "gap": 0,
+      "skipped": 0,
+      "not_reached": 0,
+      "no_reports": 2725,
+      "past_when_first_seen": 0,
+      "not_near": 0
+     }
+    },
+    "high": {
+     "scheduled": 2725,
+     "observed": 0,
+     "on_time": 0,
+     "early": 0,
+     "late": 0,
+     "on_request_left_out": 0,
+     "untimed": {
+      "gap": 0,
+      "skipped": 0,
+      "not_reached": 0,
+      "no_reports": 2725,
+      "past_when_first_seen": 0,
+      "not_near": 0
+     }
+    }
+   }
+  },
+  {
+   "service_date": "2026-11-27",
+   "published": {
+    "scheduled": 2666,
+    "observed": 2417,
+    "on_time": 1945,
+    "early": 64,
+    "late": 408,
+    "on_request_left_out": 59,
+    "untimed": {
+     "gap": 131,
+     "skipped": 20,
+     "not_reached": 28,
+     "no_reports": 40,
+     "past_when_first_seen": 24,
+     "not_near": 6
+    }
+   },
+   "control": {
+    "scheduled": 2666,
+    "observed": 2417,
+    "on_time": 1945,
+    "early": 64,
+    "late": 408,
+    "on_request_left_out": 59,
+    "untimed": {
+     "gap": 131,
+     "skipped": 20,
+     "not_reached": 28,
+     "no_reports": 40,
+     "past_when_first_seen": 24,
+     "not_near": 6
+    }
+   },
+   "control_matches_published_events": true,
+   "radius_30m": {
+    "scheduled": 2666,
+    "observed": 2422,
+    "on_time": 1928,
+    "early": 79,
+    "late": 415,
+    "on_request_left_out": 59,
+    "untimed": {
+     "gap": 128,
+     "skipped": 17,
+     "not_reached": 29,
+     "no_reports": 40,
+     "past_when_first_seen": 24,
+     "not_near": 6
+    }
+   },
+   "radius_50m": {
+    "scheduled": 2666,
+    "observed": 2414,
+    "on_time": 1954,
+    "early": 56,
+    "late": 404,
+    "on_request_left_out": 59,
+    "untimed": {
+     "gap": 133,
+     "skipped": 22,
+     "not_reached": 28,
+     "no_reports": 40,
+     "past_when_first_seen": 23,
+     "not_near": 6
+    }
+   },
+   "max_gap_90s": {
+    "scheduled": 2674,
+    "observed": 2412,
+    "on_time": 1943,
+    "early": 64,
+    "late": 405,
+    "on_request_left_out": 51,
+    "untimed": {
+     "gap": 146,
+     "skipped": 20,
+     "not_reached": 28,
+     "no_reports": 40,
+     "past_when_first_seen": 24,
+     "not_near": 4
+    }
+   },
+   "max_gap_180s": {
+    "scheduled": 2647,
+    "observed": 2417,
+    "on_time": 1944,
+    "early": 64,
+    "late": 409,
+    "on_request_left_out": 78,
+    "untimed": {
+     "gap": 101,
+     "skipped": 20,
+     "not_reached": 30,
+     "no_reports": 40,
+     "past_when_first_seen": 24,
+     "not_near": 15
+    }
+   },
+   "terminal_75m": {
+    "scheduled": 2666,
+    "observed": 2410,
+    "on_time": 1939,
+    "early": 64,
+    "late": 407,
+    "on_request_left_out": 59,
+    "untimed": {
+     "gap": 131,
+     "skipped": 20,
+     "not_reached": 32,
+     "no_reports": 40,
+     "past_when_first_seen": 27,
+     "not_near": 6
+    }
+   },
+   "terminal_150m": {
+    "scheduled": 2666,
+    "observed": 2425,
+    "on_time": 1955,
+    "early": 62,
+    "late": 408,
+    "on_request_left_out": 59,
+    "untimed": {
+     "gap": 128,
+     "skipped": 20,
+     "not_reached": 24,
+     "no_reports": 40,
+     "past_when_first_seen": 23,
+     "not_near": 6
+    }
+   },
+   "near_stop_75m": {
+    "scheduled": 2659,
+    "observed": 2412,
+    "on_time": 1944,
+    "early": 64,
+    "late": 404,
+    "on_request_left_out": 66,
+    "untimed": {
+     "gap": 131,
+     "skipped": 18,
+     "not_reached": 28,
+     "no_reports": 40,
+     "past_when_first_seen": 24,
+     "not_near": 6
+    }
+   },
+   "near_stop_150m": {
+    "scheduled": 2666,
+    "observed": 2426,
+    "on_time": 1948,
+    "early": 64,
+    "late": 414,
+    "on_request_left_out": 59,
+    "untimed": {
+     "gap": 131,
+     "skipped": 16,
+     "not_reached": 28,
+     "no_reports": 40,
+     "past_when_first_seen": 24,
+     "not_near": 1
+    }
+   },
+   "shift": {
+    "-30": {
+     "scheduled": 2666,
+     "observed": 2417,
+     "on_time": 1957,
+     "early": 101,
+     "late": 359,
+     "on_request_left_out": 59,
+     "untimed": {
+      "gap": 131,
+      "skipped": 20,
+      "not_reached": 28,
+      "no_reports": 40,
+      "past_when_first_seen": 24,
+      "not_near": 6
+     }
+    },
+    "-15": {
+     "scheduled": 2666,
+     "observed": 2417,
+     "on_time": 1955,
+     "early": 83,
+     "late": 379,
+     "on_request_left_out": 59,
+     "untimed": {
+      "gap": 131,
+      "skipped": 20,
+      "not_reached": 28,
+      "no_reports": 40,
+      "past_when_first_seen": 24,
+      "not_near": 6
+     }
+    },
+    "0": {
+     "scheduled": 2666,
+     "observed": 2417,
+     "on_time": 1945,
+     "early": 64,
+     "late": 408,
+     "on_request_left_out": 59,
+     "untimed": {
+      "gap": 131,
+      "skipped": 20,
+      "not_reached": 28,
+      "no_reports": 40,
+      "past_when_first_seen": 24,
+      "not_near": 6
+     }
+    },
+    "15": {
+     "scheduled": 2666,
+     "observed": 2417,
+     "on_time": 1915,
+     "early": 56,
+     "late": 446,
+     "on_request_left_out": 59,
+     "untimed": {
+      "gap": 131,
+      "skipped": 20,
+      "not_reached": 28,
+      "no_reports": 40,
+      "past_when_first_seen": 24,
+      "not_near": 6
+     }
+    },
+    "30": {
+     "scheduled": 2666,
+     "observed": 2417,
+     "on_time": 1881,
+     "early": 50,
+     "late": 486,
+     "on_request_left_out": 59,
+     "untimed": {
+      "gap": 131,
+      "skipped": 20,
+      "not_reached": 28,
+      "no_reports": 40,
+      "past_when_first_seen": 24,
+      "not_near": 6
+     }
+    }
+   },
+   "bounds": {
+    "low": {
+     "scheduled": 2666,
+     "observed": 2417,
+     "on_time": 1865,
+     "early": 95,
+     "late": 457,
+     "on_request_left_out": 59,
+     "untimed": {
+      "gap": 131,
+      "skipped": 20,
+      "not_reached": 28,
+      "no_reports": 40,
+      "past_when_first_seen": 24,
+      "not_near": 6
+     }
+    },
+    "high": {
+     "scheduled": 2666,
+     "observed": 2417,
+     "on_time": 1995,
+     "early": 51,
+     "late": 371,
+     "on_request_left_out": 59,
+     "untimed": {
+      "gap": 131,
+      "skipped": 20,
+      "not_reached": 28,
+      "no_reports": 40,
+      "past_when_first_seen": 24,
+      "not_near": 6
+     }
+    }
+   }
+  },
+  {
+   "service_date": "2026-11-28",
+   "published": {
+    "scheduled": 1269,
+    "observed": 1176,
+    "on_time": 917,
+    "early": 18,
+    "late": 241,
+    "on_request_left_out": 13,
+    "untimed": {
+     "gap": 47,
+     "skipped": 7,
+     "not_reached": 37,
+     "no_reports": 2,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "control": {
+    "scheduled": 1269,
+    "observed": 1176,
+    "on_time": 917,
+    "early": 18,
+    "late": 241,
+    "on_request_left_out": 13,
+    "untimed": {
+     "gap": 47,
+     "skipped": 7,
+     "not_reached": 37,
+     "no_reports": 2,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "control_matches_published_events": true,
+   "radius_30m": {
+    "scheduled": 1269,
+    "observed": 1176,
+    "on_time": 918,
+    "early": 20,
+    "late": 238,
+    "on_request_left_out": 13,
+    "untimed": {
+     "gap": 47,
+     "skipped": 7,
+     "not_reached": 37,
+     "no_reports": 2,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "radius_50m": {
+    "scheduled": 1269,
+    "observed": 1174,
+    "on_time": 916,
+    "early": 14,
+    "late": 244,
+    "on_request_left_out": 13,
+    "untimed": {
+     "gap": 48,
+     "skipped": 8,
+     "not_reached": 37,
+     "no_reports": 2,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "max_gap_90s": {
+    "scheduled": 1270,
+    "observed": 1176,
+    "on_time": 917,
+    "early": 18,
+    "late": 241,
+    "on_request_left_out": 12,
+    "untimed": {
+     "gap": 48,
+     "skipped": 7,
+     "not_reached": 37,
+     "no_reports": 2,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "max_gap_180s": {
+    "scheduled": 1266,
+    "observed": 1176,
+    "on_time": 917,
+    "early": 18,
+    "late": 241,
+    "on_request_left_out": 16,
+    "untimed": {
+     "gap": 44,
+     "skipped": 7,
+     "not_reached": 37,
+     "no_reports": 2,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "terminal_75m": {
+    "scheduled": 1269,
+    "observed": 1174,
+    "on_time": 915,
+    "early": 18,
+    "late": 241,
+    "on_request_left_out": 13,
+    "untimed": {
+     "gap": 47,
+     "skipped": 7,
+     "not_reached": 39,
+     "no_reports": 2,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "terminal_150m": {
+    "scheduled": 1269,
+    "observed": 1177,
+    "on_time": 918,
+    "early": 18,
+    "late": 241,
+    "on_request_left_out": 13,
+    "untimed": {
+     "gap": 46,
+     "skipped": 7,
+     "not_reached": 37,
+     "no_reports": 2,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "near_stop_75m": {
+    "scheduled": 1269,
+    "observed": 1175,
+    "on_time": 917,
+    "early": 18,
+    "late": 240,
+    "on_request_left_out": 13,
+    "untimed": {
+     "gap": 47,
+     "skipped": 8,
+     "not_reached": 37,
+     "no_reports": 2,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "near_stop_150m": {
+    "scheduled": 1269,
+    "observed": 1176,
+    "on_time": 917,
+    "early": 18,
+    "late": 241,
+    "on_request_left_out": 13,
+    "untimed": {
+     "gap": 47,
+     "skipped": 7,
+     "not_reached": 37,
+     "no_reports": 2,
+     "past_when_first_seen": 0,
+     "not_near": 0
+    }
+   },
+   "shift": {
+    "-30": {
+     "scheduled": 1269,
+     "observed": 1176,
+     "on_time": 944,
+     "early": 25,
+     "late": 207,
+     "on_request_left_out": 13,
+     "untimed": {
+      "gap": 47,
+      "skipped": 7,
+      "not_reached": 37,
+      "no_reports": 2,
+      "past_when_first_seen": 0,
+      "not_near": 0
+     }
+    },
+    "-15": {
+     "scheduled": 1269,
+     "observed": 1176,
+     "on_time": 931,
+     "early": 20,
+     "late": 225,
+     "on_request_left_out": 13,
+     "untimed": {
+      "gap": 47,
+      "skipped": 7,
+      "not_reached": 37,
+      "no_reports": 2,
+      "past_when_first_seen": 0,
+      "not_near": 0
+     }
+    },
+    "0": {
+     "scheduled": 1269,
+     "observed": 1176,
+     "on_time": 917,
+     "early": 18,
+     "late": 241,
+     "on_request_left_out": 13,
+     "untimed": {
+      "gap": 47,
+      "skipped": 7,
+      "not_reached": 37,
+      "no_reports": 2,
+      "past_when_first_seen": 0,
+      "not_near": 0
+     }
+    },
+    "15": {
+     "scheduled": 1269,
+     "observed": 1176,
+     "on_time": 901,
+     "early": 17,
+     "late": 258,
+     "on_request_left_out": 13,
+     "untimed": {
+      "gap": 47,
+      "skipped": 7,
+      "not_reached": 37,
+      "no_reports": 2,
+      "past_when_first_seen": 0,
+      "not_near": 0
+     }
+    },
+    "30": {
+     "scheduled": 1269,
+     "observed": 1176,
+     "on_time": 880,
+     "early": 16,
+     "late": 280,
+     "on_request_left_out": 13,
+     "untimed": {
+      "gap": 47,
+      "skipped": 7,
+      "not_reached": 37,
+      "no_reports": 2,
+      "past_when_first_seen": 0,
+      "not_near": 0
+     }
+    }
+   },
+   "bounds": {
+    "low": {
+     "scheduled": 1269,
+     "observed": 1176,
+     "on_time": 887,
+     "early": 23,
+     "late": 266,
+     "on_request_left_out": 13,
+     "untimed": {
+      "gap": 47,
+      "skipped": 7,
+      "not_reached": 37,
+      "no_reports": 2,
+      "past_when_first_seen": 0,
+      "not_near": 0
+     }
+    },
+    "high": {
+     "scheduled": 1269,
+     "observed": 1176,
+     "on_time": 941,
+     "early": 17,
+     "late": 218,
+     "on_request_left_out": 13,
+     "untimed": {
+      "gap": 47,
+      "skipped": 7,
+      "not_reached": 37,
+      "no_reports": 2,
+      "past_when_first_seen": 0,
+      "not_near": 0
+     }
+    }
+   }
+  },
+  {
+   "service_date": "2026-11-29",
+   "published": {
+    "scheduled": 1262,
+    "observed": 1167,
+    "on_time": 1000,
+    "early": 31,
+    "late": 136,
+    "on_request_left_out": 16,
+    "untimed": {
+     "gap": 42,
+     "skipped": 0,
+     "not_reached": 20,
+     "no_reports": 30,
+     "past_when_first_seen": 3,
+     "not_near": 0
+    }
+   },
+   "control": {
+    "scheduled": 1262,
+    "observed": 1167,
+    "on_time": 1000,
+    "early": 31,
+    "late": 136,
+    "on_request_left_out": 16,
+    "untimed": {
+     "gap": 42,
+     "skipped": 0,
+     "not_reached": 20,
+     "no_reports": 30,
+     "past_when_first_seen": 3,
+     "not_near": 0
+    }
+   },
+   "control_matches_published_events": true,
+   "radius_30m": {
+    "scheduled": 1262,
+    "observed": 1167,
+    "on_time": 997,
+    "early": 37,
+    "late": 133,
+    "on_request_left_out": 16,
+    "untimed": {
+     "gap": 42,
+     "skipped": 0,
+     "not_reached": 20,
+     "no_reports": 30,
+     "past_when_first_seen": 3,
+     "not_near": 0
+    }
+   },
+   "radius_50m": {
+    "scheduled": 1262,
+    "observed": 1166,
+    "on_time": 1007,
+    "early": 25,
+    "late": 134,
+    "on_request_left_out": 16,
+    "untimed": {
+     "gap": 43,
+     "skipped": 0,
+     "not_reached": 20,
+     "no_reports": 30,
+     "past_when_first_seen": 3,
+     "not_near": 0
+    }
+   },
+   "max_gap_90s": {
+    "scheduled": 1262,
+    "observed": 1167,
+    "on_time": 1000,
+    "early": 31,
+    "late": 136,
+    "on_request_left_out": 16,
+    "untimed": {
+     "gap": 42,
+     "skipped": 0,
+     "not_reached": 20,
+     "no_reports": 30,
+     "past_when_first_seen": 3,
+     "not_near": 0
+    }
+   },
+   "max_gap_180s": {
+    "scheduled": 1258,
+    "observed": 1168,
+    "on_time": 1001,
+    "early": 31,
+    "late": 136,
+    "on_request_left_out": 20,
+    "untimed": {
+     "gap": 37,
+     "skipped": 0,
+     "not_reached": 20,
+     "no_reports": 30,
+     "past_when_first_seen": 3,
+     "not_near": 0
+    }
+   },
+   "terminal_75m": {
+    "scheduled": 1262,
+    "observed": 1161,
+    "on_time": 995,
+    "early": 30,
+    "late": 136,
+    "on_request_left_out": 16,
+    "untimed": {
+     "gap": 42,
+     "skipped": 0,
+     "not_reached": 24,
+     "no_reports": 30,
+     "past_when_first_seen": 5,
+     "not_near": 0
+    }
+   },
+   "terminal_150m": {
+    "scheduled": 1262,
+    "observed": 1169,
+    "on_time": 1003,
+    "early": 30,
+    "late": 136,
+    "on_request_left_out": 16,
+    "untimed": {
+     "gap": 42,
+     "skipped": 0,
+     "not_reached": 17,
+     "no_reports": 30,
+     "past_when_first_seen": 4,
+     "not_near": 0
+    }
+   },
+   "near_stop_75m": {
+    "scheduled": 1262,
+    "observed": 1164,
+    "on_time": 997,
+    "early": 31,
+    "late": 136,
+    "on_request_left_out": 16,
+    "untimed": {
+     "gap": 42,
+     "skipped": 0,
+     "not_reached": 20,
+     "no_reports": 30,
+     "past_when_first_seen": 3,
+     "not_near": 3
+    }
+   },
+   "near_stop_150m": {
+    "scheduled": 1262,
+    "observed": 1167,
+    "on_time": 1000,
+    "early": 31,
+    "late": 136,
+    "on_request_left_out": 16,
+    "untimed": {
+     "gap": 42,
+     "skipped": 0,
+     "not_reached": 20,
+     "no_reports": 30,
+     "past_when_first_seen": 3,
+     "not_near": 0
+    }
+   },
+   "shift": {
+    "-30": {
+     "scheduled": 1262,
+     "observed": 1167,
+     "on_time": 1008,
+     "early": 53,
+     "late": 106,
+     "on_request_left_out": 16,
+     "untimed": {
+      "gap": 42,
+      "skipped": 0,
+      "not_reached": 20,
+      "no_reports": 30,
+      "past_when_first_seen": 3,
+      "not_near": 0
+     }
+    },
+    "-15": {
+     "scheduled": 1262,
+     "observed": 1167,
+     "on_time": 994,
+     "early": 46,
+     "late": 127,
+     "on_request_left_out": 16,
+     "untimed": {
+      "gap": 42,
+      "skipped": 0,
+      "not_reached": 20,
+      "no_reports": 30,
+      "past_when_first_seen": 3,
+      "not_near": 0
+     }
+    },
+    "0": {
+     "scheduled": 1262,
+     "observed": 1167,
+     "on_time": 1000,
+     "early": 31,
+     "late": 136,
+     "on_request_left_out": 16,
+     "untimed": {
+      "gap": 42,
+      "skipped": 0,
+      "not_reached": 20,
+      "no_reports": 30,
+      "past_when_first_seen": 3,
+      "not_near": 0
+     }
+    },
+    "15": {
+     "scheduled": 1262,
+     "observed": 1167,
+     "on_time": 988,
+     "early": 23,
+     "late": 156,
+     "on_request_left_out": 16,
+     "untimed": {
+      "gap": 42,
+      "skipped": 0,
+      "not_reached": 20,
+      "no_reports": 30,
+      "past_when_first_seen": 3,
+      "not_near": 0
+     }
+    },
+    "30": {
+     "scheduled": 1262,
+     "observed": 1167,
+     "on_time": 974,
+     "early": 20,
+     "late": 173,
+     "on_request_left_out": 16,
+     "untimed": {
+      "gap": 42,
+      "skipped": 0,
+      "not_reached": 20,
+      "no_reports": 30,
+      "past_when_first_seen": 3,
+      "not_near": 0
+     }
+    }
+   },
+   "bounds": {
+    "low": {
+     "scheduled": 1262,
+     "observed": 1167,
+     "on_time": 955,
+     "early": 51,
+     "late": 161,
+     "on_request_left_out": 16,
+     "untimed": {
+      "gap": 42,
+      "skipped": 0,
+      "not_reached": 20,
+      "no_reports": 30,
+      "past_when_first_seen": 3,
+      "not_near": 0
+     }
+    },
+    "high": {
+     "scheduled": 1262,
+     "observed": 1167,
+     "on_time": 1025,
+     "early": 22,
+     "late": 120,
+     "on_request_left_out": 16,
+     "untimed": {
+      "gap": 42,
+      "skipped": 0,
+      "not_reached": 20,
+      "no_reports": 30,
+      "past_when_first_seen": 3,
+      "not_near": 0
+     }
+    }
+   }
+  },
+  {
+   "service_date": "2026-11-30",
+   "published": {
+    "scheduled": 2671,
+    "observed": 2422,
+    "on_time": 1767,
+    "early": 40,
+    "late": 615,
+    "on_request_left_out": 54,
+    "untimed": {
+     "gap": 68,
+     "skipped": 5,
+     "not_reached": 51,
+     "no_reports": 117,
+     "past_when_first_seen": 6,
+     "not_near": 2
+    }
+   },
+   "control": {
+    "scheduled": 2671,
+    "observed": 2422,
+    "on_time": 1767,
+    "early": 40,
+    "late": 615,
+    "on_request_left_out": 54,
+    "untimed": {
+     "gap": 68,
+     "skipped": 5,
+     "not_reached": 51,
+     "no_reports": 117,
+     "past_when_first_seen": 6,
+     "not_near": 2
+    }
+   },
+   "control_matches_published_events": true,
+   "radius_30m": {
+    "scheduled": 2671,
+    "observed": 2422,
+    "on_time": 1756,
+    "early": 49,
+    "late": 617,
+    "on_request_left_out": 54,
+    "untimed": {
+     "gap": 68,
+     "skipped": 4,
+     "not_reached": 52,
+     "no_reports": 117,
+     "past_when_first_seen": 6,
+     "not_near": 2
+    }
+   },
+   "radius_50m": {
+    "scheduled": 2671,
+    "observed": 2421,
+    "on_time": 1772,
+    "early": 36,
+    "late": 613,
+    "on_request_left_out": 54,
+    "untimed": {
+     "gap": 68,
+     "skipped": 7,
+     "not_reached": 51,
+     "no_reports": 117,
+     "past_when_first_seen": 5,
+     "not_near": 2
+    }
+   },
+   "max_gap_90s": {
+    "scheduled": 2673,
+    "observed": 2420,
+    "on_time": 1766,
+    "early": 40,
+    "late": 614,
+    "on_request_left_out": 52,
+    "untimed": {
+     "gap": 72,
+     "skipped": 5,
+     "not_reached": 51,
+     "no_reports": 117,
+     "past_when_first_seen": 6,
+     "not_near": 2
+    }
+   },
+   "max_gap_180s": {
+    "scheduled": 2659,
+    "observed": 2423,
+    "on_time": 1767,
+    "early": 40,
+    "late": 616,
+    "on_request_left_out": 66,
+    "untimed": {
+     "gap": 54,
+     "skipped": 5,
+     "not_reached": 51,
+     "no_reports": 117,
+     "past_when_first_seen": 6,
+     "not_near": 3
+    }
+   },
+   "terminal_75m": {
+    "scheduled": 2671,
+    "observed": 2410,
+    "on_time": 1760,
+    "early": 37,
+    "late": 613,
+    "on_request_left_out": 54,
+    "untimed": {
+     "gap": 68,
+     "skipped": 5,
+     "not_reached": 58,
+     "no_reports": 117,
+     "past_when_first_seen": 11,
+     "not_near": 2
+    }
+   },
+   "terminal_150m": {
+    "scheduled": 2671,
+    "observed": 2430,
+    "on_time": 1775,
+    "early": 37,
+    "late": 618,
+    "on_request_left_out": 54,
+    "untimed": {
+     "gap": 66,
+     "skipped": 5,
+     "not_reached": 47,
+     "no_reports": 117,
+     "past_when_first_seen": 4,
+     "not_near": 2
+    }
+   },
+   "near_stop_75m": {
+    "scheduled": 2665,
+    "observed": 2416,
+    "on_time": 1763,
+    "early": 40,
+    "late": 613,
+    "on_request_left_out": 60,
+    "untimed": {
+     "gap": 68,
+     "skipped": 4,
+     "not_reached": 51,
+     "no_reports": 117,
+     "past_when_first_seen": 6,
+     "not_near": 3
+    }
+   },
+   "near_stop_150m": {
+    "scheduled": 2671,
+    "observed": 2424,
+    "on_time": 1768,
+    "early": 40,
+    "late": 616,
+    "on_request_left_out": 54,
+    "untimed": {
+     "gap": 68,
+     "skipped": 4,
+     "not_reached": 51,
+     "no_reports": 117,
+     "past_when_first_seen": 6,
+     "not_near": 1
+    }
+   },
+   "shift": {
+    "-30": {
+     "scheduled": 2671,
+     "observed": 2422,
+     "on_time": 1819,
+     "early": 62,
+     "late": 541,
+     "on_request_left_out": 54,
+     "untimed": {
+      "gap": 68,
+      "skipped": 5,
+      "not_reached": 51,
+      "no_reports": 117,
+      "past_when_first_seen": 6,
+      "not_near": 2
+     }
+    },
+    "-15": {
+     "scheduled": 2671,
+     "observed": 2422,
+     "on_time": 1794,
+     "early": 47,
+     "late": 581,
+     "on_request_left_out": 54,
+     "untimed": {
+      "gap": 68,
+      "skipped": 5,
+      "not_reached": 51,
+      "no_reports": 117,
+      "past_when_first_seen": 6,
+      "not_near": 2
+     }
+    },
+    "0": {
+     "scheduled": 2671,
+     "observed": 2422,
+     "on_time": 1767,
+     "early": 40,
+     "late": 615,
+     "on_request_left_out": 54,
+     "untimed": {
+      "gap": 68,
+      "skipped": 5,
+      "not_reached": 51,
+      "no_reports": 117,
+      "past_when_first_seen": 6,
+      "not_near": 2
+     }
+    },
+    "15": {
+     "scheduled": 2671,
+     "observed": 2422,
+     "on_time": 1714,
+     "early": 38,
+     "late": 670,
+     "on_request_left_out": 54,
+     "untimed": {
+      "gap": 68,
+      "skipped": 5,
+      "not_reached": 51,
+      "no_reports": 117,
+      "past_when_first_seen": 6,
+      "not_near": 2
+     }
+    },
+    "30": {
+     "scheduled": 2671,
+     "observed": 2422,
+     "on_time": 1660,
+     "early": 34,
+     "late": 728,
+     "on_request_left_out": 54,
+     "untimed": {
+      "gap": 68,
+      "skipped": 5,
+      "not_reached": 51,
+      "no_reports": 117,
+      "past_when_first_seen": 6,
+      "not_near": 2
+     }
+    }
+   },
+   "bounds": {
+    "low": {
+     "scheduled": 2671,
+     "observed": 2422,
+     "on_time": 1684,
+     "early": 54,
+     "late": 684,
+     "on_request_left_out": 54,
+     "untimed": {
+      "gap": 68,
+      "skipped": 5,
+      "not_reached": 51,
+      "no_reports": 117,
+      "past_when_first_seen": 6,
+      "not_near": 2
+     }
+    },
+    "high": {
+     "scheduled": 2671,
+     "observed": 2422,
+     "on_time": 1821,
+     "early": 37,
+     "late": 564,
+     "on_request_left_out": 54,
+     "untimed": {
+      "gap": 68,
+      "skipped": 5,
+      "not_reached": 51,
+      "no_reports": 117,
+      "past_when_first_seen": 6,
+      "not_near": 2
+     }
+    }
+   }
+  },
+  {
+   "service_date": "2026-12-01",
+   "published": {
+    "scheduled": 2669,
+    "observed": 2396,
+    "on_time": 1669,
+    "early": 27,
+    "late": 700,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 88,
+     "skipped": 16,
+     "not_reached": 78,
+     "no_reports": 78,
+     "past_when_first_seen": 11,
+     "not_near": 2
+    }
+   },
+   "control": {
+    "scheduled": 2669,
+    "observed": 2396,
+    "on_time": 1669,
+    "early": 27,
+    "late": 700,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 88,
+     "skipped": 16,
+     "not_reached": 78,
+     "no_reports": 78,
+     "past_when_first_seen": 11,
+     "not_near": 2
+    }
+   },
+   "control_matches_published_events": true,
+   "radius_30m": {
+    "scheduled": 2669,
+    "observed": 2399,
+    "on_time": 1660,
+    "early": 42,
+    "late": 697,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 86,
+     "skipped": 15,
+     "not_reached": 78,
+     "no_reports": 78,
+     "past_when_first_seen": 11,
+     "not_near": 2
+    }
+   },
+   "radius_50m": {
+    "scheduled": 2669,
+    "observed": 2394,
+    "on_time": 1665,
+    "early": 22,
+    "late": 707,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 90,
+     "skipped": 17,
+     "not_reached": 78,
+     "no_reports": 78,
+     "past_when_first_seen": 10,
+     "not_near": 2
+    }
+   },
+   "max_gap_90s": {
+    "scheduled": 2674,
+    "observed": 2393,
+    "on_time": 1668,
+    "early": 27,
+    "late": 698,
+    "on_request_left_out": 51,
+    "untimed": {
+     "gap": 96,
+     "skipped": 16,
+     "not_reached": 78,
+     "no_reports": 78,
+     "past_when_first_seen": 11,
+     "not_near": 2
+    }
+   },
+   "max_gap_180s": {
+    "scheduled": 2652,
+    "observed": 2399,
+    "on_time": 1671,
+    "early": 27,
+    "late": 701,
+    "on_request_left_out": 73,
+    "untimed": {
+     "gap": 68,
+     "skipped": 16,
+     "not_reached": 78,
+     "no_reports": 78,
+     "past_when_first_seen": 11,
+     "not_near": 2
+    }
+   },
+   "terminal_75m": {
+    "scheduled": 2669,
+    "observed": 2384,
+    "on_time": 1659,
+    "early": 27,
+    "late": 698,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 89,
+     "skipped": 16,
+     "not_reached": 83,
+     "no_reports": 78,
+     "past_when_first_seen": 17,
+     "not_near": 2
+    }
+   },
+   "terminal_150m": {
+    "scheduled": 2669,
+    "observed": 2405,
+    "on_time": 1680,
+    "early": 25,
+    "late": 700,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 86,
+     "skipped": 16,
+     "not_reached": 73,
+     "no_reports": 78,
+     "past_when_first_seen": 9,
+     "not_near": 2
+    }
+   },
+   "near_stop_75m": {
+    "scheduled": 2662,
+    "observed": 2390,
+    "on_time": 1665,
+    "early": 27,
+    "late": 698,
+    "on_request_left_out": 63,
+    "untimed": {
+     "gap": 88,
+     "skipped": 15,
+     "not_reached": 78,
+     "no_reports": 78,
+     "past_when_first_seen": 11,
+     "not_near": 2
+    }
+   },
+   "near_stop_150m": {
+    "scheduled": 2669,
+    "observed": 2399,
+    "on_time": 1671,
+    "early": 28,
+    "late": 700,
+    "on_request_left_out": 56,
+    "untimed": {
+     "gap": 88,
+     "skipped": 15,
+     "not_reached": 78,
+     "no_reports": 78,
+     "past_when_first_seen": 11,
+     "not_near": 0
+    }
+   },
+   "shift": {
+    "-30": {
+     "scheduled": 2669,
+     "observed": 2396,
+     "on_time": 1782,
+     "early": 36,
+     "late": 578,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 88,
+      "skipped": 16,
+      "not_reached": 78,
+      "no_reports": 78,
+      "past_when_first_seen": 11,
+      "not_near": 2
+     }
+    },
+    "-15": {
+     "scheduled": 2669,
+     "observed": 2396,
+     "on_time": 1732,
+     "early": 29,
+     "late": 635,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 88,
+      "skipped": 16,
+      "not_reached": 78,
+      "no_reports": 78,
+      "past_when_first_seen": 11,
+      "not_near": 2
+     }
+    },
+    "0": {
+     "scheduled": 2669,
+     "observed": 2396,
+     "on_time": 1669,
+     "early": 27,
+     "late": 700,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 88,
+      "skipped": 16,
+      "not_reached": 78,
+      "no_reports": 78,
+      "past_when_first_seen": 11,
+      "not_near": 2
+     }
+    },
+    "15": {
+     "scheduled": 2669,
+     "observed": 2396,
+     "on_time": 1600,
+     "early": 25,
+     "late": 771,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 88,
+      "skipped": 16,
+      "not_reached": 78,
+      "no_reports": 78,
+      "past_when_first_seen": 11,
+      "not_near": 2
+     }
+    },
+    "30": {
+     "scheduled": 2669,
+     "observed": 2396,
+     "on_time": 1549,
+     "early": 24,
+     "late": 823,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 88,
+      "skipped": 16,
+      "not_reached": 78,
+      "no_reports": 78,
+      "past_when_first_seen": 11,
+      "not_near": 2
+     }
+    }
+   },
+   "bounds": {
+    "low": {
+     "scheduled": 2669,
+     "observed": 2396,
+     "on_time": 1563,
+     "early": 36,
+     "late": 797,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 88,
+      "skipped": 16,
+      "not_reached": 78,
+      "no_reports": 78,
+      "past_when_first_seen": 11,
+      "not_near": 2
+     }
+    },
+    "high": {
+     "scheduled": 2669,
+     "observed": 2396,
+     "on_time": 1761,
+     "early": 24,
+     "late": 611,
+     "on_request_left_out": 56,
+     "untimed": {
+      "gap": 88,
+      "skipped": 16,
+      "not_reached": 78,
+      "no_reports": 78,
+      "past_when_first_seen": 11,
+      "not_near": 2
+     }
+    }
+   }
+  },
+  {
+   "service_date": "2026-12-02",
+   "published": {
+    "scheduled": 2670,
+    "observed": 2495,
+    "on_time": 1817,
+    "early": 40,
+    "late": 638,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 72,
+     "skipped": 17,
+     "not_reached": 54,
+     "no_reports": 20,
+     "past_when_first_seen": 10,
+     "not_near": 2
+    }
+   },
+   "control": {
+    "scheduled": 2670,
+    "observed": 2495,
+    "on_time": 1817,
+    "early": 40,
+    "late": 638,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 72,
+     "skipped": 17,
+     "not_reached": 54,
+     "no_reports": 20,
+     "past_when_first_seen": 10,
+     "not_near": 2
+    }
+   },
+   "control_matches_published_events": true,
+   "radius_30m": {
+    "scheduled": 2670,
+    "observed": 2498,
+    "on_time": 1806,
+    "early": 54,
+    "late": 638,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 71,
+     "skipped": 15,
+     "not_reached": 54,
+     "no_reports": 20,
+     "past_when_first_seen": 10,
+     "not_near": 2
+    }
+   },
+   "radius_50m": {
+    "scheduled": 2670,
+    "observed": 2493,
+    "on_time": 1818,
+    "early": 33,
+    "late": 642,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 72,
+     "skipped": 19,
+     "not_reached": 54,
+     "no_reports": 20,
+     "past_when_first_seen": 10,
+     "not_near": 2
+    }
+   },
+   "max_gap_90s": {
+    "scheduled": 2672,
+    "observed": 2494,
+    "on_time": 1816,
+    "early": 40,
+    "late": 638,
+    "on_request_left_out": 53,
+    "untimed": {
+     "gap": 75,
+     "skipped": 17,
+     "not_reached": 54,
+     "no_reports": 20,
+     "past_when_first_seen": 10,
+     "not_near": 2
+    }
+   },
+   "max_gap_180s": {
+    "scheduled": 2653,
+    "observed": 2496,
+    "on_time": 1818,
+    "early": 40,
+    "late": 638,
+    "on_request_left_out": 72,
+    "untimed": {
+     "gap": 53,
+     "skipped": 17,
+     "not_reached": 54,
+     "no_reports": 20,
+     "past_when_first_seen": 10,
+     "not_near": 3
+    }
+   },
+   "terminal_75m": {
+    "scheduled": 2670,
+    "observed": 2486,
+    "on_time": 1811,
+    "early": 39,
+    "late": 636,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 74,
+     "skipped": 17,
+     "not_reached": 57,
+     "no_reports": 20,
+     "past_when_first_seen": 14,
+     "not_near": 2
+    }
+   },
+   "terminal_150m": {
+    "scheduled": 2670,
+    "observed": 2505,
+    "on_time": 1827,
+    "early": 36,
+    "late": 642,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 69,
+     "skipped": 17,
+     "not_reached": 48,
+     "no_reports": 20,
+     "past_when_first_seen": 9,
+     "not_near": 2
+    }
+   },
+   "near_stop_75m": {
+    "scheduled": 2662,
+    "observed": 2485,
+    "on_time": 1810,
+    "early": 40,
+    "late": 635,
+    "on_request_left_out": 63,
+    "untimed": {
+     "gap": 72,
+     "skipped": 15,
+     "not_reached": 54,
+     "no_reports": 20,
+     "past_when_first_seen": 10,
+     "not_near": 6
+    }
+   },
+   "near_stop_150m": {
+    "scheduled": 2670,
+    "observed": 2501,
+    "on_time": 1821,
+    "early": 41,
+    "late": 639,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 72,
+     "skipped": 13,
+     "not_reached": 54,
+     "no_reports": 20,
+     "past_when_first_seen": 10,
+     "not_near": 0
+    }
+   },
+   "shift": {
+    "-30": {
+     "scheduled": 2670,
+     "observed": 2495,
+     "on_time": 1880,
+     "early": 59,
+     "late": 556,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 72,
+      "skipped": 17,
+      "not_reached": 54,
+      "no_reports": 20,
+      "past_when_first_seen": 10,
+      "not_near": 2
+     }
+    },
+    "-15": {
+     "scheduled": 2670,
+     "observed": 2495,
+     "on_time": 1853,
+     "early": 47,
+     "late": 595,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 72,
+      "skipped": 17,
+      "not_reached": 54,
+      "no_reports": 20,
+      "past_when_first_seen": 10,
+      "not_near": 2
+     }
+    },
+    "0": {
+     "scheduled": 2670,
+     "observed": 2495,
+     "on_time": 1817,
+     "early": 40,
+     "late": 638,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 72,
+      "skipped": 17,
+      "not_reached": 54,
+      "no_reports": 20,
+      "past_when_first_seen": 10,
+      "not_near": 2
+     }
+    },
+    "15": {
+     "scheduled": 2670,
+     "observed": 2495,
+     "on_time": 1777,
+     "early": 37,
+     "late": 681,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 72,
+      "skipped": 17,
+      "not_reached": 54,
+      "no_reports": 20,
+      "past_when_first_seen": 10,
+      "not_near": 2
+     }
+    },
+    "30": {
+     "scheduled": 2670,
+     "observed": 2495,
+     "on_time": 1729,
+     "early": 32,
+     "late": 734,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 72,
+      "skipped": 17,
+      "not_reached": 54,
+      "no_reports": 20,
+      "past_when_first_seen": 10,
+      "not_near": 2
+     }
+    }
+   },
+   "bounds": {
+    "low": {
+     "scheduled": 2670,
+     "observed": 2495,
+     "on_time": 1741,
+     "early": 56,
+     "late": 698,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 72,
+      "skipped": 17,
+      "not_reached": 54,
+      "no_reports": 20,
+      "past_when_first_seen": 10,
+      "not_near": 2
+     }
+    },
+    "high": {
+     "scheduled": 2670,
+     "observed": 2495,
+     "on_time": 1881,
+     "early": 36,
+     "late": 578,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 72,
+      "skipped": 17,
+      "not_reached": 54,
+      "no_reports": 20,
+      "past_when_first_seen": 10,
+      "not_near": 2
+     }
+    }
+   }
+  },
+  {
+   "service_date": "2026-12-03",
+   "published": {
+    "scheduled": 2670,
+    "observed": 2427,
+    "on_time": 1670,
+    "early": 40,
+    "late": 717,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 156,
+     "skipped": 12,
+     "not_reached": 47,
+     "no_reports": 4,
+     "past_when_first_seen": 22,
+     "not_near": 2
+    }
+   },
+   "control": {
+    "scheduled": 2670,
+    "observed": 2427,
+    "on_time": 1670,
+    "early": 40,
+    "late": 717,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 156,
+     "skipped": 12,
+     "not_reached": 47,
+     "no_reports": 4,
+     "past_when_first_seen": 22,
+     "not_near": 2
+    }
+   },
+   "control_matches_published_events": true,
+   "radius_30m": {
+    "scheduled": 2670,
+    "observed": 2431,
+    "on_time": 1657,
+    "early": 54,
+    "late": 720,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 153,
+     "skipped": 10,
+     "not_reached": 48,
+     "no_reports": 4,
+     "past_when_first_seen": 22,
+     "not_near": 2
+    }
+   },
+   "radius_50m": {
+    "scheduled": 2670,
+    "observed": 2423,
+    "on_time": 1674,
+    "early": 31,
+    "late": 718,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 158,
+     "skipped": 13,
+     "not_reached": 47,
+     "no_reports": 4,
+     "past_when_first_seen": 23,
+     "not_near": 2
+    }
+   },
+   "max_gap_90s": {
+    "scheduled": 2674,
+    "observed": 2425,
+    "on_time": 1669,
+    "early": 40,
+    "late": 716,
+    "on_request_left_out": 51,
+    "untimed": {
+     "gap": 162,
+     "skipped": 12,
+     "not_reached": 47,
+     "no_reports": 4,
+     "past_when_first_seen": 22,
+     "not_near": 2
+    }
+   },
+   "max_gap_180s": {
+    "scheduled": 2650,
+    "observed": 2427,
+    "on_time": 1670,
+    "early": 40,
+    "late": 717,
+    "on_request_left_out": 75,
+    "untimed": {
+     "gap": 135,
+     "skipped": 12,
+     "not_reached": 47,
+     "no_reports": 4,
+     "past_when_first_seen": 22,
+     "not_near": 3
+    }
+   },
+   "terminal_75m": {
+    "scheduled": 2670,
+    "observed": 2416,
+    "on_time": 1662,
+    "early": 39,
+    "late": 715,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 160,
+     "skipped": 12,
+     "not_reached": 51,
+     "no_reports": 4,
+     "past_when_first_seen": 25,
+     "not_near": 2
+    }
+   },
+   "terminal_150m": {
+    "scheduled": 2670,
+    "observed": 2441,
+    "on_time": 1681,
+    "early": 38,
+    "late": 722,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 151,
+     "skipped": 12,
+     "not_reached": 41,
+     "no_reports": 4,
+     "past_when_first_seen": 19,
+     "not_near": 2
+    }
+   },
+   "near_stop_75m": {
+    "scheduled": 2663,
+    "observed": 2422,
+    "on_time": 1669,
+    "early": 40,
+    "late": 713,
+    "on_request_left_out": 62,
+    "untimed": {
+     "gap": 156,
+     "skipped": 10,
+     "not_reached": 47,
+     "no_reports": 4,
+     "past_when_first_seen": 22,
+     "not_near": 2
+    }
+   },
+   "near_stop_150m": {
+    "scheduled": 2670,
+    "observed": 2430,
+    "on_time": 1671,
+    "early": 41,
+    "late": 718,
+    "on_request_left_out": 55,
+    "untimed": {
+     "gap": 156,
+     "skipped": 10,
+     "not_reached": 47,
+     "no_reports": 4,
+     "past_when_first_seen": 22,
+     "not_near": 1
+    }
+   },
+   "shift": {
+    "-30": {
+     "scheduled": 2670,
+     "observed": 2427,
+     "on_time": 1738,
+     "early": 54,
+     "late": 635,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 156,
+      "skipped": 12,
+      "not_reached": 47,
+      "no_reports": 4,
+      "past_when_first_seen": 22,
+      "not_near": 2
+     }
+    },
+    "-15": {
+     "scheduled": 2670,
+     "observed": 2427,
+     "on_time": 1705,
+     "early": 48,
+     "late": 674,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 156,
+      "skipped": 12,
+      "not_reached": 47,
+      "no_reports": 4,
+      "past_when_first_seen": 22,
+      "not_near": 2
+     }
+    },
+    "0": {
+     "scheduled": 2670,
+     "observed": 2427,
+     "on_time": 1670,
+     "early": 40,
+     "late": 717,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 156,
+      "skipped": 12,
+      "not_reached": 47,
+      "no_reports": 4,
+      "past_when_first_seen": 22,
+      "not_near": 2
+     }
+    },
+    "15": {
+     "scheduled": 2670,
+     "observed": 2427,
+     "on_time": 1625,
+     "early": 36,
+     "late": 766,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 156,
+      "skipped": 12,
+      "not_reached": 47,
+      "no_reports": 4,
+      "past_when_first_seen": 22,
+      "not_near": 2
+     }
+    },
+    "30": {
+     "scheduled": 2670,
+     "observed": 2427,
+     "on_time": 1569,
+     "early": 34,
+     "late": 824,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 156,
+      "skipped": 12,
+      "not_reached": 47,
+      "no_reports": 4,
+      "past_when_first_seen": 22,
+      "not_near": 2
+     }
+    }
+   },
+   "bounds": {
+    "low": {
+     "scheduled": 2670,
+     "observed": 2427,
+     "on_time": 1591,
+     "early": 55,
+     "late": 781,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 156,
+      "skipped": 12,
+      "not_reached": 47,
+      "no_reports": 4,
+      "past_when_first_seen": 22,
+      "not_near": 2
+     }
+    },
+    "high": {
+     "scheduled": 2670,
+     "observed": 2427,
+     "on_time": 1732,
+     "early": 36,
+     "late": 659,
+     "on_request_left_out": 55,
+     "untimed": {
+      "gap": 156,
+      "skipped": 12,
+      "not_reached": 47,
+      "no_reports": 4,
+      "past_when_first_seen": 22,
+      "not_near": 2
+     }
+    }
+   }
+  }
+ ]
+}
