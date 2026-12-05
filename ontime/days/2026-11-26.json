@@ -1,5 +1,5 @@
 {
- "ontime_version": "ontime/0.9.0",
+ "ontime_version": "ontime/0.10.0",
  "definition": {
   "window_s": [-60,300],
   "measured": "departure at timepoints; arrival at the last stop",
@@ -438,6 +438,152 @@
     "skipped": 0,
     "not_reached": 0,
     "no_reports": 339,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   }
+  },
+  "by_hour": {
+   "3": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 6,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "4": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 43,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "5": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 118,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "6": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 171,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "7": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 192,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "8": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 194,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "9": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 175,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "10": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 179,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "11": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 182,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "12": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 183,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "13": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 186,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "14": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 188,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "15": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 179,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "16": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 195,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "17": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 199,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "18": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 201,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "19": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 118,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "20": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 16,
     "past_when_first_seen": 0,
     "not_near": 0
    }
@@ -4597,6 +4743,7 @@
   }
  },
  "by_trip": {},
+ "trip_vehicle": {},
  "service_date": "2026-11-26",
  "service_expected": false,
  "no_service_day": {
