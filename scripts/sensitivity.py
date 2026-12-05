@@ -73,12 +73,16 @@ VARIANTS: tuple[tuple[str, dict[str, float]], ...] = (
     ("near_stop_150m", {"NEAR_STOP_M": 150.0}),
 )
 SHIFTS_S = (-30, -15, 0, 15, 30)
-COUNTS = ("scheduled", "observed", "on_time", "early", "late")
+# ``on_request_left_out``: printed on-request times the bus did not come near
+# (``ontime.not_requested``); a rule that changes "near" changes this count
+# and so the number of scheduled departures.
+COUNTS = ("scheduled", "observed", "on_time", "early", "late", "on_request_left_out")
 
 
 def counts(summary: dict[str, Any]) -> dict[str, Any]:
     """The figures a variant is judged by, from ``ontime.summarize``."""
-    out = {k: summary[k] for k in COUNTS}
+    out = {k: summary[k] for k in COUNTS if k != "on_request_left_out"}
+    out["on_request_left_out"] = summary["on_request"]["timepoint_events_left_out"]
     out["untimed"] = {r: summary["untimed"]["by_reason"].get(r, 0) for r in UNTIMED_REASONS}
     return out
 
@@ -262,7 +266,8 @@ def main(argv: list[str] | None = None) -> int:
         for label, t in report[group].items():
             print(f"  {group:8} {label:15} {100 * t['on_time_share_of_observed']:6.2f}% "
                   f"({t['on_time_share_change_pp']:+.2f} pp), timed {t['observed']} "
-                  f"({t['observed_change']:+d})")  # fmt: skip
+                  f"({t['observed_change']:+d}), on request left out "
+                  f"{t['on_request_left_out']}")  # fmt: skip
     print("checks:", report["checks"])
     print(f"written to {out}")
     return 0 if all(report["checks"].values()) else 1

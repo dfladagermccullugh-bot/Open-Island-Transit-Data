@@ -107,6 +107,12 @@ EVENTS = [
 ]
 
 
+def test_on_request_departures_are_counted_apart():
+    c = counted([*EVENTS, ev("T4", 440, status="on_request")])
+    assert c["on_request_left_out"] == 1
+    assert c["scheduled"] == counted(EVENTS)["scheduled"]
+
+
 def test_a_zero_shift_gives_the_published_counts():
     assert counted(sensitivity.shifted(EVENTS, 0)) == counted(EVENTS)
 
@@ -168,7 +174,7 @@ def test_a_departure_with_no_gap_is_left_where_it_is():
 
 def _day(on_time, observed, label="control"):
     c = {"scheduled": observed + 1, "observed": observed, "on_time": on_time, "early": 0,
-         "late": observed - on_time, "untimed": {"gap": 1}}  # fmt: skip
+         "late": observed - on_time, "on_request_left_out": 0, "untimed": {"gap": 1}}  # fmt: skip
     return {label: c}
 
 
