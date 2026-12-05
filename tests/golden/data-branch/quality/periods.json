@@ -1,5 +1,5 @@
 {
- "periods_version": "periods/0.5.0",
+ "periods_version": "periods/0.6.0",
  "metrics": {
   "trip_coverage": {
    "pooled_as": "ratio of sums",
@@ -91,6 +91,90 @@
        "numerator": 1,
        "denominator": 2
       }
+     ],
+     "untimed_gap": [
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 18
+      },
+      {
+       "hour": 7,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 6
+      }
+     ],
+     "untimed_no_reports": [
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 18
+      },
+      {
+       "hour": 7,
+       "value": 0.5,
+       "numerator": 3,
+       "denominator": 6
+      }
+     ],
+     "untimed_not_near": [
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 18
+      },
+      {
+       "hour": 7,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 6
+      }
+     ],
+     "untimed_not_reached": [
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 18
+      },
+      {
+       "hour": 7,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 6
+      }
+     ],
+     "untimed_past_when_first_seen": [
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 18
+      },
+      {
+       "hour": 7,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 6
+      }
+     ],
+     "untimed_skipped": [
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 18
+      },
+      {
+       "hour": 7,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 6
+      }
      ]
     }
    },
@@ -124,6 +208,90 @@
        "numerator": 1,
        "denominator": 1
       }
+     ],
+     "untimed_gap": [
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 9
+      },
+      {
+       "hour": 7,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 3
+      }
+     ],
+     "untimed_no_reports": [
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 9
+      },
+      {
+       "hour": 7,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 3
+      }
+     ],
+     "untimed_not_near": [
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 9
+      },
+      {
+       "hour": 7,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 3
+      }
+     ],
+     "untimed_not_reached": [
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 9
+      },
+      {
+       "hour": 7,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 3
+      }
+     ],
+     "untimed_past_when_first_seen": [
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 9
+      },
+      {
+       "hour": 7,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 3
+      }
+     ],
+     "untimed_skipped": [
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 9
+      },
+      {
+       "hour": 7,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 3
+      }
      ]
     }
    },
@@ -133,12 +301,6 @@
     "impossible_jumps",
     "off_shape_share",
     "position_age_s_p95",
-    "untimed_gap",
-    "untimed_no_reports",
-    "untimed_not_near",
-    "untimed_not_reached",
-    "untimed_past_when_first_seen",
-    "untimed_skipped",
     "vehicle_uptime"
    ]
   },

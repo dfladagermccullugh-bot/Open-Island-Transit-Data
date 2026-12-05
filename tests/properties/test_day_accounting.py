@@ -29,6 +29,7 @@ def departure(draw):
     when = sched + timedelta(seconds=dev) if timed else None
     return {
         "trip_id": trip,
+        "vehicle_key": draw(st.sampled_from(["17462", "20390", "", None])),
         "route_id": draw(st.sampled_from(["1", "60", "411C"])),
         "stop_id": draw(st.sampled_from(["A", "B", "C", "D"])),
         "stop_sequence": draw(st.integers(1, 40)),
@@ -79,6 +80,18 @@ def test_every_breakdown_adds_up_to_the_day(day):
         s["observed"],
         s["on_time"],
     ]
+    # Since ontime/0.10.0: the reasons by hour add up to each hour and to the
+    # day, and every timed trip (and no other) has its bus.
+    by_hour = s["untimed"]["by_hour"]
+    for hour, reasons in by_hour.items():
+        assert (
+            sum(reasons.values())
+            == s["by_hour"][hour]["scheduled"] - s["by_hour"][hour]["observed"]
+        )
+    assert all(b["scheduled"] == b["observed"] for h, b in s["by_hour"].items() if h not in by_hour)
+    for r, n in s["untimed"]["by_reason"].items():
+        assert sum(h.get(r, 0) for h in by_hour.values()) == n, r
+    assert set(s["trip_vehicle"]) == set(s["by_trip"])
     stops = [b for route in s["by_route_stop"].values() for b in route.values()]
     assert sum(b["scheduled"] for b in stops) == s["scheduled"]
     assert sum(v[0] for v in s["by_trip"].values()) == s["observed"]

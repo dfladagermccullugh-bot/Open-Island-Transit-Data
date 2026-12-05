@@ -31,6 +31,20 @@ route, hour band and position in the trip), with an interval from the same
 resampling of whole trips. ``quality/periods.json`` carries the share of
 scheduled departures untimed for each reason.
 
+Since ``periods/0.6.0`` the headline also gives ranges that allow for trips
+that move together (``current.interval_by_cluster``, and
+``current.adjusted.interval95_by_cluster`` for the weighted share): a bad day
+or a bus that falls behind affects many trips at once, so resampling single
+trips makes the range too narrow. Three ranges resample whole blocks: trips
+(``trip``), one bus's trips on one day (``bus_day``, from ``trip_vehicle``
+in the on-time day files) and whole days (``day``). Each resamples within the
+day type, weekday or weekend, which run different schedules and differ in
+on-time share (``current.by_day_type``); a day type with fewer than
+``MIN_BLOCKS`` blocks is resampled with the rest. The design effect of a
+range is its variance over that of the trip range. The published
+``on_time_share_interval95`` and ``adjusted.interval95`` keep their draws
+exactly. ``quality/periods.json`` also gives the reasons by hour.
+
 Counts are summed and shares recomputed from the sums; medians come from
 every pooled deviation. Days without service (holidays) appear in the day
 view, marked, and are left out of everything that pools days. Standard
@@ -53,13 +67,17 @@ from typing import Any
 from pipeline.common import DayFiles, load_json
 from pipeline.stats import median, share
 
-PERIODS_VERSION = "periods/0.5.0"  # 0.5.0: untimed reason not_near
+PERIODS_VERSION = "periods/0.6.0"  # 0.6.0: clustered ranges, reasons by hour
 WINDOW = 28  # service days
 MIN_PREVIOUS = 14  # service days before a "previous window" is shown
 COUNTS = ("scheduled", "observed", "on_time", "early", "late")
 GRAINS = ("hour", "day", "week", "month")
 RESAMPLES = 2000
 SEED = 20261127  # fixed, so the interval is the same each time it is computed
+CHUNK = 200  # resamples drawn at a time (memory); part of the draws, so fixed too
+DAY_TYPES = ("weekday", "weekend")
+MIN_BLOCKS = 2  # blocks a day type needs to be resampled apart from the rest
+LEVELS = ("trip", "bus_day", "day")
 MIN_CELL = 10  # timed departures a weighting cell needs before it stands alone
 MAX_WEIGHT = 10  # the weighted share is shown only while every weight stays under this
 UNTIMED_REASONS = (
@@ -141,6 +159,32 @@ def trip_interval(days: list[dict[str, Any]]) -> dict[str, Any] | None:
     return pair_interval(pairs)
 
 
+def _resample(strata: list[Any]) -> Any:
+    """``RESAMPLES`` on-time shares, each from blocks drawn with replacement
+    within each stratum (as many as the stratum has). ``strata`` holds one
+    array of ``[observed, on_time]`` rows per stratum. With one stratum the
+    draws are those of ``periods/0.5.0``, so its ranges do not move."""
+    import numpy as np
+
+    rng = np.random.default_rng(SEED)
+    shares = np.empty(RESAMPLES)
+    for start in range(0, RESAMPLES, CHUNK):
+        k = min(CHUNK, RESAMPLES - start)
+        drawn = np.zeros((k, 2), dtype=np.int64)
+        for counts in strata:
+            pick = rng.integers(0, len(counts), size=(k, len(counts)))
+            drawn += counts[pick].sum(axis=1)
+        shares[start : start + k] = drawn[:, 1] / drawn[:, 0]
+    return shares
+
+
+def _ends(shares: Any) -> tuple[float, float]:
+    import numpy as np
+
+    low, high = np.quantile(shares, [0.025, 0.975])
+    return round(float(low), 4), round(float(high), 4)
+
+
 def pair_interval(pairs: list[list[int]]) -> dict[str, Any] | None:
     """The bootstrap of ``trip_interval`` over given ``[observed, on_time]``
     pairs, one per (day, trip). None for fewer than two trips with a time."""
@@ -149,21 +193,117 @@ def pair_interval(pairs: list[list[int]]) -> dict[str, Any] | None:
     pairs = [p for p in pairs if p[0] > 0]
     if len(pairs) < 2:
         return None
-    counts = np.array(pairs, dtype=np.int64)
-    rng = np.random.default_rng(SEED)
-    shares = np.empty(RESAMPLES)
-    for start in range(0, RESAMPLES, 200):
-        pick = rng.integers(0, len(counts), size=(min(200, RESAMPLES - start), len(counts)))
-        drawn = counts[pick].sum(axis=1)
-        shares[start : start + len(drawn)] = drawn[:, 1] / drawn[:, 0]
-    low, high = np.quantile(shares, [0.025, 0.975])
+    low, high = _ends(_resample([np.array(pairs, dtype=np.int64)]))
     return {
-        "low": round(float(low), 4),
-        "high": round(float(high), 4),
+        "low": low,
+        "high": high,
         "trips": len(pairs),
         "resamples": RESAMPLES,
         "method": "bootstrap over trips",
     }
+
+
+def day_type(service_date: str) -> str:
+    """``weekday`` or ``weekend``, by the Pacific calendar date (days without
+    service are outside every window)."""
+    return "weekend" if date.fromisoformat(service_date).weekday() >= 5 else "weekday"
+
+
+def _strata(blocks: dict[str, dict[Any, Any]], stratify: bool) -> tuple[dict[str, list], bool]:
+    """Blocks by stratum, each stratum's blocks in key order. Kept apart only
+    when every stratum has at least ``MIN_BLOCKS`` blocks."""
+    apart = stratify and all(len(b) >= MIN_BLOCKS for b in blocks.values())
+    if not apart:
+        merged: dict[Any, Any] = {}
+        for s in sorted(blocks):
+            merged.update(blocks[s])
+        blocks = {"all": merged}
+    return {s: [blocks[s][k] for k in sorted(blocks[s])] for s in sorted(blocks)}, apart
+
+
+def block_interval(
+    rows: Iterable[tuple[Any, str, int, int]], stratify: bool = True
+) -> dict[str, Any] | None:
+    """A 95% range for the on-time share of observed departures from
+    ``(block, stratum, observed, on_time)`` rows: rows of a block are summed,
+    and whole blocks are resampled within each stratum (a cluster bootstrap,
+    stratified). Block keys must sort. None for fewer than two blocks with a
+    time. ``sd`` is the standard deviation of the resampled shares."""
+    import numpy as np
+
+    blocks: dict[str, dict[Any, list[int]]] = defaultdict(dict)
+    for key, stratum, observed, on_time in rows:
+        acc = blocks[stratum].setdefault(key, [0, 0])
+        acc[0] += observed
+        acc[1] += on_time
+    blocks = {s: {k: v for k, v in b.items() if v[0] > 0} for s, b in blocks.items()}
+    blocks = {s: b for s, b in blocks.items() if b}
+    if sum(len(b) for b in blocks.values()) < 2:
+        return None
+    by_stratum, apart = _strata(blocks, stratify)
+    shares = _resample([np.array(v, dtype=np.int64) for v in by_stratum.values()])
+    low, high = _ends(shares)
+    return {
+        "low": low,
+        "high": high,
+        "blocks": sum(len(v) for v in by_stratum.values()),
+        "blocks_by_stratum": {s: len(v) for s, v in by_stratum.items()},
+        "stratified": apart,
+        "sd": float(np.std(shares)),
+    }
+
+
+def _design_effects(out: dict[str, Any]) -> dict[str, Any]:
+    """Each level's variance over the trip level's, then drop the raw ``sd``."""
+    base = out["trip"]["sd"] if out.get("trip") else None
+    for level in LEVELS:
+        r = out.get(level)
+        if r is None:
+            continue
+        sd = r.pop("sd")
+        r["design_effect"] = round((sd / base) ** 2, 2) if base else None
+    return out
+
+
+def _bus_block(service_date: str, trip: str, bus: str) -> tuple[str, str]:
+    """A bus's trips on a day form one block; a trip with no bus is its own."""
+    return (service_date, f"bus:{bus}") if bus else (service_date, f"trip:{trip}")
+
+
+def interval_by_cluster(days: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Since ``periods/0.6.0``: the on-time share's 95% range with whole
+    trips, whole bus-days and whole days resampled, each within the day type.
+    None when a day lacks ``trip_vehicle`` (made before ``ontime/0.10.0``)."""
+    if not days or any("trip_vehicle" not in d or "by_trip" not in d for d in days):
+        return None
+    rows = []
+    for d in days:
+        sd = d["service_date"]
+        for trip, (observed, on_time) in d["by_trip"].items():
+            bus = d["trip_vehicle"].get(trip, "")
+            rows.append((sd, trip, bus, day_type(sd), observed, on_time))
+    out: dict[str, Any] = {}
+    out["trip"] = block_interval(((s, t), dt, o, k) for s, t, _, dt, o, k in rows)
+    out["bus_day"] = block_interval((_bus_block(s, t, b), dt, o, k) for s, t, b, dt, o, k in rows)
+    out["day"] = block_interval((s, dt, o, k) for s, _, _, dt, o, k in rows)
+    return {
+        **_design_effects(out),
+        "resamples": RESAMPLES,
+        "min_blocks_per_day_type": MIN_BLOCKS,
+        "method": "bootstrap over whole blocks, within day type (weekday, weekend)",
+    }
+
+
+def by_day_type(days: list[dict[str, Any]]) -> dict[str, Any]:
+    """Timed and on-time departures of the window's weekdays and weekend days."""
+    out = {}
+    for t in DAY_TYPES:
+        mine = [d for d in days if day_type(d["service_date"]) == t]
+        observed = sum(d.get("observed", 0) for d in mine)
+        on_time = sum(d.get("on_time", 0) for d in mine)
+        out[t] = {"days": len(mine), "observed": observed, "on_time": on_time,
+                  "on_time_share_of_observed": _share(on_time, observed)}  # fmt: skip
+    return out
 
 
 def _day_devs(d: dict[str, Any]) -> dict[str, Any]:
@@ -212,6 +352,8 @@ def headline(
     window, before = service[-WINDOW:], service[:-WINDOW][-WINDOW:]
     now = ontime_block(window, _day_devs)
     now["on_time_share_interval95"] = trip_interval(window)
+    now["interval_by_cluster"] = interval_by_cluster(window)
+    now["by_day_type"] = by_day_type(window)
     now["untimed"] = untimed_block(window)
     now["bounds"] = bounds(now)
     now["adjusted"] = adjusted(window)
@@ -391,9 +533,16 @@ def adjusted(days: list[dict[str, Any]]) -> dict[str, Any] | None:
     value, top, left_out = weighted_share(merged)
     shown = value is not None and top is not None and top < MAX_WEIGHT
     interval = _weighted_interval(days, target, sorted(merged)) if value is not None else None
+    clustered = None
+    if value is not None and all("trip_vehicle" in d for d in days):
+        clustered = _design_effects(
+            {lv: weighted_block_interval(days, target, sorted(merged), lv) for lv in LEVELS}
+        )
     return {
         "value": round(value, 4) if value is not None else None,
         "interval95": interval,
+        # Since periods/0.6.0: whole trips, bus-days and days, within day type.
+        "interval95_by_cluster": clustered,
         "max_weight": round(top, 4) if top is not None else None,
         "shown": shown,
         "scheduled_left_out": left_out,
@@ -424,29 +573,83 @@ def _weighted_interval(
             rows.append(row)
     if len(rows) < 2:
         return None
-    m = np.array(rows)
-    n = len(m)
+    low, high = _ends(_weighted_resample([np.array(rows)], len(keys)))
+    return {
+        "low": low,
+        "high": high,
+        "trips": len(rows),
+        "resamples": RESAMPLES,
+        "method": "bootstrap over trips",
+    }
+
+
+def weighted_block_interval(
+    days: list[dict[str, Any]],
+    target: dict[str, str],
+    keys: list[str],
+    level: str,
+    stratify: bool = True,
+) -> dict[str, Any] | None:
+    """Since ``periods/0.6.0``: the weighted share's 95% range with whole
+    blocks (``trip``, ``bus_day`` or ``day``) resampled, within day type, the
+    cells kept and their weights recomputed in each resample. Every trip of
+    ``by_trip_cell`` counts, timed or not; a trip that ``trip_vehicle`` does
+    not name (nothing timed) is a block of its own at the bus-day level."""
+    import numpy as np
+
+    col = {k: i for i, k in enumerate(keys)}
+    blocks: dict[str, dict[Any, Any]] = defaultdict(dict)
+    for d in days:
+        sd = d["service_date"]
+        for trip, cells in d["by_trip_cell"].items():
+            if level == "trip":
+                key: Any = (sd, trip)
+            elif level == "bus_day":
+                key = _bus_block(sd, trip, d.get("trip_vehicle", {}).get(trip, ""))
+            else:
+                key = sd
+            row = blocks[day_type(sd)].setdefault(key, np.zeros(3 * len(keys)))
+            for c, v in cells.items():
+                j = 3 * col[target[c]]
+                row[j : j + 3] += v
+    if sum(len(b) for b in blocks.values()) < 2:
+        return None
+    by_stratum, apart = _strata(blocks, stratify)
+    shares = _weighted_resample([np.array(v) for v in by_stratum.values()], len(keys))
+    low, high = _ends(shares)
+    return {
+        "low": low,
+        "high": high,
+        "blocks": sum(len(v) for v in by_stratum.values()),
+        "blocks_by_stratum": {s: len(v) for s, v in by_stratum.items()},
+        "stratified": apart,
+        "sd": float(np.std(shares)),
+    }
+
+
+def _weighted_resample(strata: list[Any], ncells: int) -> Any:
+    """``RESAMPLES`` weighted shares, blocks drawn within each stratum. With
+    one stratum of trip rows in day order, the draws of ``_weighted_interval``."""
+    import numpy as np
+
     rng = np.random.default_rng(SEED)
     shares = np.empty(RESAMPLES)
-    for start in range(0, RESAMPLES, 200):
-        k = min(200, RESAMPLES - start)
-        pick = rng.integers(0, n, size=(k, n))
-        times = np.zeros((k, n))
-        np.add.at(times, (np.arange(k)[:, None], pick), 1)
-        total = (times @ m).reshape(k, len(keys), 3)
-        sched, timed, on_time = total[..., 0], total[..., 1], total[..., 2]
+    for start in range(0, RESAMPLES, CHUNK):
+        k = min(CHUNK, RESAMPLES - start)
+        total = np.zeros((k, 3 * ncells))
+        for m in strata:
+            n = len(m)
+            pick = rng.integers(0, n, size=(k, n))
+            times = np.zeros((k, n))
+            np.add.at(times, (np.arange(k)[:, None], pick), 1)
+            total += times @ m
+        cube = total.reshape(k, ncells, 3)
+        sched, timed, on_time = cube[..., 0], cube[..., 1], cube[..., 2]
         ok = timed > 0
         rate = np.divide(on_time, timed, out=np.zeros_like(on_time), where=ok)
         den = (sched * ok).sum(axis=1)
         shares[start : start + k] = (sched * rate).sum(axis=1) / den
-    low, high = np.quantile(shares, [0.025, 0.975])
-    return {
-        "low": round(float(low), 4),
-        "high": round(float(high), 4),
-        "trips": n,
-        "resamples": RESAMPLES,
-        "method": "bootstrap over trips",
-    }
+    return shares
 
 
 def ontime_periods(days: list[dict[str, Any]]) -> dict[str, Any]:
@@ -726,7 +929,9 @@ for _r in UNTIMED_REASONS:
         _untimed_share(_r),
         f"timepoint departures with no time because {REASON_NAMES[_r]}, over scheduled ones",
     )
-HOURLY = {"trip_coverage", "timepoint_coverage"}
+# Since periods/0.6.0 the reasons are counted by hour too (untimed.by_hour of
+# ontime/0.10.0).
+HOURLY = {"trip_coverage", "timepoint_coverage"} | {f"untimed_{r}" for r in UNTIMED_REASONS}
 
 
 def _pool(how: str, values: list[Any]) -> dict[str, Any]:
@@ -755,6 +960,16 @@ def _hourly(metric: str, pairs: list[tuple[dict, dict | None]]) -> list[dict[str
             for r in trips.get("rows", []):
                 den[r[h]] += 1
                 num[r[h]] += bool(r[ob])
+        elif metric.startswith("untimed_"):
+            # A day made before ontime/0.10.0 has no reasons by hour: it is
+            # left out of the numerator and the denominator alike.
+            reasons = _get(o, "untimed", "by_hour")
+            if o is None or reasons is None:
+                continue
+            reason = metric.removeprefix("untimed_")
+            for hour, b in o.get("by_hour", {}).items():
+                den[int(hour)] += b["scheduled"]
+                num[int(hour)] += reasons.get(hour, {}).get(reason, 0)
         elif o is not None:
             for hour, b in o.get("by_hour", {}).items():
                 den[int(hour)] += b["scheduled"]

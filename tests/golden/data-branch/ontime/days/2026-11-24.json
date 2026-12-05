@@ -1,5 +1,5 @@
 {
- "ontime_version": "ontime/0.9.0",
+ "ontime_version": "ontime/0.10.0",
  "definition": {
   "window_s": [-60,300],
   "measured": "departure at timepoints; arrival at the last stop",
@@ -125,6 +125,16 @@
     "past_when_first_seen": 0,
     "not_near": 0
    }
+  },
+  "by_hour": {
+   "7": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 3,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   }
   }
  },
  "by_cell": {
@@ -207,6 +217,11 @@
   "T1": [3,3],
   "T2": [3,1],
   "T3": [3,0]
+ },
+ "trip_vehicle": {
+  "T1": "B1",
+  "T2": "B2",
+  "T3": "B1"
  },
  "service_date": "2026-11-24",
  "service_expected": true,

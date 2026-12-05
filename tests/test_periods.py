@@ -309,3 +309,229 @@ def test_i8_checks_the_highlights_and_since(tmp_path):
     assert any("not the sum" in p for p in broken("ontime/highlights.json", wrong_group))
     assert broken("ontime/highlights.json", named_anyway)
     assert any("ferry" in p for p in broken("ontime/highlights.json", ferry_off))
+
+
+# --- clustered ranges (periods/0.6.0) ----------------------------------------------
+# Trips do not run independently: a bad day or a bus that falls behind moves
+# many trips together. The ranges below resample whole trips, whole buses on
+# a day, or whole days, each within its day type (weekday or weekend).
+
+
+def _with_buses(d, trips):
+    """``trips``: one (observed, on_time, bus) per trip; the day's totals follow."""
+    observed, on_time = sum(o for o, _, _ in trips), sum(t for _, t, _ in trips)
+    return {**d, "observed": observed, "on_time": on_time, "late": observed - on_time,
+            "early": 0, "scheduled": observed,
+            "by_trip": {f"T{k}": [o, t] for k, (o, t, _) in enumerate(trips)},
+            "trip_vehicle": {f"T{k}": bus for k, (_, _, bus) in enumerate(trips)}}  # fmt: skip
+
+
+def test_the_trip_range_keeps_its_random_draws_exactly():
+    # Values from periods/0.5.0: the published range must not move.
+    pairs = [[4, 4], [4, 0], [2, 1], [3, 3], [5, 2], [1, 0], [6, 6], [2, 2]] * 7
+    want = {"low": 0.5549, "high": 0.773, "trips": 56, "resamples": 2000,
+            "method": "bootstrap over trips"}  # fmt: skip
+    assert periods.pair_interval(pairs) == want
+    assert periods.pair_interval([[3, 1], [3, 3]])["low"] == 0.3333
+    rows = [((k,), "all", o, t) for k, (o, t) in enumerate(pairs)]
+    b = periods.block_interval(rows, stratify=False)
+    assert (b["low"], b["high"], b["blocks"]) == (0.5549, 0.773, 56)
+
+
+def test_identical_days_add_nothing_to_the_day_range():
+    trips = [(4, 4, "A"), (4, 0, "B"), (2, 1, "C"), (3, 3, "D")] * 5
+    days = [_with_buses(x, trips) for x in run_of(14)]
+    c = periods.interval_by_cluster(days)
+    assert c["day"]["low"] == c["day"]["high"] == round(8 * 5 / 13 / 5, 4)
+    assert c["trip"]["high"] - c["trip"]["low"] > 0
+    assert c["day"]["design_effect"] == 0
+
+
+def test_good_and_bad_days_widen_the_day_range():
+    good = [(4, 4, f"B{k}") for k in range(10)]
+    bad = [(4, 1, f"B{k}") for k in range(10)]
+    days = [_with_buses(x, good if k % 3 else bad) for k, x in enumerate(run_of(21))]
+    c = periods.interval_by_cluster(days)
+    width = {k: c[k]["high"] - c[k]["low"] for k in ("trip", "bus_day", "day")}
+    assert width["day"] > 1.5 * width["trip"]
+    assert c["day"]["design_effect"] > 2
+    assert c["day"]["blocks"] == 21 and c["trip"]["blocks"] == 210
+
+
+def test_a_bus_late_on_every_trip_widens_the_bus_day_range():
+    trips = [(4, 4, f"B{k % 5}") for k in range(20)]
+    trips = [(o, 0 if bus == "B0" else t, bus) for o, t, bus in trips]
+    days = [_with_buses(x, trips) for x in run_of(14)]
+    c = periods.interval_by_cluster(days)
+    assert c["bus_day"]["blocks"] == 14 * 5
+    assert c["bus_day"]["high"] - c["bus_day"]["low"] > 1.5 * (c["trip"]["high"] - c["trip"]["low"])
+    assert c["bus_day"]["design_effect"] > 2
+
+
+def test_weekdays_and_weekends_are_resampled_apart():
+    # Every weekday 60% on time, every weekend day 90%: no chance in it at the
+    # day level, once the two kinds of day are kept apart.
+    wk = [(10, 6, f"B{k}") for k in range(3)]
+    we = [(10, 9, f"B{k}") for k in range(3)]
+    days = [_with_buses(x, we if date.fromisoformat(x["service_date"]).weekday() >= 5 else wk)
+            for x in run_of(14)]  # fmt: skip
+    c = periods.interval_by_cluster(days)
+    assert c["day"]["stratified"] is True
+    assert c["day"]["blocks_by_stratum"] == {"weekday": 10, "weekend": 4}
+    assert c["day"]["low"] == c["day"]["high"]
+    mixed = periods.block_interval([((x["service_date"],), "all", 30, sum(t for _, t, _ in
+        (we if date.fromisoformat(x["service_date"]).weekday() >= 5 else wk))) for x in days],
+        stratify=False)  # fmt: skip
+    assert mixed["high"] - mixed["low"] > 0.05
+    t = periods.headline(days)["current"]["by_day_type"]
+    assert t["weekday"] == {"days": 10, "observed": 300, "on_time": 180,
+                            "on_time_share_of_observed": 0.6}  # fmt: skip
+    assert t["weekend"]["on_time_share_of_observed"] == 0.9
+
+
+def test_a_day_type_with_one_block_is_not_kept_apart():
+    days = [_with_buses(x, [(4, 4, "A"), (4, 0, "B"), (2, 1, "C")]) for x in run_of(6)]
+    c = periods.interval_by_cluster(days)  # Monday to Saturday: one weekend day
+    assert c["day"]["stratified"] is False and c["day"]["blocks_by_stratum"] == {"all": 6}
+    assert c["trip"]["stratified"] is True
+    assert c["trip"]["blocks_by_stratum"] == {"weekday": 15, "weekend": 3}
+
+
+def test_the_clustered_ranges_repeat_exactly_and_hold_the_share():
+    trips = [(4, 4, "A"), (4, 0, "B"), (2, 1, "C"), (3, 3, "A"), (5, 2, "B")]
+    days = [_with_buses(x, trips[: 2 + k % 4]) for k, x in enumerate(run_of(15))]
+    a, b = periods.interval_by_cluster(days), periods.interval_by_cluster(days)
+    assert a == b
+    obs = sum(v[0] for d in days for v in d["by_trip"].values())
+    on = sum(v[1] for d in days for v in d["by_trip"].values())
+    for level in ("trip", "bus_day", "day"):
+        assert a[level]["low"] <= round(on / obs, 4) <= a[level]["high"], level
+    assert a["trip"]["design_effect"] == 1
+
+
+def test_a_trip_with_no_bus_is_a_block_of_its_own():
+    days = [_with_buses(x, [(4, 4, ""), (4, 0, ""), (2, 1, "C"), (3, 3, "C")]) for x in run_of(7)]
+    assert periods.interval_by_cluster(days)["bus_day"]["blocks"] == 7 * 3
+
+
+def test_no_clustered_range_before_the_day_files_name_the_bus():
+    days = [_with_buses(x, [(4, 4, "A"), (4, 0, "B")]) for x in run_of(3)]
+    days[1].pop("trip_vehicle")
+    assert periods.interval_by_cluster(days) is None
+    assert periods.headline(days)["current"]["interval_by_cluster"] is None
+
+
+def test_the_weighted_share_gets_clustered_ranges_too():
+    trips = {f"T{k}": {"R|midday|middle": [4, 4, 3]} for k in range(20)}
+    trips |= {f"U{k}": {"R|evening|middle": [4, 2, 1]} for k in range(20)}
+    days = []
+    for x in run_of(14):
+        d = _with_cells(x, trips)
+        d["trip_vehicle"] = {t: ("A" if t.startswith("T") else "B") for t in d["by_trip"]}
+        days.append(d)
+    a = periods.headline(days)["current"]["adjusted"]
+    c = a["interval95_by_cluster"]
+    for level in ("trip", "bus_day", "day"):
+        assert c[level]["low"] <= a["value"] <= c[level]["high"], level
+    assert c["day"]["low"] == c["day"]["high"]  # every day the same
+    assert c["bus_day"]["blocks"] == 14 * 2 and c["trip"]["blocks"] == 14 * 40
+    # Trip blocks with weekdays and weekends together give the published range.
+    keys = sorted({cell["cell"] for cell in a["cells"]})
+    target = {m: cell["cell"] for cell in a["cells"] for m in cell["members"]}
+    same = periods.weighted_block_interval(days, target, keys, "trip", stratify=False)
+    assert (same["low"], same["high"]) == (a["interval95"]["low"], a["interval95"]["high"])
+
+
+def test_untimed_reasons_by_hour_reach_the_quality_periods():
+    o = {"service_date": "2026-11-20", "scheduled": 12, "observed": 9,
+         "by_hour": {"7": {"scheduled": 8, "observed": 6}, "8": {"scheduled": 4, "observed": 3}},
+         "untimed": {"by_reason": {"gap": 2, "no_reports": 1},
+                     "by_hour": {"7": {"gap": 2}, "8": {"no_reports": 1}}}}  # fmt: skip
+    q = {"service_date": "2026-11-20", "schedule": {"service_expected": True}}
+    hour = periods.quality_periods([q], {"2026-11-20": o})["grains"]["hour"]
+    gap = hour["pooled"]["metrics"]["untimed_gap"]
+    assert gap == [{"hour": 7, "value": 0.25, "numerator": 2, "denominator": 8},
+                   {"hour": 8, "value": 0.0, "numerator": 0, "denominator": 4}]  # fmt: skip
+    assert "untimed_gap" not in hour["not_measured_by_hour"]
+    # A day made before ontime/0.10.0 has no reasons by hour: left out of
+    # both the numerator and the denominator.
+    old = {**o, "untimed": {"by_reason": {"gap": 2}}}
+    hour = periods.quality_periods([q], {"2026-11-20": old})["grains"]["hour"]
+    assert hour["pooled"]["metrics"]["untimed_gap"] == []
+
+
+# --- I8 and I2 on the new keys (gate/0.4.0) ----------------------------------------
+
+
+def _clustered_window():
+    trips = [(4, 4, "A"), (4, 0, "B"), (2, 1, "C"), (3, 3, "A"), (5, 2, "")]
+    return [_with_buses(x, trips[: 2 + k % 4]) for k, x in enumerate(run_of(15))]
+
+
+def test_i8_recounts_the_blocks_and_the_day_types():
+    days = _clustered_window()
+    cur = periods.headline(days)["current"]
+    res = inv.Result()
+    inv.check_headline_ranges(res, cur, days)
+    assert res.problems == []
+    for path, value in ((("interval_by_cluster", "bus_day", "blocks"), 99),
+                        (("interval_by_cluster", "day", "blocks_by_stratum", "weekend"), 9),
+                        (("interval_by_cluster", "day", "stratified"), False),
+                        (("interval_by_cluster", "trip", "design_effect"), 2.0),
+                        (("by_day_type", "weekend", "on_time"), 0)):  # fmt: skip
+        broken = json.loads(json.dumps(cur))
+        node = broken
+        for key in path[:-1]:
+            node = node[key]
+        node[path[-1]] = value
+        res = inv.Result()
+        inv.check_headline_ranges(res, broken, days)
+        assert res.problems, path
+
+
+def test_i8_notes_a_range_that_misses_its_own_share():
+    days = _clustered_window()
+    cur = periods.headline(days)["current"]
+    cur["interval_by_cluster"]["day"]["low"] = 0.99
+    res = inv.Result()
+    inv.check_headline_ranges(res, cur, days)
+    assert any("day range" in n for n in res.notes) or any("day range" in p for p in res.problems)
+
+
+def test_i2_checks_the_reasons_by_hour_and_the_buses_of_a_day():
+    from pipeline.events.ontime import summarize
+    from tests.test_ontime_summary import ORIGIN, ev
+
+    events = [ev("T1", 400, 0, bus="A"), ev("T1", 410, status="gap"),
+              ev("T2", 500, status="no_reports"), ev("T3", 600, 1, bus="B")]  # fmt: skip
+    d = {**summarize(events, ORIGIN), "service_date": "2026-11-20"}
+    res = inv.Result()
+    inv.check_untimed_day(res, d)
+    assert res.problems == []
+    for change in (
+        lambda x: x["untimed"]["by_hour"]["6"].__setitem__("gap", 2),
+        lambda x: x["untimed"]["by_hour"].pop("8"),
+        lambda x: x["trip_vehicle"].pop("T3"),
+        lambda x: x["trip_vehicle"].__setitem__("T9", "C"),
+    ):
+        broken = json.loads(json.dumps(d))
+        change(broken)
+        res = inv.Result()
+        inv.check_untimed_day(res, broken)
+        assert res.problems
+
+
+def test_i8_recounts_the_hourly_reasons_of_the_quality_periods(tmp_path):
+    from pipeline.events.ontime import summarize
+    from tests.test_ontime_summary import ORIGIN, ev
+
+    o = {**summarize([ev("T1", 400, 0, bus="A"), ev("T1", 410, status="gap")], ORIGIN),
+         "service_date": "2026-11-20", "service_expected": True}  # fmt: skip
+    q = {"service_date": "2026-11-20", "schedule": {"service_expected": True}}
+    qp = periods.quality_periods([q], {"2026-11-20": o})
+    res = inv.Result()
+    inv.check_quality_hours(res, qp, [o])
+    assert res.problems == []
+    qp["grains"]["hour"]["pooled"]["metrics"]["untimed_gap"][0]["numerator"] = 0
+    inv.check_quality_hours(res, qp, [o])
+    assert any("untimed_gap" in p for p in res.problems)

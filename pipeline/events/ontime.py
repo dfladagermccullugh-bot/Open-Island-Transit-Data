@@ -32,6 +32,14 @@ at a trip's last stop more than ``EARLY_S`` early, which are counted on time.
 Most agencies count them as early; the comparisons recount our figure that
 way (``pipeline/compare.py``), and the difference between the two is exactly
 this count (gate rule I13).
+
+Since ``ontime/0.10.0`` (no count changed) the day also says why departures
+went untimed hour by hour (``untimed.by_hour``, the Pacific hour of the
+scheduled time, as in ``by_hour``), and which bus timed each trip
+(``trip_vehicle``: for every trip in ``by_trip``, the ``vehicle_key`` of the
+stop events that timed most of its timepoint departures; a tie goes to the
+smaller key; empty when none names a bus). The clustered ranges of
+``pipeline/periods.py`` group trips by that bus and day.
 """
 
 from __future__ import annotations
@@ -44,7 +52,7 @@ from pipeline.common import Row
 from pipeline.config import PACIFIC
 from pipeline.stats import median
 
-ONTIME_VERSION = "ontime/0.9.0"  # 0.9.0: on-request stops left out; not_near
+ONTIME_VERSION = "ontime/0.10.0"  # 0.10.0: untimed.by_hour, trip_vehicle
 EARLY_S = -60
 LATE_S = 300
 
@@ -123,6 +131,15 @@ def cell_of(route_id: str, hour: int, pos: str) -> str:
     return f"{route_id}|{hour_band(hour)}|{pos}"
 
 
+def _bus(votes: Counter) -> str:
+    """The bus that timed most departures; a tie goes to the smaller key."""
+    named = {k: n for k, n in votes.items() if k}
+    if not named:
+        return ""
+    top = max(named.values())
+    return min(k for k, n in named.items() if n == top)
+
+
 def _mode(c: Counter) -> str:
     top = max(c.values())
     tied = [p for p in POSITIONS if c[p] == top]
@@ -172,6 +189,8 @@ def summarize(
     early_last = 0
     untimed: Counter = Counter()
     untimed_pos: dict[str, Counter] = {p: Counter() for p in POSITIONS}
+    untimed_hour: dict[int, Counter] = defaultdict(Counter)
+    trip_votes: dict[str, Counter] = defaultdict(Counter)
     by_cell: dict[str, list[int]] = defaultdict(lambda: [0, 0, 0])
     by_trip_cell: dict[str, dict[str, list[int]]] = defaultdict(
         lambda: defaultdict(lambda: [0, 0, 0])
@@ -207,9 +226,11 @@ def summarize(
             reason = untimed_reason(e)
             untimed[reason] += 1
             untimed_pos[pos][reason] += 1
+            untimed_hour[hour][reason] += 1
         if cat != "not_observed" and e.get("trip_id") is not None:
             by_trip[e["trip_id"]][0] += 1
             by_trip[e["trip_id"]][1] += cat == "on_time"
+            trip_votes[e["trip_id"]][e.get("vehicle_key") or ""] += 1
         early_last += cat == "on_time" and dev is not None and dev < EARLY_S
         if dev is not None:
             devs.append(dev)
@@ -261,6 +282,8 @@ def summarize(
             "departures": sum(untimed.values()),
             "by_reason": reason_counts(untimed),
             "by_position": {p: reason_counts(untimed_pos[p]) for p in POSITIONS},
+            # Since ontime/0.10.0: by the Pacific hour of the scheduled time.
+            "by_hour": {str(h): reason_counts(c) for h, c in sorted(untimed_hour.items())},
         },
         # Since ontime/0.7.0: [scheduled, observed, on time] by cell of route,
         # hour band and position, for the whole day and for each trip.
@@ -270,4 +293,6 @@ def summarize(
         # [observed, on time] timepoint departures of each trip with any
         # observed, so that an interval can resample whole trips.
         "by_trip": dict(sorted(by_trip.items())),
+        # Since ontime/0.10.0: the bus that timed each trip of by_trip.
+        "trip_vehicle": {t: _bus(trip_votes[t]) for t in sorted(by_trip)},
     }

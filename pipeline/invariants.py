@@ -47,6 +47,13 @@ Each rule has a number, used in the messages and in ``docs/methods.md``:
   rule (enough departures, interval wholly below the system, lowest first,
   at most three), each ferry terminal is the sum of its stop's days; and the
   headline's ``since`` is the sum of every day file and ``manifest/raw.json``.
+  Since ``periods/0.6.0`` (``gate/0.4.0``): the clustered ranges count the
+  blocks the day files give (trips, buses on a day, days; by day type, kept
+  apart only when each type has enough), the trip level's design effect is
+  1, the weekday and weekend counts are the sums of their days, and the
+  quality periods' reasons by hour are the sums of their days. A range that
+  does not hold its own share is a note. The ranges themselves are not
+  recomputed (the light gate has no numpy).
 - I9: every scheduled stop of every tracked trip has one stop event, in stop
   order, with statuses from the known set; a relay (``events/0.6.0``) names
   a second vehicle, not the first, with reports inside the trip's window.
@@ -99,8 +106,9 @@ from pipeline.config import COLLECTION_START, REPO
 from pipeline.events.routes import COUNTS, WINDOW_DAYS, window_of
 from pipeline.stats import quantile, share
 
+# 0.4.0: clustered ranges, reasons by hour, trip_vehicle (I2, I8, I11);
 # 0.3.0: nearest_relay is a relay source (I10); 0.2.0: statuses not_near and on_request
-GATE_VERSION = "gate/0.3.0"
+GATE_VERSION = "gate/0.4.0"
 LOCK = Path(__file__).with_name("versions.lock.json")
 TOLERANCE_S = 30.0  # I10: a report may time one trip's end and the next one's start
 # I10: timed by a relay vehicle (nearest_relay since gate/0.3.0)
@@ -234,6 +242,15 @@ def check_untimed_day(res: Result, d: dict[str, Any]) -> None:
             pooled.update(reasons)
         if any(pooled[k] != v for k, v in u["by_reason"].items()):
             res.problem("I2", f"ontime {day}: untimed reasons by position != overall")
+        by_hour = u.get("by_hour")
+        if by_hour is not None:
+            check_untimed_hours(res, day, d, by_hour)
+    vehicles = d.get("trip_vehicle")
+    if vehicles is not None and (
+        set(vehicles) != set(d.get("by_trip", {}))
+        or not all(isinstance(v, str) for v in vehicles.values())
+    ):
+        res.problem("I2", f"ontime {day}: trip_vehicle does not name the bus of each timed trip")
     cells = d.get("by_cell")
     if cells is not None:
         if _vsum(cells.values()) != [d["scheduled"], d["observed"], d["on_time"]]:
@@ -250,6 +267,27 @@ def check_untimed_day(res: Result, d: dict[str, Any]) -> None:
             if [v[1], v[2]] != [seen, on_time]:
                 res.problem("I2", f"ontime {day}: trip {trip}: by_trip != its cells")
                 break
+
+
+def check_untimed_hours(
+    res: Result, day: str, d: dict[str, Any], by_hour: dict[str, dict[str, int]]
+) -> None:
+    """I2, since ``ontime/0.10.0``: each hour's reasons add up to that hour's
+    untimed departures, every hour with one is listed, and the hours add up
+    to the day's reasons."""
+    for hour, b in d["by_hour"].items():
+        untimed = b["scheduled"] - b["observed"]
+        if sum((by_hour.get(hour) or {}).values()) != untimed or (untimed == 0 and hour in by_hour):
+            res.problem("I2", f"ontime {day}: untimed reasons at hour {hour} do not add up")
+    if set(by_hour) - set(d["by_hour"]):
+        res.problem("I2", f"ontime {day}: untimed reasons at an hour with no departure")
+    summed: Counter = Counter()
+    for reasons in by_hour.values():
+        summed.update(reasons)
+    if any(summed[k] != v for k, v in d["untimed"]["by_reason"].items()) or sum(
+        summed.values()
+    ) != sum(d["untimed"]["by_reason"].values()):
+        res.problem("I2", f"ontime {day}: untimed reasons by hour != overall")
 
 
 def _quartiles_match(res: Result, where: str, b: dict[str, Any], devs: list[int]) -> None:
@@ -538,6 +576,7 @@ def check_periods(
             if _counts(row) != _sums(d.get("by_hour", {}).get(str(row["hour"])) for d in window):
                 res.problem("I8", f"ontime periods hour {row['hour']}: not the sum of its days")
     if qperiods is not None:
+        check_quality_hours(res, qperiods, ontime)
         for row in qperiods["grains"].get("day", []):
             q = next((x for x in quality if x["service_date"] == row["period"]), None)
             cov = (q or {}).get("coverage") or {}
@@ -673,6 +712,7 @@ def check_headline_ranges(res: Result, cur: dict[str, Any], window: list[dict[st
             ):
                 res.problem("I8", f"headline.json: untimed reasons at {p} stops do not add up")
     a = cur.get("adjusted")
+    check_clustered(res, cur, window)
     if a is None:
         return
     fine: dict[str, list[int]] = defaultdict(lambda: [0, 0, 0])
@@ -706,6 +746,128 @@ def check_headline_ranges(res: Result, cur: dict[str, Any], window: list[dict[st
         left_out,
     ) or a["shown"] != (value is not None and top < a["max_weight_shown"]):
         res.problem("I8", "headline.json: the weighted share does not follow its cells")
+
+
+def _day_type(service_date: str) -> str:
+    return "weekend" if date.fromisoformat(service_date).weekday() >= 5 else "weekday"
+
+
+def _block_counts(blocks: dict[str, set[Any]], min_blocks: int) -> tuple[dict[str, int], bool]:
+    """Blocks per day type as the periods stage counts them: kept apart only
+    when each type has at least ``min_blocks``."""
+    blocks = {k: v for k, v in blocks.items() if v}
+    apart = all(len(v) >= min_blocks for v in blocks.values())
+    if apart:
+        return {k: len(blocks[k]) for k in sorted(blocks)}, True
+    return {"all": sum(len(v) for v in blocks.values())}, False
+
+
+def _check_level(
+    res: Result,
+    where: str,
+    got: dict[str, Any] | None,
+    blocks: dict[str, set[Any]],
+    min_blocks: int,
+    value: float | None,
+) -> None:
+    if got is None:
+        if any(blocks.values()):
+            res.problem("I8", f"headline.json: {where} is missing")
+        return
+    counts, apart = _block_counts(blocks, min_blocks)
+    if (got["blocks"], got["blocks_by_stratum"], got["stratified"]) != (
+        sum(counts.values()),
+        counts,
+        apart,
+    ):
+        res.problem("I8", f"headline.json: {where} does not count the blocks of its days")
+    if not got["low"] <= got["high"]:
+        res.problem("I8", f"headline.json: {where} runs backwards")
+    elif value is not None and not got["low"] <= value <= got["high"]:
+        res.note("I8", f"headline.json: {where} does not hold its own share {value}")
+
+
+def check_clustered(res: Result, cur: dict[str, Any], window: list[dict[str, Any]]) -> None:
+    """I8, since ``periods/0.6.0``: the clustered ranges and the day types."""
+    t = cur.get("by_day_type")
+    if t is not None:
+        for kind in ("weekday", "weekend"):
+            mine = [d for d in window if _day_type(d["service_date"]) == kind]
+            seen = sum(d["observed"] for d in mine)
+            on_time = sum(d["on_time"] for d in mine)
+            if t[kind] != {"days": len(mine), "observed": seen, "on_time": on_time,
+                           "on_time_share_of_observed": share(on_time, seen, 4)}:  # fmt: skip
+                res.problem("I8", f"headline.json: the {kind} counts are not the sum of its days")
+    c = cur.get("interval_by_cluster")
+    named = all("trip_vehicle" in d for d in window)
+    if c is None:
+        if named and window and any(d.get("by_trip") for d in window):
+            res.problem("I8", "headline.json: the clustered ranges are missing")
+        return
+    if not named:
+        res.problem("I8", "headline.json: clustered ranges from days that do not name buses")
+        return
+    trips: dict[str, set[Any]] = defaultdict(set)
+    buses: dict[str, set[Any]] = defaultdict(set)
+    days: dict[str, set[Any]] = defaultdict(set)
+    for d in window:
+        sd, kind = d["service_date"], _day_type(d["service_date"])
+        for trip, (seen, _) in d["by_trip"].items():
+            if seen <= 0:
+                continue
+            bus = d["trip_vehicle"].get(trip, "")
+            trips[kind].add((sd, trip))
+            buses[kind].add((sd, "bus", bus) if bus else (sd, "trip", trip))
+            days[kind].add(sd)
+    value = cur.get("on_time_share_of_observed")
+    m = c["min_blocks_per_day_type"]
+    for level, blocks in (("trip", trips), ("bus_day", buses), ("day", days)):
+        _check_level(res, f"the {level.replace('_', '-')} range", c.get(level), blocks, m, value)
+    if c.get("trip") and c["trip"]["design_effect"] not in (1.0, None):
+        res.problem("I8", "headline.json: the trip range's design effect is not 1")
+    a = cur.get("adjusted") or {}
+    w = a.get("interval95_by_cluster")
+    if w is None:
+        return
+    trips, buses, days = defaultdict(set), defaultdict(set), defaultdict(set)
+    for d in window:
+        sd, kind = d["service_date"], _day_type(d["service_date"])
+        for trip in d["by_trip_cell"]:
+            bus = d["trip_vehicle"].get(trip, "")
+            trips[kind].add((sd, trip))
+            buses[kind].add((sd, "bus", bus) if bus else (sd, "trip", trip))
+            days[kind].add(sd)
+    for level, blocks in (("trip", trips), ("bus_day", buses), ("day", days)):
+        where = f"the weighted share's {level.replace('_', '-')} range"
+        _check_level(res, where, w.get(level), blocks, m, a.get("value"))
+
+
+def check_quality_hours(
+    res: Result, qperiods: dict[str, Any], ontime: list[dict[str, Any]]
+) -> None:
+    """I8, since ``periods/0.6.0``: the quality periods' reasons by hour, pooled
+    over their window, are the sums of the on-time days that count them."""
+    service = [d for d in ontime if d.get("service_expected", True)]
+    for grain in ("pooled", "latest_day"):
+        block = qperiods["grains"].get("hour", {}).get(grain) or {}
+        first = block.get("first_service_date", block.get("service_date"))
+        last = block.get("last_service_date", block.get("service_date"))
+        window = [d for d in service if first and last and first <= d["service_date"] <= last]
+        window = [d for d in window if (d.get("untimed") or {}).get("by_hour") is not None]
+        for name, rows in (block.get("metrics") or {}).items():
+            if not name.startswith("untimed_"):
+                continue
+            reason = name.removeprefix("untimed_")
+            num: Counter = Counter()
+            den: Counter = Counter()
+            for d in window:
+                for hour, b in d["by_hour"].items():
+                    den[int(hour)] += b["scheduled"]
+                    num[int(hour)] += d["untimed"]["by_hour"].get(hour, {}).get(reason, 0)
+            want = [{"hour": h, "value": share(num[h], den[h]), "numerator": num[h],
+                     "denominator": den[h]} for h in sorted(den)]  # fmt: skip
+            if rows != want:
+                res.problem("I8", f"quality periods hour {grain} {name}: not the sum of its days")
 
 
 def check_untimed_sources(
@@ -986,6 +1148,9 @@ def recount(res: Result, day: dict[str, Any], events: list[dict[str, Any]]) -> N
             res.problem("I11", f"{d}: recount of {name} differs from the day file")
     if _stops(again) != _stops(day):
         res.problem("I11", f"{d}: recount of by_route_stop differs from the day file")
+    for path in (("untimed", "by_hour"), ("trip_vehicle",), ("by_trip",)):
+        if _get(again, path) != _get(day, path):
+            res.problem("I11", f"{d}: recount of {'.'.join(path)} differs from the day file")
 
 
 def heavy(res: Result, data: Path, fetch: Fetch, days: int) -> None:

@@ -1,5 +1,5 @@
 {
- "periods_version": "periods/0.5.0",
+ "periods_version": "periods/0.6.0",
  "window_service_days": 28,
  "first_service_date": "2026-11-24",
  "last_service_date": "2026-11-25",
@@ -26,6 +26,55 @@
    "trips": 7,
    "resamples": 2000,
    "method": "bootstrap over trips"
+  },
+  "interval_by_cluster": {
+   "trip": {
+    "low": 0.4286,
+    "high": 1.0,
+    "blocks": 7,
+    "blocks_by_stratum": {
+     "weekday": 7
+    },
+    "stratified": true,
+    "design_effect": 1.0
+   },
+   "bus_day": {
+    "low": 0.4444,
+    "high": 1.0,
+    "blocks": 4,
+    "blocks_by_stratum": {
+     "weekday": 4
+    },
+    "stratified": true,
+    "design_effect": 0.89
+   },
+   "day": {
+    "low": 0.4444,
+    "high": 1.0,
+    "blocks": 2,
+    "blocks_by_stratum": {
+     "weekday": 2
+    },
+    "stratified": true,
+    "design_effect": 1.69
+   },
+   "resamples": 2000,
+   "min_blocks_per_day_type": 2,
+   "method": "bootstrap over whole blocks, within day type (weekday, weekend)"
+  },
+  "by_day_type": {
+   "weekday": {
+    "days": 2,
+    "observed": 21,
+    "on_time": 16,
+    "on_time_share_of_observed": 0.7619
+   },
+   "weekend": {
+    "days": 0,
+    "observed": 0,
+    "on_time": 0,
+    "on_time_share_of_observed": null
+   }
   },
   "untimed": {
    "departures": 3,
@@ -105,6 +154,38 @@
     "trips": 8,
     "resamples": 2000,
     "method": "bootstrap over trips"
+   },
+   "interval95_by_cluster": {
+    "trip": {
+     "low": 0.4583,
+     "high": 1.0,
+     "blocks": 8,
+     "blocks_by_stratum": {
+      "weekday": 8
+     },
+     "stratified": true,
+     "design_effect": 1.0
+    },
+    "bus_day": {
+     "low": 0.4167,
+     "high": 1.0,
+     "blocks": 5,
+     "blocks_by_stratum": {
+      "weekday": 5
+     },
+     "stratified": true,
+     "design_effect": 1.11
+    },
+    "day": {
+     "low": 0.4444,
+     "high": 1.0,
+     "blocks": 2,
+     "blocks_by_stratum": {
+      "weekday": 2
+     },
+     "stratified": true,
+     "design_effect": 1.94
+    }
    },
    "max_weight": 2.0,
    "shown": true,
