@@ -61,6 +61,12 @@ check_untyped_defs = true
 module = ["pyarrow", "pyarrow.*", "google.transit", "google.transit.*", "google.protobuf.*"]
 ignore_missing_imports = true
 
+# A checking tool that only scripts/recount_day.py uses, installed by hand
+# where that check runs (not a dependency of the pipeline or of CI).
+[[tool.mypy.overrides]]
+module = ["duckdb"]
+ignore_missing_imports = true
+
 # The modules everything else stands on are fully typed: every function says
 # what it takes and returns.
 [[tool.mypy.overrides]]

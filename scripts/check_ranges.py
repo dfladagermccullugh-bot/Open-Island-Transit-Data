@@ -205,12 +205,13 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Check how often each range holds the truth.")
     ap.add_argument("--sims", type=int, default=400)
     ap.add_argument("--days", type=int, nargs="+", default=[14, 28])
-    ap.add_argument("--sd-day", type=float, default=0.10)
-    ap.add_argument("--sd-bus", type=float, default=1.1)
-    ap.add_argument("--sd-trip", type=float, default=1.6)
+    ap.add_argument("--sd-day", type=float, default=0.20)
+    ap.add_argument("--sd-bus", type=float, default=1.5)
+    ap.add_argument("--sd-trip", type=float, default=2.4)
     ap.add_argument("--seed", type=int, default=20261204)
     ap.add_argument("--data", type=Path, help="a data branch, to compare with the real days")
     ap.add_argument("--out", type=Path, help="write the results as JSON")
+    ap.add_argument("--only", help="run one scenario (by name) instead of all three")
     args = ap.parse_args(argv)
     sd = {"day": args.sd_day, "bus": args.sd_bus, "trip": args.sd_trip}
     result: dict[str, Any] = {"model": {"sd_log_odds": sd, "shape": SHAPE, "share": SHARE}}
@@ -218,16 +219,18 @@ def main(argv: list[str] | None = None) -> int:
         result["real"] = real_spread(args.data)
         result["made_up_14_days"] = sim_spread(14, sd, args.seed)
     scenarios = {
-        # Set to match the real window through December 3, 2026: ranges of
-        # about 2.0, 3.8 and 4.1 points (trip, bus-day, day) against the real
-        # 2.1, 4.0 and 3.8.
+        # Set to match the real window through December 3, 2026, whose ranges
+        # are 2.13, 3.83 and 4.19 points wide (trip within day type,
+        # bus-day, day).
         "like_the_real_days": sd,
         # Good and bad days matter more than they seem to so far.
-        "stronger_day_swings": {**sd, "day": 0.25},
+        "stronger_day_swings": {**sd, "day": 0.35},
         # Nothing moves together: every range should cover about 95%.
         "independent": {"day": 0.0, "bus": 0.0, "trip": args.sd_trip},
     }
     for i, (name, s) in enumerate(scenarios.items()):
+        if args.only and name != args.only:
+            continue
         result[name] = {
             "sd_log_odds": s,
             "windows": [coverage(n, args.sims, s, args.seed + 1000 * i + n) for n in args.days],

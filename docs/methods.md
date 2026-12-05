@@ -857,9 +857,11 @@ builds many windows of service with a known long-run share, shaped like
 Island Transit's: the same weekdays and weekends, buses that run about 13
 trips a day, and ranges as wide as the real ones. It then counts how often
 each range contains the true share. A range that claims 95% should contain
-it about 95% of the time. The trip range falls well short of that. The
-bus-day and day ranges come much closer, and the day range is also uncertain
-while the window holds few weekend days. The results of each test are in
+it about 95% of the time. The trip range falls well short of that: it
+held the truth about two times in three. The bus-day and day ranges come
+close, and the wider of the two comes closest, about 19 times in 20. When
+nothing moves together, every range holds the truth about 95% of the time,
+which checks the test itself. The results of each test are in
 `docs/decisions.md`.
 
 The pages still show the trip range under "Chance", with a sentence on how
