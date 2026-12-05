@@ -1,5 +1,5 @@
 {
- "periods_version": "periods/0.5.0",
+ "periods_version": "periods/0.6.0",
  "metrics": {
   "trip_coverage": {
    "pooled_as": "ratio of sums",
@@ -283,6 +283,666 @@
        "numerator": 10,
        "denominator": 10
       }
+     ],
+     "untimed_gap": [
+      {
+       "hour": 3,
+       "value": 0.018519,
+       "numerator": 1,
+       "denominator": 54
+      },
+      {
+       "hour": 4,
+       "value": 0.002584,
+       "numerator": 1,
+       "denominator": 387
+      },
+      {
+       "hour": 5,
+       "value": 0.018429,
+       "numerator": 19,
+       "denominator": 1031
+      },
+      {
+       "hour": 6,
+       "value": 0.026995,
+       "numerator": 46,
+       "denominator": 1704
+      },
+      {
+       "hour": 7,
+       "value": 0.044297,
+       "numerator": 87,
+       "denominator": 1964
+      },
+      {
+       "hour": 8,
+       "value": 0.030942,
+       "numerator": 66,
+       "denominator": 2133
+      },
+      {
+       "hour": 9,
+       "value": 0.049049,
+       "numerator": 98,
+       "denominator": 1998
+      },
+      {
+       "hour": 10,
+       "value": 0.028601,
+       "numerator": 56,
+       "denominator": 1958
+      },
+      {
+       "hour": 11,
+       "value": 0.042336,
+       "numerator": 87,
+       "denominator": 2055
+      },
+      {
+       "hour": 12,
+       "value": 0.050515,
+       "numerator": 103,
+       "denominator": 2039
+      },
+      {
+       "hour": 13,
+       "value": 0.043418,
+       "numerator": 94,
+       "denominator": 2165
+      },
+      {
+       "hour": 14,
+       "value": 0.055725,
+       "numerator": 128,
+       "denominator": 2297
+      },
+      {
+       "hour": 15,
+       "value": 0.047005,
+       "numerator": 102,
+       "denominator": 2170
+      },
+      {
+       "hour": 16,
+       "value": 0.030911,
+       "numerator": 74,
+       "denominator": 2394
+      },
+      {
+       "hour": 17,
+       "value": 0.029883,
+       "numerator": 69,
+       "denominator": 2309
+      },
+      {
+       "hour": 18,
+       "value": 0.018046,
+       "numerator": 41,
+       "denominator": 2272
+      },
+      {
+       "hour": 19,
+       "value": 0.035684,
+       "numerator": 42,
+       "denominator": 1177
+      },
+      {
+       "hour": 20,
+       "value": 0.025,
+       "numerator": 4,
+       "denominator": 160
+      }
+     ],
+     "untimed_no_reports": [
+      {
+       "hour": 3,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 54
+      },
+      {
+       "hour": 4,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 387
+      },
+      {
+       "hour": 5,
+       "value": 0.00582,
+       "numerator": 6,
+       "denominator": 1031
+      },
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 1704
+      },
+      {
+       "hour": 7,
+       "value": 0.003055,
+       "numerator": 6,
+       "denominator": 1964
+      },
+      {
+       "hour": 8,
+       "value": 0.009845,
+       "numerator": 21,
+       "denominator": 2133
+      },
+      {
+       "hour": 9,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 1998
+      },
+      {
+       "hour": 10,
+       "value": 0.006129,
+       "numerator": 12,
+       "denominator": 1958
+      },
+      {
+       "hour": 11,
+       "value": 0.005839,
+       "numerator": 12,
+       "denominator": 2055
+      },
+      {
+       "hour": 12,
+       "value": 0.009318,
+       "numerator": 19,
+       "denominator": 2039
+      },
+      {
+       "hour": 13,
+       "value": 0.010624,
+       "numerator": 23,
+       "denominator": 2165
+      },
+      {
+       "hour": 14,
+       "value": 0.013931,
+       "numerator": 32,
+       "denominator": 2297
+      },
+      {
+       "hour": 15,
+       "value": 0.01659,
+       "numerator": 36,
+       "denominator": 2170
+      },
+      {
+       "hour": 16,
+       "value": 0.031328,
+       "numerator": 75,
+       "denominator": 2394
+      },
+      {
+       "hour": 17,
+       "value": 0.019056,
+       "numerator": 44,
+       "denominator": 2309
+      },
+      {
+       "hour": 18,
+       "value": 0.036532,
+       "numerator": 83,
+       "denominator": 2272
+      },
+      {
+       "hour": 19,
+       "value": 0.068819,
+       "numerator": 81,
+       "denominator": 1177
+      },
+      {
+       "hour": 20,
+       "value": 0.25,
+       "numerator": 40,
+       "denominator": 160
+      }
+     ],
+     "untimed_not_near": [
+      {
+       "hour": 3,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 54
+      },
+      {
+       "hour": 4,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 387
+      },
+      {
+       "hour": 5,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 1031
+      },
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 1704
+      },
+      {
+       "hour": 7,
+       "value": 0.001527,
+       "numerator": 3,
+       "denominator": 1964
+      },
+      {
+       "hour": 8,
+       "value": 0.001875,
+       "numerator": 4,
+       "denominator": 2133
+      },
+      {
+       "hour": 9,
+       "value": 0.003504,
+       "numerator": 7,
+       "denominator": 1998
+      },
+      {
+       "hour": 10,
+       "value": 0.001532,
+       "numerator": 3,
+       "denominator": 1958
+      },
+      {
+       "hour": 11,
+       "value": 0.001946,
+       "numerator": 4,
+       "denominator": 2055
+      },
+      {
+       "hour": 12,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 2039
+      },
+      {
+       "hour": 13,
+       "value": 0.001848,
+       "numerator": 4,
+       "denominator": 2165
+      },
+      {
+       "hour": 14,
+       "value": 0.001741,
+       "numerator": 4,
+       "denominator": 2297
+      },
+      {
+       "hour": 15,
+       "value": 0.000922,
+       "numerator": 2,
+       "denominator": 2170
+      },
+      {
+       "hour": 16,
+       "value": 0.002506,
+       "numerator": 6,
+       "denominator": 2394
+      },
+      {
+       "hour": 17,
+       "value": 0.003032,
+       "numerator": 7,
+       "denominator": 2309
+      },
+      {
+       "hour": 18,
+       "value": 0.002201,
+       "numerator": 5,
+       "denominator": 2272
+      },
+      {
+       "hour": 19,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 1177
+      },
+      {
+       "hour": 20,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 160
+      }
+     ],
+     "untimed_not_reached": [
+      {
+       "hour": 3,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 54
+      },
+      {
+       "hour": 4,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 387
+      },
+      {
+       "hour": 5,
+       "value": 0.00291,
+       "numerator": 3,
+       "denominator": 1031
+      },
+      {
+       "hour": 6,
+       "value": 0.014085,
+       "numerator": 24,
+       "denominator": 1704
+      },
+      {
+       "hour": 7,
+       "value": 0.002546,
+       "numerator": 5,
+       "denominator": 1964
+      },
+      {
+       "hour": 8,
+       "value": 0.021566,
+       "numerator": 46,
+       "denominator": 2133
+      },
+      {
+       "hour": 9,
+       "value": 0.008509,
+       "numerator": 17,
+       "denominator": 1998
+      },
+      {
+       "hour": 10,
+       "value": 0.01379,
+       "numerator": 27,
+       "denominator": 1958
+      },
+      {
+       "hour": 11,
+       "value": 0.008759,
+       "numerator": 18,
+       "denominator": 2055
+      },
+      {
+       "hour": 12,
+       "value": 0.008828,
+       "numerator": 18,
+       "denominator": 2039
+      },
+      {
+       "hour": 13,
+       "value": 0.009238,
+       "numerator": 20,
+       "denominator": 2165
+      },
+      {
+       "hour": 14,
+       "value": 0.023509,
+       "numerator": 54,
+       "denominator": 2297
+      },
+      {
+       "hour": 15,
+       "value": 0.010599,
+       "numerator": 23,
+       "denominator": 2170
+      },
+      {
+       "hour": 16,
+       "value": 0.019215,
+       "numerator": 46,
+       "denominator": 2394
+      },
+      {
+       "hour": 17,
+       "value": 0.019922,
+       "numerator": 46,
+       "denominator": 2309
+      },
+      {
+       "hour": 18,
+       "value": 0.012324,
+       "numerator": 28,
+       "denominator": 2272
+      },
+      {
+       "hour": 19,
+       "value": 0.087511,
+       "numerator": 103,
+       "denominator": 1177
+      },
+      {
+       "hour": 20,
+       "value": 0.41875,
+       "numerator": 67,
+       "denominator": 160
+      }
+     ],
+     "untimed_past_when_first_seen": [
+      {
+       "hour": 3,
+       "value": 0.018519,
+       "numerator": 1,
+       "denominator": 54
+      },
+      {
+       "hour": 4,
+       "value": 0.002584,
+       "numerator": 1,
+       "denominator": 387
+      },
+      {
+       "hour": 5,
+       "value": 0.00388,
+       "numerator": 4,
+       "denominator": 1031
+      },
+      {
+       "hour": 6,
+       "value": 0.001761,
+       "numerator": 3,
+       "denominator": 1704
+      },
+      {
+       "hour": 7,
+       "value": 0.008656,
+       "numerator": 17,
+       "denominator": 1964
+      },
+      {
+       "hour": 8,
+       "value": 0.001875,
+       "numerator": 4,
+       "denominator": 2133
+      },
+      {
+       "hour": 9,
+       "value": 0.007007,
+       "numerator": 14,
+       "denominator": 1998
+      },
+      {
+       "hour": 10,
+       "value": 0.005107,
+       "numerator": 10,
+       "denominator": 1958
+      },
+      {
+       "hour": 11,
+       "value": 0.00146,
+       "numerator": 3,
+       "denominator": 2055
+      },
+      {
+       "hour": 12,
+       "value": 0.002943,
+       "numerator": 6,
+       "denominator": 2039
+      },
+      {
+       "hour": 13,
+       "value": 0.002309,
+       "numerator": 5,
+       "denominator": 2165
+      },
+      {
+       "hour": 14,
+       "value": 0.009142,
+       "numerator": 21,
+       "denominator": 2297
+      },
+      {
+       "hour": 15,
+       "value": 0.008756,
+       "numerator": 19,
+       "denominator": 2170
+      },
+      {
+       "hour": 16,
+       "value": 0.008354,
+       "numerator": 20,
+       "denominator": 2394
+      },
+      {
+       "hour": 17,
+       "value": 0.003465,
+       "numerator": 8,
+       "denominator": 2309
+      },
+      {
+       "hour": 18,
+       "value": 0.003521,
+       "numerator": 8,
+       "denominator": 2272
+      },
+      {
+       "hour": 19,
+       "value": 0.00085,
+       "numerator": 1,
+       "denominator": 1177
+      },
+      {
+       "hour": 20,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 160
+      }
+     ],
+     "untimed_skipped": [
+      {
+       "hour": 3,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 54
+      },
+      {
+       "hour": 4,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 387
+      },
+      {
+       "hour": 5,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 1031
+      },
+      {
+       "hour": 6,
+       "value": 0.002347,
+       "numerator": 4,
+       "denominator": 1704
+      },
+      {
+       "hour": 7,
+       "value": 0.005092,
+       "numerator": 10,
+       "denominator": 1964
+      },
+      {
+       "hour": 8,
+       "value": 0.008439,
+       "numerator": 18,
+       "denominator": 2133
+      },
+      {
+       "hour": 9,
+       "value": 0.000501,
+       "numerator": 1,
+       "denominator": 1998
+      },
+      {
+       "hour": 10,
+       "value": 0.002043,
+       "numerator": 4,
+       "denominator": 1958
+      },
+      {
+       "hour": 11,
+       "value": 0.000973,
+       "numerator": 2,
+       "denominator": 2055
+      },
+      {
+       "hour": 12,
+       "value": 0.001471,
+       "numerator": 3,
+       "denominator": 2039
+      },
+      {
+       "hour": 13,
+       "value": 0.000924,
+       "numerator": 2,
+       "denominator": 2165
+      },
+      {
+       "hour": 14,
+       "value": 0.006095,
+       "numerator": 14,
+       "denominator": 2297
+      },
+      {
+       "hour": 15,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 2170
+      },
+      {
+       "hour": 16,
+       "value": 0.002924,
+       "numerator": 7,
+       "denominator": 2394
+      },
+      {
+       "hour": 17,
+       "value": 0.007796,
+       "numerator": 18,
+       "denominator": 2309
+      },
+      {
+       "hour": 18,
+       "value": 0.004842,
+       "numerator": 11,
+       "denominator": 2272
+      },
+      {
+       "hour": 19,
+       "value": 0.015293,
+       "numerator": 18,
+       "denominator": 1177
+      },
+      {
+       "hour": 20,
+       "value": 0.13125,
+       "numerator": 21,
+       "denominator": 160
+      }
      ]
     }
    },
@@ -508,6 +1168,666 @@
        "numerator": 1,
        "denominator": 1
       }
+     ],
+     "untimed_gap": [
+      {
+       "hour": 3,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 6
+      },
+      {
+       "hour": 4,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 43
+      },
+      {
+       "hour": 5,
+       "value": 0.008772,
+       "numerator": 1,
+       "denominator": 114
+      },
+      {
+       "hour": 6,
+       "value": 0.041916,
+       "numerator": 7,
+       "denominator": 167
+      },
+      {
+       "hour": 7,
+       "value": 0.031915,
+       "numerator": 6,
+       "denominator": 188
+      },
+      {
+       "hour": 8,
+       "value": 0.105263,
+       "numerator": 20,
+       "denominator": 190
+      },
+      {
+       "hour": 9,
+       "value": 0.034884,
+       "numerator": 6,
+       "denominator": 172
+      },
+      {
+       "hour": 10,
+       "value": 0.034286,
+       "numerator": 6,
+       "denominator": 175
+      },
+      {
+       "hour": 11,
+       "value": 0.01676,
+       "numerator": 3,
+       "denominator": 179
+      },
+      {
+       "hour": 12,
+       "value": 0.155556,
+       "numerator": 28,
+       "denominator": 180
+      },
+      {
+       "hour": 13,
+       "value": 0.093407,
+       "numerator": 17,
+       "denominator": 182
+      },
+      {
+       "hour": 14,
+       "value": 0.108696,
+       "numerator": 20,
+       "denominator": 184
+      },
+      {
+       "hour": 15,
+       "value": 0.114286,
+       "numerator": 20,
+       "denominator": 175
+      },
+      {
+       "hour": 16,
+       "value": 0.020833,
+       "numerator": 4,
+       "denominator": 192
+      },
+      {
+       "hour": 17,
+       "value": 0.030769,
+       "numerator": 6,
+       "denominator": 195
+      },
+      {
+       "hour": 18,
+       "value": 0.030457,
+       "numerator": 6,
+       "denominator": 197
+      },
+      {
+       "hour": 19,
+       "value": 0.052174,
+       "numerator": 6,
+       "denominator": 115
+      },
+      {
+       "hour": 20,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 16
+      }
+     ],
+     "untimed_no_reports": [
+      {
+       "hour": 3,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 6
+      },
+      {
+       "hour": 4,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 43
+      },
+      {
+       "hour": 5,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 114
+      },
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 167
+      },
+      {
+       "hour": 7,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 188
+      },
+      {
+       "hour": 8,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 190
+      },
+      {
+       "hour": 9,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 172
+      },
+      {
+       "hour": 10,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 175
+      },
+      {
+       "hour": 11,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 179
+      },
+      {
+       "hour": 12,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 180
+      },
+      {
+       "hour": 13,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 182
+      },
+      {
+       "hour": 14,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 184
+      },
+      {
+       "hour": 15,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 175
+      },
+      {
+       "hour": 16,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 192
+      },
+      {
+       "hour": 17,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 195
+      },
+      {
+       "hour": 18,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 197
+      },
+      {
+       "hour": 19,
+       "value": 0.034783,
+       "numerator": 4,
+       "denominator": 115
+      },
+      {
+       "hour": 20,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 16
+      }
+     ],
+     "untimed_not_near": [
+      {
+       "hour": 3,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 6
+      },
+      {
+       "hour": 4,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 43
+      },
+      {
+       "hour": 5,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 114
+      },
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 167
+      },
+      {
+       "hour": 7,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 188
+      },
+      {
+       "hour": 8,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 190
+      },
+      {
+       "hour": 9,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 172
+      },
+      {
+       "hour": 10,
+       "value": 0.005714,
+       "numerator": 1,
+       "denominator": 175
+      },
+      {
+       "hour": 11,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 179
+      },
+      {
+       "hour": 12,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 180
+      },
+      {
+       "hour": 13,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 182
+      },
+      {
+       "hour": 14,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 184
+      },
+      {
+       "hour": 15,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 175
+      },
+      {
+       "hour": 16,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 192
+      },
+      {
+       "hour": 17,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 195
+      },
+      {
+       "hour": 18,
+       "value": 0.005076,
+       "numerator": 1,
+       "denominator": 197
+      },
+      {
+       "hour": 19,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 115
+      },
+      {
+       "hour": 20,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 16
+      }
+     ],
+     "untimed_not_reached": [
+      {
+       "hour": 3,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 6
+      },
+      {
+       "hour": 4,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 43
+      },
+      {
+       "hour": 5,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 114
+      },
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 167
+      },
+      {
+       "hour": 7,
+       "value": 0.005319,
+       "numerator": 1,
+       "denominator": 188
+      },
+      {
+       "hour": 8,
+       "value": 0.068421,
+       "numerator": 13,
+       "denominator": 190
+      },
+      {
+       "hour": 9,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 172
+      },
+      {
+       "hour": 10,
+       "value": 0.017143,
+       "numerator": 3,
+       "denominator": 175
+      },
+      {
+       "hour": 11,
+       "value": 0.005587,
+       "numerator": 1,
+       "denominator": 179
+      },
+      {
+       "hour": 12,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 180
+      },
+      {
+       "hour": 13,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 182
+      },
+      {
+       "hour": 14,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 184
+      },
+      {
+       "hour": 15,
+       "value": 0.022857,
+       "numerator": 4,
+       "denominator": 175
+      },
+      {
+       "hour": 16,
+       "value": 0.026042,
+       "numerator": 5,
+       "denominator": 192
+      },
+      {
+       "hour": 17,
+       "value": 0.010256,
+       "numerator": 2,
+       "denominator": 195
+      },
+      {
+       "hour": 18,
+       "value": 0.015228,
+       "numerator": 3,
+       "denominator": 197
+      },
+      {
+       "hour": 19,
+       "value": 0.06087,
+       "numerator": 7,
+       "denominator": 115
+      },
+      {
+       "hour": 20,
+       "value": 0.5,
+       "numerator": 8,
+       "denominator": 16
+      }
+     ],
+     "untimed_past_when_first_seen": [
+      {
+       "hour": 3,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 6
+      },
+      {
+       "hour": 4,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 43
+      },
+      {
+       "hour": 5,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 114
+      },
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 167
+      },
+      {
+       "hour": 7,
+       "value": 0.042553,
+       "numerator": 8,
+       "denominator": 188
+      },
+      {
+       "hour": 8,
+       "value": 0.005263,
+       "numerator": 1,
+       "denominator": 190
+      },
+      {
+       "hour": 9,
+       "value": 0.005814,
+       "numerator": 1,
+       "denominator": 172
+      },
+      {
+       "hour": 10,
+       "value": 0.005714,
+       "numerator": 1,
+       "denominator": 175
+      },
+      {
+       "hour": 11,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 179
+      },
+      {
+       "hour": 12,
+       "value": 0.005556,
+       "numerator": 1,
+       "denominator": 180
+      },
+      {
+       "hour": 13,
+       "value": 0.016484,
+       "numerator": 3,
+       "denominator": 182
+      },
+      {
+       "hour": 14,
+       "value": 0.032609,
+       "numerator": 6,
+       "denominator": 184
+      },
+      {
+       "hour": 15,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 175
+      },
+      {
+       "hour": 16,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 192
+      },
+      {
+       "hour": 17,
+       "value": 0.005128,
+       "numerator": 1,
+       "denominator": 195
+      },
+      {
+       "hour": 18,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 197
+      },
+      {
+       "hour": 19,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 115
+      },
+      {
+       "hour": 20,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 16
+      }
+     ],
+     "untimed_skipped": [
+      {
+       "hour": 3,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 6
+      },
+      {
+       "hour": 4,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 43
+      },
+      {
+       "hour": 5,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 114
+      },
+      {
+       "hour": 6,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 167
+      },
+      {
+       "hour": 7,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 188
+      },
+      {
+       "hour": 8,
+       "value": 0.010526,
+       "numerator": 2,
+       "denominator": 190
+      },
+      {
+       "hour": 9,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 172
+      },
+      {
+       "hour": 10,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 175
+      },
+      {
+       "hour": 11,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 179
+      },
+      {
+       "hour": 12,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 180
+      },
+      {
+       "hour": 13,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 182
+      },
+      {
+       "hour": 14,
+       "value": 0.01087,
+       "numerator": 2,
+       "denominator": 184
+      },
+      {
+       "hour": 15,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 175
+      },
+      {
+       "hour": 16,
+       "value": 0.005208,
+       "numerator": 1,
+       "denominator": 192
+      },
+      {
+       "hour": 17,
+       "value": 0.010256,
+       "numerator": 2,
+       "denominator": 195
+      },
+      {
+       "hour": 18,
+       "value": 0.0,
+       "numerator": 0,
+       "denominator": 197
+      },
+      {
+       "hour": 19,
+       "value": 0.017391,
+       "numerator": 2,
+       "denominator": 115
+      },
+      {
+       "hour": 20,
+       "value": 0.1875,
+       "numerator": 3,
+       "denominator": 16
+      }
      ]
     }
    },
@@ -517,12 +1837,6 @@
     "impossible_jumps",
     "off_shape_share",
     "position_age_s_p95",
-    "untimed_gap",
-    "untimed_no_reports",
-    "untimed_not_near",
-    "untimed_not_reached",
-    "untimed_past_when_first_seen",
-    "untimed_skipped",
     "vehicle_uptime"
    ]
   },

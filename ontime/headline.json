@@ -1,5 +1,5 @@
 {
- "periods_version": "periods/0.5.0",
+ "periods_version": "periods/0.6.0",
  "window_service_days": 28,
  "first_service_date": "2026-11-19",
  "last_service_date": "2026-12-03",
@@ -28,6 +28,58 @@
    "trips": 3778,
    "resamples": 2000,
    "method": "bootstrap over trips"
+  },
+  "interval_by_cluster": {
+   "trip": {
+    "low": 0.7319,
+    "high": 0.7532,
+    "blocks": 3778,
+    "blocks_by_stratum": {
+     "weekday": 3118,
+     "weekend": 660
+    },
+    "stratified": true,
+    "design_effect": 1.0
+   },
+   "bus_day": {
+    "low": 0.7237,
+    "high": 0.762,
+    "blocks": 313,
+    "blocks_by_stratum": {
+     "weekday": 259,
+     "weekend": 54
+    },
+    "stratified": true,
+    "design_effect": 3.44
+   },
+   "day": {
+    "low": 0.7231,
+    "high": 0.765,
+    "blocks": 14,
+    "blocks_by_stratum": {
+     "weekday": 10,
+     "weekend": 4
+    },
+    "stratified": true,
+    "design_effect": 3.88
+   },
+   "resamples": 2000,
+   "min_blocks_per_day_type": 2,
+   "method": "bootstrap over whole blocks, within day type (weekday, weekend)"
+  },
+  "by_day_type": {
+   "weekday": {
+    "days": 10,
+    "observed": 23084,
+    "on_time": 16707,
+    "on_time_share_of_observed": 0.7237
+   },
+   "weekend": {
+    "days": 4,
+    "observed": 4703,
+    "on_time": 3934,
+    "on_time_share_of_observed": 0.8365
+   }
   },
   "untimed": {
    "departures": 2480,
@@ -107,6 +159,41 @@
     "trips": 3902,
     "resamples": 2000,
     "method": "bootstrap over trips"
+   },
+   "interval95_by_cluster": {
+    "trip": {
+     "low": 0.7287,
+     "high": 0.75,
+     "blocks": 3902,
+     "blocks_by_stratum": {
+      "weekday": 3230,
+      "weekend": 672
+     },
+     "stratified": true,
+     "design_effect": 1.0
+    },
+    "bus_day": {
+     "low": 0.7199,
+     "high": 0.7576,
+     "blocks": 437,
+     "blocks_by_stratum": {
+      "weekday": 371,
+      "weekend": 66
+     },
+     "stratified": true,
+     "design_effect": 3.04
+    },
+    "day": {
+     "low": 0.7204,
+     "high": 0.7599,
+     "blocks": 14,
+     "blocks_by_stratum": {
+      "weekday": 10,
+      "weekend": 4
+     },
+     "stratified": true,
+     "design_effect": 3.42
+    }
    },
    "max_weight": 2.7273,
    "shown": true,
