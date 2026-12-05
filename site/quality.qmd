@@ -242,7 +242,24 @@ grouped like the charts above.
 //| echo: false
 guard(() => {
   if (days.length === 0) return noData();
-  if (period === "hour") return html`<p class="note">The reasons are not counted by hour yet. Pick day, week or month to see them.</p>`;
+  if (period === "hour") {
+    // Reasons by the hour departures were scheduled (periods/0.6.0). Until
+    // the period file carries them, say so as before.
+    const hourly = qperiods?.grains?.hour?.pooled;
+    const drawn = UNTIMED_REASONS.filter(r => hourly?.metrics?.[`untimed_${r}`]?.length);
+    if (drawn.length === 0) return html`<p class="note">The reasons are not counted by hour yet. Pick day, week or month to see them.</p>`;
+    const span = hourly.first_service_date === hourly.last_service_date ? `on ${longDate(hourly.last_service_date)}` : `from ${longDate(hourly.first_service_date)} to ${longDate(hourly.last_service_date)}`;
+    return html`<p class="note">Each chart shows one reason's share of the departures scheduled in each hour, in Pacific time, ${span}.</p>
+      <div class="chart-grid small">${drawn.map(reason => {
+        const title = REASON_WORDS[reason];
+        const rows = hourly.metrics[`untimed_${reason}`].map(r => ({...r, label: hourLabel(r.hour)}));
+        return ch.figure({
+          title,
+          chart: ch.bars(rows, {category: "label", value: "value", upright: true, format: fmtShare, ariaLabel: `${title}: share of scheduled departures, by scheduled hour`,
+            tip: d => `${d.label}\n${fmtShare(d.value)}\n${count(d.numerator)} of ${count(d.denominator)}`}),
+        });
+      })}</div><p class="how-measured"><a href="methods.html#how-sure-we-are">How we use these</a></p>`;
+  }
   const key = r => `untimed_${r}`;
   const rowsOf = reason => (period === "day"
       ? recentDays((qperiods?.grains?.day ?? []).filter(r => r.service_expected !== false), showAll)

@@ -180,7 +180,7 @@ howSure = (c, days, extra) => {
   const iv = c.on_time_share_interval95;
   const range = r => `${pct(r.low)}–${pct(r.high)}`;
   const chance = iv?.low != null && days > 1
-    ? html`<li><strong>Chance: 95% range ${range(iv)}.</strong> These ${count(days)} days are a sample. Another set of days would give a slightly different share.</li>` : "";
+    ? html`<li><strong>Chance: 95% range ${range(iv)}.</strong> The trips we timed are a sample, so the share could differ by chance. This range treats each trip as independent. Trips that run late together make the true range wider.</li>` : "";
   const a = c.adjusted, u = c.untimed;
   const missed = c.scheduled - c.observed;
   const untimed = `We could not time ${count(missed)} of the ${count(c.scheduled)} scheduled departures (${fmtShare(missed / c.scheduled)}).`;

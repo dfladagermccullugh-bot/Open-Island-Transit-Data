@@ -610,6 +610,10 @@ test.describe("the home page headline", () => {
     await expect(fold.locator(".reason-bars")).toBeHidden();
     await fold.locator("summary").click();
     await expect(fold).toContainText("Chance: 95% range 65%–72%.");
+    // The range draws trips, not days, and says that it is too narrow.
+    await expect(fold).toContainText("The trips we timed are a sample");
+    await expect(fold).toContainText("Trips that run late together make the true range wider.");
+    await expect(fold).not.toContainText("Another set of days");
     await expect(fold).toContainText("We could not time 437 of the 3,929 scheduled departures (11%)");
     await expect(fold).toContainText("Adjusted for untimed departures: about 68% (95% range 65%–71%).");
     await expect(fold).toContainText("Hard limits: 61%–72%.");
@@ -634,6 +638,19 @@ test.describe("the home page headline", () => {
 });
 
 test.describe("why departures weren't timed", () => {
+  test("draws each reason by the hour departures were scheduled", async ({page, problems}) => {
+    await useScenario(page, "hourly-reasons");
+    await open(page, "quality");
+    const slot = page.locator(".slot-untimed");
+    const group = page.getByRole("radiogroup", {name: "Show the figures by"});
+    await group.getByRole("radio", {name: "Hour"}).click();
+    await expect(slot.locator("figure")).toHaveCount(6);
+    await expect(slot.locator("p.note", {hasText: "not counted by hour"})).toHaveCount(0);
+    await expect(slot.locator("p.note")).toContainText("in Pacific time, from November 19, 2026 to November 20, 2026");
+    await expect(slot.locator("figure").first().locator("svg")).toBeVisible();
+    await expectClean(page, problems);
+  });
+
   test("follows each reason over the days, weeks and months", async ({page}) => {
     await open(page, "quality");
     const slot = page.locator(".slot-untimed");
@@ -641,7 +658,9 @@ test.describe("why departures weren't timed", () => {
     await expect(slot.locator("figure").first()).toContainText("No usable reports near stop");
     const group = page.getByRole("radiogroup", {name: "Show the figures by"});
     await group.getByRole("radio", {name: "Hour"}).click();
-    await expect(slot).toContainText("not counted by hour");
+    // A period file from before periods/0.6.0 has no reasons by hour. (The
+    // visible note: the cell's hidden source holds the same words.)
+    await expect(slot.locator("p.note", {hasText: "not counted by hour"})).toBeVisible();
     await group.getByRole("radio", {name: "Week"}).click();
     await expect(slot.locator("figure")).toHaveCount(5);
   });
@@ -768,7 +787,8 @@ test.describe("what this data can and can't tell you", () => {
     await expect(main).toContainText("with a 95% range of 65.2%–71.7%");
     // The range resamples trips, not days, and says what it leaves out.
     await expect(main).toContainText("The trips we timed are a sample");
-    await expect(main).toContainText("It does not yet cover swings from one day to the next");
+    // Before periods/0.6.0 the grouped ranges are not in the file: a plain sentence.
+    await expect(sure.locator(".limits-list")).toContainText("Trips that run late together make the true range somewhat wider.");
     // The assumptions under every time, and how far the field check reaches.
     await expect(main).toContainText("tracker clocks are right, and so are their GPS positions");
     await expect(main).toContainText("So far that covers one route, route 60: 5 moments on 1 day.");
@@ -791,6 +811,16 @@ test.describe("what this data can and can't tell you", () => {
     expect(await page.locator("main").innerText()).not.toMatch(/\bSince November \d+, 2026\b/);
     // The corrections list does not point at the page it is shown on.
     await expect(page.locator(".corrections")).not.toContainText("shows this list");
+  });
+
+  test("says how much wider the range is when trips move together", async ({page, problems}) => {
+    await useScenario(page, "grouped-ranges");
+    await open(page, "limits");
+    await expectClean(page, problems);
+    const list = page.locator("#how-sure .limits-list");
+    await expect(list).toContainText("with a 95% range of 65.2%–71.7%");
+    await expect(list).toContainText("Allowing for that makes the range about twice as wide: 62.0%–75.0% when we resample each bus's trips on a day together, and 63.0%–74.0% when we resample whole days, with weekdays and weekends kept apart.");
+    await expect(list).not.toContainText("somewhat wider");
   });
 
   test("says so when the printed timetable check is not published yet", async ({page, problems}) => {

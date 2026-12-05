@@ -207,6 +207,30 @@ export const SCENARIOS = {
     const h = JSON.parse(text);
     return JSON.stringify({...h, days_without_service: [...(h.days_without_service ?? []), "2026-11-20"]});
   },
+  // periods/0.6.0: the headline's ranges with whole bus-days and whole days
+  // resampled, about twice as wide as the trip range of the fixture.
+  "grouped-ranges": (rel, text) => {
+    if (rel !== "ontime/headline.json") return text;
+    const h = JSON.parse(text);
+    const level = (low, high, blocks) => ({low, high, blocks, blocks_by_stratum: {weekday: blocks}, stratified: true, design_effect: 3.9});
+    const interval_by_cluster = {trip: {...level(0.652, 0.7171, 476), design_effect: 1}, bus_day: level(0.62, 0.75, 52),
+      day: level(0.63, 0.74, 2), resamples: 2000, min_blocks_per_day_type: 2, method: "bootstrap over whole blocks, within day type (weekday, weekend)"};
+    return JSON.stringify({...h, current: {...h.current, interval_by_cluster}});
+  },
+  // periods/0.6.0: the reasons by hour, every untimed departure of an hour
+  // put down to the feed going quiet.
+  "hourly-reasons": (rel, text) => {
+    if (rel !== "quality/periods.json") return text;
+    const q = JSON.parse(text);
+    const rows = q.grains.hour.pooled.metrics.timepoint_coverage;
+    for (const reason of ["gap", "skipped", "not_reached", "no_reports", "past_when_first_seen", "not_near"]) {
+      q.grains.hour.pooled.metrics[`untimed_${reason}`] = rows.map(r => {
+        const n = reason === "gap" ? r.denominator - r.numerator : 0;
+        return {hour: r.hour, value: Math.round(10000 * n / r.denominator) / 10000, numerator: n, denominator: r.denominator};
+      });
+    }
+    return JSON.stringify(q);
+  },
   // Island Transit's rider alerts: a site built before they were gathered
   // (no file), and one built before the first day was processed.
   "before-rider-alerts": (rel, text) => (rel === "alerts/agency-recent.json" ? null : text),

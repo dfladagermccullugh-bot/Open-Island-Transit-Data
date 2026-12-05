@@ -645,7 +645,8 @@ Each day file holds the day's totals, with the columns of
 | `by_route_stop` | The counts for each route and timepoint stop. Each stop also has its name, its median stop sequence, its `position` and every deviation in whole seconds (`deviations_s`) |
 | `by_position` | The same counts as the day's totals, for the events at a trip's first stop, its middle stops and its last stop, so that the gap between them can be seen |
 | `by_trip` | For each trip with any timed timepoint: the number of its timepoint departures that were timed and the number on time, as a pair `[observed, on_time]`. The headline's 95% range resamples these |
-| `untimed` | Why departures have no time: `departures` (scheduled minus observed), `by_reason` (every reason, zero or not) and `by_position` (the same for a trip's first, middle and last stops) |
+| `untimed` | Why departures have no time: `departures` (scheduled minus observed), `by_reason` (every reason, zero or not), `by_position` (the same for a trip's first, middle and last stops) and `by_hour` (the same for each Pacific hour of the scheduled time, as in `by_hour` above; only hours with an untimed departure) |
+| `trip_vehicle` | For each trip in `by_trip`: the bus (`vehicle_key` of the stop events) that timed most of its timed timepoint departures. A tie goes to the smaller key; the key is empty when no timed departure names a bus. The headline's bus-day ranges group trips by it |
 | `by_cell` | The day's events in cells of route, hour band of the scheduled time, and position. Each cell is `[scheduled, observed, on_time]`. The key format is below the table |
 | `by_trip_cell` | The same cells for each trip, so that the headline can weight timed departures and resample whole trips |
 | `last_stop_early_arrivals` | Arrivals at a trip's last stop more than a minute early. `on_time` includes them; the comparisons count them as early (`compare/summary.json`) |
@@ -709,6 +710,8 @@ Schema history:
 - `ontime/0.7.0`: `untimed`.
 - `ontime/0.8.0`: `last_stop_early_arrivals`.
 - `ontime/0.9.0`: `on_request`, and the reason `not_near`.
+- `ontime/0.10.0` (December 4, 2026): `untimed.by_hour` and `trip_vehicle`.
+  No count changed.
 - `validate/0.2.0` (November 22, 2026): distances named `meters`. Files
   written before named them `metres`.
 - `validate/0.3.0`: `trip_offsets` and `flagged_routes`.
@@ -795,6 +798,8 @@ up to 28 days.
 | `previous` | Up to 28 service days before the window, pooled, once 14 or more exist. Empty until then |
 | `change_points` | The change in the on-time share from `previous` to `current`, in percentage points. Empty until `previous` exists |
 | `current.on_time_share_interval95` | A 95% range for the on-time share (`low`, `high`), from 2,000 resamples of whole trips (`trips`, `resamples`, `method`; `docs/methods.md`, section 4). Empty when a day in the window was made before `ontime/0.5.0` |
+| `current.interval_by_cluster` | 95% ranges for the on-time share that allow for trips that move together (below). Empty when a day in the window was made before `ontime/0.10.0` |
+| `current.by_day_type` | For `weekday` and `weekend`: the window's `days`, its timed (`observed`) and `on_time` departures, and `on_time_share_of_observed` |
 | `current.untimed` | The untimed scheduled departures, pooled over the window (below) |
 | `current.bounds` | The worst-case range of the on-time share of scheduled departures (below) |
 | `current.adjusted` | The on-time share of scheduled departures, adjusted for untimed departures (below) |
@@ -806,6 +811,25 @@ up to 28 days.
 of `first`, `middle` and `last`: `scheduled`, `observed`, `untimed`,
 `observed_share` and `by_reason`.
 
+`current.interval_by_cluster` (`docs/methods.md`, section 4, "How sure we
+are") has three ranges, each from 2,000 resamples (`resamples`) that draw
+whole blocks with replacement:
+
+- `trip`: each block is one trip on one day;
+- `bus_day`: each block is all the trips that one bus (`trip_vehicle`) ran
+  on one day; a trip with no bus is a block of its own;
+- `day`: each block is one service day.
+
+Each range gives `low` and `high` (the 2.5th and 97.5th percentiles of the
+resampled shares), `blocks`, `blocks_by_stratum` and `stratified`. Blocks
+are drawn within their day type, `weekday` or `weekend` (by the Pacific
+calendar date), when every day type in the window has at least
+`min_blocks_per_day_type` (2) blocks (`stratified` true). Otherwise all
+blocks are drawn together (`blocks_by_stratum` then has one entry, `all`).
+`design_effect` is the variance of the range's resampled shares over that
+of the `trip` range, to two decimals (1 for `trip` itself). Unlike
+`on_time_share_interval95`, the `trip` range here is drawn within day type.
+
 `current.bounds` has `low` and `high`. `low` counts every untimed departure
 as late: on time over scheduled. `high` counts every one as on time: on
 time plus untimed, over scheduled.
@@ -815,6 +839,12 @@ time plus untimed, over scheduled.
 - `value`: the on-time share of scheduled departures, with each timed
   departure weighted by scheduled over timed departures in its cell.
 - `interval95`: its 95% range, from 2,000 resamples of whole trips.
+- `interval95_by_cluster`: its 95% ranges with whole trips, bus-days and
+  days drawn within day type, each with the fields of
+  `current.interval_by_cluster`. Every trip of `by_trip_cell` counts, timed
+  or not; a trip with nothing timed has no bus and is a block of its own at
+  the bus-day level. Empty when a day in the window was made before
+  `ontime/0.10.0`.
 - `max_weight`: the largest weight.
 - `shown`: true while every weight stays under `max_weight_shown` (10).
 - `cells`: each cell with its counts, and the day files' cells that it
@@ -850,6 +880,9 @@ Schema history:
 - `periods/0.3.0` (November 28, 2026): `current.untimed`, `current.bounds`
   and `current.adjusted`.
 - `periods/0.4.0` (November 28, 2026): `since`.
+- `periods/0.6.0` (December 4, 2026): `current.interval_by_cluster`,
+  `current.by_day_type` and `current.adjusted.interval95_by_cluster`. The
+  existing ranges are unchanged, to the last digit.
 
 ### `ontime/highlights.json`
 
@@ -1363,9 +1396,12 @@ drove there. Each place has:
 - a `sum`;
 - the `median of daily values`, with their range (`low`, `high`).
 
-Trip coverage and timepoint coverage are also given by hour of the day. The
-other figures are listed under `not_measured_by_hour`, because the day
-files have no hourly detail for them. `untimed_gap`, `untimed_skipped`,
+Trip coverage, timepoint coverage and, since `periods/0.6.0`, the six
+`untimed_` figures are also given by hour of the day (from `untimed.by_hour`
+of the on-time day files; a day made before `ontime/0.10.0` counts in
+neither the numerator nor the denominator). The other figures are listed
+under `not_measured_by_hour`, because the day files have no hourly detail
+for them. `untimed_gap`, `untimed_skipped`,
 `untimed_not_reached`, `untimed_no_reports`, `untimed_past_when_first_seen`
 and `untimed_not_near` give the untimed scheduled timepoint departures for
 each reason, over scheduled timepoint departures, from the on-time day
@@ -1380,7 +1416,7 @@ Schema history:
 
 - `periods/0.1.0`: `periods.json`.
 - `periods/0.3.0`: the `untimed_` figures; `untimed_not_near` since
-  `periods/0.5.0`.
+  `periods/0.5.0`; by hour since `periods/0.6.0`.
 - `notes/0.1.0`: `notes.json`.
 
 ## `compare/summary.json`

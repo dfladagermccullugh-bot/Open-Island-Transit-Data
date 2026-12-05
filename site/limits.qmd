@@ -117,13 +117,29 @@ under "How sure are we?":
 //| echo: false
 iv = hc?.on_time_share_interval95
 adj = hc?.adjusted
+// periods/0.6.0: ranges that resample whole bus-days and whole days.
+grouped = hc?.interval_by_cluster
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// How much wider the range is when whole bus-days or whole days are
+// resampled (pipeline/periods.py, interval_by_cluster), in words.
+wider = (g, trip) => {
+  const bd = g?.bus_day, day = g?.day;
+  if (bd?.low == null || day?.low == null || trip?.low == null) return "Trips that run late together make the true range somewhat wider.";
+  const ratio = Math.max(bd.high - bd.low, day.high - day.low) / (trip.high - trip.low);
+  const times = ratio < 1.25 ? "a little wider" : ratio < 1.75 ? "about one and a half times as wide" : ratio < 2.5 ? "about twice as wide" : `about ${Math.round(ratio)} times as wide`;
+  return `But trips are not independent. On a bad day many trips run late together, and a bus that falls behind stays behind for its next trips. Allowing for that makes the range ${times}: ${range(bd)} when we resample each bus's trips on a day together, and ${range(day)} when we resample whole days, with weekdays and weekends kept apart.`;
+}
 ```
 
 ```{ojs}
 //| echo: false
 {
   const chance = iv?.low != null
-    ? html`<li><strong>Chance.</strong> The trips we timed are a sample, and other trips would give a slightly different share. Over the last ${say(hc?.days, count)} service days, the share was ${pct(hc.on_time_share_of_observed, 1)}, with a 95% range of ${range(iv)}. That range treats each trip as independent. It does not yet cover swings from one day to the next, so the true range is somewhat wider.</li>` : "";
+    ? html`<li><strong>Chance.</strong> The trips we timed are a sample, and other trips would give a slightly different share. Over the last ${say(hc?.days, count)} service days, the share was ${pct(hc.on_time_share_of_observed, 1)}, with a 95% range of ${range(iv)}. That range treats each trip as independent. ${wider(grouped, iv)}</li>` : "";
   const adjusted = adj?.value != null
     ? html`<li><strong>Untimed departures.</strong> ${adj.shown
         ? `Weighted for them, about ${pct(adj.value, 1)} of all scheduled departures left on time${adj.interval95 ? ` (95% range ${range(adj.interval95)})` : ""}.`

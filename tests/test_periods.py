@@ -513,6 +513,13 @@ def test_i2_checks_the_reasons_by_hour_and_the_buses_of_a_day():
         lambda x: x["untimed"]["by_hour"].pop("8"),
         lambda x: x["trip_vehicle"].pop("T3"),
         lambda x: x["trip_vehicle"].__setitem__("T9", "C"),
+        # The day's reasons still add up; only the hours are wrong. (A swap
+        # of two reasons between hours keeps every count right: only the
+        # recount from the stop events, I11, can see it.)
+        lambda x: (
+            x["untimed"]["by_hour"]["6"].__setitem__("gap", 0),
+            x["untimed"]["by_hour"]["8"].__setitem__("gap", 1),
+        ),
     ):
         broken = json.loads(json.dumps(d))
         change(broken)
@@ -535,3 +542,25 @@ def test_i8_recounts_the_hourly_reasons_of_the_quality_periods(tmp_path):
     qp["grains"]["hour"]["pooled"]["metrics"]["untimed_gap"][0]["numerator"] = 0
     inv.check_quality_hours(res, qp, [o])
     assert any("untimed_gap" in p for p in res.problems)
+
+
+def test_i11_sees_two_reasons_swapped_between_hours():
+    from pipeline.config import COLLECTION_START
+    from pipeline.events.ontime import ONTIME_VERSION, summarize
+    from tests.test_ontime_summary import ev
+
+    events = [ev("T1", 400, 0, bus="A"), ev("T1", 410, status="gap"),
+              ev("T2", 500, status="no_reports"), ev("T3", 600, 1, bus="B")]  # fmt: skip
+    assert all(e["scheduled_departure"] >= COLLECTION_START for e in events)
+    d = {**summarize(events, COLLECTION_START), "service_date": "2026-11-20",
+         "ontime_version": ONTIME_VERSION}  # fmt: skip
+    res = inv.Result()
+    inv.recount(res, d, events)
+    assert res.problems == []
+    hours = d["untimed"]["by_hour"]
+    hours["6"]["gap"], hours["6"]["no_reports"] = 0, 1
+    hours["8"]["no_reports"], hours["8"]["gap"] = 0, 1
+    inv.check_untimed_day(res, d)
+    assert res.problems == []  # every count still adds up
+    inv.recount(res, d, events)
+    assert any("untimed.by_hour" in p for p in res.problems)

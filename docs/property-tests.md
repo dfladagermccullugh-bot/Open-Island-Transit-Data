@@ -102,6 +102,31 @@ test.
 | Every day adds up (invariants I2 and I3) | On time, early and late add up to timed; untimed is the rest; every breakdown adds up to the day (`test_day_accounting.py`) | |
 | A share lies between 0 and 1 | `share(num, den)` for 0 ≤ num ≤ den, and None for den 0 | `share` |
 
+## The grouped ranges and the reasons by hour (session 4, December 5, 2026)
+
+Each rule has a test and a planted error that the test must catch
+(`scripts/check_mutants.py`, names starting `s4-`). Two of the checks are
+also run on every published day: the second computation of the ranges
+(`tests/reference_ranges.py`) and the SQL recount of the day files from the
+stop events (`scripts/recount_day.py`).
+
+| Rule | Test | Mutant |
+|---|---|---|
+| Saturday and Sunday are weekend days | Weekdays and weekends are resampled apart (`test_periods.py`) | `s4-day-type` |
+| Every trip with a timed departure is a block | The two computations agree (`test_reference_ranges.py`) | `s4-drop-block` |
+| Day types are kept apart only when each has 2 blocks | A day type with one block is not kept apart | `s4-strata` |
+| One bus on one day is one block | A bus late on every trip widens the bus-day range | `s4-bus-block` |
+| The design effect is a ratio of variances | The two computations agree | `s4-design-effect` |
+| An hour's share counts only its own reason | Untimed reasons by hour reach the quality periods | `s4-hourly-reason` |
+| A reason is counted at the hour it was scheduled | Untimed reasons by hour add up to the hour and the day (`test_ontime_summary.py`) | `s4-untimed-hour` |
+| A tie between buses goes to the smaller key | A tie goes to the smaller bus key, whatever the order | `s4-bus-tie` |
+| The gate counts the blocks again (I8) | I8 recounts the blocks and the day types | `s4-gate-blocks` |
+| The gate checks each hour's reasons (I2) | I2 checks the reasons by hour and the buses of a day | `s4-gate-hours` |
+
+Found while writing them: two reasons swapped between two hours keep every
+count of the day file right, so no check of the day file alone can see it.
+The recount from the stop events (I11) does, and a test shows it.
+
 ## What the properties found
 
 - **December 2, 2026, the zip reader** (`pipeline/gtfs/zipread.py`). The new

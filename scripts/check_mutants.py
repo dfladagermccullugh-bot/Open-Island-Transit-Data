@@ -14,6 +14,7 @@ Exit 0 when every mutant is caught, 1 when one survives.
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import subprocess
 import sys
@@ -104,6 +105,49 @@ MUTANTS = (
            " or self.clock() - self.start < self.limit",
            "        ok = self.limit is None or self.clock() - self.start < self.limit",
            "tests/properties/test_budget.py"),
+    # Session 4 of the plan of December 4 (clustered ranges, reasons by hour).
+    Mutant("s4-day-type", "pipeline/periods.py",
+           '    return "weekend" if date.fromisoformat(service_date).weekday() >= 5 else "weekday"',
+           '    return "weekend" if date.fromisoformat(service_date).weekday() >= 6 else "weekday"',
+           "tests/test_periods.py"),
+    Mutant("s4-drop-block", "pipeline/periods.py",
+           "    blocks = {s: {k: v for k, v in b.items() if v[0] > 0} for s, b in blocks.items()}",
+           "    blocks = {s: {k: v for k, v in b.items() if v[0] > 1} for s, b in blocks.items()}",
+           "tests/test_reference_ranges.py"),
+    Mutant("s4-strata", "pipeline/periods.py",
+           "    apart = stratify and all(len(b) >= MIN_BLOCKS for b in blocks.values())",
+           "    apart = stratify",
+           "tests/test_periods.py"),
+    Mutant("s4-bus-block", "pipeline/periods.py",
+           '    return (service_date, f"bus:{bus}") if bus else (service_date, f"trip:{trip}")',
+           '    return (service_date, "bus") if bus else (service_date, f"trip:{trip}")',
+           "tests/test_periods.py"),
+    Mutant("s4-design-effect", "pipeline/periods.py",
+           '        r["design_effect"] = round((sd / base) ** 2, 2) if base else None',
+           '        r["design_effect"] = round(sd / base, 2) if base else None',
+           "tests/test_reference_ranges.py"),
+    Mutant("s4-hourly-reason", "pipeline/periods.py",
+           "                num[int(hour)] += reasons.get(hour, {}).get(reason, 0)",
+           "                num[int(hour)] += sum(reasons.get(hour, {}).values())",
+           "tests/test_periods.py"),
+    Mutant("s4-untimed-hour", "pipeline/events/ontime.py",
+           "            untimed_hour[hour][reason] += 1",
+           "            untimed_hour[(hour + 1) % 24][reason] += 1",
+           "tests/test_ontime_summary.py"),
+    Mutant("s4-bus-tie", "pipeline/events/ontime.py",
+           "    return min(k for k, n in named.items() if n == top)",
+           "    return max(k for k, n in named.items() if n == top)",
+           "tests/test_ontime_summary.py"),
+    Mutant("s4-gate-blocks", "pipeline/invariants.py",
+           '        res.problem("I8", f"headline.json: {where} does not count the blocks'
+           ' of its days")',
+           "        pass",
+           "tests/test_periods.py"),
+    Mutant("s4-gate-hours", "pipeline/invariants.py",
+           '            res.problem("I2", f"ontime {day}: untimed reasons at hour {hour}'
+           ' do not add up")',
+           "            pass",
+           "tests/test_periods.py"),
 )  # fmt: skip
 
 
@@ -113,16 +157,28 @@ def run(m: Mutant) -> bool:
     original = path.read_text(encoding="utf-8")
     if original.count(m.old) != 1:
         raise SystemExit(f"bug {m.bug}: the line to change is not found once in {m.path}")
+    # A mutant as long as the line it replaces, written and put back within
+    # the same second, leaves the size and time of the file unchanged, so
+    # Python would keep using a compiled copy made from the other text (found
+    # on December 5, 2026: the original's copy hid the mutant, or the
+    # mutant's copy outlived it). So no compiled copy is kept or written.
+    _forget_compiled(path)
     path.write_text(original.replace(m.old, m.new), encoding="utf-8")
     try:
-        env = {**os.environ, "HYPOTHESIS_PROFILE": "ci"}
+        env = {**os.environ, "HYPOTHESIS_PROFILE": "ci", "PYTHONDONTWRITEBYTECODE": "1"}
         result = subprocess.run(
-            [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", m.tests],
+            [sys.executable, "-B", "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", m.tests],
             cwd=ROOT, env=env, capture_output=True, text=True,
         )  # fmt: skip
     finally:
         path.write_text(original, encoding="utf-8")
+        _forget_compiled(path)
     return result.returncode != 0
+
+
+def _forget_compiled(path: Path) -> None:
+    if path.suffix == ".py":
+        Path(importlib.util.cache_from_source(str(path))).unlink(missing_ok=True)
 
 
 def main(argv: list[str]) -> int:

@@ -826,9 +826,45 @@ The headline share counts only timed departures. The home page also says
 how far that share could be off, in three ways, because a figure can be
 wrong for different reasons.
 
-**Chance.** The 95% range above covers it. The days we have are a sample of
-how the buses run, and a different set of days would give a slightly
-different share.
+**Chance.** The timed departures are a sample of how the buses run, so the
+share could differ by chance. The 95% range above draws whole trips, and so
+treats each trip as independent of the others. But trips are not
+independent either:
+
+- On a bad day, many trips run late together.
+- One bus runs several trips in a row, and a delay can carry over to its
+  next trip.
+
+So the headline file also gives two wider ranges, computed the same way but
+drawing larger blocks:
+
+- the **bus-day range** draws all the trips that one bus ran on one day
+  together. A trip's bus is the one that timed most of its departures;
+- the **day range** draws whole service days together.
+
+Weekdays and weekends run different schedules, and weekend buses run on
+time more often. So each range draws weekdays only from weekdays and
+weekend days only from weekend days (a stratified bootstrap). When either
+kind has fewer than 2 blocks in the window, all blocks are drawn together.
+
+The **design effect** of a range is its variance divided by the trip
+range's (Kish, 1965). A design effect of 3 means that the timed departures
+carry about as much information as one third as many independent trips.
+The weighted share below gets the same three ranges.
+
+We test the method itself with made-up data. `scripts/check_ranges.py`
+builds many windows of service with a known long-run share, shaped like
+Island Transit's: the same weekdays and weekends, buses that run about 13
+trips a day, and ranges as wide as the real ones. It then counts how often
+each range contains the true share. A range that claims 95% should contain
+it about 95% of the time. The trip range falls well short of that. The
+bus-day and day ranges come much closer, and the day range is also uncertain
+while the window holds few weekend days. The results of each test are in
+`docs/decisions.md`.
+
+The pages still show the trip range under "Chance", with a sentence on how
+much wider the grouped ranges are. Which range becomes the main one is a
+decision still to be made (`docs/plan-2026-12-04.md`, session 4).
 
 **Untimed departures.** For each untimed departure, we record why:
 
@@ -885,7 +921,10 @@ both fall inside it.
 
 (Code: `pipeline/events/ontime.py`; the 28-day route tables are built by
 `pipeline/events/routes.py`; the headline and its range by
-`pipeline/periods.py`, `trip_interval`; the reasons, the hard limits and the adjusted share by `untimed_block`, `bounds` and `adjusted` in the same file, from `untimed`, `by_cell` and `by_trip_cell` in the on-time day
+`pipeline/periods.py`, `trip_interval`; the grouped ranges by
+`interval_by_cluster` and `weighted_block_interval`, from `by_trip`,
+`by_trip_cell` and `trip_vehicle` in the on-time day files, checked by a
+second computation, `tests/reference_ranges.py`; the reasons, the hard limits and the adjusted share by `untimed_block`, `bounds` and `adjusted` in the same file, from `untimed`, `by_cell` and `by_trip_cell` in the on-time day
 files. The publishing rule I8 recomputes the hard limits and the adjusted share from the day files.)
 
 ### Running late and the ferry terminals
@@ -1160,6 +1199,7 @@ its publisher or its official page on November 28, 2026.
 - Firth, D. (1993). Bias reduction of maximum likelihood estimates. *Biometrika* 80(1), 27 to 38. <https://doi.org/10.1093/biomet/80.1.27>
 - Groves, R. M., Fowler, F. J., Jr., Couper, M. P., Lepkowski, J. M., Singer, E., and Tourangeau, R. (2009). *Survey Methodology*, 2nd edition. Hoboken, New Jersey: Wiley.
 - Kalton, G., and Flores-Cervantes, I. (2003). Weighting methods. *Journal of Official Statistics* 19(2), 81 to 97.
+- Kish, L. (1965). *Survey Sampling*. New York: Wiley. (Added on December 4, 2026, for the design effect; not checked online.)
 - Kittelson & Associates, Parsons Brinckerhoff, KFH Group, Texas A&M Transportation Institute, and Arup (2013). *Transit Capacity and Quality of Service Manual*, 3rd edition. TCRP Report 165. Washington, D.C.: Transportation Research Board. <https://doi.org/10.17226/24766>
 - Little, R. J. A., and Rubin, D. B. (2019). *Statistical Analysis with Missing Data*, 3rd edition. Hoboken, New Jersey: Wiley. <https://doi.org/10.1002/9781119482260>
 - Manski, C. F. (2003). *Partial Identification of Probability Distributions*. Springer Series in Statistics. New York: Springer. <https://doi.org/10.1007/b97478>
