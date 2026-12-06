@@ -1,0 +1,29 @@
+{
+ "passio_version": "passio-86edda6a8de1",
+ "trillium_version": "trillium-a4cf6ffeea6a",
+ "crosswalk_version": "crosswalk/0.2.0",
+ "stops": {
+  "passio": 474,
+  "by_method": {
+   "stop_code": 393,
+   "unmatched": 36,
+   "distance": 45
+  }
+ },
+ "routes": {
+  "passio": 17,
+  "unmatched": []
+ },
+ "timepoints": {
+  "passio_route_stops": 641,
+  "trillium_timepoint_route_stops": 162,
+  "mixed_route_stops": 20
+ },
+ "schedule_agreement": {
+  "passio_stop_times_at_timepoints": 5124,
+  "same_time": 2619,
+  "within_60_s": 2711,
+  "within_300_s": 3176,
+  "no_trillium_time_same_weekday": 153
+ }
+}
