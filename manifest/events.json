@@ -497,6 +497,37 @@
    "release_tag": "parsed-2026-12",
    "built_at": "2026-12-05T08:41:40+00:00",
    "code_sha": "de3a202505a5dd01d997bf5f0e9b9edd782c2e84"
+  },
+  "2026-12-05": {
+   "service_date": "2026-12-05",
+   "events_version": "events/0.10.0",
+   "ontime_version": "ontime/0.10.0",
+   "validate_version": "validate/0.4.0",
+   "service_expected": true,
+   "passio_version": "passio-86edda6a8de1",
+   "timepoints": "passio-86edda6a8de1__timetable-2026-09-27-d7e09c5d",
+   "vehicles_sha256": "12e8a1f34961d05a42785b141aefde56aacdd8c4aa11ecc0743a449afe13bd3b",
+   "rows": {
+    "stop-events": 4749,
+    "trip-tracks": 163
+   },
+   "files": [
+    {
+     "name": "stop-events-2026-12-05.parquet",
+     "bytes": 93785,
+     "sha256": "535dcef1d3026bfe4259da4d72928444b527440b250274acc76912c443a1ea68",
+     "asset": "stop-events-2026-12-05-535dcef1.parquet"
+    },
+    {
+     "name": "trip-tracks-2026-12-05.parquet",
+     "bytes": 16190,
+     "sha256": "16a1b19d07a56acb55035ea3e4b234274f603137dea7f906ca8d94890733690b",
+     "asset": "trip-tracks-2026-12-05-16a1b19d.parquet"
+    }
+   ],
+   "release_tag": "parsed-2026-12",
+   "built_at": "2026-12-06T08:41:11+00:00",
+   "code_sha": "becf85c6b00623c2fda8a467b2eeecee92599031"
   }
  }
 }
