@@ -1,13 +1,13 @@
 {
  "periods_version": "periods/0.6.0",
  "window_service_days": 28,
- "days": 15,
+ "days": 16,
  "first_service_date": "2026-11-19",
- "last_service_date": "2026-12-04",
+ "last_service_date": "2026-12-05",
  "system": {
-  "observed": 30209,
-  "on_time": 22293,
-  "on_time_share_of_observed": 0.738
+  "observed": 31383,
+  "on_time": 23215,
+  "on_time_share_of_observed": 0.7397
  },
  "min_observed": 10,
  "max_items": 3,
@@ -93,13 +93,13 @@
     "key": "6737",
     "short_name": "1C",
     "long_name": "West Camano Shuttle",
-    "observed": 1031,
-    "on_time": 916,
-    "on_time_share_of_observed": 0.8885,
+    "observed": 1059,
+    "on_time": 944,
+    "on_time_share_of_observed": 0.8914,
     "interval95": {
-     "low": 0.86,
-     "high": 0.9145,
-     "trips": 193,
+     "low": 0.8638,
+     "high": 0.9188,
+     "trips": 200,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -127,13 +127,13 @@
     "key": "6744",
     "short_name": "10",
     "long_name": "Central Oak Harbor",
-    "observed": 3853,
-    "on_time": 3378,
-    "on_time_share_of_observed": 0.8767,
+    "observed": 4102,
+    "on_time": 3624,
+    "on_time_share_of_observed": 0.8835,
     "interval95": {
-     "low": 0.8488,
-     "high": 0.9017,
-     "trips": 390,
+     "low": 0.8564,
+     "high": 0.9074,
+     "trips": 415,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -144,13 +144,13 @@
     "key": "7913",
     "short_name": "3C",
     "long_name": "Stanwood/ Camano Island",
-    "observed": 1155,
-    "on_time": 1066,
-    "on_time_share_of_observed": 0.9229,
+    "observed": 1180,
+    "on_time": 1087,
+    "on_time_share_of_observed": 0.9212,
     "interval95": {
-     "low": 0.902,
-     "high": 0.9428,
-     "trips": 337,
+     "low": 0.9005,
+     "high": 0.9396,
+     "trips": 342,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -161,13 +161,13 @@
     "key": "7914",
     "short_name": "2C",
     "long_name": "East Camano",
-    "observed": 1456,
-    "on_time": 1039,
-    "on_time_share_of_observed": 0.7136,
+    "observed": 1510,
+    "on_time": 1080,
+    "on_time_share_of_observed": 0.7152,
     "interval95": {
-     "low": 0.6779,
-     "high": 0.7502,
-     "trips": 191,
+     "low": 0.6808,
+     "high": 0.751,
+     "trips": 198,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -178,13 +178,13 @@
     "key": "7915",
     "short_name": "411C",
     "long_name": "Mount Vernon/ Camano Island",
-    "observed": 953,
-    "on_time": 864,
-    "on_time_share_of_observed": 0.9066,
+    "observed": 995,
+    "on_time": 896,
+    "on_time_share_of_observed": 0.9005,
     "interval95": {
-     "low": 0.8745,
-     "high": 0.9363,
-     "trips": 169,
+     "low": 0.868,
+     "high": 0.9293,
+     "trips": 175,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -212,13 +212,13 @@
     "key": "7918",
     "short_name": "6",
     "long_name": "Oak Harbor/ Coupeville Ferry",
-    "observed": 2182,
-    "on_time": 1725,
-    "on_time_share_of_observed": 0.7906,
+    "observed": 2303,
+    "on_time": 1818,
+    "on_time_share_of_observed": 0.7894,
     "interval95": {
-     "low": 0.7576,
-     "high": 0.8212,
-     "trips": 277,
+     "low": 0.7584,
+     "high": 0.8198,
+     "trips": 293,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -229,13 +229,13 @@
     "key": "7919",
     "short_name": "411W",
     "long_name": "March Point Anacortes/ Oak Harbor",
-    "observed": 1717,
-    "on_time": 1062,
-    "on_time_share_of_observed": 0.6185,
+    "observed": 1778,
+    "on_time": 1112,
+    "on_time_share_of_observed": 0.6254,
     "interval95": {
-     "low": 0.5871,
-     "high": 0.6502,
-     "trips": 287,
+     "low": 0.5945,
+     "high": 0.6565,
+     "trips": 297,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -246,13 +246,13 @@
     "key": "7920",
     "short_name": "2",
     "long_name": "Ault Field Rd/ Oak Harbor",
-    "observed": 1786,
-    "on_time": 1427,
-    "on_time_share_of_observed": 0.799,
+    "observed": 1915,
+    "on_time": 1555,
+    "on_time_share_of_observed": 0.812,
     "interval95": {
-     "low": 0.7539,
-     "high": 0.8438,
-     "trips": 183,
+     "low": 0.7681,
+     "high": 0.8539,
+     "trips": 196,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -263,13 +263,13 @@
     "key": "7922",
     "short_name": "60",
     "long_name": "Freeland - Langley - Clinton",
-    "observed": 5089,
-    "on_time": 2968,
-    "on_time_share_of_observed": 0.5832,
+    "observed": 5238,
+    "on_time": 3035,
+    "on_time_share_of_observed": 0.5794,
     "interval95": {
-     "low": 0.5494,
-     "high": 0.6142,
-     "trips": 668,
+     "low": 0.547,
+     "high": 0.613,
+     "trips": 688,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -314,13 +314,13 @@
     "key": "9404",
     "short_name": "1",
     "long_name": "Clinton / Oak Harbor",
-    "observed": 6982,
-    "on_time": 5409,
-    "on_time_share_of_observed": 0.7747,
+    "observed": 7228,
+    "on_time": 5570,
+    "on_time_share_of_observed": 0.7706,
     "interval95": {
-     "low": 0.7542,
-     "high": 0.7941,
-     "trips": 828,
+     "low": 0.7509,
+     "high": 0.79,
+     "trips": 859,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -331,13 +331,13 @@
     "key": "9430",
     "short_name": "",
     "long_name": "Naswi Wkend",
-    "observed": 275,
-    "on_time": 216,
+    "observed": 345,
+    "on_time": 271,
     "on_time_share_of_observed": 0.7855,
     "interval95": {
-     "low": 0.7286,
-     "high": 0.8394,
-     "trips": 80,
+     "low": 0.7391,
+     "high": 0.8309,
+     "trips": 100,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -384,13 +384,13 @@
      15,
      18
     ],
-    "observed": 6773,
-    "on_time": 4135,
-    "on_time_share_of_observed": 0.6105,
+    "observed": 7056,
+    "on_time": 4344,
+    "on_time_share_of_observed": 0.6156,
     "interval95": {
-     "low": 0.5851,
-     "high": 0.6362,
-     "trips": 1058,
+     "low": 0.5905,
+     "high": 0.6404,
+     "trips": 1103,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -403,13 +403,13 @@
      0,
      7
     ],
-    "observed": 3378,
-    "on_time": 2984,
-    "on_time_share_of_observed": 0.8834,
+    "observed": 3428,
+    "on_time": 3032,
+    "on_time_share_of_observed": 0.8845,
     "interval95": {
-     "low": 0.8625,
-     "high": 0.9037,
-     "trips": 529,
+     "low": 0.864,
+     "high": 0.9048,
+     "trips": 537,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -422,13 +422,13 @@
      18,
      24
     ],
-    "observed": 3314,
-    "on_time": 2432,
-    "on_time_share_of_observed": 0.7339,
+    "observed": 3389,
+    "on_time": 2492,
+    "on_time_share_of_observed": 0.7353,
     "interval95": {
-     "low": 0.701,
-     "high": 0.7647,
-     "trips": 580,
+     "low": 0.7035,
+     "high": 0.7681,
+     "trips": 593,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -441,13 +441,13 @@
      9,
      15
     ],
-    "observed": 12583,
-    "on_time": 9170,
-    "on_time_share_of_observed": 0.7288,
+    "observed": 13187,
+    "on_time": 9621,
+    "on_time_share_of_observed": 0.7296,
     "interval95": {
-     "low": 0.7119,
+     "low": 0.7134,
      "high": 0.7447,
-     "trips": 1847,
+     "trips": 1937,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -460,13 +460,13 @@
      7,
      9
     ],
-    "observed": 4161,
-    "on_time": 3572,
-    "on_time_share_of_observed": 0.8584,
+    "observed": 4323,
+    "on_time": 3726,
+    "on_time_share_of_observed": 0.8619,
     "interval95": {
-     "low": 0.8379,
-     "high": 0.8778,
-     "trips": 686,
+     "low": 0.8429,
+     "high": 0.8814,
+     "trips": 711,
      "resamples": 2000,
      "method": "bootstrap over trips"
     },
@@ -486,18 +486,18 @@
     "60"
    ],
    "routes_not_found": [],
-   "scheduled": 1615,
-   "observed": 1463,
-   "on_time": 1011,
+   "scheduled": 1659,
+   "observed": 1505,
+   "on_time": 1040,
    "on_time_share_of_observed": 0.691,
    "routes": [
     {
      "route_id": "9404",
      "short_name": "1",
-     "position": "last",
-     "scheduled": 732,
-     "observed": 687,
-     "on_time": 563
+     "position": "middle",
+     "scheduled": 756,
+     "observed": 709,
+     "on_time": 583
     },
     {
      "route_id": "7923",
@@ -510,10 +510,10 @@
     {
      "route_id": "7922",
      "short_name": "60",
-     "position": "first",
-     "scheduled": 673,
-     "observed": 617,
-     "on_time": 354
+     "position": "middle",
+     "scheduled": 693,
+     "observed": 637,
+     "on_time": 363
     }
    ]
   },
@@ -526,18 +526,18 @@
     "6"
    ],
    "routes_not_found": [],
-   "scheduled": 296,
-   "observed": 249,
-   "on_time": 159,
-   "on_time_share_of_observed": 0.6386,
+   "scheduled": 312,
+   "observed": 264,
+   "on_time": 169,
+   "on_time_share_of_observed": 0.6402,
    "routes": [
     {
      "route_id": "7918",
      "short_name": "6",
      "position": "middle",
-     "scheduled": 296,
-     "observed": 249,
-     "on_time": 159
+     "scheduled": 312,
+     "observed": 264,
+     "on_time": 169
     }
    ]
   }
