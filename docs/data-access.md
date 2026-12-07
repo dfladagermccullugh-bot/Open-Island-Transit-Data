@@ -52,8 +52,8 @@ answer, and record answers in `docs/decisions.md` first.
 | December 2, 2026, about 02:25 UTC | `info@islandtransit.org` | Short follow-up: who looks after the live data Passio publishes; a few days of their own vehicle location or departure records (for example November 19 to 25) | December 3 (Nathan Schultz): he looks after our questions; their own records not offered yet, to ask in the call |
 | December 4, 2026, 21:05 UTC | `schultz@islandtransit.org`, Selene Muldowney-Stratton in copy (reply in his thread) | Email instead of a call (Davin's choice, for the record); four points: did each of the 36 trips on the November 29 list run, get canceled or get missed; a few days of their departure or AVL records and on-time figures (November 19 to 25); their on-time method; route 9 at Barrington Dr at Post Office and SE Ireland St | December 4, 2026, 22:05 UTC (Nathan Schultz): answers to the four items next week; email is fine. He asks where our data points come from. Davin answered at 23:12 UTC: the public GTFS-Realtime feed that Passio publishes, saved every 20 seconds since November 19 and compared with the Passio schedule file |
 | December 7, 2026 (received, 17:24 UTC) | From Selene Muldowney-Stratton (Marketing & Public Affairs Officer), forwarding Nathan Schultz; Public Records and Brad Windler in copy | Island Transit's answer on the December 4 items | Requests for CAD/AVL on-time records and cancellation records go through the Public Records Officer (`publicrecords@islandtransit.org`); general questions are still welcome; she asks what the research is for. Nathan suggests signing up for rider alerts and attaches the September guides, in effect until December 26 (`docs/decisions.md`, December 7) |
-| Drafted December 7, 2026, not sent | Reply to Selene, Nathan in copy | The project's scope (independent, non-commercial, public method and code, a portfolio project, unfunded); the two general questions still open: their on-time method, and route 9 at Barrington Dr at Post Office and SE Ireland St | |
-| Drafted December 7, 2026, not sent | `publicrecords@islandtransit.org` (Public Records Officer, Jeanie Hines) | Records request under RCW 42.56, November 19 to December 6: the log of canceled and missed trips; on-time reports; an existing CAD/AVL report of timepoint departures for November 19 to 25 only; their written on-time definition; electronic copies; a fee estimate before work starts | |
+| December 7, 2026, 20:03 UTC | `muldowney@islandtransit.org`, Nathan Schultz in copy (reply in the thread) | The project's scope (independent, non-commercial, public method and code, a portfolio project, unfunded); the two general questions still open: their on-time method, and route 9 at Barrington Dr at Post Office and SE Ireland St | None yet |
+| December 7, 2026, 20:04 UTC (new thread) | `publicrecords@islandtransit.org` (Public Records Officer, Jeanie Hines) | Records request under RCW 42.56, November 19 to December 6: the log of canceled and missed trips; on-time reports; an existing CAD/AVL report of timepoint departures for November 19 to 25 only; their written on-time definition; electronic copies; a fee estimate before work starts | None yet; the policy's first response is due within five business days, by December 14, 2026 |
 
 Asked on December 2, 2026: a few days of Island Transit's own vehicle
 location or departure records, to check our times against theirs. That is
@@ -108,8 +108,8 @@ Records Officer, Jeanie Hines (`publicrecords@islandtransit.org`,
 Requests"). The policy promises a first response within five business days;
 copies carry fees from a published schedule, so the request asks for an
 estimate first. Items 3 and 4 of the list above (their on-time method,
-route 9) are general questions and stay with Nathan. Claude drafted both
-messages; Davin decides whether to send them.
+route 9) are general questions and stay with Nathan. Davin sent the
+request and a reply to Selene on December 7 at 20:03 UTC.
 
 ## Davin's own observations
 
