@@ -48,15 +48,21 @@
     "A"
    ],
    "our_method_on_their_feed": {
-    "pool_first_date": "2026-10-09",
-    "pool_last_date": "2026-12-03",
-    "samples_pooled": 2,
+    "pool_first_date": "2026-10-14",
+    "pool_last_date": "2026-12-08",
+    "samples_pooled": 3,
     "service_dates": [
      "2026-12-02",
-     "2026-12-03"
+     "2026-12-03",
+     "2026-12-08"
     ],
     "hours": {
      "Thursday": [
+      11,
+      12,
+      13
+     ],
+     "Tuesday": [
       11,
       12,
       13
@@ -67,16 +73,16 @@
       9
      ]
     },
-    "trips_measured": 171,
-    "moments_measured": 470,
-    "moments_on_time": 347,
-    "on_time_share": 0.7383,
+    "trips_measured": 260,
+    "moments_measured": 707,
+    "moments_on_time": 517,
+    "on_time_share": 0.7313,
     "on_time_interval_95": [
-     0.6921,
-     0.7807
+     0.6965,
+     0.7647
     ],
-    "trips_reported": 190,
-    "trips_in_schedule": 190,
+    "trips_reported": 284,
+    "trips_in_schedule": 284,
     "share_in_schedule": 1.0,
     "samples": [
      {
@@ -132,6 +138,33 @@
        "40": 0.7593,
        "50": 0.7593
       }
+     },
+     {
+      "service_date": "2026-12-08",
+      "local_weekday": "Tuesday",
+      "local_hours": [
+       11,
+       12,
+       13
+      ],
+      "sample_start": "2026-12-08T19:17:30+00:00",
+      "sample_end": "2026-12-08T21:17:44+00:00",
+      "timepoints": "marked in the schedule",
+      "trips_measured": 89,
+      "moments_measured": 237,
+      "moments_on_time": 170,
+      "on_time_share": 0.7173,
+      "on_time_interval_95": [
+       0.6561,
+       0.7742
+      ],
+      "trips_reported": 94,
+      "trips_in_schedule": 94,
+      "by_stop_radius_m": {
+       "30": 0.721,
+       "40": 0.7173,
+       "50": 0.7178
+      }
      }
     ],
     "samples_skipped": [
@@ -150,11 +183,13 @@
    "island_same_hours": {
     "service_dates": [
      "2026-11-19",
+     "2026-11-24",
+     "2026-12-01",
      "2026-12-02",
      "2026-12-03"
     ],
-    "departures": 1101,
-    "recount_under_our_rule": 0.7094
+    "departures": 2102,
+    "recount_under_our_rule": 0.705
    }
   },
   {
@@ -180,15 +215,21 @@
    ],
    "island_under_their_rule": 0.665,
    "our_method_on_their_feed": {
-    "pool_first_date": "2026-10-09",
-    "pool_last_date": "2026-12-03",
-    "samples_pooled": 2,
+    "pool_first_date": "2026-10-14",
+    "pool_last_date": "2026-12-08",
+    "samples_pooled": 3,
     "service_dates": [
      "2026-12-02",
-     "2026-12-03"
+     "2026-12-03",
+     "2026-12-08"
     ],
     "hours": {
      "Thursday": [
+      11,
+      12,
+      13
+     ],
+     "Tuesday": [
       11,
       12,
       13
@@ -199,16 +240,16 @@
       9
      ]
     },
-    "trips_measured": 503,
-    "moments_measured": 2071,
-    "moments_on_time": 1708,
-    "on_time_share": 0.8247,
+    "trips_measured": 754,
+    "moments_measured": 3112,
+    "moments_on_time": 2578,
+    "on_time_share": 0.8284,
     "on_time_interval_95": [
-     0.8036,
-     0.8457
+     0.8103,
+     0.8461
     ],
-    "trips_reported": 583,
-    "trips_in_schedule": 583,
+    "trips_reported": 875,
+    "trips_in_schedule": 875,
     "share_in_schedule": 1.0,
     "samples": [
      {
@@ -264,6 +305,33 @@
        "40": 0.7953,
        "50": 0.7971
       }
+     },
+     {
+      "service_date": "2026-12-08",
+      "local_weekday": "Tuesday",
+      "local_hours": [
+       11,
+       12,
+       13
+      ],
+      "sample_start": "2026-12-08T19:17:35+00:00",
+      "sample_end": "2026-12-08T21:17:40+00:00",
+      "timepoints": "marked in the schedule",
+      "trips_measured": 251,
+      "moments_measured": 1041,
+      "moments_on_time": 870,
+      "on_time_share": 0.8357,
+      "on_time_interval_95": [
+       0.805,
+       0.8638
+      ],
+      "trips_reported": 292,
+      "trips_in_schedule": 292,
+      "by_stop_radius_m": {
+       "30": 0.8365,
+       "40": 0.8357,
+       "50": 0.8338
+      }
      }
     ],
     "samples_skipped": [
@@ -282,11 +350,13 @@
    "island_same_hours": {
     "service_dates": [
      "2026-11-19",
+     "2026-11-24",
+     "2026-12-01",
      "2026-12-02",
      "2026-12-03"
     ],
-    "departures": 1101,
-    "recount_under_our_rule": 0.7094
+    "departures": 2102,
+    "recount_under_our_rule": 0.705
    }
   }
  ]
