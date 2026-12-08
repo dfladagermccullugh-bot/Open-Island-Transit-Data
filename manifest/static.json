@@ -66,7 +66,7 @@
     "feed_version": "20260917"
    },
    "first_seen": "2026-12-05T10:15:00.787+00:00",
-   "last_seen": "2026-12-06T16:30:00.889+00:00",
+   "last_seen": "2026-12-07T10:15:00.812+00:00",
    "first_day": "2026-12-05",
    "example": {
     "release_tag": "raw-2026-12",
@@ -77,7 +77,8 @@
     35,
     36,
     37,
-    38
+    38,
+    39
    ]
   },
   "passio-9b1efa882037": {
@@ -167,6 +168,40 @@
     26
    ]
   },
+  "passio-ed534c19c305": {
+   "source": "passio",
+   "content_sha256": "ed534c19c305bf4722a8c453f4023845d5d26474b1f4f4306599f8916b160043",
+   "files": {
+    "agency.txt": "0a39bd2da09542423aa20f68783f49936254fc1396e3b59b2ccd353dce7668f2",
+    "calendar.txt": "d93ff8fbaa4ece4ebc03bba54f7511902ae5de037f22b943dbd55fdf7062c43e",
+    "routes.txt": "fb3eee683dc2d54c8a85d1a1d28ba88891e250aaeb203b99ea30ab4c9e75fd10",
+    "shapes.txt": "ae7e80dff2a7f17b98abac367c2fd5841eb84144e0ac5766f53ff81494369717",
+    "stop_times.txt": "1e0bacf9de00edc8e3a2c3c229edb37a4276eeb192ef13497565dd799db01f7b",
+    "stops.txt": "7a3f8017f326b998cea93001b2a1a4c640d1fd787750495a66f2f6d724ebf5e6",
+    "trips.txt": "85a43b18fc723c3c88f3df21874a26bcfa46bb98a6a9fb4439f43cad030425b1"
+   },
+   "feed_info": {
+    "feed_publisher_name": "Passio Technologies",
+    "feed_publisher_url": "https://passiotech.com",
+    "feed_lang": "en",
+    "feed_contact_email": "support@passiotech.com",
+    "feed_contact_url": "https://passio3.com",
+    "feed_start_date": "20261206",
+    "feed_end_date": "20270106",
+    "feed_version": "20260917"
+   },
+   "first_seen": "2026-12-07T16:30:00.676+00:00",
+   "last_seen": "2026-12-07T16:30:00.676+00:00",
+   "first_day": "2026-12-07",
+   "example": {
+    "release_tag": "raw-2026-12",
+    "file": "static-2026-12-07-passio-41.zip",
+    "sha256": "5b15624f86a43e1ed5e62e770339dbee3feb1e7ddbf0c8f589290079fcdcbb9e"
+   },
+   "downloads": [
+    41
+   ]
+  },
   "trillium-a4cf6ffeea6a": {
    "source": "trillium",
    "content_sha256": "a4cf6ffeea6a230b2047bfeb0721f5e6400c4a11d675bb399715bce696ca1d60",
@@ -208,7 +243,7 @@
     "feed_id": "islandtransit-wa-us"
    },
    "first_seen": "2026-11-19T21:24:28.069+00:00",
-   "last_seen": "2026-11-30T10:20:00.297+00:00",
+   "last_seen": "2026-12-07T10:20:00.935+00:00",
    "first_day": "2026-11-19",
    "example": {
     "release_tag": "raw-2026-11",
@@ -218,7 +253,8 @@
    "downloads": [
     2,
     10,
-    25
+    25,
+    40
    ]
   }
  },
@@ -752,6 +788,48 @@
    "missing": [],
    "version": "passio-86edda6a8de1",
    "content_sha256": "86edda6a8de1f27ae163c90456ced14e5e349fd70f5122632be8708f6c707183"
+  },
+  "39": {
+   "static_fetch_id": 39,
+   "source": "passio",
+   "day": "2026-12-07",
+   "requested_at": "2026-12-07T10:15:00.812+00:00",
+   "release_tag": "raw-2026-12",
+   "file": "static-2026-12-07-passio-39.zip",
+   "sha256": "a99e85dfab5de72b3a5b488bcf50b60017669c2ddc524d83c43b056993337086",
+   "complete": true,
+   "problems": [],
+   "missing": [],
+   "version": "passio-86edda6a8de1",
+   "content_sha256": "86edda6a8de1f27ae163c90456ced14e5e349fd70f5122632be8708f6c707183"
+  },
+  "40": {
+   "static_fetch_id": 40,
+   "source": "trillium",
+   "day": "2026-12-07",
+   "requested_at": "2026-12-07T10:20:00.935+00:00",
+   "release_tag": "raw-2026-12",
+   "file": "static-2026-12-07-trillium-40.zip",
+   "sha256": "1be99962507fc442320eab7d192a3c81a09562dc9231864e6ddb160217614cc1",
+   "complete": true,
+   "problems": [],
+   "missing": [],
+   "version": "trillium-a4cf6ffeea6a",
+   "content_sha256": "a4cf6ffeea6a230b2047bfeb0721f5e6400c4a11d675bb399715bce696ca1d60"
+  },
+  "41": {
+   "static_fetch_id": 41,
+   "source": "passio",
+   "day": "2026-12-07",
+   "requested_at": "2026-12-07T16:30:00.676+00:00",
+   "release_tag": "raw-2026-12",
+   "file": "static-2026-12-07-passio-41.zip",
+   "sha256": "5b15624f86a43e1ed5e62e770339dbee3feb1e7ddbf0c8f589290079fcdcbb9e",
+   "complete": true,
+   "problems": [],
+   "missing": [],
+   "version": "passio-ed534c19c305",
+   "content_sha256": "ed534c19c305bf4722a8c453f4023845d5d26474b1f4f4306599f8916b160043"
   }
  },
  "days": {
@@ -1006,6 +1084,38 @@
    },
    "crosswalk": "passio-86edda6a8de1__trillium-a4cf6ffeea6a",
    "timepoints": "passio-86edda6a8de1__timetable-2026-09-27-d7e09c5d"
+  },
+  "2026-12-07": {
+   "passio": {
+    "version": "passio-ed534c19c305",
+    "basis": "complete downloads that day disagreed; chosen by match to the live feed",
+    "changed_during_day": true,
+    "chosen_by": "scheduled trips seen in the live feed",
+    "candidates": [
+     {
+      "version": "passio-86edda6a8de1",
+      "scheduled_trips": 326,
+      "scheduled_trips_seen": 314,
+      "live_trip_ids": 329,
+      "live_trip_ids_in_version": 318
+     },
+     {
+      "version": "passio-ed534c19c305",
+      "scheduled_trips": 341,
+      "scheduled_trips_seen": 325,
+      "live_trip_ids": 329,
+      "live_trip_ids_in_version": 329
+     }
+    ],
+    "pin_version": "pin/0.2.0"
+   },
+   "trillium": {
+    "version": "trillium-a4cf6ffeea6a",
+    "basis": "complete download that day",
+    "changed_during_day": false
+   },
+   "crosswalk": "passio-ed534c19c305__trillium-a4cf6ffeea6a",
+   "timepoints": "passio-ed534c19c305__timetable-2026-09-27-d7e09c5d"
   }
  }
 }
