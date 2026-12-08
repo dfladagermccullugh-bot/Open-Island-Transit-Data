@@ -50,7 +50,8 @@ of the site.
 Island Transit does not publish on-time figures. We figure them out from its
 public live feed, so they are not official Island Transit figures. Island
 Transit tracks on-time performance internally with the same window that we
-use. The feed never says
+use. But it scores the bus's arrival at its main timepoints, and we score
+the departure. The feed never says
 when a bus left a stop. So we infer each departure from where the bus was
 just before and just after it passed, about 20 seconds apart.
 
@@ -80,9 +81,9 @@ Some stops are served only when a rider calls ahead. Island Transit's
 printed guide marks whole loops on the Camano routes this way, and a few
 stops on routes 411W, 4 and 412. When the bus never came near such a stop,
 nobody asked for it, so it is not counted as a scheduled departure. Route
-9's guide lists two stops in Oak Harbor that buses do not drive past.
-Island Transit says route 9 follows its published path, so we are checking
-this with them.
+9 serves two stops in Oak Harbor on every trip, but Island Transit says a
+construction detour kept buses off them for a time. Departures there during
+the detour count as untimed.
 [On-time performance](methods.qmd#on-time-performance)
 
 ## Some departures are untimed {#untimed}

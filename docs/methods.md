@@ -327,8 +327,9 @@ Beach, the Russell Rd loops, Arrowhead Rd on Camano, and Troxell Rd at
 Monkey Hill Rd on 411W and route 4. A rider calls ahead, and otherwise the
 bus goes straight on. Of the 346 skipped timepoint departures where the bus never
 came near the stop, 312 are at stops like these. The guide prints route 9's
-Barrington Dr at Post Office and SE Ireland St as regular stops, so those
-remain a question for Island Transit. These findings were measured before the path checks of section 3 (step 5)
+Barrington Dr at Post Office and SE Ireland St as regular stops. Island
+Transit says route 9 serves them on every trip, but a construction detour
+on Barrington Dr kept buses off them for a time. These findings were measured before the path checks of section 3 (step 5)
 took effect. Those checks now exclude on-request stops that nobody asked
 for, drop times that the bus never came near, and time the stops that it
 passed.
