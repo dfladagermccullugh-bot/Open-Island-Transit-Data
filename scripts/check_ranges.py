@@ -41,7 +41,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from pipeline.periods import block_interval, day_type
+from pipeline.common import weekday_or_weekend as day_type
+from pipeline.periods import block_interval
 
 START = date(2026, 11, 19)  # a Thursday, as the archive's first day
 SHAPE = {  # per day type: buses, trips per bus, mean timed departures per trip

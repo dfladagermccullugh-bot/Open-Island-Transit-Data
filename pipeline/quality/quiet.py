@@ -58,7 +58,7 @@ from datetime import datetime
 from itertools import pairwise
 from typing import Any
 
-from pipeline.common import Row
+from pipeline.common import Row, epoch_s
 from pipeline.config import PACIFIC
 from pipeline.events.infer import MAX_GAP_S
 from pipeline.events.ontime import HOUR_BANDS, classify, untimed_reason
@@ -106,10 +106,6 @@ SPELL_COLUMNS = (
 )
 
 
-def _epoch(t: datetime | None) -> float | None:
-    return t.timestamp() if t is not None else None
-
-
 class _Reports:
     """One bus's distinct reports in time order, with when the feed first
     and last listed each."""
@@ -119,7 +115,7 @@ class _Reports:
 
     def add(self, v: Row) -> None:
         t = v["vehicle_ts"].timestamp()
-        first, last = _epoch(v.get("first_requested_at")), _epoch(v.get("last_requested_at"))
+        first, last = epoch_s(v.get("first_requested_at")), epoch_s(v.get("last_requested_at"))
         r = self.rows.get(t)
         if r is None:
             self.rows[t] = [v["lat"], v["lon"], v["speed"], first, last]
@@ -201,7 +197,7 @@ def measure(
     spells: dict[tuple[str, float], dict[str, Any]] = {}
     for e in untimed:
         reason = untimed_reason(e)
-        t0 = _epoch(e["report_before"])
+        t0 = epoch_s(e["report_before"])
         cls, spell_key = "unmatched", None
         key = next(
             (
@@ -216,7 +212,7 @@ def measure(
             k0 = bus.at(t0)
             assert k0 is not None
             back = bus.times[k0 + 1] if k0 + 1 < len(bus.times) else None
-            t1 = _epoch(e["report_after"])
+            t1 = epoch_s(e["report_after"])
             if (reason == "gap" and t1 is not None and back is not None and back < t1 - 0.001) or (
                 reason == "not_reached" and back is not None and back - t0 <= MAX_GAP_S
             ):

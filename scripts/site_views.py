@@ -43,6 +43,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from pipeline.common import schedule_day
 from pipeline.config import COLLECTION_START, PACIFIC
 from pipeline.events.ontime import classify, not_requested
 
@@ -256,14 +257,6 @@ def _counts(rows: list[list[Any]]) -> dict[str, int]:
     return c
 
 
-def day_type(day: str) -> str:
-    """ "weekday", "saturday" or "sunday" for a service date."""
-    from datetime import date
-
-    w = date.fromisoformat(day).weekday()
-    return "saturday" if w == 5 else "sunday" if w == 6 else "weekday"
-
-
 # Minutes from the schedule, in one-minute bins from 5 early to 20 late; the
 # ends hold everything beyond them.
 HIST_FROM, HIST_TO = -5, 20
@@ -290,7 +283,7 @@ def route_views(stops: dict[str, list[list[Any]]], names: dict[str, str]) -> dic
             lambda: defaultdict(list)
         )
         for sid, r in items:
-            by_type[day_type(r[0])].append(r)
+            by_type[schedule_day(r[0])].append(r)
             if r[3]:
                 by_hour[int(r[3][:2])].append(r)
             groups[direction[(r[0], r[2])]][sid].append(r)

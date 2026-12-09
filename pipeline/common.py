@@ -12,7 +12,7 @@ from collections.abc import Callable, Container, Iterable, Mapping
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Any, overload
 
 from pipeline.config import REPO
 from pipeline.records import FileEntry, Manifest
@@ -40,6 +40,36 @@ def stamp() -> str:
 def code_sha() -> str | None:
     """The commit a GitHub run was started from; nothing on a local run."""
     return os.environ.get("GITHUB_SHA")
+
+
+@overload
+def epoch_s(t: datetime) -> float: ...
+@overload
+def epoch_s(t: datetime | None) -> float | None: ...
+def epoch_s(t: datetime | None) -> float | None:
+    """A time as seconds since 1970 (``datetime.timestamp``), None for None."""
+    return t.timestamp() if t is not None else None
+
+
+def from_epoch(value: int | None) -> datetime | None:
+    """Seconds since 1970, as sent in the feeds, as a UTC time; None for None."""
+    return datetime.fromtimestamp(value, UTC) if value is not None else None
+
+
+def _date(day: date | str) -> date:
+    return day if isinstance(day, date) else date.fromisoformat(day)
+
+
+def schedule_day(day: date | str) -> str:
+    """``weekday``, ``saturday`` or ``sunday``: the kind of schedule a
+    Pacific service date runs on."""
+    return {5: "saturday", 6: "sunday"}.get(_date(day).weekday(), "weekday")
+
+
+def weekday_or_weekend(day: date | str) -> str:
+    """``weekday`` or ``weekend``, by the Pacific service date: the strata of
+    the ranges in the period files."""
+    return "weekend" if _date(day).weekday() >= 5 else "weekday"
 
 
 def sha256_file(path: Path) -> str:

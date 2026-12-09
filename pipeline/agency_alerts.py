@@ -57,6 +57,7 @@ from pipeline.common import (
     code_sha,
     empty_manifest,
     file_entry,
+    from_epoch,
     load_json,
     run_order,
     save_manifest,
@@ -76,10 +77,6 @@ SPEC = Spec(
     key=_ALERTS.key,
     fields=[*_ALERTS.fields, ("passio_route_ids", pa.list_(pa.string()))],
 )
-
-
-def _epoch(value: int | None) -> datetime | None:
-    return datetime.fromtimestamp(value, UTC) if value is not None else None
 
 
 def route_map(crosswalk: Path | None) -> dict[str, list[str]]:
@@ -109,7 +106,7 @@ def short_names(crosswalk: Path | None) -> dict[str, str]:
 def _prepare(alert: Row, routes: dict[str, list[str]]) -> Row:
     out = dict(alert)
     out["active_periods"] = [
-        {"start": _epoch(s), "end": _epoch(e)} for s, e in alert["active_periods"]
+        {"start": from_epoch(s), "end": from_epoch(e)} for s, e in alert["active_periods"]
     ]
     out["passio_route_ids"] = sorted({p for r in alert["route_ids"] for p in routes.get(r, [])})
     return out

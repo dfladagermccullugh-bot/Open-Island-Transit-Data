@@ -32,7 +32,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -41,6 +41,7 @@ import pyarrow.parquet as pq
 from google.protobuf.message import DecodeError
 
 from pipeline.common import file_entry as _file_entry
+from pipeline.common import from_epoch
 from pipeline.parse.realtime import Row, parse_feed
 
 TABLES_VERSION = "tables/0.2.0"  # 0.2.0: standby rows fill missed minutes
@@ -172,10 +173,6 @@ SPECS = [
 FEEDS = sorted({s.feed for s in SPECS})
 
 
-def _epoch(value: int | None) -> datetime | None:
-    return datetime.fromtimestamp(value, UTC) if value is not None else None
-
-
 def _trip_key(row: Row) -> str:
     # Trip IDs are unique within a service day; fall back to the entity id
     # so that an update with no trip id is still kept, and visibly so.
@@ -191,10 +188,10 @@ def _prepare(spec: Spec, row: Row) -> Row:
     elif spec.feed == "tripUpdates":
         out["trip_key"] = _trip_key(row)
     for name in spec.timestamps:
-        out[name] = _epoch(row[name])
+        out[name] = from_epoch(row[name])
     if spec.name == "alerts":
         out["active_periods"] = [
-            {"start": _epoch(s), "end": _epoch(e)} for s, e in row["active_periods"]
+            {"start": from_epoch(s), "end": from_epoch(e)} for s, e in row["active_periods"]
         ]
     return {name: out.get(name) for name, _ in spec.fields}
 

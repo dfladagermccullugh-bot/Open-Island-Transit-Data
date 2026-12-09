@@ -64,7 +64,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
-from pipeline.common import DayFiles, load_json
+from pipeline.common import DayFiles, load_json, weekday_or_weekend
 from pipeline.stats import median, share
 
 PERIODS_VERSION = "periods/0.6.0"  # 0.6.0: clustered ranges, reasons by hour
@@ -203,12 +203,6 @@ def pair_interval(pairs: list[list[int]]) -> dict[str, Any] | None:
     }
 
 
-def day_type(service_date: str) -> str:
-    """``weekday`` or ``weekend``, by the Pacific calendar date (days without
-    service are outside every window)."""
-    return "weekend" if date.fromisoformat(service_date).weekday() >= 5 else "weekday"
-
-
 def _strata(blocks: dict[str, dict[Any, Any]], stratify: bool) -> tuple[dict[str, list], bool]:
     """Blocks by stratum, each stratum's blocks in key order. Kept apart only
     when every stratum has at least ``MIN_BLOCKS`` blocks."""
@@ -281,7 +275,7 @@ def interval_by_cluster(days: list[dict[str, Any]]) -> dict[str, Any] | None:
         sd = d["service_date"]
         for trip, (observed, on_time) in d["by_trip"].items():
             bus = d["trip_vehicle"].get(trip, "")
-            rows.append((sd, trip, bus, day_type(sd), observed, on_time))
+            rows.append((sd, trip, bus, weekday_or_weekend(sd), observed, on_time))
     out: dict[str, Any] = {}
     out["trip"] = block_interval(((s, t), dt, o, k) for s, t, _, dt, o, k in rows)
     out["bus_day"] = block_interval((_bus_block(s, t, b), dt, o, k) for s, t, b, dt, o, k in rows)
@@ -298,7 +292,7 @@ def by_day_type(days: list[dict[str, Any]]) -> dict[str, Any]:
     """Timed and on-time departures of the window's weekdays and weekend days."""
     out = {}
     for t in DAY_TYPES:
-        mine = [d for d in days if day_type(d["service_date"]) == t]
+        mine = [d for d in days if weekday_or_weekend(d["service_date"]) == t]
         observed = sum(d.get("observed", 0) for d in mine)
         on_time = sum(d.get("on_time", 0) for d in mine)
         out[t] = {"days": len(mine), "observed": observed, "on_time": on_time,
@@ -608,7 +602,7 @@ def weighted_block_interval(
                 key = _bus_block(sd, trip, d.get("trip_vehicle", {}).get(trip, ""))
             else:
                 key = sd
-            row = blocks[day_type(sd)].setdefault(key, np.zeros(3 * len(keys)))
+            row = blocks[weekday_or_weekend(sd)].setdefault(key, np.zeros(3 * len(keys)))
             for c, v in cells.items():
                 j = 3 * col[target[c]]
                 row[j : j + 3] += v

@@ -34,7 +34,7 @@ from typing import Any
 
 import numpy as np
 
-from pipeline.common import DayFiles
+from pipeline.common import DayFiles, schedule_day
 from pipeline.quality import quiet, roads
 
 # 0.6.2: quiet counts standby answers, roads without glitches; 0.6.1: model held
@@ -58,10 +58,6 @@ REFERENCE_BAND = "midday (9-15)"
 BUSY_BINS = ((1, 9), (10, 14), (15, 19), (20, 99))
 
 
-def day_type(d: date) -> str:
-    return {5: "saturday", 6: "sunday"}.get(d.weekday(), "weekday")
-
-
 def hour_band(hour: int) -> str:
     return next(name for name, lo, hi in HOUR_BANDS if lo <= hour < hi)
 
@@ -80,7 +76,7 @@ def collect(
         for r in trips["rows"]:
             row = dict(zip(cols, r, strict=True))
             row["service_date"] = d.isoformat()
-            row["day_type"] = day_type(d)
+            row["day_type"] = schedule_day(d)
             rows.append(row)
         used.append(d.isoformat())
     return rows, used

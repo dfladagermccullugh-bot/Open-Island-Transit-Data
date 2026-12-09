@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from pipeline.common import schedule_day
 from tests.test_golden import replay  # noqa: F401  (fixture)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -169,9 +170,9 @@ def test_route_views_add_up_to_the_day_files_and_to_the_stops(tmp_path, replay, 
 
 
 def test_day_types_follow_the_calendar(site_views):
-    assert site_views.day_type("2026-11-20") == "weekday"  # a Friday
-    assert site_views.day_type("2026-11-21") == "saturday"
-    assert site_views.day_type("2026-11-22") == "sunday"
+    assert schedule_day("2026-11-20") == "weekday"  # a Friday
+    assert schedule_day("2026-11-21") == "saturday"
+    assert schedule_day("2026-11-22") == "sunday"
 
 
 def test_the_stop_index_places_each_stop_from_the_route_map(tmp_path, replay, site_views):  # noqa: F811

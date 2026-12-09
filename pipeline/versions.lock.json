@@ -8,9 +8,10 @@
     "pipeline/tables/build.py",
     "pipeline/parse/realtime.py",
     "pipeline/tables/__main__.py::standby_info",
+    "pipeline/common.py::from_epoch",
     "constraints.txt"
    ],
-   "hash": "967ba1548d6aaae264d250a58b82bcdaf173f67d753a5487bd07152470280de1"
+   "hash": "bd8030da7b5a6a6012a910f8eae308dfec8cb7abda2edfa97962baf5dcaa78f1"
   },
   "agency-alerts": {
    "version": "agency-alerts/0.1.0",
@@ -21,9 +22,10 @@
     "pipeline/parse/realtime.py",
     "pipeline/archive/agency_alerts.py::read_file",
     "pipeline/archive/days.py::day_bounds",
+    "pipeline/common.py::from_epoch",
     "constraints.txt"
    ],
-   "hash": "189fb1a9ae41815e5d924e865dd6f9eace31db96c47110d624bd6a33681f45a0"
+   "hash": "d7cb721f3bb94a0c3cd696b3ecab61e3b2041b29b88e267de9945fd3be08a060"
   },
   "timepoints": {
    "version": "timepoints/0.2.0",
@@ -107,9 +109,10 @@
     "pipeline/gtfs/holidays.py",
     "reference/no-service-days.csv",
     "reference/timetable-times-*.csv",
+    "pipeline/common.py::epoch_s",
     "constraints.txt"
    ],
-   "hash": "9d5a69e6635c6d1dc8f0988fbb823d85c22fdd5c7ab73c4f28cf4ebacf8d49cd"
+   "hash": "7f5ebb51714019e35712dbe96927ec3dcff4261f64c8c3477f483141fdf06b6f"
   },
   "ontime": {
    "version": "ontime/0.10.0",
@@ -192,9 +195,10 @@
     "pipeline/events/infer.py::NEAR_STOP_M",
     "pipeline/events/infer.py::MAX_GAP_S",
     "reference/no-service-days.csv",
+    "pipeline/common.py::epoch_s",
     "constraints.txt"
    ],
-   "hash": "79f430d5cbfa5e37f5f138c0e7d2c545bf2afb1a1574eaf1be7b1d24f66de109"
+   "hash": "6124dc87f590880bb759ed6809c934141e15d0b6030acc52e04be1311ea4012b"
   },
   "gaps": {
    "version": "gaps/0.6.2",
@@ -208,9 +212,12 @@
     "pipeline/events/infer.py::MAX_GAP_S",
     "pipeline/events/infer.py::MAX_SPEED_MS",
     "pipeline/events/infer.py::MOVING_MS",
+    "pipeline/common.py::epoch_s",
+    "pipeline/common.py::schedule_day",
+    "pipeline/common.py::_date",
     "constraints.txt"
    ],
-   "hash": "95340f7610e9703454f4e3eb4e294d68d8684a9dd0335e31c073da5f1a5095ff"
+   "hash": "133412bd990ced5e75394116c2672c7b9b1d2b6d70057602fddf69f325002686"
   },
   "monthly": {
    "version": "monthly/0.3.0",
@@ -248,9 +255,11 @@
     "pipeline/periods.py",
     "pipeline/stats.py",
     "reference/ferry-terminals.csv",
+    "pipeline/common.py::weekday_or_weekend",
+    "pipeline/common.py::_date",
     "constraints.txt"
    ],
-   "hash": "42b95545159f98ce569736cccb08d5c7dc1b7c3b84db087da8b83e6647b5c7d5"
+   "hash": "cc0497319ee2b95e4cfa200b051378c72582ff00e9ebffdb73a967544601e793"
   },
   "compare": {
    "version": "compare/0.3.0",
@@ -294,9 +303,11 @@
     "scripts/site_views.py",
     "pipeline/events/ontime.py::classify",
     "pipeline/events/ontime.py::not_requested",
+    "pipeline/common.py::schedule_day",
+    "pipeline/common.py::_date",
     "constraints.txt"
    ],
-   "hash": "6225bccb3e8deb283350c5ed3893c8d8f444dbe0130e6a0734d3a5e363798a7b"
+   "hash": "07837af88d723beed7173455b2fd891ce9c7673466ed474e4032a3069aa35df4"
   }
  }
 }

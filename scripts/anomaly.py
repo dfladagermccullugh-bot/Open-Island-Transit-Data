@@ -106,7 +106,7 @@ class Findings:
 
 
 def day_type(d: date) -> str:
-    """As ``pipeline.quality.gaps.day_type``, without numpy."""
+    """As ``pipeline.common.schedule_day``, without the pipeline (standard library only)."""
     return {5: "saturday", 6: "sunday"}.get(d.weekday(), "weekday")
 
 

@@ -58,7 +58,7 @@ from datetime import UTC, date, datetime, timedelta
 import numpy as np
 
 from pipeline import glitch
-from pipeline.common import Row
+from pipeline.common import Row, epoch_s
 from pipeline.events import continuity, onrequest, stale
 from pipeline.events.geometry import _KX, _KY, Shape, to_xy
 from pipeline.geo import meters_between
@@ -431,10 +431,6 @@ def _pick(found: list[str]) -> str | None:
     return None
 
 
-def _epoch(dt: datetime) -> float:
-    return dt.timestamp()
-
-
 def _at(origin: datetime, seconds: int | None) -> datetime | None:
     return origin + timedelta(seconds=seconds) if seconds is not None else None
 
@@ -487,9 +483,9 @@ def infer_day(
         for v in by_trip.get(trip.trip_id, []):
             if lo <= v["vehicle_ts"] <= hi:
                 if (v["vehicle_key"], v["vehicle_ts"]) in glitches.removed:
-                    dropped[v["vehicle_key"]].add(_epoch(v["vehicle_ts"]))
+                    dropped[v["vehicle_key"]].add(epoch_s(v["vehicle_ts"]))
                     continue
-                per_vehicle[v["vehicle_key"]].setdefault(_epoch(v["vehicle_ts"]), v)
+                per_vehicle[v["vehicle_key"]].setdefault(epoch_s(v["vehicle_ts"]), v)
         vehicle_key = max(per_vehicle, key=lambda k: len(per_vehicle[k]), default=None)
         own = per_vehicle[vehicle_key] if vehicle_key else {}
         n_dropped = len(dropped.get(vehicle_key, ())) if vehicle_key else 0
@@ -564,7 +560,7 @@ def _stale_pass(
             taken[summary["vehicle_key"]].append(span)
         if summary.get("relay_vehicle_key") and summary.get("relay_from"):
             taken[summary["relay_vehicle_key"]].append(
-                (_epoch(summary["relay_from"]), _epoch(summary["relay_to"]))
+                (epoch_s(summary["relay_from"]), epoch_s(summary["relay_to"]))
             )
 
     def fit(trip: Trip, reports: list[tuple]) -> tuple[list[Row], Row, stale.Fit]:
@@ -583,7 +579,7 @@ def _stale_pass(
         buses = sorted(named.get(trip.trip_id, ()))
         if not buses or results[i][1]["problem"]:
             continue
-        lo, hi = _epoch(trip.start) - margin, _epoch(trip.end) + margin
+        lo, hi = epoch_s(trip.start) - margin, epoch_s(trip.end) + margin
         best: tuple[tuple, str, list[Row], Row, tuple[float, float]] | None = None
         outcome = "not_reporting"
         for key in buses:
@@ -598,7 +594,7 @@ def _stale_pass(
             evs, summ, f = fit(trip, free)
             failed = stale.check(f)
             span = (
-                (_epoch(summ["first_report_used"]), _epoch(summ["last_report_used"]))
+                (epoch_s(summ["first_report_used"]), epoch_s(summ["last_report_used"]))
                 if summ.get("first_report_used")
                 else None
             )
@@ -610,8 +606,8 @@ def _stale_pass(
                     stale.rivals(f, fit(other, stretch)[2])
                     for other in todo
                     if other.trip_id != trip.trip_id
-                    and _epoch(other.start) - margin <= span[1]
-                    and _epoch(other.end) + margin >= span[0]
+                    and epoch_s(other.start) - margin <= span[1]
+                    and epoch_s(other.end) + margin >= span[0]
                 ):
                     failed = "rival_trip"
             if failed is not None:
@@ -649,7 +645,7 @@ def _leaves_first_stop(trip: Trip, static: StaticData, own: dict[float, Row]) ->
     if shape is None or not placed or placed[0][0] is None:
         return None
     reports = sorted((t, v["lat"], v["lon"], v["bearing"], v["speed"]) for t, v in own.items())
-    tr = track(shape, reports, _epoch(trip.start), None)
+    tr = track(shape, reports, epoch_s(trip.start), None)
     k = bisect_left(tr.dists, placed[0][0] + STOP_RADIUS_M)
     return tr.times[k] if k < len(tr.dists) else None
 
@@ -800,7 +796,7 @@ def _trip_events(
         tr = track(
             shape,
             reports,
-            _epoch(trip.start),
+            epoch_s(trip.start),
             last_sd - STOP_RADIUS_M if last_sd is not None else None,
         )
     else:
@@ -902,7 +898,7 @@ def _nearest(
 def _times(rows: list[Row]) -> list[float]:
     """Every time already set on these stop events, as epoch seconds."""
     return [
-        _epoch(r[f"{x}_time"])
+        epoch_s(r[f"{x}_time"])
         for r in rows
         for x in ("arrival", "departure")
         if r[f"{x}_time"] is not None

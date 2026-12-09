@@ -69,7 +69,7 @@ from typing import Any
 import numpy as np
 
 from pipeline import glitch
-from pipeline.common import Row
+from pipeline.common import Row, epoch_s
 from pipeline.events.geometry import _KX, _KY, Shape, to_xy
 from pipeline.events.infer import MAX_GAP_S, MAX_SPEED_MS, MOVING_MS, NEAR_STOP_M, StaticData
 from pipeline.geo import meters_between
@@ -442,10 +442,6 @@ def doubles_back(shape: Shape) -> list[str]:
     return out
 
 
-def _epoch(t: datetime | None) -> float | None:
-    return t.timestamp() if t is not None else None
-
-
 def trip_reports(
     tracks: list[Row], vehicles: list[Row], removed: set[tuple[str, datetime]] | None = None
 ) -> dict[str, list[tuple]]:
@@ -474,11 +470,11 @@ def trip_reports(
 
     out = {}
     for tr in tracks:
-        lo, hi = _epoch(tr.get("first_report_used")), _epoch(tr.get("last_report_used"))
+        lo, hi = epoch_s(tr.get("first_report_used")), epoch_s(tr.get("last_report_used"))
         if not tr.get("reports_used") or lo is None or hi is None:
             continue
         own = window(tr["vehicle_key"], lo, hi)
-        rlo, rhi = _epoch(tr.get("relay_from")), _epoch(tr.get("relay_to"))
+        rlo, rhi = epoch_s(tr.get("relay_from")), epoch_s(tr.get("relay_to"))
         if tr.get("relay_vehicle_key") and rlo is not None and rhi is not None:
             own = [r for r in own if not rlo <= r[0] <= rhi]
             own = sorted(own + window(tr["relay_vehicle_key"], rlo, rhi))

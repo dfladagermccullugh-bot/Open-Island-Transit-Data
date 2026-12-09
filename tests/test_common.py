@@ -2,7 +2,7 @@
 
 from datetime import date, timedelta
 
-from pipeline.common import run_order
+from pipeline.common import epoch_s, from_epoch, run_order, schedule_day, weekday_or_weekend
 
 
 def d(text: str) -> date:
@@ -58,3 +58,30 @@ def test_write_csv_uses_those_cells(tmp_path):
     assert (tmp_path / "t.csv").read_text() == (
         'day,service_expected,share,note\n2026-11-26,false,0.000063,\n2026-11-27,true,0.5,"a,b"\n'
     )
+
+
+def test_the_shared_day_types_match_the_copies_they_replaced():
+    """``schedule_day`` replaced the copies in gaps.py and site_views.py,
+    ``weekday_or_weekend`` those in periods.py and invariants.py;
+    ``scripts/anomaly.py`` keeps its own (standard library only)."""
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import anomaly
+
+    for n in range(14):
+        d = date(2026, 11, 16) + timedelta(days=n)
+        old3 = {5: "saturday", 6: "sunday"}.get(d.weekday(), "weekday")
+        old2 = "weekend" if d.weekday() >= 5 else "weekday"
+        assert schedule_day(d) == schedule_day(d.isoformat()) == anomaly.day_type(d) == old3
+        assert weekday_or_weekend(d) == weekday_or_weekend(d.isoformat()) == old2
+
+
+def test_epoch_helpers_go_both_ways_and_pass_none_through():
+    from datetime import UTC, datetime
+
+    t = datetime(2026, 11, 19, 21, 24, 41, tzinfo=UTC)
+    assert epoch_s(t) == t.timestamp() == 1795123481.0
+    assert from_epoch(1795123481) == t
+    assert epoch_s(None) is None and from_epoch(None) is None

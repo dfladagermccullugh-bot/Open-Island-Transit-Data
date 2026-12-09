@@ -103,7 +103,7 @@ from pathlib import Path
 from typing import Any
 
 from pipeline.columns import ONTIME_DAILY, QUALITY_HEADLINE
-from pipeline.common import DayFiles, csv_cell, load_json, stamp
+from pipeline.common import DayFiles, csv_cell, load_json, stamp, weekday_or_weekend
 from pipeline.config import COLLECTION_START, REPO
 from pipeline.events.routes import COUNTS, WINDOW_DAYS, window_of
 from pipeline.stats import quantile, share
@@ -750,10 +750,6 @@ def check_headline_ranges(res: Result, cur: dict[str, Any], window: list[dict[st
         res.problem("I8", "headline.json: the weighted share does not follow its cells")
 
 
-def _day_type(service_date: str) -> str:
-    return "weekend" if date.fromisoformat(service_date).weekday() >= 5 else "weekday"
-
-
 def _block_counts(blocks: dict[str, set[Any]], min_blocks: int) -> tuple[dict[str, int], bool]:
     """Blocks per day type as the periods stage counts them: kept apart only
     when each type has at least ``min_blocks``."""
@@ -794,7 +790,7 @@ def check_clustered(res: Result, cur: dict[str, Any], window: list[dict[str, Any
     t = cur.get("by_day_type")
     if t is not None:
         for kind in ("weekday", "weekend"):
-            mine = [d for d in window if _day_type(d["service_date"]) == kind]
+            mine = [d for d in window if weekday_or_weekend(d["service_date"]) == kind]
             seen = sum(d["observed"] for d in mine)
             on_time = sum(d["on_time"] for d in mine)
             if t[kind] != {"days": len(mine), "observed": seen, "on_time": on_time,
@@ -813,7 +809,7 @@ def check_clustered(res: Result, cur: dict[str, Any], window: list[dict[str, Any
     buses: dict[str, set[Any]] = defaultdict(set)
     days: dict[str, set[Any]] = defaultdict(set)
     for d in window:
-        sd, kind = d["service_date"], _day_type(d["service_date"])
+        sd, kind = d["service_date"], weekday_or_weekend(d["service_date"])
         for trip, (seen, _) in d["by_trip"].items():
             if seen <= 0:
                 continue
@@ -833,7 +829,7 @@ def check_clustered(res: Result, cur: dict[str, Any], window: list[dict[str, Any
         return
     trips, buses, days = defaultdict(set), defaultdict(set), defaultdict(set)
     for d in window:
-        sd, kind = d["service_date"], _day_type(d["service_date"])
+        sd, kind = d["service_date"], weekday_or_weekend(d["service_date"])
         for trip in d["by_trip_cell"]:
             bus = d["trip_vehicle"].get(trip, "")
             trips[kind].add((sd, trip))

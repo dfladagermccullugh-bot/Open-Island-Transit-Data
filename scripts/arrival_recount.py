@@ -43,9 +43,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pipeline.release as rel
 from pipeline.common import DayFiles, load_json
+from pipeline.common import weekday_or_weekend as day_type
 from pipeline.config import COLLECTION_START
 from pipeline.events.ontime import EARLY_S, LATE_S, classify, not_requested
-from pipeline.periods import day_type
 from pipeline.stats import share
 
 RULES = ("ours", "arrival", "arrival_first_by_departure", "arrival_early_ok")
