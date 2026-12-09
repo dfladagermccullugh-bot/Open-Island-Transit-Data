@@ -92,6 +92,7 @@ python scripts/anomaly.py --data <data branch dir>   # the tiered checks (exit 4
 python scripts/replay_diff.py <baseline> <changed> [--expect-changed GLOB ...]   # what a change did
 python scripts/effect_report.py <baseline> <changed>   # before/after figures, for docs/decisions.md
 python scripts/check_versions.py  # code behind a stage changed without a version bump? (--update records)
+python scripts/check_mutants.py   # the hand-written mutants (CI runs it after pytest); a moved line must be retargeted
 python -m pipeline.invariants --data <replay>/data-branch --releases <replay>/releases --days 0   # the gate
 pytest tests/test_golden.py --update-golden   # after an intended change in output; review the diff
 python -m pipeline.datapackage --write datapackage.json   # after a change to docs/codebook.md or a schema

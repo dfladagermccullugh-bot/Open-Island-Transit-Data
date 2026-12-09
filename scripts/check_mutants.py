@@ -106,9 +106,9 @@ MUTANTS = (
            "        ok = self.limit is None or self.clock() - self.start < self.limit",
            "tests/properties/test_budget.py"),
     # Session 4 of the plan of December 4 (clustered ranges, reasons by hour).
-    Mutant("s4-day-type", "pipeline/periods.py",
-           '    return "weekend" if date.fromisoformat(service_date).weekday() >= 5 else "weekday"',
-           '    return "weekend" if date.fromisoformat(service_date).weekday() >= 6 else "weekday"',
+    Mutant("s4-day-type", "pipeline/common.py",
+           '    return "weekend" if _date(day).weekday() >= 5 else "weekday"',
+           '    return "weekend" if _date(day).weekday() >= 6 else "weekday"',
            "tests/test_periods.py"),
     Mutant("s4-drop-block", "pipeline/periods.py",
            "    blocks = {s: {k: v for k, v in b.items() if v[0] > 0} for s, b in blocks.items()}",
