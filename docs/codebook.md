@@ -86,6 +86,22 @@ lists:
 `skipped` lists days made by an older version of a stage, which cannot be
 compared. `command` is how to run the same check.
 
+`checks/sensitivity.json` holds the rule tests of Methods section 4, "How
+much the timing rules matter" (`scripts/save_sensitivity.py`). It is written
+by hand from a replay of the published inputs, not every night. It gives the
+window (`first_service_date`, `last_service_date`, `service_days`,
+`window_s`), `saved_at` and `code_sha`, and two results:
+
+- `sensitivity`, the output of `scripts/sensitivity.py`: the counts under
+  each timing rule moved one at a time (`variants`, each with its
+  `change_points` from `control`), the on-time share with every timed
+  departure moved by a clock error (`clock_shifts_s`), the interpolation
+  bounds (`interpolation_bounds`), and each day's counts (`days`);
+- `arrival_recount`, the output of `scripts/arrival_recount.py`: the
+  departures recounted under four rules (`ours`, `arrival`,
+  `arrival_first_by_departure`, `arrival_early_ok`), in total, by day type,
+  by route and by day.
+
 ### Holidays, time zones and CSV conventions
 
 `reference/no-service-days.csv`, on the main branch, lists the holidays on

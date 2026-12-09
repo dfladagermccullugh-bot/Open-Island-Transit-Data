@@ -26,6 +26,15 @@ const TILES = {
 const ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors ' +
   '&copy; <a href="https://carto.com/attributions">CARTO</a>';
+// If CARTO refuses or fails tiles (an outage, a key that no longer works),
+// the map switches to OpenStreetMap's own tiles after this many failures, so
+// the routes keep a background. OpenStreetMap has no dark style; the map
+// stays light after the switch. A watermarked tile loads like any other, so
+// only a look at the live map catches that (CLAUDE.md, map tiles).
+const FALLBACK_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const FALLBACK_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const FAILED_TILES = 4;
 // Quarto marks the dark theme on the body; the map follows it.
 const theme = () => (document.body.classList.contains("quarto-dark") ? "dark" : "light");
 const LINE = 4, LINE_BOLD = 7, CASING = 7, CASING_BOLD = 10;
@@ -226,10 +235,19 @@ export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = nul
       fit();
       let shown = theme();
       tiles = L.tileLayer(TILES[shown], {maxZoom: 18, attribution: ATTRIBUTION});
+      let failed = 0, fellBack = false;
+      tiles.on("tileerror", () => {
+        if (fellBack || ++failed < FAILED_TILES) return;
+        fellBack = true;
+        m.attributionControl.removeAttribution(ATTRIBUTION);
+        m.attributionControl.addAttribution(FALLBACK_ATTRIBUTION);
+        tiles.options.attribution = FALLBACK_ATTRIBUTION;
+        tiles.setUrl(FALLBACK_TILES);
+      });
       afterLoad(() => { if (!destroyed && styled()) tiles.addTo(m); });
       // The reader can switch themes; the map's tiles switch with the page.
       themeWatch = new MutationObserver(() => {
-        if (theme() === shown) return;
+        if (fellBack || theme() === shown) return;
         shown = theme();
         tiles.setUrl(TILES[shown]);
       });

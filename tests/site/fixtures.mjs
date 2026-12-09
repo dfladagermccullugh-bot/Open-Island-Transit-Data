@@ -7,6 +7,7 @@
 //
 //   cdn.jsdelivr.net/npm/<name>@<version>/<file>  ->  node_modules/<name>/<file>
 //   basemaps.cartocdn.com (the map's tiles)      ->  one gray pixel
+//   tile.openstreetmap.org (the fallback tiles)  ->  the same pixel
 //   the collector's status                        ->  STATUS below
 //
 // A request to any other outside address fails the test, and so does any
@@ -78,7 +79,7 @@ export const test = base.extend({
           headers: {"access-control-allow-origin": "*"},
         });
       }
-      if (url.hostname === "basemaps.cartocdn.com") {
+      if (url.hostname === "basemaps.cartocdn.com" || url.hostname === "tile.openstreetmap.org") {
         return route.fulfill({body: PIXEL, contentType: "image/png"});
       }
       if (url.hostname.endsWith(".supabase.co")) {

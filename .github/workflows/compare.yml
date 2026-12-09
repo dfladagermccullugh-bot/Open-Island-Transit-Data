@@ -102,8 +102,38 @@ jobs:
           path: samples
           retention-days: 7
 
-  publish:
+  # GitHub keeps at most one job waiting in a concurrency group: a second
+  # writer that queues behind the nightly job cancels the one already
+  # waiting. So the publish job enters the data-writer group only once no
+  # other writer is running or queued, and two hours of samples are never
+  # cancelled by the queue. After 90 minutes it goes ahead anyway.
+  wait:
     needs: sample
+    if: ${{ !cancelled() && needs.sample.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Wait until no other job writes the data branches
+        run: |
+          busy() {
+            local n=0 wf status
+            for wf in nightly.yml validators.yml reproduce.yml; do
+              for status in in_progress queued; do
+                n=$((n + $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/runs?status=$status&per_page=1" --jq .total_count)))
+              done
+            done
+            echo "$n"
+          }
+          for _ in $(seq 1 90); do
+            if [ "$(busy)" -eq 0 ]; then exit 0; fi
+            sleep 60
+          done
+          echo "other writers still busy after 90 minutes; publishing anyway"
+
+  publish:
+    needs: [sample, wait]
     # Not after a cancel: a cancelled run has no samples to keep, and its
     # code may be older than the comparisons already published.
     if: ${{ !cancelled() && needs.sample.result != 'skipped' }}

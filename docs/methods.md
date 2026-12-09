@@ -930,6 +930,76 @@ both fall inside it.
 second computation, `tests/reference_ranges.py`; the reasons, the hard limits and the adjusted share by `untimed_block`, `bounds` and `adjusted` in the same file, from `untimed`, `by_cell` and `by_trip_cell` in the on-time day
 files. The publishing rule I8 recomputes the hard limits and the adjusted share from the day files.)
 
+### How much the timing rules matter
+
+Our timing rules hold choices, such as how far past a stop a bus must be to
+count as gone. We test each choice by moving it and timing every departure
+again. We also test two things that no rule controls: the trackers' clocks,
+and the straight line we draw between two reports.
+
+Over the 19 service days through December 8, 2026, the headline was 74.22%
+on time, of 37,417 timed departures.
+
+**Each rule moved one at a time.** We rerun the whole timing of section 3
+with one rule changed and the others as they are:
+
+| Rule | Ours | Tested | On time | Change |
+|---|---|---|---|---|
+| Distance past the stop | 40 m | 30 m | 73.74% | −0.48 points |
+| Distance past the stop | 40 m | 50 m | 74.39% | +0.17 points |
+| Longest gap between reports | 120 s | 90 s | 74.25% | +0.03 points |
+| Longest gap between reports | 120 s | 180 s | 74.20% | −0.02 points |
+| Terminal circle | 100 m | 75 m | 74.21% | −0.01 points |
+| Terminal circle | 100 m | 150 m | 74.30% | +0.08 points |
+| Near-stop check | 100 m | 75 m | 74.25% | +0.03 points |
+| Near-stop check | 100 m | 150 m | 74.19% | −0.03 points |
+
+No single rule moves the share by as much as half a point. The rules move
+the untimed count more: from 3,127 to 3,514 departures, against 3,374 under
+our rules.
+
+**Clock errors.** If every tracker's clock ran fast or slow by the same
+amount, every departure would move by that amount:
+
+- 15 seconds earlier: 75.56% on time; 15 seconds later: 72.57%;
+- 30 seconds earlier: 76.80%; 30 seconds later: 70.73%.
+
+So a clock error of 15 seconds moves the share about 1.5 points. That is
+three times as much as any timing rule.
+
+**Interpolation bounds.** Each departure time is read off a straight line
+between two reports. The bus really left at some moment between those
+reports. We count the share two ways:
+
+- on time only when the whole stretch between the two reports is on time:
+  72.48%;
+- on time when any part of that stretch is on time: 75.55%.
+
+The true share of timed departures lies in that range, whatever each bus did
+between its reports. For 370 departures, the two reports could not be found
+again, so the stretch is the time plus or minus the gap between them, which
+is wider.
+
+**Island Transit's rule.** Island Transit scores arrivals at its main
+timepoints, not departures. We recount the same buses that way. A trip's
+first stop has no arrival to score, so 35,822 departures are scored instead
+of 40,791:
+
+- by arrival, with an early arrival counted as early: 69.58%;
+- the same, with each trip's first stop scored by its departure: 71.04%;
+- by arrival, with an early arrival counted as on time: 75.90%.
+
+So the way an early arrival counts matters more than any of our rules. It
+spans 6.3 points on the same buses. Island Transit's written definition
+decides which of these figures to compare with theirs.
+
+(Code: `scripts/sensitivity.py`, whose `VARIANTS` set each rule through
+`pipeline/events/params.py`; its control run must equal the published day
+files. `scripts/arrival_recount.py`, whose recount under our own rule must
+equal them too. Both results are saved in `checks/sensitivity.json` on the
+data branch by `scripts/save_sensitivity.py`. They are run by hand, not every
+night.)
+
 ### Running late and the ferry terminals
 
 The home page names what ran clearly below the system as a whole, over the

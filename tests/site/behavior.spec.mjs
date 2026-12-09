@@ -132,6 +132,30 @@ test.describe("the status pill", () => {
     });
   });
 
+  test("asks the collector at most every 5 minutes, and not while the tab is hidden", async ({page, asked}) => {
+    await page.clock.install();
+    await open(page, "ontime");
+    const askedStatus = () => asked.filter(u => new URL(u).hostname.endsWith(".supabase.co")).length;
+    const first = askedStatus();
+    expect(first).toBe(1);
+    await page.clock.fastForward("04:00");
+    expect(askedStatus()).toBe(first);
+    await page.clock.fastForward("01:30");
+    await expect.poll(askedStatus).toBe(first + 1);
+    const setHidden = hidden => page.evaluate(h => {
+      Object.defineProperty(document, "hidden", {configurable: true, get: () => h});
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
+    await setHidden(true);
+    await page.clock.fastForward("20:00");
+    expect(askedStatus()).toBe(first + 1);
+    await setHidden(false);
+    await expect.poll(askedStatus).toBe(first + 2);
+    await setHidden(true);
+    await setHidden(false);
+    expect(askedStatus()).toBe(first + 2);
+  });
+
   test("the pill's date and the footer's date are the same day", async ({page}) => {
     await open(page, "routes");
     const pill = await page.locator("#status-pill .status-date").getAttribute("data-date");
@@ -400,6 +424,17 @@ test.describe("loading", () => {
       await expect.poll(() => asked).toBeGreaterThan(0);
     });
   }
+
+  test("a tile server that refuses tiles gives way to OpenStreetMap's", async ({page, asked, problems}) => {
+    await page.route("https://basemaps.cartocdn.com/**", route => route.abort());
+    await open(page, "routes");
+    await expect.poll(() => asked.filter(u => u.startsWith("https://tile.openstreetmap.org/")).length)
+      .toBeGreaterThan(0);
+    const credit = page.locator(".leaflet-control-attribution");
+    await expect(credit).toContainText("OpenStreetMap");
+    await expect(credit).not.toContainText("CARTO");
+    expect(problems.filter(p => !/Failed to load resource/.test(p))).toEqual([]);
+  });
 
   for (const name of ["index", "routes"]) {
     test(`without stylesheets the map on ${name} keeps its size and fetches no tiles`, async ({page, asked}) => {

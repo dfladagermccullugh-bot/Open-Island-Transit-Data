@@ -429,7 +429,12 @@ export function shortDate(value) {
 // three words, and the date the figures run through (build.json). The two are
 // kept apart, as they mean different things. Checks the collector again each
 // minute while the tab is visible. Returns a function that stops it.
-export function watchStatusPill(el, through, {every = 60_000, read = liveStatus} = {}) {
+// The pill asks the collector's database at most every 5 minutes, and not
+// while the tab is hidden, so that readers of the site cannot wear down the
+// free database the collector writes to (plan of December 10, session 2).
+export const STATUS_EVERY_MS = 300_000;
+
+export function watchStatusPill(el, through, {every = STATUS_EVERY_MS, read = liveStatus} = {}) {
   const state = el.querySelector(".status-state");
   const date = el.querySelector(".status-date");
   if (date) {
@@ -443,8 +448,10 @@ export function watchStatusPill(el, through, {every = 60_000, read = liveStatus}
     if (state.textContent !== text) state.textContent = text;
   };
   let stopped = false;
+  let last = -Infinity;
   async function check() {
     if (stopped || document.hidden) return;
+    last = Date.now();
     const status = await read();
     if (stopped) return;
     const vp = Array.isArray(status) ? status.find(d => d.feed === "vehiclePositions") : null;
@@ -462,7 +469,8 @@ export function watchStatusPill(el, through, {every = 60_000, read = liveStatus}
     if (behind && !note) el.append(note = h("span", {class: "visually-hidden status-behind"}));
     if (note) note.textContent = behind ? ` (the live site has ${behind})` : "";
   }
-  const onVisible = () => { if (!document.hidden) check(); };
+  // Back in view: ask again only if the last answer is older than `every`.
+  const onVisible = () => { if (!document.hidden && Date.now() - last >= every) check(); };
   document.addEventListener("visibilitychange", onVisible);
   const timer = setInterval(check, every);
   check();
