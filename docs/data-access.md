@@ -55,7 +55,7 @@ answer, and record answers in `docs/decisions.md` first.
 | December 7, 2026, 20:03 UTC | `muldowney@islandtransit.org`, Nathan Schultz in copy (reply in the thread) | The project's scope (independent, non-commercial, public method and code, a portfolio project, unfunded); the two general questions still open: their on-time method, and route 9 at Barrington Dr at Post Office and SE Ireland St | December 8, 2026, 17:23 UTC (Nathan Schultz): Island Transit measures on-time at arrival at main timepoints; trips with no AVL data or canceled trips "are tracked based on GTFS data and cross-referenced accordingly" (how they count is unclear); route 9 serves both stops on every trip, and a construction detour on Barrington Dr caused the misses (`docs/decisions.md`, December 8) |
 | December 7, 2026, 20:04 UTC (new thread) | `publicrecords@islandtransit.org` (Public Records Officer, Jeanie Hines) | Records request under RCW 42.56, November 19 to December 6: the log of canceled and missed trips; on-time reports; an existing CAD/AVL report of timepoint departures for November 19 to 25 only; their written on-time definition; electronic copies; a fee estimate before work starts | December 8, 2026, 23:45 UTC (Jeanie Hines): acknowledged, with all four items as asked; responsive documents or a status report on or before December 22, 2026; no fee or estimate named yet |
 | December 9, 2026, 00:24 UTC (sent at Davin's request) | `schultz@islandtransit.org`, Selene Muldowney-Stratton in copy (reply in his thread) | Thanks; two one-line questions: how a trip with no AVL data counts (on time, late, or left out); the start and end dates of the Barrington Dr detour on route 9 | December 9, 2026, 18:57 UTC (Nathan Schultz): to his best understanding, trips with no AVL data are left out of their on-time figure; the detour ran November 16 to 23, 2026. Our data show buses off both stops through November 27 (`docs/decisions.md`, December 9) |
-| December 9, 2026 (drafted for Davin) | `schultz@islandtransit.org`, Selene Muldowney-Stratton in copy (reply in his thread) | One line: our data show route 9 buses still missed both stops on November 24, 25 and 27 and served them again from November 30; did the detour run through November 27? | Not sent yet |
+| December 9, 2026, about 22:50 UTC (sent at Davin's request) | `schultz@islandtransit.org`, Selene Muldowney-Stratton in copy (reply in his thread) | One line: our data show route 9 buses still missed both stops on November 24, 25 and 27 and served them again from November 30; did the detour run through November 27? | Sent December 9, 2026, about 22:50 UTC (at Davin's request); no answer yet |
 
 Asked on December 2, 2026: a few days of Island Transit's own vehicle
 location or departure records, to check our times against theirs. That is
@@ -124,8 +124,8 @@ Answers of December 9: Nathan Schultz wrote that, to his best
 understanding, trips with no AVL data are left out of their on-time
 figure, as untimed departures are left out of ours. He gave the detour's
 dates as November 16 to 23. Our data show buses off both stops through
-November 27, so a one-line follow-up asks whether the detour ran through
-November 27.
+November 27, so a one-line follow-up, sent the same evening, asks whether the detour
+ran through November 27.
 
 ## Davin's own observations
 
