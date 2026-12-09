@@ -28,7 +28,7 @@ import sys
 import traceback
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -60,7 +60,7 @@ from pipeline.gtfs.holidays import no_service, service_expected
 from pipeline.gtfs.schedule import route_names, scheduled_trips
 from pipeline.gtfs.tables import rows as gtfs_rows
 from pipeline.gtfs.timepoints import timepoint_keys
-from pipeline.gtfs.zipread import load_zip
+from pipeline.gtfs.zipread import ZipContents, load_zip
 
 TS = pa.timestamp("us", tz="UTC")
 EVENT_SCHEMA = pa.schema(
@@ -163,7 +163,23 @@ def pending(data: Path) -> list[date]:
     return sorted(out)
 
 
-def build(day: date, data: Path, raw_dir: Path, tables_dir: Path, out: Path, repo: str) -> dict:
+class DayInputs(NamedTuple):
+    """What ``infer_day`` reads for one service day, and what ``build``
+    needs again after it (``scripts/sensitivity.py`` reruns inference on
+    these)."""
+
+    passio: ZipContents
+    vehicles: list[dict]
+    pairs: set[tuple[str, str, str]]
+    named: dict[str, set[str]]
+    canceled: dict[str, str]
+    on_request: onrequest.OnRequest
+    pins: dict
+    parsed: dict
+    veh_name: str
+
+
+def day_inputs(day: date, data: Path, raw_dir: Path, tables_dir: Path, repo: str) -> DayInputs:
     d = day.isoformat()
     parsed = _load(data / "manifest" / "parsed.json")["days"][d]
     static = _load(data / "manifest" / "static.json")
@@ -209,6 +225,14 @@ def build(day: date, data: Path, raw_dir: Path, tables_dir: Path, out: Path, rep
         if u["trip_id"] and u["vehicle_id"] and str(u["trip_id"]) not in ended:
             named.setdefault(str(u["trip_id"]), set()).add(str(u["vehicle_id"]))
 
+    return DayInputs(passio, vehicles, pairs, named, canceled, on_request, pins, parsed, veh_name)
+
+
+def build(day: date, data: Path, raw_dir: Path, tables_dir: Path, out: Path, repo: str) -> dict:
+    d = day.isoformat()
+    passio, vehicles, pairs, named, canceled, on_request, pins, parsed, veh_name = day_inputs(
+        day, data, raw_dir, tables_dir, repo
+    )
     events, tracks = infer_day(
         day, passio, vehicles, pairs, named=named, canceled=set(canceled), on_request=on_request
     )
