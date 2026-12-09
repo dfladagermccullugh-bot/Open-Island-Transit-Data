@@ -17,9 +17,13 @@ import check_versions as cv  # noqa: E402
 
 @pytest.fixture
 def tree(tmp_path):
-    """A copy of the pipeline and its lock to edit."""
+    """A copy of the pipeline, its lock and the other inputs the lock names."""
     shutil.copytree(ROOT / "pipeline", tmp_path / "pipeline",
                     ignore=shutil.ignore_patterns("__pycache__"))  # fmt: skip
+    shutil.copytree(ROOT / "reference", tmp_path / "reference")
+    (tmp_path / "scripts").mkdir()
+    shutil.copy(ROOT / "scripts" / "site_views.py", tmp_path / "scripts")
+    shutil.copy(ROOT / "constraints.txt", tmp_path)
     return tmp_path
 
 
@@ -82,3 +86,49 @@ def test_the_script_runs_with_the_standard_library_only():
         capture_output=True, text=True, timeout=60,
     )  # fmt: skip
     assert done.returncode == 0, done.stdout + done.stderr
+
+
+# Files in reference/ that no stage reads: notes, the OCR of the guides (the
+# CSVs hold what the code uses) and the output of scripts/check_timepoints.py.
+NOT_INPUTS = {"README.md", "timetable-timepoints-matched.csv"}
+
+
+def test_every_reference_file_is_behind_a_stage():
+    """A reference file the pipeline reads can change a figure as surely as
+    code can (a holiday added, a pin override, a peer's definition)."""
+    covered = {
+        f for stage in lock_of(ROOT)["stages"].values() for s in stage["sources"]
+        for f in cv.expand(s)
+    }  # fmt: skip
+    every = {
+        p for p in (ROOT / "reference").rglob("*")
+        if p.is_file() and p.name not in NOT_INPUTS and not p.name.endswith(".ocr.md")
+    }  # fmt: skip
+    missing = sorted(str(p.relative_to(ROOT)) for p in every - covered)
+    assert missing == []
+
+
+def test_a_change_in_a_reference_file_without_a_bump_fails(tree):
+    path = tree / "reference" / "no-service-days.csv"
+    path.write_text(path.read_text() + "2027-12-31,New Year's Eve (test)\n")
+    stages = {p.split(":")[0] for p in cv.check(lock_of(tree), tree)}
+    assert {"events", "quality", "compare"} <= stages
+    assert "tables" not in stages
+
+
+def test_a_new_timetable_file_is_a_change(tree):
+    shutil.copy(tree / "reference" / "timetable-times-2026-12-27.csv",
+                tree / "reference" / "timetable-times-2027-03-01.csv")  # fmt: skip
+    stages = {p.split(":")[0] for p in cv.check(lock_of(tree), tree)}
+    assert {"events", "printed"} <= stages
+
+
+def test_a_library_change_reaches_every_stage(tree):
+    edit(tree / "constraints.txt", "numpy==", "numpy==0")
+    problems = cv.check(lock_of(tree), tree)
+    assert {p.split(":")[0] for p in problems} == set(lock_of(tree)["stages"])
+
+
+def test_the_site_views_are_locked(tree):
+    edit(tree / "scripts" / "site_views.py", "DAYS = 28", "DAYS = 29")
+    assert [p.split(":")[0] for p in cv.check(lock_of(tree), tree)] == ["views"]

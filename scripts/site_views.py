@@ -46,6 +46,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pipeline.config import COLLECTION_START, PACIFIC
 from pipeline.events.ontime import classify, not_requested
 
+# The views are built with the site and not kept on the data branch, so this
+# version is stamped nowhere; it is in pipeline/versions.lock.json so that a
+# change to how the views count is a deliberate one.
+VIEWS_VERSION = "views/0.1.0"
 DAYS = 28
 TRIP_DAYS = 7
 

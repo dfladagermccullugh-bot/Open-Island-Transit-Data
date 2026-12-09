@@ -13,7 +13,11 @@ reaches every stage that takes a median, and no stage would have noticed.
 sources that compute its numbers: whole modules (``pipeline/stats.py``) or
 single top-level definitions (``pipeline/common.py::csv_cell``). It stores a
 hash of their syntax tree, so comments, docstrings, formatting and the
-version line itself do not count. The check fails when
+version line itself do not count. Inputs that are not Python count by their
+bytes: a file (``reference/no-service-days.csv``, ``constraints.txt``), a
+folder ending in ``/`` (every file under it) or a glob pattern (``*``, ``?``)
+(every file it matches, so a new timetable file is a change). The check
+fails when
 
 - a stage's hash differs from the lock while its version does not: bump the
   version (and follow CLAUDE.md for a change to figures), then ``--update``;
@@ -79,9 +83,30 @@ def _named(tree: ast.Module, name: str) -> ast.AST:
     raise KeyError(name)
 
 
+def expand(source: str, root: Path = ROOT) -> list[Path]:
+    """The files a source entry covers: one file, every file under a folder
+    (``path/``) or every file a pattern matches (``path*``), sorted."""
+    path = source.partition("::")[0]
+    if path.endswith("/"):
+        return sorted(p for p in (root / path).rglob("*") if p.is_file())
+    if any(c in path for c in "*?["):
+        return sorted(p for p in root.glob(path) if p.is_file())
+    return [root / path]
+
+
 def source_hash(source: str, drop: str | None = None, root: Path = ROOT) -> str:
-    """Hash of one source entry: ``path`` or ``path::name``."""
+    """Hash of one source entry: ``path``, ``path::name``, a folder ``path/``
+    or a pattern. Python counts by its syntax tree, anything else by bytes."""
     path, _, name = source.partition("::")
+    if not path.endswith(".py"):
+        files = expand(source, root)
+        if not files:
+            raise FileNotFoundError(source)
+        h = hashlib.sha256()
+        for f in files:
+            h.update(f"{f.relative_to(root).as_posix()}\0".encode())
+            h.update(hashlib.sha256(f.read_bytes()).digest())
+        return h.hexdigest()
     tree = ast.parse((root / path).read_text(encoding="utf-8"))
     node = _named(tree, name) if name else tree
     return hashlib.sha256(ast.dump(_strip(node, drop)).encode()).hexdigest()

@@ -51,7 +51,7 @@ from pipeline.events.routes import ROUTE_COLUMNS
 from pipeline.quality.__main__ import HEADLINE
 from pipeline.tables.build import SPECS
 
-DICTIONARY_VERSION = "dictionary/0.1.10"  # 0.1.10: eight counts typed integer
+DICTIONARY_VERSION = "dictionary/0.1.11"  # 0.1.11: raw files' urlPattern has no <sha8>
 CODEBOOK = Path(__file__).resolve().parents[1] / "docs" / "codebook.md"
 SITE = "https://islandtransitdata.org/"
 
@@ -389,13 +389,14 @@ def build(repo: str = REPO, codebook: Path = CODEBOOK) -> dict[str, Any]:
             out["pathPattern"] = t.path
         if t.release:
             out["release"] = t.release
-            # Files uploaded since November 28, 2026 carry the first 8
-            # characters of their SHA-256 before the extension; files.csv
-            # gives every file's exact address.
+            # Parsed files uploaded since November 28, 2026 carry the first 8
+            # characters of their SHA-256 before the extension. Files in the
+            # raw releases keep their plain names (the archive uploads them
+            # with content_names=False; the collector's prune confirms them by
+            # that address). files.csv gives every file's exact address.
             stem, ext = t.path.rsplit(".", 1)
-            out["urlPattern"] = (
-                f"https://github.com/{repo}/releases/download/{t.release}/{stem}-<sha8>.{ext}"
-            )
+            name = t.path if t.release.startswith("raw-") else f"{stem}-<sha8>.{ext}"
+            out["urlPattern"] = f"https://github.com/{repo}/releases/download/{t.release}/{name}"
             out["addresses"] = "files.csv"
         out |= {"format": t.format, "mediatype": MEDIA[t.format], "oneRowIs": t.one_row,
                 "schema": schema(t, book)}  # fmt: skip

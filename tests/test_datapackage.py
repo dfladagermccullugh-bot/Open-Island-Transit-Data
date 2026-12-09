@@ -10,6 +10,7 @@ must be current.
 
 import csv
 import json
+import re
 from datetime import date
 from pathlib import Path
 
@@ -204,3 +205,28 @@ def test_count_columns_of_the_daily_quality_table_are_integers():
                    "untimed_skipped", "untimed_not_reached", "untimed_no_reports",
                    "untimed_past_when_first_seen", "untimed_not_near"):  # fmt: skip
         assert column in INTEGERS
+
+
+# Every file of one published day (December 8, 2026), as the live files.csv
+# lists it: parsed tables under content-addressed names, raw files under
+# their plain names.
+LIVE_FILES = ROOT / "tests" / "fixtures" / "files-2026-12-08.csv"
+
+
+def _url_regex(pattern: str) -> re.Pattern[str]:
+    wild = {"YYYY": r"\d{4}", "MM": r"\d{2}", "DD": r"\d{2}", "<sha8>": r"[0-9a-f]{8}"}
+    out, i = "", 0
+    while i < len(pattern):
+        key = next((k for k in wild if pattern.startswith(k, i)), None)
+        out += wild[key] if key else re.escape(pattern[i])
+        i += len(key) if key else 1
+    return re.compile(out)
+
+
+def test_every_published_address_matches_its_tables_url_pattern():
+    patterns = {t["name"]: _url_regex(t["urlPattern"]) for t in datapackage.build()["dailyTables"]}
+    with LIVE_FILES.open(encoding="utf-8") as f:
+        rows = [r for r in csv.DictReader(f) if r["table"] in patterns]
+    assert {r["table"] for r in rows} >= {"raw", "fetch-log", "vehicles", "stop-events"}
+    wrong = [r["url"] for r in rows if not patterns[r["table"]].fullmatch(r["url"])]
+    assert wrong == []

@@ -7,9 +7,10 @@
    "sources": [
     "pipeline/tables/build.py",
     "pipeline/parse/realtime.py",
-    "pipeline/tables/__main__.py::standby_info"
+    "pipeline/tables/__main__.py::standby_info",
+    "constraints.txt"
    ],
-   "hash": "2cb9308e62a1438aeb968244162a3f0341a9214b6cfaa7e2ecfb9a39f1439309"
+   "hash": "967ba1548d6aaae264d250a58b82bcdaf173f67d753a5487bd07152470280de1"
   },
   "agency-alerts": {
    "version": "agency-alerts/0.1.0",
@@ -19,9 +20,10 @@
     "pipeline/tables/build.py",
     "pipeline/parse/realtime.py",
     "pipeline/archive/agency_alerts.py::read_file",
-    "pipeline/archive/days.py::day_bounds"
+    "pipeline/archive/days.py::day_bounds",
+    "constraints.txt"
    ],
-   "hash": "ecccfddf6a303e06697dd950fadd1693f0463274bbedbd840fd4b7b74d262479"
+   "hash": "189fb1a9ae41815e5d924e865dd6f9eace31db96c47110d624bd6a33681f45a0"
   },
   "timepoints": {
    "version": "timepoints/0.2.0",
@@ -29,18 +31,22 @@
    "sources": [
     "pipeline/gtfs/timepoints.py",
     "pipeline/gtfs/tables.py",
-    "pipeline/gtfs/zipread.py"
+    "pipeline/gtfs/zipread.py",
+    "reference/timetable-timepoints-????-??-??.csv",
+    "reference/timetable-overrides-*.csv",
+    "constraints.txt"
    ],
-   "hash": "ed19cbcc1f92f072c170c8ce4be9f4dc67faac871639b1a7eca8d3a75eb246b3"
+   "hash": "25fd4e36b4225cbf843faca7deb8b0056be718f759bc5ce8c75afd1434a9a512"
   },
   "crosswalk": {
    "version": "crosswalk/0.2.0",
    "constant": "pipeline/gtfs/crosswalk.py::CROSSWALK_VERSION",
    "sources": [
     "pipeline/gtfs/crosswalk.py",
-    "pipeline/gtfs/schedule.py::DAYS"
+    "pipeline/gtfs/schedule.py::DAYS",
+    "constraints.txt"
    ],
-   "hash": "634e154fcb03866bb1b3d4c313efb076a0de41c500ab4bcd7d8e8cc439790008"
+   "hash": "1976e2cd455375b86abad0f8e4aabb6ff983fab51532321e5b8e09211e8cbf9d"
   },
   "map": {
    "version": "map/0.1.0",
@@ -48,9 +54,10 @@
    "sources": [
     "pipeline/gtfs/routemap.py",
     "pipeline/events/geometry.py::drop_retraced",
-    "pipeline/events/geometry.py::to_xy"
+    "pipeline/events/geometry.py::to_xy",
+    "constraints.txt"
    ],
-   "hash": "7745daf37b4e005c3bb2c95007eab6d70176ebefcf7e1818ee2dc6942e2e0aed"
+   "hash": "c3ee4240f1acb16d9c90038fa5865c69273a85cdf40fae5dc5c5693d77105818"
   },
   "printed": {
    "version": "printed/0.2.0",
@@ -59,18 +66,22 @@
     "pipeline/gtfs/printed.py",
     "pipeline/gtfs/__main__.py::write_printed_check",
     "pipeline/gtfs/schedule.py::active_services",
-    "pipeline/stats.py::share"
+    "pipeline/stats.py::share",
+    "reference/timetable-times-*.csv",
+    "constraints.txt"
    ],
-   "hash": "49b0ee335f73c64872849b3f3569172408fed31eeaecfdf821b5598b693e6d8e"
+   "hash": "db37445eb2dfedfd5d310950dab4c2204cdf53b6857761b722720c4131e9f9f7"
   },
   "pin": {
    "version": "pin/0.2.0",
    "constant": "pipeline/gtfs/versions.py::PIN_VERSION",
    "sources": [
     "pipeline/gtfs/versions.py",
-    "pipeline/gtfs/__main__.py::live_match"
+    "pipeline/gtfs/__main__.py::live_match",
+    "reference/static-pin-overrides.csv",
+    "constraints.txt"
    ],
-   "hash": "bc9e67031b19d343e47595b3abf766b3678a2aec26446d16d19233453c39bddb"
+   "hash": "356eadfb2dde09702e46d358e38d55975307c737d2b8d12b6c153aa190013367"
   },
   "events": {
    "version": "events/0.10.0",
@@ -93,9 +104,12 @@
     "pipeline/gtfs/timepoints.py::_applying",
     "pipeline/gtfs/timepoints.py::ANY_DIRECTION",
     "pipeline/canceled.py",
-    "pipeline/gtfs/holidays.py"
+    "pipeline/gtfs/holidays.py",
+    "reference/no-service-days.csv",
+    "reference/timetable-times-*.csv",
+    "constraints.txt"
    ],
-   "hash": "c2ebce09650c011aed9faf557b375bc80a941fc1f4c25104a91bbf4324795f0b"
+   "hash": "9d5a69e6635c6d1dc8f0988fbb823d85c22fdd5c7ab73c4f28cf4ebacf8d49cd"
   },
   "ontime": {
    "version": "ontime/0.10.0",
@@ -103,9 +117,10 @@
    "sources": [
     "pipeline/events/ontime.py",
     "pipeline/stats.py",
-    "pipeline/columns.py::ONTIME_DAILY"
+    "pipeline/columns.py::ONTIME_DAILY",
+    "constraints.txt"
    ],
-   "hash": "84ef05cf632484b6a9a4402e4140e950a05688a0aabfa0eb6a5b402e76d6ddc7"
+   "hash": "4ddc5e6d58fa86347d2257cafe9ceae8c5ba716bacbf0fecace32814989c07f5"
   },
   "validate": {
    "version": "validate/0.4.0",
@@ -113,9 +128,10 @@
    "sources": [
     "pipeline/events/validate.py",
     "pipeline/stats.py",
-    "pipeline/events/infer.py::STOP_RADIUS_M"
+    "pipeline/events/infer.py::STOP_RADIUS_M",
+    "constraints.txt"
    ],
-   "hash": "042c4a9532123d8d3a50502da5d55c4aad134a3b30001c2355edc3036666fdc5"
+   "hash": "77fffdec02540fca10aef443025c8508fa63150777a4b40f324bf0fe4d973f2e"
   },
   "routes": {
    "version": "routes/0.2.0",
@@ -123,18 +139,21 @@
    "sources": [
     "pipeline/events/routes.py",
     "pipeline/stats.py",
-    "pipeline/gtfs/timepoints.py::reference_of"
+    "pipeline/gtfs/timepoints.py::reference_of",
+    "constraints.txt"
    ],
-   "hash": "f7c99fbd4de3b4bb41aed4a1b65d1b90229ada168314db976d5835a2d8c1e6b2"
+   "hash": "fd41caffb09b296944c7cef254a9ef30e4692273dde9ffbf0f8ee7be624ae160"
   },
   "field": {
    "version": "field/0.3.0",
    "constant": "pipeline/events/field.py::FIELD_VERSION",
    "sources": [
     "pipeline/events/field.py",
-    "pipeline/stats.py"
+    "pipeline/stats.py",
+    "reference/field-observations.csv",
+    "constraints.txt"
    ],
-   "hash": "1c9ae40195076e09f9246adaf9ceb131a8e5ff0a544cec8d5b8e7ab71b3fbdb0"
+   "hash": "aa930339e30c52c07fc311b18af1af4d11cf04ec60828ebb5389826c69cf6585"
   },
   "quality": {
    "version": "quality/0.13.0",
@@ -171,9 +190,11 @@
     "pipeline/events/ontime.py::position",
     "pipeline/events/ontime.py::reason_counts",
     "pipeline/events/infer.py::NEAR_STOP_M",
-    "pipeline/events/infer.py::MAX_GAP_S"
+    "pipeline/events/infer.py::MAX_GAP_S",
+    "reference/no-service-days.csv",
+    "constraints.txt"
    ],
-   "hash": "a51e47f039316ce186e2459d7cd6e13b968e337007f6496530adb9f9ffcce113"
+   "hash": "79f430d5cbfa5e37f5f138c0e7d2c545bf2afb1a1574eaf1be7b1d24f66de109"
   },
   "gaps": {
    "version": "gaps/0.6.2",
@@ -186,44 +207,50 @@
     "pipeline/events/infer.py::NEAR_STOP_M",
     "pipeline/events/infer.py::MAX_GAP_S",
     "pipeline/events/infer.py::MAX_SPEED_MS",
-    "pipeline/events/infer.py::MOVING_MS"
+    "pipeline/events/infer.py::MOVING_MS",
+    "constraints.txt"
    ],
-   "hash": "d2cc9722160463b2b0c793e9d1a741e7f94f10dc87c476686a720a214dc42b7b"
+   "hash": "95340f7610e9703454f4e3eb4e294d68d8684a9dd0335e31c073da5f1a5095ff"
   },
   "monthly": {
    "version": "monthly/0.3.0",
    "constant": "pipeline/monthly.py::REPORT_VERSION",
    "sources": [
     "pipeline/monthly.py",
-    "pipeline/stats.py"
+    "pipeline/stats.py",
+    "constraints.txt"
    ],
-   "hash": "d5ed13e3175664ed65d2a20db4416e9492ae11b532ecfcbbb58e1ff48e4e8157"
+   "hash": "463294e8516726455312a7549648e5408d5f1360ae389033e242f9969f41f70e"
   },
   "format": {
    "version": "format/0.2.0",
    "constant": "pipeline/common.py::DATA_FORMAT_VERSION",
    "sources": [
     "pipeline/common.py::csv_cell",
-    "pipeline/common.py::write_csv"
+    "pipeline/common.py::write_csv",
+    "constraints.txt"
    ],
-   "hash": "88774869ecf393f53bd511fd3f6a9ca40d51b8f1e205383ac783a68baa529941"
+   "hash": "b1a531232d3927e3d6ebabd890d0985b1f1ae237d67419fe6f194aed6cb6e977"
   },
   "dictionary": {
-   "version": "dictionary/0.1.10",
+   "version": "dictionary/0.1.11",
    "constant": "pipeline/datapackage.py::DICTIONARY_VERSION",
    "sources": [
-    "pipeline/datapackage.py"
+    "pipeline/datapackage.py",
+    "constraints.txt"
    ],
-   "hash": "cdff83cf319edaa62cf7ce44167063673194733786b3c582122b35fa57b09911"
+   "hash": "962c2498e3e9cdf2fdb5f2599c4d80854d432d1504aa2bf9de0f0a3e43432501"
   },
   "periods": {
    "version": "periods/0.6.0",
    "constant": "pipeline/periods.py::PERIODS_VERSION",
    "sources": [
     "pipeline/periods.py",
-    "pipeline/stats.py"
+    "pipeline/stats.py",
+    "reference/ferry-terminals.csv",
+    "constraints.txt"
    ],
-   "hash": "24e227bee293bc8e530ed114497f60fb8710a8ee636f17617d9de942b79b48bf"
+   "hash": "42b95545159f98ce569736cccb08d5c7dc1b7c3b84db087da8b83e6647b5c7d5"
   },
   "compare": {
    "version": "compare/0.3.0",
@@ -231,17 +258,45 @@
    "sources": [
     "pipeline/compare.py",
     "pipeline/stats.py",
-    "pipeline/gtfs/holidays.py"
+    "pipeline/gtfs/holidays.py",
+    "reference/no-service-days.csv",
+    "reference/peers/",
+    "constraints.txt"
    ],
-   "hash": "8ed8f1ce750a8b518415bd961085d14c4a9be007436a32b214c803ee815ec5a8"
+   "hash": "4d98d20a01cdb3795f8c4a0fc04b3e5748f51538545bae09147825c7effb82e7"
   },
   "feedcheck": {
    "version": "feedcheck/0.1.0",
    "constant": "pipeline/feed_validation.py::VALIDATION_VERSION",
    "sources": [
-    "pipeline/feed_validation.py"
+    "pipeline/feed_validation.py",
+    "constraints.txt"
    ],
-   "hash": "1c54b0ce662ec289527c53cda021eaf582940102081bfee1ec36121e8af31db0"
+   "hash": "8eda8b7766ccfa23b17513867afbac0b1539adb8775dc348f9604057f57dace1"
+  },
+  "compare-sample": {
+   "version": "compare-sample/0.3.0",
+   "constant": "pipeline/compare_sample.py::SAMPLE_VERSION",
+   "sources": [
+    "pipeline/compare_sample.py",
+    "pipeline/compare.py::local_hours",
+    "pipeline/events/ontime.py::classify",
+    "pipeline/stats.py",
+    "reference/peers/",
+    "constraints.txt"
+   ],
+   "hash": "e79ac888e9c240444f4b7c58ee0df432cc517c8e92e241652830ac9ffb45c5f4"
+  },
+  "views": {
+   "version": "views/0.1.0",
+   "constant": "scripts/site_views.py::VIEWS_VERSION",
+   "sources": [
+    "scripts/site_views.py",
+    "pipeline/events/ontime.py::classify",
+    "pipeline/events/ontime.py::not_requested",
+    "constraints.txt"
+   ],
+   "hash": "6225bccb3e8deb283350c5ed3893c8d8f444dbe0130e6a0734d3a5e363798a7b"
   }
  }
 }

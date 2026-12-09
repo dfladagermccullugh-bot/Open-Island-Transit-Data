@@ -29,8 +29,10 @@ Each rule has a number, used in the messages and in ``docs/methods.md``:
   days without service (holidays) left out and listed.
 - I6: every day was made by the current version of each stage (read from
   ``pipeline/versions.lock.json``). Older days while the newest day is
-  current are a backlog the nightly job works off seven days at a time: a
-  note. A newest day on an old version is a problem.
+  current are a backlog the nightly job works off (each stage rebuilds
+  days, newest first, until its time budget, ``--budget-min``, is spent,
+  and leaves the rest to the next attempt): a note. A newest day on an old
+  version is a problem.
 - I7: every Pacific day from the first archived day to the last has raw
   files, parsed tables, a schedule pin, stop events, an on-time day file and
   a quality day file, and a quality day file of a service day has its
