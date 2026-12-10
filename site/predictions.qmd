@@ -180,7 +180,7 @@ viewof stopId = {
   const select = h("select", {id: "prediction-stop"},
     h("option", {value: ""}, routeId == null ? "All stops" : "All stops on this route"),
     ...stops.map(([id, s]) => h("option", {value: id}, `${s.name} (${id})`)));
-  const box = h("div", {class: "picker"}, h("label", {for: "prediction-stop", class: "picker-label"}, "Stop"), select);
+  const box = h("div", {class: "picker route-picker"}, h("label", {for: "prediction-stop", class: "picker-label"}, "Stop"), select);
   box.value = null;
   select.addEventListener("change", () => {
     box.value = select.value || null;

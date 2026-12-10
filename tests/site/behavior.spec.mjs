@@ -85,9 +85,9 @@ test.describe("the navbar and the data and docs tabs", () => {
     await open(page, "quality");
     await page.locator("nav.docs-nav a", {hasText: "Data quality"}).focus();
     await page.keyboard.press("Tab");
-    await expect(page.locator("nav.docs-nav a", {hasText: "Download data"})).toBeFocused();
+    await expect(page.locator("nav.docs-nav a", {hasText: "Predictions"})).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/data\.html$/);
+    await expect(page).toHaveURL(/predictions\.html$/);
     await expectClean(page, problems);
   });
 
