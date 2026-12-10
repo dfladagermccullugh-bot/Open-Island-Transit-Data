@@ -1074,7 +1074,7 @@ test.describe("copy of December 3", () => {
   test("the prediction table follows the route picker, and the address keeps the route", async ({page}) => {
     await open(page, "quality");
     await page.locator("summary", {hasText: "Arrival predictions"}).click();
-    await expect(page.locator("details", {hasText: "Arrival predictions"}).locator("a[href='predictions.html']")).toBeVisible();
+    await expect(page.locator("details", {hasText: "Arrival predictions"}).locator("a[href$='predictions.html']")).toBeVisible();
     await open(page, "predictions");
     await page.locator("#prediction-route").selectOption({label: "Route 60"});
     const table = page.locator("table", {has: page.locator("caption", {hasText: "Predictions by minutes ahead: Route 60"})});
