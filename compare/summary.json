@@ -48,13 +48,14 @@
     "A"
    ],
    "our_method_on_their_feed": {
-    "pool_first_date": "2026-10-14",
-    "pool_last_date": "2026-12-08",
-    "samples_pooled": 3,
+    "pool_first_date": "2026-10-16",
+    "pool_last_date": "2026-12-10",
+    "samples_pooled": 4,
     "service_dates": [
      "2026-12-02",
      "2026-12-03",
-     "2026-12-08"
+     "2026-12-08",
+     "2026-12-10"
     ],
     "hours": {
      "Thursday": [
@@ -73,16 +74,16 @@
       9
      ]
     },
-    "trips_measured": 260,
-    "moments_measured": 707,
-    "moments_on_time": 517,
-    "on_time_share": 0.7313,
+    "trips_measured": 351,
+    "moments_measured": 947,
+    "moments_on_time": 687,
+    "on_time_share": 0.7254,
     "on_time_interval_95": [
-     0.6965,
-     0.7647
+     0.693,
+     0.7547
     ],
-    "trips_reported": 284,
-    "trips_in_schedule": 284,
+    "trips_reported": 379,
+    "trips_in_schedule": 379,
     "share_in_schedule": 1.0,
     "samples": [
      {
@@ -165,6 +166,33 @@
        "40": 0.7173,
        "50": 0.7178
       }
+     },
+     {
+      "service_date": "2026-12-10",
+      "local_weekday": "Thursday",
+      "local_hours": [
+       11,
+       12,
+       13
+      ],
+      "sample_start": "2026-12-10T19:17:27+00:00",
+      "sample_end": "2026-12-10T21:17:41+00:00",
+      "timepoints": "marked in the schedule",
+      "trips_measured": 91,
+      "moments_measured": 240,
+      "moments_on_time": 170,
+      "on_time_share": 0.7083,
+      "on_time_interval_95": [
+       0.652,
+       0.7671
+      ],
+      "trips_reported": 95,
+      "trips_in_schedule": 95,
+      "by_stop_radius_m": {
+       "30": 0.6933,
+       "40": 0.7083,
+       "50": 0.7012
+      }
      }
     ],
     "samples_skipped": [
@@ -187,10 +215,11 @@
      "2026-12-01",
      "2026-12-02",
      "2026-12-03",
-     "2026-12-08"
+     "2026-12-08",
+     "2026-12-09"
     ],
-    "departures": 2611,
-    "recount_under_our_rule": 0.7116
+    "departures": 3129,
+    "recount_under_our_rule": 0.7133
    }
   },
   {
@@ -216,13 +245,14 @@
    ],
    "island_under_their_rule": 0.6628,
    "our_method_on_their_feed": {
-    "pool_first_date": "2026-10-14",
-    "pool_last_date": "2026-12-08",
-    "samples_pooled": 3,
+    "pool_first_date": "2026-10-16",
+    "pool_last_date": "2026-12-10",
+    "samples_pooled": 4,
     "service_dates": [
      "2026-12-02",
      "2026-12-03",
-     "2026-12-08"
+     "2026-12-08",
+     "2026-12-10"
     ],
     "hours": {
      "Thursday": [
@@ -241,16 +271,16 @@
       9
      ]
     },
-    "trips_measured": 754,
-    "moments_measured": 3112,
-    "moments_on_time": 2578,
-    "on_time_share": 0.8284,
+    "trips_measured": 1003,
+    "moments_measured": 4132,
+    "moments_on_time": 3426,
+    "on_time_share": 0.8291,
     "on_time_interval_95": [
-     0.8103,
-     0.8461
+     0.8134,
+     0.8441
     ],
-    "trips_reported": 875,
-    "trips_in_schedule": 875,
+    "trips_reported": 1171,
+    "trips_in_schedule": 1171,
     "share_in_schedule": 1.0,
     "samples": [
      {
@@ -333,6 +363,33 @@
        "40": 0.8357,
        "50": 0.8338
       }
+     },
+     {
+      "service_date": "2026-12-10",
+      "local_weekday": "Thursday",
+      "local_hours": [
+       11,
+       12,
+       13
+      ],
+      "sample_start": "2026-12-10T19:17:29+00:00",
+      "sample_end": "2026-12-10T21:17:30+00:00",
+      "timepoints": "marked in the schedule",
+      "trips_measured": 249,
+      "moments_measured": 1020,
+      "moments_on_time": 848,
+      "on_time_share": 0.8314,
+      "on_time_interval_95": [
+       0.8029,
+       0.8608
+      ],
+      "trips_reported": 296,
+      "trips_in_schedule": 296,
+      "by_stop_radius_m": {
+       "30": 0.8271,
+       "40": 0.8314,
+       "50": 0.8304
+      }
      }
     ],
     "samples_skipped": [
@@ -355,10 +412,11 @@
      "2026-12-01",
      "2026-12-02",
      "2026-12-03",
-     "2026-12-08"
+     "2026-12-08",
+     "2026-12-09"
     ],
-    "departures": 2611,
-    "recount_under_our_rule": 0.7116
+    "departures": 3129,
+    "recount_under_our_rule": 0.7133
    }
   }
  ]
