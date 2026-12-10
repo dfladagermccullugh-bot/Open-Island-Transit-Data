@@ -127,6 +127,14 @@ Found while writing them: two reasons swapped between two hours keep every
 count of the day file right, so no check of the day file alone can see it.
 The recount from the stop events (I11) does, and a test shows it.
 
+## Prediction accuracy (session 4 of the December 10 plan)
+
+| Rule | Test | Mutant |
+|---|---|---|
+| A prediction equal to the actual time misses by 0, and counts as within 1 minute | `test_predictions_props.py` | `s5-prediction-sign` |
+| Moving every prediction later by k seconds moves the median error by k the other way | `test_predictions_props.py` | `s5-prediction-sign` |
+| The gate finds a histogram that does not hold every scored prediction (I3) | `test_predictions.py` | `s5-prediction-gate` |
+
 ## What the properties found
 
 - **December 2, 2026, the zip reader** (`pipeline/gtfs/zipread.py`). The new

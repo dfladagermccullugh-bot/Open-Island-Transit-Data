@@ -21,7 +21,7 @@ each minute from 1 to 60 minutes before the bus left.
 ```{ojs}
 //| echo: false
 //| output: false
-import {json, pct, count, unit, longDate, clock12, emptyNote, guard, stats, h, routeTitle, routeOrder} from "./lib.js"
+import {json, count, unit, longDate, clock12, emptyNote, guard, stats, h, routeTitle, routeOrder} from "./lib.js"
 import {makeCharts} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -40,7 +40,9 @@ laterMin = s => s == null ? null : s / 60
 routeName = r => routeTitle(r) || "Route"
 num1 = v => v == null ? "–" : (Math.round(v * 10) / 10).toFixed(1)
 FOCUS = "3-5"  // the band of the figures at the top
-how = html`<p class="how-measured"><a href="methods.html#prediction-accuracy">How we measure predictions</a></p>`
+// Whole percents. lib.js pct adds a digit near the on-time bands' edges
+// (60% and 80%), which mean nothing for these shares.
+pct = (x, digits = 0) => x == null || Number.isNaN(x) ? "–" : `${(100 * x).toFixed(digits)}%`
 ```
 
 ::: {.slot-stats}
@@ -293,7 +295,4 @@ guard(() => {
 ```
 :::
 
-```{ojs}
-//| echo: false
-how
-```
+[How we measure predictions](methods.qmd#prediction-accuracy){.how-measured}
