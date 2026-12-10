@@ -22,7 +22,7 @@ toc-location: left
 ```{ojs}
 //| echo: false
 //| output: false
-import {csv, json, pct, num, count, unit, longDate, isoDate, plural, h, reasonBars} from "./lib.js"
+import {csv, json, pct, num, count, unit, longDate, shortDate, isoDate, plural, h, reasonBars} from "./lib.js"
 head = json("data/ontime/headline.json")
 fc = json("data/ontime/field-check.json")
 import {d3} from "./vendor/plot-0.6.11/plot.js"
@@ -150,6 +150,45 @@ wider = (g, trip) => {
   return html`<ul class="limits-list">${chance}${adjusted}${bounds}</ul>`;
 }
 ```
+
+### How the uncertainty adds up {#budget}
+
+Each kind of error is measured on its own. The rows are not added together:
+they measure different things, and some cover a different set of days.
+
+::: {.slot-budget}
+```{ojs}
+//| echo: false
+{
+  const b = hc?.error_budget;
+  if (!b) return html`<p class="empty">This table appears once the nightly run has written it.</p>`;
+  const s = b.sources;
+  const days = w => !w ? "–" : w.first_service_date === w.last_service_date
+    ? shortDate(w.first_service_date) : `${shortDate(w.first_service_date)}–${shortDate(w.last_service_date)}`;
+  // The headline's own days: the coverage row is counted over them.
+  const own = s.coverage?.window ?? {first_service_date: head.first_service_date, last_service_date: head.last_service_date};
+  const rows = [
+    ["Chance", "Which trips ran", s.sampling && range(s.sampling), own],
+    ["Untimed departures", "No time recorded", s.nonresponse && `${range(s.nonresponse)} of scheduled`, own],
+    ["Measurement", "Clocks and straight lines", s.measurement && range(s.measurement), s.measurement?.window],
+    ["Our timing rules", `${s.specification ? count(s.specification.rules_tested) : "Several"} rule settings`, s.specification && range(s.specification), s.specification?.window],
+    ["Island Transit's rule", "Arrivals, three readings", s.specification && range(s.specification.arrival), s.specification?.window],
+    ["Coverage", "Trips never seen", s.coverage && `${count(s.coverage.trips_not_seen)} of ${count(s.coverage.trips_scheduled)} trips`, s.coverage?.window],
+    ["Processing", "Days rebuilt from raw", s.processing && `${count(s.processing.days_compared)} days, ${s.processing.all_identical ? "all identical" : "not all identical"}`, s.processing && {first_service_date: s.processing.rebuilt_on, last_service_date: s.processing.rebuilt_on}],
+  ];
+  const notes = [
+    s.measurement && `If every tracker's clock were 15 seconds off, the share would move to ${range(s.measurement.clock_15s)}.`,
+    s.coverage && `${count(s.coverage.on_request_excluded)} on-request departures are excluded and reported separately. The feed marked ${s.coverage.canceled_in_feed === 0 ? "no trip" : plural(s.coverage.canceled_in_feed, "trip")} as canceled.`,
+  ].filter(Boolean);
+  return html`<p>Timed departures that left on time: <strong>${pct(b.headline, 1)}</strong>.</p>
+    <div class="table-responsive"><table class="table budget-table">
+      <thead><tr><th scope="col">Source of error</th><th scope="col">What it covers</th><th scope="col">On-time share or count</th><th scope="col">Days</th></tr></thead>
+      <tbody>${rows.map(([name, what, result, w]) => html`<tr><th scope="row">${name}</th><td>${what}</td><td class="num">${result ?? "Not measured yet"}</td><td>${result ? days(w) : "–"}</td></tr>`)}</tbody>
+    </table></div>
+    ${notes.length ? html`<ul class="limits-list">${notes.map(n => html`<li>${n}</li>`)}</ul>` : ""}`;
+}
+```
+:::
 
 [How sure we are](methods.qmd#how-sure-we-are)
 

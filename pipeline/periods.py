@@ -64,10 +64,11 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
+from pipeline import error_budget
 from pipeline.common import DayFiles, load_json, weekday_or_weekend
 from pipeline.stats import median, share
 
-PERIODS_VERSION = "periods/0.6.0"  # 0.6.0: clustered ranges, reasons by hour
+PERIODS_VERSION = "periods/0.7.0"  # 0.7.0: the error budget; 0.6.0: clustered ranges
 WINDOW = 28  # service days
 MIN_PREVIOUS = 14  # service days before a "previous window" is shown
 COUNTS = ("scheduled", "observed", "on_time", "early", "late")
@@ -338,8 +339,14 @@ def _partial(key: str, grain: str, first: date, last: date) -> bool:
 
 
 def headline(
-    days: list[dict[str, Any]], raw_days: dict[str, Any] | None = None
+    days: list[dict[str, Any]],
+    raw_days: dict[str, Any] | None = None,
+    quality: list[dict[str, Any]] | None = None,
+    checks: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
+    """``quality``: the quality day files; ``checks``: ``sensitivity``,
+    ``field`` and ``reproduce``, the files of those names on the data branch
+    (``read_checks``), for the error budget."""
     service = [d for d in days if _service(d)]
     if not service:
         return None
@@ -351,6 +358,10 @@ def headline(
     now["untimed"] = untimed_block(window)
     now["bounds"] = bounds(now)
     now["adjusted"] = adjusted(window)
+    c = checks or {}
+    now["error_budget"] = error_budget.build(
+        now, window, quality or [], c.get("sensitivity"), c.get("field"), c.get("reproduce")
+    )
     prev = ontime_block(before, _day_devs) if len(before) >= MIN_PREVIOUS else None
     change = None
     if prev and now["on_time_share_of_observed"] is not None and prev["on_time_share_of_observed"]:
@@ -1025,12 +1036,21 @@ def _dump(path: Path, obj: Any) -> None:
     path.write_text(json.dumps(obj, indent=1) + "\n", encoding="utf-8")
 
 
+def read_checks(data: Path) -> dict[str, Any]:
+    """The files the error budget reads, or None for each that is missing."""
+    return {
+        "sensitivity": load_json(data / "checks" / "sensitivity.json"),
+        "field": load_json(data / "ontime" / "field-check.json"),
+        "reproduce": load_json(data / "checks" / "reproduce.json"),
+    }
+
+
 def write(data: Path) -> dict[str, int]:
     ontime_days = DayFiles(data / "ontime" / "days").all()
     quality_days = DayFiles(data / "quality" / "days").all()
     if ontime_days:
         raw = (load_json(data / "manifest" / "raw.json") or {}).get("days", {})
-        head = headline(ontime_days, raw)
+        head = headline(ontime_days, raw, quality_days, read_checks(data))
         if head is not None:
             _dump(data / "ontime" / "headline.json", head)
         high = highlights(ontime_days)

@@ -819,8 +819,26 @@ up to 28 days.
 | `current.untimed` | The untimed scheduled departures, pooled over the window (below) |
 | `current.bounds` | The worst-case range of the on-time share of scheduled departures (below) |
 | `current.adjusted` | The on-time share of scheduled departures, adjusted for untimed departures (below) |
+| `current.error_budget` | Six sources of error, side by side and never added (below). Since `periods/0.7.0` |
 | `spark` | One point per day of the window |
 | `since` | The whole archive, for the line under the headline (below) |
+
+`current.error_budget` has `headline` (the on-time share of timed
+departures), `note`, and `sources`, one entry per source of error, each null
+when its input is missing:
+
+| Source | Fields |
+|---|---|
+| `sampling` | `low` and `high`, spanning the trip, bus-day and day 95% ranges; `design_effect_max`; `ranges` (each level's `low`, `high`, `design_effect`) |
+| `nonresponse` | `low` and `high`, the hard limits; `base` is `scheduled`, as they are shares of scheduled departures; `untimed`, `by_reason`; `adjusted` (the weighted share, when shown) |
+| `measurement` | `low` and `high`, the interpolation bounds; `clock_15s` and `clock_30s` (the share with every timed departure moved that much later, `low`, or earlier, `high`); `field_check` (`n`, `mae_s`, `bias_s` from `ontime/field-check.json`); `window` |
+| `specification` | `low` and `high` over the timing rule variants, `rules_tested`; `arrival` (`low`, `high`, `by_rule`: Island Transit's arrival rule under three readings); `window` |
+| `coverage` | Over the headline's window: `trips_scheduled`, `trips_not_seen`, `on_request_excluded`, `canceled_in_feed`, `canceled_departures_excluded`, `window` |
+| `processing` | The last weekly rebuild from raw (`checks/reproduce.json`): `rebuilt_on`, `days_compared`, `all_identical` |
+
+`measurement` and `specification` come from `checks/sensitivity.json`, which
+is run by hand; their `window` gives its days. A `window` has
+`first_service_date`, `last_service_date` and `service_days`.
 
 `current.untimed` has `departures`, `by_reason`, `by_position` and
 `reason_names`, a plain name for each reason. `by_position` gives, for each

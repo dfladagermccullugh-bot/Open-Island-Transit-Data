@@ -108,9 +108,9 @@ from pipeline.config import COLLECTION_START, REPO
 from pipeline.events.routes import COUNTS, WINDOW_DAYS, window_of
 from pipeline.stats import quantile, share
 
-# 0.4.0: clustered ranges, reasons by hour, trip_vehicle (I2, I8, I11);
+# 0.5.0: the error budget (I8); 0.4.0: clustered ranges, reasons by hour, trip_vehicle;
 # 0.3.0: nearest_relay is a relay source (I10); 0.2.0: statuses not_near and on_request
-GATE_VERSION = "gate/0.4.0"
+GATE_VERSION = "gate/0.5.0"
 LOCK = Path(__file__).with_name("versions.lock.json")
 TOLERANCE_S = 30.0  # I10: a report may time one trip's end and the next one's start
 # I10: timed by a relay vehicle (nearest_relay since gate/0.3.0)
@@ -556,6 +556,7 @@ def check_periods(
             res.problem("I8", "headline.json: counts are not the sum of its days")
         check_block(res, "headline.json current", head["current"], extra_shares=True)
         check_headline_ranges(res, head["current"], want)
+    check_error_budget(res, data, ontime, quality)
     check_highlights(res, data, ontime, head)
     if periods is not None:
         grains = periods["grains"]
@@ -591,6 +592,105 @@ def check_periods(
                     if "numerator" in m and m["value"] != share(m["numerator"], m["denominator"]):
                         res.problem("I8", f"quality periods {grain} {row['period']} {name}: "
                                     "value does not follow its counts")  # fmt: skip
+
+
+BUDGET_SOURCES = (
+    "sampling",
+    "nonresponse",
+    "measurement",
+    "specification",
+    "coverage",
+    "processing",
+)
+
+
+def check_error_budget(
+    res: Result, data: Path, ontime: list[dict[str, Any]], quality: list[dict[str, Any]]
+) -> None:
+    """I8, since ``periods/0.7.0``: the headline's error budget follows its
+    sources, each recomputed here: the ranges from the headline's own
+    blocks, the coverage counts from the day files of its window, the rule
+    tests from ``checks/sensitivity.json`` and the rebuild from
+    ``checks/reproduce.json``. A source is null exactly when its input is
+    missing. A headline without a budget (older versions) is not checked."""
+    head = load_json(data / "ontime" / "headline.json")
+    if not head or "error_budget" not in head["current"]:
+        return
+    cur = head["current"]
+    src = cur["error_budget"]["sources"]
+    first, last = head["first_service_date"], head["last_service_date"]
+    window = [
+        d for d in ontime if d.get("service_expected", True) and first <= d["service_date"] <= last
+    ]
+    dates = {d["service_date"] for d in window}
+    want: dict[str, dict[str, Any]] = {}
+    ranges = [
+        r
+        for k, r in (cur.get("interval_by_cluster") or {}).items()
+        if k in ("trip", "bus_day", "day") and r
+    ]
+    if ranges:
+        want["sampling"] = {
+            "low": min(r["low"] for r in ranges),
+            "high": max(r["high"] for r in ranges),
+        }
+    if cur.get("bounds") and cur.get("untimed"):
+        want["nonresponse"] = {
+            "low": cur["bounds"]["low"],
+            "high": cur["bounds"]["high"],
+            "untimed": cur["untimed"]["departures"],
+        }
+    if window:
+        cov = [q["coverage"] for q in quality if q["service_date"] in dates and q.get("coverage")]
+        want["coverage"] = {
+            "trips_scheduled": sum(c["scheduled_trips"] for c in cov),
+            "trips_not_seen": sum(
+                c["scheduled_trips"] - c["observed_scheduled_trips"] for c in cov
+            ),
+            "on_request_excluded": sum(
+                (d.get("on_request") or {}).get("timepoint_events_left_out", 0) for d in window
+            ),
+            "canceled_in_feed": sum(
+                len((d.get("canceled") or {}).get("trip_ids", [])) for d in window
+            ),
+        }
+    sens = load_json(data / "checks" / "sensitivity.json")
+    if sens:
+        ib = sens["sensitivity"]["interpolation_bounds"]
+        variants = [v["on_time_share"] for v in sens["sensitivity"]["variants"].values()]
+        arrival = [
+            v["on_time_share"] for k, v in sens["arrival_recount"]["rules"].items() if k != "ours"
+        ]
+        want["measurement"] = {"low": ib["low_share"], "high": ib["high_share"]}
+        want["specification"] = {
+            "low": min(variants),
+            "high": max(variants),
+            "rules_tested": len(variants),
+        }
+        if (src.get("specification") or {}).get("arrival", {}).get("low") != min(arrival):
+            res.problem(
+                "I8", "headline.json: error budget specification arrival does not follow its source"
+            )
+    rebuild = load_json(data / "checks" / "reproduce.json")
+    if rebuild and rebuild.get("ran_at"):
+        want["processing"] = {
+            "rebuilt_on": rebuild["ran_at"][:10],
+            "all_identical": rebuild.get("all_identical"),
+        }
+    for where in BUDGET_SOURCES:
+        got = src.get(where)
+        if (got is None) != (where not in want):
+            res.problem(
+                "I8",
+                f"headline.json: error budget {where} is "
+                f"{'missing' if got is None else 'there without its input'}",
+            )
+            continue
+        for key, value in want.get(where, {}).items():
+            if got[key] != value:
+                res.problem(
+                    "I8", f"headline.json: error budget {where} {key} does not follow its source"
+                )
 
 
 def check_highlights(

@@ -858,6 +858,37 @@ test.describe("what this data can and can't tell you", () => {
     await expect(list).not.toContainText("somewhat wider");
   });
 
+  test("sets the sources of error side by side, never added", async ({page, problems}) => {
+    await useScenario(page, "error-budget");
+    await open(page, "limits");
+    await expectClean(page, problems);
+    const budget = page.locator("#budget");
+    await expect(budget).toContainText("The rows are not added together");
+    await expect(budget).toContainText("Timed departures that left on time: 74.2%.");
+    const rows = budget.locator(".budget-table tbody tr");
+    await expect(rows).toHaveCount(7);
+    const cells = async i => (await rows.nth(i).locator("th, td").allInnerTexts()).map(t => t.trim());
+    expect(await cells(0)).toEqual(["Chance", "Which trips ran", "72.4%–76.1%", "Nov 19–Dec 8"]);
+    expect(await cells(1)).toEqual(["Untimed departures", "No time recorded", "68.1%–76.3% of scheduled", "Nov 19–Dec 8"]);
+    expect(await cells(3)).toEqual(["Our timing rules", "9 rule settings", "73.7%–74.4%", "Nov 19–Dec 8"]);
+    expect(await cells(4)).toEqual(["Island Transit's rule", "Arrivals, three readings", "69.6%–75.9%", "Nov 19–Dec 8"]);
+    expect(await cells(5)).toEqual(["Coverage", "Trips never seen", "167 of 5,251 trips", "Nov 19–Dec 8"]);
+    expect(await cells(6)).toEqual(["Processing", "Days rebuilt from raw", "3 days, all identical", "Dec 6"]);
+    await expect(budget).toContainText("If every tracker's clock were 15 seconds off, the share would move to 72.6%–75.6%.");
+    await expect(budget).toContainText("773 on-request departures are excluded and reported separately. The feed marked no trip as canceled.");
+    // Every cell of the table is short: a label, not a sentence.
+    for (const text of await budget.locator(".budget-table td").allInnerTexts()) {
+      expect(text.trim().split(/\s+/).length, text).toBeLessThanOrEqual(5);
+    }
+  });
+
+  test("says when the error budget is not published yet", async ({page, problems}) => {
+    await open(page, "limits");
+    await expectClean(page, problems);
+    await expect(page.locator("#budget .empty")).toHaveText("This table appears once the nightly run has written it.");
+    await expect(page.locator("#budget table")).toHaveCount(0);
+  });
+
   test("says so when the printed timetable check is not published yet", async ({page, problems}) => {
     await useScenario(page, "before-printed");
     await open(page, "limits");

@@ -564,3 +564,69 @@ def test_i11_sees_two_reasons_swapped_between_hours():
     assert res.problems == []  # every count still adds up
     inv.recount(res, d, events)
     assert any("untimed.by_hour" in p for p in res.problems)
+
+
+def test_the_headline_carries_the_error_budget_from_the_data_branch(tmp_path):
+    """Session 3 of the December 10 plan: periods.write reads the rule tests,
+    the field check and the weekly rebuild from the data branch and adds the
+    error budget; a missing file leaves its source empty."""
+    for sub in ("ontime/days", "quality/days", "checks"):
+        (tmp_path / sub).mkdir(parents=True)
+    for d in run_of(3):
+        (tmp_path / "ontime" / "days" / f"{d['service_date']}.json").write_text(json.dumps(d))
+        q = {"service_date": d["service_date"],
+             "coverage": {"scheduled_trips": 4, "observed_scheduled_trips": 3}}  # fmt: skip
+        (tmp_path / "quality" / "days" / f"{d['service_date']}.json").write_text(json.dumps(q))
+    (tmp_path / "checks" / "reproduce.json").write_text(
+        json.dumps(
+            {"ran_at": "2026-11-08T13:29:00+00:00", "days_compared": 3, "all_identical": True}
+        )
+    )
+    periods.write(tmp_path)
+    head = json.loads((tmp_path / "ontime" / "headline.json").read_text())
+    assert head["periods_version"] == "periods/0.7.0"
+    budget = head["current"]["error_budget"]
+    assert budget["sources"]["coverage"]["trips_not_seen"] == 3
+    assert budget["sources"]["processing"]["rebuilt_on"] == "2026-11-08"
+    assert budget["sources"]["measurement"] is None  # no checks/sensitivity.json
+
+
+def _budget_branch(tmp_path):
+    for sub in ("ontime/days", "quality/days", "checks"):
+        (tmp_path / sub).mkdir(parents=True)
+    days = run_of(3)
+    quality = []
+    for d in days:
+        (tmp_path / "ontime" / "days" / f"{d['service_date']}.json").write_text(json.dumps(d))
+        q = {"service_date": d["service_date"],
+             "coverage": {"scheduled_trips": 4, "observed_scheduled_trips": 3}}  # fmt: skip
+        quality.append(q)
+        (tmp_path / "quality" / "days" / f"{d['service_date']}.json").write_text(json.dumps(q))
+    sens = json.loads((GOLDEN.parents[1] / "fixtures" / "sensitivity-2026-12-08.json").read_text())
+    (tmp_path / "checks" / "sensitivity.json").write_text(json.dumps(sens))
+    periods.write(tmp_path)
+    return days, quality
+
+
+def _i8(tmp_path, days, quality):
+    res = inv.Result()
+    inv.check_error_budget(res, tmp_path, days, quality)
+    return [p for p in res.problems if "error budget" in p]
+
+
+def test_the_gate_recomputes_the_error_budget(tmp_path):
+    days, quality = _budget_branch(tmp_path)
+    assert _i8(tmp_path, days, quality) == []
+    path = tmp_path / "ontime" / "headline.json"
+    head = json.loads(path.read_text())
+    for where, value in (("coverage", "trips_not_seen"), ("specification", "low"),
+                         ("measurement", "high")):  # fmt: skip
+        bad = json.loads(json.dumps(head))
+        bad["current"]["error_budget"]["sources"][where][value] = 0.123
+        path.write_text(json.dumps(bad))
+        assert _i8(tmp_path, days, quality) == [f"I8 headline.json: error budget {where} {value} "
+                                                "does not follow its source"]  # fmt: skip
+    # A headline written before periods/0.7.0 has no budget: nothing to check.
+    del head["current"]["error_budget"]
+    path.write_text(json.dumps(head))
+    assert _i8(tmp_path, days, quality) == []

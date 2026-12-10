@@ -1000,6 +1000,36 @@ equal them too. Both results are saved in `checks/sensitivity.json` on the
 data branch by `scripts/save_sensitivity.py`. They are run by hand, not every
 night.)
 
+### How the uncertainty adds up
+
+The headline share can be off for several reasons. Survey methodology names
+them as sources of error, and we measure each one on its own:
+
+- **Sampling (chance):** the three 95% ranges above, which resample whole
+  trips, whole bus-days and whole days.
+- **Nonresponse (untimed departures):** the hard limits, which assume
+  nothing about the untimed departures, and the count of untimed departures
+  by reason.
+- **Measurement:** the interpolation bounds and the clock shifts of "How
+  much the timing rules matter", and the field check against timings in
+  person (section 5).
+- **Specification (the rules):** the spread over our timing rules, and
+  Island Transit's arrival rule under its three readings.
+- **Coverage:** trips that sent nothing, on-request departures excluded,
+  and trips the feed marks as canceled.
+- **Processing:** the weekly rebuild of published days from the raw
+  archive, which must give identical files.
+
+The Limits page shows these side by side, each with the days it covers. We
+do not add them together. They measure different things, some are ranges and
+some are counts, and two of them come from rule tests run over a fixed set
+of days.
+
+(Code: `pipeline/error_budget.py`, called by `pipeline/periods.py`; output
+`error_budget` in `ontime/headline.json`. The publishing rule I8 recomputes
+each source from the headline's own blocks, the day files of its window,
+`checks/sensitivity.json` and `checks/reproduce.json`.)
+
 ### Running late and the ferry terminals
 
 The home page names what ran clearly below the system as a whole, over the

@@ -217,6 +217,13 @@ export const SCENARIOS = {
       day: level(0.63, 0.74, 2), resamples: 2000, min_blocks_per_day_type: 2, method: "bootstrap over whole blocks, within day type (weekday, weekend)"};
     return JSON.stringify({...h, current: {...h.current, interval_by_cluster}});
   },
+  // periods/0.7.0: the error budget on Limits, as published for the 19
+  // service days through December 8, 2026.
+  "error-budget": (rel, text) => {
+    if (rel !== "ontime/headline.json") return text;
+    const h = JSON.parse(text);
+    return JSON.stringify({...h, current: {...h.current, error_budget: ERROR_BUDGET}});
+  },
   // periods/0.6.0: the reasons by hour, every untimed departure of an hour
   // put down to the feed going quiet.
   "hourly-reasons": (rel, text) => {
@@ -258,3 +265,5 @@ export async function useScenario(page, name) {
     return route.fulfill({body: text, contentType: rel.endsWith(".csv") ? "text/csv" : "application/json"});
   });
 }
+
+const ERROR_BUDGET = {"headline": 0.7422, "sources": {"sampling": {"low": 0.7244, "high": 0.7609, "design_effect_max": 3.48, "ranges": {"trip": {"low": 0.7327, "high": 0.7513, "design_effect": 1.0}, "bus_day": {"low": 0.7244, "high": 0.7593, "design_effect": 3.35}, "day": {"low": 0.7257, "high": 0.7609, "design_effect": 3.48}}}, "nonresponse": {"low": 0.6808, "high": 0.7635, "base": "scheduled", "untimed": 3374, "by_reason": {"gap": 1427, "skipped": 177, "not_reached": 759, "no_reports": 769, "past_when_first_seen": 180, "not_near": 62}, "adjusted": 0.7379}, "measurement": {"low": 0.7248, "high": 0.7555, "clock_15s": {"low": 0.7257, "high": 0.7556}, "clock_30s": {"low": 0.7073, "high": 0.768}, "field_check": {"n": 5, "mae_s": 3.8, "bias_s": 3.8}, "window": {"first_service_date": "2026-11-19", "last_service_date": "2026-12-08", "service_days": 19}}, "specification": {"low": 0.7374, "high": 0.7439, "rules_tested": 9, "arrival": {"low": 0.6958, "high": 0.759, "by_rule": {"arrival": 0.6958, "arrival_first_by_departure": 0.7104, "arrival_early_ok": 0.759}}, "window": {"first_service_date": "2026-11-19", "last_service_date": "2026-12-08", "service_days": 19}}, "coverage": {"trips_scheduled": 5251, "trips_not_seen": 167, "on_request_excluded": 773, "canceled_in_feed": 0, "canceled_departures_excluded": 0, "window": {"first_service_date": "2026-11-19", "last_service_date": "2026-12-08", "service_days": 19}}, "processing": {"rebuilt_on": "2026-12-06", "days_compared": 3, "all_identical": true}}, "note": "Each source is measured on its own; they are shown side by side, never added."};

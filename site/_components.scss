@@ -234,6 +234,8 @@ h3 { margin-top: var(--sp-6); }
 .slot-picker:not(:has(select, .empty)) { min-height: 4rem; }
 .slot-controls:not(:has(input, .empty)) { min-height: 4.3rem; }
 .slot-period:not(:has(input, .empty)) { min-height: 4rem; }
+// The error budget on Limits (plan of December 10, session 3).
+.slot-budget:not(:has(table, .empty)) { min-height: 30rem; }
 // One trip stop by stop on Stops: a long table, read after its day's file.
 .slot-trip:not(:has(table, .empty)) { min-height: 24rem; }
 .slot-one-rule:not(:has(.one-rule, .empty)) { min-height: 18rem; }

@@ -1,5 +1,5 @@
 {
- "periods_version": "periods/0.6.0",
+ "periods_version": "periods/0.7.0",
  "window_service_days": 28,
  "first_service_date": "2026-11-24",
  "last_service_date": "2026-11-25",
@@ -217,6 +217,64 @@
      ]
     }
    ]
+  },
+  "error_budget": {
+   "headline": 0.7619,
+   "sources": {
+    "sampling": {
+     "low": 0.4286,
+     "high": 1.0,
+     "design_effect_max": 1.69,
+     "ranges": {
+      "trip": {
+       "low": 0.4286,
+       "high": 1.0,
+       "design_effect": 1.0
+      },
+      "bus_day": {
+       "low": 0.4444,
+       "high": 1.0,
+       "design_effect": 0.89
+      },
+      "day": {
+       "low": 0.4444,
+       "high": 1.0,
+       "design_effect": 1.69
+      }
+     }
+    },
+    "nonresponse": {
+     "low": 0.6667,
+     "high": 0.7917,
+     "base": "scheduled",
+     "untimed": 3,
+     "by_reason": {
+      "gap": 0,
+      "skipped": 0,
+      "not_reached": 0,
+      "no_reports": 3,
+      "past_when_first_seen": 0,
+      "not_near": 0
+     },
+     "adjusted": 0.7917
+    },
+    "measurement": null,
+    "specification": null,
+    "coverage": {
+     "trips_scheduled": 8,
+     "trips_not_seen": 1,
+     "on_request_excluded": 0,
+     "canceled_in_feed": 0,
+     "canceled_departures_excluded": 0,
+     "window": {
+      "first_service_date": "2026-11-24",
+      "last_service_date": "2026-11-25",
+      "service_days": 2
+     }
+    },
+    "processing": null
+   },
+   "note": "Each source is measured on its own; they are shown side by side, never added."
   }
  },
  "previous": null,

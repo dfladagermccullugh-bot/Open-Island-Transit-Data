@@ -249,7 +249,7 @@
    "hash": "962c2498e3e9cdf2fdb5f2599c4d80854d432d1504aa2bf9de0f0a3e43432501"
   },
   "periods": {
-   "version": "periods/0.6.0",
+   "version": "periods/0.7.0",
    "constant": "pipeline/periods.py::PERIODS_VERSION",
    "sources": [
     "pipeline/periods.py",
@@ -257,9 +257,10 @@
     "reference/ferry-terminals.csv",
     "pipeline/common.py::weekday_or_weekend",
     "pipeline/common.py::_date",
+    "pipeline/error_budget.py",
     "constraints.txt"
    ],
-   "hash": "cc0497319ee2b95e4cfa200b051378c72582ff00e9ebffdb73a967544601e793"
+   "hash": "5ff3bb5ae2ae30179242742657704a482fa3116be128dd885c1dddd06c076d15"
   },
   "compare": {
    "version": "compare/0.3.0",
