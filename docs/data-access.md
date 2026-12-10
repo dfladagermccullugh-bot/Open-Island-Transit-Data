@@ -56,7 +56,7 @@ answer, and record answers in `docs/decisions.md` first.
 | December 7, 2026, 20:04 UTC (new thread) | `publicrecords@islandtransit.org` (Public Records Officer, Jeanie Hines) | Records request under RCW 42.56, November 19 to December 6: the log of canceled and missed trips; on-time reports; an existing CAD/AVL report of timepoint departures for November 19 to 25 only; their written on-time definition; electronic copies; a fee estimate before work starts | December 8, 2026, 23:45 UTC (Jeanie Hines): acknowledged, with all four items as asked; responsive documents or a status report on or before December 22, 2026; no fee or estimate named yet |
 | December 9, 2026, 00:24 UTC (sent at Davin's request) | `schultz@islandtransit.org`, Selene Muldowney-Stratton in copy (reply in his thread) | Thanks; two one-line questions: how a trip with no AVL data counts (on time, late, or left out); the start and end dates of the Barrington Dr detour on route 9 | December 9, 2026, 18:57 UTC (Nathan Schultz): to his best understanding, trips with no AVL data are left out of their on-time figure; the detour ran November 16 to 23, 2026. Our data show buses off both stops through November 27 (`docs/decisions.md`, December 9) |
 | December 9, 2026, about 22:27 UTC (sent at Davin's request) | `schultz@islandtransit.org`, Selene Muldowney-Stratton in copy (reply in his thread) | One line: our data show route 9 buses still missed both stops on November 24, 25 and 27 and served them again from November 30; did the detour run through November 27? | Sent December 9, 2026, about 22:27 UTC (at Davin's request). Answered December 9, 22:35 UTC (Nathan Schultz): "you are correct till 11/27/2026" |
-| December 10, 2026, 02:17 UTC (sent at Davin's request, in his thread) | `schultz@islandtransit.org`, Selene Muldowney-Stratton in copy | Which day has no service when a holiday falls on a weekend (the website says "the holidays or the days of observance"): July 5, December 24 and December 31, 2027, for July 4, December 25, 2027 and January 1, 2028 | Sent; no answer yet |
+| December 10, 2026, 02:17 UTC (sent at Davin's request, in his thread) | `schultz@islandtransit.org`, Selene Muldowney-Stratton in copy | Which day has no service when a holiday falls on a weekend (the website says "the holidays or the days of observance"): July 5, December 24 and December 31, 2027, for July 4, December 25, 2027 and January 1, 2028 | December 10, 2026, 02:54 UTC (Nathan Schultz): no service only on the holiday itself, never on a weekday in its place; he listed the same six holidays |
 
 Asked on December 2, 2026: a few days of Island Transit's own vehicle
 location or departure records, to check our times against theirs. That is
@@ -128,6 +128,12 @@ dates as November 16 to 23. Our data show buses off both stops through
 November 27, so a one-line follow-up, sent the same evening, asked whether the detour
 ran through November 27. He answered within the hour: it did. The detour
 ran from November 16 through November 27, 2026.
+
+Answer of December 10: Nathan Schultz wrote that service stops only on the
+day of the holiday itself: New Year's Day, Memorial Day, Labor Day,
+Thanksgiving Day, Christmas Day and the Fourth of July. No weekday is taken
+off in place of a holiday that falls on a weekend, so
+`reference/no-service-days.csv` needs no extra rows.
 
 ## Davin's own observations
 
