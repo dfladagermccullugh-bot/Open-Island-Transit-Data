@@ -133,7 +133,18 @@ Uptime
 
 Arrival prediction
 : A time such as "arriving at 3:42" that the feed gives for an upcoming
-  stop. We check each prediction against when the bus actually arrived.
+  stop. Trip-planning apps show these times. The
+  [Predictions](predictions.qmd) page checks them against when the bus
+  actually left.
+
+Minutes ahead
+: How long before the bus left that a prediction was shown. We score the
+  prediction a rider would have seen at each minute from 1 to 60 minutes
+  ahead.
+
+Prediction error
+: The time the bus actually left minus the time the app predicted. A
+  positive error means that the bus left later than predicted.
 
 Consistency checks
 : The automatic checks that each night's data must pass before we publish

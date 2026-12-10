@@ -124,6 +124,46 @@ def test_i3_quality_coverage_that_does_not_follow_its_counts(copy):
     assert "I3" in rules(run(copy))
 
 
+def test_the_made_up_archive_has_prediction_scores(world):
+    days = sorted((world / "data-branch" / "predictions" / "days").glob("*.json"))
+    assert days, "the rehearsal ran the predictions stage"
+    assert (world / "data-branch" / "predictions" / "summary.json").exists()
+
+
+def _edit_compact(path: Path, change) -> None:
+    obj = json.loads(path.read_text())
+    change(obj)
+    path.write_text(json.dumps(obj, separators=(",", ":")) + "\n")
+
+
+def test_i3_prediction_counts_that_do_not_add_up(copy):
+    path = max((copy / "data-branch" / "predictions" / "days").glob("*.json"))
+
+    def change(p):
+        p["by_band"]["3-5"]["within_1min"] = p["by_band"]["3-5"]["n"] + 1
+
+    _edit_compact(path, change)
+    assert rules(run(copy)) == {"I3"}
+
+
+def test_i3_a_prediction_breakdown_that_does_not_sum_to_the_day(copy):
+    days = sorted((copy / "data-branch" / "predictions" / "days").glob("*.json"))
+    path = next(p for p in days if json.loads(p.read_text())["by_route"])
+
+    def change(p):
+        route = next(iter(p["by_route"].values()))
+        route["by_band"]["1-2"][0] += 1  # slots
+
+    _edit_compact(path, change)
+    assert rules(run(copy)) == {"I3"}
+
+
+def test_i6_a_newest_prediction_day_on_an_old_version(copy):
+    path = max((copy / "data-branch" / "predictions" / "days").glob("*.json"))
+    _edit_compact(path, lambda p: p.update(predictions_version="predictions/0.0.1"))
+    assert "I6" in rules(run(copy))
+
+
 @pytest.mark.parametrize("table", ["ontime/daily.csv", "quality/daily.csv"])
 def test_i4_a_daily_table_that_differs_from_its_day_files(copy, table):
     path = copy / "data-branch" / table

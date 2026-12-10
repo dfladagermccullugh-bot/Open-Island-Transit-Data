@@ -165,7 +165,7 @@ function setUpCopying() {
 
 // --- the data and docs tabs ------------------------------------------------
 
-// The six data and docs pages share a row of tabs (_docs-nav.qmd), and
+// The seven data and docs pages share a row of tabs (_docs-nav.qmd), and
 // Methods and Limits share a pair (_docs-pair.qmd). The open page's tab says
 // so to screen readers and is highlighted; the Methods & limits tab stands
 // for both of its pages.

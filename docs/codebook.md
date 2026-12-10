@@ -28,6 +28,7 @@ The smaller files live on the `data` branch of the repository:
   timetables.
 - `quality/` holds the daily feed-quality figures.
 - `ontime/` holds the daily on-time summaries.
+- `predictions/` holds the scores of the feed's arrival predictions.
 - `maps/` holds the route lines that the site draws.
 - `reports/` holds one report for each complete month.
 
@@ -1061,7 +1062,9 @@ collector alone.
   `quantiles_20_s`, for a chart of 20 dots. These are the 2.5th, 7.5th and
   so on, up to the 97.5th percentile of the prediction error in seconds. The
   error is predicted minus our time; the site shows our time minus the
-  prediction.
+  prediction. This block is a quick feed check: every stop, at the bus's
+  arrival. The rider-facing scores, at timepoints and with the sign of the
+  site, are in `predictions/` (below).
 - `events.between_trips` counts the position reports that no trip used, as
   `docs/methods.md`, section 2, describes. It has `position_reports`,
   `in_trips`, `between_trips` and `between_trips_share`. Then `deadhead`
@@ -1452,6 +1455,68 @@ Schema history:
 - `periods/0.3.0`: the `untimed_` figures; `untimed_not_near` since
   `periods/0.5.0`; by hour since `periods/0.6.0`.
 - `notes/0.1.0`: `notes.json`.
+
+## `predictions/`
+
+`pipeline/predictions.py` scores the feed's arrival predictions against the
+time that the on-time figures use: the departure from a timepoint, or the
+arrival at a trip's last stop (`docs/methods.md`, section 7). Only timed
+departures count. For each one, the prediction in force at each whole
+minute from 1 to 60 minutes before the bus left is scored once. The error is
+the actual time minus the predicted time, in seconds: positive means that
+the bus left later than predicted.
+
+Counts come in this order everywhere (`counts` in the summary):
+
+| Count | Meaning |
+|---|---|
+| `slots` | Minutes looked at: timed departures times the minutes in the band |
+| `n` | Of those, minutes with a prediction in force for the same day (scored) |
+| `other_day` | Minutes whose prediction carried another day's date (not scored) |
+| `within_1min` | Scored predictions no more than 60 seconds off |
+| `early_over_1min` | Scored predictions where the bus left more than 60 seconds before the predicted time |
+| `beats_timetable` | Scored predictions closer to the actual time than the scheduled time is |
+| `ties_timetable` | Scored predictions exactly as close as the scheduled time |
+
+Bands of minutes ahead: `1-2`, `3-5`, `6-10`, `11-20`, `21-30` and `31-60`.
+
+### `predictions/days/YYYY-MM-DD.json`
+
+One file per service day, written without spaces.
+
+| Field | Meaning |
+|---|---|
+| `predictions_version`, `service_date`, `service_expected`, `day_type` | The version of the code, the day, whether service was scheduled (false on a holiday) and `weekday` or `weekend` |
+| `definition` | The rules above in words, with `in_force_s` (30) and `bin_s` (30) |
+| `departures_timed`, `departures_with_prediction` | Timed timepoint departures, and those with a prediction at any minute from 1 to 60 ahead |
+| `by_band.<band>` | The counts above, `median_s`, `p10_s` and `p90_s` (exact, in seconds), and `hist` |
+| `by_band.<band>.hist` | The scored errors in half-minute bins: `[first bin, count, count, ...]`. Bin k holds errors from 30k − 15 to 30k + 15 seconds; errors beyond 60 minutes either way fall in the end bins (−120 and 120) |
+| `by_route.<route id>` | `short_name`, `long_name`, and `by_band.<band>`: the counts only, as a list in the order above |
+| `by_stop.<stop id>` | `name`, `route_ids`, and `by_band` as for routes |
+| `by_hour.<band of the day>` | `early` (before 7 AM), `morning` (7 to 9), `midday` (9 to 3), `afternoon` (3 to 6) or `evening` (after 6), by the scheduled time in Pacific time; counts as for routes |
+| `phantom` | Trips predicted but never seen: `trips_with_predictions` (scheduled, not canceled, with a prediction), `phantom_trips`, `phantom_share`, `predicted_not_in_schedule` (predicted trip ids not in the day's schedule), and `trips[]` with `trip_id`, `route_id`, `scheduled_start`, `first_predicted`, `last_predicted` (Pacific clock times) and `stops_predicted` |
+| `inputs` | The SHA-256 of the stop events, trip tracks and trip-update stops it was computed from, and the `tables_version`, `events_version` and `ontime_version` of its inputs. The day is scored again when any of them changes |
+
+### `predictions/summary.json`
+
+The last 28 service days, pooled. Holidays are left out and listed in
+`window.days_without_service`.
+
+| Field | Meaning |
+|---|---|
+| `window` | `service_days` (28), `days`, `first`, `last`, `days_without_service` |
+| `definition`, `bands`, `counts` | As in the day files; `bands` gives each band's `from_min` and `to_min` |
+| `by_band.<band>` | The counts, `available_share` (`n` over `slots`), `median_s`, `p10_s`, `p90_s` (from the pooled half-minute bins, exact to within 15 seconds), and the shares `within_1min_share`, `early_over_1min_share`, `beats_timetable_share` and `ties_timetable_share` (each over `n`) |
+| `by_band.<band>.<count>_interval95` | 95% ranges for `within_1min`, `early_over_1min` and `beats_timetable`: whole days resampled 2,000 times within day type, with `low`, `high`, `blocks` and `blocks_by_stratum` |
+| `by_band.<band>.median_interval95` | The same for the median error, in seconds |
+| `by_route`, `by_stop`, `by_hour` | The day files' count lists, summed over the window |
+| `by_day_type.<weekday or weekend>.<band>` | As `by_band`, without ranges |
+| `daily[]` | Each day's `n`, `median_s`, `within_1min_share` and `beats_timetable_share` per band |
+| `phantom` | Totals over the window, `by_day[]`, and the latest 50 trips in `recent[]` (each with its `service_date`) |
+
+Schema history:
+
+- `predictions/0.1.0`: first version.
 
 ## `compare/summary.json`
 

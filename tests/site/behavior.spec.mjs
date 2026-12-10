@@ -49,7 +49,7 @@ test.describe("picking a route", () => {
 });
 
 test.describe("the navbar and the data and docs tabs", () => {
-  const TABS = ["Data quality", "Download data", "Methods & limits", "Codebook", "Glossary"];
+  const TABS = ["Data quality", "Predictions", "Download data", "Methods & limits", "Codebook", "Glossary"];
 
   test("the navbar reads in order and ends with Data & Docs", async ({page, problems}) => {
     await open(page, "index");
@@ -60,14 +60,14 @@ test.describe("the navbar and the data and docs tabs", () => {
   });
 
   test("every data and docs page has the same tabs, and marks its own", async ({page}) => {
-    for (const [name, tab] of [["quality", "Data quality"], ["data", "Download data"], ["methods", "Methods & limits"],
+    for (const [name, tab] of [["quality", "Data quality"], ["predictions", "Predictions"], ["data", "Download data"], ["methods", "Methods & limits"],
                                ["limits", "Methods & limits"], ["codebook", "Codebook"], ["glossary", "Glossary"]]) {
       await open(page, name);
       const tabs = page.locator("nav.docs-nav a");
       await expect(tabs).toHaveText(TABS);
       await expect(page.locator("nav.docs-nav a.active")).toHaveText(tab);
       await expect(page.locator("nav.docs-nav a[aria-current]")).toHaveText(tab);
-      // Data & Docs in the navbar stands for all six pages.
+      // Data & Docs in the navbar stands for all seven pages.
       await expect(page.locator(".navbar a", {hasText: "Data & Docs"})).toHaveCount(1);
     }
     await open(page, "limits");
@@ -945,16 +945,19 @@ test.describe("replay a day", () => {
 });
 
 test.describe("statistics", () => {
-  test("the headline gives its range in the fold, and predictions are drawn as 20 dots", async ({page}) => {
+  test("the headline gives its range in the fold, and predictions are drawn by minutes ahead", async ({page}) => {
     await open(page, "index");
     await page.locator("details.sure > summary").click();
     await expect(page.locator("details.sure")).toContainText("95% range 65%–72%");
-    await open(page, "quality");
-    await page.locator("summary", {hasText: "Arrival predictions"}).click();
-    const fig = page.locator("figure", {hasText: "Arrival predictions made 5 minutes ahead"});
+    await open(page, "predictions");
+    // November 19 and 20: 3 to 5 minutes ahead, 1,327 of 6,389 within a minute (95% range 20%–21%).
+    const tiles = page.locator(".slot-stats .stat");
+    await expect(tiles.first()).toContainText("21%");
+    await expect(tiles.first()).toContainText("95% range 20%–21%");
+    const fig = page.locator("figure", {hasText: "Minutes the bus left after the predicted time"});
     await expect(fig).toBeVisible();
-    await expect(fig).toContainText(/Of 20 buses the feed said would arrive in 5 minutes, about \d+ came within a minute/);
-    expect(await fig.locator("svg circle").count()).toBe(20);
+    await expect(fig).toContainText(/1–2 min ahead, the median bus left \d\.\d minutes after the predicted time/);
+    expect(await fig.locator("svg circle").count()).toBe(6);
   });
 });
 
@@ -1068,15 +1071,42 @@ test.describe("copy of December 3", () => {
     await expect(card).not.toContainText("A comparison with the previous period");
   });
 
-  test("the prediction table uses the chart's sign: positive is later than predicted", async ({page}) => {
+  test("the prediction table follows the route picker, and the address keeps the route", async ({page}) => {
     await open(page, "quality");
     await page.locator("summary", {hasText: "Arrival predictions"}).click();
-    const table = page.locator("table", {has: page.locator("caption", {hasText: "Arrival prediction error by minutes ahead"})});
-    await expect(table.locator("thead")).toContainText("Mean, later than predicted (seconds)");
-    // The day file holds predicted minus our time (417.2 and -58.0 at 5 minutes ahead).
-    const row = table.locator("tbody tr", {has: page.locator("td", {hasText: /^5$/})});
-    await expect(row).toContainText("-417.2");
-    await expect(row).toContainText("58.0");
+    await expect(page.locator("details", {hasText: "Arrival predictions"}).locator("a[href='predictions.html']")).toBeVisible();
+    await open(page, "predictions");
+    await page.locator("#prediction-route").selectOption({label: "Route 60"});
+    const table = page.locator("table", {has: page.locator("caption", {hasText: "Predictions by minutes ahead: Route 60"})});
+    // Route 60, 3 to 5 minutes ahead: 151 of 1,018 within a minute, 229 left before, 777 closer, 59 the same.
+    const row = table.locator("tbody tr", {hasText: "3–5 min"});
+    await expect(row).toContainText("1,018");
+    await expect(row).toContainText("15%");
+    await expect(row).toContainText("22%");
+    await expect(row).toContainText("76%");
+    await expect(row).toContainText("6%");
+    await expect(page).toHaveURL(/predictions\.html#7922$/);
+    await page.locator("#prediction-stop").selectOption({index: 1});
+    await expect(page.locator("caption", {hasText: "all routes"})).toBeVisible();
+  });
+
+  test("the predictions page says when no day is scored, and survives a missing file", async ({page}) => {
+    await useScenario(page, "no-predictions-yet");
+    await open(page, "predictions");
+    await expect(page.locator(".slot-stats")).toContainText("No day has been processed yet.");
+    await page.unrouteAll();
+    await useScenario(page, "before-predictions");
+    await open(page, "predictions");
+    await expect(page.locator(".slot-stats")).toContainText("The prediction figures can't be shown right now.");
+  });
+
+  test("the predictions page lists the trips predicted but never seen", async ({page}) => {
+    await open(page, "predictions");
+    const table = page.locator("table", {has: page.locator("caption", {hasText: "Trips predicted but never seen"})});
+    await expect(table.locator("tbody tr")).toHaveCount(3);
+    await expect(table.locator("tbody tr").first()).toContainText("Route 60");
+    await expect(table.locator("tbody tr").first()).toContainText("4:20 PM");
+    await expect(page.locator("main")).toContainText("3 of 472 scheduled trips with predictions were never seen");
   });
 });
 

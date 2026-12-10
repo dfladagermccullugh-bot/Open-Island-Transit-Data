@@ -148,6 +148,14 @@ MUTANTS = (
            ' do not add up")',
            "            pass",
            "tests/test_periods.py"),
+    Mutant("s5-prediction-sign", "pipeline/predictions.py",
+           "            err = (actual - predicted).total_seconds()",
+           "            err = (predicted - actual).total_seconds()",
+           "tests/properties/test_predictions_props.py"),
+    Mutant("s5-prediction-gate", "pipeline/invariants.py",
+           '        out.append(f"{where}: the histogram does not hold the {n} scored")',
+           "        pass",
+           "tests/test_predictions.py"),
 )  # fmt: skip
 
 

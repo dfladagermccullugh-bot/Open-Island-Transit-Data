@@ -1,0 +1,299 @@
+---
+description: "How close the arrival times in trip-planning apps come to when Island Transit's buses actually leave, by minutes ahead, route and stop."
+pagetitle: "Predictions"
+---
+
+{{< include _docs-nav.qmd >}}
+
+::: {.page-head}
+[Data & Docs]{.eyebrow}
+
+# Predictions
+
+[Can you trust the arrival time in your app?]{.lede}
+:::
+
+Trip-planning apps show the predicted times in Island Transit's live feed. We
+compare each prediction with the time the bus actually left a timetable stop.
+For every timed departure, we check the prediction that the feed showed at
+each minute from 1 to 60 minutes before the bus left.
+
+```{ojs}
+//| echo: false
+//| output: false
+import {json, pct, count, unit, longDate, clock12, emptyNote, guard, stats, h, routeTitle, routeOrder} from "./lib.js"
+import {makeCharts} from "./charts.js"
+import {Plot} from "./vendor/plot-0.6.11/plot.js"
+ch = makeCharts({Plot})
+summary = json("data/predictions/summary.json")
+ready = summary != null && (summary.window?.days ?? 0) > 0 && summary.by_band != null
+noData = () => summary == null ? emptyNote("unavailable", "The prediction figures") : emptyNote("no-days")
+BANDS = summary?.bands ?? []
+COUNTS = summary?.counts ?? ["slots", "n", "other_day", "within_1min", "early_over_1min", "beats_timetable", "ties_timetable"]
+// "3–5 min" from the band named "3-5".
+bandLabel = name => `${name.replace("-", "–")} min`
+// A breakdown cell is a row of counts in COUNTS order.
+cell = row => Object.fromEntries(COUNTS.map((k, i) => [k, row?.[i] ?? 0]))
+MIN_SCORED = 20  // predictions a cell needs before its shares are shown
+share = (k, c) => c.n >= MIN_SCORED ? c[k] / c.n : null
+laterMin = s => s == null ? null : s / 60
+routeName = r => routeTitle(r) || "Route"
+num1 = v => v == null ? "–" : (Math.round(v * 10) / 10).toFixed(1)
+FOCUS = "3-5"  // the band of the figures at the top
+how = html`<p class="how-measured"><a href="methods.html#prediction-accuracy">How we measure predictions</a></p>`
+```
+
+::: {.slot-stats}
+```{ojs}
+//| echo: false
+guard(() => {
+  if (!ready) return noData();
+  const b = summary.by_band[FOCUS];
+  if (!b) return noData();
+  const w = summary.window;
+  const range = r => r ? ` (95% range ${pct(r.low)}–${pct(r.high)})` : "";
+  const med = laterMin(b.median_s);
+  return html`<p class="note">Predictions made 3 to 5 minutes before the bus left, over the last ${count(w.days)} service days, through ${longDate(w.last)}: ${count(b.n)} predictions scored.</p>
+  ${stats([
+    {label: "Within 1 minute", value: pct(b.within_1min_share),
+     note: `of predictions came within 1 minute of when the bus left${range(b.within_1min_interval95)}`},
+    {label: "Bus left before the app said", value: pct(b.early_over_1min_share),
+     note: `of the time, more than 1 minute before the predicted time${range(b.early_over_1min_interval95)}`},
+    {label: "Closer than the timetable", value: pct(b.beats_timetable_share),
+     note: `of predictions beat the printed time; ${pct(b.ties_timetable_share)} matched it exactly`},
+    {label: "Typical error", value: med == null ? "–" : unit(Math.abs(med), "min", 1, "min"),
+     note: med == null ? "" : `median: the bus left ${med >= 0 ? "later" : "earlier"} than predicted`},
+  ])}`;
+}, "The prediction figures")
+```
+:::
+
+## How far off, by minutes ahead
+
+::: {.slot-chart}
+```{ojs}
+//| echo: false
+guard(() => {
+  if (!ready) return noData();
+  const rows = BANDS.map(({name}) => ({name, label: bandLabel(name), ...summary.by_band[name]}))
+    .filter(r => r.n > 0 && r.median_s != null)
+    .map(r => ({...r, mid: laterMin(r.median_s), lo: laterMin(r.p10_s), hi: laterMin(r.p90_s)}));
+  if (rows.length === 0) return noData();
+  const near = rows[0], far = rows.at(-1);
+  const say = `${near.label} ahead, the median bus left ${num1(Math.abs(near.mid))} minutes ${near.mid >= 0 ? "after" : "before"} the predicted time. ${far.label} ahead, 8 in 10 predictions were between ${num1(far.lo)} and ${num1(far.hi)} minutes off.`;
+  return ch.figure({
+    title: "Minutes the bus left after the predicted time",
+    note: `${say} Dots show the median. Each line runs from the 10th to the 90th percentile, so 8 in 10 predictions fall on it. Above zero, the bus left later than the app said.`,
+    chart: ch.responsive((width) => Plot.plot({
+      ariaLabel: "Prediction error by minutes ahead: the median and the 10th to 90th percentile",
+      ariaDescription: say,
+      style: {background: "transparent", fontSize: "12px", overflow: "visible"},
+      width, height: 260, marginLeft: 44, marginBottom: 40,
+      x: {domain: rows.map(r => r.label), label: "Minutes before the bus left", padding: 0.4},
+      y: {label: "Minutes later than predicted", grid: true},
+      marks: [
+        Plot.ruleY([0], {stroke: "var(--rule)"}),
+        Plot.ruleX(rows, {x: "label", y1: "lo", y2: "hi", stroke: "var(--series-1)", strokeWidth: 3, strokeOpacity: 0.45}),
+        Plot.dot(rows, {x: "label", y: "mid", r: 6, fill: "var(--series-1)", stroke: "var(--surface)"}),
+        Plot.tip(rows, Plot.pointerX({x: "label", y: "mid", title: r => `${r.label} ahead: median ${num1(r.mid)} min; 8 in 10 between ${num1(r.lo)} and ${num1(r.hi)} min (${count(r.n)} predictions)`})),
+      ],
+    }), {height: 260}),
+    methods: "prediction-accuracy",
+  });
+}, "The chart of errors by minutes ahead")
+```
+:::
+
+## Better than the timetable?
+
+::: {.slot-chart}
+```{ojs}
+//| echo: false
+guard(() => {
+  if (!ready) return noData();
+  const rows = BANDS.map(({name}) => ({name, label: bandLabel(name), ...summary.by_band[name]}))
+    .filter(r => r.n > 0 && r.beats_timetable_share != null)
+    .map(r => ({...r, v: 100 * r.beats_timetable_share,
+                lo: r.beats_timetable_interval95 ? 100 * r.beats_timetable_interval95.low : null,
+                hi: r.beats_timetable_interval95 ? 100 * r.beats_timetable_interval95.high : null}));
+  if (rows.length === 0) return noData();
+  const say = rows.map(r => `${r.label} ahead: ${pct(r.beats_timetable_share)}`).join("; ");
+  return ch.figure({
+    title: "Share of predictions closer than the printed time",
+    note: `${say}. Below the 50% line, the printed timetable was right more often than the app. Thin lines show the 95% range.`,
+    chart: ch.responsive((width) => Plot.plot({
+      ariaLabel: "Share of predictions closer to the actual time than the timetable, by minutes ahead",
+      ariaDescription: say,
+      style: {background: "transparent", fontSize: "12px", overflow: "visible"},
+      width, height: 240, marginLeft: 44, marginBottom: 40,
+      x: {domain: rows.map(r => r.label), label: "Minutes before the bus left", padding: 0.3},
+      y: {domain: [0, 100], label: "Closer than the timetable (%)", grid: true},
+      marks: [
+        Plot.barY(rows, {x: "label", y: "v", fill: "var(--series-1)", fillOpacity: 0.8}),
+        Plot.ruleX(rows.filter(r => r.lo != null), {x: "label", y1: "lo", y2: "hi", stroke: "var(--text)", strokeWidth: 1.5}),
+        Plot.ruleY([50], {stroke: "var(--rule)", strokeDasharray: "4,3"}),
+        Plot.tip(rows, Plot.pointerX({x: "label", y: "v", title: r => `${r.label} ahead: ${pct(r.beats_timetable_share)} closer than the timetable, ${pct(r.ties_timetable_share)} the same (${count(r.n)} predictions)`})),
+      ],
+    }), {height: 240}),
+    methods: "prediction-accuracy",
+  });
+}, "The chart of predictions against the timetable")
+```
+:::
+
+## By route and stop
+
+Pick a route, then a stop, to see how its predictions did. A share needs at
+least 20 predictions.
+
+::: {.slot-picker}
+```{ojs}
+//| echo: false
+viewof routeId = {
+  const routes = Object.entries(summary?.by_route ?? {});
+  if (!ready || routes.length === 0) return Object.assign(noData(), {value: null});
+  routes.sort((a, b) => routeOrder(a[1], b[1]));
+  const wanted = decodeURIComponent(location.hash.slice(1));
+  const select = h("select", {id: "prediction-route"},
+    h("option", {value: ""}, "All routes"),
+    ...routes.map(([id, r]) => h("option", {value: id, selected: id === wanted ? true : null}, routeName(r))));
+  const box = h("div", {class: "picker route-picker"}, h("label", {for: "prediction-route", class: "picker-label"}, "Route"), select);
+  box.value = select.value || null;
+  select.addEventListener("change", () => {
+    box.value = select.value || null;
+    history.replaceState(null, "", select.value ? `#${encodeURIComponent(select.value)}` : location.pathname);
+    box.dispatchEvent(new Event("input", {bubbles: true}));
+  });
+  return box;
+}
+```
+:::
+
+::: {.slot-picker}
+```{ojs}
+//| echo: false
+viewof stopId = {
+  if (!ready) return Object.assign(html`<span></span>`, {value: null});
+  const stops = Object.entries(summary.by_stop ?? {})
+    .filter(([, s]) => routeId == null || (s.route_ids ?? []).includes(routeId))
+    .sort((a, b) => a[1].name.localeCompare(b[1].name));
+  const select = h("select", {id: "prediction-stop"},
+    h("option", {value: ""}, routeId == null ? "All stops" : "All stops on this route"),
+    ...stops.map(([id, s]) => h("option", {value: id}, `${s.name} (${id})`)));
+  const box = h("div", {class: "picker"}, h("label", {for: "prediction-stop", class: "picker-label"}, "Stop"), select);
+  box.value = null;
+  select.addEventListener("change", () => {
+    box.value = select.value || null;
+    box.dispatchEvent(new Event("input", {bubbles: true}));
+  });
+  return box;
+}
+```
+:::
+
+::: {.slot-table}
+```{ojs}
+//| echo: false
+guard(() => {
+  if (!ready) return noData();
+  let rowsOf, what;
+  if (stopId != null) {
+    const s = summary.by_stop?.[stopId];
+    rowsOf = name => cell(s?.by_band?.[name]);
+    what = `${s?.name ?? stopId}, all routes`;
+  } else if (routeId != null) {
+    const r = summary.by_route?.[routeId];
+    rowsOf = name => cell(r?.by_band?.[name]);
+    what = routeName(r);
+  } else {
+    rowsOf = name => summary.by_band?.[name] ?? cell(null);
+    what = "All routes";
+  }
+  const rows = BANDS.map(({name}) => {
+    const c = rowsOf(name);
+    return {band: bandLabel(name), n: c.n, within: share("within_1min", c), early: share("early_over_1min", c),
+            beats: share("beats_timetable", c), ties: share("ties_timetable", c)};
+  });
+  const fmt = v => v == null ? "too few" : pct(v);
+  return ch.table(rows, {
+    caption: `Predictions by minutes ahead: ${what}`, wide: true,
+    columns: [
+      {key: "band", label: "Minutes ahead", sortable: false},
+      {key: "n", label: "Predictions", align: "right", format: count},
+      {key: "within", label: "Within 1 minute", align: "right", format: fmt},
+      {key: "early", label: "Bus left before predicted", align: "right", format: fmt},
+      {key: "beats", label: "Closer than timetable", align: "right", format: fmt},
+      {key: "ties", label: "Same as timetable", align: "right", format: fmt},
+    ],
+  });
+}, "The table for the chosen route or stop")
+```
+:::
+
+## By time of day
+
+Figures for predictions made 3 to 5 minutes before the bus left.
+
+::: {.slot-table}
+```{ojs}
+//| echo: false
+guard(() => {
+  if (!ready) return noData();
+  const HOURS = [["early", "Before 7 AM"], ["morning", "7 to 9 AM"], ["midday", "9 AM to 3 PM"],
+                 ["afternoon", "3 to 6 PM"], ["evening", "After 6 PM"]];
+  const rows = HOURS.filter(([k]) => summary.by_hour?.[k]).map(([k, label]) => {
+    const c = cell(summary.by_hour[k][FOCUS]);
+    return {when: label, n: c.n, within: share("within_1min", c), early: share("early_over_1min", c), beats: share("beats_timetable", c)};
+  });
+  for (const [k, label] of [["weekday", "Weekdays"], ["weekend", "Weekends"]]) {
+    const c = summary.by_day_type?.[k]?.[FOCUS];
+    if (c) rows.push({when: label, n: c.n, within: share("within_1min", c), early: share("early_over_1min", c), beats: share("beats_timetable", c)});
+  }
+  if (rows.length === 0) return noData();
+  const fmt = v => v == null ? "too few" : pct(v);
+  return ch.table(rows, {
+    caption: "Predictions 3 to 5 minutes ahead, by time of day and day type", wide: true,
+    columns: [
+      {key: "when", label: "When", sortable: false},
+      {key: "n", label: "Predictions", align: "right", format: count},
+      {key: "within", label: "Within 1 minute", align: "right", format: fmt},
+      {key: "early", label: "Bus left before predicted", align: "right", format: fmt},
+      {key: "beats", label: "Closer than timetable", align: "right", format: fmt},
+    ],
+  });
+}, "The table by time of day")
+```
+:::
+
+## Predicted, never seen
+
+::: {.slot-table}
+```{ojs}
+//| echo: false
+guard(() => {
+  if (!ready) return noData();
+  const ph = summary.phantom ?? {};
+  const intro = html`<p>Some trips had predictions, but no bus was ever seen running them: no location report, no timed stop, and no bus named in the predictions. Riders waiting for these trips saw a time for a bus that never came. Over the last ${count(summary.window.days)} service days, ${count(ph.phantom_trips ?? 0)} of ${count(ph.trips_with_predictions ?? 0)} scheduled trips with predictions were never seen${ph.phantom_share != null ? ` (${pct(ph.phantom_share, 1)})` : ""}. We only count these trips. They do not change any on-time figure.</p>`;
+  const recent = ph.recent ?? [];
+  if (recent.length === 0) return intro;
+  const routes = summary.by_route ?? {};
+  const rows = recent.map(t => ({day: longDate(t.service_date), route: routes[t.route_id] ? routeName(routes[t.route_id]) : t.route_id,
+    start: clock12(t.scheduled_start), shown: `${clock12(t.first_predicted)} to ${clock12(t.last_predicted)}`, trip: t.trip_id}));
+  return html`${intro}${ch.table(rows, {
+    caption: "Trips predicted but never seen, latest first", wide: true,
+    columns: [
+      {key: "day", label: "Day", sortable: false},
+      {key: "route", label: "Route"},
+      {key: "start", label: "Scheduled start"},
+      {key: "shown", label: "Predictions shown"},
+      {key: "trip", label: "Trip ID"},
+    ],
+  })}`;
+}, "The trips predicted but never seen")
+```
+:::
+
+```{ojs}
+//| echo: false
+how
+```

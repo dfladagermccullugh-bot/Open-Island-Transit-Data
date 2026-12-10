@@ -217,6 +217,21 @@ jobs:
         if: always()
         run: scripts/publish_data.sh data-staging "After quality:"
 
+      # How close the feed's arrival predictions came (pipeline/predictions.py),
+      # from the stop events and the parsed trip-update stops already in work/.
+      - name: Score arrival predictions
+        id: predictions
+        if: always()
+        timeout-minutes: 10
+        run: |
+          set +e
+          python -m pipeline.predictions --pending --max-days 100000 --budget-min 6 --data data-branch \
+            --tables-dir work/tables --events-dir work/events
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Publish after predictions
+        if: always()
+        run: scripts/publish_data.sh data-staging "After predictions:"
+
       # The home page headline and the hour, day, week and month views
       # (pipeline/periods.py), rebuilt from all day files.
       - name: Write the period files
@@ -374,7 +389,8 @@ jobs:
           steps.archive.outputs.code != '0' || steps.tables.outputs.code != '0' ||
           steps.static.outputs.code != '0' || steps.events.outputs.code != '0' ||
           steps.field.outputs.code != '0' || steps.periods.outputs.code != '0' || steps.compare.outputs.code != '0' ||
-          steps.quality.outputs.code != '0' || steps.monthly.outputs.code != '0' ||
+          steps.quality.outputs.code != '0' || steps.predictions.outputs.code != '0' ||
+          steps.monthly.outputs.code != '0' ||
           steps.index.outputs.code != '0' || steps.gate.outputs.code != '0' ||
           steps.frictionless.outputs.code != '0' || steps.promote.outcome == 'failure')
         run: exit 1

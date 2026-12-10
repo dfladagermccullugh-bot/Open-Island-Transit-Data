@@ -32,7 +32,7 @@ import prerender
 METHOD_ANCHORS = ("collection", "feed-quality-metrics", "arrival-and-departure-times",
                   "on-time-performance", "how-sure-we-are",
                   "running-late-and-the-ferry-terminals", "validation",
-                  "comparisons")  # fmt: skip
+                  "comparisons", "prediction-accuracy")  # fmt: skip
 PAGES = (
     "index",
     "routes",
@@ -46,23 +46,24 @@ PAGES = (
     "compare",
     "stops",
     "replay",
+    "predictions",
     "404",
 )
 # The navbar, in order (site/_quarto.yml). "Trends" is the On time page,
 # renamed in S6; its address stays ontime.html so that old links keep working.
-# "Data & Docs" opens the Data quality page; the six data and docs pages share
+# "Data & Docs" opens the Data quality page; the seven data and docs pages share
 # a row of tabs (site/_docs-nav.qmd), and the Methods & limits tab covers two
 # pages, linked to each other (site/_docs-pair.qmd). Every page in PAGES is
 # reached from these, except the 404 page. Replay joined the navbar on
-# December 3.
+# December 3; Predictions joined the tabs in session 4 of the December 10 plan.
 NAVBAR = (("index", "Home"), ("routes", "Routes"), ("stops", "Stops"),
           ("ontime", "Trends"), ("compare", "Compare"), ("replay", "Replay"),
           ("quality", "Data & Docs"))  # fmt: skip
-DOCS_NAV = (("quality", "Data quality"), ("data", "Download data"),
-            ("methods", "Methods & limits"), ("codebook", "Codebook"),
-            ("glossary", "Glossary"))  # fmt: skip
+DOCS_NAV = (("quality", "Data quality"), ("predictions", "Predictions"),
+            ("data", "Download data"), ("methods", "Methods & limits"),
+            ("codebook", "Codebook"), ("glossary", "Glossary"))  # fmt: skip
 DOCS_PAIR = (("methods", "Methods"), ("limits", "Limits"))
-DOCS_PAGES = ("quality", "data", "methods", "limits", "codebook", "glossary")
+DOCS_PAGES = ("quality", "predictions", "data", "methods", "limits", "codebook", "glossary")
 OFF_NAVBAR = ("404",)
 FILES = (
     "lib.js",
@@ -80,6 +81,7 @@ FILES = (
     "data/ontime/daily.csv",
     "data/quality/daily.csv",
     "data/manifest/raw.json",
+    "data/predictions/summary.json",
 )
 # Leaflet 1.9.4 as published on npm (dist/leaflet.js and dist/leaflet.css).
 # The site serves its own copy, so the copy is pinned here.

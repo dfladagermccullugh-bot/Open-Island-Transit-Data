@@ -21,7 +21,11 @@ Each rule has a number, used in the messages and in ``docs/methods.md``:
 - I3: in every block of counts, ``on_time + early + late = observed`` and
   ``observed <= scheduled``; every share equals its counts divided and
   rounded as published; a stop keeps one deviation for each observed event.
-  The quality coverage counts obey the same rules.
+  The quality coverage counts obey the same rules. Since ``gate/0.6.0`` so do
+  the prediction scores: in each band, scored predictions and those for
+  another day fit in the minutes looked at, the counts of each kind fit in
+  the scored ones, the histogram holds every scored prediction, and each
+  breakdown (route, stop, hour, bus-day) adds up to the day's totals.
 - I4: every row of ``ontime/daily.csv`` and ``quality/daily.csv`` is the
   day file it was written from, cell for cell.
 - I5: the window of ``recent.json`` follows its rules: the last 28 calendar
@@ -110,7 +114,8 @@ from pipeline.stats import quantile, share
 
 # 0.5.0: the error budget (I8); 0.4.0: clustered ranges, reasons by hour, trip_vehicle;
 # 0.3.0: nearest_relay is a relay source (I10); 0.2.0: statuses not_near and on_request
-GATE_VERSION = "gate/0.5.0"
+# 0.6.0: the prediction scores (I3, I6)
+GATE_VERSION = "gate/0.6.0"
 LOCK = Path(__file__).with_name("versions.lock.json")
 TOLERANCE_S = 30.0  # I10: a report may time one trip's end and the next one's start
 # I10: timed by a relay vehicle (nearest_relay since gate/0.3.0)
@@ -405,6 +410,61 @@ def check_quality_day(res: Result, q: dict[str, Any]) -> None:
             res.problem("I3", f"quality {day}: stop_coverage {kind} does not follow its counts")
 
 
+PREDICTION_COUNTS = ("slots", "n", "other_day", "within_1min", "early_over_1min",
+                     "beats_timetable", "ties_timetable")  # fmt: skip
+PREDICTION_BREAKDOWNS = ("by_route", "by_stop", "by_hour")
+
+
+def _prediction_band_problems(where: str, c: dict[str, Any], hist: bool = True) -> list[str]:
+    out = []
+    n = c.get("n", 0)
+    if n + c.get("other_day", 0) > c.get("slots", 0):
+        out.append(f"{where}: scored and other-day predictions exceed the minutes looked at")
+    for k in ("within_1min", "early_over_1min", "beats_timetable", "ties_timetable"):
+        if not 0 <= c.get(k, 0) <= n:
+            out.append(f"{where}: {k} is not between 0 and the {n} scored")
+    if c.get("beats_timetable", 0) + c.get("ties_timetable", 0) > n:
+        out.append(f"{where}: closer and tied with the timetable exceed the scored")
+    if hist and sum((c.get("hist") or [0])[1:]) != n:
+        out.append(f"{where}: the histogram does not hold the {n} scored")
+    return out
+
+
+def predictions_day_problems(p: dict[str, Any]) -> list[str]:
+    """I3 for one prediction day file (``pipeline/predictions.py``): each
+    band's counts fit together, and every breakdown adds up to the day."""
+    day = p.get("service_date")
+    out = []
+    by_band = p.get("by_band") or {}
+    for band, c in by_band.items():
+        out += _prediction_band_problems(f"predictions {day} {band}", c)
+    for part in PREDICTION_BREAKDOWNS:
+        cells = p.get(part) or {}
+        for band, total in by_band.items():
+            sums = [0] * len(PREDICTION_COUNTS)
+            for key, cell in cells.items():
+                counts = (cell.get("by_band", cell) or {}).get(band)
+                if not isinstance(counts, list) or len(counts) != len(PREDICTION_COUNTS):
+                    out.append(f"predictions {day} {part} {key} {band}: not a row of counts")
+                    continue
+                sums = [a + b for a, b in zip(sums, counts, strict=True)]
+                out += _prediction_band_problems(
+                    f"predictions {day} {part} {key} {band}",
+                    dict(zip(PREDICTION_COUNTS, counts, strict=True)),
+                    hist=False,
+                )
+            for k, got in zip(PREDICTION_COUNTS, sums, strict=True):
+                if cells and got != total.get(k, 0):
+                    out.append(f"predictions {day} {part} {band}: {k} sums to {got}, "
+                               f"the day has {total.get(k, 0)}")  # fmt: skip
+    return out
+
+
+def check_predictions_day(res: Result, p: dict[str, Any]) -> None:
+    for text in predictions_day_problems(p):
+        res.problem("I3", text)
+
+
 def _cell(value: Any) -> str:
     return str(csv_cell(value))
 
@@ -461,6 +521,7 @@ def check_versions(
     ontime: list[dict[str, Any]],
     quality: list[dict[str, Any]],
     allow_old: bool = False,
+    predictions: list[dict[str, Any]] | None = None,
 ) -> None:
     """I6. ``allow_old``: a newest day on an older version is only a note
     (the site job, which can run after a version change is pushed and
@@ -475,6 +536,8 @@ def check_versions(
         found["ontime"][d["service_date"]] = d.get("ontime_version")
     for q in quality:
         found["quality"][q["service_date"]] = q.get("quality_version")
+    for p in predictions or []:
+        found["predictions"][p["service_date"]] = p.get("predictions_version")
     for stage, by_day in sorted(found.items()):
         want = versions.get(stage)
         if want is None or not by_day:
@@ -1064,6 +1127,9 @@ def light(res: Result, data: Path, versions: dict[str, str], allow_old: bool = F
         res.problem("I1", "ontime/recent.json is missing")
     for q in quality:
         check_quality_day(res, q)
+    predictions = DayFiles(data / "predictions" / "days").all()
+    for p in predictions:
+        check_predictions_day(res, p)
     check_table(
         res,
         ontime_dir / "daily.csv",
@@ -1076,7 +1142,7 @@ def light(res: Result, data: Path, versions: dict[str, str], allow_old: bool = F
         quality,
         [(name, _path(p)) for name, p in QUALITY_HEADLINE],
     )
-    check_versions(res, data, versions, ontime, quality, allow_old)
+    check_versions(res, data, versions, ontime, quality, allow_old, predictions)
     check_complete(res, data, ontime_dir, quality_dir)
     check_periods(res, data, ontime, quality)
     check_untimed_sources(res, ontime, quality)

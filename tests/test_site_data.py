@@ -157,3 +157,21 @@ def test_rider_alerts_file_is_written_before_the_first_day(tmp_path):
     assert (
         json.loads((tmp_path / "out" / "alerts" / "agency-recent.json").read_text())["days"] == []
     )
+
+
+def test_the_predictions_summary_is_written_before_the_first_day(tmp_path):
+    """The Predictions page always finds its file, with the stage's own empty shape."""
+    import sys
+
+    from pipeline.predictions import empty_summary
+
+    assert empty_summary() == site_data.EMPTY_PREDICTIONS
+    root = branch(tmp_path / "src")
+    argv = sys.argv
+    sys.argv = ["site_data.py", str(root), str(tmp_path / "out")]
+    try:
+        assert site_data.main() == 0
+    finally:
+        sys.argv = argv
+    out = json.loads((tmp_path / "out" / "predictions" / "summary.json").read_text())
+    assert out == empty_summary()

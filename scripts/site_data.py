@@ -12,7 +12,10 @@ the printed timetable in effect compares with the schedule (both shown on
 the Limits page). ``alerts/agency-recent.json`` gathers Island Transit's
 rider alerts of the last 28 archived days (``alerts/agency/<date>.json``)
 for the Data quality page; it is written even before the first day, so the
-page never asks for a missing file. Exits 1
+page never asks for a missing file. ``predictions/summary.json`` is copied,
+or, before the predictions stage has scored a day, written with no figures
+(``EMPTY_PREDICTIONS``, equal to ``pipeline.predictions.empty_summary``), for
+the same reason. Exits 1
 if a file the home page depends on is missing, so a broken checkout cannot
 replace the live site with an empty one.
 """
@@ -39,7 +42,34 @@ OPTIONAL = (
     "quality/periods.json",
     "quality/notes.json",
     "compare/summary.json",
+    "predictions/summary.json",
 )
+PREDICTIONS = "predictions/summary.json"
+# pipeline.predictions.empty_summary() (tests/test_site_data.py keeps them
+# equal): the site job runs without the pipeline installed.
+EMPTY_PREDICTIONS = {
+    "predictions_version": "predictions/0.1.0",
+    "window": {"service_days": 28, "days": 0, "first": None, "last": None,
+               "days_without_service": []},
+    "definition": {
+        "error": "actual time minus predicted time, in seconds: positive means the bus left later",
+        "actual": "departure at timepoints; arrival at the last stop (as the on-time figures)",
+        "minutes_ahead": "whole minutes before the bus left, 1 to 60",
+        "in_force_s": 30,
+        "bin_s": 30,
+    },
+    "bands": [{"name": "1-2", "from_min": 1, "to_min": 2},
+              {"name": "3-5", "from_min": 3, "to_min": 5},
+              {"name": "6-10", "from_min": 6, "to_min": 10},
+              {"name": "11-20", "from_min": 11, "to_min": 20},
+              {"name": "21-30", "from_min": 21, "to_min": 30},
+              {"name": "31-60", "from_min": 31, "to_min": 60}],
+    "counts": ["slots", "n", "other_day", "within_1min", "early_over_1min", "beats_timetable",
+               "ties_timetable"],
+    "by_band": {}, "by_route": {}, "by_stop": {}, "by_hour": {}, "by_day_type": {}, "daily": [],
+    "phantom": {"trips_with_predictions": 0, "phantom_trips": 0, "phantom_share": None,
+                "predicted_not_in_schedule": 0, "by_day": [], "recent": []},
+}  # fmt: skip
 
 
 def latest_service_day(daily: Path) -> str | None:
@@ -193,6 +223,10 @@ def main() -> int:
     alerts.parent.mkdir(parents=True, exist_ok=True)
     alerts.write_text(json.dumps(agency_alerts_recent(src), ensure_ascii=False) + "\n",
                       encoding="utf-8")  # fmt: skip
+    predictions = dst / PREDICTIONS
+    if not predictions.exists():  # before the first scored day: the shape, no figures
+        predictions.parent.mkdir(parents=True, exist_ok=True)
+        predictions.write_text(json.dumps(EMPTY_PREDICTIONS) + "\n", encoding="utf-8")
     recent = json.loads((src / "ontime" / "recent.json").read_text(encoding="utf-8"))
     build = {
         "built_at": datetime.now(UTC).isoformat(timespec="seconds"),

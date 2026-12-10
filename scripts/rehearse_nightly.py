@@ -155,6 +155,8 @@ def main(argv: list[str] | None = None) -> int:
         ("pipeline.quality", ["--pending", "--data", str(data), "--raw-dir", f"{work}/files",
                               "--tables-dir", f"{work}/tables", "--events-dir",
                               f"{work}/events"]),
+        ("pipeline.predictions", ["--pending", "--data", str(data), "--tables-dir",
+                                  f"{work}/tables", "--events-dir", f"{work}/events"]),
         ("pipeline.periods", ["--data", str(data)]),
         ("pipeline.compare", ["--data", str(data)]),
         ("pipeline.monthly", ["--data", str(data), "--release", "--work", f"{work}/monthly"]),
@@ -167,7 +169,12 @@ def main(argv: list[str] | None = None) -> int:
         steps = steps[3:]  # no archive, standby or alerts archive: those read the collector
     if args.max_days:
         for module, argv in steps:
-            if module in ("pipeline.tables", "pipeline.events", "pipeline.quality"):
+            if module in (
+                "pipeline.tables",
+                "pipeline.events",
+                "pipeline.quality",
+                "pipeline.predictions",
+            ):
                 argv += ["--max-days", str(args.max_days)]
     for module, argv in steps:
         print(f"--- {module}")

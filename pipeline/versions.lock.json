@@ -200,6 +200,35 @@
    ],
    "hash": "9acd1041a9c09d2547fc43af15f0d054f0eddb5b011afb60dd50f530dc0044d2"
   },
+  "predictions": {
+   "version": "predictions/0.1.0",
+   "constant": "pipeline/predictions.py::PREDICTIONS_VERSION",
+   "sources": [
+    "pipeline/predictions.py",
+    "pipeline/stats.py",
+    "pipeline/events/ontime.py::classify",
+    "pipeline/events/ontime.py::EARLY_S",
+    "pipeline/events/ontime.py::LATE_S",
+    "pipeline/events/ontime.py::not_requested",
+    "pipeline/events/ontime.py::untimed_reason",
+    "pipeline/events/ontime.py::HOUR_BANDS",
+    "pipeline/events/ontime.py::hour_band",
+    "pipeline/periods.py::WINDOW",
+    "pipeline/periods.py::RESAMPLES",
+    "pipeline/periods.py::SEED",
+    "pipeline/periods.py::CHUNK",
+    "pipeline/periods.py::MIN_BLOCKS",
+    "pipeline/periods.py::_resample",
+    "pipeline/periods.py::_ends",
+    "pipeline/periods.py::_strata",
+    "pipeline/periods.py::block_interval",
+    "pipeline/common.py::weekday_or_weekend",
+    "pipeline/common.py::_date",
+    "pipeline/config.py::COLLECTION_START",
+    "constraints.txt"
+   ],
+   "hash": "1f58d2a9293892e5d8bb33a9c0e28a2d3d824f727e66f7bc0ba6fb41655ee6f0"
+  },
   "gaps": {
    "version": "gaps/0.6.2",
    "constant": "pipeline/quality/gaps.py::GAPS_VERSION",

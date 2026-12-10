@@ -123,7 +123,7 @@ h1, h2, h3 { letter-spacing: -.015em; }
 @media (max-width: 900px) { .bento.two-one, .bento.one-two { grid-template-columns: minmax(0, 1fr); } }
 
 // --- data and docs tabs --------------------------------------------------------
-// A row of tabs across the six data and docs pages (_docs-nav.qmd), and a pair
+// A row of tabs across the seven data and docs pages (_docs-nav.qmd), and a pair
 // on Methods and Limits (_docs-pair.qmd). They scroll sideways on a phone.
 .docs-nav { margin: 0 0 var(--sp-3); border-bottom: 1px solid var(--border); overflow-x: auto; }
 .docs-nav ul, .docs-pair ul { list-style: none; display: flex; gap: var(--sp-1); margin: 0; padding: var(--sp-2) 0; }
@@ -252,6 +252,7 @@ h3 { margin-top: var(--sp-6); }
   .slot-days:not(:has(table, .empty)) { min-height: 10rem; }
 }
 .slot-chart:not(:has(figure, .empty)) { min-height: 20rem; }
+.slot-table:not(:has(table, .empty, p)) { min-height: 12rem; }
 
 // The collector pill's dot pulses while it is collecting.
 @keyframes pulse { 50% { opacity: .35; } }

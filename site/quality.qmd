@@ -167,7 +167,6 @@ series = [
   {key: "off_shape_share", pooled: "off_shape_share", title: "Locations over 100 m off the route shape", share: true},
   {key: "position_age_s_median", pooled: null, title: "Median age of a bus location when first seen", word: "second"},
   {key: "longest_gap_s_median", pooled: null, title: "Median longest tracking gap per trip", word: "second"},
-  {key: "prediction_min_5min", pooled: null, title: "Median prediction miss, 5 minutes ahead", word: "minute"},
 ]
 howMeasured = html`<p class="how-measured"><a href="methods.html#feed-quality-metrics">How we measure these</a></p>`
 say = (s, v) => s.share ? fmtShare(v) : unit(v, s.word, 1)
@@ -363,84 +362,11 @@ guard(() => {
 
 <details class="more"><summary>Arrival predictions <span class="tse">Measurement error</span></summary>
 
-For each prediction, we take the arrival time that the feed showed a given
-number of minutes ahead. We compare it with the arrival time that we
-estimated from the bus's locations. In the chart and the table, a positive number means
-that the bus came later than predicted, and a negative number means sooner.
-The day files store the opposite sign (predicted minus our time).
-
-Some predictions carry the wrong day's date. We exclude them from the error
-figures and report them separately. A few others are off by hours, which
-pulls the mean far from the typical miss. So the table gives both the mean
-and the median, and it counts the predictions off by more than 30 minutes.
-
-::: {.slot-chart}
-```{ojs}
-//| echo: false
-// A quantile dot chart: the 20 dots are the 2.5th, 7.5th, ... 97.5th
-// percentiles of the miss, so each dot stands for 1 in 20 predictions.
-guard(() => {
-  const q = ev?.prediction_error?.by_horizon_min?.["5"]?.quantiles_20_s;
-  if (!Array.isArray(q) || q.length !== 20 || !q.every(Number.isFinite)) return html``;
-  const LO = -15, HI = 10;
-  const later = q.map(s => -s / 60);  // minutes the bus came after the prediction
-  const height = {};
-  const dots = later.map(m => {
-    const shown = Math.max(LO, Math.min(HI, m));
-    const bin = Math.round(shown);
-    height[bin] = (height[bin] ?? 0) + 1;
-    return {m, bin, y: height[bin], clipped: m !== shown};
-  });
-  const near = later.filter(m => Math.abs(m) <= 1).length;
-  const late = later.filter(m => m > 2).length, early = later.filter(m => m < -2).length;
-  const say = `Of 20 buses the feed said would arrive in 5 minutes, about ${near} came within a minute of that, ${late} came more than 2 minutes later and ${early} more than 2 minutes sooner.`;
-  return ch.figure({
-    title: `Arrival predictions made 5 minutes ahead, ${longDate(latestDate)}`,
-    note: `${say} Each dot stands for 1 in 20 predictions. A hollow dot at an edge stands for a miss of more than ${-LO} minutes sooner or ${HI} minutes later.`,
-    chart: ch.responsive((width) => Plot.plot({
-      ariaLabel: "Twenty dots, each 1 in 20 arrival predictions made 5 minutes ahead, by how many minutes later than predicted the bus came",
-      ariaDescription: say,
-      style: {background: "transparent", fontSize: "12px", overflow: "visible"},
-      width, height: 30 + 16 * Math.max(4, ...Object.values(height)), marginBottom: 36, marginLeft: 12, marginRight: 12,
-      x: {domain: [LO - 0.5, HI + 0.5], label: "Minutes later than predicted (negative: sooner)", ticks: [-15, -10, -5, 0, 5, 10], grid: true},
-      y: {axis: null, domain: [0, Math.max(4, ...Object.values(height)) + 0.5]},
-      marks: [
-        Plot.ruleX([0], {stroke: "var(--rule)"}),
-        Plot.dot(dots, {x: "bin", y: "y", r: 6, fill: d => d.clipped ? "var(--surface)" : "var(--series-1)", stroke: "var(--series-1)", strokeWidth: 1.5}),
-        Plot.tip(dots, Plot.pointer({x: "bin", y: "y", title: d => `${Math.abs(d.m).toFixed(1)} minutes ${d.m >= 0 ? "later" : "sooner"} than predicted`})),
-      ],
-    }), {height: 120}),
-    methods: "feed-quality-metrics",
-  });
-}, "The prediction dot chart")
-```
-:::
-
-```{ojs}
-//| echo: false
-guard(() => {
-  const rows = Object.entries(ev?.prediction_error?.by_horizon_min ?? {}).map(([ahead, b]) => ({ahead: +ahead, ...b}));
-  if (rows.length === 0) return noData();
-  const seconds = v => num(v, 1);
-  // The day files hold predicted minus our time; shown here as our time
-  // minus predicted, the sign of the chart above (positive: later).
-  const later = v => v == null ? v : num(v === 0 ? 0 : -v, 1);
-  return ch.table(rows, {
-    caption: `Arrival prediction error by minutes ahead, ${longDate(latestDate)}`, wide: true,
-    columns: [
-      {key: "ahead", label: "Minutes ahead", align: "right"},
-      {key: "n", label: "Predictions", align: "right", format: count},
-      {key: "bias_s", label: "Mean, later than predicted (seconds)", align: "right", format: later, sortValue: r => r.bias_s == null ? null : -r.bias_s},
-      {key: "median_s", label: "Median, later than predicted (seconds)", align: "right", format: later, sortValue: r => r.median_s == null ? null : -r.median_s},
-      {key: "median_abs_s", label: "Median miss (seconds)", align: "right", format: seconds},
-      {key: "mae_s", label: "Mean miss (seconds)", align: "right", format: seconds},
-      {key: "within_60s_share", label: "Within 60 seconds", align: "right", format: v => pct(v, 1)},
-      {key: "over_30min", label: "Off by over 30 minutes", align: "right", format: count},
-      {key: "other_day", label: "Dated another day", align: "right", format: count},
-    ],
-  });
-}, "The prediction figures")
-```
+The grade above is a quick feed check: every stop, predictions made 5
+minutes ahead, measured at the bus's arrival. For riders, the
+[Predictions](predictions.qmd) page goes further. It compares each
+prediction with the time the bus left a timetable stop, from 1 to 60
+minutes ahead, by route, stop and time of day.
 
 </details>
 

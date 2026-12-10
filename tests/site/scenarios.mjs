@@ -243,6 +243,14 @@ export const SCENARIOS = {
   "before-rider-alerts": (rel, text) => (rel === "alerts/agency-recent.json" ? null : text),
   "no-rider-alerts-yet": (rel, text) => (rel === "alerts/agency-recent.json"
     ? JSON.stringify({first_day: null, last_day: null, days: [], alerts: []}) : text),
+  // The prediction scores: a site built before the stage existed (no file),
+  // and one built before its first day (the empty shape site_data.py writes).
+  "before-predictions": (rel, text) => (rel === "predictions/summary.json" ? null : text),
+  "no-predictions-yet": (rel, text) => (rel === "predictions/summary.json"
+    ? JSON.stringify({...JSON.parse(text), window: {...JSON.parse(text).window, days: 0, first: null, last: null},
+      by_band: {}, by_route: {}, by_stop: {}, by_hour: {}, by_day_type: {}, daily: [],
+      phantom: {trips_with_predictions: 0, phantom_trips: 0, phantom_share: null, predicted_not_in_schedule: 0, by_day: [], recent: []}})
+    : text),
   nulls: (rel, text) => (isJson(rel) && !rel.startsWith("maps/") ? JSON.stringify(nullLeaves(JSON.parse(text))) : text),
 
   // Files present, whole sections missing.

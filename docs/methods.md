@@ -1291,6 +1291,66 @@ stops are `last_stop_early_arrivals` in `ontime/days/<date>.json`; gate rule
 I13 in `pipeline/invariants.py` checks the difference between the two
 figures.)
 
+## 7. Prediction accuracy
+
+Trip-planning apps show the predicted times in Island Transit's live feed.
+The feed's trip updates carry a predicted arrival and departure for every
+stop that a trip has left to serve. We save them every 20 seconds, like the
+rest of the feed. We then score them against the time that our on-time
+figures use: the departure from a timepoint, or the arrival at a trip's
+last stop.
+
+### What we score
+
+Only timed departures count. Untimed departures, timepoints served on
+request that nobody asked for, and canceled trips are excluded, as in the
+on-time figures. For each timed departure, we look at the prediction that
+the feed showed at each whole minute from 1 to 60 minutes before the bus
+left. This is the prediction that a rider would have seen when checking the
+app at that moment. A prediction counts until 30 seconds after the last
+fetch that carried it. Every departure weighs the same at every minute.
+
+The error is the actual time minus the predicted time. A positive error
+means that the bus left later than the app said. We group the errors in six
+bands of minutes ahead: 1–2, 3–5, 6–10, 11–20, 21–30 and 31–60. For each
+band, we report:
+
+- the median error, and the 10th and 90th percentiles (8 in 10 predictions
+  fall between them);
+- the share within 1 minute of the actual time;
+- the share where the bus left more than 1 minute before the predicted
+  time, which is how a rider misses a bus;
+- the share closer to the actual time than the timetable, and the share
+  exactly as close (most of these predictions simply repeat the timetable);
+- how many timed departures had a prediction at all.
+
+A few predictions carry another day's date. We exclude them from the error
+figures and count them separately.
+
+### How sure we are
+
+The figures pool the last 28 service days. The 95% ranges come from
+resampling whole days, 2,000 times, separately for weekdays and weekends.
+Predictions for the same bus on the same day share its delays, so whole
+days are the cautious unit. To pool medians over many days, each day keeps
+its errors as counts in half-minute bins. Pooled medians and percentiles
+are therefore exact to within 15 seconds.
+
+### Trips predicted but never seen
+
+Some trips had predictions, but no bus was ever seen running them. They
+sent no location report, timed no stop, and were not timed from the bus
+that the predictions named. A rider waiting for such a trip saw a time for
+a bus that never came. We count these trips and list the latest ones. This
+is a measurement only: it changes no on-time figure.
+
+(Code and files: `pipeline/predictions.py` writes `predictions/days/<date>.json`
+and `predictions/summary.json`; the predictions are the
+`trip-update-stops` tables in the `parsed-YYYY-MM` releases; gate rule I3 in
+`pipeline/invariants.py` checks that each day's counts add up. The quicker
+feed check on the Data quality page, `events.prediction_error` in
+`quality/days/<date>.json`, scores every stop at the bus's arrival.)
+
 ## References
 
 Each source is cited where we use it above. We checked every entry against
