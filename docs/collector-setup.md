@@ -153,7 +153,33 @@ A second free Supabase project, `open-island-transit-standby` (reference
 ## What is public
 
 The project's publishable key can read the tables `fetch_log`,
-`raw_response`, `static_gtfs_fetch`, `collector_state` and `prune_log`, the
-views `raw_export`, `static_export` and `status_now`, and the functions
-`day_digest(date)`, `pacific_day_start(date)` and `collector_health()`.
-Nothing is writable except by the function.
+`collector_state` and `prune_log`, the view `status_now`, and the functions
+`pacific_day_start(date)` and `collector_health()`. Nothing is writable
+except by the function.
+
+Since migration 0016 (D2, December 10, 2026) the response bodies are closed
+to it: `raw_response`, `static_gtfs_fetch` and `agency_alert_fetch`, the
+views `raw_export` and `static_export`, and so the caller-run digests
+`day_digest(date)` and `agency_alert_day_digest(date)`. The nightly job reads
+them with a secret key, the repository secret `SUPABASE_SECRET_KEY`
+(`pipeline/config.py` `SUPABASE_READ_KEY`); its first step,
+`scripts/check_read_key.py`, says which key it read with and whether it saw
+a raw row. A new secret key is made in Supabase (Project Settings, API Keys,
+Secret keys) and stored under the same repository secret name.
+
+## Outside alarm
+
+Since migration 0015 (December 10, 2026) three checks on Healthchecks.io
+(a free account kept for this project) email Davin when they stop hearing
+from the database. The database pings each one only while it is healthy:
+
+| Check | Job | Pings when | Set in Healthchecks.io |
+|---|---|---|---|
+| collector | `alarm-collector`, every 5 minutes | the last good vehiclePositions fetch is under 2 minutes old | period 5 minutes, grace 10 minutes |
+| nightly | `alarm-nightly`, every hour at :45 | the live site's figures run through yesterday, Pacific (before 18:00 UTC, the day before is fine) | period 1 hour, grace 1 hour |
+| watchdog | `alarm-watchdog-ask` (:05, :35) and `alarm-watchdog` (:08, :38) | GitHub lists a completed watchdog run under 90 minutes old | period 30 minutes, grace 1 hour |
+
+The ping addresses are in Vault (`hc_collector_url`, `hc_nightly_url`,
+`hc_watchdog_url`), not in the repository. Each ping posts a note that names
+its check. The alarm also goes off when the database or its scheduler stops,
+since then nothing pings.

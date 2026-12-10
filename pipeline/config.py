@@ -14,6 +14,14 @@ SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://ekczqlmunyumtgtthppb.supa
 SUPABASE_PUBLISHABLE_KEY = os.environ.get(
     "SUPABASE_PUBLISHABLE_KEY", "sb_publishable_AWlvBYVrlTz7dEaf7RwwzA_5zRN3af-"
 )
+# The raw bodies (raw_response, raw_export, the schedule zips and the rider
+# alerts) are not open to the publishable key since migration 0016 (D2, plan
+# of December 10, 2026): one reader could page through them and use up the
+# free plan's monthly transfer. The nightly job reads them with a secret key
+# from the repository secret SUPABASE_SECRET_KEY. Elsewhere (a local
+# rehearsal, the watchdog) the publishable key is used, which still reads
+# fetch_log, status_now and the digests.
+SUPABASE_READ_KEY = os.environ.get("SUPABASE_SECRET_KEY") or SUPABASE_PUBLISHABLE_KEY
 
 # The standby collector (plan of 2026-11-28, D3): a second free Supabase
 # project in another region that polls the same two feeds once a minute.

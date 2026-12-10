@@ -1,4 +1,5 @@
-"""Read the collector's public tables over its REST interface."""
+"""Read the collector's tables over its REST interface (with the secret key in
+the nightly job, ``pipeline.config.SUPABASE_READ_KEY``)."""
 
 from __future__ import annotations
 
@@ -14,13 +15,13 @@ import requests
 
 from pipeline.archive.days import day_bounds, pacific_date
 from pipeline.common import Row
-from pipeline.config import SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, USER_AGENT
+from pipeline.config import SUPABASE_READ_KEY, SUPABASE_URL, USER_AGENT
 
 RETRY_WAITS_S = (1, 4, 16)
 
 
 class Collector:
-    def __init__(self, url: str = SUPABASE_URL, key: str = SUPABASE_PUBLISHABLE_KEY) -> None:
+    def __init__(self, url: str = SUPABASE_URL, key: str = SUPABASE_READ_KEY) -> None:
         self.url = url.rstrip("/")
         self.session = requests.Session()
         self.session.headers.update({"apikey": key, "User-Agent": USER_AGENT})

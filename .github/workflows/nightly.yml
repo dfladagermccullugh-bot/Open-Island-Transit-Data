@@ -50,6 +50,9 @@ jobs:
     timeout-minutes: 90
     env:
       GH_TOKEN: ${{ github.token }}
+      # Reads the raw bodies, closed to the publishable key since migration
+      # 0016 (D2): pipeline/config.py SUPABASE_READ_KEY.
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -77,6 +80,12 @@ jobs:
       # always starts one), so one run rebuilds as many days as fit after a
       # version bump, instead of 7 (pipeline/common.py Budget, plan of
       # December 2, B4). Days left over go to the next run.
+      # Says which key the archive reads with and whether it sees raw rows.
+      # A failure here is a missing or wrong secret: the archive would fail
+      # too, and the other stages still run.
+      - name: Check the key the archive reads with
+        continue-on-error: true
+        run: python scripts/check_read_key.py
       - name: Archive pending days
         id: archive
         timeout-minutes: 15
