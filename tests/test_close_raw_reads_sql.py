@@ -22,6 +22,12 @@ MIGRATION = (
 pytestmark = pytest.mark.skipif(not PG, reason="no Postgres (set OITD_PG)")
 
 TABLES = ("raw_response", "static_gtfs_fetch", "agency_alert_fetch", "fetch_log")
+STATIC_COLUMNS = (
+    "static_fetch_id bigint, source text, url text, requested_at timestamptz, "
+    "responded_at timestamptz, latency_ms int, http_status int, bytes int, sha256 text, "
+    "zip_has_directory boolean, files jsonb, error_class text, error_msg text, "
+    "collector_version text, body bytea, logged_at timestamptz"
+)
 
 
 def sql(text: str, role: str | None = None) -> subprocess.CompletedProcess[str]:
@@ -48,9 +54,10 @@ def schema():
         returns text language sql immutable as $f$ select null::text $f$;
     """  # noqa: E501
     for t in TABLES:
+        columns = STATIC_COLUMNS if t == "static_gtfs_fetch" else "id bigint, body bytea"
         setup += f"""
-          create table public.{t} (id bigint, body bytea);
-          insert into public.{t} values (1, 'x');
+          create table public.{t} ({columns});
+          insert into public.{t} (body) values ('x');
           alter table public.{t} enable row level security;
           create policy "public read" on public.{t} for select to anon, authenticated using (true);
           grant select on public.{t} to anon, authenticated, service_role;
@@ -59,7 +66,7 @@ def schema():
       create view public.raw_export with (security_invoker = true) as
         select id, body from public.raw_response;
       create view public.static_export with (security_invoker = true) as
-        select id, body from public.static_gtfs_fetch;
+        select static_fetch_id, body from public.static_gtfs_fetch;
       grant select on public.raw_export, public.static_export to anon, authenticated, service_role;
     """
     assert sql(setup).returncode == 0
@@ -79,12 +86,18 @@ def schema():
 )
 @pytest.mark.parametrize("role", ["anon", "authenticated"])
 def test_the_public_roles_cannot_read_raw_bodies(name, role):
-    done = sql(f"select count(*) from public.{name}", role)
+    done = sql(f"select body from public.{name}", role)
     assert done.returncode != 0 and "permission denied" in done.stderr
 
 
 def test_the_fetch_log_stays_open():
     assert sql("select count(*) from public.fetch_log", "anon").stdout.strip() == "1"
+
+
+def test_the_watchdog_still_reads_the_schedule_downloads_without_their_zips():
+    assert sql("select source, http_status from public.static_gtfs_fetch", "anon").returncode == 0
+    done = sql("select body from public.static_gtfs_fetch", "anon")
+    assert done.returncode != 0 and "permission denied" in done.stderr
 
 
 @pytest.mark.parametrize("name", ["raw_response", "raw_export", "agency_alert_fetch"])
