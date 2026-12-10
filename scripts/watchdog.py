@@ -54,6 +54,16 @@ EMPTY_RUN = 9  # successful fetches in a row (about 3 minutes) before an empty f
 FROZEN_AFTER = timedelta(minutes=10)  # newest vehicle timestamp this old: positions have stopped
 STATIC_MAX_AGE = timedelta(hours=36)  # Passio's schedule is downloaded twice a day
 PRUNE_MAX_AGE = timedelta(hours=36)  # the prune job runs once a day
+# Days each kind of row stays in the database after its Pacific day ends
+# (prune_raw; since collect/0.5.0 prune_fetch_log and prune_agency_alerts),
+# and the first day of each kind. The prune job deletes a day of each kind
+# once a day at 11:40 UTC.
+PRUNE_KEEPS = {
+    "raw": (3, date(2026, 11, 19)),
+    "fetch_log": (7, date(2026, 11, 19)),
+    "agency_alerts": (7, date(2026, 12, 3)),
+}
+PRUNE_STALL_DAYS = 2  # days a kind may fall behind before it is reported
 STANDBY_MAX_AGE_S = 900  # the standby asks once a minute
 STANDBY_OLDEST_WARN = timedelta(days=10)  # it deletes a day 3 days after it is archived
 DAILY_CSV = f"https://raw.githubusercontent.com/{REPO}/data/quality/daily.csv"
@@ -149,6 +159,33 @@ def storage_problems(health: Row, prunes: list[Row], now: datetime) -> list[str]
     return out
 
 
+def prune_stall_problems(prunes: list[Row], now: datetime) -> list[str]:
+    """A prune job that runs every day but stops deleting one kind of row
+    (plan of December 10, session 2). For each kind, the newest day deleted
+    without an error should be at most ``PRUNE_STALL_DAYS`` behind the day it
+    keeps. A kind with no row in the recent log is reported once its first
+    day is that far past."""
+    today = now.astimezone(PACIFIC).date()
+    out = []
+    for kind, (keep, first) in PRUNE_KEEPS.items():
+        days = [
+            date.fromisoformat(p["service_date"])
+            for p in prunes
+            if (p.get("kind") or "raw") == kind and not p.get("error") and p.get("service_date")
+        ]
+        limit = today - timedelta(days=keep + PRUNE_STALL_DAYS)
+        newest = max(days, default=None)
+        if newest is None:
+            if first < limit:
+                out.append(f"prune job: no {kind} rows deleted in the recent prune log")
+        elif newest < limit:
+            out.append(
+                f"prune job: the newest {kind} day deleted is {newest}, "
+                f"{(today - newest).days} days ago; it keeps {keep} days"
+            )
+    return out
+
+
 def nightly_problems(processed: set[str] | None, first_day: str | None, now: datetime) -> list[str]:
     """``processed``: service dates in quality/daily.csv on the data branch,
     or None if it could not be read (then nothing is reported: GitHub being
@@ -194,7 +231,9 @@ def problems(collector: Collector, now: datetime, processed: set[str] | None = N
     if health["backoff_until"]:
         out.append(f"collector is backing off after {health['consecutive_failures']} failing ticks")
     out += static_problems(collector.recent_static(), now)
-    out += storage_problems(health, collector.recent_prunes(), now)
+    prunes = collector.recent_prunes(40)
+    out += storage_problems(health, prunes, now)
+    out += prune_stall_problems(prunes, now)
     since = next(
         (r["collecting_since"] for r in status.values() if r.get("collecting_since")), None
     )

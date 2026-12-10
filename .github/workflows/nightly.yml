@@ -165,7 +165,7 @@ jobs:
       - name: Parse Island Transit's rider alerts
         id: agency_alerts_parse
         if: always()
-        timeout-minutes: 5
+        timeout-minutes: 6
         run: |
           set +e
           python -m pipeline.agency_alerts --pending --release --budget-min 3 \

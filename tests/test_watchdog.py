@@ -124,3 +124,38 @@ def test_a_day_whose_quality_file_is_not_complete_is_not_processed():
         {"service_date": "2026-11-22", "complete": "false"},
     ]
     assert watchdog.complete_days(rows) == {"2026-11-20", "2026-11-21"}
+
+
+def test_a_prune_that_runs_but_stops_deleting_a_kind_is_reported():
+    """Plan of December 10, session 2: the prune job runs every day, but a
+    kind of row (raw bodies after 3 days, fetch log and rider alerts after
+    7) can stop being deleted while the others go on."""
+    now = datetime(2026, 12, 20, 20, 0, tzinfo=UTC)  # December 20, Pacific
+
+    def row(kind, day, error=None):
+        return {"kind": kind, "service_date": day, "error": error,
+                "ran_at": "2026-12-20T11:40:00+00:00"}  # fmt: skip
+
+    healthy = [row("raw", "2026-12-17"), row("fetch_log", "2026-12-13"),
+               row("agency_alerts", "2026-12-13")]  # fmt: skip
+    assert watchdog.prune_stall_problems(healthy, now) == []
+    # Two days of slack, then a stall is reported.
+    slack = [row("raw", "2026-12-15"), row("fetch_log", "2026-12-11"),
+             row("agency_alerts", "2026-12-11")]  # fmt: skip
+    assert watchdog.prune_stall_problems(slack, now) == []
+    stalled = [
+        row("raw", "2026-12-14"),
+        row("fetch_log", "2026-12-13"),
+        row("agency_alerts", "2026-12-10"),
+        row("agency_alerts", "2026-12-13", "x"),  # an error does not count
+    ]
+    found = watchdog.prune_stall_problems(stalled, now)
+    assert len(found) == 2
+    assert found[0].startswith("prune job: the newest raw day deleted is 2026-12-14")
+    assert "agency_alerts day deleted is 2026-12-10" in found[1]
+    # A kind with no row in the recent log: fine while it is new, then reported.
+    assert watchdog.prune_stall_problems(healthy[:2], datetime(2026, 12, 12, tzinfo=UTC)) == []
+    gone = watchdog.prune_stall_problems(healthy[:2], now)
+    assert gone == ["prune job: no agency_alerts rows deleted in the recent prune log"]
+    # Rows written before kinds were logged (migration 0014) are raw rows.
+    assert watchdog.prune_stall_problems([{**healthy[0], "kind": None}, *healthy[1:]], now) == []
