@@ -954,6 +954,10 @@ test.describe("statistics", () => {
     const tiles = page.locator(".slot-stats .stat");
     await expect(tiles.first()).toContainText("21%");
     await expect(tiles.first()).toContainText("95% range 20%–21%");
+    // "App time too late", never "the bus left early": the bus was early by the timetable in only 6% of these.
+    await expect(tiles.nth(1)).toContainText("App time too late");
+    await expect(tiles.nth(1)).toContainText("early by the timetable in only 6% of these");
+    await expect(page.locator("main")).not.toContainText("Bus left before");
     const fig = page.locator("figure", {hasText: "Minutes the bus left after the predicted time"});
     await expect(fig).toBeVisible();
     await expect(fig).toContainText(/1–2 min ahead, the median bus left \d\.\d minutes after the predicted time/);
@@ -1078,7 +1082,7 @@ test.describe("copy of December 3", () => {
     await open(page, "predictions");
     await page.locator("#prediction-route").selectOption({label: "Route 60"});
     const table = page.locator("table", {has: page.locator("caption", {hasText: "Predictions by minutes ahead: Route 60"})});
-    // Route 60, 3 to 5 minutes ahead: 151 of 1,018 within a minute, 229 left before, 777 closer, 59 the same.
+    // Route 60, 3 to 5 minutes ahead: 151 of 1,018 within a minute, 229 app times too late, 777 closer, 59 the same.
     const row = table.locator("tbody tr", {hasText: "3–5 min"});
     await expect(row).toContainText("1,018");
     await expect(row).toContainText("15%");
