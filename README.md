@@ -38,12 +38,14 @@ every bus that left it. Trends follows the whole system by hour, day, week
 and month. Compare sets Island Transit beside two Washington neighbors,
 Skagit Transit and Intercity Transit, timed with the same method.
 
-The "Data & Docs" link opens the rest, six pages that share a row of tabs.
+The "Data & Docs" link opens the rest, seven pages that share a row of tabs.
 Data quality asks whether the
 tracking data can be trusted, showing how often it misses buses, drops out,
 goes stale, puts buses off their route, or predicts arrivals wrongly, and
-why some departures could not be timed. Download holds every saved update
-and every table we build from them, one file per day. Once a month is
+why some departures could not be timed. Predictions checks the arrival
+times that trip-planning apps show against when each bus actually left.
+Download holds every saved update and every table we build from them, one
+file per day. Once a month is
 complete, it also gets a report and checksums you can use to check your
 copies. Limits says plainly what the figures can and can't tell you and
 lists every correction we have made.

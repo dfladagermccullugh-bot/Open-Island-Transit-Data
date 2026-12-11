@@ -57,6 +57,7 @@ answer, and record answers in `docs/decisions.md` first.
 | December 9, 2026, 00:24 UTC (sent at Davin's request) | `schultz@islandtransit.org`, Selene Muldowney-Stratton in copy (reply in his thread) | Thanks; two one-line questions: how a trip with no AVL data counts (on time, late, or left out); the start and end dates of the Barrington Dr detour on route 9 | December 9, 2026, 18:57 UTC (Nathan Schultz): to his best understanding, trips with no AVL data are left out of their on-time figure; the detour ran November 16 to 23, 2026. Our data show buses off both stops through November 27 (`docs/decisions.md`, December 9) |
 | December 9, 2026, about 22:27 UTC (sent at Davin's request) | `schultz@islandtransit.org`, Selene Muldowney-Stratton in copy (reply in his thread) | One line: our data show route 9 buses still missed both stops on November 24, 25 and 27 and served them again from November 30; did the detour run through November 27? | Sent December 9, 2026, about 22:27 UTC (at Davin's request). Answered December 9, 22:35 UTC (Nathan Schultz): "you are correct till 11/27/2026" |
 | December 10, 2026, 02:17 UTC (sent at Davin's request, in his thread) | `schultz@islandtransit.org`, Selene Muldowney-Stratton in copy | Which day has no service when a holiday falls on a weekend (the website says "the holidays or the days of observance"): July 5, December 24 and December 31, 2027, for July 4, December 25, 2027 and January 1, 2028 | December 10, 2026, 02:54 UTC (Nathan Schultz): no service only on the holiday itself, never on a weekday in its place; he listed the same six holidays |
+| December 11, 2026, 01:45 UTC (sent at Davin's request, in his thread) | `schultz@islandtransit.org`, Selene Muldowney-Stratton in copy | Thanks for the holiday answer and the detour dates; five one-line questions: may a bus leave a timepoint early at some stops (NAS Whidbey shuttles, Route 60 at Clinton Park & Ride before the ferry); where buses wait at Harbor Station and the Clinton and Coupeville ferry terminals; Route 60 on Maxwelton Rd near Castle Park and the "st" mark at Clinton Park & Ride; whether canceled or missed trips are posted in the rider alerts, naming the trip or the route; whether on-request stop requests are logged | None yet |
 
 Asked on December 2, 2026: a few days of Island Transit's own vehicle
 location or departure records, to check our times against theirs. That is
@@ -68,8 +69,10 @@ answer it in writing; asked again by email on December 4.
 Nathan Schultz (Associate Transit Planner, 360-678-9547) asked on December
 3, 2026 for a call, or a few times that suit, before he checks the 36
 trips. Davin chose email instead (December 4), so every answer is on record.
-The email of December 4 asked items 1 to 4 below. Items 5 to 7 are for a
-later message, once he has answered. The full list, as prepared for the
+The email of December 4 asked items 1 to 4 below. Items 1, 2 and 5 went to
+the public records request (December 7); 3 and 4 were answered on December
+8 and 9. Items 6 and 7 were asked on December 11, with two questions from
+the first-stop check (early departures, layover places). The full list, as prepared for the
 call:
 
 1. The 36 trips (`trips-with-no-locations-2026-11-19-to-27.csv`): what we
