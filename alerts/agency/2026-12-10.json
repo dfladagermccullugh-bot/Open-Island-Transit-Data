@@ -1,0 +1,79 @@
+{
+ "service_date": "2026-12-10",
+ "agency_alerts_version": "agency-alerts/0.1.0",
+ "source": "Island Transit rider alerts (Simplify Transit, GTFS-Realtime)",
+ "fetches": {
+  "attempted": 288,
+  "parsed": 288,
+  "failed": 0,
+  "decode_errors": 0
+ },
+ "alerts_seen": 2,
+ "alerts_active": 2,
+ "alerts": [
+  {
+   "entity_id": "1b5f8799-1a93-4f0d-9f37-401c43bdf01a",
+   "header": "Whidbey Alert: Rt 1 detour due to fallen tree on SR20",
+   "description": "A fallen tree and resulting power outage have restricted access along SR 20 near Island Transit's Coupeville base. \n\nUntil further notice, Route 1 will follow a temporary detour:\nSouthbound - SR 20 to right on Fort Casey Road, left on Patmore Road, and back onto SR 20.\nNorthbound - Reverse the southbound detour.\n\nThere may be delayed response in email and phone service from the facility as we have limited power access and fielding inquiries. \n\nPassengers should anticipate possible delays. Thank you for your patience. \n\nFor assistance with your commute, please contact our dispatch office at 360.678.7771",
+   "cause": "WEATHER",
+   "effect": "OTHER_EFFECT",
+   "route_ids": [
+    "32474"
+   ],
+   "passio_route_ids": [
+    "9404"
+   ],
+   "routes": [
+    "1"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-10T20:33:13Z",
+     "end": "2026-12-10T20:55:16Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-10T20:45:00.293000Z",
+   "last_seen": "2026-12-10T20:55:00.633000Z",
+   "times_seen": 3,
+   "runs": 1
+  },
+  {
+   "entity_id": "5c4330b8-0131-4571-ac21-3332df3e620b",
+   "header": "Camano Alert: Rts 3, 411, 412 delayed due to accident in Stanwood ",
+   "description": "Due to a major accident in Stanwood the routes 3, 411, and 412 are experiencing significant delays. Currently delays are exceeding 30 mins. \n\nThere may be cancellations - please contact our friendly dispatchers if you need assistance with your commute - 360.678.7771",
+   "cause": "ACCIDENT",
+   "effect": "SIGNIFICANT_DELAYS",
+   "route_ids": [
+    "32467",
+    "32472",
+    "32481"
+   ],
+   "passio_route_ids": [
+    "7913",
+    "7915",
+    "7916"
+   ],
+   "routes": [
+    "3C",
+    "412",
+    "411C"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-11T00:13:25Z",
+     "end": "2026-12-11T01:13:27Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-11T00:20:00.114000Z",
+   "last_seen": "2026-12-11T01:10:00.098000Z",
+   "times_seen": 11,
+   "runs": 1
+  }
+ ]
+}
