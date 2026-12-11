@@ -29,7 +29,7 @@ summary = json("data/predictions/summary.json")
 ready = summary != null && (summary.window?.days ?? 0) > 0 && summary.by_band != null
 noData = () => summary == null ? emptyNote("unavailable", "The prediction figures") : emptyNote("no-days")
 BANDS = summary?.bands ?? []
-COUNTS = summary?.counts ?? ["slots", "n", "other_day", "within_1min", "early_over_1min", "beats_timetable", "ties_timetable"]
+COUNTS = summary?.counts ?? ["slots", "n", "other_day", "within_1min", "predicted_late_over_1min", "bus_early_too", "beats_timetable", "ties_timetable"]
 // "3–5 min" from the band named "3-5".
 bandLabel = name => `${name.replace("-", "–")} min`
 // A breakdown cell is a row of counts in COUNTS order.
@@ -59,8 +59,8 @@ guard(() => {
   ${stats([
     {label: "Within 1 minute", value: pct(b.within_1min_share),
      note: `of predictions came within 1 minute of when the bus left${range(b.within_1min_interval95)}`},
-    {label: "Bus left before the app said", value: pct(b.early_over_1min_share),
-     note: `of the time, more than 1 minute before the predicted time${range(b.early_over_1min_interval95)}`},
+    {label: "App time too late", value: pct(b.predicted_late_over_1min_share),
+     note: `of the time, the bus came more than 1 minute sooner than the app said${range(b.predicted_late_over_1min_interval95)}. The bus was early by the timetable in only ${pct(b.bus_early_too_share)} of these.`},
     {label: "Closer than the timetable", value: pct(b.beats_timetable_share),
      note: `of predictions beat the printed time; ${pct(b.ties_timetable_share)} matched it exactly`},
     {label: "Typical error", value: med == null ? "–" : unit(Math.abs(med), "min", 1, "min"),
@@ -213,7 +213,7 @@ guard(() => {
   }
   const rows = BANDS.map(({name}) => {
     const c = rowsOf(name);
-    return {band: bandLabel(name), n: c.n, within: share("within_1min", c), early: share("early_over_1min", c),
+    return {band: bandLabel(name), n: c.n, within: share("within_1min", c), late: share("predicted_late_over_1min", c),
             beats: share("beats_timetable", c), ties: share("ties_timetable", c)};
   });
   const fmt = v => v == null ? "too few" : pct(v);
@@ -223,7 +223,7 @@ guard(() => {
       {key: "band", label: "Minutes ahead", sortable: false},
       {key: "n", label: "Predictions", align: "right", format: count},
       {key: "within", label: "Within 1 minute", align: "right", format: fmt},
-      {key: "early", label: "Bus left before predicted", align: "right", format: fmt},
+      {key: "late", label: "App time too late", align: "right", format: fmt},
       {key: "beats", label: "Closer than timetable", align: "right", format: fmt},
       {key: "ties", label: "Same as timetable", align: "right", format: fmt},
     ],
@@ -245,11 +245,11 @@ guard(() => {
                  ["afternoon", "3 to 6 PM"], ["evening", "After 6 PM"]];
   const rows = HOURS.filter(([k]) => summary.by_hour?.[k]).map(([k, label]) => {
     const c = cell(summary.by_hour[k][FOCUS]);
-    return {when: label, n: c.n, within: share("within_1min", c), early: share("early_over_1min", c), beats: share("beats_timetable", c)};
+    return {when: label, n: c.n, within: share("within_1min", c), late: share("predicted_late_over_1min", c), beats: share("beats_timetable", c)};
   });
   for (const [k, label] of [["weekday", "Weekdays"], ["weekend", "Weekends"]]) {
     const c = summary.by_day_type?.[k]?.[FOCUS];
-    if (c) rows.push({when: label, n: c.n, within: share("within_1min", c), early: share("early_over_1min", c), beats: share("beats_timetable", c)});
+    if (c) rows.push({when: label, n: c.n, within: share("within_1min", c), late: share("predicted_late_over_1min", c), beats: share("beats_timetable", c)});
   }
   if (rows.length === 0) return noData();
   const fmt = v => v == null ? "too few" : pct(v);
@@ -259,7 +259,7 @@ guard(() => {
       {key: "when", label: "When", sortable: false},
       {key: "n", label: "Predictions", align: "right", format: count},
       {key: "within", label: "Within 1 minute", align: "right", format: fmt},
-      {key: "early", label: "Bus left before predicted", align: "right", format: fmt},
+      {key: "late", label: "App time too late", align: "right", format: fmt},
       {key: "beats", label: "Closer than timetable", align: "right", format: fmt},
     ],
   });

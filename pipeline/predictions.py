@@ -34,7 +34,7 @@ only: it decides nothing about any departure.
 
 Writes ``predictions/days/<date>.json`` (by band, with the day's histograms;
 by route, stop and hour as counts only, ``[slots, n, other_day, within_1min,
-early_over_1min, beats_timetable, ties_timetable]``) and
+predicted_late_over_1min, bus_early_too, beats_timetable, ties_timetable]``) and
 ``predictions/summary.json``: the last ``periods.WINDOW`` service days, with
 95% ranges from whole days resampled within day type (weekday, weekend), the
 cautious end of the clustered ranges of ``pipeline/periods.py``.
@@ -77,7 +77,8 @@ BAND_NAMES = tuple(name for name, _, _ in BANDS)
 BAND_WIDTH = {name: hi - lo + 1 for name, lo, hi in BANDS}
 STALE_S = 30  # a run stays in force this long after the last fetch that carried it
 WITHIN_S = 60  # "within 1 minute"
-EARLY_S = -60  # the bus left more than 1 minute before the predicted time
+LATE_PREDICTION_S = -60  # the app's time was more than 1 minute later than the bus
+EARLY_BUS_S = -60  # the bus left more than 1 minute before the timetable (ontime.EARLY_S)
 BIN_S = 30  # histogram bins: bin k holds errors from 30k - 15 to 30k + 15 seconds;
 # a histogram is written as [first bin, count, count, ...], one count per bin
 MAX_BIN = 120  # errors beyond 60 minutes either way fall in the end bins
@@ -86,7 +87,8 @@ COUNTS = (
     "n",
     "other_day",
     "within_1min",
-    "early_over_1min",
+    "predicted_late_over_1min",
+    "bus_early_too",
     "beats_timetable",
     "ties_timetable",
 )
@@ -244,13 +246,15 @@ def score_day(
                 continue
             err = (actual - predicted).total_seconds()
             miss, plan = abs(err), abs((actual - scheduled).total_seconds())
+            early_bus = not last and (actual - scheduled).total_seconds() < EARLY_BUS_S
             errors[band].append(err)
             b = bin_of(err)
             for t in targets:  # the breakdowns' histograms are never written
                 c = t[band]
                 c["n"] += 1
                 c["within_1min"] += miss <= WITHIN_S
-                c["early_over_1min"] += err < EARLY_S
+                c["predicted_late_over_1min"] += err < LATE_PREDICTION_S
+                c["bus_early_too"] += err < LATE_PREDICTION_S and early_bus
                 c["beats_timetable"] += miss < plan
                 c["ties_timetable"] += miss == plan
                 c["hist"][b] += 1
@@ -389,7 +393,8 @@ def _figures(c: dict[str, Any]) -> dict[str, Any]:
         "p10_s": _r(hist_quantile(hist, 0.1)),
         "p90_s": _r(hist_quantile(hist, 0.9)),
         "within_1min_share": share(c["within_1min"], n, 4),
-        "early_over_1min_share": share(c["early_over_1min"], n, 4),
+        "predicted_late_over_1min_share": share(c["predicted_late_over_1min"], n, 4),
+        "bus_early_too_share": share(c["bus_early_too"], c["predicted_late_over_1min"], 4),
         "beats_timetable_share": share(c["beats_timetable"], n, 4),
         "ties_timetable_share": share(c["ties_timetable"], n, 4),
     }
@@ -515,7 +520,7 @@ def summary(days: list[dict[str, Any]]) -> dict[str, Any]:
     for name in BAND_NAMES:
         rows = [(d["service_date"], d["day_type"], d["by_band"][name]) for d in window]
         f = by_band[name]
-        for key in ("within_1min", "early_over_1min", "beats_timetable"):
+        for key in ("within_1min", "predicted_late_over_1min", "beats_timetable"):
             f[f"{key}_interval95"] = _share_interval([(b, s, c["n"], c[key]) for b, s, c in rows])
         f["median_interval95"] = median_interval([(b, s, c["hist"]) for b, s, c in rows])
     out["by_band"] = by_band

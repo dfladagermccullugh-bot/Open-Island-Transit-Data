@@ -410,8 +410,8 @@ def check_quality_day(res: Result, q: dict[str, Any]) -> None:
             res.problem("I3", f"quality {day}: stop_coverage {kind} does not follow its counts")
 
 
-PREDICTION_COUNTS = ("slots", "n", "other_day", "within_1min", "early_over_1min",
-                     "beats_timetable", "ties_timetable")  # fmt: skip
+PREDICTION_COUNTS = ("slots", "n", "other_day", "within_1min", "predicted_late_over_1min",
+                     "bus_early_too", "beats_timetable", "ties_timetable")  # fmt: skip
 PREDICTION_BREAKDOWNS = ("by_route", "by_stop", "by_hour")
 
 
@@ -420,9 +420,11 @@ def _prediction_band_problems(where: str, c: dict[str, Any], hist: bool = True) 
     n = c.get("n", 0)
     if n + c.get("other_day", 0) > c.get("slots", 0):
         out.append(f"{where}: scored and other-day predictions exceed the minutes looked at")
-    for k in ("within_1min", "early_over_1min", "beats_timetable", "ties_timetable"):
+    for k in ("within_1min", "predicted_late_over_1min", "beats_timetable", "ties_timetable"):
         if not 0 <= c.get(k, 0) <= n:
             out.append(f"{where}: {k} is not between 0 and the {n} scored")
+    if not 0 <= c.get("bus_early_too", 0) <= c.get("predicted_late_over_1min", 0):
+        out.append(f"{where}: bus_early_too is not within predicted_late_over_1min")
     if c.get("beats_timetable", 0) + c.get("ties_timetable", 0) > n:
         out.append(f"{where}: closer and tied with the timetable exceed the scored")
     if hist and sum((c.get("hist") or [0])[1:]) != n:

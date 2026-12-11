@@ -245,3 +245,57 @@ def test_a_stop_timed_at_the_relay_buses_nearest_pass_is_the_relay_buses():
     from pipeline import invariants
 
     assert "nearest_relay" in invariants.RELAY_SOURCES
+
+
+# First stops where the bus waits (plan of December 10, 2026; Davin's question
+# of December 10 about early departures). The GPS showed buses parked a few
+# meters past the first stop's mapped point, or in a bay 118 m (about 390
+# feet) from it, timed as leaving when they arrived: "early" by 5 to 10
+# minutes. Since events/0.11.0, a bus that lingers in the circle after the
+# route-line time leaves when it last leaves the circle.
+
+
+def test_a_bus_parked_just_past_the_first_stop_leaves_when_it_drives_off():
+    # Arrives from the west at 05:51:40, parks 60 m past S0 (beyond the 40 m
+    # point), waits until 06:00:00 and drives off.
+    approach = [at(-600 + 20 * k, -1000 + 200 * k) for k in range(6)]
+    parked = [at(-480 + 20 * k, 60, speed=0.0) for k in range(25)]
+    run = drive(20, 260, 6000, speed=10.0)
+    events, _ = infer_day(DAY, two_trips_zip(), approach + parked + run)
+    first = events_of(events, "T1")["S0"]
+    assert first["departure_status"] == "observed"
+    assert first["report_source"] == "terminal_own"
+    t = first["departure_time"].timestamp() - T0
+    assert 0 < t < 20  # leaves the 100 m circle between 06:00:00 and 06:00:20
+
+
+def test_a_bus_waiting_in_a_bay_outside_the_100_m_circle():
+    # As at the Coupeville ferry: the bay is 120 m north of the road, so
+    # about 124 m from S0, outside the 100 m circle and inside the 160 m one.
+    approach = [at(-600 + 20 * k, -1000 + 200 * k) for k in range(6)] + [at(-490, 30)]
+    bay = [at(-470 + 20 * k, 30, north=120, speed=0.0) for k in range(24)]
+    run = drive(20, 200, 6000, speed=10.0)
+    events, _ = infer_day(DAY, two_trips_zip(), approach + bay + run)
+    first = events_of(events, "T1")["S0"]
+    assert first["departure_status"] == "observed"
+    assert first["report_source"] == "terminal_own"
+    t = first["departure_time"].timestamp() - T0
+    assert 0 < t < 20
+
+
+def test_a_bus_that_drives_straight_off_keeps_the_route_line_time():
+    events, _ = infer_day(DAY, two_trips_zip(), drive(-60, -600, 6000, speed=10.0))
+    first = events_of(events, "T1")["S0"]
+    assert first["departure_status"] == "observed" and first["report_source"] == "own"
+    assert abs(first["departure_time"].timestamp() - T0 - 4) < 1  # the 40 m point
+
+
+def test_a_short_stop_near_the_first_stop_is_not_a_wait():
+    # Leaves on time, then stands 40 s at a light 150 m out: still the route-line time.
+    start = drive(-60, -600, 40, speed=10.0)
+    light = [at(20 + 20 * k, 150, speed=0.0) for k in range(3)]
+    run = drive(80, 350, 6000, speed=10.0)
+    events, _ = infer_day(DAY, two_trips_zip(), start + light + run)
+    first = events_of(events, "T1")["S0"]
+    assert first["report_source"] == "own"
+    assert first["departure_time"].timestamp() - T0 < 20

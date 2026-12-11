@@ -1474,7 +1474,8 @@ Counts come in this order everywhere (`counts` in the summary):
 | `n` | Of those, minutes with a prediction in force for the same day (scored) |
 | `other_day` | Minutes whose prediction carried another day's date (not scored) |
 | `within_1min` | Scored predictions no more than 60 seconds off |
-| `early_over_1min` | Scored predictions where the bus left more than 60 seconds before the predicted time |
+| `predicted_late_over_1min` | Scored predictions more than 60 seconds later than the actual time: the bus came sooner than the app said ("App time too late" on the site) |
+| `bus_early_too` | Of those, the ones where the bus also left more than 60 seconds before the timetable (a trip's last stop never counts here) |
 | `beats_timetable` | Scored predictions closer to the actual time than the scheduled time is |
 | `ties_timetable` | Scored predictions exactly as close as the scheduled time |
 
@@ -1506,8 +1507,8 @@ The last 28 service days, pooled. Holidays are left out and listed in
 |---|---|
 | `window` | `service_days` (28), `days`, `first`, `last`, `days_without_service` |
 | `definition`, `bands`, `counts` | As in the day files; `bands` gives each band's `from_min` and `to_min` |
-| `by_band.<band>` | The counts, `available_share` (`n` over `slots`), `median_s`, `p10_s`, `p90_s` (from the pooled half-minute bins, exact to within 15 seconds), and the shares `within_1min_share`, `early_over_1min_share`, `beats_timetable_share` and `ties_timetable_share` (each over `n`) |
-| `by_band.<band>.<count>_interval95` | 95% ranges for `within_1min`, `early_over_1min` and `beats_timetable`: whole days resampled 2,000 times within day type, with `low`, `high`, `blocks` and `blocks_by_stratum` |
+| `by_band.<band>` | The counts, `available_share` (`n` over `slots`), `median_s`, `p10_s`, `p90_s` (from the pooled half-minute bins, exact to within 15 seconds), and the shares `within_1min_share`, `predicted_late_over_1min_share`, `beats_timetable_share` and `ties_timetable_share` (each over `n`), and `bus_early_too_share` (over `predicted_late_over_1min`) |
+| `by_band.<band>.<count>_interval95` | 95% ranges for `within_1min`, `predicted_late_over_1min` and `beats_timetable`: whole days resampled 2,000 times within day type, with `low`, `high`, `blocks` and `blocks_by_stratum` |
 | `by_band.<band>.median_interval95` | The same for the median error, in seconds |
 | `by_route`, `by_stop`, `by_hour` | The day files' count lists, summed over the window |
 | `by_day_type.<weekday or weekend>.<band>` | As `by_band`, without ranges |

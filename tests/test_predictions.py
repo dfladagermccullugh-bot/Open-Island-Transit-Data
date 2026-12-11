@@ -127,7 +127,7 @@ def test_every_minute_ahead_scores_the_prediction_in_force():
     assert all(b[k]["n"] == b[k]["slots"] for k in p.BAND_NAMES)
     # error = actual - predicted: the bus left 2 minutes after the prediction.
     assert b["3-5"]["median_s"] == 120.0
-    assert b["3-5"]["within_1min"] == 0 and b["3-5"]["early_over_1min"] == 0
+    assert b["3-5"]["within_1min"] == 0 and b["3-5"]["predicted_late_over_1min"] == 0
 
 
 def test_a_run_stops_being_in_force_30_seconds_after_it_was_last_seen():
@@ -179,11 +179,24 @@ def test_closer_than_the_timetable_and_ties():
     assert tie["beats_timetable"] == 0 and tie["ties_timetable"] == 2
 
 
+def test_an_app_time_too_late_and_whether_the_bus_was_early_too():
+    # The app said 61:30; the bus left at 60:00. On time by the timetable
+    # (scheduled 60:00), so the app was wrong, not the bus.
+    on_time = score([event(minute=60)], [run(predicted=61.5)])["by_band"]["1-2"]
+    assert on_time["predicted_late_over_1min"] == 2 and on_time["bus_early_too"] == 0
+    # Scheduled 63:00: the bus also left 3 minutes early by the timetable.
+    early = score([event(minute=60, sched=63)], [run(predicted=61.5)])["by_band"]["1-2"]
+    assert early["predicted_late_over_1min"] == 2 and early["bus_early_too"] == 2
+    # The bus left 3 minutes early and the app said so: not counted.
+    right = score([event(minute=60, sched=63)], [run(predicted=60)])["by_band"]["1-2"]
+    assert right["predicted_late_over_1min"] == 0 and right["bus_early_too"] == 0
+
+
 def test_a_bus_that_leaves_before_the_prediction():
     b = score([event(minute=60)], [run(predicted=61.5)])["by_band"]["1-2"]
-    assert b["early_over_1min"] == 2 and b["median_s"] == -90.0
+    assert b["predicted_late_over_1min"] == 2 and b["median_s"] == -90.0
     within = score([event(minute=60)], [run(predicted=61)])["by_band"]["1-2"]
-    assert within["early_over_1min"] == 0 and within["within_1min"] == 2
+    assert within["predicted_late_over_1min"] == 0 and within["within_1min"] == 2
 
 
 def test_predicted_never_seen():
@@ -225,15 +238,8 @@ def test_counts_add_up_in_every_breakdown():
     assert set(day["by_route"]) == {"R1", "R2"}
     assert day["by_stop"]["S2"]["name"] == "Stop Two"
     assert set(day["by_hour"]) == {"morning", "midday", "evening"}
-    assert day["by_route"]["R2"]["by_band"]["1-2"] == [
-        2,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-    ]  # on schedule: the timetable wins
+    on_schedule = [2, 2, 0, 0, 0, 0, 0, 0]  # COUNTS order; the timetable wins
+    assert day["by_route"]["R2"]["by_band"]["1-2"] == on_schedule
     broken = {**day, "by_band": {**day["by_band"], "1-2": {**day["by_band"]["1-2"], "n": 99}}}
     assert predictions_day_problems(broken)
     hist = day["by_band"]["3-5"]["hist"]
@@ -281,7 +287,7 @@ def test_the_summary_pools_service_days_and_gives_ranges():
     assert b["median_interval95"]["low"] <= b["median_s"] <= b["median_interval95"]["high"]
     assert [d["service_date"] for d in s["daily"]] == ["2026-12-08", "2026-12-09"]
     assert s["by_route"]["R1"]["short_name"] == "1"
-    assert s["by_route"]["R1"]["by_band"]["3-5"] == [18, 18, 0, 9, 0, 0, 0]  # COUNTS order
+    assert s["by_route"]["R1"]["by_band"]["3-5"] == [18, 18, 0, 9, 0, 0, 0, 0]  # COUNTS order
     assert s["by_day_type"]["weekday"]["3-5"]["n"] == 18
 
 

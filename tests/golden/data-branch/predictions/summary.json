@@ -53,7 +53,8 @@
   "n",
   "other_day",
   "within_1min",
-  "early_over_1min",
+  "predicted_late_over_1min",
+  "bus_early_too",
   "beats_timetable",
   "ties_timetable"
  ],
@@ -63,7 +64,8 @@
    "n": 42,
    "other_day": 0,
    "within_1min": 42,
-   "early_over_1min": 0,
+   "predicted_late_over_1min": 0,
+   "bus_early_too": 0,
    "beats_timetable": 24,
    "ties_timetable": 18,
    "available_share": 1.0,
@@ -71,7 +73,8 @@
    "p10_s": -12.0,
    "p90_s": 12.0,
    "within_1min_share": 1.0,
-   "early_over_1min_share": 0.0,
+   "predicted_late_over_1min_share": 0.0,
+   "bus_early_too_share": null,
    "beats_timetable_share": 0.5714,
    "ties_timetable_share": 0.4286,
    "within_1min_interval95": {
@@ -83,7 +86,7 @@
     },
     "stratified": true
    },
-   "early_over_1min_interval95": {
+   "predicted_late_over_1min_interval95": {
     "low": 0.0,
     "high": 0.0,
     "blocks": 2,
@@ -113,7 +116,8 @@
    "n": 63,
    "other_day": 0,
    "within_1min": 63,
-   "early_over_1min": 0,
+   "predicted_late_over_1min": 0,
+   "bus_early_too": 0,
    "beats_timetable": 36,
    "ties_timetable": 27,
    "available_share": 1.0,
@@ -121,7 +125,8 @@
    "p10_s": -12.0,
    "p90_s": 12.0,
    "within_1min_share": 1.0,
-   "early_over_1min_share": 0.0,
+   "predicted_late_over_1min_share": 0.0,
+   "bus_early_too_share": null,
    "beats_timetable_share": 0.5714,
    "ties_timetable_share": 0.4286,
    "within_1min_interval95": {
@@ -133,7 +138,7 @@
     },
     "stratified": true
    },
-   "early_over_1min_interval95": {
+   "predicted_late_over_1min_interval95": {
     "low": 0.0,
     "high": 0.0,
     "blocks": 2,
@@ -163,7 +168,8 @@
    "n": 104,
    "other_day": 0,
    "within_1min": 104,
-   "early_over_1min": 0,
+   "predicted_late_over_1min": 0,
+   "bus_early_too": 0,
    "beats_timetable": 60,
    "ties_timetable": 44,
    "available_share": 0.9905,
@@ -171,7 +177,8 @@
    "p10_s": -12.0,
    "p90_s": 12.0,
    "within_1min_share": 1.0,
-   "early_over_1min_share": 0.0,
+   "predicted_late_over_1min_share": 0.0,
+   "bus_early_too_share": null,
    "beats_timetable_share": 0.5769,
    "ties_timetable_share": 0.4231,
    "within_1min_interval95": {
@@ -183,7 +190,7 @@
     },
     "stratified": true
    },
-   "early_over_1min_interval95": {
+   "predicted_late_over_1min_interval95": {
     "low": 0.0,
     "high": 0.0,
     "blocks": 2,
@@ -213,7 +220,8 @@
    "n": 186,
    "other_day": 0,
    "within_1min": 186,
-   "early_over_1min": 0,
+   "predicted_late_over_1min": 0,
+   "bus_early_too": 0,
    "beats_timetable": 108,
    "ties_timetable": 78,
    "available_share": 0.8857,
@@ -221,7 +229,8 @@
    "p10_s": -12.0,
    "p90_s": 12.0,
    "within_1min_share": 1.0,
-   "early_over_1min_share": 0.0,
+   "predicted_late_over_1min_share": 0.0,
+   "bus_early_too_share": null,
    "beats_timetable_share": 0.5806,
    "ties_timetable_share": 0.4194,
    "within_1min_interval95": {
@@ -233,7 +242,7 @@
     },
     "stratified": true
    },
-   "early_over_1min_interval95": {
+   "predicted_late_over_1min_interval95": {
     "low": 0.0,
     "high": 0.0,
     "blocks": 2,
@@ -263,7 +272,8 @@
    "n": 149,
    "other_day": 0,
    "within_1min": 149,
-   "early_over_1min": 0,
+   "predicted_late_over_1min": 0,
+   "bus_early_too": 0,
    "beats_timetable": 88,
    "ties_timetable": 61,
    "available_share": 0.7095,
@@ -271,7 +281,8 @@
    "p10_s": -12.0,
    "p90_s": 12.0,
    "within_1min_share": 1.0,
-   "early_over_1min_share": 0.0,
+   "predicted_late_over_1min_share": 0.0,
+   "bus_early_too_share": null,
    "beats_timetable_share": 0.5906,
    "ties_timetable_share": 0.4094,
    "within_1min_interval95": {
@@ -283,7 +294,7 @@
     },
     "stratified": true
    },
-   "early_over_1min_interval95": {
+   "predicted_late_over_1min_interval95": {
     "low": 0.0,
     "high": 0.0,
     "blocks": 2,
@@ -313,7 +324,8 @@
    "n": 91,
    "other_day": 0,
    "within_1min": 91,
-   "early_over_1min": 0,
+   "predicted_late_over_1min": 0,
+   "bus_early_too": 0,
    "beats_timetable": 53,
    "ties_timetable": 38,
    "available_share": 0.1444,
@@ -321,7 +333,8 @@
    "p10_s": -12.0,
    "p90_s": 12.0,
    "within_1min_share": 1.0,
-   "early_over_1min_share": 0.0,
+   "predicted_late_over_1min_share": 0.0,
+   "bus_early_too_share": null,
    "beats_timetable_share": 0.5824,
    "ties_timetable_share": 0.4176,
    "within_1min_interval95": {
@@ -333,7 +346,7 @@
     },
     "stratified": true
    },
-   "early_over_1min_interval95": {
+   "predicted_late_over_1min_interval95": {
     "low": 0.0,
     "high": 0.0,
     "blocks": 2,
@@ -370,6 +383,7 @@
      0,
      42,
      0,
+     0,
      24,
      18
     ],
@@ -378,6 +392,7 @@
      63,
      0,
      63,
+     0,
      0,
      36,
      27
@@ -388,6 +403,7 @@
      0,
      104,
      0,
+     0,
      60,
      44
     ],
@@ -396,6 +412,7 @@
      186,
      0,
      186,
+     0,
      0,
      108,
      78
@@ -406,6 +423,7 @@
      0,
      149,
      0,
+     0,
      88,
      61
     ],
@@ -414,6 +432,7 @@
      91,
      0,
      91,
+     0,
      0,
      53,
      38
@@ -434,6 +453,7 @@
      0,
      14,
      0,
+     0,
      8,
      6
     ],
@@ -442,6 +462,7 @@
      21,
      0,
      21,
+     0,
      0,
      12,
      9
@@ -452,6 +473,7 @@
      0,
      34,
      0,
+     0,
      20,
      14
     ],
@@ -460,6 +482,7 @@
      50,
      0,
      50,
+     0,
      0,
      30,
      20
@@ -470,11 +493,13 @@
      0,
      47,
      0,
+     0,
      27,
      20
     ],
     "31-60": [
      210,
+     0,
      0,
      0,
      0,
@@ -496,6 +521,7 @@
      0,
      14,
      0,
+     0,
      8,
      6
     ],
@@ -504,6 +530,7 @@
      21,
      0,
      21,
+     0,
      0,
      12,
      9
@@ -514,6 +541,7 @@
      0,
      35,
      0,
+     0,
      20,
      15
     ],
@@ -522,6 +550,7 @@
      66,
      0,
      66,
+     0,
      0,
      38,
      28
@@ -532,6 +561,7 @@
      0,
      49,
      0,
+     0,
      29,
      20
     ],
@@ -540,6 +570,7 @@
      37,
      0,
      37,
+     0,
      0,
      21,
      16
@@ -558,6 +589,7 @@
      0,
      14,
      0,
+     0,
      8,
      6
     ],
@@ -566,6 +598,7 @@
      21,
      0,
      21,
+     0,
      0,
      12,
      9
@@ -576,6 +609,7 @@
      0,
      35,
      0,
+     0,
      20,
      15
     ],
@@ -584,6 +618,7 @@
      70,
      0,
      70,
+     0,
      0,
      40,
      30
@@ -594,6 +629,7 @@
      0,
      53,
      0,
+     0,
      32,
      21
     ],
@@ -602,6 +638,7 @@
      54,
      0,
      54,
+     0,
      0,
      32,
      22
@@ -617,6 +654,7 @@
     0,
     36,
     0,
+    0,
     24,
     12
    ],
@@ -625,6 +663,7 @@
     54,
     0,
     54,
+    0,
     0,
     36,
     18
@@ -635,6 +674,7 @@
     0,
     89,
     0,
+    0,
     60,
     29
    ],
@@ -643,6 +683,7 @@
     156,
     0,
     156,
+    0,
     0,
     108,
     48
@@ -653,6 +694,7 @@
     0,
     119,
     0,
+    0,
     88,
     31
    ],
@@ -661,6 +703,7 @@
     72,
     0,
     72,
+    0,
     0,
     53,
     19
@@ -674,6 +717,7 @@
     6,
     0,
     0,
+    0,
     6
    ],
    "3-5": [
@@ -681,6 +725,7 @@
     9,
     0,
     9,
+    0,
     0,
     0,
     9
@@ -692,6 +737,7 @@
     15,
     0,
     0,
+    0,
     15
    ],
    "11-20": [
@@ -699,6 +745,7 @@
     30,
     0,
     30,
+    0,
     0,
     0,
     30
@@ -710,6 +757,7 @@
     30,
     0,
     0,
+    0,
     30
    ],
    "31-60": [
@@ -717,6 +765,7 @@
     19,
     0,
     19,
+    0,
     0,
     0,
     19
@@ -730,7 +779,8 @@
     "n": 42,
     "other_day": 0,
     "within_1min": 42,
-    "early_over_1min": 0,
+    "predicted_late_over_1min": 0,
+    "bus_early_too": 0,
     "beats_timetable": 24,
     "ties_timetable": 18,
     "available_share": 1.0,
@@ -738,7 +788,8 @@
     "p10_s": -12.0,
     "p90_s": 12.0,
     "within_1min_share": 1.0,
-    "early_over_1min_share": 0.0,
+    "predicted_late_over_1min_share": 0.0,
+    "bus_early_too_share": null,
     "beats_timetable_share": 0.5714,
     "ties_timetable_share": 0.4286
    },
@@ -747,7 +798,8 @@
     "n": 63,
     "other_day": 0,
     "within_1min": 63,
-    "early_over_1min": 0,
+    "predicted_late_over_1min": 0,
+    "bus_early_too": 0,
     "beats_timetable": 36,
     "ties_timetable": 27,
     "available_share": 1.0,
@@ -755,7 +807,8 @@
     "p10_s": -12.0,
     "p90_s": 12.0,
     "within_1min_share": 1.0,
-    "early_over_1min_share": 0.0,
+    "predicted_late_over_1min_share": 0.0,
+    "bus_early_too_share": null,
     "beats_timetable_share": 0.5714,
     "ties_timetable_share": 0.4286
    },
@@ -764,7 +817,8 @@
     "n": 104,
     "other_day": 0,
     "within_1min": 104,
-    "early_over_1min": 0,
+    "predicted_late_over_1min": 0,
+    "bus_early_too": 0,
     "beats_timetable": 60,
     "ties_timetable": 44,
     "available_share": 0.9905,
@@ -772,7 +826,8 @@
     "p10_s": -12.0,
     "p90_s": 12.0,
     "within_1min_share": 1.0,
-    "early_over_1min_share": 0.0,
+    "predicted_late_over_1min_share": 0.0,
+    "bus_early_too_share": null,
     "beats_timetable_share": 0.5769,
     "ties_timetable_share": 0.4231
    },
@@ -781,7 +836,8 @@
     "n": 186,
     "other_day": 0,
     "within_1min": 186,
-    "early_over_1min": 0,
+    "predicted_late_over_1min": 0,
+    "bus_early_too": 0,
     "beats_timetable": 108,
     "ties_timetable": 78,
     "available_share": 0.8857,
@@ -789,7 +845,8 @@
     "p10_s": -12.0,
     "p90_s": 12.0,
     "within_1min_share": 1.0,
-    "early_over_1min_share": 0.0,
+    "predicted_late_over_1min_share": 0.0,
+    "bus_early_too_share": null,
     "beats_timetable_share": 0.5806,
     "ties_timetable_share": 0.4194
    },
@@ -798,7 +855,8 @@
     "n": 149,
     "other_day": 0,
     "within_1min": 149,
-    "early_over_1min": 0,
+    "predicted_late_over_1min": 0,
+    "bus_early_too": 0,
     "beats_timetable": 88,
     "ties_timetable": 61,
     "available_share": 0.7095,
@@ -806,7 +864,8 @@
     "p10_s": -12.0,
     "p90_s": 12.0,
     "within_1min_share": 1.0,
-    "early_over_1min_share": 0.0,
+    "predicted_late_over_1min_share": 0.0,
+    "bus_early_too_share": null,
     "beats_timetable_share": 0.5906,
     "ties_timetable_share": 0.4094
    },
@@ -815,7 +874,8 @@
     "n": 91,
     "other_day": 0,
     "within_1min": 91,
-    "early_over_1min": 0,
+    "predicted_late_over_1min": 0,
+    "bus_early_too": 0,
     "beats_timetable": 53,
     "ties_timetable": 38,
     "available_share": 0.1444,
@@ -823,7 +883,8 @@
     "p10_s": -12.0,
     "p90_s": 12.0,
     "within_1min_share": 1.0,
-    "early_over_1min_share": 0.0,
+    "predicted_late_over_1min_share": 0.0,
+    "bus_early_too_share": null,
     "beats_timetable_share": 0.5824,
     "ties_timetable_share": 0.4176
    }

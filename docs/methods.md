@@ -567,6 +567,27 @@ we draw a circle of 100 meters (about 330 feet) around the stop:
 - the first departure is the last moment, before them, that the bus leaves
   the circle.
 
+#### A bus that waits at the first stop
+
+A bus often arrives at its first stop several minutes early and waits.
+Sometimes it parks a few meters past the stop's mapped point. Sometimes it
+waits in a bay just outside the 100-meter circle, as at the Coupeville ferry
+terminal, about 120 meters (about 390 feet) from the mapped point. The
+40-meter rule then sees the bus as already gone when it arrives, and it would
+record the departure minutes early.
+
+So we check whether the bus is still near the stop after the time that the
+40-meter rule gives:
+
+- if the bus is inside the 100-meter circle more than 60 seconds after that
+  time, the departure is the last moment it leaves that circle;
+- if not, but it is inside a circle of 160 meters (about 520 feet), the
+  departure is the last moment it leaves the larger circle;
+- otherwise, the 40-meter time stands. A short stop near the terminal, such
+  as a red light, is not a wait.
+
+The same check runs after a departure that the 100-meter circle timed.
+
 As everywhere else, we draw a straight line in time between the two
 positions on either side of the crossing. We do this only when they are at
 most 120 seconds apart. Some routes pass their end stop partway along. So we
@@ -724,7 +745,7 @@ one on each side of the road, often with the same name.
 
 | Problem | Handling |
 |---|---|
-| Layovers at terminals | First stop: departure only. Last stop: arrival only. When the 40-meter rule along the shape gives no time there, we use the moment the bus leaves or enters a circle of 100 meters (about 330 feet) around the stop |
+| Layovers at terminals | First stop: departure only. Last stop: arrival only. When the 40-meter rule along the shape gives no time there, we use the moment the bus leaves or enters a circle of 100 meters (about 330 feet) around the stop. A bus that waits at its first stop leaves when it last leaves the circle (160 meters, about 520 feet, for a bay farther out) |
 | Vehicles with no trip | Excluded and counted as over-coverage. Positions that no trip used are counted as between trips, split into deadhead and unassigned (section 2) |
 | A trip run under another trip's name | When no location names the trip, we follow the bus that the feed's predictions name for it, over the locations that no other trip used. Kept only if it passed the trip's stops in order near the schedule and no other trip fits as well (`stale_trip_id`) |
 | Two buses on one trip, one after the other | Joined as a relay when the handover is within 5 minutes and 300 meters (about 1,000 feet); otherwise we use the bus with more positions |
@@ -756,7 +777,7 @@ the guides, and we excluded any table that it could not read cleanly rather
 than guess.
 
 (Code: `pipeline/events/infer.py`, with the circle at terminals in
-`_terminal`; following the bus across trip IDs and relays:
+`_terminal`, and a wait at the first stop in `_waited`; following the bus across trip IDs and relays:
 `pipeline/events/continuity.py`; trips run under another trip's name:
 `pipeline/events/stale.py` and `_stale_pass` in `infer.py`, per day by
 `scripts/stale_trip_ids.py`; the checks on the bus's own path: `_near_checks`
@@ -1318,8 +1339,10 @@ band, we report:
 - the median error, and the 10th and 90th percentiles (8 in 10 predictions
   fall between them);
 - the share within 1 minute of the actual time;
-- the share where the bus left more than 1 minute before the predicted
-  time, which is how a rider misses a bus;
+- the share where the app's time was too late: the bus came more than 1
+  minute sooner than the app said, which is how a rider misses a bus. We also
+  count how many of these buses were early by the timetable too. Most were
+  not: the app had added a delay that did not happen;
 - the share closer to the actual time than the timetable, and the share
   exactly as close (most of these predictions simply repeat the timetable);
 - how many timed departures had a prediction at all.

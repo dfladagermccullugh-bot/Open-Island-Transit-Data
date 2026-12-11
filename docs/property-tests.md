@@ -134,6 +134,8 @@ The recount from the stop events (I11) does, and a test shows it.
 | A prediction equal to the actual time misses by 0, and counts as within 1 minute | `test_predictions_props.py` | `s5-prediction-sign` |
 | Moving every prediction later by k seconds moves the median error by k the other way | `test_predictions_props.py` | `s5-prediction-sign` |
 | The gate finds a histogram that does not hold every scored prediction (I3) | `test_predictions.py` | `s5-prediction-gate` |
+| An app time too late counts as "bus early too" only when the bus was also early by the timetable | `test_predictions.py` | `s5-bus-early-too` |
+| A bus that waits at its first stop leaves when it last leaves the circle (`events/0.11.0`) | `test_terminals.py` | `s5-first-stop-wait` |
 
 ## What the properties found
 

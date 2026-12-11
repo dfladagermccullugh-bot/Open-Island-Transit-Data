@@ -48,7 +48,7 @@ def test_a_prediction_equal_to_the_actual_time_misses_by_zero(minutes):
     for name in p.BAND_NAMES:
         b = day["by_band"][name]
         assert b["n"] == b["slots"] == len(minutes) * p.BAND_WIDTH[name]
-        assert b["within_1min"] == b["n"] and b["early_over_1min"] == 0
+        assert b["within_1min"] == b["n"] and b["predicted_late_over_1min"] == 0
         assert b["median_s"] == 0.0
         assert p.hist_quantile(b["hist"], 0.5) == 0.0
 

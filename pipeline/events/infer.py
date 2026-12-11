@@ -28,7 +28,11 @@ static version pinned to it:
    the event is recorded as not observed. The first stop has a departure
    only; the last stop an arrival only.
 5. Since ``events/0.6.0``, a first-stop departure or last-stop arrival that
-   step 4 could not time is timed by the terminal rule (``_terminal``):
+   step 4 could not time is timed by the terminal rule (``_terminal``). Since
+   ``events/0.11.0`` the rule also replaces a first-stop departure that step 4
+   did time, when the bus is still inside the circle ``LINGER_S`` after that
+   time: it parked past the stop's mapped point, or in a bay up to
+   ``LAYOVER_RADIUS_M`` away, and drove off later (``_waited``).
    buses lay over in bays 45 to 160 meters from where the schedule puts
    the stop, so the moment the bus leaves, or comes into, a circle of
    ``TERMINAL_RADIUS_M`` around the stop is used, interpolated between the
@@ -68,9 +72,10 @@ from pipeline.gtfs.tables import seconds as _seconds
 from pipeline.gtfs.timepoints import is_timepoint
 from pipeline.gtfs.zipread import ZipContents
 
+# 0.11.0: a bus that waits at the first stop leaves when it drives off (December 10);
 # 0.10.0: stop order across unplaced stops, relay spans (session 3, December 4);
 # 0.9.0: near-pass checks and on-request stops (DQ3 decisions)
-EVENTS_VERSION = "events/0.10.0"
+EVENTS_VERSION = "events/0.11.0"
 
 WINDOW_MIN = 30
 OFF_SHAPE_M = 100.0
@@ -90,6 +95,13 @@ MAX_STOP_OFFSET_M = 150.0  # a stop farther than this from its shape is not plac
 UNPLACED_COST_M = 10_000.0  # cost of leaving a stop out of the placement
 TERMINAL_RADIUS_M = 100.0  # a bus inside this circle of a first or last stop is at it
 TERMINAL_CLEAR_M = 200.0  # ... unless the stop next to the terminal is this close to it
+# Since events/0.11.0: a first-stop departure timed on the route line is
+# replaced by the bus's last exit from the terminal circle when the bus is
+# still inside the circle LINGER_S after that time. The circle is
+# TERMINAL_RADIUS_M, or LAYOVER_RADIUS_M for a bay farther out (Coupeville
+# ferry: 118 m); the smaller one the bus waited in is used.
+LINGER_S = 60.0
+LAYOVER_RADIUS_M = 160.0
 NEAR_STOP_M = 100.0  # the bus must pass this close to a stop's place on the shape to time it
 
 
@@ -847,9 +859,17 @@ def _trip_events(
         terminals = ((0, "departure", ends[0], clear[0]), (n - 1, "arrival", ends[1], clear[1]))
         for i, kind, point, ok in terminals:
             row = out[i]
-            if row[f"{kind}_status"] not in UNTIMED or point is None or not ok:
+            if point is None or not ok:
                 continue
-            found_t = _terminal(reports, sources, point, out, i)
+            found_t: tuple[float, float, str, list[float]] | None = None
+            if row[f"{kind}_status"] in UNTIMED:
+                found_t = _terminal(reports, sources, point, out, i)
+            elif row[f"{kind}_status"] != "observed":
+                continue
+            start = found_t[0] if found_t else row[f"{kind}_time"]
+            if kind == "departure" and start is not None:
+                t0 = start if isinstance(start, float) else start.timestamp()
+                found_t = _waited(reports, sources, point, out, t0) or found_t
             if found_t is None:
                 continue
             t, gap, source, pair = found_t
@@ -986,12 +1006,43 @@ def _near_checks(
 UNTIMED = frozenset({"gap", "not_reached", "past_when_first_seen"})
 
 
+def _waited(
+    reports: list[tuple],
+    sources: dict[float, str],
+    point: tuple[float, float],
+    rows: list[Row],
+    t0: float,
+) -> tuple[float, float, str, list[float]] | None:
+    """A first-stop departure timed on the route line at ``t0``, retimed when
+    the bus waited (step 5): if a report more than ``LINGER_S`` after ``t0``,
+    and before the trip's next timed event, lies inside the circle of
+    ``TERMINAL_RADIUS_M`` (else of ``LAYOVER_RADIUS_M``), the terminal rule's
+    last exit from that circle, if it is later than ``t0``. None otherwise."""
+    later = [
+        e[f"{k}_time"].timestamp()
+        for e in rows[1:]
+        for k in ("arrival", "departure")
+        if e[f"{k}_time"] is not None
+    ]
+    if not later:
+        return None
+    ref = min(later)
+    lat, lon = point
+    waiting = [meters_between(lat, lon, r[1], r[2]) for r in reports if t0 + LINGER_S < r[0] < ref]
+    for radius in (TERMINAL_RADIUS_M, LAYOVER_RADIUS_M):
+        if any(d <= radius for d in waiting):
+            found = _terminal(reports, sources, point, rows, 0, radius)
+            return found if found is not None and found[0] > t0 else None
+    return None
+
+
 def _terminal(
     reports: list[tuple],
     sources: dict[float, str],
     point: tuple[float, float],
     rows: list[Row],
     i: int,
+    radius: float = TERMINAL_RADIUS_M,
 ) -> tuple[float, float, str, list[float]] | None:
     """The terminal rule (step 5 in the module's description): (epoch
     seconds, seconds between the two reports used, ``report_source``, the
@@ -1023,7 +1074,6 @@ def _terminal(
     ref, ref_m = (max if last else min)(others, key=lambda x: x[0])
     lat, lon = point
     d = [meters_between(lat, lon, r[1], r[2]) for r in reports]
-    radius = TERMINAL_RADIUS_M
 
     def plausible(t: float) -> bool:
         if here is None or ref_m is None:
