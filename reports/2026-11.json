@@ -1,9 +1,9 @@
 {
  "report_version": "monthly/0.3.0",
  "month": "2026-11",
- "computed_at": "2026-12-05T03:05:20+00:00",
- "code_sha": "6906cd3d303170cfbeaf475e0d8e2648f3479196",
- "inputs_digest": "54a01dc1d8ec25848f10b4ac86a60f27d8dc201d403f0a3bc9c1d93ce6222044",
+ "computed_at": "2026-12-11T01:08:07+00:00",
+ "code_sha": "bf18cbee249e51219be16eea449de84759d00265",
+ "inputs_digest": "97e938419e0ee952ca3bd19dc7eec2efc4ec28a73163e4db4b481f32db2880e1",
  "period": {
   "days_in_month": 30,
   "first_service_date": "2026-11-19",
@@ -98,27 +98,27 @@
   },
   "scheduled": 22258,
   "observed": 20469,
-  "on_time": 15485,
-  "early": 400,
-  "late": 4584,
+  "on_time": 15653,
+  "early": 221,
+  "late": 4595,
   "observed_share": 0.919624,
-  "on_time_share_of_observed": 0.75651,
-  "early_share_of_observed": 0.019542,
-  "late_share_of_observed": 0.223948,
+  "on_time_share_of_observed": 0.764717,
+  "early_share_of_observed": 0.010797,
+  "late_share_of_observed": 0.224486,
   "on_time_share_by_day": {
    "days": 11,
-   "min": 0.609,
+   "min": 0.6118,
    "min_date": "2026-11-19",
-   "median": 0.7684,
-   "max": 0.9025,
+   "median": 0.7777,
+   "max": 0.9119,
    "max_date": "2026-11-22"
   },
   "deviation_s_median_by_day": {
    "days": 11,
-   "min": 80.9,
+   "min": 83.1,
    "min_date": "2026-11-22",
-   "median": 146.9,
-   "max": 205.9,
+   "median": 147.9,
+   "max": 207.2,
    "max_date": "2026-11-19"
   },
   "by_route": {
@@ -127,22 +127,22 @@
     "long_name": "Clinton / Oak Harbor",
     "scheduled": 4830,
     "observed": 4724,
-    "on_time": 3721,
-    "early": 73,
-    "late": 930,
+    "on_time": 3739,
+    "early": 54,
+    "late": 931,
     "observed_share": 0.978054,
-    "on_time_share_of_observed": 0.78768
+    "on_time_share_of_observed": 0.79149
    },
    "6737": {
     "short_name": "1C",
     "long_name": "West Camano Shuttle",
     "scheduled": 1032,
     "observed": 679,
-    "on_time": 621,
-    "early": 8,
+    "on_time": 626,
+    "early": 3,
     "late": 50,
     "observed_share": 0.657946,
-    "on_time_share_of_observed": 0.91458
+    "on_time_share_of_observed": 0.921944
    },
    "7920": {
     "short_name": "2",
@@ -160,11 +160,11 @@
     "long_name": "East Camano",
     "scheduled": 1195,
     "observed": 974,
-    "on_time": 709,
-    "early": 4,
-    "late": 261,
+    "on_time": 712,
+    "early": 0,
+    "late": 262,
     "observed_share": 0.815063,
-    "on_time_share_of_observed": 0.727926
+    "on_time_share_of_observed": 0.731006
    },
    "7913": {
     "short_name": "3C",
@@ -182,22 +182,22 @@
     "long_name": "Deception Pass/ Oak Harbor",
     "scheduled": 101,
     "observed": 96,
-    "on_time": 72,
-    "early": 7,
+    "on_time": 77,
+    "early": 2,
     "late": 17,
     "observed_share": 0.950495,
-    "on_time_share_of_observed": 0.75
+    "on_time_share_of_observed": 0.802083
    },
    "7918": {
     "short_name": "6",
     "long_name": "Oak Harbor/ Coupeville Ferry",
     "scheduled": 1635,
     "observed": 1533,
-    "on_time": 1235,
-    "early": 64,
-    "late": 234,
+    "on_time": 1284,
+    "early": 14,
+    "late": 235,
     "observed_share": 0.937615,
-    "on_time_share_of_observed": 0.80561
+    "on_time_share_of_observed": 0.837573
    },
    "6743": {
     "short_name": "9",
@@ -215,33 +215,33 @@
     "long_name": "Central Oak Harbor",
     "scheduled": 2811,
     "observed": 2772,
-    "on_time": 2494,
-    "early": 7,
+    "on_time": 2495,
+    "early": 6,
     "late": 271,
     "observed_share": 0.986126,
-    "on_time_share_of_observed": 0.899711
+    "on_time_share_of_observed": 0.900072
    },
    "7923": {
     "short_name": "58",
     "long_name": "Clinton Ferry/ Scatchet Head",
     "scheduled": 780,
     "observed": 635,
-    "on_time": 331,
-    "early": 7,
+    "on_time": 333,
+    "early": 5,
     "late": 297,
     "observed_share": 0.814103,
-    "on_time_share_of_observed": 0.52126
+    "on_time_share_of_observed": 0.524409
    },
    "7922": {
     "short_name": "60",
     "long_name": "Freeland - Langley - Clinton",
     "scheduled": 3565,
     "observed": 3391,
-    "on_time": 2083,
-    "early": 29,
-    "late": 1279,
+    "on_time": 2089,
+    "early": 22,
+    "late": 1280,
     "observed_share": 0.951192,
-    "on_time_share_of_observed": 0.614273
+    "on_time_share_of_observed": 0.616042
    },
    "7915": {
     "short_name": "411C",
@@ -249,8 +249,8 @@
     "scheduled": 686,
     "observed": 655,
     "on_time": 581,
-    "early": 18,
-    "late": 56,
+    "early": 16,
+    "late": 58,
     "observed_share": 0.95481,
     "on_time_share_of_observed": 0.887023
    },
@@ -259,55 +259,55 @@
     "long_name": "March Point Anacortes/ Oak Harbor",
     "scheduled": 1145,
     "observed": 1107,
-    "on_time": 692,
-    "early": 38,
-    "late": 377,
+    "on_time": 728,
+    "early": 1,
+    "late": 378,
     "observed_share": 0.966812,
-    "on_time_share_of_observed": 0.625113
+    "on_time_share_of_observed": 0.657633
    },
    "7916": {
     "short_name": "412",
     "long_name": "Everett/ Camano Island",
     "scheduled": 392,
     "observed": 299,
-    "on_time": 160,
-    "early": 20,
-    "late": 119,
+    "on_time": 164,
+    "early": 14,
+    "late": 121,
     "observed_share": 0.762755,
-    "on_time_share_of_observed": 0.535117
+    "on_time_share_of_observed": 0.548495
    },
    "9430": {
     "short_name": "",
     "long_name": "Naswi Wkend",
     "scheduled": 280,
     "observed": 275,
-    "on_time": 216,
-    "early": 29,
+    "on_time": 231,
+    "early": 14,
     "late": 30,
     "observed_share": 0.982143,
-    "on_time_share_of_observed": 0.785455
+    "on_time_share_of_observed": 0.84
    },
    "9431": {
     "short_name": "",
     "long_name": "Naswi Am",
     "scheduled": 300,
     "observed": 285,
-    "on_time": 236,
-    "early": 36,
+    "on_time": 253,
+    "early": 19,
     "late": 13,
     "observed_share": 0.95,
-    "on_time_share_of_observed": 0.82807
+    "on_time_share_of_observed": 0.887719
    },
    "9432": {
     "short_name": "",
     "long_name": "Naswi Pm",
     "scheduled": 273,
     "observed": 254,
-    "on_time": 164,
-    "early": 42,
-    "late": 48,
+    "on_time": 171,
+    "early": 33,
+    "late": 50,
     "observed_share": 0.930403,
-    "on_time_share_of_observed": 0.645669
+    "on_time_share_of_observed": 0.673228
    }
   }
  },
@@ -426,9 +426,9 @@
   },
   "prediction_mae_s_5min": {
    "days": 11,
-   "min": 280.2,
+   "min": 281.1,
    "min_date": "2026-11-19",
-   "median": 618.5,
+   "median": 622.9,
    "max": 836.2,
    "max_date": "2026-11-22"
   },
@@ -436,24 +436,24 @@
    "days": 11,
    "min": 126.1,
    "min_date": "2026-11-22",
-   "median": 143.0,
-   "max": 148.9,
+   "median": 143.2,
+   "max": 149.0,
    "max_date": "2026-11-25"
   },
   "prediction_over_30min_share_5min": {
    "days": 11,
-   "min": 0.010608,
+   "min": 0.011007,
    "min_date": "2026-11-19",
-   "median": 0.020327,
-   "max": 0.024647,
+   "median": 0.021207,
+   "max": 0.024996,
    "max_date": "2026-11-27"
   },
   "prediction_within_60s_5min": {
    "days": 11,
-   "min": 0.170543,
+   "min": 0.170404,
    "min_date": "2026-11-19",
-   "median": 0.193969,
-   "max": 0.254454,
+   "median": 0.193083,
+   "max": 0.253679,
    "max_date": "2026-11-22"
   },
   "jitter_m_p95": {
@@ -594,10 +594,10 @@
   },
   "between_trips_share": {
    "days": 11,
-   "min": 0.036681,
+   "min": 0.03693,
    "min_date": "2026-11-22",
-   "median": 0.072845,
-   "max": 0.115475,
+   "median": 0.073021,
+   "max": 0.116308,
    "max_date": "2026-11-19"
   },
   "between_trips_unassigned_share": {
@@ -660,10 +660,10 @@
  "releases": {
   "parsed-2026-11": {
    "files": 72,
-   "bytes": 24552414,
+   "bytes": 24552451,
    "checksums_file": "SHA256SUMS-parsed-2026-11.txt",
    "checksums_bytes": 7620,
-   "checksums_sha256": "cd142aaf62b83585899dba4d49a27d3b4f418b86f45e78d1316d51ad95e7996b"
+   "checksums_sha256": "c9fce38014831d87cc631cb6d72a5cda65fb8222d30e7000698619bdf26431bd"
   },
   "raw-2026-11": {
    "files": 52,
@@ -683,7 +683,7 @@
    "tables/0.2.0"
   ],
   "events": [
-   "events/0.10.0"
+   "events/0.11.0"
   ],
   "quality": [
    "quality/0.13.0"
