@@ -1,10 +1,10 @@
 {
  "version": "sensitivity-check/0.1.0",
- "saved_at": "2026-12-09T22:52:43+00:00",
- "code_sha": "116d972d2d4293d1c9ac348ac9a13a5671331398",
+ "saved_at": "2026-12-11T01:00:01+00:00",
+ "code_sha": null,
  "first_service_date": "2026-11-19",
- "last_service_date": "2026-12-08",
- "service_days": 19,
+ "last_service_date": "2026-12-09",
+ "service_days": 20,
  "window_s": [
   -60,
   300
@@ -15,181 +15,181 @@
  },
  "sensitivity": {
   "first_service_date": "2026-11-19",
-  "last_service_date": "2026-12-08",
-  "service_days": 19,
+  "last_service_date": "2026-12-09",
+  "service_days": 20,
   "window_s": [
    -60,
    300
   ],
   "variants": {
    "control": {
-    "scheduled": 40791,
-    "observed": 37417,
-    "on_time": 27770,
-    "early": 718,
-    "late": 8929,
-    "on_request_left_out": 773,
-    "on_time_share": 0.7422,
-    "observed_share": 0.9173,
+    "scheduled": 43460,
+    "observed": 39937,
+    "on_time": 29914,
+    "early": 409,
+    "late": 9614,
+    "on_request_left_out": 829,
+    "on_time_share": 0.749,
+    "observed_share": 0.9189,
     "untimed": {
-     "gap": 1427,
-     "no_reports": 769,
-     "not_near": 62,
-     "not_reached": 759,
-     "past_when_first_seen": 180,
-     "skipped": 177
+     "gap": 1510,
+     "no_reports": 781,
+     "not_near": 66,
+     "not_reached": 790,
+     "past_when_first_seen": 185,
+     "skipped": 191
     },
     "change_points": 0.0
    },
    "departure distance 30 m": {
-    "scheduled": 40791,
-    "observed": 37442,
-    "on_time": 27608,
-    "early": 920,
-    "late": 8914,
-    "on_request_left_out": 773,
-    "on_time_share": 0.7374,
-    "observed_share": 0.9179,
+    "scheduled": 43460,
+    "observed": 39962,
+    "on_time": 29918,
+    "early": 437,
+    "late": 9607,
+    "on_request_left_out": 829,
+    "on_time_share": 0.7487,
+    "observed_share": 0.9195,
     "untimed": {
-     "gap": 1409,
-     "no_reports": 769,
-     "not_near": 62,
-     "not_reached": 771,
-     "past_when_first_seen": 186,
-     "skipped": 152
+     "gap": 1493,
+     "no_reports": 781,
+     "not_near": 66,
+     "not_reached": 803,
+     "past_when_first_seen": 191,
+     "skipped": 164
     },
-    "change_points": -0.48
+    "change_points": -0.03
    },
    "departure distance 50 m": {
-    "scheduled": 40791,
-    "observed": 37381,
-    "on_time": 27806,
-    "early": 623,
-    "late": 8952,
-    "on_request_left_out": 773,
-    "on_time_share": 0.7439,
-    "observed_share": 0.9164,
+    "scheduled": 43460,
+    "observed": 39896,
+    "on_time": 29872,
+    "early": 390,
+    "late": 9634,
+    "on_request_left_out": 829,
+    "on_time_share": 0.7487,
+    "observed_share": 0.918,
     "untimed": {
-     "gap": 1451,
-     "no_reports": 759,
-     "not_near": 63,
-     "not_reached": 768,
-     "past_when_first_seen": 175,
-     "skipped": 194
+     "gap": 1537,
+     "no_reports": 771,
+     "not_near": 67,
+     "not_reached": 799,
+     "past_when_first_seen": 180,
+     "skipped": 210
     },
-    "change_points": 0.17
+    "change_points": -0.03
    },
    "report gap 90 s": {
-    "scheduled": 40854,
-    "observed": 37364,
-    "on_time": 27741,
-    "early": 716,
-    "late": 8907,
-    "on_request_left_out": 710,
-    "on_time_share": 0.7425,
-    "observed_share": 0.9146,
+    "scheduled": 43528,
+    "observed": 39876,
+    "on_time": 29880,
+    "early": 407,
+    "late": 9589,
+    "on_request_left_out": 761,
+    "on_time_share": 0.7493,
+    "observed_share": 0.9161,
     "untimed": {
-     "gap": 1573,
-     "no_reports": 769,
-     "not_near": 33,
-     "not_reached": 758,
-     "past_when_first_seen": 180,
-     "skipped": 177
+     "gap": 1669,
+     "no_reports": 781,
+     "not_near": 37,
+     "not_reached": 789,
+     "past_when_first_seen": 185,
+     "skipped": 191
     },
     "change_points": 0.03
    },
    "report gap 180 s": {
-    "scheduled": 40573,
-    "observed": 37446,
-    "on_time": 27785,
-    "early": 719,
-    "late": 8942,
-    "on_request_left_out": 991,
-    "on_time_share": 0.742,
-    "observed_share": 0.9229,
+    "scheduled": 43230,
+    "observed": 39966,
+    "on_time": 29930,
+    "early": 410,
+    "late": 9626,
+    "on_request_left_out": 1059,
+    "on_time_share": 0.7489,
+    "observed_share": 0.9245,
     "untimed": {
-     "gap": 1128,
-     "no_reports": 769,
-     "not_near": 110,
-     "not_reached": 763,
-     "past_when_first_seen": 180,
-     "skipped": 177
-    },
-    "change_points": -0.02
-   },
-   "terminal circle 75 m": {
-    "scheduled": 40791,
-    "observed": 37277,
-    "on_time": 27664,
-    "early": 705,
-    "late": 8908,
-    "on_request_left_out": 773,
-    "on_time_share": 0.7421,
-    "observed_share": 0.9139,
-    "untimed": {
-     "gap": 1443,
-     "no_reports": 769,
-     "not_near": 62,
-     "not_reached": 838,
-     "past_when_first_seen": 225,
-     "skipped": 177
+     "gap": 1199,
+     "no_reports": 781,
+     "not_near": 114,
+     "not_reached": 794,
+     "past_when_first_seen": 185,
+     "skipped": 191
     },
     "change_points": -0.01
    },
-   "terminal circle 150 m": {
-    "scheduled": 40791,
-    "observed": 37535,
-    "on_time": 27887,
-    "early": 692,
-    "late": 8956,
-    "on_request_left_out": 773,
-    "on_time_share": 0.743,
-    "observed_share": 0.9202,
+   "terminal circle 75 m": {
+    "scheduled": 43460,
+    "observed": 39937,
+    "on_time": 29915,
+    "early": 408,
+    "late": 9614,
+    "on_request_left_out": 829,
+    "on_time_share": 0.7491,
+    "observed_share": 0.9189,
     "untimed": {
-     "gap": 1395,
-     "no_reports": 769,
-     "not_near": 62,
-     "not_reached": 695,
-     "past_when_first_seen": 158,
-     "skipped": 177
+     "gap": 1510,
+     "no_reports": 781,
+     "not_near": 66,
+     "not_reached": 790,
+     "past_when_first_seen": 185,
+     "skipped": 191
     },
-    "change_points": 0.08
+    "change_points": 0.01
+   },
+   "terminal circle 150 m": {
+    "scheduled": 43460,
+    "observed": 39937,
+    "on_time": 29912,
+    "early": 411,
+    "late": 9614,
+    "on_request_left_out": 829,
+    "on_time_share": 0.749,
+    "observed_share": 0.9189,
+    "untimed": {
+     "gap": 1510,
+     "no_reports": 781,
+     "not_near": 66,
+     "not_reached": 790,
+     "past_when_first_seen": 185,
+     "skipped": 191
+    },
+    "change_points": 0.0
    },
    "near-stop check 75 m": {
-    "scheduled": 40706,
-    "observed": 37320,
-    "on_time": 27711,
-    "early": 716,
-    "late": 8893,
-    "on_request_left_out": 858,
-    "on_time_share": 0.7425,
-    "observed_share": 0.9168,
+    "scheduled": 43368,
+    "observed": 39834,
+    "on_time": 29852,
+    "early": 407,
+    "late": 9575,
+    "on_request_left_out": 921,
+    "on_time_share": 0.7494,
+    "observed_share": 0.9185,
     "untimed": {
-     "gap": 1427,
-     "no_reports": 769,
-     "not_near": 93,
-     "not_reached": 759,
-     "past_when_first_seen": 180,
-     "skipped": 158
+     "gap": 1510,
+     "no_reports": 781,
+     "not_near": 98,
+     "not_reached": 790,
+     "past_when_first_seen": 185,
+     "skipped": 170
     },
-    "change_points": 0.03
+    "change_points": 0.04
    },
    "near-stop check 150 m": {
-    "scheduled": 40791,
-    "observed": 37475,
-    "on_time": 27802,
-    "early": 722,
-    "late": 8951,
-    "on_request_left_out": 773,
-    "on_time_share": 0.7419,
-    "observed_share": 0.9187,
+    "scheduled": 43460,
+    "observed": 40001,
+    "on_time": 29949,
+    "early": 413,
+    "late": 9639,
+    "on_request_left_out": 829,
+    "on_time_share": 0.7487,
+    "observed_share": 0.9204,
     "untimed": {
-     "gap": 1427,
-     "no_reports": 769,
+     "gap": 1510,
+     "no_reports": 781,
      "not_near": 33,
-     "not_reached": 759,
-     "past_when_first_seen": 180,
-     "skipped": 148
+     "not_reached": 790,
+     "past_when_first_seen": 185,
+     "skipped": 160
     },
     "change_points": -0.03
    }
@@ -223,33 +223,33 @@
   },
   "clock_shifts_s": {
    "-30": {
-    "on_time": 28735,
-    "on_time_share": 0.768
+    "on_time": 30950,
+    "on_time_share": 0.775
    },
    "-15": {
-    "on_time": 28271,
-    "on_time_share": 0.7556
+    "on_time": 30460,
+    "on_time_share": 0.7627
    },
    "0": {
-    "on_time": 27770,
-    "on_time_share": 0.7422
+    "on_time": 29914,
+    "on_time_share": 0.749
    },
    "15": {
-    "on_time": 27152,
-    "on_time_share": 0.7257
+    "on_time": 29234,
+    "on_time_share": 0.732
    },
    "30": {
-    "on_time": 26466,
-    "on_time_share": 0.7073
+    "on_time": 28487,
+    "on_time_share": 0.7133
    }
   },
   "interpolation_bounds": {
-   "surely_on_time": 27121,
-   "possibly_on_time": 28267,
-   "spans_exact": 37047,
-   "spans_widened": 370,
-   "low_share": 0.7248,
-   "high_share": 0.7555
+   "surely_on_time": 29228,
+   "possibly_on_time": 30437,
+   "spans_exact": 39559,
+   "spans_widened": 378,
+   "low_share": 0.7319,
+   "high_share": 0.7621
   },
   "days": [
    {
@@ -258,9 +258,9 @@
      "control": {
       "scheduled": 1180,
       "observed": 1069,
-      "on_time": 651,
-      "early": 23,
-      "late": 395,
+      "on_time": 654,
+      "early": 18,
+      "late": 397,
       "untimed": {
        "gap": 52,
        "skipped": 7,
@@ -274,9 +274,9 @@
      "departure distance 30 m": {
       "scheduled": 1180,
       "observed": 1069,
-      "on_time": 645,
-      "early": 29,
-      "late": 395,
+      "on_time": 654,
+      "early": 18,
+      "late": 397,
       "untimed": {
        "gap": 52,
        "skipped": 6,
@@ -290,9 +290,9 @@
      "departure distance 50 m": {
       "scheduled": 1180,
       "observed": 1070,
-      "on_time": 650,
-      "early": 22,
-      "late": 398,
+      "on_time": 653,
+      "early": 18,
+      "late": 399,
       "untimed": {
        "gap": 53,
        "skipped": 7,
@@ -306,9 +306,9 @@
      "report gap 90 s": {
       "scheduled": 1182,
       "observed": 1068,
-      "on_time": 651,
-      "early": 23,
-      "late": 394,
+      "on_time": 654,
+      "early": 18,
+      "late": 396,
       "untimed": {
        "gap": 55,
        "skipped": 7,
@@ -322,9 +322,9 @@
      "report gap 180 s": {
       "scheduled": 1174,
       "observed": 1069,
-      "on_time": 650,
-      "early": 24,
-      "late": 395,
+      "on_time": 653,
+      "early": 19,
+      "late": 397,
       "untimed": {
        "gap": 42,
        "skipped": 7,
@@ -337,32 +337,32 @@
      },
      "terminal circle 75 m": {
       "scheduled": 1180,
-      "observed": 1062,
-      "on_time": 645,
-      "early": 23,
-      "late": 394,
+      "observed": 1069,
+      "on_time": 654,
+      "early": 18,
+      "late": 397,
       "untimed": {
-       "gap": 53,
+       "gap": 52,
        "skipped": 7,
-       "not_reached": 38,
+       "not_reached": 33,
        "no_reports": 14,
-       "past_when_first_seen": 6,
+       "past_when_first_seen": 5,
        "not_near": 0
       },
       "on_request_left_out": 24
      },
      "terminal circle 150 m": {
       "scheduled": 1180,
-      "observed": 1076,
-      "on_time": 653,
-      "early": 22,
-      "late": 401,
+      "observed": 1069,
+      "on_time": 654,
+      "early": 18,
+      "late": 397,
       "untimed": {
-       "gap": 51,
+       "gap": 52,
        "skipped": 7,
-       "not_reached": 29,
+       "not_reached": 33,
        "no_reports": 14,
-       "past_when_first_seen": 3,
+       "past_when_first_seen": 5,
        "not_near": 0
       },
       "on_request_left_out": 24
@@ -370,9 +370,9 @@
      "near-stop check 75 m": {
       "scheduled": 1176,
       "observed": 1066,
-      "on_time": 651,
-      "early": 23,
-      "late": 392,
+      "on_time": 654,
+      "early": 18,
+      "late": 394,
       "untimed": {
        "gap": 52,
        "skipped": 6,
@@ -386,9 +386,9 @@
      "near-stop check 150 m": {
       "scheduled": 1180,
       "observed": 1070,
-      "on_time": 651,
-      "early": 23,
-      "late": 396,
+      "on_time": 654,
+      "early": 18,
+      "late": 398,
       "untimed": {
        "gap": 52,
        "skipped": 6,
@@ -401,15 +401,15 @@
      }
     },
     "shifts": {
-     "-30": 682,
-     "-15": 663,
-     "0": 651,
-     "15": 638,
-     "30": 621
+     "-30": 685,
+     "-15": 666,
+     "0": 654,
+     "15": 641,
+     "30": 623
     },
     "bounds": {
-     "surely_on_time": 633,
-     "possibly_on_time": 665,
+     "surely_on_time": 636,
+     "possibly_on_time": 668,
      "spans_exact": 1060,
      "spans_widened": 9
     }
@@ -420,8 +420,8 @@
      "control": {
       "scheduled": 2670,
       "observed": 2467,
-      "on_time": 1756,
-      "early": 59,
+      "on_time": 1786,
+      "early": 29,
       "late": 652,
       "untimed": {
        "gap": 105,
@@ -436,9 +436,9 @@
      "departure distance 30 m": {
       "scheduled": 2670,
       "observed": 2472,
-      "on_time": 1753,
-      "early": 69,
-      "late": 650,
+      "on_time": 1790,
+      "early": 31,
+      "late": 651,
       "untimed": {
        "gap": 102,
        "skipped": 8,
@@ -452,8 +452,8 @@
      "departure distance 50 m": {
       "scheduled": 2670,
       "observed": 2462,
-      "on_time": 1759,
-      "early": 50,
+      "on_time": 1782,
+      "early": 27,
       "late": 653,
       "untimed": {
        "gap": 108,
@@ -468,8 +468,8 @@
      "report gap 90 s": {
       "scheduled": 2674,
       "observed": 2463,
-      "on_time": 1753,
-      "early": 59,
+      "on_time": 1783,
+      "early": 29,
       "late": 651,
       "untimed": {
        "gap": 119,
@@ -484,8 +484,8 @@
      "report gap 180 s": {
       "scheduled": 2653,
       "observed": 2467,
-      "on_time": 1754,
-      "early": 59,
+      "on_time": 1784,
+      "early": 29,
       "late": 654,
       "untimed": {
        "gap": 79,
@@ -499,32 +499,32 @@
      },
      "terminal circle 75 m": {
       "scheduled": 2670,
-      "observed": 2458,
-      "on_time": 1748,
-      "early": 58,
+      "observed": 2467,
+      "on_time": 1786,
+      "early": 29,
       "late": 652,
       "untimed": {
-       "gap": 107,
+       "gap": 105,
        "skipped": 10,
-       "not_reached": 40,
+       "not_reached": 34,
        "no_reports": 32,
-       "past_when_first_seen": 17,
+       "past_when_first_seen": 16,
        "not_near": 6
       },
       "on_request_left_out": 55
      },
      "terminal circle 150 m": {
       "scheduled": 2670,
-      "observed": 2471,
-      "on_time": 1764,
-      "early": 56,
-      "late": 651,
+      "observed": 2467,
+      "on_time": 1786,
+      "early": 29,
+      "late": 652,
       "untimed": {
-       "gap": 104,
+       "gap": 105,
        "skipped": 10,
-       "not_reached": 33,
+       "not_reached": 34,
        "no_reports": 32,
-       "past_when_first_seen": 14,
+       "past_when_first_seen": 16,
        "not_near": 6
       },
       "on_request_left_out": 55
@@ -532,8 +532,8 @@
      "near-stop check 75 m": {
       "scheduled": 2662,
       "observed": 2457,
-      "on_time": 1748,
-      "early": 58,
+      "on_time": 1778,
+      "early": 28,
       "late": 651,
       "untimed": {
        "gap": 105,
@@ -548,8 +548,8 @@
      "near-stop check 150 m": {
       "scheduled": 2670,
       "observed": 2472,
-      "on_time": 1758,
-      "early": 59,
+      "on_time": 1788,
+      "early": 29,
       "late": 655,
       "untimed": {
        "gap": 105,
@@ -563,17 +563,17 @@
      }
     },
     "shifts": {
-     "-30": 1844,
-     "-15": 1803,
-     "0": 1756,
-     "15": 1733,
-     "30": 1690
+     "-30": 1874,
+     "-15": 1833,
+     "0": 1786,
+     "15": 1762,
+     "30": 1718
     },
     "bounds": {
-     "surely_on_time": 1719,
-     "possibly_on_time": 1794,
-     "spans_exact": 2440,
-     "spans_widened": 27
+     "surely_on_time": 1749,
+     "possibly_on_time": 1824,
+     "spans_exact": 2443,
+     "spans_widened": 24
     }
    },
    {
@@ -582,9 +582,9 @@
      "control": {
       "scheduled": 1270,
       "observed": 1191,
-      "on_time": 962,
-      "early": 21,
-      "late": 208,
+      "on_time": 969,
+      "early": 13,
+      "late": 209,
       "untimed": {
        "gap": 39,
        "skipped": 2,
@@ -598,8 +598,8 @@
      "departure distance 30 m": {
       "scheduled": 1270,
       "observed": 1191,
-      "on_time": 960,
-      "early": 25,
+      "on_time": 970,
+      "early": 15,
       "late": 206,
       "untimed": {
        "gap": 39,
@@ -614,9 +614,9 @@
      "departure distance 50 m": {
       "scheduled": 1270,
       "observed": 1191,
-      "on_time": 963,
-      "early": 18,
-      "late": 210,
+      "on_time": 967,
+      "early": 13,
+      "late": 211,
       "untimed": {
        "gap": 39,
        "skipped": 2,
@@ -630,9 +630,9 @@
      "report gap 90 s": {
       "scheduled": 1270,
       "observed": 1191,
-      "on_time": 962,
-      "early": 21,
-      "late": 208,
+      "on_time": 969,
+      "early": 13,
+      "late": 209,
       "untimed": {
        "gap": 40,
        "skipped": 2,
@@ -646,9 +646,9 @@
      "report gap 180 s": {
       "scheduled": 1267,
       "observed": 1191,
-      "on_time": 962,
-      "early": 21,
-      "late": 208,
+      "on_time": 969,
+      "early": 13,
+      "late": 209,
       "untimed": {
        "gap": 36,
        "skipped": 2,
@@ -661,32 +661,32 @@
      },
      "terminal circle 75 m": {
       "scheduled": 1270,
-      "observed": 1186,
-      "on_time": 958,
-      "early": 21,
-      "late": 207,
+      "observed": 1191,
+      "on_time": 969,
+      "early": 13,
+      "late": 209,
       "untimed": {
-       "gap": 40,
+       "gap": 39,
        "skipped": 2,
-       "not_reached": 24,
+       "not_reached": 22,
        "no_reports": 11,
-       "past_when_first_seen": 6,
+       "past_when_first_seen": 4,
        "not_near": 1
       },
       "on_request_left_out": 12
      },
      "terminal circle 150 m": {
       "scheduled": 1270,
-      "observed": 1194,
-      "on_time": 965,
-      "early": 21,
-      "late": 208,
+      "observed": 1191,
+      "on_time": 969,
+      "early": 13,
+      "late": 209,
       "untimed": {
        "gap": 39,
        "skipped": 2,
        "not_reached": 22,
        "no_reports": 11,
-       "past_when_first_seen": 1,
+       "past_when_first_seen": 4,
        "not_near": 1
       },
       "on_request_left_out": 12
@@ -694,9 +694,9 @@
      "near-stop check 75 m": {
       "scheduled": 1270,
       "observed": 1191,
-      "on_time": 962,
-      "early": 21,
-      "late": 208,
+      "on_time": 969,
+      "early": 13,
+      "late": 209,
       "untimed": {
        "gap": 39,
        "skipped": 2,
@@ -710,9 +710,9 @@
      "near-stop check 150 m": {
       "scheduled": 1270,
       "observed": 1191,
-      "on_time": 962,
-      "early": 21,
-      "late": 208,
+      "on_time": 969,
+      "early": 13,
+      "late": 209,
       "untimed": {
        "gap": 39,
        "skipped": 2,
@@ -725,17 +725,17 @@
      }
     },
     "shifts": {
-     "-30": 974,
-     "-15": 967,
-     "0": 962,
-     "15": 946,
-     "30": 927
+     "-30": 981,
+     "-15": 974,
+     "0": 969,
+     "15": 952,
+     "30": 933
     },
     "bounds": {
-     "surely_on_time": 942,
-     "possibly_on_time": 974,
-     "spans_exact": 1180,
-     "spans_widened": 11
+     "surely_on_time": 948,
+     "possibly_on_time": 981,
+     "spans_exact": 1181,
+     "spans_widened": 10
     }
    },
    {
@@ -744,8 +744,8 @@
      "control": {
       "scheduled": 1261,
       "observed": 1169,
-      "on_time": 1055,
-      "early": 20,
+      "on_time": 1066,
+      "early": 9,
       "late": 94,
       "untimed": {
        "gap": 49,
@@ -760,8 +760,8 @@
      "departure distance 30 m": {
       "scheduled": 1261,
       "observed": 1169,
-      "on_time": 1054,
-      "early": 20,
+      "on_time": 1065,
+      "early": 9,
       "late": 95,
       "untimed": {
        "gap": 47,
@@ -776,8 +776,8 @@
      "departure distance 50 m": {
       "scheduled": 1261,
       "observed": 1169,
-      "on_time": 1056,
-      "early": 18,
+      "on_time": 1065,
+      "early": 9,
       "late": 95,
       "untimed": {
        "gap": 49,
@@ -792,8 +792,8 @@
      "report gap 90 s": {
       "scheduled": 1261,
       "observed": 1167,
-      "on_time": 1053,
-      "early": 20,
+      "on_time": 1064,
+      "early": 9,
       "late": 94,
       "untimed": {
        "gap": 51,
@@ -808,8 +808,8 @@
      "report gap 180 s": {
       "scheduled": 1257,
       "observed": 1172,
-      "on_time": 1058,
-      "early": 20,
+      "on_time": 1069,
+      "early": 9,
       "late": 94,
       "untimed": {
        "gap": 41,
@@ -824,8 +824,8 @@
      "terminal circle 75 m": {
       "scheduled": 1261,
       "observed": 1169,
-      "on_time": 1054,
-      "early": 21,
+      "on_time": 1066,
+      "early": 9,
       "late": 94,
       "untimed": {
        "gap": 49,
@@ -839,14 +839,14 @@
      },
      "terminal circle 150 m": {
       "scheduled": 1261,
-      "observed": 1170,
-      "on_time": 1056,
-      "early": 20,
+      "observed": 1169,
+      "on_time": 1066,
+      "early": 9,
       "late": 94,
       "untimed": {
        "gap": 49,
        "skipped": 2,
-       "not_reached": 24,
+       "not_reached": 25,
        "no_reports": 11,
        "past_when_first_seen": 4,
        "not_near": 1
@@ -856,8 +856,8 @@
      "near-stop check 75 m": {
       "scheduled": 1261,
       "observed": 1164,
-      "on_time": 1050,
-      "early": 20,
+      "on_time": 1061,
+      "early": 9,
       "late": 94,
       "untimed": {
        "gap": 49,
@@ -872,8 +872,8 @@
      "near-stop check 150 m": {
       "scheduled": 1261,
       "observed": 1169,
-      "on_time": 1055,
-      "early": 20,
+      "on_time": 1066,
+      "early": 9,
       "late": 94,
       "untimed": {
        "gap": 49,
@@ -887,17 +887,17 @@
      }
     },
     "shifts": {
-     "-30": 1070,
-     "-15": 1065,
-     "0": 1055,
-     "15": 1043,
-     "30": 1027
+     "-30": 1081,
+     "-15": 1076,
+     "0": 1066,
+     "15": 1052,
+     "30": 1035
     },
     "bounds": {
-     "surely_on_time": 1041,
-     "possibly_on_time": 1061,
-     "spans_exact": 1156,
-     "spans_widened": 13
+     "surely_on_time": 1052,
+     "possibly_on_time": 1071,
+     "spans_exact": 1157,
+     "spans_widened": 12
     }
    },
    {
@@ -906,9 +906,9 @@
      "control": {
       "scheduled": 2671,
       "observed": 2474,
-      "on_time": 1901,
-      "early": 44,
-      "late": 529,
+      "on_time": 1924,
+      "early": 20,
+      "late": 530,
       "untimed": {
        "gap": 84,
        "skipped": 4,
@@ -922,9 +922,9 @@
      "departure distance 30 m": {
       "scheduled": 2671,
       "observed": 2476,
-      "on_time": 1882,
-      "early": 69,
-      "late": 525,
+      "on_time": 1927,
+      "early": 21,
+      "late": 528,
       "untimed": {
        "gap": 83,
        "skipped": 2,
@@ -938,9 +938,9 @@
      "departure distance 50 m": {
       "scheduled": 2671,
       "observed": 2472,
-      "on_time": 1900,
-      "early": 42,
-      "late": 530,
+      "on_time": 1921,
+      "early": 20,
+      "late": 531,
       "untimed": {
        "gap": 85,
        "skipped": 4,
@@ -954,9 +954,9 @@
      "report gap 90 s": {
       "scheduled": 2677,
       "observed": 2468,
-      "on_time": 1897,
-      "early": 44,
-      "late": 527,
+      "on_time": 1920,
+      "early": 20,
+      "late": 528,
       "untimed": {
        "gap": 105,
        "skipped": 4,
@@ -970,9 +970,9 @@
      "report gap 180 s": {
       "scheduled": 2656,
       "observed": 2473,
-      "on_time": 1900,
-      "early": 44,
-      "late": 529,
+      "on_time": 1923,
+      "early": 20,
+      "late": 530,
       "untimed": {
        "gap": 57,
        "skipped": 4,
@@ -985,32 +985,32 @@
      },
      "terminal circle 75 m": {
       "scheduled": 2671,
-      "observed": 2467,
-      "on_time": 1896,
-      "early": 43,
-      "late": 528,
+      "observed": 2474,
+      "on_time": 1925,
+      "early": 19,
+      "late": 530,
       "untimed": {
-       "gap": 85,
+       "gap": 84,
        "skipped": 4,
-       "not_reached": 38,
+       "not_reached": 33,
        "no_reports": 46,
-       "past_when_first_seen": 20,
+       "past_when_first_seen": 19,
        "not_near": 11
       },
       "on_request_left_out": 54
      },
      "terminal circle 150 m": {
       "scheduled": 2671,
-      "observed": 2488,
-      "on_time": 1916,
-      "early": 42,
+      "observed": 2474,
+      "on_time": 1924,
+      "early": 20,
       "late": 530,
       "untimed": {
-       "gap": 79,
+       "gap": 84,
        "skipped": 4,
-       "not_reached": 28,
+       "not_reached": 33,
        "no_reports": 46,
-       "past_when_first_seen": 15,
+       "past_when_first_seen": 19,
        "not_near": 11
       },
       "on_request_left_out": 54
@@ -1018,9 +1018,9 @@
      "near-stop check 75 m": {
       "scheduled": 2666,
       "observed": 2469,
-      "on_time": 1898,
-      "early": 44,
-      "late": 527,
+      "on_time": 1921,
+      "early": 20,
+      "late": 528,
       "untimed": {
        "gap": 84,
        "skipped": 2,
@@ -1034,9 +1034,9 @@
      "near-stop check 150 m": {
       "scheduled": 2671,
       "observed": 2480,
-      "on_time": 1905,
-      "early": 44,
-      "late": 531,
+      "on_time": 1928,
+      "early": 20,
+      "late": 532,
       "untimed": {
        "gap": 84,
        "skipped": 2,
@@ -1049,17 +1049,17 @@
      }
     },
     "shifts": {
-     "-30": 1974,
-     "-15": 1939,
-     "0": 1901,
-     "15": 1843,
-     "30": 1789
+     "-30": 1999,
+     "-15": 1963,
+     "0": 1924,
+     "15": 1865,
+     "30": 1809
     },
     "bounds": {
-     "surely_on_time": 1851,
-     "possibly_on_time": 1931,
-     "spans_exact": 2439,
-     "spans_widened": 35
+     "surely_on_time": 1876,
+     "possibly_on_time": 1953,
+     "spans_exact": 2440,
+     "spans_widened": 34
     }
    },
    {
@@ -1068,9 +1068,9 @@
      "control": {
       "scheduled": 2669,
       "observed": 2425,
-      "on_time": 1769,
-      "early": 38,
-      "late": 618,
+      "on_time": 1786,
+      "early": 19,
+      "late": 620,
       "untimed": {
        "gap": 98,
        "skipped": 14,
@@ -1084,9 +1084,9 @@
      "departure distance 30 m": {
       "scheduled": 2669,
       "observed": 2424,
-      "on_time": 1754,
-      "early": 55,
-      "late": 615,
+      "on_time": 1786,
+      "early": 20,
+      "late": 618,
       "untimed": {
        "gap": 99,
        "skipped": 12,
@@ -1100,9 +1100,9 @@
      "departure distance 50 m": {
       "scheduled": 2669,
       "observed": 2425,
-      "on_time": 1768,
-      "early": 35,
-      "late": 622,
+      "on_time": 1781,
+      "early": 19,
+      "late": 625,
       "untimed": {
        "gap": 98,
        "skipped": 14,
@@ -1116,9 +1116,9 @@
      "report gap 90 s": {
       "scheduled": 2674,
       "observed": 2419,
-      "on_time": 1766,
-      "early": 37,
-      "late": 616,
+      "on_time": 1783,
+      "early": 18,
+      "late": 618,
       "untimed": {
        "gap": 115,
        "skipped": 14,
@@ -1132,9 +1132,9 @@
      "report gap 180 s": {
       "scheduled": 2656,
       "observed": 2428,
-      "on_time": 1772,
-      "early": 38,
-      "late": 618,
+      "on_time": 1789,
+      "early": 19,
+      "late": 620,
       "untimed": {
        "gap": 79,
        "skipped": 14,
@@ -1147,32 +1147,32 @@
      },
      "terminal circle 75 m": {
       "scheduled": 2669,
-      "observed": 2419,
-      "on_time": 1765,
-      "early": 38,
-      "late": 616,
+      "observed": 2425,
+      "on_time": 1786,
+      "early": 19,
+      "late": 620,
       "untimed": {
        "gap": 98,
        "skipped": 14,
-       "not_reached": 39,
+       "not_reached": 35,
        "no_reports": 73,
-       "past_when_first_seen": 16,
+       "past_when_first_seen": 14,
        "not_near": 10
       },
       "on_request_left_out": 56
      },
      "terminal circle 150 m": {
       "scheduled": 2669,
-      "observed": 2434,
-      "on_time": 1779,
-      "early": 37,
-      "late": 618,
+      "observed": 2425,
+      "on_time": 1785,
+      "early": 20,
+      "late": 620,
       "untimed": {
-       "gap": 96,
+       "gap": 98,
        "skipped": 14,
-       "not_reached": 30,
+       "not_reached": 35,
        "no_reports": 73,
-       "past_when_first_seen": 12,
+       "past_when_first_seen": 14,
        "not_near": 10
       },
       "on_request_left_out": 56
@@ -1180,9 +1180,9 @@
      "near-stop check 75 m": {
       "scheduled": 2663,
       "observed": 2417,
-      "on_time": 1765,
-      "early": 38,
-      "late": 614,
+      "on_time": 1782,
+      "early": 19,
+      "late": 616,
       "untimed": {
        "gap": 98,
        "skipped": 13,
@@ -1196,9 +1196,9 @@
      "near-stop check 150 m": {
       "scheduled": 2669,
       "observed": 2431,
-      "on_time": 1773,
-      "early": 38,
-      "late": 620,
+      "on_time": 1790,
+      "early": 19,
+      "late": 622,
       "untimed": {
        "gap": 98,
        "skipped": 12,
@@ -1211,17 +1211,17 @@
      }
     },
     "shifts": {
-     "-30": 1850,
-     "-15": 1817,
-     "0": 1769,
-     "15": 1726,
-     "30": 1678
+     "-30": 1866,
+     "-15": 1834,
+     "0": 1786,
+     "15": 1743,
+     "30": 1696
     },
     "bounds": {
-     "surely_on_time": 1712,
-     "possibly_on_time": 1801,
-     "spans_exact": 2386,
-     "spans_widened": 39
+     "surely_on_time": 1729,
+     "possibly_on_time": 1818,
+     "spans_exact": 2388,
+     "spans_widened": 37
     }
    },
    {
@@ -1230,9 +1230,9 @@
      "control": {
       "scheduled": 2669,
       "observed": 2492,
-      "on_time": 1762,
-      "early": 42,
-      "late": 688,
+      "on_time": 1785,
+      "early": 17,
+      "late": 690,
       "untimed": {
        "gap": 87,
        "skipped": 17,
@@ -1246,9 +1246,9 @@
      "departure distance 30 m": {
       "scheduled": 2669,
       "observed": 2494,
-      "on_time": 1761,
-      "early": 52,
-      "late": 681,
+      "on_time": 1792,
+      "early": 18,
+      "late": 684,
       "untimed": {
        "gap": 86,
        "skipped": 15,
@@ -1262,9 +1262,9 @@
      "departure distance 50 m": {
       "scheduled": 2669,
       "observed": 2487,
-      "on_time": 1765,
-      "early": 35,
-      "late": 687,
+      "on_time": 1781,
+      "early": 17,
+      "late": 689,
       "untimed": {
        "gap": 89,
        "skipped": 19,
@@ -1278,9 +1278,9 @@
      "report gap 90 s": {
       "scheduled": 2676,
       "observed": 2488,
-      "on_time": 1760,
-      "early": 42,
-      "late": 686,
+      "on_time": 1783,
+      "early": 17,
+      "late": 688,
       "untimed": {
        "gap": 102,
        "skipped": 17,
@@ -1294,9 +1294,9 @@
      "report gap 180 s": {
       "scheduled": 2653,
       "observed": 2498,
-      "on_time": 1768,
-      "early": 42,
-      "late": 688,
+      "on_time": 1791,
+      "early": 17,
+      "late": 690,
       "untimed": {
        "gap": 58,
        "skipped": 17,
@@ -1309,32 +1309,32 @@
      },
      "terminal circle 75 m": {
       "scheduled": 2669,
-      "observed": 2488,
-      "on_time": 1758,
-      "early": 42,
-      "late": 688,
+      "observed": 2492,
+      "on_time": 1785,
+      "early": 17,
+      "late": 690,
       "untimed": {
-       "gap": 88,
+       "gap": 87,
        "skipped": 17,
-       "not_reached": 50,
+       "not_reached": 48,
        "no_reports": 12,
-       "past_when_first_seen": 8,
+       "past_when_first_seen": 7,
        "not_near": 6
       },
       "on_request_left_out": 56
      },
      "terminal circle 150 m": {
       "scheduled": 2669,
-      "observed": 2500,
-      "on_time": 1768,
-      "early": 42,
+      "observed": 2492,
+      "on_time": 1785,
+      "early": 17,
       "late": 690,
       "untimed": {
-       "gap": 84,
+       "gap": 87,
        "skipped": 17,
-       "not_reached": 45,
+       "not_reached": 48,
        "no_reports": 12,
-       "past_when_first_seen": 5,
+       "past_when_first_seen": 7,
        "not_near": 6
       },
       "on_request_left_out": 56
@@ -1342,9 +1342,9 @@
      "near-stop check 75 m": {
       "scheduled": 2661,
       "observed": 2483,
-      "on_time": 1757,
-      "early": 42,
-      "late": 684,
+      "on_time": 1780,
+      "early": 17,
+      "late": 686,
       "untimed": {
        "gap": 87,
        "skipped": 16,
@@ -1358,9 +1358,9 @@
      "near-stop check 150 m": {
       "scheduled": 2669,
       "observed": 2498,
-      "on_time": 1766,
-      "early": 42,
-      "late": 690,
+      "on_time": 1789,
+      "early": 17,
+      "late": 692,
       "untimed": {
        "gap": 87,
        "skipped": 15,
@@ -1373,17 +1373,17 @@
      }
     },
     "shifts": {
-     "-30": 1839,
-     "-15": 1794,
-     "0": 1762,
-     "15": 1711,
-     "30": 1661
+     "-30": 1863,
+     "-15": 1818,
+     "0": 1785,
+     "15": 1731,
+     "30": 1680
     },
     "bounds": {
-     "surely_on_time": 1707,
-     "possibly_on_time": 1799,
-     "spans_exact": 2467,
-     "spans_widened": 25
+     "surely_on_time": 1729,
+     "possibly_on_time": 1820,
+     "spans_exact": 2469,
+     "spans_widened": 23
     }
    },
    {
@@ -1392,9 +1392,9 @@
      "control": {
       "scheduled": 2666,
       "observed": 2417,
-      "on_time": 1945,
-      "early": 64,
-      "late": 408,
+      "on_time": 1962,
+      "early": 45,
+      "late": 410,
       "untimed": {
        "gap": 131,
        "skipped": 20,
@@ -1408,9 +1408,9 @@
      "departure distance 30 m": {
       "scheduled": 2666,
       "observed": 2422,
-      "on_time": 1928,
-      "early": 79,
-      "late": 415,
+      "on_time": 1959,
+      "early": 46,
+      "late": 417,
       "untimed": {
        "gap": 128,
        "skipped": 17,
@@ -1424,9 +1424,9 @@
      "departure distance 50 m": {
       "scheduled": 2666,
       "observed": 2414,
-      "on_time": 1954,
-      "early": 56,
-      "late": 404,
+      "on_time": 1965,
+      "early": 43,
+      "late": 406,
       "untimed": {
        "gap": 133,
        "skipped": 22,
@@ -1440,9 +1440,9 @@
      "report gap 90 s": {
       "scheduled": 2674,
       "observed": 2412,
-      "on_time": 1943,
-      "early": 64,
-      "late": 405,
+      "on_time": 1960,
+      "early": 45,
+      "late": 407,
       "untimed": {
        "gap": 146,
        "skipped": 20,
@@ -1456,9 +1456,9 @@
      "report gap 180 s": {
       "scheduled": 2647,
       "observed": 2417,
-      "on_time": 1944,
-      "early": 64,
-      "late": 409,
+      "on_time": 1961,
+      "early": 45,
+      "late": 411,
       "untimed": {
        "gap": 101,
        "skipped": 20,
@@ -1471,32 +1471,32 @@
      },
      "terminal circle 75 m": {
       "scheduled": 2666,
-      "observed": 2410,
-      "on_time": 1939,
-      "early": 64,
-      "late": 407,
+      "observed": 2417,
+      "on_time": 1962,
+      "early": 45,
+      "late": 410,
       "untimed": {
        "gap": 131,
        "skipped": 20,
-       "not_reached": 32,
+       "not_reached": 28,
        "no_reports": 40,
-       "past_when_first_seen": 27,
+       "past_when_first_seen": 24,
        "not_near": 6
       },
       "on_request_left_out": 59
      },
      "terminal circle 150 m": {
       "scheduled": 2666,
-      "observed": 2425,
-      "on_time": 1955,
-      "early": 62,
-      "late": 408,
+      "observed": 2417,
+      "on_time": 1962,
+      "early": 45,
+      "late": 410,
       "untimed": {
-       "gap": 128,
+       "gap": 131,
        "skipped": 20,
-       "not_reached": 24,
+       "not_reached": 28,
        "no_reports": 40,
-       "past_when_first_seen": 23,
+       "past_when_first_seen": 24,
        "not_near": 6
       },
       "on_request_left_out": 59
@@ -1504,9 +1504,9 @@
      "near-stop check 75 m": {
       "scheduled": 2659,
       "observed": 2412,
-      "on_time": 1944,
-      "early": 64,
-      "late": 404,
+      "on_time": 1961,
+      "early": 45,
+      "late": 406,
       "untimed": {
        "gap": 131,
        "skipped": 18,
@@ -1520,9 +1520,9 @@
      "near-stop check 150 m": {
       "scheduled": 2666,
       "observed": 2426,
-      "on_time": 1948,
-      "early": 64,
-      "late": 414,
+      "on_time": 1965,
+      "early": 45,
+      "late": 416,
       "untimed": {
        "gap": 131,
        "skipped": 16,
@@ -1535,17 +1535,17 @@
      }
     },
     "shifts": {
-     "-30": 1957,
-     "-15": 1955,
-     "0": 1945,
-     "15": 1915,
-     "30": 1881
+     "-30": 1974,
+     "-15": 1972,
+     "0": 1962,
+     "15": 1932,
+     "30": 1896
     },
     "bounds": {
-     "surely_on_time": 1905,
-     "possibly_on_time": 1972,
-     "spans_exact": 2393,
-     "spans_widened": 24
+     "surely_on_time": 1923,
+     "possibly_on_time": 1989,
+     "spans_exact": 2395,
+     "spans_widened": 22
     }
    },
    {
@@ -1554,8 +1554,8 @@
      "control": {
       "scheduled": 1269,
       "observed": 1176,
-      "on_time": 917,
-      "early": 18,
+      "on_time": 926,
+      "early": 9,
       "late": 241,
       "untimed": {
        "gap": 47,
@@ -1570,9 +1570,9 @@
      "departure distance 30 m": {
       "scheduled": 1269,
       "observed": 1176,
-      "on_time": 918,
-      "early": 20,
-      "late": 238,
+      "on_time": 927,
+      "early": 10,
+      "late": 239,
       "untimed": {
        "gap": 47,
        "skipped": 7,
@@ -1586,8 +1586,8 @@
      "departure distance 50 m": {
       "scheduled": 1269,
       "observed": 1174,
-      "on_time": 916,
-      "early": 14,
+      "on_time": 924,
+      "early": 6,
       "late": 244,
       "untimed": {
        "gap": 48,
@@ -1602,8 +1602,8 @@
      "report gap 90 s": {
       "scheduled": 1270,
       "observed": 1176,
-      "on_time": 917,
-      "early": 18,
+      "on_time": 926,
+      "early": 9,
       "late": 241,
       "untimed": {
        "gap": 48,
@@ -1618,8 +1618,8 @@
      "report gap 180 s": {
       "scheduled": 1266,
       "observed": 1176,
-      "on_time": 917,
-      "early": 18,
+      "on_time": 926,
+      "early": 9,
       "late": 241,
       "untimed": {
        "gap": 44,
@@ -1633,14 +1633,14 @@
      },
      "terminal circle 75 m": {
       "scheduled": 1269,
-      "observed": 1174,
-      "on_time": 915,
-      "early": 18,
+      "observed": 1176,
+      "on_time": 926,
+      "early": 9,
       "late": 241,
       "untimed": {
        "gap": 47,
        "skipped": 7,
-       "not_reached": 39,
+       "not_reached": 37,
        "no_reports": 2,
        "past_when_first_seen": 0,
        "not_near": 0
@@ -1649,12 +1649,12 @@
      },
      "terminal circle 150 m": {
       "scheduled": 1269,
-      "observed": 1177,
-      "on_time": 918,
-      "early": 18,
+      "observed": 1176,
+      "on_time": 925,
+      "early": 10,
       "late": 241,
       "untimed": {
-       "gap": 46,
+       "gap": 47,
        "skipped": 7,
        "not_reached": 37,
        "no_reports": 2,
@@ -1666,8 +1666,8 @@
      "near-stop check 75 m": {
       "scheduled": 1269,
       "observed": 1175,
-      "on_time": 917,
-      "early": 18,
+      "on_time": 926,
+      "early": 9,
       "late": 240,
       "untimed": {
        "gap": 47,
@@ -1682,8 +1682,8 @@
      "near-stop check 150 m": {
       "scheduled": 1269,
       "observed": 1176,
-      "on_time": 917,
-      "early": 18,
+      "on_time": 926,
+      "early": 9,
       "late": 241,
       "untimed": {
        "gap": 47,
@@ -1697,15 +1697,15 @@
      }
     },
     "shifts": {
-     "-30": 944,
-     "-15": 931,
-     "0": 917,
-     "15": 901,
-     "30": 880
+     "-30": 953,
+     "-15": 940,
+     "0": 926,
+     "15": 910,
+     "30": 888
     },
     "bounds": {
-     "surely_on_time": 902,
-     "possibly_on_time": 931,
+     "surely_on_time": 911,
+     "possibly_on_time": 940,
      "spans_exact": 1169,
      "spans_widened": 7
     }
@@ -1716,8 +1716,8 @@
      "control": {
       "scheduled": 1262,
       "observed": 1167,
-      "on_time": 1000,
-      "early": 31,
+      "on_time": 1011,
+      "early": 20,
       "late": 136,
       "untimed": {
        "gap": 42,
@@ -1732,8 +1732,8 @@
      "departure distance 30 m": {
       "scheduled": 1262,
       "observed": 1167,
-      "on_time": 997,
-      "early": 37,
+      "on_time": 1010,
+      "early": 24,
       "late": 133,
       "untimed": {
        "gap": 42,
@@ -1748,8 +1748,8 @@
      "departure distance 50 m": {
       "scheduled": 1262,
       "observed": 1166,
-      "on_time": 1007,
-      "early": 25,
+      "on_time": 1013,
+      "early": 19,
       "late": 134,
       "untimed": {
        "gap": 43,
@@ -1764,8 +1764,8 @@
      "report gap 90 s": {
       "scheduled": 1262,
       "observed": 1167,
-      "on_time": 1000,
-      "early": 31,
+      "on_time": 1011,
+      "early": 20,
       "late": 136,
       "untimed": {
        "gap": 42,
@@ -1780,8 +1780,8 @@
      "report gap 180 s": {
       "scheduled": 1258,
       "observed": 1168,
-      "on_time": 1001,
-      "early": 31,
+      "on_time": 1012,
+      "early": 20,
       "late": 136,
       "untimed": {
        "gap": 37,
@@ -1795,32 +1795,32 @@
      },
      "terminal circle 75 m": {
       "scheduled": 1262,
-      "observed": 1161,
-      "on_time": 995,
-      "early": 30,
+      "observed": 1167,
+      "on_time": 1011,
+      "early": 20,
       "late": 136,
       "untimed": {
        "gap": 42,
        "skipped": 0,
-       "not_reached": 24,
+       "not_reached": 20,
        "no_reports": 30,
-       "past_when_first_seen": 5,
+       "past_when_first_seen": 3,
        "not_near": 0
       },
       "on_request_left_out": 16
      },
      "terminal circle 150 m": {
       "scheduled": 1262,
-      "observed": 1169,
-      "on_time": 1003,
-      "early": 30,
+      "observed": 1167,
+      "on_time": 1011,
+      "early": 20,
       "late": 136,
       "untimed": {
        "gap": 42,
        "skipped": 0,
-       "not_reached": 17,
+       "not_reached": 20,
        "no_reports": 30,
-       "past_when_first_seen": 4,
+       "past_when_first_seen": 3,
        "not_near": 0
       },
       "on_request_left_out": 16
@@ -1828,8 +1828,8 @@
      "near-stop check 75 m": {
       "scheduled": 1262,
       "observed": 1164,
-      "on_time": 997,
-      "early": 31,
+      "on_time": 1008,
+      "early": 20,
       "late": 136,
       "untimed": {
        "gap": 42,
@@ -1844,8 +1844,8 @@
      "near-stop check 150 m": {
       "scheduled": 1262,
       "observed": 1167,
-      "on_time": 1000,
-      "early": 31,
+      "on_time": 1011,
+      "early": 20,
       "late": 136,
       "untimed": {
        "gap": 42,
@@ -1859,17 +1859,17 @@
      }
     },
     "shifts": {
-     "-30": 1008,
-     "-15": 994,
-     "0": 1000,
-     "15": 988,
-     "30": 974
+     "-30": 1020,
+     "-15": 1006,
+     "0": 1011,
+     "15": 996,
+     "30": 983
     },
     "bounds": {
-     "surely_on_time": 978,
-     "possibly_on_time": 1013,
-     "spans_exact": 1161,
-     "spans_widened": 6
+     "surely_on_time": 990,
+     "possibly_on_time": 1023,
+     "spans_exact": 1162,
+     "spans_widened": 5
     }
    },
    {
@@ -1878,9 +1878,9 @@
      "control": {
       "scheduled": 2671,
       "observed": 2422,
-      "on_time": 1767,
-      "early": 40,
-      "late": 615,
+      "on_time": 1784,
+      "early": 22,
+      "late": 616,
       "untimed": {
        "gap": 68,
        "skipped": 5,
@@ -1894,9 +1894,9 @@
      "departure distance 30 m": {
       "scheduled": 2671,
       "observed": 2422,
-      "on_time": 1756,
-      "early": 49,
-      "late": 617,
+      "on_time": 1781,
+      "early": 22,
+      "late": 619,
       "untimed": {
        "gap": 68,
        "skipped": 4,
@@ -1910,9 +1910,9 @@
      "departure distance 50 m": {
       "scheduled": 2671,
       "observed": 2421,
-      "on_time": 1772,
-      "early": 36,
-      "late": 613,
+      "on_time": 1785,
+      "early": 22,
+      "late": 614,
       "untimed": {
        "gap": 68,
        "skipped": 7,
@@ -1926,9 +1926,9 @@
      "report gap 90 s": {
       "scheduled": 2673,
       "observed": 2420,
-      "on_time": 1766,
-      "early": 40,
-      "late": 614,
+      "on_time": 1783,
+      "early": 22,
+      "late": 615,
       "untimed": {
        "gap": 72,
        "skipped": 5,
@@ -1942,9 +1942,9 @@
      "report gap 180 s": {
       "scheduled": 2659,
       "observed": 2423,
-      "on_time": 1767,
-      "early": 40,
-      "late": 616,
+      "on_time": 1784,
+      "early": 22,
+      "late": 617,
       "untimed": {
        "gap": 54,
        "skipped": 5,
@@ -1957,32 +1957,32 @@
      },
      "terminal circle 75 m": {
       "scheduled": 2671,
-      "observed": 2410,
-      "on_time": 1760,
-      "early": 37,
-      "late": 613,
+      "observed": 2422,
+      "on_time": 1784,
+      "early": 22,
+      "late": 616,
       "untimed": {
        "gap": 68,
        "skipped": 5,
-       "not_reached": 58,
+       "not_reached": 51,
        "no_reports": 117,
-       "past_when_first_seen": 11,
+       "past_when_first_seen": 6,
        "not_near": 2
       },
       "on_request_left_out": 54
      },
      "terminal circle 150 m": {
       "scheduled": 2671,
-      "observed": 2430,
-      "on_time": 1775,
-      "early": 37,
-      "late": 618,
+      "observed": 2422,
+      "on_time": 1784,
+      "early": 22,
+      "late": 616,
       "untimed": {
-       "gap": 66,
+       "gap": 68,
        "skipped": 5,
-       "not_reached": 47,
+       "not_reached": 51,
        "no_reports": 117,
-       "past_when_first_seen": 4,
+       "past_when_first_seen": 6,
        "not_near": 2
       },
       "on_request_left_out": 54
@@ -1990,9 +1990,9 @@
      "near-stop check 75 m": {
       "scheduled": 2665,
       "observed": 2416,
-      "on_time": 1763,
-      "early": 40,
-      "late": 613,
+      "on_time": 1780,
+      "early": 22,
+      "late": 614,
       "untimed": {
        "gap": 68,
        "skipped": 4,
@@ -2006,9 +2006,9 @@
      "near-stop check 150 m": {
       "scheduled": 2671,
       "observed": 2424,
-      "on_time": 1768,
-      "early": 40,
-      "late": 616,
+      "on_time": 1785,
+      "early": 22,
+      "late": 617,
       "untimed": {
        "gap": 68,
        "skipped": 4,
@@ -2021,17 +2021,17 @@
      }
     },
     "shifts": {
-     "-30": 1819,
-     "-15": 1794,
-     "0": 1767,
-     "15": 1714,
-     "30": 1660
+     "-30": 1836,
+     "-15": 1811,
+     "0": 1784,
+     "15": 1730,
+     "30": 1675
     },
     "bounds": {
-     "surely_on_time": 1722,
-     "possibly_on_time": 1790,
-     "spans_exact": 2397,
-     "spans_widened": 25
+     "surely_on_time": 1738,
+     "possibly_on_time": 1807,
+     "spans_exact": 2398,
+     "spans_widened": 24
     }
    },
    {
@@ -2040,9 +2040,9 @@
      "control": {
       "scheduled": 2669,
       "observed": 2396,
-      "on_time": 1669,
-      "early": 27,
-      "late": 700,
+      "on_time": 1681,
+      "early": 13,
+      "late": 702,
       "untimed": {
        "gap": 88,
        "skipped": 16,
@@ -2056,9 +2056,9 @@
      "departure distance 30 m": {
       "scheduled": 2669,
       "observed": 2399,
-      "on_time": 1660,
-      "early": 42,
-      "late": 697,
+      "on_time": 1684,
+      "early": 16,
+      "late": 699,
       "untimed": {
        "gap": 86,
        "skipped": 15,
@@ -2072,9 +2072,9 @@
      "departure distance 50 m": {
       "scheduled": 2669,
       "observed": 2394,
-      "on_time": 1665,
-      "early": 22,
-      "late": 707,
+      "on_time": 1674,
+      "early": 12,
+      "late": 708,
       "untimed": {
        "gap": 90,
        "skipped": 17,
@@ -2088,9 +2088,9 @@
      "report gap 90 s": {
       "scheduled": 2674,
       "observed": 2393,
-      "on_time": 1668,
-      "early": 27,
-      "late": 698,
+      "on_time": 1680,
+      "early": 13,
+      "late": 700,
       "untimed": {
        "gap": 96,
        "skipped": 16,
@@ -2104,9 +2104,9 @@
      "report gap 180 s": {
       "scheduled": 2652,
       "observed": 2399,
-      "on_time": 1671,
-      "early": 27,
-      "late": 701,
+      "on_time": 1683,
+      "early": 13,
+      "late": 703,
       "untimed": {
        "gap": 68,
        "skipped": 16,
@@ -2119,32 +2119,32 @@
      },
      "terminal circle 75 m": {
       "scheduled": 2669,
-      "observed": 2384,
-      "on_time": 1659,
-      "early": 27,
-      "late": 698,
+      "observed": 2396,
+      "on_time": 1681,
+      "early": 13,
+      "late": 702,
       "untimed": {
-       "gap": 89,
+       "gap": 88,
        "skipped": 16,
-       "not_reached": 83,
+       "not_reached": 78,
        "no_reports": 78,
-       "past_when_first_seen": 17,
+       "past_when_first_seen": 11,
        "not_near": 2
       },
       "on_request_left_out": 56
      },
      "terminal circle 150 m": {
       "scheduled": 2669,
-      "observed": 2405,
-      "on_time": 1680,
-      "early": 25,
-      "late": 700,
+      "observed": 2396,
+      "on_time": 1681,
+      "early": 13,
+      "late": 702,
       "untimed": {
-       "gap": 86,
+       "gap": 88,
        "skipped": 16,
-       "not_reached": 73,
+       "not_reached": 78,
        "no_reports": 78,
-       "past_when_first_seen": 9,
+       "past_when_first_seen": 11,
        "not_near": 2
       },
       "on_request_left_out": 56
@@ -2152,9 +2152,9 @@
      "near-stop check 75 m": {
       "scheduled": 2662,
       "observed": 2390,
-      "on_time": 1665,
-      "early": 27,
-      "late": 698,
+      "on_time": 1677,
+      "early": 13,
+      "late": 700,
       "untimed": {
        "gap": 88,
        "skipped": 15,
@@ -2168,9 +2168,9 @@
      "near-stop check 150 m": {
       "scheduled": 2669,
       "observed": 2399,
-      "on_time": 1671,
-      "early": 28,
-      "late": 700,
+      "on_time": 1683,
+      "early": 14,
+      "late": 702,
       "untimed": {
        "gap": 88,
        "skipped": 15,
@@ -2183,17 +2183,17 @@
      }
     },
     "shifts": {
-     "-30": 1782,
-     "-15": 1732,
-     "0": 1669,
-     "15": 1600,
-     "30": 1549
+     "-30": 1797,
+     "-15": 1746,
+     "0": 1681,
+     "15": 1611,
+     "30": 1560
     },
     "bounds": {
-     "surely_on_time": 1612,
-     "possibly_on_time": 1714,
-     "spans_exact": 2371,
-     "spans_widened": 25
+     "surely_on_time": 1625,
+     "possibly_on_time": 1726,
+     "spans_exact": 2372,
+     "spans_widened": 24
     }
    },
    {
@@ -2202,9 +2202,9 @@
      "control": {
       "scheduled": 2670,
       "observed": 2495,
-      "on_time": 1817,
-      "early": 40,
-      "late": 638,
+      "on_time": 1838,
+      "early": 14,
+      "late": 643,
       "untimed": {
        "gap": 72,
        "skipped": 17,
@@ -2218,9 +2218,9 @@
      "departure distance 30 m": {
       "scheduled": 2670,
       "observed": 2498,
-      "on_time": 1806,
-      "early": 54,
-      "late": 638,
+      "on_time": 1840,
+      "early": 15,
+      "late": 643,
       "untimed": {
        "gap": 71,
        "skipped": 15,
@@ -2234,9 +2234,9 @@
      "departure distance 50 m": {
       "scheduled": 2670,
       "observed": 2493,
-      "on_time": 1818,
-      "early": 33,
-      "late": 642,
+      "on_time": 1833,
+      "early": 14,
+      "late": 646,
       "untimed": {
        "gap": 72,
        "skipped": 19,
@@ -2250,9 +2250,9 @@
      "report gap 90 s": {
       "scheduled": 2672,
       "observed": 2494,
-      "on_time": 1816,
-      "early": 40,
-      "late": 638,
+      "on_time": 1837,
+      "early": 14,
+      "late": 643,
       "untimed": {
        "gap": 75,
        "skipped": 17,
@@ -2266,9 +2266,9 @@
      "report gap 180 s": {
       "scheduled": 2653,
       "observed": 2496,
-      "on_time": 1818,
-      "early": 40,
-      "late": 638,
+      "on_time": 1839,
+      "early": 14,
+      "late": 643,
       "untimed": {
        "gap": 53,
        "skipped": 17,
@@ -2281,32 +2281,32 @@
      },
      "terminal circle 75 m": {
       "scheduled": 2670,
-      "observed": 2486,
-      "on_time": 1811,
-      "early": 39,
-      "late": 636,
+      "observed": 2495,
+      "on_time": 1838,
+      "early": 14,
+      "late": 643,
       "untimed": {
-       "gap": 74,
+       "gap": 72,
        "skipped": 17,
-       "not_reached": 57,
+       "not_reached": 54,
        "no_reports": 20,
-       "past_when_first_seen": 14,
+       "past_when_first_seen": 10,
        "not_near": 2
       },
       "on_request_left_out": 55
      },
      "terminal circle 150 m": {
       "scheduled": 2670,
-      "observed": 2505,
-      "on_time": 1827,
-      "early": 36,
-      "late": 642,
+      "observed": 2495,
+      "on_time": 1838,
+      "early": 14,
+      "late": 643,
       "untimed": {
-       "gap": 69,
+       "gap": 72,
        "skipped": 17,
-       "not_reached": 48,
+       "not_reached": 54,
        "no_reports": 20,
-       "past_when_first_seen": 9,
+       "past_when_first_seen": 10,
        "not_near": 2
       },
       "on_request_left_out": 55
@@ -2314,9 +2314,9 @@
      "near-stop check 75 m": {
       "scheduled": 2662,
       "observed": 2485,
-      "on_time": 1810,
-      "early": 40,
-      "late": 635,
+      "on_time": 1831,
+      "early": 14,
+      "late": 640,
       "untimed": {
        "gap": 72,
        "skipped": 15,
@@ -2330,9 +2330,9 @@
      "near-stop check 150 m": {
       "scheduled": 2670,
       "observed": 2501,
-      "on_time": 1821,
-      "early": 41,
-      "late": 639,
+      "on_time": 1842,
+      "early": 15,
+      "late": 644,
       "untimed": {
        "gap": 72,
        "skipped": 13,
@@ -2345,17 +2345,17 @@
      }
     },
     "shifts": {
-     "-30": 1880,
-     "-15": 1853,
-     "0": 1817,
-     "15": 1777,
-     "30": 1729
+     "-30": 1903,
+     "-15": 1875,
+     "0": 1838,
+     "15": 1797,
+     "30": 1750
     },
     "bounds": {
-     "surely_on_time": 1788,
-     "possibly_on_time": 1846,
-     "spans_exact": 2467,
-     "spans_widened": 28
+     "surely_on_time": 1810,
+     "possibly_on_time": 1867,
+     "spans_exact": 2469,
+     "spans_widened": 26
     }
    },
    {
@@ -2364,9 +2364,9 @@
      "control": {
       "scheduled": 2670,
       "observed": 2427,
-      "on_time": 1670,
-      "early": 40,
-      "late": 717,
+      "on_time": 1691,
+      "early": 17,
+      "late": 719,
       "untimed": {
        "gap": 156,
        "skipped": 12,
@@ -2380,9 +2380,9 @@
      "departure distance 30 m": {
       "scheduled": 2670,
       "observed": 2431,
-      "on_time": 1657,
-      "early": 54,
-      "late": 720,
+      "on_time": 1690,
+      "early": 19,
+      "late": 722,
       "untimed": {
        "gap": 153,
        "skipped": 10,
@@ -2396,9 +2396,9 @@
      "departure distance 50 m": {
       "scheduled": 2670,
       "observed": 2423,
-      "on_time": 1674,
-      "early": 31,
-      "late": 718,
+      "on_time": 1687,
+      "early": 16,
+      "late": 720,
       "untimed": {
        "gap": 158,
        "skipped": 13,
@@ -2412,9 +2412,9 @@
      "report gap 90 s": {
       "scheduled": 2674,
       "observed": 2425,
-      "on_time": 1669,
-      "early": 40,
-      "late": 716,
+      "on_time": 1690,
+      "early": 17,
+      "late": 718,
       "untimed": {
        "gap": 162,
        "skipped": 12,
@@ -2428,9 +2428,9 @@
      "report gap 180 s": {
       "scheduled": 2650,
       "observed": 2427,
-      "on_time": 1670,
-      "early": 40,
-      "late": 717,
+      "on_time": 1691,
+      "early": 17,
+      "late": 719,
       "untimed": {
        "gap": 135,
        "skipped": 12,
@@ -2443,32 +2443,32 @@
      },
      "terminal circle 75 m": {
       "scheduled": 2670,
-      "observed": 2416,
-      "on_time": 1662,
-      "early": 39,
-      "late": 715,
+      "observed": 2427,
+      "on_time": 1691,
+      "early": 17,
+      "late": 719,
       "untimed": {
-       "gap": 160,
+       "gap": 156,
        "skipped": 12,
-       "not_reached": 51,
+       "not_reached": 47,
        "no_reports": 4,
-       "past_when_first_seen": 25,
+       "past_when_first_seen": 22,
        "not_near": 2
       },
       "on_request_left_out": 55
      },
      "terminal circle 150 m": {
       "scheduled": 2670,
-      "observed": 2441,
-      "on_time": 1681,
-      "early": 38,
-      "late": 722,
+      "observed": 2427,
+      "on_time": 1691,
+      "early": 17,
+      "late": 719,
       "untimed": {
-       "gap": 151,
+       "gap": 156,
        "skipped": 12,
-       "not_reached": 41,
+       "not_reached": 47,
        "no_reports": 4,
-       "past_when_first_seen": 19,
+       "past_when_first_seen": 22,
        "not_near": 2
       },
       "on_request_left_out": 55
@@ -2476,9 +2476,9 @@
      "near-stop check 75 m": {
       "scheduled": 2663,
       "observed": 2422,
-      "on_time": 1669,
-      "early": 40,
-      "late": 713,
+      "on_time": 1690,
+      "early": 17,
+      "late": 715,
       "untimed": {
        "gap": 156,
        "skipped": 10,
@@ -2492,9 +2492,9 @@
      "near-stop check 150 m": {
       "scheduled": 2670,
       "observed": 2430,
-      "on_time": 1671,
-      "early": 41,
-      "late": 718,
+      "on_time": 1692,
+      "early": 18,
+      "late": 720,
       "untimed": {
        "gap": 156,
        "skipped": 10,
@@ -2507,17 +2507,17 @@
      }
     },
     "shifts": {
-     "-30": 1738,
-     "-15": 1705,
-     "0": 1670,
-     "15": 1625,
-     "30": 1569
+     "-30": 1760,
+     "-15": 1727,
+     "0": 1691,
+     "15": 1645,
+     "30": 1588
     },
     "bounds": {
-     "surely_on_time": 1634,
-     "possibly_on_time": 1705,
-     "spans_exact": 2398,
-     "spans_widened": 29
+     "surely_on_time": 1656,
+     "possibly_on_time": 1726,
+     "spans_exact": 2400,
+     "spans_widened": 27
     }
    },
    {
@@ -2526,9 +2526,9 @@
      "control": {
       "scheduled": 2671,
       "observed": 2422,
-      "on_time": 1652,
-      "early": 67,
-      "late": 703,
+      "on_time": 1673,
+      "early": 45,
+      "late": 704,
       "untimed": {
        "gap": 68,
        "skipped": 14,
@@ -2542,9 +2542,9 @@
      "departure distance 30 m": {
       "scheduled": 2671,
       "observed": 2424,
-      "on_time": 1636,
-      "early": 84,
-      "late": 704,
+      "on_time": 1673,
+      "early": 46,
+      "late": 705,
       "untimed": {
        "gap": 66,
        "skipped": 11,
@@ -2558,9 +2558,9 @@
      "departure distance 50 m": {
       "scheduled": 2671,
       "observed": 2418,
-      "on_time": 1652,
-      "early": 61,
-      "late": 705,
+      "on_time": 1669,
+      "early": 43,
+      "late": 706,
       "untimed": {
        "gap": 72,
        "skipped": 16,
@@ -2574,9 +2574,9 @@
      "report gap 90 s": {
       "scheduled": 2677,
       "observed": 2416,
-      "on_time": 1650,
-      "early": 67,
-      "late": 699,
+      "on_time": 1671,
+      "early": 45,
+      "late": 700,
       "untimed": {
        "gap": 80,
        "skipped": 14,
@@ -2590,9 +2590,9 @@
      "report gap 180 s": {
       "scheduled": 2657,
       "observed": 2424,
-      "on_time": 1654,
-      "early": 67,
-      "late": 703,
+      "on_time": 1675,
+      "early": 45,
+      "late": 704,
       "untimed": {
        "gap": 52,
        "skipped": 14,
@@ -2605,30 +2605,30 @@
      },
      "terminal circle 75 m": {
       "scheduled": 2671,
-      "observed": 2415,
-      "on_time": 1646,
-      "early": 67,
-      "late": 702,
+      "observed": 2422,
+      "on_time": 1673,
+      "early": 45,
+      "late": 704,
       "untimed": {
-       "gap": 69,
+       "gap": 68,
        "skipped": 14,
-       "not_reached": 63,
+       "not_reached": 59,
        "no_reports": 97,
-       "past_when_first_seen": 10,
+       "past_when_first_seen": 8,
        "not_near": 3
       },
       "on_request_left_out": 54
      },
      "terminal circle 150 m": {
       "scheduled": 2671,
-      "observed": 2429,
-      "on_time": 1655,
-      "early": 68,
-      "late": 706,
+      "observed": 2422,
+      "on_time": 1673,
+      "early": 45,
+      "late": 704,
       "untimed": {
-       "gap": 66,
+       "gap": 68,
        "skipped": 14,
-       "not_reached": 54,
+       "not_reached": 59,
        "no_reports": 97,
        "past_when_first_seen": 8,
        "not_near": 3
@@ -2638,9 +2638,9 @@
      "near-stop check 75 m": {
       "scheduled": 2664,
       "observed": 2415,
-      "on_time": 1647,
-      "early": 67,
-      "late": 701,
+      "on_time": 1668,
+      "early": 45,
+      "late": 702,
       "untimed": {
        "gap": 68,
        "skipped": 13,
@@ -2654,9 +2654,9 @@
      "near-stop check 150 m": {
       "scheduled": 2671,
       "observed": 2427,
-      "on_time": 1655,
-      "early": 67,
-      "late": 705,
+      "on_time": 1676,
+      "early": 45,
+      "late": 706,
       "untimed": {
        "gap": 68,
        "skipped": 10,
@@ -2669,17 +2669,17 @@
      }
     },
     "shifts": {
-     "-30": 1722,
-     "-15": 1691,
-     "0": 1652,
-     "15": 1620,
-     "30": 1586
+     "-30": 1744,
+     "-15": 1713,
+     "0": 1673,
+     "15": 1641,
+     "30": 1607
     },
     "bounds": {
-     "surely_on_time": 1613,
-     "possibly_on_time": 1700,
-     "spans_exact": 2399,
-     "spans_widened": 23
+     "surely_on_time": 1635,
+     "possibly_on_time": 1721,
+     "spans_exact": 2400,
+     "spans_widened": 22
     }
    },
    {
@@ -2688,9 +2688,9 @@
      "control": {
       "scheduled": 1259,
       "observed": 1174,
-      "on_time": 922,
-      "early": 34,
-      "late": 218,
+      "on_time": 930,
+      "early": 25,
+      "late": 219,
       "untimed": {
        "gap": 40,
        "skipped": 5,
@@ -2704,9 +2704,9 @@
      "departure distance 30 m": {
       "scheduled": 1259,
       "observed": 1173,
-      "on_time": 923,
-      "early": 37,
-      "late": 213,
+      "on_time": 932,
+      "early": 27,
+      "late": 214,
       "untimed": {
        "gap": 40,
        "skipped": 5,
@@ -2720,9 +2720,9 @@
      "departure distance 50 m": {
       "scheduled": 1259,
       "observed": 1173,
-      "on_time": 925,
-      "early": 29,
-      "late": 219,
+      "on_time": 929,
+      "early": 24,
+      "late": 220,
       "untimed": {
        "gap": 41,
        "skipped": 5,
@@ -2736,9 +2736,9 @@
      "report gap 90 s": {
       "scheduled": 1260,
       "observed": 1170,
-      "on_time": 918,
-      "early": 34,
-      "late": 218,
+      "on_time": 926,
+      "early": 25,
+      "late": 219,
       "untimed": {
        "gap": 47,
        "skipped": 5,
@@ -2752,9 +2752,9 @@
      "report gap 180 s": {
       "scheduled": 1257,
       "observed": 1178,
-      "on_time": 922,
-      "early": 34,
-      "late": 222,
+      "on_time": 930,
+      "early": 25,
+      "late": 223,
       "untimed": {
        "gap": 33,
        "skipped": 5,
@@ -2767,32 +2767,32 @@
      },
      "terminal circle 75 m": {
       "scheduled": 1259,
-      "observed": 1168,
-      "on_time": 917,
-      "early": 33,
-      "late": 218,
+      "observed": 1174,
+      "on_time": 930,
+      "early": 25,
+      "late": 219,
       "untimed": {
        "gap": 40,
        "skipped": 5,
-       "not_reached": 21,
+       "not_reached": 17,
        "no_reports": 20,
-       "past_when_first_seen": 2,
+       "past_when_first_seen": 0,
        "not_near": 3
       },
       "on_request_left_out": 13
      },
      "terminal circle 150 m": {
       "scheduled": 1259,
-      "observed": 1175,
-      "on_time": 923,
-      "early": 33,
+      "observed": 1174,
+      "on_time": 930,
+      "early": 25,
       "late": 219,
       "untimed": {
-       "gap": 39,
+       "gap": 40,
        "skipped": 5,
-       "not_reached": 16,
+       "not_reached": 17,
        "no_reports": 20,
-       "past_when_first_seen": 1,
+       "past_when_first_seen": 0,
        "not_near": 3
       },
       "on_request_left_out": 13
@@ -2800,9 +2800,9 @@
      "near-stop check 75 m": {
       "scheduled": 1259,
       "observed": 1171,
-      "on_time": 920,
-      "early": 34,
-      "late": 217,
+      "on_time": 928,
+      "early": 25,
+      "late": 218,
       "untimed": {
        "gap": 40,
        "skipped": 5,
@@ -2816,9 +2816,9 @@
      "near-stop check 150 m": {
       "scheduled": 1259,
       "observed": 1174,
-      "on_time": 922,
-      "early": 34,
-      "late": 218,
+      "on_time": 930,
+      "early": 25,
+      "late": 219,
       "untimed": {
        "gap": 40,
        "skipped": 5,
@@ -2831,15 +2831,15 @@
      }
     },
     "shifts": {
-     "-30": 948,
-     "-15": 935,
-     "0": 922,
-     "15": 917,
-     "30": 899
+     "-30": 957,
+     "-15": 944,
+     "0": 930,
+     "15": 925,
+     "30": 907
     },
     "bounds": {
-     "surely_on_time": 909,
-     "possibly_on_time": 938,
+     "surely_on_time": 917,
+     "possibly_on_time": 946,
      "spans_exact": 1169,
      "spans_widened": 5
     }
@@ -2850,9 +2850,9 @@
      "control": {
       "scheduled": 1256,
       "observed": 1107,
-      "on_time": 960,
-      "early": 24,
-      "late": 123,
+      "on_time": 970,
+      "early": 12,
+      "late": 125,
       "untimed": {
        "gap": 27,
        "skipped": 1,
@@ -2866,9 +2866,9 @@
      "departure distance 30 m": {
       "scheduled": 1256,
       "observed": 1106,
-      "on_time": 959,
-      "early": 26,
-      "late": 121,
+      "on_time": 969,
+      "early": 14,
+      "late": 123,
       "untimed": {
        "gap": 28,
        "skipped": 1,
@@ -2882,9 +2882,9 @@
      "departure distance 50 m": {
       "scheduled": 1256,
       "observed": 1106,
-      "on_time": 963,
-      "early": 18,
-      "late": 125,
+      "on_time": 970,
+      "early": 9,
+      "late": 127,
       "untimed": {
        "gap": 28,
        "skipped": 1,
@@ -2898,9 +2898,9 @@
      "report gap 90 s": {
       "scheduled": 1256,
       "observed": 1107,
-      "on_time": 960,
-      "early": 24,
-      "late": 123,
+      "on_time": 970,
+      "early": 12,
+      "late": 125,
       "untimed": {
        "gap": 27,
        "skipped": 1,
@@ -2914,9 +2914,9 @@
      "report gap 180 s": {
       "scheduled": 1253,
       "observed": 1108,
-      "on_time": 961,
-      "early": 24,
-      "late": 123,
+      "on_time": 971,
+      "early": 12,
+      "late": 125,
       "untimed": {
        "gap": 23,
        "skipped": 1,
@@ -2929,32 +2929,32 @@
      },
      "terminal circle 75 m": {
       "scheduled": 1256,
-      "observed": 1100,
-      "on_time": 954,
-      "early": 23,
-      "late": 123,
+      "observed": 1107,
+      "on_time": 970,
+      "early": 12,
+      "late": 125,
       "untimed": {
-       "gap": 28,
+       "gap": 27,
        "skipped": 1,
-       "not_reached": 39,
+       "not_reached": 34,
        "no_reports": 78,
-       "past_when_first_seen": 7,
+       "past_when_first_seen": 6,
        "not_near": 3
       },
       "on_request_left_out": 12
      },
      "terminal circle 150 m": {
       "scheduled": 1256,
-      "observed": 1111,
-      "on_time": 964,
-      "early": 23,
-      "late": 124,
+      "observed": 1107,
+      "on_time": 970,
+      "early": 12,
+      "late": 125,
       "untimed": {
        "gap": 27,
        "skipped": 1,
-       "not_reached": 31,
+       "not_reached": 34,
        "no_reports": 78,
-       "past_when_first_seen": 5,
+       "past_when_first_seen": 6,
        "not_near": 3
       },
       "on_request_left_out": 12
@@ -2962,9 +2962,9 @@
      "near-stop check 75 m": {
       "scheduled": 1256,
       "observed": 1104,
-      "on_time": 957,
-      "early": 24,
-      "late": 123,
+      "on_time": 967,
+      "early": 12,
+      "late": 125,
       "untimed": {
        "gap": 27,
        "skipped": 1,
@@ -2978,9 +2978,9 @@
      "near-stop check 150 m": {
       "scheduled": 1256,
       "observed": 1107,
-      "on_time": 960,
-      "early": 24,
-      "late": 123,
+      "on_time": 970,
+      "early": 12,
+      "late": 125,
       "untimed": {
        "gap": 27,
        "skipped": 1,
@@ -2993,17 +2993,17 @@
      }
     },
     "shifts": {
-     "-30": 974,
-     "-15": 969,
-     "0": 960,
-     "15": 942,
-     "30": 933
+     "-30": 985,
+     "-15": 980,
+     "0": 970,
+     "15": 952,
+     "30": 942
     },
     "bounds": {
-     "surely_on_time": 943,
-     "possibly_on_time": 969,
-     "spans_exact": 1105,
-     "spans_widened": 2
+     "surely_on_time": 953,
+     "possibly_on_time": 980,
+     "spans_exact": 1106,
+     "spans_widened": 1
     }
    },
    {
@@ -3012,8 +3012,8 @@
      "control": {
       "scheduled": 2668,
       "observed": 2452,
-      "on_time": 1853,
-      "early": 47,
+      "on_time": 1876,
+      "early": 24,
       "late": 552,
       "untimed": {
        "gap": 94,
@@ -3028,8 +3028,8 @@
      "departure distance 30 m": {
       "scheduled": 2668,
       "observed": 2452,
-      "on_time": 1837,
-      "early": 61,
+      "on_time": 1872,
+      "early": 26,
       "late": 554,
       "untimed": {
        "gap": 94,
@@ -3044,8 +3044,8 @@
      "departure distance 50 m": {
       "scheduled": 2668,
       "observed": 2451,
-      "on_time": 1859,
-      "early": 42,
+      "on_time": 1879,
+      "early": 22,
       "late": 550,
       "untimed": {
        "gap": 96,
@@ -3060,8 +3060,8 @@
      "report gap 90 s": {
       "scheduled": 2674,
       "observed": 2448,
-      "on_time": 1851,
-      "early": 47,
+      "on_time": 1874,
+      "early": 24,
       "late": 550,
       "untimed": {
        "gap": 104,
@@ -3076,8 +3076,8 @@
      "report gap 180 s": {
       "scheduled": 2650,
       "observed": 2453,
-      "on_time": 1853,
-      "early": 47,
+      "on_time": 1876,
+      "early": 24,
       "late": 553,
       "untimed": {
        "gap": 75,
@@ -3091,30 +3091,30 @@
      },
      "terminal circle 75 m": {
       "scheduled": 2668,
-      "observed": 2444,
-      "on_time": 1850,
-      "early": 46,
-      "late": 548,
+      "observed": 2452,
+      "on_time": 1876,
+      "early": 24,
+      "late": 552,
       "untimed": {
        "gap": 94,
        "skipped": 13,
-       "not_reached": 55,
+       "not_reached": 50,
        "no_reports": 47,
-       "past_when_first_seen": 14,
+       "past_when_first_seen": 11,
        "not_near": 1
       },
       "on_request_left_out": 57
      },
      "terminal circle 150 m": {
       "scheduled": 2668,
-      "observed": 2459,
-      "on_time": 1861,
-      "early": 46,
+      "observed": 2452,
+      "on_time": 1876,
+      "early": 24,
       "late": 552,
       "untimed": {
-       "gap": 93,
+       "gap": 94,
        "skipped": 13,
-       "not_reached": 44,
+       "not_reached": 50,
        "no_reports": 47,
        "past_when_first_seen": 11,
        "not_near": 1
@@ -3124,8 +3124,8 @@
      "near-stop check 75 m": {
       "scheduled": 2661,
       "observed": 2448,
-      "on_time": 1852,
-      "early": 46,
+      "on_time": 1875,
+      "early": 23,
       "late": 550,
       "untimed": {
        "gap": 94,
@@ -3140,8 +3140,8 @@
      "near-stop check 150 m": {
       "scheduled": 2668,
       "observed": 2456,
-      "on_time": 1855,
-      "early": 48,
+      "on_time": 1878,
+      "early": 25,
       "late": 553,
       "untimed": {
        "gap": 94,
@@ -3155,17 +3155,17 @@
      }
     },
     "shifts": {
-     "-30": 1915,
-     "-15": 1894,
-     "0": 1853,
-     "15": 1810,
-     "30": 1761
+     "-30": 1940,
+     "-15": 1918,
+     "0": 1876,
+     "15": 1833,
+     "30": 1783
     },
     "bounds": {
-     "surely_on_time": 1801,
-     "possibly_on_time": 1894,
-     "spans_exact": 2433,
-     "spans_widened": 19
+     "surely_on_time": 1825,
+     "possibly_on_time": 1917,
+     "spans_exact": 2435,
+     "spans_widened": 17
     }
    },
    {
@@ -3174,9 +3174,9 @@
      "control": {
       "scheduled": 2670,
       "observed": 2475,
-      "on_time": 1742,
-      "early": 39,
-      "late": 694,
+      "on_time": 1759,
+      "early": 18,
+      "late": 698,
       "untimed": {
        "gap": 80,
        "skipped": 11,
@@ -3190,9 +3190,9 @@
      "departure distance 30 m": {
       "scheduled": 2670,
       "observed": 2477,
-      "on_time": 1722,
-      "early": 58,
-      "late": 697,
+      "on_time": 1757,
+      "early": 19,
+      "late": 701,
       "untimed": {
        "gap": 78,
        "skipped": 10,
@@ -3206,9 +3206,9 @@
      "departure distance 50 m": {
       "scheduled": 2670,
       "observed": 2472,
-      "on_time": 1740,
-      "early": 36,
-      "late": 696,
+      "on_time": 1755,
+      "early": 17,
+      "late": 700,
       "untimed": {
        "gap": 81,
        "skipped": 12,
@@ -3222,9 +3222,9 @@
      "report gap 90 s": {
       "scheduled": 2674,
       "observed": 2472,
-      "on_time": 1741,
-      "early": 38,
-      "late": 693,
+      "on_time": 1757,
+      "early": 18,
+      "late": 697,
       "untimed": {
        "gap": 87,
        "skipped": 11,
@@ -3238,9 +3238,9 @@
      "report gap 180 s": {
       "scheduled": 2655,
       "observed": 2479,
-      "on_time": 1743,
-      "early": 39,
-      "late": 697,
+      "on_time": 1761,
+      "early": 18,
+      "late": 700,
       "untimed": {
        "gap": 61,
        "skipped": 11,
@@ -3253,32 +3253,32 @@
      },
      "terminal circle 75 m": {
       "scheduled": 2670,
-      "observed": 2460,
-      "on_time": 1732,
-      "early": 36,
-      "late": 692,
+      "observed": 2475,
+      "on_time": 1759,
+      "early": 18,
+      "late": 698,
       "untimed": {
-       "gap": 81,
+       "gap": 80,
        "skipped": 11,
-       "not_reached": 62,
+       "not_reached": 54,
        "no_reports": 37,
-       "past_when_first_seen": 16,
+       "past_when_first_seen": 10,
        "not_near": 3
       },
       "on_request_left_out": 55
      },
      "terminal circle 150 m": {
       "scheduled": 2670,
-      "observed": 2476,
-      "on_time": 1744,
-      "early": 36,
-      "late": 696,
+      "observed": 2475,
+      "on_time": 1759,
+      "early": 18,
+      "late": 698,
       "untimed": {
        "gap": 80,
        "skipped": 11,
-       "not_reached": 52,
+       "not_reached": 54,
        "no_reports": 37,
-       "past_when_first_seen": 11,
+       "past_when_first_seen": 10,
        "not_near": 3
       },
       "on_request_left_out": 55
@@ -3286,9 +3286,9 @@
      "near-stop check 75 m": {
       "scheduled": 2665,
       "observed": 2471,
-      "on_time": 1739,
-      "early": 39,
-      "late": 693,
+      "on_time": 1756,
+      "early": 18,
+      "late": 697,
       "untimed": {
        "gap": 80,
        "skipped": 10,
@@ -3302,9 +3302,9 @@
      "near-stop check 150 m": {
       "scheduled": 2670,
       "observed": 2477,
-      "on_time": 1744,
-      "early": 39,
-      "late": 694,
+      "on_time": 1761,
+      "early": 18,
+      "late": 698,
       "untimed": {
        "gap": 80,
        "skipped": 10,
@@ -3317,97 +3317,259 @@
      }
     },
     "shifts": {
-     "-30": 1815,
-     "-15": 1770,
-     "0": 1742,
-     "15": 1703,
-     "30": 1652
+     "-30": 1833,
+     "-15": 1787,
+     "0": 1759,
+     "15": 1717,
+     "30": 1666
     },
     "bounds": {
-     "surely_on_time": 1709,
-     "possibly_on_time": 1770,
-     "spans_exact": 2457,
-     "spans_widened": 18
+     "surely_on_time": 1725,
+     "possibly_on_time": 1786,
+     "spans_exact": 2458,
+     "spans_widened": 17
+    }
+   },
+   {
+    "service_date": "2026-12-09",
+    "variants": {
+     "control": {
+      "scheduled": 2669,
+      "observed": 2520,
+      "on_time": 1843,
+      "early": 20,
+      "late": 657,
+      "untimed": {
+       "gap": 83,
+       "skipped": 14,
+       "not_reached": 31,
+       "no_reports": 12,
+       "past_when_first_seen": 5,
+       "not_near": 4
+      },
+      "on_request_left_out": 56
+     },
+     "departure distance 30 m": {
+      "scheduled": 2669,
+      "observed": 2520,
+      "on_time": 1840,
+      "early": 21,
+      "late": 659,
+      "untimed": {
+       "gap": 84,
+       "skipped": 12,
+       "not_reached": 32,
+       "no_reports": 12,
+       "past_when_first_seen": 5,
+       "not_near": 4
+      },
+      "on_request_left_out": 56
+     },
+     "departure distance 50 m": {
+      "scheduled": 2669,
+      "observed": 2515,
+      "on_time": 1839,
+      "early": 20,
+      "late": 656,
+      "untimed": {
+       "gap": 86,
+       "skipped": 16,
+       "not_reached": 31,
+       "no_reports": 12,
+       "past_when_first_seen": 5,
+       "not_near": 4
+      },
+      "on_request_left_out": 56
+     },
+     "report gap 90 s": {
+      "scheduled": 2674,
+      "observed": 2512,
+      "on_time": 1839,
+      "early": 19,
+      "late": 654,
+      "untimed": {
+       "gap": 96,
+       "skipped": 14,
+       "not_reached": 31,
+       "no_reports": 12,
+       "past_when_first_seen": 5,
+       "not_near": 4
+      },
+      "on_request_left_out": 51
+     },
+     "report gap 180 s": {
+      "scheduled": 2657,
+      "observed": 2520,
+      "on_time": 1843,
+      "early": 20,
+      "late": 657,
+      "untimed": {
+       "gap": 71,
+       "skipped": 14,
+       "not_reached": 31,
+       "no_reports": 12,
+       "past_when_first_seen": 5,
+       "not_near": 4
+      },
+      "on_request_left_out": 68
+     },
+     "terminal circle 75 m": {
+      "scheduled": 2669,
+      "observed": 2520,
+      "on_time": 1843,
+      "early": 20,
+      "late": 657,
+      "untimed": {
+       "gap": 83,
+       "skipped": 14,
+       "not_reached": 31,
+       "no_reports": 12,
+       "past_when_first_seen": 5,
+       "not_near": 4
+      },
+      "on_request_left_out": 56
+     },
+     "terminal circle 150 m": {
+      "scheduled": 2669,
+      "observed": 2520,
+      "on_time": 1843,
+      "early": 20,
+      "late": 657,
+      "untimed": {
+       "gap": 83,
+       "skipped": 14,
+       "not_reached": 31,
+       "no_reports": 12,
+       "past_when_first_seen": 5,
+       "not_near": 4
+      },
+      "on_request_left_out": 56
+     },
+     "near-stop check 75 m": {
+      "scheduled": 2662,
+      "observed": 2514,
+      "on_time": 1840,
+      "early": 20,
+      "late": 654,
+      "untimed": {
+       "gap": 83,
+       "skipped": 12,
+       "not_reached": 31,
+       "no_reports": 12,
+       "past_when_first_seen": 5,
+       "not_near": 5
+      },
+      "on_request_left_out": 63
+     },
+     "near-stop check 150 m": {
+      "scheduled": 2669,
+      "observed": 2526,
+      "on_time": 1846,
+      "early": 20,
+      "late": 660,
+      "untimed": {
+       "gap": 83,
+       "skipped": 12,
+       "not_reached": 31,
+       "no_reports": 12,
+       "past_when_first_seen": 5,
+       "not_near": 0
+      },
+      "on_request_left_out": 56
+     }
+    },
+    "shifts": {
+     "-30": 1899,
+     "-15": 1877,
+     "0": 1843,
+     "15": 1799,
+     "30": 1748
+    },
+    "bounds": {
+     "surely_on_time": 1801,
+     "possibly_on_time": 1874,
+     "spans_exact": 2488,
+     "spans_widened": 32
     }
    }
   ]
  },
  "arrival_recount": {
   "first_service_date": "2026-11-19",
-  "last_service_date": "2026-12-08",
-  "service_days": 19,
+  "last_service_date": "2026-12-09",
+  "service_days": 20,
   "window_s": [
    -60,
    300
   ],
   "rules": {
    "ours": {
-    "scheduled": 40791,
-    "observed": 37417,
-    "on_time": 27770,
-    "early": 718,
-    "late": 8929,
-    "observed_share": 0.9173,
-    "on_time_share": 0.7422
+    "scheduled": 43460,
+    "observed": 39937,
+    "on_time": 29914,
+    "early": 409,
+    "late": 9614,
+    "observed_share": 0.9189,
+    "on_time_share": 0.749
    },
    "arrival": {
-    "scheduled": 35822,
-    "observed": 33058,
-    "on_time": 23002,
-    "early": 2090,
-    "late": 7966,
-    "observed_share": 0.9228,
-    "on_time_share": 0.6958
+    "scheduled": 38165,
+    "observed": 35277,
+    "on_time": 24510,
+    "early": 2188,
+    "late": 8579,
+    "observed_share": 0.9243,
+    "on_time_share": 0.6948
    },
    "arrival_first_by_departure": {
-    "scheduled": 40791,
-    "observed": 37442,
-    "on_time": 26599,
-    "early": 2464,
-    "late": 8379,
-    "observed_share": 0.9179,
-    "on_time_share": 0.7104
+    "scheduled": 43460,
+    "observed": 39964,
+    "on_time": 28686,
+    "early": 2237,
+    "late": 9041,
+    "observed_share": 0.9196,
+    "on_time_share": 0.7178
    },
    "arrival_early_ok": {
-    "scheduled": 35822,
-    "observed": 33058,
-    "on_time": 25092,
+    "scheduled": 38165,
+    "observed": 35277,
+    "on_time": 26698,
     "early": 0,
-    "late": 7966,
-    "observed_share": 0.9228,
-    "on_time_share": 0.759
+    "late": 8579,
+    "observed_share": 0.9243,
+    "on_time_share": 0.7568
    }
   },
   "by_day_type": {
    "ours": {
     "weekday": {
-     "scheduled": 33214,
-     "observed": 30433,
-     "on_time": 21954,
-     "early": 570,
-     "late": 7909,
-     "observed_share": 0.9163,
-     "on_time_share": 0.7214
+     "scheduled": 35883,
+     "observed": 32953,
+     "on_time": 24042,
+     "early": 321,
+     "late": 8590,
+     "observed_share": 0.9183,
+     "on_time_share": 0.7296
     },
     "weekend": {
      "scheduled": 7577,
      "observed": 6984,
-     "on_time": 5816,
-     "early": 148,
-     "late": 1020,
+     "on_time": 5872,
+     "early": 88,
+     "late": 1024,
      "observed_share": 0.9217,
-     "on_time_share": 0.8328
+     "on_time_share": 0.8408
     }
    },
    "arrival": {
     "weekday": {
-     "scheduled": 29163,
-     "observed": 26893,
-     "on_time": 18228,
-     "early": 1582,
-     "late": 7083,
-     "observed_share": 0.9222,
-     "on_time_share": 0.6778
+     "scheduled": 31506,
+     "observed": 29112,
+     "on_time": 19736,
+     "early": 1680,
+     "late": 7696,
+     "observed_share": 0.924,
+     "on_time_share": 0.6779
     },
     "weekend": {
      "scheduled": 6659,
@@ -3421,33 +3583,33 @@
    },
    "arrival_first_by_departure": {
     "weekday": {
-     "scheduled": 33214,
-     "observed": 30458,
-     "on_time": 21126,
-     "early": 1880,
-     "late": 7452,
-     "observed_share": 0.917,
-     "on_time_share": 0.6936
+     "scheduled": 35883,
+     "observed": 32980,
+     "on_time": 23157,
+     "early": 1713,
+     "late": 8110,
+     "observed_share": 0.9191,
+     "on_time_share": 0.7022
     },
     "weekend": {
      "scheduled": 7577,
      "observed": 6984,
-     "on_time": 5473,
-     "early": 584,
-     "late": 927,
+     "on_time": 5529,
+     "early": 524,
+     "late": 931,
      "observed_share": 0.9217,
-     "on_time_share": 0.7836
+     "on_time_share": 0.7917
     }
    },
    "arrival_early_ok": {
     "weekday": {
-     "scheduled": 29163,
-     "observed": 26893,
-     "on_time": 19810,
+     "scheduled": 31506,
+     "observed": 29112,
+     "on_time": 21416,
      "early": 0,
-     "late": 7083,
-     "observed_share": 0.9222,
-     "on_time_share": 0.7366
+     "late": 7696,
+     "observed_share": 0.924,
+     "on_time_share": 0.7356
     },
     "weekend": {
      "scheduled": 6659,
@@ -3463,267 +3625,267 @@
   "by_route": {
    "ours": {
     "6737": {
-     "scheduled": 1866,
-     "observed": 1251,
-     "on_time": 1094,
-     "early": 10,
-     "late": 147,
-     "observed_share": 0.6704,
-     "on_time_share": 0.8745
+     "scheduled": 1979,
+     "observed": 1340,
+     "on_time": 1174,
+     "early": 3,
+     "late": 163,
+     "observed_share": 0.6771,
+     "on_time_share": 0.8761
     },
     "6743": {
-     "scheduled": 2050,
-     "observed": 1492,
-     "on_time": 840,
+     "scheduled": 2215,
+     "observed": 1614,
+     "on_time": 900,
      "early": 5,
-     "late": 647,
-     "observed_share": 0.7278,
-     "on_time_share": 0.563
+     "late": 709,
+     "observed_share": 0.7287,
+     "on_time_share": 0.5576
     },
     "6744": {
-     "scheduled": 4991,
-     "observed": 4899,
-     "on_time": 4379,
-     "early": 15,
-     "late": 505,
-     "observed_share": 0.9816,
-     "on_time_share": 0.8939
+     "scheduled": 5271,
+     "observed": 5178,
+     "on_time": 4605,
+     "early": 14,
+     "late": 559,
+     "observed_share": 0.9824,
+     "on_time_share": 0.8893
     },
     "7913": {
-     "scheduled": 1493,
-     "observed": 1373,
-     "on_time": 1260,
+     "scheduled": 1598,
+     "observed": 1477,
+     "on_time": 1356,
      "early": 23,
-     "late": 90,
-     "observed_share": 0.9196,
-     "on_time_share": 0.9177
+     "late": 98,
+     "observed_share": 0.9243,
+     "on_time_share": 0.9181
     },
     "7914": {
-     "scheduled": 2201,
-     "observed": 1786,
-     "on_time": 1255,
-     "early": 9,
-     "late": 522,
-     "observed_share": 0.8114,
-     "on_time_share": 0.7027
+     "scheduled": 2348,
+     "observed": 1908,
+     "on_time": 1353,
+     "early": 0,
+     "late": 555,
+     "observed_share": 0.8126,
+     "on_time_share": 0.7091
     },
     "7915": {
-     "scheduled": 1238,
-     "observed": 1195,
-     "on_time": 1062,
-     "early": 19,
-     "late": 114,
-     "observed_share": 0.9653,
-     "on_time_share": 0.8887
+     "scheduled": 1315,
+     "observed": 1272,
+     "on_time": 1129,
+     "early": 18,
+     "late": 125,
+     "observed_share": 0.9673,
+     "on_time_share": 0.8876
     },
     "7916": {
-     "scheduled": 752,
-     "observed": 585,
-     "on_time": 310,
-     "early": 39,
-     "late": 236,
-     "observed_share": 0.7779,
-     "on_time_share": 0.5299
+     "scheduled": 812,
+     "observed": 637,
+     "on_time": 346,
+     "early": 25,
+     "late": 266,
+     "observed_share": 0.7845,
+     "on_time_share": 0.5432
     },
     "7918": {
-     "scheduled": 2925,
-     "observed": 2751,
-     "on_time": 2181,
-     "early": 120,
-     "late": 450,
-     "observed_share": 0.9405,
-     "on_time_share": 0.7928
+     "scheduled": 3097,
+     "observed": 2917,
+     "on_time": 2394,
+     "early": 37,
+     "late": 486,
+     "observed_share": 0.9419,
+     "on_time_share": 0.8207
     },
     "7919": {
-     "scheduled": 2158,
-     "observed": 2092,
-     "on_time": 1313,
-     "early": 66,
-     "late": 713,
-     "observed_share": 0.9694,
-     "on_time_share": 0.6276
+     "scheduled": 2315,
+     "observed": 2249,
+     "on_time": 1479,
+     "early": 3,
+     "late": 767,
+     "observed_share": 0.9715,
+     "on_time_share": 0.6576
     },
     "7920": {
-     "scheduled": 2400,
-     "observed": 2283,
-     "on_time": 1890,
+     "scheduled": 2530,
+     "observed": 2412,
+     "on_time": 1979,
      "early": 0,
-     "late": 393,
-     "observed_share": 0.9513,
-     "on_time_share": 0.8279
+     "late": 433,
+     "observed_share": 0.9534,
+     "on_time_share": 0.8205
     },
     "7922": {
-     "scheduled": 6621,
-     "observed": 6229,
-     "on_time": 3616,
-     "early": 49,
-     "late": 2564,
-     "observed_share": 0.9408,
-     "on_time_share": 0.5805
+     "scheduled": 7077,
+     "observed": 6673,
+     "on_time": 3975,
+     "early": 40,
+     "late": 2658,
+     "observed_share": 0.9429,
+     "on_time_share": 0.5957
     },
     "7923": {
-     "scheduled": 1500,
-     "observed": 1215,
-     "on_time": 653,
-     "early": 11,
-     "late": 551,
-     "observed_share": 0.81,
-     "on_time_share": 0.5374
+     "scheduled": 1620,
+     "observed": 1319,
+     "on_time": 750,
+     "early": 5,
+     "late": 564,
+     "observed_share": 0.8142,
+     "on_time_share": 0.5686
     },
     "7924": {
      "scheduled": 151,
      "observed": 143,
-     "on_time": 116,
-     "early": 10,
+     "on_time": 123,
+     "early": 3,
      "late": 17,
      "observed_share": 0.947,
-     "on_time_share": 0.8112
+     "on_time_share": 0.8601
     },
     "9404": {
-     "scheduled": 8912,
-     "observed": 8648,
-     "on_time": 6684,
-     "early": 127,
-     "late": 1837,
-     "observed_share": 0.9704,
-     "on_time_share": 0.7729
+     "scheduled": 9509,
+     "observed": 9236,
+     "on_time": 7089,
+     "early": 89,
+     "late": 2058,
+     "observed_share": 0.9713,
+     "on_time_share": 0.7675
     },
     "9430": {
      "scheduled": 420,
      "observed": 413,
-     "on_time": 325,
-     "early": 48,
+     "on_time": 348,
+     "early": 25,
      "late": 40,
      "observed_share": 0.9833,
-     "on_time_share": 0.7869
+     "on_time_share": 0.8426
     },
     "9431": {
-     "scheduled": 600,
-     "observed": 578,
-     "on_time": 476,
-     "early": 76,
-     "late": 26,
-     "observed_share": 0.9633,
-     "on_time_share": 0.8235
+     "scheduled": 650,
+     "observed": 628,
+     "on_time": 545,
+     "early": 49,
+     "late": 34,
+     "observed_share": 0.9662,
+     "on_time_share": 0.8678
     },
     "9432": {
-     "scheduled": 513,
-     "observed": 484,
-     "on_time": 316,
-     "early": 91,
-     "late": 77,
-     "observed_share": 0.9435,
-     "on_time_share": 0.6529
+     "scheduled": 553,
+     "observed": 521,
+     "on_time": 369,
+     "early": 70,
+     "late": 82,
+     "observed_share": 0.9421,
+     "on_time_share": 0.7083
     }
    },
    "arrival": {
     "6737": {
-     "scheduled": 1613,
-     "observed": 1026,
-     "on_time": 777,
-     "early": 119,
-     "late": 130,
-     "observed_share": 0.6361,
-     "on_time_share": 0.7573
+     "scheduled": 1710,
+     "observed": 1100,
+     "on_time": 827,
+     "early": 129,
+     "late": 144,
+     "observed_share": 0.6433,
+     "on_time_share": 0.7518
     },
     "6743": {
-     "scheduled": 1914,
-     "observed": 1410,
-     "on_time": 757,
-     "early": 29,
-     "late": 624,
-     "observed_share": 0.7367,
-     "on_time_share": 0.5369
+     "scheduled": 2068,
+     "observed": 1524,
+     "on_time": 810,
+     "early": 31,
+     "late": 683,
+     "observed_share": 0.7369,
+     "on_time_share": 0.5315
     },
     "6744": {
-     "scheduled": 4492,
-     "observed": 4446,
-     "on_time": 3688,
-     "early": 351,
-     "late": 407,
-     "observed_share": 0.9898,
-     "on_time_share": 0.8295
+     "scheduled": 4744,
+     "observed": 4698,
+     "on_time": 3875,
+     "early": 369,
+     "late": 454,
+     "observed_share": 0.9903,
+     "on_time_share": 0.8248
     },
     "7913": {
-     "scheduled": 1277,
-     "observed": 1183,
-     "on_time": 895,
-     "early": 219,
-     "late": 69,
-     "observed_share": 0.9264,
-     "on_time_share": 0.7566
+     "scheduled": 1367,
+     "observed": 1273,
+     "on_time": 964,
+     "early": 233,
+     "late": 76,
+     "observed_share": 0.9312,
+     "on_time_share": 0.7573
     },
     "7914": {
-     "scheduled": 1960,
-     "observed": 1560,
-     "on_time": 991,
-     "early": 86,
-     "late": 483,
-     "observed_share": 0.7959,
-     "on_time_share": 0.6353
+     "scheduled": 2091,
+     "observed": 1666,
+     "on_time": 1062,
+     "early": 90,
+     "late": 514,
+     "observed_share": 0.7967,
+     "on_time_share": 0.6375
     },
     "7915": {
-     "scheduled": 1026,
-     "observed": 997,
-     "on_time": 785,
-     "early": 117,
+     "scheduled": 1089,
+     "observed": 1060,
+     "on_time": 841,
+     "early": 124,
      "late": 95,
-     "observed_share": 0.9717,
-     "on_time_share": 0.7874
+     "observed_share": 0.9734,
+     "on_time_share": 0.7934
     },
     "7916": {
-     "scheduled": 627,
-     "observed": 496,
-     "on_time": 178,
-     "early": 86,
-     "late": 232,
-     "observed_share": 0.7911,
-     "on_time_share": 0.3589
+     "scheduled": 677,
+     "observed": 540,
+     "on_time": 190,
+     "early": 92,
+     "late": 258,
+     "observed_share": 0.7976,
+     "on_time_share": 0.3519
     },
     "7918": {
-     "scheduled": 2535,
-     "observed": 2438,
-     "on_time": 1909,
-     "early": 114,
-     "late": 415,
-     "observed_share": 0.9617,
-     "on_time_share": 0.783
+     "scheduled": 2684,
+     "observed": 2584,
+     "on_time": 2023,
+     "early": 115,
+     "late": 446,
+     "observed_share": 0.9627,
+     "on_time_share": 0.7829
     },
     "7919": {
-     "scheduled": 1805,
-     "observed": 1757,
-     "on_time": 984,
-     "early": 115,
-     "late": 658,
-     "observed_share": 0.9734,
-     "on_time_share": 0.56
+     "scheduled": 1936,
+     "observed": 1888,
+     "on_time": 1057,
+     "early": 121,
+     "late": 710,
+     "observed_share": 0.9752,
+     "on_time_share": 0.5599
     },
     "7920": {
-     "scheduled": 2160,
-     "observed": 2071,
-     "on_time": 1565,
-     "early": 158,
-     "late": 348,
-     "observed_share": 0.9588,
-     "on_time_share": 0.7557
+     "scheduled": 2277,
+     "observed": 2187,
+     "on_time": 1639,
+     "early": 163,
+     "late": 385,
+     "observed_share": 0.9605,
+     "on_time_share": 0.7494
     },
     "7922": {
-     "scheduled": 5795,
-     "observed": 5472,
-     "on_time": 3142,
-     "early": 45,
-     "late": 2285,
-     "observed_share": 0.9443,
-     "on_time_share": 0.5742
+     "scheduled": 6194,
+     "observed": 5865,
+     "on_time": 3440,
+     "early": 55,
+     "late": 2370,
+     "observed_share": 0.9469,
+     "on_time_share": 0.5865
     },
     "7923": {
-     "scheduled": 1250,
-     "observed": 1013,
-     "on_time": 559,
-     "early": 9,
-     "late": 445,
-     "observed_share": 0.8104,
-     "on_time_share": 0.5518
+     "scheduled": 1350,
+     "observed": 1099,
+     "on_time": 632,
+     "early": 11,
+     "late": 456,
+     "observed_share": 0.8141,
+     "on_time_share": 0.5751
     },
     "7924": {
      "scheduled": 121,
@@ -3735,13 +3897,13 @@
      "on_time_share": 0.8305
     },
     "9404": {
-     "scheduled": 7885,
-     "observed": 7757,
-     "on_time": 5749,
-     "early": 374,
-     "late": 1634,
-     "observed_share": 0.9838,
-     "on_time_share": 0.7411
+     "scheduled": 8414,
+     "observed": 8283,
+     "on_time": 6064,
+     "early": 378,
+     "late": 1841,
+     "observed_share": 0.9844,
+     "on_time_share": 0.7321
     },
     "9430": {
      "scheduled": 360,
@@ -3753,287 +3915,287 @@
      "on_time_share": 0.6955
     },
     "9431": {
-     "scheduled": 540,
-     "observed": 522,
-     "on_time": 420,
-     "early": 81,
-     "late": 21,
-     "observed_share": 0.9667,
-     "on_time_share": 0.8046
+     "scheduled": 585,
+     "observed": 567,
+     "on_time": 453,
+     "early": 87,
+     "late": 27,
+     "observed_share": 0.9692,
+     "on_time_share": 0.7989
     },
     "9432": {
-     "scheduled": 462,
-     "observed": 434,
-     "on_time": 256,
-     "early": 111,
+     "scheduled": 498,
+     "observed": 467,
+     "on_time": 286,
+     "early": 114,
      "late": 67,
-     "observed_share": 0.9394,
-     "on_time_share": 0.5899
+     "observed_share": 0.9378,
+     "on_time_share": 0.6124
     }
    },
    "arrival_first_by_departure": {
     "6737": {
-     "scheduled": 1866,
-     "observed": 1251,
-     "on_time": 992,
-     "early": 126,
-     "late": 133,
-     "observed_share": 0.6704,
-     "on_time_share": 0.793
+     "scheduled": 1979,
+     "observed": 1340,
+     "on_time": 1064,
+     "early": 129,
+     "late": 147,
+     "observed_share": 0.6771,
+     "on_time_share": 0.794
     },
     "6743": {
-     "scheduled": 2050,
-     "observed": 1491,
-     "on_time": 834,
-     "early": 30,
-     "late": 627,
-     "observed_share": 0.7273,
-     "on_time_share": 0.5594
+     "scheduled": 2215,
+     "observed": 1613,
+     "on_time": 894,
+     "early": 32,
+     "late": 687,
+     "observed_share": 0.7282,
+     "on_time_share": 0.5542
     },
     "6744": {
-     "scheduled": 4991,
-     "observed": 4899,
-     "on_time": 4120,
-     "early": 354,
-     "late": 425,
-     "observed_share": 0.9816,
-     "on_time_share": 0.841
+     "scheduled": 5271,
+     "observed": 5178,
+     "on_time": 4334,
+     "early": 369,
+     "late": 475,
+     "observed_share": 0.9824,
+     "on_time_share": 0.837
     },
     "7913": {
-     "scheduled": 1493,
-     "observed": 1376,
-     "on_time": 1088,
-     "early": 219,
-     "late": 69,
-     "observed_share": 0.9216,
-     "on_time_share": 0.7907
+     "scheduled": 1598,
+     "observed": 1480,
+     "on_time": 1170,
+     "early": 233,
+     "late": 77,
+     "observed_share": 0.9262,
+     "on_time_share": 0.7905
     },
     "7914": {
-     "scheduled": 2201,
-     "observed": 1785,
-     "on_time": 1206,
-     "early": 95,
-     "late": 484,
-     "observed_share": 0.811,
-     "on_time_share": 0.6756
+     "scheduled": 2348,
+     "observed": 1907,
+     "on_time": 1301,
+     "early": 90,
+     "late": 516,
+     "observed_share": 0.8122,
+     "on_time_share": 0.6822
     },
     "7915": {
-     "scheduled": 1238,
-     "observed": 1195,
-     "on_time": 972,
-     "early": 119,
-     "late": 104,
-     "observed_share": 0.9653,
-     "on_time_share": 0.8134
+     "scheduled": 1315,
+     "observed": 1272,
+     "on_time": 1033,
+     "early": 124,
+     "late": 115,
+     "observed_share": 0.9673,
+     "on_time_share": 0.8121
     },
     "7916": {
-     "scheduled": 752,
-     "observed": 608,
-     "on_time": 265,
-     "early": 108,
-     "late": 235,
-     "observed_share": 0.8085,
-     "on_time_share": 0.4359
+     "scheduled": 812,
+     "observed": 662,
+     "on_time": 297,
+     "early": 99,
+     "late": 266,
+     "observed_share": 0.8153,
+     "on_time_share": 0.4486
     },
     "7918": {
-     "scheduled": 2925,
-     "observed": 2752,
-     "on_time": 2124,
-     "early": 208,
-     "late": 420,
-     "observed_share": 0.9409,
-     "on_time_share": 0.7718
+     "scheduled": 3097,
+     "observed": 2918,
+     "on_time": 2337,
+     "early": 126,
+     "late": 455,
+     "observed_share": 0.9422,
+     "on_time_share": 0.8009
     },
     "7919": {
-     "scheduled": 2158,
-     "observed": 2092,
-     "on_time": 1235,
-     "early": 181,
-     "late": 676,
-     "observed_share": 0.9694,
-     "on_time_share": 0.5903
+     "scheduled": 2315,
+     "observed": 2249,
+     "on_time": 1395,
+     "early": 124,
+     "late": 730,
+     "observed_share": 0.9715,
+     "on_time_share": 0.6203
     },
     "7920": {
-     "scheduled": 2400,
-     "observed": 2283,
-     "on_time": 1762,
-     "early": 158,
-     "late": 363,
-     "observed_share": 0.9513,
-     "on_time_share": 0.7718
+     "scheduled": 2530,
+     "observed": 2412,
+     "on_time": 1847,
+     "early": 163,
+     "late": 402,
+     "observed_share": 0.9534,
+     "on_time_share": 0.7658
     },
     "7922": {
-     "scheduled": 6621,
-     "observed": 6228,
-     "on_time": 3686,
-     "early": 76,
-     "late": 2466,
-     "observed_share": 0.9406,
-     "on_time_share": 0.5918
+     "scheduled": 7077,
+     "observed": 6672,
+     "on_time": 4046,
+     "early": 70,
+     "late": 2556,
+     "observed_share": 0.9428,
+     "on_time_share": 0.6064
     },
     "7923": {
-     "scheduled": 1500,
-     "observed": 1215,
-     "on_time": 661,
-     "early": 16,
-     "late": 538,
-     "observed_share": 0.81,
-     "on_time_share": 0.544
+     "scheduled": 1620,
+     "observed": 1319,
+     "on_time": 756,
+     "early": 12,
+     "late": 551,
+     "observed_share": 0.8142,
+     "on_time_share": 0.5732
     },
     "7924": {
      "scheduled": 151,
      "observed": 143,
-     "on_time": 113,
-     "early": 13,
+     "on_time": 120,
+     "early": 6,
      "late": 17,
      "observed_share": 0.947,
-     "on_time_share": 0.7902
+     "on_time_share": 0.8392
     },
     "9404": {
-     "scheduled": 8912,
-     "observed": 8648,
-     "on_time": 6540,
-     "early": 418,
-     "late": 1690,
-     "observed_share": 0.9704,
-     "on_time_share": 0.7562
+     "scheduled": 9509,
+     "observed": 9236,
+     "on_time": 6947,
+     "early": 383,
+     "late": 1906,
+     "observed_share": 0.9713,
+     "on_time_share": 0.7522
     },
     "9430": {
      "scheduled": 420,
      "observed": 413,
-     "on_time": 277,
-     "early": 99,
+     "on_time": 300,
+     "early": 76,
      "late": 37,
      "observed_share": 0.9833,
-     "on_time_share": 0.6707
+     "on_time_share": 0.7264
     },
     "9431": {
-     "scheduled": 600,
-     "observed": 579,
-     "on_time": 447,
-     "early": 110,
-     "late": 22,
-     "observed_share": 0.965,
-     "on_time_share": 0.772
+     "scheduled": 650,
+     "observed": 629,
+     "on_time": 514,
+     "early": 87,
+     "late": 28,
+     "observed_share": 0.9677,
+     "on_time_share": 0.8172
     },
     "9432": {
-     "scheduled": 513,
-     "observed": 484,
-     "on_time": 277,
-     "early": 134,
-     "late": 73,
-     "observed_share": 0.9435,
-     "on_time_share": 0.5723
+     "scheduled": 553,
+     "observed": 521,
+     "on_time": 331,
+     "early": 114,
+     "late": 76,
+     "observed_share": 0.9421,
+     "on_time_share": 0.6353
     }
    },
    "arrival_early_ok": {
     "6737": {
-     "scheduled": 1613,
-     "observed": 1026,
-     "on_time": 896,
+     "scheduled": 1710,
+     "observed": 1100,
+     "on_time": 956,
      "early": 0,
-     "late": 130,
-     "observed_share": 0.6361,
-     "on_time_share": 0.8733
+     "late": 144,
+     "observed_share": 0.6433,
+     "on_time_share": 0.8691
     },
     "6743": {
-     "scheduled": 1914,
-     "observed": 1410,
-     "on_time": 786,
+     "scheduled": 2068,
+     "observed": 1524,
+     "on_time": 841,
      "early": 0,
-     "late": 624,
-     "observed_share": 0.7367,
-     "on_time_share": 0.5574
+     "late": 683,
+     "observed_share": 0.7369,
+     "on_time_share": 0.5518
     },
     "6744": {
-     "scheduled": 4492,
-     "observed": 4446,
-     "on_time": 4039,
+     "scheduled": 4744,
+     "observed": 4698,
+     "on_time": 4244,
      "early": 0,
-     "late": 407,
-     "observed_share": 0.9898,
-     "on_time_share": 0.9085
+     "late": 454,
+     "observed_share": 0.9903,
+     "on_time_share": 0.9034
     },
     "7913": {
-     "scheduled": 1277,
-     "observed": 1183,
-     "on_time": 1114,
+     "scheduled": 1367,
+     "observed": 1273,
+     "on_time": 1197,
      "early": 0,
-     "late": 69,
-     "observed_share": 0.9264,
-     "on_time_share": 0.9417
+     "late": 76,
+     "observed_share": 0.9312,
+     "on_time_share": 0.9403
     },
     "7914": {
-     "scheduled": 1960,
-     "observed": 1560,
-     "on_time": 1077,
+     "scheduled": 2091,
+     "observed": 1666,
+     "on_time": 1152,
      "early": 0,
-     "late": 483,
-     "observed_share": 0.7959,
-     "on_time_share": 0.6904
+     "late": 514,
+     "observed_share": 0.7967,
+     "on_time_share": 0.6915
     },
     "7915": {
-     "scheduled": 1026,
-     "observed": 997,
-     "on_time": 902,
+     "scheduled": 1089,
+     "observed": 1060,
+     "on_time": 965,
      "early": 0,
      "late": 95,
-     "observed_share": 0.9717,
-     "on_time_share": 0.9047
+     "observed_share": 0.9734,
+     "on_time_share": 0.9104
     },
     "7916": {
-     "scheduled": 627,
-     "observed": 496,
-     "on_time": 264,
+     "scheduled": 677,
+     "observed": 540,
+     "on_time": 282,
      "early": 0,
-     "late": 232,
-     "observed_share": 0.7911,
-     "on_time_share": 0.5323
+     "late": 258,
+     "observed_share": 0.7976,
+     "on_time_share": 0.5222
     },
     "7918": {
-     "scheduled": 2535,
-     "observed": 2438,
-     "on_time": 2023,
+     "scheduled": 2684,
+     "observed": 2584,
+     "on_time": 2138,
      "early": 0,
-     "late": 415,
-     "observed_share": 0.9617,
-     "on_time_share": 0.8298
+     "late": 446,
+     "observed_share": 0.9627,
+     "on_time_share": 0.8274
     },
     "7919": {
-     "scheduled": 1805,
-     "observed": 1757,
-     "on_time": 1099,
+     "scheduled": 1936,
+     "observed": 1888,
+     "on_time": 1178,
      "early": 0,
-     "late": 658,
-     "observed_share": 0.9734,
-     "on_time_share": 0.6255
+     "late": 710,
+     "observed_share": 0.9752,
+     "on_time_share": 0.6239
     },
     "7920": {
-     "scheduled": 2160,
-     "observed": 2071,
-     "on_time": 1723,
+     "scheduled": 2277,
+     "observed": 2187,
+     "on_time": 1802,
      "early": 0,
-     "late": 348,
-     "observed_share": 0.9588,
-     "on_time_share": 0.832
+     "late": 385,
+     "observed_share": 0.9605,
+     "on_time_share": 0.824
     },
     "7922": {
-     "scheduled": 5795,
-     "observed": 5472,
-     "on_time": 3187,
+     "scheduled": 6194,
+     "observed": 5865,
+     "on_time": 3495,
      "early": 0,
-     "late": 2285,
-     "observed_share": 0.9443,
-     "on_time_share": 0.5824
+     "late": 2370,
+     "observed_share": 0.9469,
+     "on_time_share": 0.5959
     },
     "7923": {
-     "scheduled": 1250,
-     "observed": 1013,
-     "on_time": 568,
+     "scheduled": 1350,
+     "observed": 1099,
+     "on_time": 643,
      "early": 0,
-     "late": 445,
-     "observed_share": 0.8104,
-     "on_time_share": 0.5607
+     "late": 456,
+     "observed_share": 0.8141,
+     "on_time_share": 0.5851
     },
     "7924": {
      "scheduled": 121,
@@ -4045,13 +4207,13 @@
      "on_time_share": 0.8559
     },
     "9404": {
-     "scheduled": 7885,
-     "observed": 7757,
-     "on_time": 6123,
+     "scheduled": 8414,
+     "observed": 8283,
+     "on_time": 6442,
      "early": 0,
-     "late": 1634,
-     "observed_share": 0.9838,
-     "on_time_share": 0.7894
+     "late": 1841,
+     "observed_share": 0.9844,
+     "on_time_share": 0.7777
     },
     "9430": {
      "scheduled": 360,
@@ -4063,22 +4225,22 @@
      "on_time_share": 0.8994
     },
     "9431": {
-     "scheduled": 540,
-     "observed": 522,
-     "on_time": 501,
+     "scheduled": 585,
+     "observed": 567,
+     "on_time": 540,
      "early": 0,
-     "late": 21,
-     "observed_share": 0.9667,
-     "on_time_share": 0.9598
+     "late": 27,
+     "observed_share": 0.9692,
+     "on_time_share": 0.9524
     },
     "9432": {
-     "scheduled": 462,
-     "observed": 434,
-     "on_time": 367,
+     "scheduled": 498,
+     "observed": 467,
+     "on_time": 400,
      "early": 0,
      "late": 67,
-     "observed_share": 0.9394,
-     "on_time_share": 0.8456
+     "observed_share": 0.9378,
+     "on_time_share": 0.8565
     }
    }
   },
@@ -4087,11 +4249,11 @@
     "ours": {
      "scheduled": 1180,
      "observed": 1069,
-     "on_time": 651,
-     "early": 23,
-     "late": 395,
+     "on_time": 654,
+     "early": 18,
+     "late": 397,
      "observed_share": 0.9059,
-     "on_time_share": 0.609
+     "on_time_share": 0.6118
     },
     "arrival": {
      "scheduled": 1041,
@@ -4105,11 +4267,11 @@
     "arrival_first_by_departure": {
      "scheduled": 1180,
      "observed": 1069,
-     "on_time": 620,
-     "early": 73,
-     "late": 376,
+     "on_time": 623,
+     "early": 68,
+     "late": 378,
      "observed_share": 0.9059,
-     "on_time_share": 0.58
+     "on_time_share": 0.5828
     },
     "arrival_early_ok": {
      "scheduled": 1041,
@@ -4125,11 +4287,11 @@
     "ours": {
      "scheduled": 2670,
      "observed": 2467,
-     "on_time": 1756,
-     "early": 59,
+     "on_time": 1786,
+     "early": 29,
      "late": 652,
      "observed_share": 0.924,
-     "on_time_share": 0.7118
+     "on_time_share": 0.724
     },
     "arrival": {
      "scheduled": 2344,
@@ -4143,11 +4305,11 @@
     "arrival_first_by_departure": {
      "scheduled": 2670,
      "observed": 2468,
-     "on_time": 1683,
-     "early": 172,
+     "on_time": 1713,
+     "early": 142,
      "late": 613,
      "observed_share": 0.9243,
-     "on_time_share": 0.6819
+     "on_time_share": 0.6941
     },
     "arrival_early_ok": {
      "scheduled": 2344,
@@ -4163,11 +4325,11 @@
     "ours": {
      "scheduled": 1270,
      "observed": 1191,
-     "on_time": 962,
-     "early": 21,
-     "late": 208,
+     "on_time": 969,
+     "early": 13,
+     "late": 209,
      "observed_share": 0.9378,
-     "on_time_share": 0.8077
+     "on_time_share": 0.8136
     },
     "arrival": {
      "scheduled": 1117,
@@ -4181,11 +4343,11 @@
     "arrival_first_by_departure": {
      "scheduled": 1270,
      "observed": 1192,
-     "on_time": 906,
-     "early": 92,
-     "late": 194,
+     "on_time": 913,
+     "early": 84,
+     "late": 195,
      "observed_share": 0.9386,
-     "on_time_share": 0.7601
+     "on_time_share": 0.7659
     },
     "arrival_early_ok": {
      "scheduled": 1117,
@@ -4201,11 +4363,11 @@
     "ours": {
      "scheduled": 1261,
      "observed": 1169,
-     "on_time": 1055,
-     "early": 20,
+     "on_time": 1066,
+     "early": 9,
      "late": 94,
      "observed_share": 0.927,
-     "on_time_share": 0.9025
+     "on_time_share": 0.9119
     },
     "arrival": {
      "scheduled": 1108,
@@ -4219,11 +4381,11 @@
     "arrival_first_by_departure": {
      "scheduled": 1261,
      "observed": 1169,
-     "on_time": 985,
-     "early": 107,
+     "on_time": 996,
+     "early": 96,
      "late": 77,
      "observed_share": 0.927,
-     "on_time_share": 0.8426
+     "on_time_share": 0.852
     },
     "arrival_early_ok": {
      "scheduled": 1108,
@@ -4239,11 +4401,11 @@
     "ours": {
      "scheduled": 2671,
      "observed": 2474,
-     "on_time": 1901,
-     "early": 44,
-     "late": 529,
+     "on_time": 1924,
+     "early": 20,
+     "late": 530,
      "observed_share": 0.9262,
-     "on_time_share": 0.7684
+     "on_time_share": 0.7777
     },
     "arrival": {
      "scheduled": 2345,
@@ -4257,11 +4419,11 @@
     "arrival_first_by_departure": {
      "scheduled": 2671,
      "observed": 2476,
-     "on_time": 1839,
-     "early": 151,
-     "late": 486,
+     "on_time": 1862,
+     "early": 127,
+     "late": 487,
      "observed_share": 0.927,
-     "on_time_share": 0.7427
+     "on_time_share": 0.752
     },
     "arrival_early_ok": {
      "scheduled": 2345,
@@ -4277,11 +4439,11 @@
     "ours": {
      "scheduled": 2669,
      "observed": 2425,
-     "on_time": 1769,
-     "early": 38,
-     "late": 618,
+     "on_time": 1786,
+     "early": 19,
+     "late": 620,
      "observed_share": 0.9086,
-     "on_time_share": 0.7295
+     "on_time_share": 0.7365
     },
     "arrival": {
      "scheduled": 2343,
@@ -4295,11 +4457,11 @@
     "arrival_first_by_departure": {
      "scheduled": 2669,
      "observed": 2425,
-     "on_time": 1691,
-     "early": 143,
-     "late": 591,
+     "on_time": 1708,
+     "early": 124,
+     "late": 593,
      "observed_share": 0.9086,
-     "on_time_share": 0.6973
+     "on_time_share": 0.7043
     },
     "arrival_early_ok": {
      "scheduled": 2343,
@@ -4315,11 +4477,11 @@
     "ours": {
      "scheduled": 2669,
      "observed": 2492,
-     "on_time": 1762,
-     "early": 42,
-     "late": 688,
+     "on_time": 1785,
+     "early": 17,
+     "late": 690,
      "observed_share": 0.9337,
-     "on_time_share": 0.7071
+     "on_time_share": 0.7163
     },
     "arrival": {
      "scheduled": 2343,
@@ -4333,11 +4495,11 @@
     "arrival_first_by_departure": {
      "scheduled": 2669,
      "observed": 2496,
-     "on_time": 1701,
-     "early": 149,
-     "late": 646,
+     "on_time": 1724,
+     "early": 124,
+     "late": 648,
      "observed_share": 0.9352,
-     "on_time_share": 0.6815
+     "on_time_share": 0.6907
     },
     "arrival_early_ok": {
      "scheduled": 2343,
@@ -4353,11 +4515,11 @@
     "ours": {
      "scheduled": 2666,
      "observed": 2417,
-     "on_time": 1945,
-     "early": 64,
-     "late": 408,
+     "on_time": 1962,
+     "early": 45,
+     "late": 410,
      "observed_share": 0.9066,
-     "on_time_share": 0.8047
+     "on_time_share": 0.8118
     },
     "arrival": {
      "scheduled": 2340,
@@ -4371,11 +4533,11 @@
     "arrival_first_by_departure": {
      "scheduled": 2666,
      "observed": 2423,
-     "on_time": 1810,
-     "early": 217,
-     "late": 396,
+     "on_time": 1827,
+     "early": 198,
+     "late": 398,
      "observed_share": 0.9089,
-     "on_time_share": 0.747
+     "on_time_share": 0.754
     },
     "arrival_early_ok": {
      "scheduled": 2340,
@@ -4391,11 +4553,11 @@
     "ours": {
      "scheduled": 1269,
      "observed": 1176,
-     "on_time": 917,
-     "early": 18,
+     "on_time": 926,
+     "early": 9,
      "late": 241,
      "observed_share": 0.9267,
-     "on_time_share": 0.7798
+     "on_time_share": 0.7874
     },
     "arrival": {
      "scheduled": 1116,
@@ -4409,11 +4571,11 @@
     "arrival_first_by_departure": {
      "scheduled": 1269,
      "observed": 1176,
-     "on_time": 863,
-     "early": 87,
+     "on_time": 872,
+     "early": 78,
      "late": 226,
      "observed_share": 0.9267,
-     "on_time_share": 0.7338
+     "on_time_share": 0.7415
     },
     "arrival_early_ok": {
      "scheduled": 1116,
@@ -4429,11 +4591,11 @@
     "ours": {
      "scheduled": 1262,
      "observed": 1167,
-     "on_time": 1000,
-     "early": 31,
+     "on_time": 1011,
+     "early": 20,
      "late": 136,
      "observed_share": 0.9247,
-     "on_time_share": 0.8569
+     "on_time_share": 0.8663
     },
     "arrival": {
      "scheduled": 1109,
@@ -4447,11 +4609,11 @@
     "arrival_first_by_departure": {
      "scheduled": 1262,
      "observed": 1167,
-     "on_time": 942,
-     "early": 104,
+     "on_time": 953,
+     "early": 93,
      "late": 121,
      "observed_share": 0.9247,
-     "on_time_share": 0.8072
+     "on_time_share": 0.8166
     },
     "arrival_early_ok": {
      "scheduled": 1109,
@@ -4467,11 +4629,11 @@
     "ours": {
      "scheduled": 2671,
      "observed": 2422,
-     "on_time": 1767,
-     "early": 40,
-     "late": 615,
+     "on_time": 1784,
+     "early": 22,
+     "late": 616,
      "observed_share": 0.9068,
-     "on_time_share": 0.7296
+     "on_time_share": 0.7366
     },
     "arrival": {
      "scheduled": 2345,
@@ -4485,11 +4647,11 @@
     "arrival_first_by_departure": {
      "scheduled": 2671,
      "observed": 2422,
-     "on_time": 1713,
-     "early": 124,
-     "late": 585,
+     "on_time": 1730,
+     "early": 106,
+     "late": 586,
      "observed_share": 0.9068,
-     "on_time_share": 0.7073
+     "on_time_share": 0.7143
     },
     "arrival_early_ok": {
      "scheduled": 2345,
@@ -4505,11 +4667,11 @@
     "ours": {
      "scheduled": 2669,
      "observed": 2396,
-     "on_time": 1669,
-     "early": 27,
-     "late": 700,
+     "on_time": 1681,
+     "early": 13,
+     "late": 702,
      "observed_share": 0.8977,
-     "on_time_share": 0.6966
+     "on_time_share": 0.7016
     },
     "arrival": {
      "scheduled": 2343,
@@ -4523,11 +4685,11 @@
     "arrival_first_by_departure": {
      "scheduled": 2669,
      "observed": 2397,
-     "on_time": 1635,
-     "early": 115,
-     "late": 647,
+     "on_time": 1647,
+     "early": 101,
+     "late": 649,
      "observed_share": 0.8981,
-     "on_time_share": 0.6821
+     "on_time_share": 0.6871
     },
     "arrival_early_ok": {
      "scheduled": 2343,
@@ -4543,11 +4705,11 @@
     "ours": {
      "scheduled": 2670,
      "observed": 2495,
-     "on_time": 1817,
-     "early": 40,
-     "late": 638,
+     "on_time": 1838,
+     "early": 14,
+     "late": 643,
      "observed_share": 0.9345,
-     "on_time_share": 0.7283
+     "on_time_share": 0.7367
     },
     "arrival": {
      "scheduled": 2344,
@@ -4561,11 +4723,11 @@
     "arrival_first_by_departure": {
      "scheduled": 2670,
      "observed": 2497,
-     "on_time": 1756,
-     "early": 139,
-     "late": 602,
+     "on_time": 1777,
+     "early": 113,
+     "late": 607,
      "observed_share": 0.9352,
-     "on_time_share": 0.7032
+     "on_time_share": 0.7117
     },
     "arrival_early_ok": {
      "scheduled": 2344,
@@ -4581,11 +4743,11 @@
     "ours": {
      "scheduled": 2670,
      "observed": 2427,
-     "on_time": 1670,
-     "early": 40,
-     "late": 717,
+     "on_time": 1691,
+     "early": 17,
+     "late": 719,
      "observed_share": 0.909,
-     "on_time_share": 0.6881
+     "on_time_share": 0.6967
     },
     "arrival": {
      "scheduled": 2344,
@@ -4599,11 +4761,11 @@
     "arrival_first_by_departure": {
      "scheduled": 2670,
      "observed": 2427,
-     "on_time": 1607,
-     "early": 141,
-     "late": 679,
+     "on_time": 1628,
+     "early": 118,
+     "late": 681,
      "observed_share": 0.909,
-     "on_time_share": 0.6621
+     "on_time_share": 0.6708
     },
     "arrival_early_ok": {
      "scheduled": 2344,
@@ -4619,11 +4781,11 @@
     "ours": {
      "scheduled": 2671,
      "observed": 2422,
-     "on_time": 1652,
-     "early": 67,
-     "late": 703,
+     "on_time": 1673,
+     "early": 45,
+     "late": 704,
      "observed_share": 0.9068,
-     "on_time_share": 0.6821
+     "on_time_share": 0.6908
     },
     "arrival": {
      "scheduled": 2345,
@@ -4637,11 +4799,11 @@
     "arrival_first_by_departure": {
      "scheduled": 2671,
      "observed": 2426,
-     "on_time": 1602,
-     "early": 158,
-     "late": 666,
+     "on_time": 1623,
+     "early": 136,
+     "late": 667,
      "observed_share": 0.9083,
-     "on_time_share": 0.6603
+     "on_time_share": 0.669
     },
     "arrival_early_ok": {
      "scheduled": 2345,
@@ -4657,11 +4819,11 @@
     "ours": {
      "scheduled": 1259,
      "observed": 1174,
-     "on_time": 922,
-     "early": 34,
-     "late": 218,
+     "on_time": 930,
+     "early": 25,
+     "late": 219,
      "observed_share": 0.9325,
-     "on_time_share": 0.7853
+     "on_time_share": 0.7922
     },
     "arrival": {
      "scheduled": 1106,
@@ -4675,11 +4837,11 @@
     "arrival_first_by_departure": {
      "scheduled": 1259,
      "observed": 1174,
-     "on_time": 865,
-     "early": 111,
-     "late": 198,
+     "on_time": 873,
+     "early": 102,
+     "late": 199,
      "observed_share": 0.9325,
-     "on_time_share": 0.7368
+     "on_time_share": 0.7436
     },
     "arrival_early_ok": {
      "scheduled": 1106,
@@ -4695,11 +4857,11 @@
     "ours": {
      "scheduled": 1256,
      "observed": 1107,
-     "on_time": 960,
-     "early": 24,
-     "late": 123,
+     "on_time": 970,
+     "early": 12,
+     "late": 125,
      "observed_share": 0.8814,
-     "on_time_share": 0.8672
+     "on_time_share": 0.8762
     },
     "arrival": {
      "scheduled": 1103,
@@ -4713,11 +4875,11 @@
     "arrival_first_by_departure": {
      "scheduled": 1256,
      "observed": 1106,
-     "on_time": 912,
-     "early": 83,
-     "late": 111,
+     "on_time": 922,
+     "early": 71,
+     "late": 113,
      "observed_share": 0.8806,
-     "on_time_share": 0.8246
+     "on_time_share": 0.8336
     },
     "arrival_early_ok": {
      "scheduled": 1103,
@@ -4733,11 +4895,11 @@
     "ours": {
      "scheduled": 2668,
      "observed": 2452,
-     "on_time": 1853,
-     "early": 47,
+     "on_time": 1876,
+     "early": 24,
      "late": 552,
      "observed_share": 0.919,
-     "on_time_share": 0.7557
+     "on_time_share": 0.7651
     },
     "arrival": {
      "scheduled": 2342,
@@ -4751,11 +4913,11 @@
     "arrival_first_by_departure": {
      "scheduled": 2668,
      "observed": 2455,
-     "on_time": 1784,
-     "early": 157,
+     "on_time": 1807,
+     "early": 134,
      "late": 514,
      "observed_share": 0.9202,
-     "on_time_share": 0.7267
+     "on_time_share": 0.736
     },
     "arrival_early_ok": {
      "scheduled": 2342,
@@ -4771,11 +4933,11 @@
     "ours": {
      "scheduled": 2670,
      "observed": 2475,
-     "on_time": 1742,
-     "early": 39,
-     "late": 694,
+     "on_time": 1759,
+     "early": 18,
+     "late": 698,
      "observed_share": 0.927,
-     "on_time_share": 0.7038
+     "on_time_share": 0.7107
     },
     "arrival": {
      "scheduled": 2344,
@@ -4789,11 +4951,11 @@
     "arrival_first_by_departure": {
      "scheduled": 2670,
      "observed": 2477,
-     "on_time": 1685,
-     "early": 141,
-     "late": 651,
+     "on_time": 1702,
+     "early": 120,
+     "late": 655,
      "observed_share": 0.9277,
-     "on_time_share": 0.6803
+     "on_time_share": 0.6871
     },
     "arrival_early_ok": {
      "scheduled": 2344,
@@ -4803,6 +4965,44 @@
      "late": 615,
      "observed_share": 0.9296,
      "on_time_share": 0.7178
+    }
+   },
+   "2026-12-09": {
+    "ours": {
+     "scheduled": 2669,
+     "observed": 2520,
+     "on_time": 1843,
+     "early": 20,
+     "late": 657,
+     "observed_share": 0.9442,
+     "on_time_share": 0.7313
+    },
+    "arrival": {
+     "scheduled": 2343,
+     "observed": 2219,
+     "on_time": 1508,
+     "early": 98,
+     "late": 613,
+     "observed_share": 0.9471,
+     "on_time_share": 0.6796
+    },
+    "arrival_first_by_departure": {
+     "scheduled": 2669,
+     "observed": 2522,
+     "on_time": 1786,
+     "early": 102,
+     "late": 634,
+     "observed_share": 0.9449,
+     "on_time_share": 0.7082
+    },
+    "arrival_early_ok": {
+     "scheduled": 2343,
+     "observed": 2219,
+     "on_time": 1606,
+     "early": 0,
+     "late": 613,
+     "observed_share": 0.9471,
+     "on_time_share": 0.7237
     }
    }
   }
