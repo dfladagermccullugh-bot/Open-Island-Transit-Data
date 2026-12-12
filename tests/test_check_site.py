@@ -52,9 +52,21 @@ def docs_extra(page: str) -> str:
     return tabs_html() + pair
 
 
+ENGINE = b"the query engine"
+
+
 @pytest.fixture
-def site(tmp_path):
-    """A rendered site with everything the check asks for."""
+def site(tmp_path, monkeypatch):
+    """A rendered site with everything the check asks for. The engine's
+    built files (``BUILT``) stand in as a few bytes, pinned by their hash."""
+    import hashlib
+
+    sha = hashlib.sha256(ENGINE).hexdigest()
+    monkeypatch.setattr(check_site, "BUILT", dict.fromkeys(check_site.BUILT, sha))
+    for name in check_site.BUILT:
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(ENGINE)
     for page in check_site.PAGES:
         extra = DATASET + nav_html() if page == "index" else ""
         if page == "methods":
@@ -252,3 +264,33 @@ def test_the_font_the_pages_load_is_pinned_too(site):
     assert check_site.problems(site) == [
         f"site_libs/bootstrap/{name} is not the published file (its SHA-256 differs)"
     ]
+
+
+def test_the_engine_copied_at_build_time_is_checked(site):
+    wasm = next(n for n in check_site.BUILT if n.endswith(".wasm"))
+    (site / wasm).write_bytes(b"not the engine")
+    assert check_site.problems(site) == [f"{wasm} is not the published file (its SHA-256 differs)"]
+    (site / wasm).unlink()
+    assert check_site.problems(site) == [f"missing {wasm}"]
+
+
+def test_the_engine_files_sit_beside_its_module_and_match_the_pinned_package():
+    """The worker and WebAssembly file (copied by tests/site/copy-duckdb.mjs)
+    are in the same folder as the committed module (make-duckdb.mjs), named
+    after the version that tests/site/package.json pins."""
+    pinned = json.loads((ROOT / "tests" / "site" / "package.json").read_text())
+    version = pinned["devDependencies"]["@duckdb/duckdb-wasm"]
+    folder = f"vendor/duckdb-wasm-{version}/"
+    assert set(check_site.BUILT) == {
+        folder + "duckdb-browser-eh.worker.js",
+        folder + "duckdb-eh.wasm",
+    }
+    assert folder + "duckdb.js" in check_site.VENDORED
+    dist = ROOT / "tests" / "site" / "node_modules" / "@duckdb" / "duckdb-wasm" / "dist"
+    if not dist.exists():
+        pytest.skip("tests/site/node_modules not installed")
+    import hashlib
+
+    for name, sha in check_site.BUILT.items():
+        got = hashlib.sha256((dist / name.rsplit("/", 1)[1]).read_bytes()).hexdigest()
+        assert got == sha, name

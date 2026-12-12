@@ -78,6 +78,11 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
+      # The query engine of the Explore page: its worker and WebAssembly file
+      # (about 36 MB, not kept in git) from the pinned npm package; their
+      # SHA-256 are checked with the rest of the site (check_site.py, BUILT).
+      - name: Copy the query engine into the site
+        run: node tests/site/copy-duckdb.mjs site/_site
       # The link-preview card with the latest figure (make-icons.mjs). If it
       # cannot be drawn, the fixed card without a figure stays the preview.
       - name: Draw the link-preview card

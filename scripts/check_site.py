@@ -117,6 +117,26 @@ VENDORED = {
     "vendor/jetbrains-mono-5.3.0/LICENSE": (
         "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b"
     ),
+    # The query engine's browser module for the Explore page: DuckDB-WASM and
+    # Apache Arrow, built by tests/site/make-duckdb.mjs (rerun it, then update
+    # these). Loaded on the first Run, never at page load.
+    "vendor/duckdb-wasm-1.33.1-dev57.0/duckdb.js": (
+        "01042e3c96cfbfb77fc4b0e1b485b2ce89a753f73c64702cf9c5f2a61e179579"
+    ),
+    "vendor/duckdb-wasm-1.33.1-dev57.0/LICENSE": (
+        "12911f677025226e43c5d35162fafcfe65b243923575c8f07a285afa5dfa18cc"
+    ),
+}
+# The engine's worker and WebAssembly file, about 36 MB, are not kept in git:
+# tests/site/copy-duckdb.mjs copies them from the pinned npm package into the
+# built site, and these are their SHA-256 there.
+BUILT = {
+    "vendor/duckdb-wasm-1.33.1-dev57.0/duckdb-browser-eh.worker.js": (
+        "fa889e6068c40426dea67c08cf16ce0cad7404eae94f6a2522adcabb5898eb93"
+    ),
+    "vendor/duckdb-wasm-1.33.1-dev57.0/duckdb-eh.wasm": (
+        "3abdec74989dcc54d2f2ea5621f611f3c45db1e7dff2f408476014d82beb2029"
+    ),
 }
 # The functions that bundle holds, as its entry file lists them.
 PLOT_ENTRY = Path(__file__).resolve().parents[1] / "tests" / "site" / "build" / "plot-entry.js"
@@ -295,7 +315,11 @@ def prerender_problems(site: Path) -> list[str]:
 
 
 def problems(site: Path) -> list[str]:
-    out = [f"missing {f}" for f in (*FILES, *VENDORED) if not (site / f).exists()]
+    out = [f"missing {f}" for f in (*FILES, *VENDORED, *BUILT) if not (site / f).exists()]
+    for name, sha in BUILT.items():
+        path = site / name
+        if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() != sha:
+            out.append(f"{name} is not the published file (its SHA-256 differs)")
     for name, sha in VENDORED.items():
         # Quarto also copies the fonts next to the compiled theme, and the
         # pages load that copy, so it is pinned too.

@@ -63,6 +63,9 @@ if [ "$what" != "smoke" ] && [ "$what" != "tests" ]; then
   rm -rf site/data
   cp -r tests/site/fixture/data site/data
   quarto render site
+  # As the Pages job does: the query engine's worker and WebAssembly file,
+  # too large for git, copied from the pinned package (tests/site/copy-duckdb.mjs).
+  node tests/site/copy-duckdb.mjs site/_site
   # As the Pages job does: the card with the figure, then the figure in the
   # pages' descriptions and in the home page before its script runs.
   node tests/site/make-icons.mjs --card-from site/_site/data/ontime/headline.json --out site/_site

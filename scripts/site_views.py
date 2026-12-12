@@ -18,7 +18,16 @@ writes, under ``<site data folder>/views/``:
   day type, by hour, by minutes from the schedule and by stop for each
   direction (the trip's first and last timed stops), for the route page;
 - ``trends/hour-weekday.json``: all departures by day of the week and hour,
-  for the heatmap on the Trends page.
+  for the heatmap on the Trends page;
+
+and, under ``<site data folder>/explore/``, the table the Explore page
+queries in the reader's browser (since ``views/0.2.0``):
+
+- ``departures-YYYY-MM.csv``: one row per scheduled timepoint departure,
+  every service day of the month (``DEPARTURE_COLUMNS``), the same rows the
+  on-time day files count;
+- ``index.json``: those files with their rows, bytes and SHA-256, the first
+  and last service day and the views version.
 
 All of it is counted under the on-time rule of ``pipeline/events/ontime.py``;
 nothing here is a new definition.
@@ -26,7 +35,8 @@ nothing here is a new definition.
 These files are part of the built site only, not the data branch, so the
 branch does not grow with them. The counts are checked against
 ``by_route_stop`` and ``by_route`` in the on-time day files; a difference
-stops the build.
+stops the build. The departures table is checked against ``by_route_stop``
+of every service day, result by result.
 """
 
 from __future__ import annotations
@@ -43,14 +53,14 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from pipeline.common import schedule_day
+from pipeline.common import schedule_day, write_csv
 from pipeline.config import COLLECTION_START, PACIFIC
-from pipeline.events.ontime import classify, not_requested
+from pipeline.events.ontime import classify, not_requested, position
 
 # The views are built with the site and not kept on the data branch, so this
 # version is stamped nowhere; it is in pipeline/versions.lock.json so that a
 # change to how the views count is a deliberate one.
-VIEWS_VERSION = "views/0.1.0"
+VIEWS_VERSION = "views/0.2.0"  # 0.2.0: the departures table of the Explore page
 DAYS = 28
 TRIP_DAYS = 7
 
@@ -112,18 +122,62 @@ def window_days(data: Path) -> list[str]:
     return [d for d in service if first <= d <= last and d not in off]
 
 
-def stop_event_files(
-    data: Path, releases: Path | None, trip_days: int = TRIP_DAYS
-) -> dict[str, bytes]:
-    """Service date -> the bytes of its stop-event file, checked by SHA-256:
-    the days of the views (``window_days``) and the last ``trip_days`` days
-    with service, for the trip views."""
-    wanted = set(window_days(data)) | set(service_days(data)[-trip_days:])
-    return release_files(data, releases, "stop-events", DAYS, wanted)
+def stop_event_files(data: Path, releases: Path | None) -> dict[str, bytes]:
+    """Service date -> the bytes of its stop-event file, checked by SHA-256,
+    for every service day: the departures table covers them all, and the
+    other views take their days from among them (``window_days`` and the
+    last ``TRIP_DAYS`` for the trip views). Before ``views/0.2.0`` only those
+    days were fetched."""
+    return release_files(data, releases, "stop-events", DAYS, set(service_days(data)))
 
 
 def clock(dt: Any) -> str | None:
     return dt.astimezone(PACIFIC).strftime("%H:%M") if dt is not None else None
+
+
+def departure(e: dict[str, Any], canceled: set[str]) -> dict[str, Any] | None:
+    """One timepoint event as a scheduled departure, or ``None`` when the
+    on-time day file does not count it (``pipeline/events/ontime.py``): not a
+    timepoint, no scheduled time or one before collection began, a canceled
+    trip, or an on-request stop nobody asked for. ``result`` is ``on_time``,
+    ``early`` or ``late`` when timed, else the reason there is no time (the
+    arrival's status at a trip's last stop, the departure's elsewhere)."""
+    if not e["is_timepoint"]:
+        return None
+    cat, dev, scheduled = classify(e)
+    if scheduled is None or scheduled < COLLECTION_START:
+        return None
+    # As in the day file: a canceled trip and, since ontime/0.9.0, an
+    # on-request stop nobody asked for are not scheduled departures.
+    if e["trip_id"] in canceled or not_requested(e):
+        return None
+    last = e["is_last_stop"]
+    status = e["arrival_status"] if last else e["departure_status"]
+    return {
+        "scheduled": scheduled,
+        "minutes_late": round(dev / 60, 2) if dev is not None else None,
+        "result": status if dev is None else cat,
+        "position": position(e),
+    }
+
+
+# The columns of the Explore page's departures table, in order. The page
+# lists what each means ("What each column means").
+DEPARTURE_COLUMNS = (
+    "service_date",
+    "day_type",
+    "route",
+    "route_id",
+    "trip_id",
+    "stop_id",
+    "stop_name",
+    "stop_position",
+    "scheduled",
+    "hour",
+    "result",
+    "minutes_late",
+    "report_source",
+)
 
 
 def build(
@@ -131,10 +185,13 @@ def build(
     files: dict[str, bytes],
     trip_days: int = TRIP_DAYS,
     window: list[str] | None = None,
+    table: list[list[Any]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     """The stop index, the stop views and the trip views. Stops count only
     the ``window`` days (``window_days``); trips cover the last ``trip_days``
-    days with service among ``files``."""
+    days with service among ``files``. When ``table`` is given, every
+    departure of every day in ``files`` is added to it as a row of
+    ``DEPARTURE_COLUMNS``, so each file is read once."""
     import io
 
     import pyarrow.parquet as pq
@@ -143,12 +200,18 @@ def build(
     service = set(service_days(data))
     names: dict[str, str] = {}
     canceled: dict[str, set[str]] = {}
+    day_names: dict[str, dict[str, str]] = {}
+    short: dict[str, dict[str, str]] = {}
     for d in sorted(files):
         day = json.loads((data / "ontime" / "days" / f"{d}.json").read_text())
         canceled[d] = set((day.get("canceled") or {}).get("trip_ids") or [])
+        day_names[d] = {}
         for route_stops in day.get("by_route_stop", {}).values():
             for sid, b in route_stops.items():
-                names[sid] = b.get("name") or names.get(sid, sid)
+                day_names[d][sid] = b.get("name") or sid
+                if d in counted:
+                    names[sid] = b.get("name") or names.get(sid, sid)
+        short[d] = {r: v.get("short_name") or r for r, v in (day.get("routes") or {}).items()}
     stops: dict[str, list[list[Any]]] = defaultdict(list)
     routes: dict[str, set[str]] = defaultdict(set)
     trips: dict[str, dict[str, list[list[Any]]]] = {}
@@ -164,22 +227,23 @@ def build(
                     clock(e["scheduled_departure"]), clock(e["departure_time"]),
                     e.get("report_source"),
                 ])  # fmt: skip
-            if not e["is_timepoint"] or d not in counted:
+            dep = departure(e, canceled[d])
+            if dep is None:
                 continue
-            cat, dev, scheduled = classify(e)
-            if scheduled is None or scheduled < COLLECTION_START:
+            local = dep["scheduled"].astimezone(PACIFIC)
+            if table is not None:
+                table.append([
+                    d, schedule_day(d), short[d].get(e["route_id"], e["route_id"]),
+                    e["route_id"], e["trip_id"], e["stop_id"],
+                    day_names[d].get(e["stop_id"], e["stop_id"]), dep["position"],
+                    local.strftime("%H:%M"), local.hour, dep["result"], dep["minutes_late"],
+                    e.get("report_source"),
+                ])  # fmt: skip
+            if d not in counted:
                 continue
-            # As in the day file (pipeline/events/ontime.py): a canceled trip
-            # and, since ontime/0.9.0, an on-request stop nobody asked for
-            # are not scheduled departures.
-            if e["trip_id"] in canceled[d] or not_requested(e):
-                continue
-            last = e["is_last_stop"]
-            status = e["arrival_status"] if last else e["departure_status"]
             stops[e["stop_id"]].append([
-                d, e["route_id"], e["trip_id"], clock(scheduled),
-                round(dev / 60, 2) if dev is not None else None, status if dev is None else cat,
-                e.get("report_source"), e["stop_sequence"],
+                d, e["route_id"], e["trip_id"], local.strftime("%H:%M"),
+                dep["minutes_late"], dep["result"], e.get("report_source"), e["stop_sequence"],
             ])  # fmt: skip
             routes[e["stop_id"]].add(e["route_id"])
         if d in keep_trips:
@@ -519,6 +583,61 @@ def check(data: Path, days: Any, stops: dict[str, list[list[Any]]]) -> list[str]
             for d, s in keys if got.get((d, s), 0) != want.get((d, s), 0)]  # fmt: skip
 
 
+def check_departures(data: Path, days: Any, table: list[list[Any]]) -> list[str]:
+    """The departures table against ``by_route_stop`` of every day in
+    ``days``: for each day, route and stop, the scheduled, timed, on-time,
+    early and late counts are equal."""
+    counts = ("scheduled", "observed", "on_time", "early", "late")
+    want: dict[tuple[str, str, str], tuple[int, ...]] = {}
+    for d in days:
+        day = json.loads((data / "ontime" / "days" / f"{d}.json").read_text())
+        for route, ss in day.get("by_route_stop", {}).items():
+            for sid, b in ss.items():
+                want[(d, route, sid)] = tuple(b[k] for k in counts)
+    col = {c: i for i, c in enumerate(DEPARTURE_COLUMNS)}
+    tally: dict[tuple[str, str, str], list[int]] = defaultdict(lambda: [0] * len(counts))
+    for r in table:
+        t = tally[(r[col["service_date"]], r[col["route_id"]], r[col["stop_id"]])]
+        t[0] += 1
+        if r[col["result"]] in RESULTS:
+            t[1] += 1
+            t[2 + RESULTS.index(r[col["result"]])] += 1
+    got = {k: tuple(v) for k, v in tally.items()}
+    empty = (0,) * len(counts)
+    return [f"{d} route {r} stop {s}: departures table {got.get((d, r, s), empty)}, "
+            f"day file {want.get((d, r, s), empty)} ({', '.join(counts)})"
+            for d, r, s in sorted(want.keys() | got.keys())
+            if got.get((d, r, s), empty) != want.get((d, r, s), empty)]  # fmt: skip
+
+
+def write_departures(out: Path, days: list[str], table: list[list[Any]]) -> dict[str, Any]:
+    """Write ``departures-YYYY-MM.csv`` (one file a month, rows in table
+    order) and ``index.json`` into ``out``; return the index."""
+    out.mkdir(parents=True, exist_ok=True)
+    months: dict[str, list[list[Any]]] = defaultdict(list)
+    for r in table:
+        months[r[0][:7]].append(r)
+    files = []
+    for month, rows in sorted(months.items()):
+        path = out / f"departures-{month}.csv"
+        write_csv(path, list(DEPARTURE_COLUMNS), rows)
+        body = path.read_bytes()
+        files.append(
+            {"name": path.name, "month": month, "rows": len(rows), "bytes": len(body),
+             "sha256": _sha(body)}
+        )  # fmt: skip
+    index = {
+        "views_version": VIEWS_VERSION,
+        "first_service_date": days[0] if days else None,
+        "last_service_date": days[-1] if days else None,
+        "service_days": len(days),
+        "columns": list(DEPARTURE_COLUMNS),
+        "files": files,
+    }
+    (out / "index.json").write_text(json.dumps(index, indent=1) + "\n")
+    return index
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Write the stop and trip views.")
     ap.add_argument("data", type=Path)
@@ -527,12 +646,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--trip-days", type=int, default=TRIP_DAYS, help="days with trip views")
     ap.add_argument("--replay-days", type=int, default=REPLAY_DAYS, help="days with a replay")
     args = ap.parse_args(argv)
-    files = stop_event_files(args.data, args.releases, args.trip_days)
+    files = stop_event_files(args.data, args.releases)
     if not files:
         print("no stop events: no views")
         return 0
     window = sorted(set(window_days(args.data)) & set(files))
-    index, stops, trips = build(args.data, files, args.trip_days, window)
+    table: list[list[Any]] = []
+    index, stops, trips = build(args.data, files, args.trip_days, window, table)
     names = {s["stop_id"]: s["name"] for s in index["stops"]}
     routes = route_views(stops, names)
     trend = trend_view(stops)
@@ -540,6 +660,7 @@ def main(argv: list[str] | None = None) -> int:
         check(args.data, window, stops)
         + check_routes(args.data, window, routes)
         + check_trend(args.data, window, trend)
+        + check_departures(args.data, sorted(files), table)
     )
     for p in problems:
         print(f"PROBLEM {p}", file=sys.stderr)
@@ -580,6 +701,11 @@ def main(argv: list[str] | None = None) -> int:
     size = sum(p.stat().st_size for p in views.rglob("*.json"))
     days = f"{len(trips)} trip days, {len(replays)} replays"
     print(f"views: {len(stops)} stops, {len(routes)} routes, {days}, {size / 1e6:.2f} MB")
+    explore = write_departures(args.out / "explore", sorted(files), table)
+    print(
+        f"explore: {len(table)} departures over {explore['service_days']} service days, "
+        + ", ".join(f"{f['name']} {f['bytes'] / 1e6:.2f} MB" for f in explore["files"])
+    )
     return 0
 
 
