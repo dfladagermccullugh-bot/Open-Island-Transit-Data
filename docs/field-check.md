@@ -94,3 +94,29 @@ not appear in this feed; every vehicle we have seen runs fixed routes.
 Davin rides route 60 between the Clinton ferry and Langley, so new timings
 will come from that stretch, in both directions. They check one corridor,
 not the whole system.
+
+### December 11, 2026: the crowding label on route 60 (5:20 PM northbound, trip 1155584)
+
+Davin rode this trip to check the feed's `occupancy_status` against the
+riders he could count. Claude read the live feed every 20 seconds while he
+rode (bus 17447; times Pacific, from the vehicle reports).
+
+| Time | Where | Riders (Davin) | Feed label |
+|---|---|---|---|
+| 5:04:04 | Arrives at the Clinton ferry, engine off | 0 | many seats; last report 5:05:18, then silent until 5:11:20 |
+| 5:20:08 | Leaves the ferry | 2 | few seats (first report after it moved; many until 5:19:48) |
+| 5:26:17 | Stops at Langley Rd at Ken's Korner, 1 boards | 3 | few seats |
+| 5:31:42 | Camano Ave at Edgecliff Dr, 1 gets off | 2 | few seats |
+| about 5:32:30 | Langley Motel, on request; Davin and the last rider get off by the only door; nobody boards | 0 | few seats |
+| 5:32:58–5:54:13 | Downtown Langley (stopped 5:35), Bayview P&R (5:48), Freeland | not known | few seats |
+| 5:54:33 | Just past Main St at Maple Ridge, Freeland | not known | many seats |
+
+The same evening, the 5:05 PM route 1 northbound (bus 17472) left the ferry
+at about 5:04:45 with about 7 riders; its label read few seats.
+
+What this shows: the label caught the boarding at the ferry at once. It did
+not catch the two riders getting off at the Langley Motel request stop: the
+bus read few seats for 22 more minutes. We cannot tell whether someone
+boarded later in Langley, or whether the label only corrected itself near
+the end of the trip. Either way, the label overstated the load of this bus
+for at least part of the trip. See `docs/plan-2026-12-10.md`, session 5.
