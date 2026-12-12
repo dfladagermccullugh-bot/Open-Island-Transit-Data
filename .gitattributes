@@ -15,3 +15,6 @@ tests/site/fixture/** linguist-generated
 tests/site/package-lock.json linguist-generated
 # Kept byte for byte as published (scripts/check_site.py pins the hashes).
 site/vendor/** -text linguist-vendored
+# The Explore table's month files, written with CRLF as every published CSV
+# is, and pinned by SHA-256 in index.json beside them.
+tests/site/fixture/data/explore/*.csv -text
