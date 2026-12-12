@@ -60,7 +60,7 @@ from pipeline.events.ontime import classify, not_requested, position
 # The views are built with the site and not kept on the data branch, so this
 # version is stamped nowhere; it is in pipeline/versions.lock.json so that a
 # change to how the views count is a deliberate one.
-VIEWS_VERSION = "views/0.2.0"  # 0.2.0: the departures table of the Explore page
+VIEWS_VERSION = "views/0.2.1"  # 0.2.1: NAS shuttles by name in the table; 0.2.0: departures table
 DAYS = 28
 TRIP_DAYS = 7
 
@@ -161,6 +161,18 @@ def departure(e: dict[str, Any], canceled: set[str]) -> dict[str, Any] | None:
     }
 
 
+# Labels for routes without a number: the short names the site's charts use
+# (``SHORT_NAMES`` in site/lib.js), keyed by Passio's long name.
+UNNUMBERED = {"naswi am": "NAS AM", "naswi pm": "NAS PM", "naswi wkend": "NAS Wknd"}
+
+
+def route_label(route_id: str, route: dict[str, Any]) -> str:
+    """A route as riders name it: its number, else the site's short name
+    for the NAS Whidbey shuttles, else its long name, else its id."""
+    long = str(route.get("long_name") or "").strip()
+    return route.get("short_name") or UNNUMBERED.get(long.lower()) or long or route_id
+
+
 # The columns of the Explore page's departures table, in order. The page
 # lists what each means ("What each column means").
 DEPARTURE_COLUMNS = (
@@ -211,7 +223,7 @@ def build(
                 day_names[d][sid] = b.get("name") or sid
                 if d in counted:
                     names[sid] = b.get("name") or names.get(sid, sid)
-        short[d] = {r: v.get("short_name") or r for r, v in (day.get("routes") or {}).items()}
+        short[d] = {r: route_label(r, v) for r, v in (day.get("routes") or {}).items()}
     stops: dict[str, list[list[Any]]] = defaultdict(list)
     routes: dict[str, set[str]] = defaultdict(set)
     trips: dict[str, dict[str, list[list[Any]]]] = {}

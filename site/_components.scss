@@ -123,11 +123,14 @@ h1, h2, h3 { letter-spacing: -.015em; }
 @media (max-width: 900px) { .bento.two-one, .bento.one-two { grid-template-columns: minmax(0, 1fr); } }
 
 // --- data and docs tabs --------------------------------------------------------
-// A row of tabs across the seven data and docs pages (_docs-nav.qmd), and a pair
+// A row of tabs across the eight data and docs pages (_docs-nav.qmd), and a pair
 // on Methods and Limits (_docs-pair.qmd). They scroll sideways on a phone.
 .docs-nav { margin: 0 0 var(--sp-3); border-bottom: 1px solid var(--border); overflow-x: auto; }
 .docs-nav ul, .docs-pair ul { list-style: none; display: flex; gap: var(--sp-1); margin: 0; padding: var(--sp-2) 0; }
-.docs-nav li, .docs-pair li { max-width: none; }
+// Each tab keeps its width; on a phone the row scrolls sideways instead of
+// squeezing the tabs on top of each other.
+.docs-nav li, .docs-pair li { max-width: none; flex: none; }
+.docs-nav a, .docs-pair a { white-space: nowrap; }
 .docs-nav a, .docs-pair a { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 var(--sp-4); border-radius: var(--radius-md);
   color: var(--text-secondary); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .docs-nav a:hover, .docs-pair a:hover { color: var(--text-primary); background: var(--panel); }
@@ -234,6 +237,8 @@ h3 { margin-top: var(--sp-6); }
 .slot-picker:not(:has(select, .empty)) { min-height: 4rem; }
 .slot-controls:not(:has(input, .empty)) { min-height: 4.3rem; }
 .slot-period:not(:has(input, .empty)) { min-height: 4rem; }
+// The Explore page's panel: its question, query box and buttons.
+.slot-explore:not(:has(.explore, .empty)) { min-height: 34rem; }
 // The error budget on Limits (plan of December 10, session 3).
 .slot-budget:not(:has(table, .empty)) { min-height: 30rem; }
 // One trip stop by stop on Stops: a long table, read after its day's file.
@@ -853,3 +858,16 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
     radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, .2), transparent) right center / .6rem 100% no-repeat scroll; }
 .card .table-scroll { --scroll-bg: var(--card); }
 .slot-trend-cards + section h2, #over-time { margin-top: var(--sp-7); }
+
+// The Explore page (session 6 of the December 10 plan): a question, its
+// picker, the query in a monospaced box, Run and Reset, then the answer.
+.explore .explore-picker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-3); }
+.explore .explore-picker label { font-weight: 600; min-width: 5rem; }
+.explore .explore-picker .form-select { width: auto; max-width: 100%; flex: 1 1 18rem; }
+.explore .explore-title { font-size: var(--fs-lg); margin: var(--sp-4) 0 var(--sp-2); }
+.explore .explore-sql { display: block; width: 100%; font-family: var(--bs-font-monospace); font-size: 0.85rem; line-height: 1.45;
+  padding: var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card); color: inherit; resize: vertical; }
+.explore .explore-buttons { margin: var(--sp-3) 0; }
+.explore .explore-status { min-height: 1.5em; color: var(--text-secondary); }
+.explore .explore-error { border-left: 3px solid var(--status-critical); padding: var(--sp-2) var(--sp-3); white-space: pre-wrap; overflow-wrap: anywhere; }
+.explore .explore-answer .chart-slot { margin-bottom: var(--sp-4); }

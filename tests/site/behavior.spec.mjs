@@ -49,7 +49,7 @@ test.describe("picking a route", () => {
 });
 
 test.describe("the navbar and the data and docs tabs", () => {
-  const TABS = ["Data quality", "Predictions", "Download data", "Methods & limits", "Codebook", "Glossary"];
+  const TABS = ["Data quality", "Predictions", "Explore", "Download data", "Methods & limits", "Codebook", "Glossary"];
 
   test("the navbar reads in order and ends with Data & Docs", async ({page, problems}) => {
     await open(page, "index");
@@ -60,14 +60,14 @@ test.describe("the navbar and the data and docs tabs", () => {
   });
 
   test("every data and docs page has the same tabs, and marks its own", async ({page}) => {
-    for (const [name, tab] of [["quality", "Data quality"], ["predictions", "Predictions"], ["data", "Download data"], ["methods", "Methods & limits"],
+    for (const [name, tab] of [["quality", "Data quality"], ["predictions", "Predictions"], ["explore", "Explore"], ["data", "Download data"], ["methods", "Methods & limits"],
                                ["limits", "Methods & limits"], ["codebook", "Codebook"], ["glossary", "Glossary"]]) {
       await open(page, name);
       const tabs = page.locator("nav.docs-nav a");
       await expect(tabs).toHaveText(TABS);
       await expect(page.locator("nav.docs-nav a.active")).toHaveText(tab);
       await expect(page.locator("nav.docs-nav a[aria-current]")).toHaveText(tab);
-      // Data & Docs in the navbar stands for all seven pages.
+      // Data & Docs in the navbar stands for all eight pages.
       await expect(page.locator(".navbar a", {hasText: "Data & Docs"})).toHaveCount(1);
     }
     await open(page, "limits");
@@ -89,6 +89,20 @@ test.describe("the navbar and the data and docs tabs", () => {
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/predictions\.html$/);
     await expectClean(page, problems);
+  });
+
+  test("on a phone the tabs keep their width and the row scrolls sideways", async ({page}, info) => {
+    phoneOnly({}, info);
+    await open(page, "explore");
+    const boxes = await page.locator("nav.docs-nav a").evaluateAll(links => links.map(a => {
+      const r = a.getBoundingClientRect();
+      return {left: r.left, right: r.right, fits: a.scrollWidth <= a.clientWidth + 1};
+    }));
+    for (let i = 1; i < boxes.length; i++) expect(boxes[i].left).toBeGreaterThanOrEqual(boxes[i - 1].right - 0.5);
+    expect(boxes.every(b => b.fits), "a tab's words spill out of it").toBe(true);
+    // The last tab is reached by scrolling the row, and is then on screen.
+    await page.locator("nav.docs-nav a", {hasText: "Glossary"}).scrollIntoViewIfNeeded();
+    await expect(page.locator("nav.docs-nav a", {hasText: "Glossary"})).toBeInViewport();
   });
 
   test("a tab is reached with a tap on a phone", async ({page, problems}, info) => {
@@ -1315,5 +1329,91 @@ test.describe("numbers beside a band", () => {
       ["79.6%", "warning"], ["79.9%", "warning"], ["80%", "good"],
       ["59.9%", "critical"], ["60%", "warning"], ["75%", "warning"], ["59%", "critical"],
     ]);
+  });
+});
+
+test.describe("the Explore page", () => {
+  // The engine (about 36 MB) loads only on Run: a visit downloads none of it.
+  test("nothing of the query engine or the table loads before Run", async ({page, problems}) => {
+    const asked = [];
+    page.on("request", r => asked.push(new URL(r.url()).pathname));
+    await open(page, "explore");
+    await expect(page.locator("#explore-question option")).toHaveCount(8);
+    expect(asked.filter(p => /duckdb|data\/explore\/departures/.test(p))).toEqual([]);
+    await expectClean(page, problems);
+  });
+
+  test("every set question runs and shows a table and its chart", async ({page, problems}, info) => {
+    desktopOnly({}, info);
+    test.setTimeout(120_000);
+    await open(page, "explore");
+    const presets = (await (await page.request.get(new URL("explore-presets.json", page.url()).href)).json()).presets;
+    expect(presets.map(p => p.id)).toHaveLength(8);
+    for (const p of presets) {
+      await page.locator("#explore-question").selectOption(p.id);
+      await expect(page.locator(".explore-title")).toHaveText(p.title);
+      await page.locator(".explore-run").click();
+      await expect(page.locator(".explore-status")).toContainText(/\d+ rows? in/, {timeout: 60_000});
+      await expect(page.locator(".explore-answer table tbody tr").first(), p.id).toBeVisible();
+      await expect(page.locator(".explore-answer svg").first(), `${p.id}: no chart`).toBeVisible();
+      await expect(page.locator(".explore-error")).toHaveCount(0);
+    }
+    // Only this site was asked: the engine, its worker, the table and the
+    // two daily tables, never an extension server.
+    await expectClean(page, problems);
+  });
+
+  test("a broken query shows the engine's message, and Reset brings back the question", async ({page, problems}, info) => {
+    desktopOnly({}, info);
+    test.setTimeout(90_000);
+    await open(page, "explore");
+    const box = page.locator("#explore-sql");
+    const original = await box.inputValue();
+    await box.fill("SELEC hour FROM departures");
+    await page.locator(".explore-run").click();
+    await expect(page.locator(".explore-error")).toContainText(/The query did not run\. .*(syntax|Parser)/i, {timeout: 60_000});
+    await expect(page.locator(".explore-answer table")).toHaveCount(0);
+    await page.locator(".explore-reset").click();
+    await expect(box).toHaveValue(original);
+    await expect(page.locator(".explore-error")).toHaveCount(0);
+    // A query for a table that is not there names it, and the page goes on.
+    await box.fill("SELECT * FROM no_such_table");
+    await page.locator(".explore-run").click();
+    await expect(page.locator(".explore-error")).toContainText("no_such_table");
+    // The engine refuses to fetch extensions (they would come from another server).
+    await box.fill("SELECT * FROM read_parquet('x.parquet')");
+    await page.locator(".explore-run").click();
+    await expect(page.locator(".explore-error")).toBeVisible();
+    await expectClean(page, problems);
+  });
+
+  test("a chart is drawn only when each bar has its own label", async ({page}) => {
+    await open(page, "explore");
+    const got = await page.evaluate(async () => {
+      const {chartFor} = await import("./explore.js");
+      const {Plot} = await import("./vendor/plot-0.6.11/plot.js");
+      const spec = {mark: "barX", x: "n", y: "trip"};
+      const one = [{trip: "Route 60, 14:20", n: 90}, {trip: "Route 60, 14:50", n: 80}];
+      const two = [{trip: "Route 60, 14:20", n: 90}, {trip: "Route 60, 14:20", n: 80}];
+      return [chartFor(Plot, spec, one, ["trip", "n"]) != null, chartFor(Plot, spec, two, ["trip", "n"]) != null,
+              chartFor(Plot, {...spec, sum: true}, two, ["trip", "n"]) != null,
+              chartFor(Plot, spec, one, ["trip"]) != null];
+    });
+    expect(got).toEqual([true, false, true, false]);
+  });
+
+  test("the pickers write their choice into the query", async ({page, problems}) => {
+    await open(page, "explore");
+    await page.locator("#explore-question").selectOption("route-minutes");
+    await expect(page.locator("#explore-route")).toBeVisible();
+    await expect(page.locator("#explore-stop")).toBeHidden();
+    const route = await page.locator("#explore-route option").nth(1).getAttribute("value");
+    await page.locator("#explore-route").selectOption(route);
+    await expect(page.locator("#explore-sql")).toHaveValue(new RegExp(`route = '${route}'`));
+    await page.locator("#explore-question").selectOption("stop-by-hour");
+    const stop = await page.locator("#explore-stop option").nth(2).getAttribute("value");
+    await page.locator("#explore-stop").selectOption(stop);
+    await expect(page.locator("#explore-sql")).toHaveValue(new RegExp(`stop_id = '${stop}'`));
+    await expectClean(page, problems);
   });
 });

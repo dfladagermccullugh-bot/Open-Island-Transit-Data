@@ -119,3 +119,14 @@ def test_a_table_that_disagrees_with_the_day_files_stops_the_build(built, site_v
     i = next(i for i, r in enumerate(table) if r[col] == "on_time")
     changed = [*table[:i], [*table[i][:col], "late", *table[i][col + 1 :]], *table[i + 1 :]]
     assert site_views.check_departures(data, files, changed)
+
+
+def test_routes_are_labeled_as_the_site_labels_them(site_views):
+    assert site_views.route_label("7922", {"short_name": "60", "long_name": "Freeland"}) == "60"
+    # The NAS Whidbey shuttles have no number: the short names of lib.js.
+    assert site_views.route_label("9431", {"short_name": "", "long_name": "Naswi Am"}) == "NAS AM"
+    assert site_views.route_label("9432", {"short_name": "", "long_name": "Naswi Pm "}) == "NAS PM"
+    weekend = {"short_name": "", "long_name": "Naswi Wkend"}
+    assert site_views.route_label("9430", weekend) == "NAS Wknd"
+    assert site_views.route_label("1", {"short_name": "", "long_name": "New Loop"}) == "New Loop"
+    assert site_views.route_label("1", {}) == "1"

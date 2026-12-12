@@ -1,0 +1,100 @@
+---
+description: "Ask your own questions of every scheduled timepoint departure: set questions with a query you can edit, run in your own browser."
+pagetitle: "Explore"
+---
+
+{{< include _docs-nav.qmd >}}
+
+::: {.page-head}
+[Data & Docs]{.eyebrow}
+
+# Explore
+
+[Ask your own questions of every scheduled departure.]{.lede}
+:::
+
+Pick a question, then press Run. Each question starts from a query in SQL,
+the language most databases use. You can edit it and run it again. Reset
+brings back the original query.
+
+The query runs in your own browser with DuckDB, an open-source database.
+No server answers it. The first Run downloads the query engine, about
+8.5 MB, and the departures table, about 0.3 MB for each month of data.
+Later runs use the copy already loaded.
+
+```{ojs}
+//| echo: false
+//| output: false
+import {json, count, longDate, emptyNote, guard, routeOrder, routeTitle, plotLabel} from "./lib.js"
+import {explorer} from "./explore.js"
+import {Plot} from "./vendor/plot-0.6.11/plot.js"
+presets = json("explore-presets.json")
+index = json("data/explore/index.json")
+stopIndex = json("data/views/stops/index.json")
+recent = json("data/ontime/recent.json")
+```
+
+::: {.slot-explore}
+```{ojs}
+//| echo: false
+guard(() => {
+  if (presets == null || index == null) return emptyNote("unavailable", "The query page");
+  if (!index.files?.length) return emptyNote("no-days");
+  // The busiest stops first in the picker would hide the rest; by name is
+  // easier to scan. The default is the stop with the most departures.
+  const stops = (stopIndex?.stops ?? [])
+    .map(s => ({stop_id: s.stop_id, departures: s.departures,
+                label: `${s.name} (${(s.routes ?? []).map(r => plotLabel(recent?.routes?.[r] ?? {short_name: r})).join(", ")})`}))
+    .sort((a, b) => a.label.localeCompare(b.label));
+  const busiest = [...stops].sort((a, b) => b.departures - a.departures)[0];
+  if (busiest) stops.unshift(...stops.splice(stops.indexOf(busiest), 1));
+  const routes = Object.entries(recent?.routes ?? {})
+    .map(([id, r]) => ({...r, route_id: id}))
+    .sort(routeOrder)
+    .map(r => ({value: plotLabel(r), label: routeTitle(r)}));
+  return explorer({Plot, presets: presets.presets, index, stops, routes});
+}, "The query page")
+```
+:::
+
+```{ojs}
+//| echo: false
+guard(() => index?.first_service_date
+  ? html`<p class="note">The departures table covers ${count(index.service_days)} service days, ${longDate(index.first_service_date)} through ${longDate(index.last_service_date)}.</p>`
+  : html``, "The table's dates")
+```
+
+## The tables you can query
+
+- **`departures`**: one row per scheduled departure at a timetable stop (a
+  timepoint), every service day. These are the departures the on-time
+  figures count, counted the same way.
+- **`ontime_daily`**: the on-time figures for each day
+  ([`ontime/daily.csv`](codebook.qmd)).
+- **`quality_daily`**: the data-quality figures for each day
+  ([`quality/daily.csv`](codebook.qmd)).
+
+## What each column means
+
+The columns of `departures`:
+
+| Column | What it holds |
+|---|---|
+| `service_date` | The service day, Pacific time |
+| `day_type` | `weekday`, `saturday` or `sunday` |
+| `route` | The route number, or a short name for the NAS Whidbey shuttles |
+| `route_id` | The route's id in the schedule file |
+| `trip_id` | The trip's id in the schedule file |
+| `stop_id` | The stop's id in the schedule file |
+| `stop_name` | The stop's name |
+| `stop_position` | Where the stop falls in its trip: `first`, `middle` or `last` |
+| `scheduled` | The scheduled time, 24-hour clock, Pacific (`HH:MM`) |
+| `hour` | The hour of the scheduled time, 0 to 23 |
+| `result` | `on_time`, `early` or `late` when timed; otherwise the reason it is untimed ([Codebook](codebook.qmd#stop-events)) |
+| `minutes_late` | Minutes from the schedule; negative is early; empty when untimed |
+| `report_source` | Which bus reports timed it ([Codebook](codebook.qmd#stop-events)) |
+
+On time means from 1 minute early to 5 minutes late. At a trip's last stop
+the time is the arrival; everywhere else it is the departure
+([Methods](methods.qmd)). To work with the whole archive, use the files on
+[Download data](data.qmd).

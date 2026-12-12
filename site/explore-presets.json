@@ -1,0 +1,63 @@
+{
+  "about": "The set questions of the Explore page (site/explore.qmd), read by the page and by the browser tests. :stop and :route are filled from the pickers, as quoted text. chart: mark (barX, barY, line or dot), x, y (a column, or for a line a list of columns), and sum: true to add up rows with the same category before drawing.",
+  "presets": [
+    {
+      "id": "stop-by-hour",
+      "title": "Departures at my stop, by hour",
+      "about": "Pick a stop. For each hour of the day: departures scheduled, how many were timed, the share on time and the median minutes late.",
+      "picker": "stop",
+      "sql": "SELECT hour,\n  count(*) AS scheduled,\n  count(minutes_late) AS timed,\n  round(100.0 * count(*) FILTER (WHERE result = 'on_time') / nullif(count(minutes_late), 0), 1) AS on_time_pct,\n  round(median(minutes_late), 1) AS median_minutes_late\nFROM departures\nWHERE stop_id = :stop\nGROUP BY hour\nORDER BY hour",
+      "chart": {"mark": "barY", "x": "hour", "y": "on_time_pct", "xLabel": "Hour of the day", "yLabel": "On time (% of timed)"}
+    },
+    {
+      "id": "late-trips",
+      "title": "Trips most often late",
+      "about": "The last 28 service days. Trips with at least 10 timed departures, ranked by the share of their timed departures more than 5 minutes late.",
+      "sql": "WITH recent AS (\n  SELECT * FROM departures\n  WHERE service_date IN (\n    SELECT DISTINCT service_date FROM departures ORDER BY service_date DESC LIMIT 28)\n)\nSELECT 'Route ' || route || ', ' || min(scheduled) || ' from ' || arg_min(stop_name, scheduled)\n    || CASE WHEN any_value(day_type) = 'weekday' THEN '' ELSE ' (' || any_value(day_type) || ')' END AS trip,\n  count(DISTINCT service_date) AS days,\n  count(minutes_late) AS timed,\n  round(100.0 * count(*) FILTER (WHERE result = 'late') / count(minutes_late), 1) AS late_pct,\n  round(median(minutes_late), 1) AS median_minutes_late\nFROM recent\nGROUP BY route, trip_id\nHAVING count(minutes_late) >= 10\nORDER BY late_pct DESC, timed DESC\nLIMIT 20",
+      "chart": {"mark": "barX", "x": "late_pct", "y": "trip", "xLabel": "Late (% of timed)", "yLabel": null}
+    },
+    {
+      "id": "route-day-type",
+      "title": "On time by route and day type",
+      "about": "Every service day so far. The share of timed departures on time, for each route on weekdays, Saturdays and Sundays.",
+      "sql": "SELECT route, day_type,\n  count(*) AS scheduled,\n  count(minutes_late) AS timed,\n  round(100.0 * count(*) FILTER (WHERE result = 'on_time') / nullif(count(minutes_late), 0), 1) AS on_time_pct\nFROM departures\nGROUP BY route, day_type\nORDER BY route, day_type",
+      "chart": {"mark": "dot", "x": "on_time_pct", "y": "route", "symbol": "day_type", "xLabel": "On time (% of timed)", "yLabel": "Route"}
+    },
+    {
+      "id": "route-minutes",
+      "title": "How late: minutes from the schedule",
+      "about": "Pick a route. Timed departures by whole minutes from the schedule. Departures more than 5 minutes early or 30 minutes late are counted at the ends.",
+      "picker": "route",
+      "sql": "SELECT greatest(-5, least(30, floor(minutes_late)))::INTEGER AS minutes,\n  count(*) AS departures\nFROM departures\nWHERE route = :route AND minutes_late IS NOT NULL\nGROUP BY 1\nORDER BY 1",
+      "chart": {"mark": "barY", "x": "minutes", "y": "departures", "xLabel": "Minutes late (negative: early)", "yLabel": "Departures"}
+    },
+    {
+      "id": "hours",
+      "title": "Hardest hours of the day",
+      "about": "All routes, every service day so far. Hours ranked by the share of timed departures on time, worst first.",
+      "sql": "SELECT hour,\n  count(*) AS scheduled,\n  count(minutes_late) AS timed,\n  round(100.0 * count(*) FILTER (WHERE result = 'on_time') / nullif(count(minutes_late), 0), 1) AS on_time_pct,\n  round(median(minutes_late), 1) AS median_minutes_late\nFROM departures\nGROUP BY hour\nORDER BY on_time_pct",
+      "chart": {"mark": "barY", "x": "hour", "y": "on_time_pct", "xLabel": "Hour of the day", "yLabel": "On time (% of timed)"}
+    },
+    {
+      "id": "day-by-day",
+      "title": "Day by day",
+      "about": "Each service day: the share of timed departures on time, the share of scheduled departures timed, and the share of scheduled trips seen in the feed. From the two daily tables.",
+      "sql": "SELECT o.service_date,\n  round(100 * o.on_time_share_of_observed, 1) AS on_time_pct,\n  round(100 * o.observed_share, 1) AS timed_pct,\n  round(100 * q.trip_coverage, 1) AS trips_seen_pct\nFROM ontime_daily o\nJOIN quality_daily q USING (service_date)\nWHERE o.service_expected\nORDER BY o.service_date",
+      "chart": {"mark": "line", "x": "service_date", "y": ["on_time_pct", "timed_pct"], "xLabel": null, "yLabel": "Percent"}
+    },
+    {
+      "id": "untimed",
+      "title": "Why departures go untimed",
+      "about": "Departures with no time, by route and by the reason. The Codebook lists each reason.",
+      "sql": "SELECT route, result AS reason,\n  count(*) AS departures\nFROM departures\nWHERE minutes_late IS NULL\nGROUP BY route, result\nORDER BY departures DESC",
+      "chart": {"mark": "barX", "x": "departures", "y": "reason", "sum": true, "xLabel": "Untimed departures", "yLabel": null}
+    },
+    {
+      "id": "early",
+      "title": "Where buses leave early",
+      "about": "Stops with the most departures more than 1 minute before the timetable. Island Transit says buses may not leave a timepoint early and sends such cases to Operations.",
+      "sql": "SELECT stop_name || ' (route ' || route || ')' AS stop,\n  count(*) FILTER (WHERE result = 'early') AS early,\n  count(minutes_late) AS timed,\n  round(100.0 * count(*) FILTER (WHERE result = 'early') / nullif(count(minutes_late), 0), 1) AS early_pct\nFROM departures\nGROUP BY stop_name, route\nHAVING count(*) FILTER (WHERE result = 'early') > 0\nORDER BY early DESC, early_pct DESC\nLIMIT 20",
+      "chart": {"mark": "barX", "x": "early", "y": "stop", "xLabel": "Early departures", "yLabel": null}
+    }
+  ]
+}

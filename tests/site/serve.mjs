@@ -14,7 +14,7 @@ const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
   ".json": "application/json", ".csv": "text/csv", ".svg": "image/svg+xml",
   ".png": "image/png", ".xml": "application/xml", ".txt": "text/plain",
-  ".woff": "font/woff", ".woff2": "font/woff2",
+  ".woff": "font/woff", ".woff2": "font/woff2", ".wasm": "application/wasm",
 };
 
 function send(res, status, file) {

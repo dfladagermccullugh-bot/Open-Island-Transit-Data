@@ -7,7 +7,7 @@ const out = process.env.SHOTS;
 const VIEWS = [
   ["index", ""], ["routes", ""], ["routes", "#60"], ["ontime", ""], ["quality", ""],
   ["data", ""], ["methods", ""], ["codebook", ""], ["glossary", ""], ["limits", ""], ["compare", ""], ["stops", ""], ["replay", ""],
-  ["predictions", ""],
+  ["predictions", ""], ["explore", ""],
 ];
 
 test.skip(!out, "set SHOTS=<folder> to take pictures");
