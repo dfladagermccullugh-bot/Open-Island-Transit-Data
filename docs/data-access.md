@@ -60,84 +60,33 @@ answer, and record answers in `docs/decisions.md` first.
 | December 10, 2026, 02:17 UTC (sent at Davin's request, in his thread) | `schultz@islandtransit.org`, Selene Muldowney-Stratton in copy | Which day has no service when a holiday falls on a weekend (the website says "the holidays or the days of observance"): July 5, December 24 and December 31, 2027, for July 4, December 25, 2027 and January 1, 2028 | December 10, 2026, 02:54 UTC (Nathan Schultz): no service only on the holiday itself, never on a weekday in its place; he listed the same six holidays |
 | December 11, 2026, 01:45 UTC (sent at Davin's request, in his thread) | `schultz@islandtransit.org`, Selene Muldowney-Stratton in copy | Thanks for the holiday answer and the detour dates; five one-line questions: may a bus leave a timepoint early at some stops (NAS Whidbey shuttles, Route 60 at Clinton Park & Ride before the ferry); where buses wait at Harbor Station and the Clinton and Coupeville ferry terminals; Route 60 on Maxwelton Rd near Castle Park and the "st" mark at Clinton Park & Ride; whether canceled or missed trips are posted in the rider alerts, naming the trip or the route; whether on-request stop requests are logged | December 11, 2026, 14:39 UTC (Nathan Schultz): buses may not leave a timepoint early, and the cases we saw go to Operations for correction; Harbor Station has six bus slips, and at the Clinton ferry buses wait along about 400 feet (about 120 meters) of bus lane; Route 60 uses the same stretch of Maxwelton Rd both ways; no "st" mark is known (the guide marks some Clinton P&R times "H": those trips skip Humphrey Rd P&R); canceled trips and missed parts of trips are posted as rider alerts by route, with the start time when needed; dispatch records on-request requests (`docs/decisions.md`, December 11) |
 
-Asked on December 2, 2026: a few days of Island Transit's own vehicle
-location or departure records, to check our times against theirs. That is
-still the single most useful thing they could give. Nathan Schultz did not
-answer it in writing; asked again by email on December 4.
+## Where things stand (December 12, 2026)
 
-## Follow-up with Nathan Schultz (by email, not a call)
+- **Island Transit's own records** (canceled and missed trips, on-time
+  reports, CAD/AVL timepoint departures for November 19 to 25, the written
+  on-time definition) come only through the public records request of
+  December 7 (Public Records Officer, Jeanie Hines,
+  `publicrecords@islandtransit.org`). Records or a status report are due by
+  December 22, 2026. These are still the most useful thing Island Transit
+  can give: they would let us check our times against theirs.
+- **General questions** go to Nathan Schultz (Associate Transit Planner),
+  by email, not by phone (Davin, December 4: answers stay on record). Every
+  question sent to him so far is answered (table above).
+- **Passio:** no more email for now (Davin, December 2). Their partial
+  answers are in the table above.
 
-Nathan Schultz (Associate Transit Planner, 360-678-9547) asked on December
-3, 2026 for a call, or a few times that suit, before he checks the 36
-trips. Davin chose email instead (December 4), so every answer is on record.
-The email of December 4 asked items 1 to 4 below. Items 1, 2 and 5 went to
-the public records request (December 7); 3 and 4 were answered on December
-8 and 9. Items 6 and 7 were asked on December 11, with two questions from
-the first-stop check (early departures, layover places). The full list, as prepared for the
-call:
+## Questions to ask next (not sent)
 
-1. The 36 trips (`trips-with-no-locations-2026-11-19-to-27.csv`): what we
-   need is whether each ran, from dispatch's log of canceled and missed
-   trips.
-2. Their own records: a few days of vehicle locations or departure times
-   (for example November 19 to 25), and whether their on-time figures for
-   the same days can be compared with ours (he offered).
-3. Route 9: over 13 service days through December 2, only 29 of 93
-   departures at Barrington Dr at Post Office and 28 of 93 at SE Ireland
-   St were timed, against 73 or 74 of 93 at every other route 9
-   timepoint (printed as regular timepoints at :40 and :41; buses mostly
-   return from Erie St at Walmart along the start of the route). He says
-   route 9 follows its published path.
-4. Their on-time method, so the figures can be compared: departure or
-   arrival, which stops, how they treat trips with no AVL data and
-   canceled trips, and by route and day or by month.
-5. November 30 and December 1: 17 and 14 trips sent nothing under their
-   own id (64 over the 9 days November 19 to 27). Were trips canceled
-   those days?
-6. Route 60: our data agree that buses serve South Whidbey High School on
-   every trip (282 of 283 and 274 of 275 tracked trips). Only the route
-   shape is in question: it runs down Maxwelton Rd twice near Castle Park.
-   Also what the `st` mark on the first four Clinton Park & Ride times
-   means.
-7. Whether on-request calls are logged, and whether the public feed shows
-   anything for a Not in Service run. The feed's alert channel has been
-   empty since November 19, so cancellations never reach it. Since December
-   3 we archive Island Transit's own rider alerts (Simplify Transit): is
-   every canceled or missed trip posted there, and does an alert name the
-   trip, or only the route? Their first alerts were three holiday-parade
-   detours on routes 1 and 60, naming routes only.
-
-Island Transit chose the formal route on December 7: its own records
-(canceled and missed trips, CAD/AVL, on-time reports) come only through a
-request under Washington's Public Records Act (RCW 42.56) to the Public
-Records Officer, Jeanie Hines (`publicrecords@islandtransit.org`,
-360-678-7771; form and policy on islandtransit.org, "Public Records
-Requests"). The policy promises a first response within five business days;
-copies carry fees from a published schedule, so the request asks for an
-estimate first. Items 3 and 4 of the list above (their on-time method,
-route 9) are general questions and stay with Nathan. Davin sent the
-request and a reply to Selene on December 7 at 20:03 UTC.
-
-Answers of December 8: Nathan Schultz answered items 3 and 4. Island
-Transit measures on-time at arrival at main timepoints (we measure the
-departure), and route 9 serves both Oak Harbor stops on every trip; a
-construction detour on Barrington Dr caused the misses. The Public Records
-Officer acknowledged the request and expects records or a status report by
-December 22, 2026. Items 1 and 2 wait for those records.
-
-Answers of December 9: Nathan Schultz wrote that, to his best
-understanding, trips with no AVL data are left out of their on-time
-figure, as untimed departures are left out of ours. He gave the detour's
-dates as November 16 to 23. Our data show buses off both stops through
-November 27, so a one-line follow-up, sent the same evening, asked whether the detour
-ran through November 27. He answered within the hour: it did. The detour
-ran from November 16 through November 27, 2026.
-
-Answer of December 10: Nathan Schultz wrote that service stops only on the
-day of the holiday itself: New Year's Day, Memorial Day, Labor Day,
-Thanksgiving Day, Christmas Day and the Fourth of July. No weekday is taken
-off in place of a holiday that falls on a weekend, so
-`reference/no-service-days.csv` needs no extra rows.
+1. **Passenger counter** (for Nathan Schultz, January, if Davin agrees):
+   how does the passenger counter work on the small buses, and does it
+   count riders getting off at request stops? On Davin's ride of
+   December 11 it missed two riders leaving at the Langley Motel, and the
+   feed read "few seats" on an empty bus for 22 minutes
+   (`docs/field-check.md`). Until this is answered, no crowding figure is
+   published (`docs/decisions.md`, December 12).
+2. **On-request log:** dispatch records requests for on-request stops
+   (Nathan Schultz, December 11). A records request for those logs could
+   settle the departures we leave out as on request. Not planned yet.
 
 ## Davin's own observations
 

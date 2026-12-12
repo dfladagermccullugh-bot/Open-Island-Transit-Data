@@ -10,8 +10,7 @@ change from the previous 28 days (the home page shows it once 56 service
 days exist); weekdays and weekends apart (the Routes page and
 `current.by_day_type` in the period files); the heatmap of hour of day by
 day of week (Trends); the median delay for each route and each stop (Routes
-and Stops). Occupancy on route pages is now session 5 of
-`docs/plan-2026-12-10.md`.
+and Stops). Crowding was session 5 of `docs/plan-2026-12-10.md`; it is held (row below).
 
 | Idea from the mockups | What it would need |
 |---|---|
@@ -24,3 +23,4 @@ and Stops). Occupancy on route pages is now session 5 of
 | Ferry connections tab | The deferred ferry checks (WSDOT sailings) |
 | A reason for a bad day ("rain, traffic") | An outside source such as weather or incident records |
 | "Major timing point" labels for stops | A rule for which stops are major, from the printed timetables |
+| Crowding by route and hour | A crowding level that follows riders getting off as well as on; Island Transit's answer on the passenger counter (`docs/decisions.md`, December 12, 2026) |
