@@ -1,0 +1,34 @@
+{
+ "version": 1,
+ "repo": "dfladagermccullugh-bot/Open-Island-Transit-Data",
+ "days": {
+  "2026-11-30": {
+   "month": "2026-11",
+   "release_tag": "parsed-2026-11",
+   "tides": "v1.0",
+   "made_by": "monthly/0.4.0",
+   "inputs_digest": "<sha256>",
+   "note": "Arrival and departure times are inferred from the bus positions in Island Transit's public GTFS-Realtime feed by Open Island Transit Data (https://islandtransitdata.org/methods.html). They are not Island Transit's AVL records.",
+   "files": [
+    {
+     "name": "tides-stop-visits-2026-11-30.csv.gz",
+     "bytes": 0,
+     "sha256": "<sha256>",
+     "rows": 32
+    },
+    {
+     "name": "tides-trips-performed-2026-11-30.csv.gz",
+     "bytes": 0,
+     "sha256": "<sha256>",
+     "rows": 7
+    },
+    {
+     "name": "tides-vehicle-locations-2026-11-30.csv.gz",
+     "bytes": 0,
+     "sha256": "<sha256>",
+     "rows": 388
+    }
+   ]
+  }
+ }
+}

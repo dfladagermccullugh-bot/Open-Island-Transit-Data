@@ -249,14 +249,16 @@
    "hash": "14b911f3e06d728d0019c801becf6f7fd05ae7cd258026b10c6df3e2b9f83b3b"
   },
   "monthly": {
-   "version": "monthly/0.3.0",
+   "version": "monthly/0.4.0",
    "constant": "pipeline/monthly.py::REPORT_VERSION",
    "sources": [
     "pipeline/monthly.py",
     "pipeline/stats.py",
+    "pipeline/tides.py",
+    "reference/tides/v1.0/",
     "constraints.txt"
    ],
-   "hash": "85e8bd440cc5b872770d0b1f0c99252a84b7d08a52a011249ac056c011cfe37c"
+   "hash": "7dd985606a4b08c71cd8a963a6d6c832b8af936f00fa881dd3e21eca6f427b8d"
   },
   "format": {
    "version": "format/0.2.0",
@@ -275,7 +277,7 @@
     "pipeline/datapackage.py",
     "constraints.txt"
    ],
-   "hash": "377796c70221eb86e53641f067afab6678e4990e1ce15dc01a8bca3547ebe20d"
+   "hash": "3594cd5fc5f88d12b1767f65c7247a6c674402edefd4e3456932d31a64366f02"
   },
   "periods": {
    "version": "periods/0.7.0",

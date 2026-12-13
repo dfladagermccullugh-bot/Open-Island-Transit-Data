@@ -1674,6 +1674,58 @@ Each Release also gets a `SHA256SUMS-<release>.txt` file. It lists
 `<sha256>  <file name>` for every file that the manifests record in that
 release, in the format that `sha256sum -c` can check.
 
+## TIDES files
+
+Since `monthly/0.4.0`, each closed month is also published in the
+[TIDES](https://tides-transit.org) format (version 1.0), a standard for
+what transit vehicles did. Three gzipped CSV files go to the month's
+`parsed-YYYY-MM` Release, named for the month's last day:
+
+| File | One row is | Made from |
+|---|---|---|
+| `tides-stop-visits-YYYY-MM-DD.csv.gz` | One scheduled stop of one scheduled trip | Stop events |
+| `tides-trips-performed-YYYY-MM-DD.csv.gz` | One scheduled trip that a bus was followed on | Trip tracks and stop events |
+| `tides-vehicle-locations-YYYY-MM-DD.csv.gz` | One bus report | Parsed vehicles |
+
+Each file has every column of its TIDES table, in the TIDES order. Columns
+the feed cannot fill are empty. The schemas are kept in
+`reference/tides/v1.0/`, and `datapackage.json` lists each table with its
+TIDES schema.
+
+Every arrival and departure time is **inferred from bus positions** by our
+pipeline (Methods, section 3). None is an Island Transit record.
+
+How our fields map to TIDES:
+
+- `trip_id_performed` and `trip_id_scheduled` are the scheduled trip id.
+  A bus followed across trip ids (Methods) still counts as one trip.
+- `vehicle_id` is our bus key (`vehicle_key`).
+- `trip_stop_sequence` counts the trip's scheduled stops from 1;
+  `scheduled_stop_sequence` is the schedule file's `stop_sequence`.
+- `timepoint` is true at the timepoints printed in Island Transit's
+  timetables.
+- `schedule_relationship` in `stop_visits`:
+  - `Scheduled`: timed. The departure has a time (the arrival, at a trip's
+    last stop).
+  - `Missing`: untimed. The stop event's status says why.
+  - `Skipped`: excluded and reported separately. The trip was marked
+    canceled by the feed, or the stop is an on-request stop that the bus did
+    not come near.
+- In `trips_performed`, `actual_trip_start` is the departure from the first
+  stop, and `actual_trip_end` is the arrival at the last stop.
+- In `vehicle_locations`, `location_ping_id` is the bus key and the
+  report's own time (`v1@2026-11-24T18:00:00Z`). A report seen in several
+  fetches is one row. `trip_id_scheduled` and `scheduled_stop_sequence` are
+  as the feed sent them.
+
+Stops scheduled before collection began (November 19, 2026, 21:24:40 UTC)
+and days without service have no rows, as in the on-time counts. So, for
+each day, the timepoint rows that are not `Skipped` match `scheduled` in
+`ontime/days/<date>.json`, and the `Scheduled` ones match `observed`.
+
+`manifest/tides.json` lists the files of each month, keyed by the month's
+last day, with their size, SHA-256 and row count.
+
 ## `manifest/raw.json`
 
 | Field | Meaning |

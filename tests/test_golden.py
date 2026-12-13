@@ -176,3 +176,48 @@ def test_frictionless_finds_the_package_valid(tmp_path, replay):
     assert "package valid" in out.stdout
     assert "vehicles: newest local day 2026-11-26" in out.stdout
     assert "descriptor: valid" in out.stdout
+
+
+def test_tides_files_match_the_on_time_counts_and_the_tides_schemas(tmp_path, replay):
+    """monthly/0.4.0: November is closed on the fixed clock, so its TIDES
+    files are written. Per day, the timepoint stop visits not Skipped are the
+    day's scheduled departures and those with a time are the timed ones; with
+    Frictionless installed, every file validates against the pinned schemas."""
+    import csv
+    import gzip
+
+    from pipeline import tides
+
+    root = tmp_path / "world"
+    assert replay(root) == 0
+    data = root / "data-branch"
+    manifest = json.loads((data / "manifest" / "tides.json").read_text())
+    entry = manifest["days"]["2026-11-30"]
+    assert entry["release_tag"] == "parsed-2026-11" and entry["tides"] == "v1.0"
+    files = {f["name"]: f for f in entry["files"]}
+    folder = root / "releases" / "parsed-2026-11"
+    visits = folder / "tides-stop-visits-2026-11-30.csv.gz"
+    assert set(files) == {tides.file_name(t, "2026-11-30") for t in tides.TABLES}
+    for table in tides.TABLES:
+        assert tides.problems(folder / tides.file_name(table, "2026-11-30"), table) == []
+    with gzip.open(visits, "rt", encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    for day in sorted({r["service_date"] for r in rows}):
+        day_file = json.loads((data / "ontime" / "days" / f"{day}.json").read_text())
+        mine = [r for r in rows if r["service_date"] == day and r["timepoint"] == "true"]
+        counted = [r for r in mine if r["schedule_relationship"] != "Skipped"]
+        timed = [r for r in counted if r["schedule_relationship"] == "Scheduled"]
+        assert (len(counted), len(timed)) == (day_file["scheduled"], day_file["observed"]), day
+    report = json.loads((data / "reports" / "2026-11.json").read_text())
+    assert {f["name"] for f in report["tides"]["files"]} == set(files)
+    sums = (folder / "SHA256SUMS-parsed-2026-11.txt").read_text()
+    assert all(name in sums for name in files)
+    frictionless = pytest.importorskip("frictionless")
+    for table in tides.TABLES:
+        name = tides.file_name(table, "2026-11-30")
+        spec = tides.schema(table)
+        result = frictionless.validate(
+            {"name": table.replace("_", "-"), "path": name, "schema": spec},
+            basepath=str(folder),
+        )
+        assert result.valid, result.flatten(["rowNumber", "fieldName", "type", "note"])[:5]

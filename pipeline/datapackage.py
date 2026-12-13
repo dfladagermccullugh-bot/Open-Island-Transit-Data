@@ -47,6 +47,7 @@ from typing import Any
 
 import pyarrow as pa
 
+from pipeline import tides
 from pipeline.agency_alerts import SPEC as AGENCY_ALERTS
 from pipeline.archive.agency_alerts import SCHEMA as AGENCY_ALERTS_RAW
 from pipeline.archive.build import FETCH_LOG_COLUMNS, RAW_SCHEMA
@@ -385,6 +386,7 @@ def schema(table: Table, book: dict[str, dict[str, str]]) -> dict[str, Any]:
 
 
 MEDIA = {"csv": "text/csv", "parquet": "application/vnd.apache.parquet"}
+TIDES_TABLES = tides.TABLES
 LICENSE = {
     "name": "CC-BY-4.0",
     "title": "Creative Commons Attribution 4.0 International",
@@ -394,6 +396,45 @@ RAW_NOTE = (
     "The raw responses are republished as received from the feeds; no rights are claimed in "
     "them (LICENSE-DATA.md)."
 )
+
+
+TIDES_ROWS = {
+    "stop_visits": "one scheduled stop of one scheduled trip in the month, timed or not",
+    "trips_performed": "one scheduled trip in the month that a bus was followed on",
+    "vehicle_locations": "one bus report in the month",
+}
+
+
+def tides_entry(
+    table: str, repo: str, by_table: dict[str, list[str]], listed: bool
+) -> dict[str, Any] | None:
+    """A TIDES table of the closed months (``pipeline/tides.py``), with the
+    TIDES schema itself. With ``listed`` (a data branch was given), None
+    until a month's file exists, as for the daily tables."""
+    name = f"tides-{table.replace('_', '-')}"
+    paths = by_table.get(name)
+    if listed and not paths:
+        return None
+    out: dict[str, Any] = {
+        "name": name,
+        "title": f"TIDES {table.replace('_', ' ')}",
+        "description": f"One row is {TIDES_ROWS[table]}. {tides.NOTE} "
+        f"TIDES {tides.TIDES_TAG}, one file per closed month.",
+    }
+    if paths:
+        out["path"] = paths
+    out |= {
+        "release": "parsed-YYYY-MM",
+        "urlPattern": f"https://github.com/{repo}/releases/download/parsed-YYYY-MM/"
+        f"{name}-YYYY-MM-DD.csv-<sha8>.gz",
+        "format": "csv",
+        "compression": "gz",
+        "mediatype": "text/csv",
+        "encoding": "utf-8",
+        "dialect": {"delimiter": ",", "header": True},
+        "schema": tides.schema(table),
+    }
+    return out
 
 
 def stage_versions(lock: Path = VERSIONS_LOCK) -> dict[str, str]:
@@ -476,6 +517,7 @@ def build(
 
     resources = [entry(t) for t in tables()]
     resources += [entry(t, versioned=True) for t in versioned_tables()]
+    resources += [tides_entry(t, repo, by_table, data is not None) for t in TIDES_TABLES]
     package: dict[str, Any] = {
         "profile": "data-package",
         "name": "open-island-transit-data",
@@ -537,7 +579,7 @@ def table_of(name: str) -> str:
     """The kind of table a Release file holds, from its name:
     ``vehicles-2026-11-20.parquet`` is ``vehicles``, and
     ``static-2026-11-20-passio-3.zip`` is ``static-passio``."""
-    stem = _DATED.sub("", name.rsplit(".", 1)[0])
+    stem = _DATED.sub("", name.split(".", 1)[0])  # tides-...-YYYY-MM-DD.csv.gz too
     return re.sub(r"-\d+$", "", stem)
 
 

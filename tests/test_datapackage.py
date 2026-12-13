@@ -69,7 +69,8 @@ def test_it_is_a_data_package_other_tools_can_read():
     with (GOLDEN / "files.csv").open(encoding="utf-8") as f:
         index = list(csv.DictReader(f))
     for resource in package["resources"]:
-        assert resource["schema"]["fields"] and resource["schema"]["missingValues"] == [""]
+        # TIDES's own schemas also read "NA" and "NaN" as missing.
+        assert resource["schema"]["fields"] and "" in resource["schema"]["missingValues"]
         assert resource["description"].startswith("One row is ")
         assert "oneRowIs" not in resource
         versioned = resource["name"].startswith(("timepoints", "crosswalk"))

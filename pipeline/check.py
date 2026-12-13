@@ -53,7 +53,7 @@ def check(data: Path, assets: Assets) -> tuple[list[str], dict[str, int]]:
     manifests = {m: _load(data / "manifest" / f"{m}.json") for m in RELEASE_MANIFESTS}
     days: set[str] = set()
     for name, manifest in manifests.items():
-        for day, entry in manifest["days"].items():
+        for day, entry in (manifest or {}).get("days", {}).items():
             days.add(day)
             tag = entry.get("release_tag")
             if not tag:

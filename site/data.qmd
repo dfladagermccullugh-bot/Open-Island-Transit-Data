@@ -82,10 +82,11 @@ guard(() => {
   const kind = t => t.name === "raw" || t.name === "fetch-log" ? "raw" : t.format;
   const card = t => {
     const fields = t.schema?.fields ?? [];
+    const monthly = t.name.startsWith("tides-");
     const last = t.kind === "daily" ? latest(t.name) : null;
     const href = t.kind === "daily" ? last?.url : `${DATA_RAW_URL}/${t.path}`;
-    const when = t.kind === "daily" ? "One file per day, added nightly" : "Updated nightly";
-    const size = last?.bytes ? ` · ${fileSize(+last.bytes)} for ${longDate(last.service_date)}` : "";
+    const when = monthly ? "One file per closed month" : t.kind === "daily" ? "One file per day, added nightly" : "Updated nightly";
+    const size = last?.bytes ? ` · ${fileSize(+last.bytes)} for ${monthly ? "the month through " : ""}${longDate(last.service_date)}` : "";
     // Where the table lives, which the separate list of tables used to say
     // (Neon's review, December 2: every table was listed three times).
     const where = t.kind === "branch"
@@ -99,7 +100,7 @@ guard(() => {
         h("p", {class: "col-chips", "aria-label": `${fields.length} columns`},
           ...fields.slice(0, 7).map(f => h("code", {}, f.name)),
           fields.length > 7 ? h("span", {class: "note"}, `and ${fields.length - 7} more`) : "")),
-      href ? h("a", {class: "btn-link", href}, t.kind === "daily" ? "Latest day" : "Download") : "");
+      href ? h("a", {class: "btn-link", href}, monthly ? "Latest month" : t.kind === "daily" ? "Latest day" : "Download") : "");
   };
   const list = h("ul", {class: "catalog-list"}, ...all.map(card));
   const shown = h("span", {class: "score-count", role: "status"}, `${all.length} tables`);

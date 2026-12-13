@@ -119,7 +119,7 @@ def load_json(path: Path, default: Any = None) -> Any:
 # The manifests that record files in the Releases, by file name under
 # ``manifest/``. ``agency-alerts`` (December 4, 2026): Island Transit's rider
 # alerts, parsed (``pipeline.agency_alerts``).
-RELEASE_MANIFESTS = ("raw", "parsed", "events", "agency-alerts")
+RELEASE_MANIFESTS = ("raw", "parsed", "events", "agency-alerts", "tides")
 
 
 def empty_manifest() -> Manifest:

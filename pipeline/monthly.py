@@ -32,12 +32,12 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from pipeline import release
+from pipeline import release, tides
 from pipeline.common import RELEASE_MANIFESTS, asset_of, code_sha, load_json, stamp, utcnow
 from pipeline.config import PACIFIC, REPO
 from pipeline.stats import share
 
-REPORT_VERSION = "monthly/0.3.0"
+REPORT_VERSION = "monthly/0.4.0"  # 0.4.0: TIDES files for each closed month
 GRACE_DAYS = 7
 FEEDS = ("vehiclePositions", "tripUpdates", "serviceAlerts")
 ONTIME_COUNTS = ("scheduled", "observed", "on_time", "early", "late")
@@ -375,6 +375,7 @@ def build(data: Path, month: str, today: date | None = None) -> dict[str, Any]:
         "ontime": ontime_out,
         "daily_headline": headline,
         "releases": releases,
+        "tides": _tides(data, days[-1].isoformat()),
         "versions": {
             "collector": sorted(versions),
             "tables": _versions(manifests["parsed"], "tables_version"),
@@ -383,6 +384,16 @@ def build(data: Path, month: str, today: date | None = None) -> dict[str, Any]:
             "ontime": _versions(ontime_all, "ontime_version"),
         },
     }
+
+
+def _tides(data: Path, month_end: str) -> dict[str, Any] | None:
+    """The month's TIDES files (``pipeline/tides.py``), as their manifest lists them."""
+    entry = ((_load(data / "manifest" / "tides.json") or {}).get("days") or {}).get(month_end)
+    if not entry:
+        return None
+    return {"tides": entry["tides"], "release_tag": entry["release_tag"], "note": entry["note"],
+            "files": [{k: f[k] for k in ("name", "rows", "bytes", "sha256")}
+                      for f in entry["files"]]}  # fmt: skip
 
 
 def _pct(x: float | None, digits: int = 1) -> str:
@@ -471,6 +482,12 @@ def markdown(r: dict[str, Any]) -> str:
               "|---|---:|---:|---|"]  # fmt: skip
     for tag, x in r["releases"].items():
         lines.append(f"| {tag} | {x['files']} | {x['bytes'] / 1e6:.1f} | `{x['checksums_file']}` |")
+    t = r.get("tides")
+    if t:
+        lines += ["", "## TIDES files", "",
+                  f"The month in the TIDES format ({t['tides']}), in `{t['release_tag']}`. "
+                  + t["note"], "", "| File | Rows |", "|---|---:|"]  # fmt: skip
+        lines += [f"| `{f['name']}` | {f['rows']:,} |" for f in t["files"]]
     v = r["versions"]
     lines += [
         "",
@@ -556,6 +573,15 @@ def main() -> int:
     failed = 0
     out = args.data / "reports"
     for month in closed_months(args.data, today):
+        # The TIDES files first, so that the report and its checksums list them.
+        try:
+            month_end = month_days(month)[-1].isoformat()
+            if tides.update(args.data, month, month_end, REPORT_VERSION, args.repo,
+                            args.work / "tides" / month, publish=args.release):  # fmt: skip
+                print(f"{month}: TIDES files written")
+        except Exception as exc:  # the report still goes out; the next run retries
+            print(f"{month}: TIDES files failed: {exc}")
+            failed = 1
         old = _load(out / f"{month}.json")
         if old and old.get("inputs_digest") == inputs_digest(args.data, month):
             continue

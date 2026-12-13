@@ -35,6 +35,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 WORK = ".validate"
+LIMIT_ROWS = 200_000
 
 
 def newest_local(data: Path, table: str, folders: list[Path]) -> tuple[str, Path] | None:
@@ -116,7 +117,9 @@ def main() -> int:
         for rel, src in copies.items():
             shutil.copyfile(src, args.data / rel)
         target.write_text(json.dumps(descriptor), encoding="utf-8")
-        report = validate(str(target.name), basepath=str(args.data))
+        # A month's TIDES vehicle locations hold about a million rows; the
+        # first LIMIT_ROWS of each table are enough to check its columns.
+        report = validate(str(target.name), basepath=str(args.data), limit_rows=LIMIT_ROWS)
     finally:
         shutil.rmtree(work, ignore_errors=True)
         target.unlink(missing_ok=True)
