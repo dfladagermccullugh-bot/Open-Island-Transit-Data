@@ -1,9 +1,9 @@
 {
- "report_version": "monthly/0.3.0",
+ "report_version": "monthly/0.4.0",
  "month": "2026-11",
- "computed_at": "2026-12-11T01:08:07+00:00",
- "code_sha": "bf18cbee249e51219be16eea449de84759d00265",
- "inputs_digest": "97e938419e0ee952ca3bd19dc7eec2efc4ec28a73163e4db4b481f32db2880e1",
+ "computed_at": "2026-12-13T02:31:13+00:00",
+ "code_sha": "008432aee53b586a51337b004e776621c91a9bb2",
+ "inputs_digest": "64490966a7553cacae8444fd299e09af686f594d30fc3eaec344eb1ac0188990",
  "period": {
   "days_in_month": 30,
   "first_service_date": "2026-11-19",
@@ -659,11 +659,11 @@
  },
  "releases": {
   "parsed-2026-11": {
-   "files": 72,
-   "bytes": 24552451,
+   "files": 75,
+   "bytes": 34432119,
    "checksums_file": "SHA256SUMS-parsed-2026-11.txt",
-   "checksums_bytes": 7620,
-   "checksums_sha256": "c9fce38014831d87cc631cb6d72a5cda65fb8222d30e7000698619bdf26431bd"
+   "checksums_bytes": 7963,
+   "checksums_sha256": "d4c758160c4238a7e60adc859d2c557ef82587eabaaca0730530950f3e90c4c8"
   },
   "raw-2026-11": {
    "files": 52,
@@ -672,6 +672,31 @@
    "checksums_bytes": 4904,
    "checksums_sha256": "c68e0e49b410908b695f8405fff052947f5c46a79a40dd01b1e719efd945f81c"
   }
+ },
+ "tides": {
+  "tides": "v1.0",
+  "release_tag": "parsed-2026-11",
+  "note": "Arrival and departure times are inferred from the bus positions in Island Transit's public GTFS-Realtime feed by Open Island Transit Data (https://islandtransitdata.org/methods.html). They are not Island Transit's AVL records.",
+  "files": [
+   {
+    "name": "tides-stop-visits-2026-11-30.csv.gz",
+    "rows": 86100,
+    "bytes": 1993453,
+    "sha256": "5d13c97407768f74539ae4e76432f8e589aa154b966ed73c41ac022a6ef203e7"
+   },
+   {
+    "name": "tides-trips-performed-2026-11-30.csv.gz",
+    "rows": 2824,
+    "bytes": 81239,
+    "sha256": "641bc0cb98a263d881227f15134c29dcebb648c259a04e10f6d92447947ddea5"
+   },
+   {
+    "name": "tides-vehicle-locations-2026-11-30.csv.gz",
+    "rows": 388562,
+    "bytes": 7804976,
+    "sha256": "e9813c0e3b4bc6f97f2f75ba339c6fb938178de907912d0dba127cf3a7728290"
+   }
+  ]
  },
  "versions": {
   "collector": [
