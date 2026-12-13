@@ -154,6 +154,13 @@ class World:
             )
         return rows
 
+    def when_at(self, d: float) -> float:
+        """When the bus first reached ``d`` meters along the line."""
+        for (t0, d0), (t1, d1) in pairwise(self.motion):
+            if d0 < d <= d1:
+                return t0 + (t1 - t0) * (d - d0) / (d1 - d0)
+        return self.motion[0][0] if d <= self.motion[0][1] else self.motion[-1][0]
+
     def along_at(self, t: float) -> float:
         """Where the bus really was at time ``t``, meters along the line."""
         pts = self.motion

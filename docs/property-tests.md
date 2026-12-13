@@ -110,6 +110,7 @@ properties in `tests/properties/test_tracks.py`:
 | A stop passed during a silence longer than `MAX_GAP_S` is never timed | `tracks-gap` |
 | With no silence every middle stop is timed, also across a relay that the rule joins | `tracks-relay` |
 | Departures are timed in stop order | |
+| The first stop's departure and the last stop's arrival are within one report interval plus 5 seconds of the truth (no bays yet) | |
 | Bug 12 and bug 13 (rows above) | `12`, `13` |
 
 What the generator found on its first runs: nothing wrong in the pipeline.
@@ -118,7 +119,7 @@ silence or on a relay that the rule does not join (the two buses' reports
 more than 5 minutes or 300 m apart), and every timed one was within 13
 seconds of the truth.
 
-Not covered yet: first and last stops (the terminal circle and bays), loop
+Not covered yet: buses waiting in bays off the route (the terminal circle, bug 41), loop
 routes, trip ids that change early (bug 1), and several trips on one bus.
 
 ## Rules of the on-time definition, guarded the same way

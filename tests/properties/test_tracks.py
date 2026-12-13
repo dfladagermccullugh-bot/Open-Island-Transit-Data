@@ -13,6 +13,8 @@ bus tracks"):
 - with no silence, every middle stop is timed, also when a second bus took
   over the trip (a relay the rule joins);
 - departures are timed in stop order;
+- the first stop's departure and the last stop's arrival are within one
+  report interval (plus noise) of the truth;
 - a stop too far from the route is left unplaced with no time, and the other
   stops keep theirs (bug 12);
 - a trip whose schedule names a missing stop does not stop the day (bug 13).
@@ -27,7 +29,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from pipeline.events.continuity import RELAY_M, RELAY_S
-from pipeline.events.infer import MAX_GAP_S, infer_day
+from pipeline.events.infer import MAX_GAP_S, STOP_RADIUS_M, infer_day
 from pipeline.gtfs.zipread import read_zip
 from tests.helpers.tracks import DAY, ORIGIN, World, worlds
 
@@ -84,6 +86,18 @@ def test_at_a_steady_speed_the_departure_is_interpolated_within_gps_noise(w):
         e = by[("T1", f"S{i}")]
         if e["departure_status"] == "observed":
             assert abs(seconds(e) - w.truth[i]) <= NOISE_S, (i, e["report_source"])
+
+
+@given(worlds(gaps=False, relays=False))
+def test_the_first_departure_and_the_last_arrival_are_within_one_report_interval(w):
+    """The trip's ends: it leaves the first stop when it is 40 m past it,
+    and reaches the last when it is 40 m short of it."""
+    by, _ = events_of(w)
+    first, last = by[("T1", "S0")], by[("T1", f"S{len(w.stop_at) - 1}")]
+    assert first["departure_status"] == "observed" and last["arrival_status"] == "observed"
+    arrived = w.when_at(w.line.length - STOP_RADIUS_M)
+    assert abs(seconds(first) - w.truth[0]) <= w.every + NOISE_S
+    assert abs((last["arrival_time"] - ORIGIN).total_seconds() - arrived) <= w.every + NOISE_S
 
 
 @given(worlds(relays=False))
