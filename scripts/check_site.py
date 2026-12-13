@@ -288,6 +288,19 @@ def data_problems(site: Path) -> list[str]:
     return out
 
 
+def report_problems(site: Path) -> list[str]:
+    """A page for every closed month in ``data/reports/index.json``
+    (``scripts/site_reports.py``), each a proper page; the Download page links
+    to them."""
+    index = site / "data" / "reports" / "index.json"
+    if not index.exists():
+        return []
+    out = []
+    for entry in json.loads(index.read_text(encoding="utf-8")):
+        out += page_problems(site, f"report-{entry['month']}")
+    return out
+
+
 def prerender_problems(site: Path) -> list[str]:
     """Every page's description, and its preview's, opens with the figure
     of ``data/ontime/headline.json`` (scripts/prerender.py); the home page
@@ -384,6 +397,7 @@ def problems(site: Path) -> list[str]:
         out
         + chart_problems(site)
         + data_problems(site)
+        + report_problems(site)
         + navbar_problems(site)
         + prerender_problems(site)
         + llms_problems(site)

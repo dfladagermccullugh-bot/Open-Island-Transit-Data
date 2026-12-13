@@ -457,6 +457,9 @@ details.as-table > summary:hover { color: var(--text-primary); }
   .slot-late:not(:has(.late-callout, .empty)) { min-height: 30rem; }
   // Wide tables scroll inside the page instead of widening it.
   main table.table { display: block; overflow-x: auto; }
+  // A monthly report's table scrolls in its own focusable box (scripts/site_reports.py).
+  main .report-table { overflow-x: auto; max-width: 100%; }
+  main .report-table > table.table { display: table; }
 }
 
 // --- on paper -----------------------------------------------------------------------

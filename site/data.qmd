@@ -307,7 +307,7 @@ guard(() => {
   return ch.table(rows.map(r => ({...r, missing: missing(r)})), {
     caption: "Monthly reports", sort: {key: "month", descending: true}, wide: true,
     columns: [
-      {key: "month", label: "Month", format: m => h("a", {href: `${DATA_URL}/reports/${m}.md`, class: "nowrap"}, m)},
+      {key: "month", label: "Month", format: m => h("a", {href: `report-${m}.html`, class: "nowrap"}, m)},
       {key: "days_archived", label: "Days archived", align: "right", format: count},
       {key: "missing", label: "Days missing", align: "right", format: count},
       {key: "vehicle_uptime", label: "Collector uptime", align: "right", format: v => pct(v, 2)},

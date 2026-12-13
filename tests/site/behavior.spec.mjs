@@ -593,8 +593,10 @@ test.describe("the download page", () => {
     test.skip(!info.project.name.startsWith("desktop"), "clipboard access is granted on the desk browser");
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await open(page, "data");
-    await page.locator("details.more > summary", {hasText: "Python"}).click();
-    const button = page.locator("details.more", {hasText: "Python"}).getByRole("button", {name: "Copy this code"});
+    // "Python" exactly: the raw feed example's summary also names Python.
+    const python = page.locator("details.more").filter({has: page.locator("summary").getByText("Python", {exact: true})});
+    await python.locator("summary").click();
+    const button = python.getByRole("button", {name: "Copy this code"});
     await button.click();
     await expect(button).toHaveText("Copied");
     const copied = await page.evaluate(() => navigator.clipboard.readText());

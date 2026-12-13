@@ -62,6 +62,7 @@ fi
 if [ "$what" != "smoke" ] && [ "$what" != "tests" ]; then
   rm -rf site/data
   cp -r tests/site/fixture/data site/data
+  python scripts/site_reports.py site
   quarto render site
   # As the Pages job does: the query engine's worker and WebAssembly file,
   # too large for git, copied from the pinned package (tests/site/copy-duckdb.mjs).

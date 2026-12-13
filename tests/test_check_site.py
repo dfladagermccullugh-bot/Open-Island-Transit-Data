@@ -336,3 +336,12 @@ def test_a_link_in_llms_txt_to_a_missing_file_or_heading_is_caught(site):
         "llms.txt: data/nothing.json is not in the site",
         "llms.txt: limits.html has no heading #gone",
     ]
+
+
+def test_a_closed_month_needs_its_report_page(site):
+    reports = site / "data" / "reports"
+    reports.mkdir()
+    (reports / "index.json").write_text(json.dumps([{"month": "2026-11"}]))
+    assert "missing report-2026-11.html" in check_site.problems(site)
+    (site / "report-2026-11.html").write_text(PAGE.format(name="report-2026-11", extra=""))
+    assert check_site.problems(site) == []

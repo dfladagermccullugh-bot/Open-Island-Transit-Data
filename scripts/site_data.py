@@ -9,7 +9,8 @@ small ``build.json`` says which service day the figures run through and, from
 when (shown in every page's footer), from ``checks/reproduce.json`` the
 last weekly rebuild from raw, and from ``timepoints/printed-check.json`` how
 the printed timetable in effect compares with the schedule (both shown on
-the Limits page). ``alerts/agency-recent.json`` gathers Island Transit's
+the Limits page). Each closed month's ``reports/<month>.md`` is copied for its
+page (``scripts/site_reports.py``). ``alerts/agency-recent.json`` gathers Island Transit's
 rider alerts of the last 28 archived days (``alerts/agency/<date>.json``)
 for the Data quality page; it is written even before the first day, so the
 page never asks for a missing file. ``predictions/summary.json`` is copied,
@@ -93,6 +94,13 @@ def wanted(src: Path) -> tuple[list[str], list[str]]:
         day = latest_service_day(daily) if daily.exists() else None
         if day and (src / folder / "days" / f"{day}.json").exists():
             files.append(f"{folder}/days/{day}.json")
+    # Each closed month's report, for its page (scripts/site_reports.py).
+    index = src / "reports" / "index.json"
+    if index.exists():
+        for entry in json.loads(index.read_text(encoding="utf-8")):
+            report = f"reports/{entry.get('month')}.md"
+            if (src / report).exists():
+                files.append(report)
     recent = src / "ontime" / "recent.json"
     if recent.exists():
         key = json.loads(recent.read_text(encoding="utf-8")).get("timepoints")

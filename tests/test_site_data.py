@@ -175,3 +175,14 @@ def test_the_predictions_summary_is_written_before_the_first_day(tmp_path):
         sys.argv = argv
     out = json.loads((tmp_path / "out" / "predictions" / "summary.json").read_text())
     assert out == empty_summary()
+
+
+def test_each_closed_month_report_is_copied_for_its_page(tmp_path):
+    root = branch(tmp_path)
+    (root / "reports").mkdir()
+    (root / "reports" / "index.json").write_text(json.dumps([{"month": "2026-11"}]))
+    (root / "reports" / "2026-11.md").write_text("# Report\n")
+    (root / "reports" / "2026-11.json").write_text("{}")
+    files, _ = site_data.wanted(root)
+    assert "reports/2026-11.md" in files
+    assert "reports/2026-11.json" not in files
