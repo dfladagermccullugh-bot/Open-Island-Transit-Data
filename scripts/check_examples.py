@@ -1,7 +1,7 @@
 """Run the examples in ``examples/`` against the published data.
 
     python scripts/check_examples.py            # every example whose tool is installed
-    python scripts/check_examples.py --require python duckdb
+    python scripts/check_examples.py --require python duckdb decode_raw notebook
 
 The Download page and the README show these scripts to people who have never
 seen the data. A renamed column or a moved file would break them without
@@ -35,6 +35,35 @@ TOOLS: dict[str, tuple[list[str], Path | None, list[str] | None]] = {
         ["Rscript", "-e", "library(readr); library(arrow)"],
     ),
     "duckdb": (["duckdb"], EXAMPLES / "quickstart.sql", None),
+    "decode_raw": (
+        [sys.executable, str(EXAMPLES / "decode_raw.py")],
+        None,
+        [sys.executable, "-c", "import pandas, pyarrow, google.transit.gtfs_realtime_pb2"],
+    ),
+    # The walk-through notebook, run from top to bottom; its copy with fresh
+    # outputs goes to the empty folder, never over the committed notebook.
+    "notebook": (
+        [
+            sys.executable,
+            "-m",
+            "jupyter",
+            "nbconvert",
+            "--to",
+            "notebook",
+            "--execute",
+            "--output-dir",
+            ".",
+            "--output",
+            "run.ipynb",
+            str(EXAMPLES / "raw_to_on_time.ipynb"),
+        ],
+        None,
+        [
+            sys.executable,
+            "-c",
+            "import nbconvert, ipykernel, pandas, pyarrow, google.transit.gtfs_realtime_pb2",
+        ],
+    ),
 }
 
 

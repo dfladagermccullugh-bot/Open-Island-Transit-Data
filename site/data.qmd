@@ -248,6 +248,24 @@ the latest day's stop events, one row per scheduled stop of every trip.
 
 </details>
 
+<details class="more"><summary>Raw feed (Python)</summary>
+
+This example decodes one day of raw feed answers and prints every bus in the
+last answer of that day.
+
+::: {.copyable}
+```python
+{{< include ../examples/decode_raw.py >}}
+```
+:::
+
+</details>
+
+A longer walk-through, [from raw feed to on time](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/examples/raw_to_on_time.ipynb),
+times one route at one timepoint from the raw answers. It then compares the
+result with the published stop events. It is a simplified method, not the
+pipeline.
+
 ## Archived days
 
 ::: {.slot-days}

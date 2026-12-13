@@ -151,9 +151,10 @@ events = pd.read_parquet(latest["name"])
 print(events[events["is_timepoint"]]["departure_status"].value_counts())
 ```
 
-The same thing in R and in DuckDB is in [`examples/`](examples/), and a
-workflow runs all three against the published data every week so they keep
-working. Every timestamp is in UTC, a service day is a calendar date in
+The same thing in R and in DuckDB is in [`examples/`](examples/), with a
+script that decodes the raw feed answers and a notebook that goes from raw
+answers to on time for one route. A workflow runs them all against the
+published data every week so they keep working. Every timestamp is in UTC, a service day is a calendar date in
 Pacific time, and shares are fractions from 0 to 1.
 
 To check that a download is complete, compare its SHA-256 with the `sha256`
@@ -178,7 +179,7 @@ curl -s "https://ekczqlmunyumtgtthppb.supabase.co/rest/v1/status_now" \
 | `site/` | The public site (Quarto with Observable Plot and Leaflet) |
 | `reference/` | Timepoints and times from Island Transit's printed timetables, holidays, the ferry terminal stops, the peer agencies, field observations |
 | `scripts/` | Health check, feed check, a local rehearsal of the nightly run and a comparison of two rehearsals, the site's build checks and browser tests, a check of the examples |
-| `examples/` | Short scripts that read the data in Python, R and DuckDB |
+| `examples/` | Short scripts that read the data in Python, R and DuckDB, a raw-feed decoder and a raw-to-on-time notebook |
 | `.github/workflows/` | The nightly archive, the site build, the watchdog, the comparisons, the official validators, the weekly rebuild and the tests |
 | `constraints.txt` | The exact library versions every workflow installs, so a library update cannot change a figure unnoticed |
 | `tests/` | Tests and fixtures; `tests/site/` holds the browser tests of the site; `tests/golden/` holds what the whole nightly chain writes for a small made-up archive |

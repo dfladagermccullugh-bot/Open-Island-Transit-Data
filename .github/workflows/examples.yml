@@ -32,9 +32,9 @@ jobs:
           cache-dependency-path: constraints.txt
       # pandas and DuckDB are what a reader would install today, so they are
       # deliberately not pinned: this is a test of what a reader gets.
-      - run: pip install pandas pyarrow duckdb-cli
+      - run: pip install pandas pyarrow duckdb-cli gtfs-realtime-bindings nbconvert ipykernel
       - name: Install R with readr and arrow
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq r-base-core r-cran-readr r-cran-arrow || sudo apt-get install -y -qq r-base-core r-cran-readr
-      - run: python scripts/check_examples.py --require python duckdb
+      - run: python scripts/check_examples.py --require python duckdb decode_raw notebook
