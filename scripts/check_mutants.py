@@ -164,6 +164,27 @@ MUTANTS = (
            '        out.append(f"{where}: the histogram does not hold the {n} scored")',
            "        pass",
            "tests/test_predictions.py"),
+    # Generated bus tracks (tests/helpers/tracks.py, tests/properties/test_tracks.py).
+    Mutant("tracks-gap", "pipeline/events/infer.py",
+           '    if gap > MAX_GAP_S:\n        return None, gap, "gap"\n    return t0',
+           '    if False:\n        return None, gap, "gap"\n    return t0',
+           "tests/properties/test_tracks.py"),
+    Mutant("tracks-interpolate", "pipeline/events/infer.py",
+           "    return t0 + (boundary - d0) / (d - d0) * gap, gap, \"observed\"",
+           "    return t0 + gap, gap, \"observed\"",
+           "tests/properties/test_tracks.py"),
+    Mutant("tracks-relay", "pipeline/events/continuity.py",
+           "    return best[1] if best else None",
+           "    return None",
+           "tests/properties/test_tracks.py"),
+    Mutant("12", "pipeline/events/infer.py",
+           '                t, gap, status = None, None, "unplaced"',
+           '                t, gap, status = (tr.times[0] if tr.times else None), None, "observed"',
+           "tests/properties/test_tracks.py"),
+    Mutant("13", "pipeline/events/infer.py",
+           "    except (KeyError, ValueError) as exc:",
+           "    except ZeroDivisionError as exc:",
+           "tests/properties/test_tracks.py"),
 )  # fmt: skip
 
 

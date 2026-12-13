@@ -41,8 +41,8 @@ that puts the bug back.
 | 9 | Prune checked with HEAD and never pruned | `collect/prune.ts` | Deno test (TypeScript) | |
 | 10 | `prune_static` 72-hour rule could never be met | migration `0006` | A zip is cleared only 3 Pacific days on and only with its hash, for any mix of ages and hashes, against a real Postgres (`tests/test_prune_sql.py`, CI job `sql`) | the rule changed to 2 days, checked by hand |
 | 11 | Tracking ended short, so the last arrival had no time | `infer` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
-| 12 | An unplaceable stop got the previous stop's time | `infer` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
-| 13 | One unreadable trip stopped the whole day | `infer` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
+| 12 | An unplaceable stop got the previous stop's time | `infer` | A stop moved 400 m off the route is `unplaced`, with no arrival or departure time, and every other stop keeps its time, on any generated track (`test_tracks.py`) | `12` |
+| 13 | One unreadable trip stopped the whole day | `infer` | A second trip that names a stop missing from `stops.txt` gets a `problem` and no events; the first trip's events are unchanged (`test_tracks.py`) | `13` |
 | 14 | 411C weekday and Saturday timepoints counted on both | `gtfs/timepoints.py` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
 | 15 | A trip counted as observed when its id was seen at any hour | `quality/metrics.py` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
 | 16 | A position counted twice; an empty fetch also counted stale | `quality/metrics.py` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
@@ -80,7 +80,7 @@ that puts the bug back.
 
 ## What is still an example test, and why
 
-Thirty bugs are still guarded by example tests and the golden replay rather
+Twenty-eight bugs are still guarded by example tests and the golden replay rather
 than by a property. Most live in the tracking code (`pipeline/events/infer.py`,
 `continuity.py`, `quality/metrics.py`, `gtfs/versions.py`), where a property
 needs generated bus tracks that drive along a route's shape, stop, lose
@@ -88,6 +88,38 @@ signal and change trip ids the way real buses do. The synthetic archive of
 `tests/helpers/synthetic.py` makes three such days by hand; turning it into
 a Hypothesis strategy is the next step for these rows. Until then, the
 golden replay (`tests/test_golden.py`) fails on any change to their output.
+
+## Generated bus tracks (session 8 of the December 10 plan, December 13, 2026)
+
+`tests/helpers/tracks.py` is that strategy, for one trip at a time. It draws:
+
+- a bent route of 3 to 6 legs, with 4 to 8 stops up to 25 m to either side;
+- a bus that starts up to 3 minutes late, drives each stretch at 6 to 15 m/s,
+  waits 0 to 45 seconds at each stop, and reports every 10 to 30 seconds
+  with up to 8 m of GPS noise;
+- maybe a silence of 130 to 400 seconds, and maybe a second bus that takes
+  over the trip (a relay).
+
+It also knows the truth: when the bus moved 40 m past each stop. The
+properties in `tests/properties/test_tracks.py`:
+
+| Property | Mutant |
+|---|---|
+| Every timed middle-stop departure is within one report interval plus 5 seconds of the truth | |
+| At one steady speed with no waits it is within 5 seconds: the time is interpolated between reports, not taken from one | `tracks-interpolate` |
+| A stop passed during a silence longer than `MAX_GAP_S` is never timed | `tracks-gap` |
+| With no silence every middle stop is timed, also across a relay that the rule joins | `tracks-relay` |
+| Departures are timed in stop order | |
+| Bug 12 and bug 13 (rows above) | `12`, `13` |
+
+What the generator found on its first runs: nothing wrong in the pipeline.
+Of 1,210 middle-stop departures in 400 tracks, every one not timed was in a
+silence or on a relay that the rule does not join (the two buses' reports
+more than 5 minutes or 300 m apart), and every timed one was within 13
+seconds of the truth.
+
+Not covered yet: first and last stops (the terminal circle and bays), loop
+routes, trip ids that change early (bug 1), and several trips on one bus.
 
 ## Rules of the on-time definition, guarded the same way
 
