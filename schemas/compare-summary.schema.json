@@ -1,0 +1,188 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/main/schemas/compare-summary.schema.json",
+ "title": "compare/summary.json: Island Transit beside its peers",
+ "type": "object",
+ "required": [
+  "compare_version",
+  "island_transit",
+  "peers"
+ ],
+ "properties": {
+  "compare_version": {
+   "type": "string",
+   "pattern": "^compare/\\d+\\.\\d+\\.\\d+$"
+  },
+  "island_transit": {
+   "type": "object",
+   "required": [
+    "first_service_date",
+    "last_service_date",
+    "service_days",
+    "observed",
+    "on_time",
+    "headline_on_time_share",
+    "recount_under_our_rule"
+   ],
+   "properties": {
+    "first_service_date": {
+     "$ref": "#/$defs/date"
+    },
+    "last_service_date": {
+     "$ref": "#/$defs/date"
+    },
+    "service_days": {
+     "$ref": "#/$defs/count"
+    },
+    "departures": {
+     "$ref": "#/$defs/count"
+    },
+    "observed": {
+     "$ref": "#/$defs/count"
+    },
+    "on_time": {
+     "$ref": "#/$defs/count"
+    },
+    "last_stop_early_arrivals": {
+     "$ref": "#/$defs/count"
+    },
+    "recount_on_time": {
+     "$ref": "#/$defs/count"
+    },
+    "headline_on_time_share": {
+     "$ref": "#/$defs/share"
+    },
+    "recount_under_our_rule": {
+     "$ref": "#/$defs/share"
+    }
+   }
+  },
+  "peers": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "agency",
+     "published_share"
+    ],
+    "properties": {
+     "agency": {
+      "type": "string",
+      "minLength": 1
+     },
+     "published_share": {
+      "$ref": "#/$defs/share"
+     },
+     "our_method_on_their_feed": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "properties": {
+       "on_time_share": {
+        "$ref": "#/$defs/share"
+       },
+       "share_in_schedule": {
+        "$ref": "#/$defs/share"
+       },
+       "on_time_interval_95": {
+        "if": {
+         "type": "null"
+        },
+        "else": {
+         "type": "array",
+         "minItems": 2,
+         "maxItems": 2,
+         "items": {
+          "$ref": "#/$defs/share"
+         }
+        }
+       },
+       "trips_measured": {
+        "$ref": "#/$defs/count"
+       },
+       "moments_measured": {
+        "$ref": "#/$defs/count"
+       },
+       "moments_on_time": {
+        "$ref": "#/$defs/count"
+       },
+       "service_dates": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/date"
+        }
+       }
+      }
+     },
+     "island_same_hours": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "properties": {
+       "recount_under_our_rule": {
+        "$ref": "#/$defs/share"
+       },
+       "departures": {
+        "$ref": "#/$defs/count"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "$defs": {
+  "share": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0,
+   "maximum": 1
+  },
+  "count": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "date": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+  },
+  "date_or_null": {
+   "if": {
+    "type": "null"
+   },
+   "else": {
+    "$ref": "#/$defs/date"
+   }
+  },
+  "interval": {
+   "type": "object",
+   "required": [
+    "low",
+    "high"
+   ],
+   "properties": {
+    "low": {
+     "$ref": "#/$defs/share"
+    },
+    "high": {
+     "$ref": "#/$defs/share"
+    }
+   }
+  },
+  "shares": {
+   "type": "object",
+   "patternProperties": {
+    "(_share|_share_of_observed)$": {
+     "$ref": "#/$defs/share"
+    },
+    "_interval95$": {
+     "$ref": "#/$defs/interval"
+    }
+   }
+  }
+ }
+}

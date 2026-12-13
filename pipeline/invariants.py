@@ -78,9 +78,16 @@ Each rule has a number, used in the messages and in ``docs/methods.md``:
   recount's share follows its counts; the recount over a peer's hours names
   only service days of its pool, on its weekdays.
 
-I1 to I8 and I13 read only the data branch and need no third-party library;
-they are the ``--light`` set. I9 to I11 read the stop-event files of the last
-``--days`` days (3 by default, 0 for all), and I12 lists the Releases.
+- I14: the summary files the site reads (``ontime/headline.json``,
+  ``ontime/periods.json``, ``compare/summary.json``,
+  ``predictions/summary.json``) match their JSON Schemas in ``schemas/``:
+  required keys, types, shares from 0 to 1, dates. A missing file is left
+  to the other rules.
+
+I1 to I8, I13 and I14 read only the data branch and need no library but
+``jsonschema`` (no numpy); they are the ``--light`` set. I9 to I11 read the
+stop-event files of the last ``--days`` days (3 by default, 0 for all), and
+I12 lists the Releases.
 
 ``--report <file>`` writes what ran as JSON (``checks/gate.json`` on the data
 branch, ``GATE_VERSION``): the rules, whether they passed, every problem and
@@ -114,8 +121,16 @@ from pipeline.stats import quantile, share
 
 # 0.5.0: the error budget (I8); 0.4.0: clustered ranges, reasons by hour, trip_vehicle;
 # 0.3.0: nearest_relay is a relay source (I10); 0.2.0: statuses not_near and on_request
-# 0.6.0: the prediction scores (I3, I6)
-GATE_VERSION = "gate/0.6.0"
+# 0.6.0: the prediction scores (I3, I6); 0.7.0: JSON Schemas of the summary files (I14)
+GATE_VERSION = "gate/0.7.0"
+SCHEMA_DIR = Path(__file__).resolve().parents[1] / "schemas"
+SCHEMAS = {
+    "ontime/headline.json": "headline.schema.json",
+    "ontime/periods.json": "periods.schema.json",
+    "compare/summary.json": "compare-summary.schema.json",
+    "predictions/summary.json": "predictions-summary.schema.json",
+}
+MAX_SCHEMA_ERRORS = 5  # I14: errors listed per file
 LOCK = Path(__file__).with_name("versions.lock.json")
 TOLERANCE_S = 30.0  # I10: a report may time one trip's end and the next one's start
 # I10: timed by a relay vehicle (nearest_relay since gate/0.3.0)
@@ -1115,8 +1130,28 @@ def check_compare(
                 res.problem("I13", f"{p['agency']}: {day} is outside its pool's days")
 
 
+def check_schemas(res: Result, data: Path, schemas: Path = SCHEMA_DIR) -> None:
+    """I14. Each summary file the site reads against its JSON Schema."""
+    import jsonschema
+
+    for path, name in SCHEMAS.items():
+        doc = load_json(data / path)
+        if doc is None:
+            continue
+        schema = load_json(schemas / name)
+        errors = sorted(
+            jsonschema.Draft202012Validator(schema).iter_errors(doc),
+            key=lambda e: [str(p) for p in e.absolute_path],
+        )
+        for e in errors[:MAX_SCHEMA_ERRORS]:
+            where = "/".join(str(p) for p in e.absolute_path) or "the top"
+            res.problem("I14", f"{path}: {e.message[:200]} (at {where})")
+        if len(errors) > MAX_SCHEMA_ERRORS:
+            res.problem("I14", f"{path}: and {len(errors) - MAX_SCHEMA_ERRORS} more errors")
+
+
 def light(res: Result, data: Path, versions: dict[str, str], allow_old: bool = False) -> None:
-    """I1 to I8 and I13."""
+    """I1 to I8, I13 and I14."""
     ontime_dir, quality_dir = data / "ontime", data / "quality"
     ontime = DayFiles(ontime_dir / "days").all()
     quality = DayFiles(quality_dir / "days").all()
@@ -1149,7 +1184,8 @@ def light(res: Result, data: Path, versions: dict[str, str], allow_old: bool = F
     check_periods(res, data, ontime, quality)
     check_untimed_sources(res, ontime, quality)
     check_compare(res, data, ontime, versions, allow_old)
-    res.ran += ["I1", "I2", "I3", "I4", "I5", "I6", "I7", "I8", "I13"]
+    check_schemas(res, data)
+    res.ran += ["I1", "I2", "I3", "I4", "I5", "I6", "I7", "I8", "I13", "I14"]
 
 
 # --- I9 to I11: the stop-event files of the last days ---------------------------
@@ -1445,7 +1481,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Check the rules every published figure obeys.")
     ap.add_argument("--data", type=Path, default=Path("data-branch"))
     ap.add_argument(
-        "--light", action="store_true", help="only I1 to I8 and I13 (no third-party library)"
+        "--light", action="store_true", help="only I1 to I8, I13 and I14 (jsonschema, no numpy)"
     )
     ap.add_argument("--releases", type=Path, help="local Release files, <tag>/<name>")
     ap.add_argument("--work", type=Path, help="where Release files are downloaded or found")

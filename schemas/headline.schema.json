@@ -1,0 +1,284 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/main/schemas/headline.schema.json",
+ "title": "ontime/headline.json: the home page's figure",
+ "type": "object",
+ "required": [
+  "periods_version",
+  "window_service_days",
+  "first_service_date",
+  "last_service_date",
+  "days_without_service",
+  "current",
+  "previous",
+  "spark"
+ ],
+ "properties": {
+  "periods_version": {
+   "type": "string",
+   "pattern": "^periods/\\d+\\.\\d+\\.\\d+$"
+  },
+  "window_service_days": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "first_service_date": {
+   "$ref": "#/$defs/date_or_null"
+  },
+  "last_service_date": {
+   "$ref": "#/$defs/date_or_null"
+  },
+  "days_without_service": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/date"
+   }
+  },
+  "timetables": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "current": {
+   "if": {
+    "type": "null"
+   },
+   "else": {
+    "$ref": "#/$defs/current"
+   }
+  },
+  "previous": {
+   "if": {
+    "type": "null"
+   },
+   "else": {
+    "$ref": "#/$defs/block"
+   }
+  },
+  "spark": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "service_date"
+    ],
+    "allOf": [
+     {
+      "$ref": "#/$defs/shares"
+     }
+    ],
+    "properties": {
+     "service_date": {
+      "$ref": "#/$defs/date"
+     }
+    }
+   }
+  },
+  "since": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "properties": {
+    "first_service_date": {
+     "$ref": "#/$defs/date"
+    },
+    "last_service_date": {
+     "$ref": "#/$defs/date"
+    },
+    "days": {
+     "$ref": "#/$defs/count"
+    },
+    "service_days": {
+     "$ref": "#/$defs/count"
+    },
+    "departures_scheduled": {
+     "$ref": "#/$defs/count"
+    },
+    "departures_timed": {
+     "$ref": "#/$defs/count"
+    },
+    "departures_on_time": {
+     "$ref": "#/$defs/count"
+    },
+    "feed_responses_archived": {
+     "$ref": "#/$defs/count"
+    }
+   }
+  }
+ },
+ "$defs": {
+  "share": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0,
+   "maximum": 1
+  },
+  "count": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "date": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+  },
+  "date_or_null": {
+   "if": {
+    "type": "null"
+   },
+   "else": {
+    "$ref": "#/$defs/date"
+   }
+  },
+  "interval": {
+   "type": "object",
+   "required": [
+    "low",
+    "high"
+   ],
+   "properties": {
+    "low": {
+     "$ref": "#/$defs/share"
+    },
+    "high": {
+     "$ref": "#/$defs/share"
+    }
+   }
+  },
+  "shares": {
+   "type": "object",
+   "patternProperties": {
+    "(_share|_share_of_observed)$": {
+     "$ref": "#/$defs/share"
+    },
+    "_interval95$": {
+     "$ref": "#/$defs/interval"
+    }
+   }
+  },
+  "block": {
+   "allOf": [
+    {
+     "$ref": "#/$defs/shares"
+    }
+   ],
+   "type": "object",
+   "required": [
+    "days",
+    "scheduled",
+    "observed",
+    "on_time",
+    "early",
+    "late",
+    "observed_share",
+    "on_time_share_of_observed"
+   ],
+   "properties": {
+    "days": {
+     "$ref": "#/$defs/count"
+    },
+    "scheduled": {
+     "$ref": "#/$defs/count"
+    },
+    "observed": {
+     "$ref": "#/$defs/count"
+    },
+    "on_time": {
+     "$ref": "#/$defs/count"
+    },
+    "early": {
+     "$ref": "#/$defs/count"
+    },
+    "late": {
+     "$ref": "#/$defs/count"
+    },
+    "deviations_counted": {
+     "$ref": "#/$defs/count"
+    }
+   }
+  },
+  "current": {
+   "allOf": [
+    {
+     "$ref": "#/$defs/block"
+    }
+   ],
+   "type": "object",
+   "required": [
+    "on_time_share_interval95",
+    "bounds"
+   ],
+   "properties": {
+    "interval_by_cluster": {
+     "type": "object",
+     "properties": {
+      "trip": {
+       "$ref": "#/$defs/interval"
+      },
+      "bus_day": {
+       "$ref": "#/$defs/interval"
+      },
+      "day": {
+       "$ref": "#/$defs/interval"
+      }
+     }
+    },
+    "bounds": {
+     "allOf": [
+      {
+       "$ref": "#/$defs/interval"
+      }
+     ],
+     "properties": {
+      "untimed": {
+       "$ref": "#/$defs/count"
+      }
+     }
+    },
+    "adjusted": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "$ref": "#/$defs/share"
+      },
+      "interval95": {
+       "$ref": "#/$defs/interval"
+      }
+     }
+    },
+    "error_budget": {
+     "type": "object",
+     "required": [
+      "headline",
+      "sources"
+     ],
+     "properties": {
+      "headline": {
+       "$ref": "#/$defs/share"
+      },
+      "sources": {
+       "type": "object",
+       "additionalProperties": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "properties": {
+         "low": {
+          "$ref": "#/$defs/share"
+         },
+         "high": {
+          "$ref": "#/$defs/share"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

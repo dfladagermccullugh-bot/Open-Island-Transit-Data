@@ -52,6 +52,7 @@ RULE_NAMES = ({
   I8: "Period figures match the days", I9: "One time per scheduled stop",
   I10: "No bus runs two trips at once", I11: "A recount gives the same figures",
   I12: "The data branch matches the archive", I13: "Comparisons recount correctly",
+  I14: "Summary files match their schemas",
   frictionless: "Tables match the data dictionary",
 })
 ```
@@ -70,7 +71,7 @@ guard(() => {
     ? html`<div class="health-banner ok" role="note"><span class="dot" aria-hidden="true"></span>
         <div><strong>Consistency checks passed: ${gate.rules} of ${gate.rules}.</strong> Our processing of the data through ${longDate(gate.latest_service_date)} passed every automatic check${gate.notes ? `, with ${plural(gate.notes, "note")}` : ""}. These checks test our own arithmetic, files and tables, not the feed's accuracy. The grades below cover the feed. <a href="limits.html#gate">What the checks are</a></div></div>`
     : html`<div class="health-banner" role="note"><div>We publish new data only after our automatic checks pass. The latest report can't be shown right now. <a href="limits.html#gate">What the checks are</a></div></div>`;
-  // In the rules' own order (I1, I2, ... I13, then Frictionless); each rule's
+  // In the rules' own order (I1, I2, ... I14, then Frictionless); each rule's
   // code is in the tile's tip, not on it (the review of December 3).
   const order = n => n === "frictionless" ? 1e3 : Number(String(n).replace(/^I/, "")) || 999;
   const sorted = [...names].sort((a, b) => order(a) - order(b));

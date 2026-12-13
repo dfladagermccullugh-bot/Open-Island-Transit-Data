@@ -2,7 +2,7 @@
 
 Part B2 of the plan of December 2, 2026 (`docs/plan-2026-12-02.md`).
 
-The publishing gate (`pipeline/invariants.py`, rules I1 to I13) checks rules
+The publishing gate (`pipeline/invariants.py`, rules I1 to I14) checks rules
 the code states. This page lists the rules the code relies on but did not
 state. Each one is checked in one of three ways:
 

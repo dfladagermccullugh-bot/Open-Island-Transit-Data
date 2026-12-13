@@ -5,7 +5,7 @@
 #
 # For the writers other than the nightly job (compare.yml, validators.yml),
 # when data-staging held nothing the nightly job's full gate had not passed.
-# Runs rules I1 to I8 (`python -m pipeline.invariants --light`), records
+# Runs rules I1 to I8, I13 and I14 (`python -m pipeline.invariants --light`), records
 # their report as checks/gate-light.json on data-staging whether they passed
 # or not, and promotes (scripts/promote_data.sh) only if they passed. The
 # full gate's report, checks/gate.json, is left as the nightly job wrote it.

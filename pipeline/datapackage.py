@@ -54,6 +54,7 @@ from pipeline.common import DATA_FORMAT_VERSION, RELEASE_MANIFESTS, asset_of, lo
 from pipeline.config import REPO
 from pipeline.events.__main__ import DAILY, EVENT_SCHEMA, TRACK_SCHEMA
 from pipeline.events.routes import ROUTE_COLUMNS
+from pipeline.invariants import SCHEMAS as JSON_SCHEMAS
 from pipeline.quality.__main__ import HEADLINE
 from pipeline.tables.build import SPECS
 
@@ -507,6 +508,17 @@ def build(
             "missing": "an empty cell in CSV files, null in Parquet and JSON files",
         },
         "resources": [r for r in resources if r is not None],
+        # The summary files the site reads, with the JSON Schema each one
+        # must match (I14 of the publishing gate). JSON documents, not
+        # tables, so they are not resources.
+        "jsonFiles": [
+            {
+                "path": path,
+                "schema": f"https://raw.githubusercontent.com/{repo}/main/schemas/{name}",
+            }
+            for path, name in JSON_SCHEMAS.items()
+            if data is None or (data / path).is_file()
+        ],
     }
     return package
 

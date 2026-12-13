@@ -281,3 +281,14 @@ def test_every_published_address_matches_its_tables_url_pattern():
     assert {r["table"] for r in rows} >= {"raw", "fetch-log", "vehicles", "stop-events"}
     wrong = [r["url"] for r in rows if not patterns[r["table"]].fullmatch(r["url"])]
     assert wrong == []
+
+
+def test_the_summary_files_name_their_json_schemas():
+    """gate/0.7.0 checks these files against their schemas (I14)."""
+    listed = {f["path"]: f["schema"] for f in PACKAGE["jsonFiles"]}
+    assert set(listed) == {"ontime/headline.json", "ontime/periods.json",
+                           "compare/summary.json", "predictions/summary.json"}  # fmt: skip
+    for url in listed.values():
+        name = url.rsplit("/", 1)[-1]
+        assert (ROOT / "schemas" / name).is_file(), name
+        assert url.endswith("/main/schemas/" + name)

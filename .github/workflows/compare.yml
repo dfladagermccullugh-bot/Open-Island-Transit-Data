@@ -170,7 +170,7 @@ jobs:
           python -m pipeline.compare --data data-branch
       - name: Publish to data-staging
         run: scripts/publish_data.sh data-staging "Comparison samples:"
-      # The light gate (I1 to I8 and I13), then data moves to the new commit. Only
+      # The light gate (I1 to I8, I13 and I14), then data moves to the new commit. Only
       # when staging held nothing else: commits that the nightly job's full
       # gate has not passed are promoted by the nightly job, with these.
       - name: Check the figures and move data

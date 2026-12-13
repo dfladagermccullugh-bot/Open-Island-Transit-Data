@@ -1,0 +1,222 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/main/schemas/predictions-summary.schema.json",
+ "title": "predictions/summary.json: how close the feed's predictions came",
+ "type": "object",
+ "required": [
+  "predictions_version",
+  "window",
+  "bands",
+  "counts",
+  "by_band",
+  "by_route",
+  "by_stop",
+  "by_hour",
+  "by_day_type",
+  "daily",
+  "phantom"
+ ],
+ "properties": {
+  "predictions_version": {
+   "type": "string",
+   "pattern": "^predictions/\\d+\\.\\d+\\.\\d+$"
+  },
+  "window": {
+   "type": "object",
+   "required": [
+    "service_days",
+    "days",
+    "first",
+    "last"
+   ],
+   "properties": {
+    "service_days": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "days": {
+     "$ref": "#/$defs/count"
+    },
+    "first": {
+     "$ref": "#/$defs/date_or_null"
+    },
+    "last": {
+     "$ref": "#/$defs/date_or_null"
+    },
+    "days_without_service": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/date"
+     }
+    }
+   }
+  },
+  "bands": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "name",
+     "from_min",
+     "to_min"
+    ]
+   }
+  },
+  "counts": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "by_band": {
+   "type": "object",
+   "additionalProperties": {
+    "$ref": "#/$defs/band"
+   }
+  },
+  "by_route": {
+   "type": "object"
+  },
+  "by_stop": {
+   "type": "object"
+  },
+  "by_hour": {
+   "type": "object"
+  },
+  "by_day_type": {
+   "type": "object"
+  },
+  "daily": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "service_date"
+    ],
+    "properties": {
+     "service_date": {
+      "$ref": "#/$defs/date"
+     }
+    }
+   }
+  },
+  "phantom": {
+   "type": "object",
+   "required": [
+    "trips_with_predictions",
+    "phantom_trips",
+    "phantom_share"
+   ],
+   "properties": {
+    "trips_with_predictions": {
+     "$ref": "#/$defs/count"
+    },
+    "phantom_trips": {
+     "$ref": "#/$defs/count"
+    },
+    "phantom_share": {
+     "$ref": "#/$defs/share"
+    }
+   }
+  }
+ },
+ "$defs": {
+  "share": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0,
+   "maximum": 1
+  },
+  "count": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "date": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+  },
+  "date_or_null": {
+   "if": {
+    "type": "null"
+   },
+   "else": {
+    "$ref": "#/$defs/date"
+   }
+  },
+  "interval": {
+   "type": "object",
+   "required": [
+    "low",
+    "high"
+   ],
+   "properties": {
+    "low": {
+     "$ref": "#/$defs/share"
+    },
+    "high": {
+     "$ref": "#/$defs/share"
+    }
+   }
+  },
+  "shares": {
+   "type": "object",
+   "patternProperties": {
+    "(_share|_share_of_observed)$": {
+     "$ref": "#/$defs/share"
+    },
+    "_interval95$": {
+     "$ref": "#/$defs/interval"
+    }
+   }
+  },
+  "band": {
+   "type": "object",
+   "required": [
+    "n",
+    "slots"
+   ],
+   "patternProperties": {
+    "(_share)$": {
+     "$ref": "#/$defs/share"
+    },
+    "^(within_1min|predicted_late_over_1min|beats_timetable)_interval95$": {
+     "if": {
+      "type": "null"
+     },
+     "else": {
+      "$ref": "#/$defs/interval"
+     }
+    }
+   },
+   "properties": {
+    "slots": {
+     "$ref": "#/$defs/count"
+    },
+    "n": {
+     "$ref": "#/$defs/count"
+    },
+    "other_day": {
+     "$ref": "#/$defs/count"
+    },
+    "within_1min": {
+     "$ref": "#/$defs/count"
+    },
+    "predicted_late_over_1min": {
+     "$ref": "#/$defs/count"
+    },
+    "bus_early_too": {
+     "$ref": "#/$defs/count"
+    },
+    "beats_timetable": {
+     "$ref": "#/$defs/count"
+    },
+    "ties_timetable": {
+     "$ref": "#/$defs/count"
+    }
+   }
+  }
+ }
+}

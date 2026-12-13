@@ -70,7 +70,7 @@ def edit_json(path: Path, change) -> None:
 def test_every_rule_passes_on_the_made_up_archive(world):
     res = run(world)
     assert res.problems == []
-    assert res.ran == [f"I{i}" for i in (*range(1, 9), 13, *range(9, 13))]
+    assert res.ran == [f"I{i}" for i in (*range(1, 9), 13, 14, *range(9, 13))]
 
 
 def test_light_set_needs_no_release_files(world):

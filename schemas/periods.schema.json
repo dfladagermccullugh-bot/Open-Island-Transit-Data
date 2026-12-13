@@ -1,0 +1,204 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/main/schemas/periods.schema.json",
+ "title": "ontime/periods.json: on-time figures by hour, day, week and month",
+ "type": "object",
+ "required": [
+  "periods_version",
+  "grains"
+ ],
+ "properties": {
+  "periods_version": {
+   "type": "string",
+   "pattern": "^periods/\\d+\\.\\d+\\.\\d+$"
+  },
+  "grains": {
+   "type": "object",
+   "required": [
+    "hour",
+    "day",
+    "week",
+    "month"
+   ],
+   "properties": {
+    "hour": {
+     "type": "object",
+     "required": [
+      "pooled",
+      "latest_day"
+     ],
+     "properties": {
+      "pooled": {
+       "type": [
+        "object",
+        "null"
+       ],
+       "properties": {
+        "first_service_date": {
+         "$ref": "#/$defs/date"
+        },
+        "last_service_date": {
+         "$ref": "#/$defs/date"
+        },
+        "rows": {
+         "$ref": "#/$defs/hour_rows"
+        }
+       }
+      },
+      "latest_day": {
+       "type": [
+        "object",
+        "null"
+       ],
+       "properties": {
+        "service_date": {
+         "$ref": "#/$defs/date"
+        },
+        "rows": {
+         "$ref": "#/$defs/hour_rows"
+        }
+       }
+      }
+     }
+    },
+    "day": {
+     "$ref": "#/$defs/rows"
+    },
+    "week": {
+     "$ref": "#/$defs/rows"
+    },
+    "month": {
+     "$ref": "#/$defs/rows"
+    }
+   }
+  }
+ },
+ "$defs": {
+  "share": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0,
+   "maximum": 1
+  },
+  "count": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "date": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+  },
+  "date_or_null": {
+   "if": {
+    "type": "null"
+   },
+   "else": {
+    "$ref": "#/$defs/date"
+   }
+  },
+  "interval": {
+   "type": "object",
+   "required": [
+    "low",
+    "high"
+   ],
+   "properties": {
+    "low": {
+     "$ref": "#/$defs/share"
+    },
+    "high": {
+     "$ref": "#/$defs/share"
+    }
+   }
+  },
+  "shares": {
+   "type": "object",
+   "patternProperties": {
+    "(_share|_share_of_observed)$": {
+     "$ref": "#/$defs/share"
+    },
+    "_interval95$": {
+     "$ref": "#/$defs/interval"
+    }
+   }
+  },
+  "rows": {
+   "type": "array",
+   "items": {
+    "allOf": [
+     {
+      "$ref": "#/$defs/shares"
+     }
+    ],
+    "type": "object",
+    "required": [
+     "period"
+    ],
+    "properties": {
+     "period": {
+      "type": "string"
+     },
+     "days": {
+      "$ref": "#/$defs/count"
+     },
+     "scheduled": {
+      "$ref": "#/$defs/count"
+     },
+     "observed": {
+      "$ref": "#/$defs/count"
+     },
+     "on_time": {
+      "$ref": "#/$defs/count"
+     },
+     "early": {
+      "$ref": "#/$defs/count"
+     },
+     "late": {
+      "$ref": "#/$defs/count"
+     }
+    }
+   }
+  },
+  "hour_rows": {
+   "type": "array",
+   "items": {
+    "allOf": [
+     {
+      "$ref": "#/$defs/shares"
+     }
+    ],
+    "type": "object",
+    "required": [
+     "hour"
+    ],
+    "properties": {
+     "hour": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 23
+     },
+     "days": {
+      "$ref": "#/$defs/count"
+     },
+     "scheduled": {
+      "$ref": "#/$defs/count"
+     },
+     "observed": {
+      "$ref": "#/$defs/count"
+     },
+     "on_time": {
+      "$ref": "#/$defs/count"
+     },
+     "early": {
+      "$ref": "#/$defs/count"
+     },
+     "late": {
+      "$ref": "#/$defs/count"
+     }
+    }
+   }
+  }
+ }
+}

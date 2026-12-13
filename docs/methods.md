@@ -1193,12 +1193,12 @@ Checks 1, 2 and 3 are there for that.
 `reference/field-observations.csv` into `ontime/field-check.json`, and the
 observer's guide is `docs/field-check.md`. Checks 2 and 3 run in
 `pipeline/events/validate.py` and are written to `validation` in
-`ontime/days/<date>.json`. The publishing rules are I1 to I13 in
+`ontime/days/<date>.json`. The publishing rules are I1 to I14 in
 `pipeline/invariants.py`; the nightly job runs them over `data-staging` and
 `scripts/promote_data.sh` fast-forwards `data` to the checked commit only
 when they pass, with their report in `checks/gate.json`. The comparison and
-validator jobs run the nine that read only the data branch, I1 to I8 and
-I13 (`scripts/light_gate_promote.sh`, `checks/gate-light.json`), with the
+validator jobs run the ten that read only the data branch, I1 to I8, I13
+and I14 (`scripts/light_gate_promote.sh`, `checks/gate-light.json`), with the
 code of `main` as it is when they publish, and the site job runs them again before it copies
 the data in. Parsed and stop-event files are named by `pipeline/release.py`
 (`stop-events-<date>-<first 8 characters of the SHA-256>.parquet`, recorded
