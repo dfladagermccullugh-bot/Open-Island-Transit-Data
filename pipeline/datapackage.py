@@ -52,7 +52,7 @@ from pipeline.agency_alerts import SPEC as AGENCY_ALERTS
 from pipeline.archive.agency_alerts import SCHEMA as AGENCY_ALERTS_RAW
 from pipeline.archive.build import FETCH_LOG_COLUMNS, RAW_SCHEMA
 from pipeline.common import DATA_FORMAT_VERSION, RELEASE_MANIFESTS, asset_of, load_json, write_csv
-from pipeline.config import REPO
+from pipeline.config import CONCEPT_DOI, REPO
 from pipeline.events.__main__ import DAILY, EVENT_SCHEMA, TRACK_SCHEMA
 from pipeline.events.routes import ROUTE_COLUMNS
 from pipeline.invariants import SCHEMAS as JSON_SCHEMAS
@@ -61,7 +61,7 @@ from pipeline.tables.build import SPECS
 
 # 0.1.11: raw files' urlPattern has no <sha8>. 0.2.0: every table is a standard
 # resource listing its files; CC-BY-4.0; the data version is the last archived day.
-DICTIONARY_VERSION = "dictionary/0.2.0"
+DICTIONARY_VERSION = "dictionary/0.2.1"  # 0.2.1: id is the concept DOI
 CODEBOOK = Path(__file__).resolve().parents[1] / "docs" / "codebook.md"
 VERSIONS_LOCK = Path(__file__).resolve().parent / "versions.lock.json"
 SITE = "https://islandtransitdata.org/"
@@ -520,6 +520,7 @@ def build(
     resources += [tides_entry(t, repo, by_table, data is not None) for t in TIDES_TABLES]
     package: dict[str, Any] = {
         "profile": "data-package",
+        "id": f"https://doi.org/{CONCEPT_DOI}",
         "name": "open-island-transit-data",
         "title": "Open Island Transit Data",
         "description": (

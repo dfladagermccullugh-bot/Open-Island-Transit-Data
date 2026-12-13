@@ -871,3 +871,8 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 .explore .explore-status { min-height: 1.5em; color: var(--text-secondary); }
 .explore .explore-error { border-left: 3px solid var(--status-critical); padding: var(--sp-2) var(--sp-3); white-space: pre-wrap; overflow-wrap: anywhere; }
 .explore .explore-answer .chart-slot { margin-bottom: var(--sp-4); }
+
+// "Cite this data" on the Download page (the archive's DOI on Zenodo).
+.cite-box { background: var(--panel); border-left: 4px solid var(--rule);
+  padding: .75rem 1rem; margin: 1rem 0; border-radius: 4px; }
+.cite-box p:last-child { margin-bottom: 0; }

@@ -225,6 +225,13 @@ every figure before it reaches the site, and anyone can run the same checks
 
 ## How to cite
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25140926.svg)](https://doi.org/10.5281/zenodo.25140926)
+
+The archive is on Zenodo:
+[https://doi.org/10.5281/zenodo.25140926](https://doi.org/10.5281/zenodo.25140926).
+The DOI always points to the newest version. Each closed month adds a
+version with its own DOI.
+
 If you use the data or the figures, please credit them as "Open Island
 Transit Data, derived from Island Transit's public GTFS feeds," with the
 date you downloaded them. [`CITATION.cff`](CITATION.cff) has the same

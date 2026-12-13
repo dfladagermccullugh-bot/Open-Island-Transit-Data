@@ -34,6 +34,9 @@ STANDBY_PUBLISHABLE_KEY = os.environ.get(
 STANDBY_PROJECT = "nfcamqcdtblfwsnfzjje"
 
 REPO = "dfladagermccullugh-bot/Open-Island-Transit-Data"
+# The archive's concept DOI on Zenodo: it always points to the newest version
+# (pipeline/zenodo.py; first version published December 13, 2026).
+CONCEPT_DOI = "10.5281/zenodo.25140926"
 PACIFIC = ZoneInfo("America/Los_Angeles")
 USER_AGENT = f"OpenIslandTransitData/0.1 (+https://github.com/{REPO})"
 

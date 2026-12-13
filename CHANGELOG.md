@@ -16,6 +16,7 @@ The data have their own version: the last archived day, as in
 
 ### Changed
 
+- `dictionary/0.2.1`: `datapackage.json` gets the archive's concept DOI on Zenodo as its `id` (10.5281/zenodo.25140926).
 - `dictionary/0.2.0`: `datapackage.json` is a standard Frictionless package: every table lists its files; license CC BY 4.0; the data version is the last archived day.
 - `gate/0.7.0`: I14, the summary files the site reads match their JSON Schemas.
 - `monthly/0.4.0`: Each closed month is also published in the TIDES format (v1.0): stop visits, trips performed and vehicle locations, as gzipped CSV in the month's `parsed-YYYY-MM` Release. Every time in them is inferred from bus positions, not Island Transit's records.
