@@ -1,12 +1,13 @@
 {
  "profile": "data-package",
+ "id": "https://doi.org/10.5281/zenodo.25140926",
  "name": "open-island-transit-data",
  "title": "Open Island Transit Data",
  "description": "Island Transit's (Whidbey and Camano Islands, Washington) GTFS-Realtime feeds, saved every 20 seconds since November 19, 2026, with daily measures of the feed's quality and on-time figures inferred from vehicle positions. The raw responses are republished as received from the feeds; no rights are claimed in them (LICENSE-DATA.md).",
  "homepage": "https://islandtransitdata.org/",
  "repository": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data",
  "version": "2026.12.11",
- "dictionaryVersion": "dictionary/0.2.0",
+ "dictionaryVersion": "dictionary/0.2.1",
  "dataFormat": "format/0.2.0",
  "stageVersions": {
   "tables": "tables/0.2.0",
@@ -26,7 +27,7 @@
   "gaps": "gaps/0.6.2",
   "monthly": "monthly/0.4.0",
   "format": "format/0.2.0",
-  "dictionary": "dictionary/0.2.0",
+  "dictionary": "dictionary/0.2.1",
   "periods": "periods/0.7.0",
   "compare": "compare/0.3.0",
   "feedcheck": "feedcheck/0.1.0",
