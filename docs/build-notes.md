@@ -182,6 +182,17 @@ Outside reviews (two AI reviews Davin passed on, 2026-11-27), checked against th
 
 Domain: since 2026-11-27 the site is at `https://islandtransitdata.org/` (Porkbun DNS: four A records to GitHub Pages and `www` CNAME; custom domain set in the repository's Pages settings, by Davin). The old github.io address redirects there. Migration `0008` points the freshness check at it; the browser tests serve the site from `/`. Porkbun's API needs two key headers and the environment holds one secret per host, so DNS changes are made by hand; a lone `api.porkbun.com` secret may still be saved and does nothing.
 
+## Watchdog data check crash, 2026-12-13
+
+- **What happened:** `gate/0.7.0` (pushed at about 02:30 UTC on December 13) added I14, which imports `jsonschema` when it runs. The watchdog job installed only `requests`, so `scripts/watchdog.py --data` crashed on every run from 02:42 UTC.
+- **Why it was quiet:** the traceback went to stderr, and Python's exit code 1 means "something to look at" to `watchdog.yml`. The job opened "Data check" (issue 13) with an empty body and did not fail. The collector checks and the outside alarm kept working, and the nightly gate passed on its own full install. Only the watchdog's half-hourly check of the published figures was missing.
+- **Why tests missed it:** `tests/test_light_imports.py` sees only imports made when a module loads. The gate imports `jsonschema` inside `check_schemas`.
+- **Fix:**
+  - `scripts/watchdog-requirements.txt` is the one list the watchdog installs.
+  - CI's `watchdog-light` job runs the light gate and the watchdog's data check in a clean environment with only that list.
+  - `data_dir_main` turns any exception into exit 4, with its reason on stdout. So a check that cannot run fails the run and says why in the issue.
+- No figure changed. No stage version moved.
+
 ## Verified log, November 21 to December 9, 2026
 
 Moved from `CLAUDE.md` on December 12, 2026. Each line is the check made on GitHub after a pass was pushed.

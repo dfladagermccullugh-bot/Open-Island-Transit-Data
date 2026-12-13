@@ -1,0 +1,7 @@
+# What the watchdog workflow installs, and all it installs (with
+# -c constraints.txt): it runs every half hour, and the full install took most
+# of each run. scripts/watchdog.py, scripts/anomaly.py and the light rules of
+# the publishing gate (pipeline/invariants.py --light) must run with only
+# these. CI's "watchdog-light" job checks that, in a clean environment.
+requests
+jsonschema

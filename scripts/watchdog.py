@@ -334,20 +334,32 @@ def data_dir_main(now: datetime, data: Path, staging: Path | None = None) -> int
     """The tiered checks of ``scripts/anomaly.py`` on a data branch checkout
     (and the data-staging checkout, with ``--staging-dir``).
     Exit 4: a problem; 1: something to look at; 3: notes only; 0: nothing;
-    2: the figures could not be read."""
-    import anomaly
+    2: the figures could not be read.
 
+    A check that cannot run at all (a library the job did not install, a bug)
+    is a problem too, exit 4, with its reason on stdout, which becomes the
+    issue's text. Python's own exit on a crash is 1, which the workflow reads
+    as "something to look at", and its traceback goes to stderr: on
+    December 13, 2026 that left an empty issue and no data check for a day."""
     if not (data / "quality" / "daily.csv").exists():
         print("data check: quality/daily.csv could not be read at " + now.isoformat())
         return 2
-    expires, site_through, token_status = outside_checks()
-    if staging is not None and not staging.is_dir():
-        staging = None
-    found = anomaly.evaluate(
-        data, now, last_listed(), expires, workflow_states(), site_through=site_through,
-        staging=staging, heads=(head(data), head(staging)), token_status=token_status,
-    )  # fmt: skip
-    print(anomaly.report(found, now))
+    try:
+        import anomaly
+
+        expires, site_through, token_status = outside_checks()
+        if staging is not None and not staging.is_dir():
+            staging = None
+        found = anomaly.evaluate(
+            data, now, last_listed(), expires, workflow_states(), site_through=site_through,
+            staging=staging, heads=(head(data), head(staging)), token_status=token_status,
+        )  # fmt: skip
+        text = anomaly.report(found, now)
+    except Exception as exc:
+        print(f"data check could not run at {now.isoformat(timespec='seconds')}")
+        print(f"- {type(exc).__name__}: {exc}")
+        return 4
+    print(text)
     return found.exit_code()
 
 

@@ -50,6 +50,32 @@ jobs:
           bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/914e7df21a07ef503a81201c76d2b11c789d3fca/scripts/download-actionlint.bash) 1.7.12
           ./actionlint -color
 
+  # The watchdog workflow installs only scripts/watchdog-requirements.txt.
+  # Its data check (scripts/anomaly.py and the light gate) must run with just
+  # that: on December 13, 2026 the gate needed jsonschema, the watchdog did
+  # not have it, and the data check crashed on every run for a day. The golden
+  # data branch is old, so the check reports stale days (exit 4); only "could
+  # not run" fails this job.
+  watchdog-light:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r scripts/watchdog-requirements.txt -c constraints.txt
+      - run: python -m pipeline.invariants --data tests/golden/data-branch --light --allow-old-versions
+      - name: The watchdog's data check runs with only its own libraries
+        run: |
+          set +e
+          python scripts/watchdog.py --data --data-dir tests/golden/data-branch | tee report.txt
+          code=${PIPESTATUS[0]}
+          if [ ! -s report.txt ] || grep -q "could not run" report.txt; then
+            echo "the watchdog's data check could not run (exit $code)"
+            exit 1
+          fi
+
   # The collector's SQL prune rule for schedule zips against a throwaway
   # Postgres (tests/test_prune_sql.py; bug 10 of docs/property-tests.md).
   sql:

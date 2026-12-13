@@ -1,9 +1,14 @@
-"""The watchdog workflow installs only ``requests``.
+"""The watchdog workflow installs only ``scripts/watchdog-requirements.txt``
+(requests and jsonschema).
 
 It runs every half hour, and installing the whole pipeline took most of each
 run. So the scripts it starts, and every module they import, must load without
 numpy, pyarrow or protobuf. Nothing else would catch a stray import until the
 watchdog itself failed on GitHub, silently, with the collector unwatched.
+
+This test sees only imports made at load time. A library loaded later, while a
+check runs (the gate's jsonschema, December 13, 2026), is caught by CI's
+``watchdog-light`` job, which runs the data check with only those libraries.
 """
 
 import subprocess

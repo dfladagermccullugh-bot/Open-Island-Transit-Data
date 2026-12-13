@@ -159,3 +159,29 @@ def test_a_prune_that_runs_but_stops_deleting_a_kind_is_reported():
     assert gone == ["prune job: no agency_alerts rows deleted in the recent prune log"]
     # Rows written before kinds were logged (migration 0014) are raw rows.
     assert watchdog.prune_stall_problems([{**healthy[0], "kind": None}, *healthy[1:]], now) == []
+
+
+def test_a_data_check_that_cannot_run_is_a_problem_with_its_reason(tmp_path, monkeypatch, capsys):
+    """December 13, 2026: the light gate began to import jsonschema, which the
+    watchdog job did not install. The crash went to stderr and exited 1, which
+    the workflow reads as "something to look at": an empty issue, and no data
+    check for a day. A check that cannot run must say why, on stdout (the
+    issue's text), and exit 4 (a problem: the run fails, the monitor hears)."""
+    import sys
+    import types
+
+    (tmp_path / "quality").mkdir()
+    (tmp_path / "quality" / "daily.csv").write_text("service_date\n", encoding="utf-8")
+
+    def evaluate(*args, **kwargs):
+        raise ModuleNotFoundError("No module named 'jsonschema'")
+
+    monkeypatch.setitem(sys.modules, "anomaly", types.SimpleNamespace(evaluate=evaluate))
+    monkeypatch.setattr(watchdog, "outside_checks", lambda: (None, None, None))
+    monkeypatch.setattr(watchdog, "last_listed", lambda: None)
+    monkeypatch.setattr(watchdog, "workflow_states", dict)
+
+    assert watchdog.data_dir_main(NOON, tmp_path) == 4
+    out = capsys.readouterr().out
+    assert out.startswith("data check could not run at ")
+    assert "ModuleNotFoundError: No module named 'jsonschema'" in out
