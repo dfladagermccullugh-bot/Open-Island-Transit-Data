@@ -163,6 +163,7 @@ The check made on GitHub after each pass of the December 10 plan. Earlier lines 
 ## Waiting on Davin
 
 - **Lifting the hold** after the records arrive. Then, each with before-and-after figures first: the route 9 detour rule (dates settled: November 16 to 27; 120 untimed departures on November 19 to 27 would be excluded and reported separately; the on-time share of timed departures does not change), N1, N2, the gaps model (`HELD` in `pipeline/quality/gaps.py`), the "Chance" range (recommended: the wider of the bus-day and day ranges; `docs/decisions.md`, 2026-12-05), and the one-bus-two-places case (B2, `docs/invariants.md`).
+- **From Grokbot's review** (plan of December 10, "From Grokbot's review of December 12"): yes or no on Transit App's ETA accuracy benchmark on Predictions, and on one email asking gtfsrt.io to archive Island Transit. The other items are placed in sessions 7, 9 and 10, AI-agent-ready work included (Davin, December 13).
 - **Optional:** a secret key from the standby project, to close its raw bodies as D2 closed the main ones.
 - **Repository settings** (cannot be set from a session): description, website and topics (empty); private vulnerability reporting (off, though `SECURITY.md` points to it); pin the "Weekly audit" issue once the audit opens it; tick "Enforce HTTPS" in the Pages settings when offered; optionally verify the domain under his GitHub profile (a TXT record at Porkbun).
 - Final wording of public text (the README's "How this was built", and the Limits table of session 3).
