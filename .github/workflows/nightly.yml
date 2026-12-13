@@ -277,11 +277,15 @@ jobs:
       - name: Monthly reports and release checksums for closed months
         id: monthly
         if: always()
-        timeout-minutes: 5
+        timeout-minutes: 10
         run: |
           set +e
+          before=$(find data-branch/reports -name '????-??.json' 2>/dev/null | wc -l)
           python -m pipeline.monthly --data data-branch --release --work work/monthly
           echo "code=$?" >> "$GITHUB_OUTPUT"
+          after=$(find data-branch/reports -name '????-??.json' 2>/dev/null | wc -l)
+          # A month closed: once data is promoted, a Zenodo draft is made below.
+          if [ "$after" -gt "$before" ]; then echo "NEW_MONTH=1" >> "$GITHUB_ENV"; fi
       - name: Publish after monthly
         if: always()
         run: scripts/publish_data.sh data-staging "After monthly:"
@@ -377,6 +381,13 @@ jobs:
       - name: Redeploy the site with the new data
         if: always() && env.PROMOTED == '1' && env.NOTHING_NEW != '1'
         run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+      # A newly closed month becomes a draft version on zenodo.org
+      # (pipeline/zenodo.py). It is published only by hand, after a look.
+      - name: Make a Zenodo draft for the month that closed
+        if: always() && env.PROMOTED == '1' && env.NEW_MONTH == '1'
+        continue-on-error: true
+        run: gh workflow run zenodo.yml --repo "$GITHUB_REPOSITORY" --ref main -f target=zenodo -f publish=false
 
       - name: Tell the outside monitor how the run ended
         if: always()

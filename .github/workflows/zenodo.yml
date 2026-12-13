@@ -1,0 +1,66 @@
+# The archive on Zenodo (pipeline/zenodo.py): one record with a DOI, one
+# version for each closed month. Started by hand, or by the nightly job (as a
+# draft on zenodo.org) when a month closes. It builds the version's files
+# from the promoted data branch and the Release files, then brings the
+# record's draft to them. It publishes only when the `publish` input is true:
+# Davin looks at the draft first. The tokens are repository secrets:
+# ZENODO_TOKEN (zenodo.org) and ZENODO_SANDBOX_TOKEN (sandbox.zenodo.org).
+name: Zenodo
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "sandbox (sandbox.zenodo.org) or zenodo (zenodo.org)"
+        type: choice
+        options: [sandbox, zenodo]
+        default: sandbox
+      publish:
+        description: "publish the draft (only after looking at it)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zenodo
+  cancel-in-progress: false
+
+jobs:
+  deposit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Get the data branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: data
+          path: data-branch
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e . -c constraints.txt
+      - name: Build the version's files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m pipeline.zenodo build --data data-branch --releases work/releases --out work/zenodo
+      - name: Bring the draft to them (and publish if asked)
+        env:
+          TARGET: ${{ inputs.target }}
+          PUBLISH: ${{ inputs.publish }}
+          ZENODO_TOKEN: ${{ inputs.target == 'zenodo' && secrets.ZENODO_TOKEN || secrets.ZENODO_SANDBOX_TOKEN }}
+          ZENODO_ORCID: ${{ vars.ZENODO_ORCID }}
+        run: |
+          args=(--target "$TARGET" --out work/zenodo)
+          if [ "$PUBLISH" = "true" ]; then args+=(--publish); fi
+          python -m pipeline.zenodo deposit "${args[@]}"
+      - name: Keep the manifest of this version
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zenodo-manifest
+          path: work/zenodo/MANIFEST.json
+          if-no-files-found: ignore
