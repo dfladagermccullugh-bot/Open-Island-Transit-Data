@@ -499,6 +499,7 @@ def build(
             "codebook": f"{SITE}codebook.html",
             "methods": f"{SITE}methods.html",
             "terms": f"https://github.com/{repo}/blob/main/LICENSE-DATA.md",
+            "changelog": f"https://github.com/{repo}/blob/main/CHANGELOG.md",
         },
         "conventions": {
             "timestamps": "UTC",

@@ -230,7 +230,9 @@ Transit Data, derived from Island Transit's public GTFS feeds," with the
 date you downloaded them. [`CITATION.cff`](CITATION.cff) has the same
 information in a form reference managers can read. Corrections are welcome:
 [`CONTRIBUTING.md`](CONTRIBUTING.md) explains how to report a wrong number
-or ask for data to be removed.
+or ask for data to be removed. [`CHANGELOG.md`](CHANGELOG.md) lists every
+change to the code behind the figures, with the version that each file
+carries.
 
 ## Licenses
 

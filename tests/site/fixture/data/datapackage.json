@@ -43,7 +43,8 @@
  "documentation": {
   "codebook": "https://islandtransitdata.org/codebook.html",
   "methods": "https://islandtransitdata.org/methods.html",
-  "terms": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/LICENSE-DATA.md"
+  "terms": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/LICENSE-DATA.md",
+  "changelog": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/CHANGELOG.md"
  },
  "conventions": {
   "timestamps": "UTC",
@@ -1655,6 +1656,24 @@
     "delimiter": ",",
     "header": true
    }
+  }
+ ],
+ "jsonFiles": [
+  {
+   "path": "ontime/headline.json",
+   "schema": "https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/main/schemas/headline.schema.json"
+  },
+  {
+   "path": "ontime/periods.json",
+   "schema": "https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/main/schemas/periods.schema.json"
+  },
+  {
+   "path": "compare/summary.json",
+   "schema": "https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/main/schemas/compare-summary.schema.json"
+  },
+  {
+   "path": "predictions/summary.json",
+   "schema": "https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/main/schemas/predictions-summary.schema.json"
   }
  ]
 }
