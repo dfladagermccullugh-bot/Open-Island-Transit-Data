@@ -95,7 +95,7 @@ guard(() => {
     return h("li", {class: "catalog-item", "data-kind": kind(t)},
       h("div", {class: "catalog-text"},
         h("h3", {}, t.title),
-        h("p", {class: "note"}, `${t.description} ${when}. ${(t.format ?? "").toUpperCase()}${size}.`),
+        h("p", {class: "note"}, `${t.description ?? `One row is ${t.oneRowIs}.`} ${when}. ${(t.format ?? "").toUpperCase()}${size}.`),
         where,
         h("p", {class: "col-chips", "aria-label": `${fields.length} columns`},
           ...fields.slice(0, 7).map(f => h("code", {}, f.name)),

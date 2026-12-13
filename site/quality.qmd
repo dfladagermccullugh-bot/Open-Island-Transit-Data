@@ -96,7 +96,7 @@ guard(() => {
   const pick = tables.length ? tables : daily.slice(0, 3);
   if (!pick.length) return emptyNote("unavailable", "The catalog");
   return html`<ul class="catalog-mini">${pick.map(t => html`<li><strong>${t.title}</strong>
-    <span class="note">${t.description} ${(t.format ?? "").toUpperCase()}, ${plural(t.schema?.fields?.length ?? 0, "column")}, one file per day.</span></li>`)}</ul>
+    <span class="note">${t.description ?? `One row is ${t.oneRowIs}.`} ${(t.format ?? "").toUpperCase()}, ${plural(t.schema?.fields?.length ?? 0, "column")}, one file per day.</span></li>`)}</ul>
     <p><a class="btn-link" href="data.html">Every table and file, free to download</a></p>`;
 }, "The catalog")
 ```
