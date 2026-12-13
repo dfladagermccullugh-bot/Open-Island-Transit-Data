@@ -81,6 +81,7 @@ FILES = (
     "social-card.png",
     "sitemap.xml",
     "robots.txt",
+    "llms.txt",
     "data/build.json",
     "data/ontime/recent.json",
     "data/ontime/daily.csv",
@@ -320,6 +321,38 @@ def prerender_problems(site: Path) -> list[str]:
     return out
 
 
+SITE_URL = "https://islandtransitdata.org/"
+LLMS_LINK = re.compile(r"\]\((https?://[^)\s]+)\)")
+
+
+def llms_links(text: str) -> list[str]:
+    """The addresses of the Markdown links in ``llms.txt``."""
+    return LLMS_LINK.findall(text)
+
+
+def llms_problems(site: Path) -> list[str]:
+    """Every link in ``llms.txt`` to this site names a file of the site,
+    and a heading on the page when it names one. Links elsewhere are not
+    checked."""
+    path = site / "llms.txt"
+    if not path.exists():
+        return []
+    out = []
+    for url in llms_links(path.read_text(encoding="utf-8")):
+        if not url.startswith(SITE_URL):
+            continue
+        name, _, anchor = url.removeprefix(SITE_URL).partition("#")
+        file = site / name
+        if not file.is_file():
+            out.append(f"llms.txt: {name} is not in the site")
+            continue
+        if anchor:
+            html = file.read_text(encoding="utf-8")
+            if f'id="{anchor}"' not in html and f'data-anchor-id="{anchor}"' not in html:
+                out.append(f"llms.txt: {name} has no heading #{anchor}")
+    return out
+
+
 def problems(site: Path) -> list[str]:
     out = [f"missing {f}" for f in (*FILES, *VENDORED, *BUILT) if not (site / f).exists()]
     for name, sha in BUILT.items():
@@ -353,6 +386,7 @@ def problems(site: Path) -> list[str]:
         + data_problems(site)
         + navbar_problems(site)
         + prerender_problems(site)
+        + llms_problems(site)
     )
 
 

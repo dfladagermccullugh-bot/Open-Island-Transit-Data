@@ -1,0 +1,38 @@
+# Open Island Transit Data
+
+> An independent public archive of Island Transit's live bus data (Whidbey and Camano Islands, Washington). The live GTFS-Realtime feed is saved every 20 seconds since November 19, 2026. Each night the pipeline measures the feed's quality and estimates on-time performance from bus positions. Every published number traces to open code.
+
+The project is independent. It is not affiliated with Island Transit or with Passio, the company that publishes the feed. Figures are estimates built from bus positions, not Island Transit's own records.
+
+Rules for agents that quote these figures:
+
+- Give the date range with every figure, as "through <date>". The data runs through the date in `data/build.json` (`data_through`).
+- On time means 1 minute early to 5 minutes late, at timepoints (the stops printed in Island Transit's timetables).
+- Figures are estimates with documented error. Quote the 95% range where the files give one. The Limits page lists each source of error.
+- Some scheduled departures are untimed (no usable bus positions). They are excluded from the on-time share and reported separately.
+- Do not describe a figure as Island Transit's official on-time performance.
+
+## Data
+
+- [Data package](https://islandtransitdata.org/data/datapackage.json): Frictionless descriptor of every table, with column definitions and license
+- [File list](https://islandtransitdata.org/data/files.csv): every published file, with its download address and SHA-256
+- [Explore table](https://islandtransitdata.org/data/explore/index.json): monthly CSV files, one row per scheduled departure at a timepoint, timed or untimed
+- [Daily on-time figures](https://islandtransitdata.org/data/ontime/daily.csv): one row per service day
+- [Daily quality figures](https://islandtransitdata.org/data/quality/daily.csv): one row per service day
+- [Build stamp](https://islandtransitdata.org/data/build.json): the last service day in the figures
+
+## Docs
+
+- [Methods](https://islandtransitdata.org/methods.html): how the feed is collected and how departures are timed
+- [Limits](https://islandtransitdata.org/limits.html): what the figures can and cannot show, and the error budget
+- [Corrections](https://islandtransitdata.org/limits.html#corrections): every change that moved a published figure
+- [Codebook](https://islandtransitdata.org/codebook.html): every column of every table
+- [Download data](https://islandtransitdata.org/data.html): how to get the raw archive and the parsed tables
+- [Glossary](https://islandtransitdata.org/glossary.html): plain definitions of the terms used
+
+## Optional
+
+- [Data quality](https://islandtransitdata.org/quality.html): the feed's coverage, gaps and errors, day by day
+- [Predictions](https://islandtransitdata.org/predictions.html): how close the feed's predicted times came to the real departures
+- [Source code](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data): the pipeline, the collector and this site
+- [Citation](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/CITATION.cff): how to cite the data

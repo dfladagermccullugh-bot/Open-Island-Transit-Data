@@ -294,3 +294,45 @@ def test_the_engine_files_sit_beside_its_module_and_match_the_pinned_package():
     for name, sha in check_site.BUILT.items():
         got = hashlib.sha256((dist / name.rsplit("/", 1)[1]).read_bytes()).hexdigest()
         assert got == sha, name
+
+
+SITE_HOST = "https://islandtransitdata.org/"
+
+
+def test_every_link_in_llms_txt_is_a_page_or_a_file_the_site_serves():
+    """llms.txt (session 7 of the December 10 plan) points agents at pages
+    and data files; each must be a page of PAGES or a file the site copies."""
+    spec = importlib.util.spec_from_file_location("site_data", ROOT / "scripts" / "site_data.py")
+    site_data = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(site_data)
+    served = {f"data/{f}" for f in (*site_data.REQUIRED, *site_data.OPTIONAL)}
+    served |= {"data/build.json", "data/explore/index.json"}
+    links = check_site.llms_links((ROOT / "site" / "llms.txt").read_text(encoding="utf-8"))
+    assert len(links) >= 10
+    own = [u.removeprefix(SITE_HOST).split("#")[0] for u in links if u.startswith(SITE_HOST)]
+    assert own, "llms.txt names none of the site's own pages"
+    for path in own:
+        assert path.removesuffix(".html") in check_site.PAGES or path in served, path
+
+
+def test_llms_txt_follows_the_format():
+    """An H1 first, then a blockquote summary (llmstxt.org)."""
+    lines = (ROOT / "site" / "llms.txt").read_text(encoding="utf-8").splitlines()
+    assert lines[0].startswith("# ")
+    assert next(x for x in lines[1:] if x.strip()).startswith("> ")
+
+
+def test_a_link_in_llms_txt_to_a_missing_file_or_heading_is_caught(site):
+    (site / "limits.html").write_text('<h2 id="corrections">x</h2>')
+    (site / "llms.txt").write_text(
+        "# T\n\n> s\n\n"
+        f"- [a]({SITE_HOST}limits.html#corrections): ok\n"
+        f"- [b]({SITE_HOST}data/nothing.json): missing\n"
+        f"- [c]({SITE_HOST}limits.html#gone): no such heading\n"
+        "- [d](https://github.com/x/y): elsewhere, not checked\n"
+    )
+    found = check_site.llms_problems(site)
+    assert found == [
+        "llms.txt: data/nothing.json is not in the site",
+        "llms.txt: limits.html has no heading #gone",
+    ]
