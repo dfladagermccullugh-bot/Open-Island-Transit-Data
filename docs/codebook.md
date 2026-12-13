@@ -41,7 +41,19 @@ Two files at the top of the `data` branch help a program find its way.
   the address to download it from.
 - `datapackage.json` is this codebook in a form that a program can read.
   It lists every table with its columns, their types and their units, in
-  the Data Package format.
+  the Data Package format (Frictionless). Each table is one resource:
+  - A table on the `data` branch has its path there.
+  - A table with one file per service day lists the download address of
+    every one of its files, from `files.csv`. Its `release` and
+    `urlPattern` say how those addresses are formed.
+  - The timepoints and crosswalk tables point at the file for the latest
+    day's schedule; `pathPattern` names the folders of the other versions.
+  - The package's `version` is the last archived day (`2026.12.11`), and
+    `stageVersions` gives the version of every pipeline stage.
+  - The license is CC BY 4.0. The raw responses are republished as
+    received, and no rights are claimed in them (`LICENSE-DATA.md`).
+  - A column of response bytes (`body`) has the type `any`: the Table
+    Schema standard has no type for bytes.
 
 ### File names in the Releases
 

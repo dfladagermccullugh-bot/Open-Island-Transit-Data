@@ -69,8 +69,10 @@ copyButton = (text, label) => {
 // One card per table (datapackage.json), filtered by format: what one row
 // is, how often it changes, its columns, and the latest file to download.
 guard(() => {
-  const daily = (dictionary?.dailyTables ?? []).map(t => ({...t, kind: "daily"}));
-  const branch = (dictionary?.resources ?? []).map(t => ({...t, kind: "branch"}));
+  // A table with one file a day carries its Release (dictionary/0.2.0).
+  const resources = dictionary?.resources ?? [];
+  const daily = resources.filter(t => t.release).map(t => ({...t, kind: "daily"}));
+  const branch = resources.filter(t => !t.release).map(t => ({...t, kind: "branch"}));
   const all = [...branch, ...daily];
   if (!all.length) return emptyNote("unavailable", "The catalog");
   const latest = name => {
@@ -86,13 +88,13 @@ guard(() => {
     const size = last?.bytes ? ` · ${fileSize(+last.bytes)} for ${longDate(last.service_date)}` : "";
     // Where the table lives, which the separate list of tables used to say
     // (Neon's review, December 2: every table was listed three times).
-    const where = t.path
+    const where = t.kind === "branch"
       ? h("p", {class: "note where"}, "On the data branch: ", h("a", {href: `${DATA_RAW_URL}/${t.path}`}, h("code", {}, t.path)))
-      : t.pathPattern ? h("p", {class: "note where"}, "In Releases: ", h("code", {}, `${t.release}/${t.pathPattern}`)) : "";
+      : h("p", {class: "note where"}, "In Releases: ", h("code", {}, `${t.release}/${String(t.urlPattern ?? "").split("/").at(-1)}`));
     return h("li", {class: "catalog-item", "data-kind": kind(t)},
       h("div", {class: "catalog-text"},
         h("h3", {}, t.title),
-        h("p", {class: "note"}, `One row is ${t.oneRowIs}. ${when}. ${(t.format ?? "").toUpperCase()}${size}.`),
+        h("p", {class: "note"}, `${t.description} ${when}. ${(t.format ?? "").toUpperCase()}${size}.`),
         where,
         h("p", {class: "col-chips", "aria-label": `${fields.length} columns`},
           ...fields.slice(0, 7).map(f => h("code", {}, f.name)),

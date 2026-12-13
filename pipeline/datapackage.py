@@ -1,7 +1,6 @@
 """The codebook in a form a program can read, and an index of every file.
 
     python -m pipeline.datapackage --data data-branch     # nightly: both files
-    python -m pipeline.datapackage --write datapackage.json   # the copy kept in the repository
 
 Two files go on the ``data`` branch.
 
@@ -16,10 +15,17 @@ explained, and ``tests/test_datapackage.py`` fails when the codebook and the
 code disagree: a column with no explanation, or an explanation of a column
 that no longer exists.
 
-Tables at a fixed address on the ``data`` branch are listed under
-``resources``, as the format expects. Tables with one file per service day
-live in the Releases; they are listed under ``dailyTables`` with the pattern
-of their file names, and ``files.csv`` lists every one of those files.
+Every table is a resource, as the format expects. A table at a fixed
+address on the ``data`` branch has that path. A table with one file per
+service day lives in the Releases; its ``path`` lists the address of every
+one of its files (from ``files.csv``), and ``release`` and ``urlPattern`` say
+how those addresses are formed. A table written once for each schedule
+version (timepoints, crosswalk) points at the current version's file, and
+``pathPattern`` names the folders of the others. The package's ``version``
+is the last archived day (``2026.12.11``); ``stageVersions`` gives the
+version of every pipeline stage, from ``pipeline/versions.lock.json``.
+Since ``dictionary/0.2.0`` the package lists the published files, so it is
+written only on the ``data`` branch.
 
 ``files.csv`` has one row for every file in the Releases, built from the
 manifests: service day, kind of table, release, name, size, SHA-256 and the
@@ -51,8 +57,11 @@ from pipeline.events.routes import ROUTE_COLUMNS
 from pipeline.quality.__main__ import HEADLINE
 from pipeline.tables.build import SPECS
 
-DICTIONARY_VERSION = "dictionary/0.1.11"  # 0.1.11: raw files' urlPattern has no <sha8>
+# 0.1.11: raw files' urlPattern has no <sha8>. 0.2.0: every table is a standard
+# resource listing its files; CC-BY-4.0; the data version is the last archived day.
+DICTIONARY_VERSION = "dictionary/0.2.0"
 CODEBOOK = Path(__file__).resolve().parents[1] / "docs" / "codebook.md"
+VERSIONS_LOCK = Path(__file__).resolve().parent / "versions.lock.json"
 SITE = "https://islandtransitdata.org/"
 
 FILES_COLUMNS = [
@@ -154,6 +163,8 @@ def arrow_type(t: pa.DataType) -> str:
         return "array"
     if pa.types.is_struct(t):
         return "object"
+    if pa.types.is_binary(t) or pa.types.is_large_binary(t):
+        return "any"  # the exact bytes of a response; Table Schema has no bytes type
     return "string"
 
 
@@ -373,21 +384,71 @@ def schema(table: Table, book: dict[str, dict[str, str]]) -> dict[str, Any]:
 
 
 MEDIA = {"csv": "text/csv", "parquet": "application/vnd.apache.parquet"}
+LICENSE = {
+    "name": "CC-BY-4.0",
+    "title": "Creative Commons Attribution 4.0 International",
+    "path": "https://creativecommons.org/licenses/by/4.0/",
+}
+RAW_NOTE = (
+    "The raw responses are republished as received from the feeds; no rights are claimed in "
+    "them (LICENSE-DATA.md)."
+)
 
 
-def build(repo: str = REPO, codebook: Path = CODEBOOK) -> dict[str, Any]:
-    """The whole dictionary. It depends only on the code and the codebook, so
-    it is the same every night until one of them changes."""
+def stage_versions(lock: Path = VERSIONS_LOCK) -> dict[str, str]:
+    stages = json.loads(lock.read_text(encoding="utf-8"))["stages"]
+    return {name: entry["version"] for name, entry in stages.items()}
+
+
+def current_folder(data: Path) -> str | None:
+    """The timepoints folder of the latest day's schedule (``ontime/recent.json``)."""
+    recent = load_json(data / "ontime" / "recent.json") or {}
+    key = recent.get("timepoints")
+    return key if isinstance(key, str) and key.startswith("passio-") else None
+
+
+def _versioned_path(table: Table, data: Path) -> str | None:
+    key = current_folder(data)
+    if key is None:
+        return None
+    if table.name == "timepoints":
+        path = f"timepoints/{key}/timepoints.csv"
+    else:  # crosswalk: the folder for the same Passio version
+        passio = key.split("__")[0]
+        folders = sorted((data / "crosswalk").glob(f"{passio}__*"))
+        if not folders:
+            return None
+        path = f"crosswalk/{folders[-1].name}/{table.path.rsplit('/', 1)[-1]}"
+    return path if (data / path).is_file() else None
+
+
+def build(
+    repo: str = REPO,
+    codebook: Path = CODEBOOK,
+    data: Path | None = None,
+    rows: list[list[Any]] | None = None,
+) -> dict[str, Any]:
+    """The whole package. With ``data`` (a data branch checkout) each table
+    lists its files; a table with none yet is left out, since a resource
+    must have a path. Without it, the tables are described but carry no
+    path (for the tests of the columns). ``rows`` replaces the index built
+    from the manifests (the site fixture keeps only its own files.csv)."""
     book = codebook_columns(codebook.read_text(encoding="utf-8"))
     book["files.csv"] = _files_section()
+    if rows is None:
+        rows = files_index(data, repo) if data is not None else []
+    by_table: dict[str, list[str]] = {}
+    for r in rows:
+        by_table.setdefault(r[1], []).append(r[7])
 
-    def entry(t: Table) -> dict[str, Any]:
-        out: dict[str, Any] = {"name": t.name, "title": t.title}
-        if t.release is None and "<" not in t.path:
-            out["path"] = t.path
-        else:
-            out["pathPattern"] = t.path
+    def entry(t: Table, versioned: bool = False) -> dict[str, Any] | None:
+        out: dict[str, Any] = {"name": t.name, "title": t.title,
+                               "description": f"One row is {t.one_row}."}  # fmt: skip
         if t.release:
+            if data is not None:
+                if not by_table.get(t.name):
+                    return None
+                out["path"] = by_table[t.name]
             out["release"] = t.release
             # Parsed files uploaded since November 28, 2026 carry the first 8
             # characters of their SHA-256 before the extension. Files in the
@@ -397,38 +458,46 @@ def build(repo: str = REPO, codebook: Path = CODEBOOK) -> dict[str, Any]:
             stem, ext = t.path.rsplit(".", 1)
             name = t.path if t.release.startswith("raw-") else f"{stem}-<sha8>.{ext}"
             out["urlPattern"] = f"https://github.com/{repo}/releases/download/{t.release}/{name}"
-            out["addresses"] = "files.csv"
-        out |= {"format": t.format, "mediatype": MEDIA[t.format], "oneRowIs": t.one_row,
-                "schema": schema(t, book)}  # fmt: skip
+        elif versioned:
+            if data is not None:
+                path = _versioned_path(t, data)
+                if path is None:
+                    return None
+                out["path"] = path
+            out["pathPattern"] = t.path
+        else:
+            out["path"] = t.path
+        out |= {"format": t.format, "mediatype": MEDIA[t.format], "schema": schema(t, book)}
         if t.format == "csv":
             out["encoding"] = "utf-8"
             out["dialect"] = {"delimiter": ",", "header": True}
         return out
 
-    every = tables()
-    return {
+    resources = [entry(t) for t in tables()]
+    resources += [entry(t, versioned=True) for t in versioned_tables()]
+    package: dict[str, Any] = {
         "profile": "data-package",
         "name": "open-island-transit-data",
         "title": "Open Island Transit Data",
         "description": (
             "Island Transit's (Whidbey and Camano Islands, Washington) GTFS-Realtime feeds, "
             "saved every 20 seconds since November 19, 2026, with daily measures of the feed's "
-            "quality and on-time figures inferred from vehicle positions."
+            "quality and on-time figures inferred from vehicle positions. " + RAW_NOTE
         ),
         "homepage": SITE,
         "repository": f"https://github.com/{repo}",
-        "version": DICTIONARY_VERSION,
+    }
+    if rows:
+        package["version"] = max(r[0] for r in rows).replace("-", ".")
+    package |= {
+        "dictionaryVersion": DICTIONARY_VERSION,
         "dataFormat": DATA_FORMAT_VERSION,
-        "licenses": [
-            {
-                "name": "see-LICENSE-DATA",
-                "title": "Terms for the archived data",
-                "path": f"https://github.com/{repo}/blob/main/LICENSE-DATA.md",
-            }
-        ],
+        "stageVersions": stage_versions(),
+        "licenses": [LICENSE],
         "documentation": {
             "codebook": f"{SITE}codebook.html",
             "methods": f"{SITE}methods.html",
+            "terms": f"https://github.com/{repo}/blob/main/LICENSE-DATA.md",
         },
         "conventions": {
             "timestamps": "UTC",
@@ -437,10 +506,9 @@ def build(repo: str = REPO, codebook: Path = CODEBOOK) -> dict[str, Any]:
             "shares": "fractions from 0 to 1",
             "missing": "an empty cell in CSV files, null in Parquet and JSON files",
         },
-        "resources": [entry(t) for t in every if t.release is None],
-        "dailyTables": [entry(t) for t in every if t.release is not None],
-        "versionedTables": [entry(t) for t in versioned_tables()],
+        "resources": [r for r in resources if r is not None],
     }
+    return package
 
 
 def dumps(package: dict[str, Any]) -> str:
@@ -484,23 +552,18 @@ def write(data: Path, repo: str = REPO) -> int:
     """Write both files at the top of the data branch; return the files indexed."""
     rows = files_index(data, repo)
     write_csv(data / "files.csv", FILES_COLUMNS, rows)
-    (data / "datapackage.json").write_text(dumps(build(repo)), encoding="utf-8")
+    (data / "datapackage.json").write_text(dumps(build(repo, data=data)), encoding="utf-8")
     return len(rows)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Write the data dictionary and the file index.")
-    ap.add_argument("--data", type=Path, help="data branch checkout: write both files there")
-    ap.add_argument("--write", type=Path, help="write only the dictionary to this file")
+    ap.add_argument(
+        "--data", type=Path, required=True, help="data branch checkout: write both files there"
+    )
     ap.add_argument("--repo", default=REPO)
     args = ap.parse_args()
-    if args.write:
-        args.write.write_text(dumps(build(args.repo)), encoding="utf-8")
-        print(f"{args.write}: written")
-    if args.data:
-        print(f"files.csv: {write(args.data, args.repo)} files; datapackage.json written")
-    if not (args.write or args.data):
-        ap.error("give --data or --write")
+    print(f"files.csv: {write(args.data, args.repo)} files; datapackage.json written")
     return 0
 
 

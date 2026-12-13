@@ -313,7 +313,10 @@ jobs:
         timeout-minutes: 5
         run: |
           set +e
-          pip install -q frictionless==5.21.0 && (cd data-branch && frictionless validate datapackage.json)
+          # The descriptor, the data branch's tables and the newest local day
+          # of each daily table: validating every listed file would download them all.
+          pip install -q frictionless==5.21.0 && python scripts/validate_package.py data-branch \
+            --files work/files --files work/tables --files work/events
           echo "code=$?" >> "$GITHUB_OUTPUT"
 
       # The publishing gate (pipeline/invariants.py): every rule the published

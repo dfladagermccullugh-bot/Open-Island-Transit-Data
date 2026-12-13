@@ -58,9 +58,7 @@ def published(root: Path) -> dict[str, str]:
     """Everything the stages would publish, as text keyed by relative path."""
     out: dict[str, str] = {}
     for path in sorted((root / "data-branch").rglob("*")):
-        # The dictionary is the same file as the repository's datapackage.json,
-        # which tests/test_datapackage.py keeps current; no second copy here.
-        if path.is_file() and path.name != "datapackage.json":
+        if path.is_file():
             out[path.relative_to(root).as_posix()] = even_out(path.read_text(encoding="utf-8"))
     releases: dict[str, object] = {}
     for path in sorted((root / "releases").rglob("*")):
@@ -156,3 +154,25 @@ def test_the_made_up_days_hold_what_their_story_says(tmp_path, replay):
     assert between["deadhead_by"]["between_two_trips"] > 30 and between["unassigned"] == 0
     assert second["events"]["stop_coverage"]["timepoints"]["by_position"]["last"]["coverage"] == 1.0
     assert os.environ["OITD_NOW"] == NOW
+
+
+def test_frictionless_finds_the_package_valid(tmp_path, replay):
+    """The package of the made-up archive, with the newest local day of each
+    daily table (scripts/validate_package.py). CI installs Frictionless for
+    this test; it is skipped where Frictionless is not installed."""
+    pytest.importorskip("frictionless")
+    import subprocess
+
+    root = tmp_path / "world"
+    assert replay(root) == 0
+    folders = [p for p in (root / "releases").iterdir() if p.is_dir()]
+    args = [a for f in folders for a in ("--files", str(f))]
+    out = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "scripts" / "validate_package.py"),
+         str(root / "data-branch"), *args],
+        capture_output=True, text=True, check=False,
+    )  # fmt: skip
+    assert out.returncode == 0, out.stdout + out.stderr
+    assert "package valid" in out.stdout
+    assert "vehicles: newest local day 2026-11-26" in out.stdout
+    assert "descriptor: valid" in out.stdout

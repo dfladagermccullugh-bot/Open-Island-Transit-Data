@@ -2,21 +2,48 @@
  "profile": "data-package",
  "name": "open-island-transit-data",
  "title": "Open Island Transit Data",
- "description": "Island Transit's (Whidbey and Camano Islands, Washington) GTFS-Realtime feeds, saved every 20 seconds since November 19, 2026, with daily measures of the feed's quality and on-time figures inferred from vehicle positions.",
+ "description": "Island Transit's (Whidbey and Camano Islands, Washington) GTFS-Realtime feeds, saved every 20 seconds since November 19, 2026, with daily measures of the feed's quality and on-time figures inferred from vehicle positions. The raw responses are republished as received from the feeds; no rights are claimed in them (LICENSE-DATA.md).",
  "homepage": "https://islandtransitdata.org/",
  "repository": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data",
- "version": "dictionary/0.1.4",
+ "version": "2026.11.20",
+ "dictionaryVersion": "dictionary/0.2.0",
  "dataFormat": "format/0.2.0",
+ "stageVersions": {
+  "tables": "tables/0.2.0",
+  "agency-alerts": "agency-alerts/0.1.0",
+  "timepoints": "timepoints/0.2.0",
+  "crosswalk": "crosswalk/0.2.0",
+  "map": "map/0.1.0",
+  "printed": "printed/0.2.0",
+  "pin": "pin/0.2.0",
+  "events": "events/0.11.0",
+  "ontime": "ontime/0.10.0",
+  "validate": "validate/0.4.0",
+  "routes": "routes/0.2.0",
+  "field": "field/0.3.0",
+  "quality": "quality/0.13.0",
+  "predictions": "predictions/0.1.0",
+  "gaps": "gaps/0.6.2",
+  "monthly": "monthly/0.3.0",
+  "format": "format/0.2.0",
+  "dictionary": "dictionary/0.2.0",
+  "periods": "periods/0.7.0",
+  "compare": "compare/0.3.0",
+  "feedcheck": "feedcheck/0.1.0",
+  "compare-sample": "compare-sample/0.3.0",
+  "views": "views/0.2.1"
+ },
  "licenses": [
   {
-   "name": "see-LICENSE-DATA",
-   "title": "Terms for the archived data",
-   "path": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/LICENSE-DATA.md"
+   "name": "CC-BY-4.0",
+   "title": "Creative Commons Attribution 4.0 International",
+   "path": "https://creativecommons.org/licenses/by/4.0/"
   }
  ],
  "documentation": {
   "codebook": "https://islandtransitdata.org/codebook.html",
-  "methods": "https://islandtransitdata.org/methods.html"
+  "methods": "https://islandtransitdata.org/methods.html",
+  "terms": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/LICENSE-DATA.md"
  },
  "conventions": {
   "timestamps": "UTC",
@@ -27,12 +54,1075 @@
  },
  "resources": [
   {
+   "name": "raw",
+   "title": "Raw archive",
+   "description": "One row is one fetch of a feed, with the exact response.",
+   "path": [
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-11/raw-2026-11-19.parquet",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-11/raw-2026-11-20.parquet"
+   ],
+   "release": "raw-YYYY-MM",
+   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-YYYY-MM/raw-YYYY-MM-DD.parquet",
+   "format": "parquet",
+   "mediatype": "application/vnd.apache.parquet",
+   "schema": {
+    "fields": [
+     {
+      "name": "fetch_id",
+      "type": "integer",
+      "description": "Unique, increasing id of the attempt"
+     },
+     {
+      "name": "feed",
+      "type": "string",
+      "description": "`vehiclePositions`, `tripUpdates` or `serviceAlerts`"
+     },
+     {
+      "name": "scheduled_at",
+      "type": "datetime",
+      "description": "When the scheduler fired",
+      "timezone": "UTC"
+     },
+     {
+      "name": "requested_at",
+      "type": "datetime",
+      "description": "When the request was sent. Empty for ticks skipped during backoff",
+      "timezone": "UTC"
+     },
+     {
+      "name": "responded_at",
+      "type": "datetime",
+      "description": "When the whole response had arrived. Empty if there was none",
+      "timezone": "UTC"
+     },
+     {
+      "name": "latency_ms",
+      "type": "integer",
+      "description": "`responded_at` minus `requested_at`",
+      "unit": "milliseconds"
+     },
+     {
+      "name": "http_status",
+      "type": "integer",
+      "description": "HTTP status. Empty if no response arrived"
+     },
+     {
+      "name": "bytes",
+      "type": "integer",
+      "description": "Size of the response body",
+      "unit": "bytes"
+     },
+     {
+      "name": "sha256",
+      "type": "string",
+      "description": "SHA-256 of the response body"
+     },
+     {
+      "name": "header_ts",
+      "type": "datetime",
+      "description": "The feed's own header timestamp. In practice it equals the request time, so it does not show whether the data is fresh",
+      "timezone": "UTC"
+     },
+     {
+      "name": "entity_count",
+      "type": "integer",
+      "description": "Number of entities in the feed message (vehicles, trip updates or alerts)"
+     },
+     {
+      "name": "newest_entity_ts",
+      "type": "datetime",
+      "description": "Latest vehicle or trip-update timestamp in the message",
+      "timezone": "UTC"
+     },
+     {
+      "name": "error_class",
+      "type": "string",
+      "description": "Empty for success. Otherwise `timeout`, `network` (no response), `http` (status other than 200), `decode` (the body is not a feed message) or `backoff_skip` (a tick skipped after repeated failures)"
+     },
+     {
+      "name": "error_msg",
+      "type": "string",
+      "description": "Detail for the error"
+     },
+     {
+      "name": "collector_version",
+      "type": "string",
+      "description": "Version of the collector code that made the attempt"
+     },
+     {
+      "name": "logged_at",
+      "type": "datetime",
+      "description": "When the row was written",
+      "timezone": "UTC"
+     },
+     {
+      "name": "body",
+      "type": "any",
+      "description": "The response body exactly as received (a GTFS-Realtime protobuf message when the fetch succeeded). Empty when there was no response"
+     }
+    ],
+    "missingValues": [
+     ""
+    ],
+    "primaryKey": [
+     "fetch_id"
+    ]
+   }
+  },
+  {
+   "name": "fetch-log",
+   "title": "Fetch log",
+   "description": "One row is one fetch of a feed, without the response body.",
+   "path": [
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-11/fetch-log-2026-11-19.csv",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-11/fetch-log-2026-11-20.csv"
+   ],
+   "release": "raw-YYYY-MM",
+   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-YYYY-MM/fetch-log-YYYY-MM-DD.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "schema": {
+    "fields": [
+     {
+      "name": "fetch_id",
+      "type": "integer",
+      "description": "Unique, increasing id of the attempt"
+     },
+     {
+      "name": "feed",
+      "type": "string",
+      "description": "`vehiclePositions`, `tripUpdates` or `serviceAlerts`"
+     },
+     {
+      "name": "scheduled_at",
+      "type": "datetime",
+      "description": "When the scheduler fired",
+      "timezone": "UTC"
+     },
+     {
+      "name": "requested_at",
+      "type": "datetime",
+      "description": "When the request was sent. Empty for ticks skipped during backoff",
+      "timezone": "UTC"
+     },
+     {
+      "name": "responded_at",
+      "type": "datetime",
+      "description": "When the whole response had arrived. Empty if there was none",
+      "timezone": "UTC"
+     },
+     {
+      "name": "latency_ms",
+      "type": "integer",
+      "description": "`responded_at` minus `requested_at`",
+      "unit": "milliseconds"
+     },
+     {
+      "name": "http_status",
+      "type": "integer",
+      "description": "HTTP status. Empty if no response arrived"
+     },
+     {
+      "name": "bytes",
+      "type": "integer",
+      "description": "Size of the response body",
+      "unit": "bytes"
+     },
+     {
+      "name": "sha256",
+      "type": "string",
+      "description": "SHA-256 of the response body"
+     },
+     {
+      "name": "header_ts",
+      "type": "datetime",
+      "description": "The feed's own header timestamp. In practice it equals the request time, so it does not show whether the data is fresh",
+      "timezone": "UTC"
+     },
+     {
+      "name": "entity_count",
+      "type": "integer",
+      "description": "Number of entities in the feed message (vehicles, trip updates or alerts)"
+     },
+     {
+      "name": "newest_entity_ts",
+      "type": "datetime",
+      "description": "Latest vehicle or trip-update timestamp in the message",
+      "timezone": "UTC"
+     },
+     {
+      "name": "error_class",
+      "type": "string",
+      "description": "Empty for success. Otherwise `timeout`, `network` (no response), `http` (status other than 200), `decode` (the body is not a feed message) or `backoff_skip` (a tick skipped after repeated failures)"
+     },
+     {
+      "name": "error_msg",
+      "type": "string",
+      "description": "Detail for the error"
+     },
+     {
+      "name": "collector_version",
+      "type": "string",
+      "description": "Version of the collector code that made the attempt"
+     },
+     {
+      "name": "logged_at",
+      "type": "datetime",
+      "description": "When the row was written",
+      "timezone": "UTC"
+     }
+    ],
+    "missingValues": [
+     ""
+    ],
+    "primaryKey": [
+     "fetch_id"
+    ]
+   },
+   "encoding": "utf-8",
+   "dialect": {
+    "delimiter": ",",
+    "header": true
+   }
+  },
+  {
+   "name": "vehicles",
+   "title": "Parsed vehicles",
+   "description": "One row is one bus report, kept once for the consecutive fetches that returned it unchanged.",
+   "path": [
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-11/vehicles-2026-11-19.parquet",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-11/vehicles-2026-11-20.parquet"
+   ],
+   "release": "parsed-YYYY-MM",
+   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/vehicles-YYYY-MM-DD-<sha8>.parquet",
+   "format": "parquet",
+   "mediatype": "application/vnd.apache.parquet",
+   "schema": {
+    "fields": [
+     {
+      "name": "vehicle_key",
+      "type": "string",
+      "description": "`vehicle_id`, or `entity:<id>` if the feed sent no vehicle id"
+     },
+     {
+      "name": "vehicle_id",
+      "type": "string",
+      "description": "The vehicle's id"
+     },
+     {
+      "name": "vehicle_label",
+      "type": "string",
+      "description": "The label shown on the bus"
+     },
+     {
+      "name": "vehicle_ts",
+      "type": "datetime",
+      "description": "Time of the position report, as sent by the vehicle",
+      "timezone": "UTC"
+     },
+     {
+      "name": "trip_id",
+      "type": "string",
+      "description": "The trip that the vehicle reports"
+     },
+     {
+      "name": "route_id",
+      "type": "string",
+      "description": "The route of that trip"
+     },
+     {
+      "name": "direction_id",
+      "type": "integer",
+      "description": "The trip's direction. Not sent so far"
+     },
+     {
+      "name": "start_date",
+      "type": "string",
+      "description": "The trip's start date. Not sent so far"
+     },
+     {
+      "name": "start_time",
+      "type": "string",
+      "description": "The trip's start time. Not sent so far"
+     },
+     {
+      "name": "trip_schedule_relationship",
+      "type": "string",
+      "description": "The trip's schedule relationship, as sent, by its GTFS-Realtime name (such as `SCHEDULED`)"
+     },
+     {
+      "name": "lat",
+      "type": "number",
+      "description": "Latitude of the position, in degrees north",
+      "unit": "degrees north"
+     },
+     {
+      "name": "lon",
+      "type": "number",
+      "description": "Longitude of the position, in degrees east",
+      "unit": "degrees east"
+     },
+     {
+      "name": "bearing",
+      "type": "number",
+      "description": "Direction of travel, in degrees clockwise from north",
+      "unit": "degrees clockwise from north"
+     },
+     {
+      "name": "speed",
+      "type": "number",
+      "description": "Speed, in meters per second",
+      "unit": "meters per second"
+     },
+     {
+      "name": "odometer",
+      "type": "number",
+      "description": "Odometer reading, in meters",
+      "unit": "meters"
+     },
+     {
+      "name": "current_stop_sequence",
+      "type": "integer",
+      "description": "Stop sequence of the stop that the vehicle reports"
+     },
+     {
+      "name": "stop_id",
+      "type": "string",
+      "description": "Id of the stop that the vehicle reports"
+     },
+     {
+      "name": "current_status",
+      "type": "string",
+      "description": "The vehicle's status at that stop. Not sent so far"
+     },
+     {
+      "name": "congestion_level",
+      "type": "string",
+      "description": "Congestion level, as sent"
+     },
+     {
+      "name": "occupancy_status",
+      "type": "string",
+      "description": "How full the bus is, as sent"
+     },
+     {
+      "name": "occupancy_percentage",
+      "type": "integer",
+      "description": "How full the bus is, in percent, as sent",
+      "unit": "percent"
+     },
+     {
+      "name": "first_fetch_id",
+      "type": "integer",
+      "description": "First fetch of the run; join it to the fetch log. A negative id is a standby fetch: `-1234` is fetch 1234 of the standby fetch log"
+     },
+     {
+      "name": "last_fetch_id",
+      "type": "integer",
+      "description": "Last fetch of the run. Negative for a standby fetch, as in `first_fetch_id`"
+     },
+     {
+      "name": "first_requested_at",
+      "type": "datetime",
+      "description": "When the run's first fetch was requested",
+      "timezone": "UTC"
+     },
+     {
+      "name": "last_requested_at",
+      "type": "datetime",
+      "description": "When the run's last fetch was requested",
+      "timezone": "UTC"
+     },
+     {
+      "name": "times_seen",
+      "type": "integer",
+      "description": "Number of fetches in the run"
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "trip-updates",
+   "title": "Parsed trip updates",
+   "description": "One row is one trip update, kept once for the consecutive fetches that returned it unchanged.",
+   "path": [
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-11/trip-updates-2026-11-19.parquet",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-11/trip-updates-2026-11-20.parquet"
+   ],
+   "release": "parsed-YYYY-MM",
+   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/trip-updates-YYYY-MM-DD-<sha8>.parquet",
+   "format": "parquet",
+   "mediatype": "application/vnd.apache.parquet",
+   "schema": {
+    "fields": [
+     {
+      "name": "trip_key",
+      "type": "string",
+      "description": "`trip_id`, or `entity:<id>` if the feed sent no trip id"
+     },
+     {
+      "name": "trip_id",
+      "type": "string",
+      "description": "The trip that the vehicle reports"
+     },
+     {
+      "name": "route_id",
+      "type": "string",
+      "description": "The route of that trip"
+     },
+     {
+      "name": "direction_id",
+      "type": "integer",
+      "description": "The trip's direction. Not sent so far"
+     },
+     {
+      "name": "start_date",
+      "type": "string",
+      "description": "The trip's start date. Not sent so far"
+     },
+     {
+      "name": "start_time",
+      "type": "string",
+      "description": "The trip's start time. Not sent so far"
+     },
+     {
+      "name": "trip_schedule_relationship",
+      "type": "string",
+      "description": "The trip's schedule relationship, as sent, by its GTFS-Realtime name (such as `SCHEDULED`)"
+     },
+     {
+      "name": "vehicle_id",
+      "type": "string",
+      "description": "Vehicle assigned to the trip. The feed also lists upcoming trips that have no vehicle yet"
+     },
+     {
+      "name": "trip_update_ts",
+      "type": "datetime",
+      "description": "Time of the update",
+      "timezone": "UTC"
+     },
+     {
+      "name": "trip_delay",
+      "type": "integer",
+      "description": "Trip-level delay in seconds, if sent",
+      "unit": "seconds"
+     },
+     {
+      "name": "stop_time_update_count",
+      "type": "integer",
+      "description": "Number of stops with a prediction"
+     },
+     {
+      "name": "first_fetch_id",
+      "type": "integer",
+      "description": "First fetch of the run; join it to the fetch log. A negative id is a standby fetch: `-1234` is fetch 1234 of the standby fetch log"
+     },
+     {
+      "name": "last_fetch_id",
+      "type": "integer",
+      "description": "Last fetch of the run. Negative for a standby fetch, as in `first_fetch_id`"
+     },
+     {
+      "name": "first_requested_at",
+      "type": "datetime",
+      "description": "When the run's first fetch was requested",
+      "timezone": "UTC"
+     },
+     {
+      "name": "last_requested_at",
+      "type": "datetime",
+      "description": "When the run's last fetch was requested",
+      "timezone": "UTC"
+     },
+     {
+      "name": "times_seen",
+      "type": "integer",
+      "description": "Number of fetches in the run"
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "trip-update-stops",
+   "title": "Parsed trip update stops",
+   "description": "One row is one stop prediction, kept once for the consecutive fetches that returned it unchanged.",
+   "path": [
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-11/trip-update-stops-2026-11-19.parquet",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-11/trip-update-stops-2026-11-20.parquet"
+   ],
+   "release": "parsed-YYYY-MM",
+   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/trip-update-stops-YYYY-MM-DD-<sha8>.parquet",
+   "format": "parquet",
+   "mediatype": "application/vnd.apache.parquet",
+   "schema": {
+    "fields": [
+     {
+      "name": "trip_key",
+      "type": "string",
+      "description": "`trip_id`, or `entity:<id>` if the feed sent no trip id"
+     },
+     {
+      "name": "trip_id",
+      "type": "string",
+      "description": "The trip that the vehicle reports"
+     },
+     {
+      "name": "route_id",
+      "type": "string",
+      "description": "The route of that trip"
+     },
+     {
+      "name": "direction_id",
+      "type": "integer",
+      "description": "The trip's direction. Not sent so far"
+     },
+     {
+      "name": "start_date",
+      "type": "string",
+      "description": "The trip's start date. Not sent so far"
+     },
+     {
+      "name": "start_time",
+      "type": "string",
+      "description": "The trip's start time. Not sent so far"
+     },
+     {
+      "name": "trip_schedule_relationship",
+      "type": "string",
+      "description": "The trip's schedule relationship, as sent, by its GTFS-Realtime name (such as `SCHEDULED`)"
+     },
+     {
+      "name": "vehicle_id",
+      "type": "string",
+      "description": "Vehicle assigned to the trip. The feed also lists upcoming trips that have no vehicle yet"
+     },
+     {
+      "name": "trip_update_ts",
+      "type": "datetime",
+      "description": "Time of the update",
+      "timezone": "UTC"
+     },
+     {
+      "name": "trip_delay",
+      "type": "integer",
+      "description": "Trip-level delay in seconds, if sent",
+      "unit": "seconds"
+     },
+     {
+      "name": "stop_sequence",
+      "type": "integer",
+      "description": "The stop's position in the trip"
+     },
+     {
+      "name": "stop_id",
+      "type": "string",
+      "description": "The stop's id"
+     },
+     {
+      "name": "arrival_time",
+      "type": "datetime",
+      "description": "Predicted arrival time",
+      "timezone": "UTC"
+     },
+     {
+      "name": "arrival_delay",
+      "type": "integer",
+      "description": "Predicted arrival delay, in seconds, if sent",
+      "unit": "seconds"
+     },
+     {
+      "name": "arrival_uncertainty",
+      "type": "integer",
+      "description": "Uncertainty of the arrival prediction, in seconds, if sent",
+      "unit": "seconds"
+     },
+     {
+      "name": "departure_time",
+      "type": "datetime",
+      "description": "Predicted departure time",
+      "timezone": "UTC"
+     },
+     {
+      "name": "departure_delay",
+      "type": "integer",
+      "description": "Predicted departure delay, in seconds, if sent",
+      "unit": "seconds"
+     },
+     {
+      "name": "departure_uncertainty",
+      "type": "integer",
+      "description": "Uncertainty of the departure prediction, in seconds, if sent",
+      "unit": "seconds"
+     },
+     {
+      "name": "stop_schedule_relationship",
+      "type": "string",
+      "description": "The stop's schedule relationship, as sent, by its GTFS-Realtime name"
+     },
+     {
+      "name": "first_fetch_id",
+      "type": "integer",
+      "description": "First fetch of the run; join it to the fetch log. A negative id is a standby fetch: `-1234` is fetch 1234 of the standby fetch log"
+     },
+     {
+      "name": "last_fetch_id",
+      "type": "integer",
+      "description": "Last fetch of the run. Negative for a standby fetch, as in `first_fetch_id`"
+     },
+     {
+      "name": "first_requested_at",
+      "type": "datetime",
+      "description": "When the run's first fetch was requested",
+      "timezone": "UTC"
+     },
+     {
+      "name": "last_requested_at",
+      "type": "datetime",
+      "description": "When the run's last fetch was requested",
+      "timezone": "UTC"
+     },
+     {
+      "name": "times_seen",
+      "type": "integer",
+      "description": "Number of fetches in the run"
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "alerts",
+   "title": "Parsed alerts",
+   "description": "One row is one alert, kept once for the consecutive fetches that returned it unchanged.",
+   "path": [
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-11/alerts-2026-11-19.parquet",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-11/alerts-2026-11-20.parquet"
+   ],
+   "release": "parsed-YYYY-MM",
+   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/alerts-YYYY-MM-DD-<sha8>.parquet",
+   "format": "parquet",
+   "mediatype": "application/vnd.apache.parquet",
+   "schema": {
+    "fields": [
+     {
+      "name": "entity_id",
+      "type": "string",
+      "description": "The alert's id in the feed"
+     },
+     {
+      "name": "active_periods",
+      "type": "array",
+      "description": "List of start and end times"
+     },
+     {
+      "name": "cause",
+      "type": "string",
+      "description": "The alert's cause, as sent"
+     },
+     {
+      "name": "effect",
+      "type": "string",
+      "description": "The alert's effect, as sent"
+     },
+     {
+      "name": "header",
+      "type": "string",
+      "description": "Header text, in English (or the first translation)"
+     },
+     {
+      "name": "description",
+      "type": "string",
+      "description": "Description text, in English (or the first translation)"
+     },
+     {
+      "name": "url",
+      "type": "string",
+      "description": "Link, in English (or the first translation)"
+     },
+     {
+      "name": "route_ids",
+      "type": "array",
+      "description": "Routes that the alert applies to"
+     },
+     {
+      "name": "stop_ids",
+      "type": "array",
+      "description": "Stops that the alert applies to"
+     },
+     {
+      "name": "trip_ids",
+      "type": "array",
+      "description": "Trips that the alert applies to"
+     },
+     {
+      "name": "first_fetch_id",
+      "type": "integer",
+      "description": "First fetch of the run; join it to the fetch log. A negative id is a standby fetch: `-1234` is fetch 1234 of the standby fetch log"
+     },
+     {
+      "name": "last_fetch_id",
+      "type": "integer",
+      "description": "Last fetch of the run. Negative for a standby fetch, as in `first_fetch_id`"
+     },
+     {
+      "name": "first_requested_at",
+      "type": "datetime",
+      "description": "When the run's first fetch was requested",
+      "timezone": "UTC"
+     },
+     {
+      "name": "last_requested_at",
+      "type": "datetime",
+      "description": "When the run's last fetch was requested",
+      "timezone": "UTC"
+     },
+     {
+      "name": "times_seen",
+      "type": "integer",
+      "description": "Number of fetches in the run"
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "stop-events",
+   "title": "Stop events",
+   "description": "One row is one scheduled stop of one scheduled trip, timed or not.",
+   "path": [
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-11/stop-events-2026-11-19.parquet",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-11/stop-events-2026-11-20.parquet"
+   ],
+   "release": "parsed-YYYY-MM",
+   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/stop-events-YYYY-MM-DD-<sha8>.parquet",
+   "format": "parquet",
+   "mediatype": "application/vnd.apache.parquet",
+   "schema": {
+    "fields": [
+     {
+      "name": "trip_id",
+      "type": "string",
+      "description": "Passio trip id"
+     },
+     {
+      "name": "route_id",
+      "type": "string",
+      "description": "Passio route id"
+     },
+     {
+      "name": "vehicle_key",
+      "type": "string",
+      "description": "The vehicle whose reports were used. Empty if none carried the trip id"
+     },
+     {
+      "name": "stop_sequence",
+      "type": "integer",
+      "description": "The stop's position in the trip, from Passio"
+     },
+     {
+      "name": "stop_id",
+      "type": "string",
+      "description": "Passio stop id"
+     },
+     {
+      "name": "is_first_stop",
+      "type": "boolean",
+      "description": "True at the trip's first stop"
+     },
+     {
+      "name": "is_last_stop",
+      "type": "boolean",
+      "description": "True at the trip's last stop"
+     },
+     {
+      "name": "is_timepoint",
+      "type": "boolean",
+      "description": "True at a true timepoint (`timepoints/`): Island Transit's timetable prints the stop for this route and for this trip's direction"
+     },
+     {
+      "name": "stop_distance_m",
+      "type": "number",
+      "description": "The stop's distance along the trip's shape, in meters. Where two points on one stretch of the shape are equally near the stop, the earlier one. Empty if the stop is `unplaced`",
+      "unit": "meters"
+     },
+     {
+      "name": "stop_offset_m",
+      "type": "number",
+      "description": "How far the stop sits from the shape at that point, in meters",
+      "unit": "meters"
+     },
+     {
+      "name": "scheduled_arrival",
+      "type": "datetime",
+      "description": "Passio's scheduled arrival, as a UTC timestamp",
+      "timezone": "UTC"
+     },
+     {
+      "name": "scheduled_departure",
+      "type": "datetime",
+      "description": "Passio's scheduled departure, as a UTC timestamp",
+      "timezone": "UTC"
+     },
+     {
+      "name": "arrival_time",
+      "type": "datetime",
+      "description": "When the bus first came within 40 meters (about 130 feet) of the stop along the shape. At a trip's last stop, if that was not seen: when the bus came inside a circle of 100 meters (about 330 feet) around the stop, after the trip's other timed stops (`report_source` then starts with `terminal_`)",
+      "timezone": "UTC"
+     },
+     {
+      "name": "arrival_gap_s",
+      "type": "number",
+      "description": "Seconds between the two position reports that the arrival time was interpolated from",
+      "unit": "seconds"
+     },
+     {
+      "name": "arrival_status",
+      "type": "string",
+      "description": "`observed` when the arrival was timed; otherwise the reason that it was not (the statuses are listed in the codebook)"
+     },
+     {
+      "name": "departure_time",
+      "type": "datetime",
+      "description": "When the bus moved more than 40 meters past the stop. At a trip's first stop, if that was not seen: when the bus last left the 100-meter circle around the stop, before its other timed stops (`report_source` then starts with `terminal_`)",
+      "timezone": "UTC"
+     },
+     {
+      "name": "departure_gap_s",
+      "type": "number",
+      "description": "Seconds between the two position reports that the departure time was interpolated from",
+      "unit": "seconds"
+     },
+     {
+      "name": "departure_status",
+      "type": "string",
+      "description": "`observed` when the departure was timed; otherwise the reason that it was not (the statuses are listed in the codebook)"
+     },
+     {
+      "name": "report_source",
+      "type": "string",
+      "description": "Where the reports that timed the stop came from (the sources are listed in the codebook). When the arrival and departure differ, the least direct of the two. Empty when the stop was not timed"
+     },
+     {
+      "name": "report_before",
+      "type": "datetime",
+      "description": "For an untimed departure (the arrival, at a trip's last stop) with status `gap` or `not_reached`: when the last tracked position report before the stop was sent, UTC. Empty otherwise, and when the 100-meter circle timed the stop",
+      "timezone": "UTC"
+     },
+     {
+      "name": "report_after",
+      "type": "datetime",
+      "description": "For an untimed departure (the arrival, at a trip's last stop) with status `gap` or `past_when_first_seen`: when the first tracked position report after the stop was sent, UTC. Empty otherwise, and when the 100-meter circle timed the stop",
+      "timezone": "UTC"
+     }
+    ],
+    "missingValues": [
+     ""
+    ],
+    "primaryKey": [
+     "trip_id",
+     "stop_sequence"
+    ]
+   }
+  },
+  {
+   "name": "trip-tracks",
+   "title": "Trip tracks",
+   "description": "One row is one scheduled trip, with how its bus was followed and any parts of the route it skipped.",
+   "path": [
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-11/trip-tracks-2026-11-19.parquet",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-11/trip-tracks-2026-11-20.parquet"
+   ],
+   "release": "parsed-YYYY-MM",
+   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/trip-tracks-YYYY-MM-DD-<sha8>.parquet",
+   "format": "parquet",
+   "mediatype": "application/vnd.apache.parquet",
+   "schema": {
+    "fields": [
+     {
+      "name": "trip_id",
+      "type": "string",
+      "description": "Passio trip id"
+     },
+     {
+      "name": "route_id",
+      "type": "string",
+      "description": "Passio route id"
+     },
+     {
+      "name": "scheduled_start",
+      "type": "datetime",
+      "description": "First scheduled departure, UTC",
+      "timezone": "UTC"
+     },
+     {
+      "name": "scheduled_end",
+      "type": "datetime",
+      "description": "Last scheduled arrival, UTC",
+      "timezone": "UTC"
+     },
+     {
+      "name": "vehicles_with_trip_id",
+      "type": "integer",
+      "description": "Vehicles that carried the trip's id within 30 minutes of its schedule"
+     },
+     {
+      "name": "vehicle_key",
+      "type": "string",
+      "description": "The vehicle whose reports were used (the one with the most)"
+     },
+     {
+      "name": "position_reports",
+      "type": "integer",
+      "description": "That vehicle's reports in the window, without its glitch reports and without borrowed reports"
+     },
+     {
+      "name": "glitch_reports",
+      "type": "integer",
+      "description": "That vehicle's reports in the window that were excluded as GPS glitches (`pipeline/glitch.py`; `docs/methods.md`, section 3). `position_reports` does not include them"
+     },
+     {
+      "name": "reports_borrowed_before",
+      "type": "integer",
+      "description": "Reports of the same bus, under another trip id or none, that the trip also used before its first own report. They start 30 minutes before the trip's start, or at the end of the bus's previous trip if that is later"
+     },
+     {
+      "name": "reports_borrowed_after",
+      "type": "integer",
+      "description": "Reports of the same bus, under another trip id or none, that the trip also used after its last own report. They run up to 30 minutes after the trip's end, but not past the moment when the bus left its next trip's first stop"
+     },
+     {
+      "name": "reports_borrowed_within",
+      "type": "integer",
+      "description": "Reports of the same bus, under another trip id or none, that the trip also used between its first and last own reports"
+     },
+     {
+      "name": "relay_vehicle_key",
+      "type": "string",
+      "description": "A second vehicle that ran part of the trip under its id, right before or right after the chosen one. Its reports end at most 5 minutes before the other's begin, and within 300 meters (about 1,000 feet) of that place. Empty if none"
+     },
+     {
+      "name": "reports_relay",
+      "type": "integer",
+      "description": "The relay vehicle's reports that the trip used; 0 if none"
+     },
+     {
+      "name": "relay_from",
+      "type": "datetime",
+      "description": "The relay vehicle's first report used, UTC; empty if none",
+      "timezone": "UTC"
+     },
+     {
+      "name": "relay_to",
+      "type": "datetime",
+      "description": "The relay vehicle's last report used, UTC; empty if none",
+      "timezone": "UTC"
+     },
+     {
+      "name": "reports_stale_trip_id",
+      "type": "integer",
+      "description": "For a trip that no report named: the reports that timed it, from a bus that the trip updates named for it. They were sent under another trip's id or none, and no other trip used them (the stale trip id rule, `docs/methods.md`, section 3). `vehicle_key` is then that bus, and `position_reports` is 0. Otherwise 0"
+     },
+     {
+      "name": "stale_trip_id_check",
+      "type": "string",
+      "description": "For a trip that no report named, but that the trip updates named a bus for (and that the feed did not mark canceled): `timed`, or the check that the best bus failed (the checks are listed in the codebook). Empty for every other trip"
+     },
+     {
+      "name": "reports_used",
+      "type": "integer",
+      "description": "Reports placed on the shape"
+     },
+     {
+      "name": "first_report_used",
+      "type": "datetime",
+      "description": "The first report that the trip used, on the shape or for the 100-meter circle at its first or last stop, UTC",
+      "timezone": "UTC"
+     },
+     {
+      "name": "last_report_used",
+      "type": "datetime",
+      "description": "The last report that the trip used, on the shape or for the 100-meter circle at its first or last stop, UTC",
+      "timezone": "UTC"
+     },
+     {
+      "name": "reports_before_start",
+      "type": "integer",
+      "description": "Reports from before tracking began. They are never compared with the shape"
+     },
+     {
+      "name": "reports_after_end",
+      "type": "integer",
+      "description": "Reports from after the bus reached the end. They are never compared with the shape"
+     },
+     {
+      "name": "off_shape_reports",
+      "type": "integer",
+      "description": "Reports set aside while tracking, because they were more than 100 meters from the shape. A report equally near two segments of the shape is measured on the earlier one, so the count is the same on any computer"
+     },
+     {
+      "name": "wrong_direction_reports",
+      "type": "integer",
+      "description": "Reports set aside while tracking, because the bus moved against the shape. A report nearest a corner has its direction checked against the segment leaving the corner, so the count is the same on any computer"
+     },
+     {
+      "name": "shape_id",
+      "type": "string",
+      "description": "The trip's shape"
+     },
+     {
+      "name": "shape_length_m",
+      "type": "number",
+      "description": "The shape's length, in meters, after collapsing retraced segments",
+      "unit": "meters"
+     },
+     {
+      "name": "max_distance_m",
+      "type": "number",
+      "description": "How far along the shape the bus was followed, in meters",
+      "unit": "meters"
+     },
+     {
+      "name": "shape_skips",
+      "type": "integer",
+      "description": "Stretches of the shape that the bus skipped"
+     },
+     {
+      "name": "skipped_m",
+      "type": "number",
+      "description": "Total length of those stretches, in meters",
+      "unit": "meters"
+     },
+     {
+      "name": "problem",
+      "type": "string",
+      "description": "Empty, or why the trip could not be read from the schedule files. Such a trip has no stop events"
+     }
+    ],
+    "missingValues": [
+     ""
+    ],
+    "primaryKey": [
+     "trip_id"
+    ]
+   }
+  },
+  {
    "name": "quality-daily",
    "title": "Daily feed-quality figures",
+   "description": "One row is one service day.",
    "path": "quality/daily.csv",
    "format": "csv",
    "mediatype": "text/csv",
-   "oneRowIs": "one service day",
    "schema": {
     "fields": [
      {
@@ -48,7 +1138,7 @@
      {
       "name": "passio_version",
       "type": "string",
-      "description": "Static version the day was measured against"
+      "description": "Static version that the day was measured against"
      },
      {
       "name": "scheduled_trips",
@@ -64,13 +1154,13 @@
      {
       "name": "vehicle_uptime",
       "type": "number",
-      "description": "Share of 20-second slots with a successful fetch. Slots are centered on the moment the scheduler usually fires",
+      "description": "Share of 20-second slots with a successful vehicle-position fetch. Slots are centered on the moment when the scheduler usually fires",
       "unit": "fraction from 0 to 1"
      },
      {
       "name": "trip_update_uptime",
       "type": "number",
-      "description": "Share of 20-second slots with a successful fetch. Slots are centered on the moment the scheduler usually fires",
+      "description": "Share of 20-second slots with a successful trip-update fetch, with the same slots",
       "unit": "fraction from 0 to 1"
      },
      {
@@ -88,25 +1178,25 @@
      {
       "name": "stale_in_service_rate",
       "type": "number",
-      "description": "Successful vehicle-position fetches that listed vehicles but whose newest vehicle timestamp was over 120 s old, while a trip was scheduled. An empty fetch is counted as empty, not stale",
+      "description": "Successful vehicle-position fetches that listed vehicles, but whose newest vehicle timestamp was over 120 seconds old, while a trip was scheduled. An empty fetch is counted as empty, not stale",
       "unit": "fraction from 0 to 1"
      },
      {
       "name": "longest_gap_s_median",
       "type": "number",
-      "description": "Median over observed trips of the longest interval between new position reports from the trip's main vehicle, within 30 minutes of its schedule",
+      "description": "Median, over observed trips, of the longest interval between new position reports from the trip's main vehicle, within 30 minutes of its schedule",
       "unit": "seconds"
      },
      {
       "name": "position_age_s_median",
       "type": "number",
-      "description": "Time from the vehicle's timestamp to the first fetch that returned it; each position counted once",
+      "description": "Median time from the vehicle's timestamp to the first fetch that returned it; each position counted once",
       "unit": "seconds"
      },
      {
       "name": "position_age_s_p95",
       "type": "number",
-      "description": "Time from the vehicle's timestamp to the first fetch that returned it; each position counted once",
+      "description": "The 95th percentile of that time",
       "unit": "seconds"
      },
      {
@@ -117,31 +1207,31 @@
      {
       "name": "timepoint_coverage",
       "type": "number",
-      "description": "Scheduled timepoint events with an inferred time",
+      "description": "Share of scheduled timepoint events with an inferred time",
       "unit": "fraction from 0 to 1"
      },
      {
       "name": "stop_coverage",
       "type": "number",
-      "description": "The same at every stop",
+      "description": "Share of scheduled stop events at every stop, not only timepoints, with an inferred time",
       "unit": "fraction from 0 to 1"
      },
      {
       "name": "off_shape_share",
       "type": "number",
-      "description": "Position reports more than 100 meters (about 330 feet) from the trip's shape, divided by the reports tracked along it",
+      "description": "Position reports more than 100 meters (about 330 feet) from the trip's shape, divided by every report compared with it (used, off the shape, or moving against it), borrowed and relay reports included",
       "unit": "fraction from 0 to 1"
      },
      {
       "name": "prediction_mae_s_5min",
       "type": "number",
-      "description": "Mean absolute error of arrival predictions published 5 minutes ahead, seconds",
+      "description": "Mean absolute error of arrival predictions published 5 minutes ahead, in seconds",
       "unit": "seconds"
      },
      {
       "name": "prediction_median_abs_s_5min",
       "type": "number",
-      "description": "The typical miss of those predictions: the median absolute error, seconds",
+      "description": "The median absolute error of those predictions, in seconds",
       "unit": "seconds"
      },
      {
@@ -153,19 +1243,19 @@
      {
       "name": "prediction_within_60s_5min",
       "type": "number",
-      "description": "Share of those predictions within 60 s",
+      "description": "Share of those predictions within 60 seconds",
       "unit": "fraction from 0 to 1"
      },
      {
       "name": "jitter_m_p95",
       "type": "number",
-      "description": "95th percentile of position spread while a bus stands at a terminal, meters",
+      "description": "95th percentile of position spread while a bus stands at a terminal, in meters",
       "unit": "meters"
      },
      {
       "name": "unassignable_trip_ids",
       "type": "integer",
-      "description": "Trip ids reported that are not in the static version or not scheduled that day"
+      "description": "Trip ids reported that are not in the static version, or not scheduled that day"
      },
      {
       "name": "vehicles_missing_vs_30d",
@@ -209,12 +1299,12 @@
      {
       "name": "canceled_trips",
       "type": "integer",
-      "description": "Scheduled trips the feed marked as canceled, by a flag on the trip or by a `NO_SERVICE` alert naming it"
+      "description": "Scheduled trips that the feed marked as canceled, by a flag on the trip or by a `NO_SERVICE` alert naming it"
      },
      {
       "name": "trip_coverage_excluding_canceled",
       "type": "number",
-      "description": "Trip coverage with the canceled trips that no bus reported taken out of the scheduled trips. Equal to `trip_coverage` when nothing was canceled",
+      "description": "Trip coverage, with the canceled trips that no bus reported taken out of the scheduled trips. Equal to `trip_coverage` when nothing was canceled",
       "unit": "fraction from 0 to 1"
      },
      {
@@ -226,7 +1316,7 @@
      {
       "name": "trip_update_interval_s_median",
       "type": "number",
-      "description": "Typical time between the feed's timestamps on two successive updates of a trip, seconds",
+      "description": "Median time between the feed's timestamps on two successive updates of a trip, in seconds",
       "unit": "seconds"
      },
      {
@@ -241,73 +1331,78 @@
      },
      {
       "name": "glitch_reports_removed",
-      "type": "number",
-      "description": "Position reports left out as GPS glitches: a bus jumping somewhere impossible and back (`measurement.glitches` in the day file). Since `quality/0.6.0`"
+      "type": "integer",
+      "description": "Position reports excluded as GPS glitches: a bus jumping somewhere impossible and back (`measurement.glitches` in the day file)"
      },
      {
       "name": "unresolved_jumps",
-      "type": "number",
-      "description": "Impossible jumps that were not left out, because there was no jump back or the bus could have made it by driving fast (often a timestamp a few seconds off). Since `quality/0.6.0`"
+      "type": "integer",
+      "description": "Impossible jumps that were not excluded, because there was no jump back, or the bus could have made it by driving fast (often a timestamp a few seconds off)"
      },
      {
       "name": "complete",
       "type": "boolean",
-      "description": "False when the day's quality file was written before its stop events existed; the nightly catch-up and the watchdog then treat the day as not processed, and the next run rebuilds it. Since `quality/0.6.1`"
+      "description": "False when the day's quality file was written before its stop events existed. The nightly catch-up and the watchdog then treat the day as not processed, and the next run rebuilds it"
      },
      {
       "name": "first_stop_timepoint_coverage",
       "type": "number",
-      "description": "`timepoint_coverage` for the events at a trip's first stop, at its middle stops and at its last stop. Since `quality/0.8.0`",
+      "description": "`timepoint_coverage` for the events at a trip's first stop",
       "unit": "fraction from 0 to 1"
      },
      {
       "name": "middle_stop_timepoint_coverage",
       "type": "number",
-      "description": "`timepoint_coverage` for the events at a trip's first stop, at its middle stops and at its last stop. Since `quality/0.8.0`",
+      "description": "`timepoint_coverage` for the events at a trip's middle stops",
       "unit": "fraction from 0 to 1"
      },
      {
       "name": "last_stop_timepoint_coverage",
       "type": "number",
-      "description": "`timepoint_coverage` for the events at a trip's first stop, at its middle stops and at its last stop. Since `quality/0.8.0`",
+      "description": "`timepoint_coverage` for the events at a trip's last stop",
       "unit": "fraction from 0 to 1"
      },
      {
       "name": "between_trips_share",
       "type": "number",
-      "description": "Positions that no trip used, divided by positions (`events.between_trips`). Since `quality/0.8.0`",
+      "description": "Positions that no trip used, divided by positions (`events.between_trips`)",
       "unit": "fraction from 0 to 1"
      },
      {
       "name": "between_trips_unassigned_share",
       "type": "number",
-      "description": "The part of those positions with no likely reason: the bus ran no trip before and after, was more than an hour from its first or last trip, and was not between Greenbank and Coupeville. Since `quality/0.8.0`",
+      "description": "The part of those positions with no likely reason: the bus ran no trip before and after, was more than an hour from its first or last trip, and was not between Greenbank and Coupeville",
       "unit": "fraction from 0 to 1"
      },
      {
       "name": "untimed_gap",
-      "type": "number",
-      "description": "Scheduled timepoint departures with no time, by reason (`events.stop_coverage.timepoints.not_observed_by_reason`; the reasons are explained under `ontime/`). They count the departures of a trip the feed marked as canceled, which the on-time counts leave out; the feed has marked none so far. Since `quality/0.8.1`"
+      "type": "integer",
+      "description": "Scheduled timepoint departures untimed for the reason `gap` (a count)"
      },
      {
       "name": "untimed_skipped",
-      "type": "number",
-      "description": "Scheduled timepoint departures with no time, by reason (`events.stop_coverage.timepoints.not_observed_by_reason`; the reasons are explained under `ontime/`). They count the departures of a trip the feed marked as canceled, which the on-time counts leave out; the feed has marked none so far. Since `quality/0.8.1`"
+      "type": "integer",
+      "description": "Scheduled timepoint departures untimed for the reason `skipped` (a count)"
      },
      {
       "name": "untimed_not_reached",
-      "type": "number",
-      "description": "Scheduled timepoint departures with no time, by reason (`events.stop_coverage.timepoints.not_observed_by_reason`; the reasons are explained under `ontime/`). They count the departures of a trip the feed marked as canceled, which the on-time counts leave out; the feed has marked none so far. Since `quality/0.8.1`"
+      "type": "integer",
+      "description": "Scheduled timepoint departures untimed for the reason `not_reached` (a count)"
      },
      {
       "name": "untimed_no_reports",
-      "type": "number",
-      "description": "Scheduled timepoint departures with no time, by reason (`events.stop_coverage.timepoints.not_observed_by_reason`; the reasons are explained under `ontime/`). They count the departures of a trip the feed marked as canceled, which the on-time counts leave out; the feed has marked none so far. Since `quality/0.8.1`"
+      "type": "integer",
+      "description": "Scheduled timepoint departures untimed for the reason `no_reports` (a count)"
      },
      {
       "name": "untimed_past_when_first_seen",
-      "type": "number",
-      "description": "Scheduled timepoint departures with no time, by reason (`events.stop_coverage.timepoints.not_observed_by_reason`; the reasons are explained under `ontime/`). They count the departures of a trip the feed marked as canceled, which the on-time counts leave out; the feed has marked none so far. Since `quality/0.8.1`"
+      "type": "integer",
+      "description": "Scheduled timepoint departures untimed for the reason `past_when_first_seen` (a count)"
+     },
+     {
+      "name": "untimed_not_near",
+      "type": "integer",
+      "description": "Scheduled timepoint departures untimed for the reason `not_near` (a count)"
      },
      {
       "name": "quality_version",
@@ -331,10 +1426,10 @@
   {
    "name": "ontime-daily",
    "title": "Daily on-time figures",
+   "description": "One row is one service day.",
    "path": "ontime/daily.csv",
    "format": "csv",
    "mediatype": "text/csv",
-   "oneRowIs": "one service day",
    "schema": {
     "fields": [
      {
@@ -350,28 +1445,28 @@
      {
       "name": "observed",
       "type": "integer",
-      "description": "Those we could put a time on, and their share of `scheduled`"
+      "description": "Scheduled timepoint events that were timed"
      },
      {
       "name": "observed_share",
       "type": "number",
-      "description": "Those we could put a time on, and their share of `scheduled`",
+      "description": "`observed` divided by `scheduled`",
       "unit": "fraction from 0 to 1"
      },
      {
       "name": "on_time",
       "type": "integer",
-      "description": "Observed events from 1 minute early to 5 minutes late, earlier, and later"
+      "description": "Timed events from 1 minute early to 5 minutes late. An early arrival at a trip's last stop also counts here"
      },
      {
       "name": "early",
       "type": "integer",
-      "description": "Observed events from 1 minute early to 5 minutes late, earlier, and later"
+      "description": "Timed events more than 1 minute early, not counting arrivals at a trip's last stop"
      },
      {
       "name": "late",
       "type": "integer",
-      "description": "Observed events from 1 minute early to 5 minutes late, earlier, and later"
+      "description": "Timed events more than 5 minutes late"
      },
      {
       "name": "on_time_share_of_observed",
@@ -382,7 +1477,7 @@
      {
       "name": "deviation_s_median",
       "type": "number",
-      "description": "Median of measured minus scheduled time, seconds; positive is late",
+      "description": "Median of measured minus scheduled time, in seconds; positive is late",
       "unit": "seconds"
      },
      {
@@ -418,10 +1513,10 @@
   {
    "name": "ontime-routes",
    "title": "Daily on-time figures by route",
+   "description": "One row is one route on one service day.",
    "path": "ontime/routes.csv",
    "format": "csv",
    "mediatype": "text/csv",
-   "oneRowIs": "one route on one service day",
    "schema": {
     "fields": [
      {
@@ -442,44 +1537,44 @@
      {
       "name": "scheduled",
       "type": "integer",
-      "description": "Counts of the route's timepoint events that day, as in `daily.csv`"
+      "description": "The route's scheduled timepoint events that day"
      },
      {
       "name": "observed",
       "type": "integer",
-      "description": "Counts of the route's timepoint events that day, as in `daily.csv`"
+      "description": "Those that were timed"
      },
      {
       "name": "on_time",
       "type": "integer",
-      "description": "Counts of the route's timepoint events that day, as in `daily.csv`"
+      "description": "Timed events from 1 minute early to 5 minutes late. An early arrival at a trip's last stop also counts here"
      },
      {
       "name": "early",
       "type": "integer",
-      "description": "Counts of the route's timepoint events that day, as in `daily.csv`"
+      "description": "Timed events more than 1 minute early, not counting arrivals at a trip's last stop"
      },
      {
       "name": "late",
       "type": "integer",
-      "description": "Counts of the route's timepoint events that day, as in `daily.csv`"
+      "description": "Timed events more than 5 minutes late"
      },
      {
       "name": "observed_share",
       "type": "number",
-      "description": "`observed` divided by `scheduled`, and `on_time` divided by `observed`",
+      "description": "`observed` divided by `scheduled`",
       "unit": "fraction from 0 to 1"
      },
      {
       "name": "on_time_share_of_observed",
       "type": "number",
-      "description": "`observed` divided by `scheduled`, and `on_time` divided by `observed`",
+      "description": "`on_time` divided by `observed`",
       "unit": "fraction from 0 to 1"
      },
      {
       "name": "deviation_s_median",
       "type": "number",
-      "description": "Median of measured minus scheduled time, seconds; positive is late",
+      "description": "Median of measured minus scheduled time, in seconds; positive is late",
       "unit": "seconds"
      }
     ],
@@ -500,10 +1595,10 @@
   {
    "name": "files",
    "title": "Index of the files in the Releases",
+   "description": "One row is one file in a Release.",
    "path": "files.csv",
    "format": "csv",
    "mediatype": "text/csv",
-   "oneRowIs": "one file in a Release",
    "schema": {
     "fields": [
      {
@@ -553,1343 +1648,6 @@
     ],
     "primaryKey": [
      "name"
-    ]
-   },
-   "encoding": "utf-8",
-   "dialect": {
-    "delimiter": ",",
-    "header": true
-   }
-  }
- ],
- "dailyTables": [
-  {
-   "name": "raw",
-   "title": "Raw archive",
-   "pathPattern": "raw-YYYY-MM-DD.parquet",
-   "release": "raw-YYYY-MM",
-   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-YYYY-MM/raw-YYYY-MM-DD-<sha8>.parquet",
-   "addresses": "files.csv",
-   "format": "parquet",
-   "mediatype": "application/vnd.apache.parquet",
-   "oneRowIs": "one attempt to fetch a feed, with the exact response",
-   "schema": {
-    "fields": [
-     {
-      "name": "fetch_id",
-      "type": "integer",
-      "description": "Unique, increasing id of the attempt"
-     },
-     {
-      "name": "feed",
-      "type": "string",
-      "description": "`vehiclePositions`, `tripUpdates` or `serviceAlerts`"
-     },
-     {
-      "name": "scheduled_at",
-      "type": "datetime",
-      "description": "When the scheduler fired",
-      "timezone": "UTC"
-     },
-     {
-      "name": "requested_at",
-      "type": "datetime",
-      "description": "When the request was sent. Empty for ticks skipped during backoff",
-      "timezone": "UTC"
-     },
-     {
-      "name": "responded_at",
-      "type": "datetime",
-      "description": "When the whole response had arrived. Empty if there was none",
-      "timezone": "UTC"
-     },
-     {
-      "name": "latency_ms",
-      "type": "integer",
-      "description": "`responded_at` minus `requested_at`",
-      "unit": "milliseconds"
-     },
-     {
-      "name": "http_status",
-      "type": "integer",
-      "description": "HTTP status. Empty if no response arrived"
-     },
-     {
-      "name": "bytes",
-      "type": "integer",
-      "description": "Size of the response body",
-      "unit": "bytes"
-     },
-     {
-      "name": "sha256",
-      "type": "string",
-      "description": "SHA-256 of the response body"
-     },
-     {
-      "name": "header_ts",
-      "type": "datetime",
-      "description": "The feed's own header timestamp. In practice this equals the request time, so it does not show whether the data is fresh",
-      "timezone": "UTC"
-     },
-     {
-      "name": "entity_count",
-      "type": "integer",
-      "description": "Number of entities in the feed message (vehicles, trip updates or alerts)"
-     },
-     {
-      "name": "newest_entity_ts",
-      "type": "datetime",
-      "description": "Latest vehicle or trip-update timestamp in the message",
-      "timezone": "UTC"
-     },
-     {
-      "name": "error_class",
-      "type": "string",
-      "description": "Empty for success. `timeout`, `network` (no response), `http` (status other than 200), `decode` (body is not a feed message), `backoff_skip` (tick skipped after repeated failures)"
-     },
-     {
-      "name": "error_msg",
-      "type": "string",
-      "description": "Detail for the error"
-     },
-     {
-      "name": "collector_version",
-      "type": "string",
-      "description": "Version of the collector code that made the attempt"
-     },
-     {
-      "name": "logged_at",
-      "type": "datetime",
-      "description": "When the row was written",
-      "timezone": "UTC"
-     },
-     {
-      "name": "body",
-      "type": "string",
-      "description": "The response body exactly as received (a GTFS-Realtime protobuf message when the fetch succeeded). Empty when there was no response"
-     }
-    ],
-    "missingValues": [
-     ""
-    ],
-    "primaryKey": [
-     "fetch_id"
-    ]
-   }
-  },
-  {
-   "name": "fetch-log",
-   "title": "Fetch log",
-   "pathPattern": "fetch-log-YYYY-MM-DD.csv",
-   "release": "raw-YYYY-MM",
-   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-YYYY-MM/fetch-log-YYYY-MM-DD-<sha8>.csv",
-   "addresses": "files.csv",
-   "format": "csv",
-   "mediatype": "text/csv",
-   "oneRowIs": "one attempt to fetch a feed, without the response body",
-   "schema": {
-    "fields": [
-     {
-      "name": "fetch_id",
-      "type": "integer",
-      "description": "Unique, increasing id of the attempt"
-     },
-     {
-      "name": "feed",
-      "type": "string",
-      "description": "`vehiclePositions`, `tripUpdates` or `serviceAlerts`"
-     },
-     {
-      "name": "scheduled_at",
-      "type": "datetime",
-      "description": "When the scheduler fired",
-      "timezone": "UTC"
-     },
-     {
-      "name": "requested_at",
-      "type": "datetime",
-      "description": "When the request was sent. Empty for ticks skipped during backoff",
-      "timezone": "UTC"
-     },
-     {
-      "name": "responded_at",
-      "type": "datetime",
-      "description": "When the whole response had arrived. Empty if there was none",
-      "timezone": "UTC"
-     },
-     {
-      "name": "latency_ms",
-      "type": "integer",
-      "description": "`responded_at` minus `requested_at`",
-      "unit": "milliseconds"
-     },
-     {
-      "name": "http_status",
-      "type": "integer",
-      "description": "HTTP status. Empty if no response arrived"
-     },
-     {
-      "name": "bytes",
-      "type": "integer",
-      "description": "Size of the response body",
-      "unit": "bytes"
-     },
-     {
-      "name": "sha256",
-      "type": "string",
-      "description": "SHA-256 of the response body"
-     },
-     {
-      "name": "header_ts",
-      "type": "datetime",
-      "description": "The feed's own header timestamp. In practice this equals the request time, so it does not show whether the data is fresh",
-      "timezone": "UTC"
-     },
-     {
-      "name": "entity_count",
-      "type": "integer",
-      "description": "Number of entities in the feed message (vehicles, trip updates or alerts)"
-     },
-     {
-      "name": "newest_entity_ts",
-      "type": "datetime",
-      "description": "Latest vehicle or trip-update timestamp in the message",
-      "timezone": "UTC"
-     },
-     {
-      "name": "error_class",
-      "type": "string",
-      "description": "Empty for success. `timeout`, `network` (no response), `http` (status other than 200), `decode` (body is not a feed message), `backoff_skip` (tick skipped after repeated failures)"
-     },
-     {
-      "name": "error_msg",
-      "type": "string",
-      "description": "Detail for the error"
-     },
-     {
-      "name": "collector_version",
-      "type": "string",
-      "description": "Version of the collector code that made the attempt"
-     },
-     {
-      "name": "logged_at",
-      "type": "datetime",
-      "description": "When the row was written",
-      "timezone": "UTC"
-     }
-    ],
-    "missingValues": [
-     ""
-    ],
-    "primaryKey": [
-     "fetch_id"
-    ]
-   },
-   "encoding": "utf-8",
-   "dialect": {
-    "delimiter": ",",
-    "header": true
-   }
-  },
-  {
-   "name": "vehicles",
-   "title": "Parsed vehicles",
-   "pathPattern": "vehicles-YYYY-MM-DD.parquet",
-   "release": "parsed-YYYY-MM",
-   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/vehicles-YYYY-MM-DD-<sha8>.parquet",
-   "addresses": "files.csv",
-   "format": "parquet",
-   "mediatype": "application/vnd.apache.parquet",
-   "oneRowIs": "one run of fetches in which a vehicle reported the same values",
-   "schema": {
-    "fields": [
-     {
-      "name": "vehicle_key",
-      "type": "string",
-      "description": "`vehicle_id`, or `entity:<id>` if the feed sent no vehicle id"
-     },
-     {
-      "name": "vehicle_id",
-      "type": "string",
-      "description": "Vehicle id and the label shown on the bus"
-     },
-     {
-      "name": "vehicle_label",
-      "type": "string",
-      "description": "Vehicle id and the label shown on the bus"
-     },
-     {
-      "name": "vehicle_ts",
-      "type": "datetime",
-      "description": "Time of the position report, as sent by the vehicle",
-      "timezone": "UTC"
-     },
-     {
-      "name": "trip_id",
-      "type": "string",
-      "description": "The trip the vehicle reports. `direction_id`, `start_date` and `start_time` have not been sent so far"
-     },
-     {
-      "name": "route_id",
-      "type": "string",
-      "description": "The trip the vehicle reports. `direction_id`, `start_date` and `start_time` have not been sent so far"
-     },
-     {
-      "name": "direction_id",
-      "type": "integer",
-      "description": "The trip the vehicle reports. `direction_id`, `start_date` and `start_time` have not been sent so far"
-     },
-     {
-      "name": "start_date",
-      "type": "string",
-      "description": "The trip the vehicle reports. `direction_id`, `start_date` and `start_time` have not been sent so far"
-     },
-     {
-      "name": "start_time",
-      "type": "string",
-      "description": "The trip the vehicle reports. `direction_id`, `start_date` and `start_time` have not been sent so far"
-     },
-     {
-      "name": "trip_schedule_relationship",
-      "type": "string",
-      "description": "The trip the vehicle reports. `direction_id`, `start_date` and `start_time` have not been sent so far"
-     },
-     {
-      "name": "lat",
-      "type": "number",
-      "description": "Position; speed in meters per second",
-      "unit": "degrees north"
-     },
-     {
-      "name": "lon",
-      "type": "number",
-      "description": "Position; speed in meters per second",
-      "unit": "degrees east"
-     },
-     {
-      "name": "bearing",
-      "type": "number",
-      "description": "Position; speed in meters per second",
-      "unit": "degrees clockwise from north"
-     },
-     {
-      "name": "speed",
-      "type": "number",
-      "description": "Position; speed in meters per second",
-      "unit": "meters per second"
-     },
-     {
-      "name": "odometer",
-      "type": "number",
-      "description": "Position; speed in meters per second",
-      "unit": "meters"
-     },
-     {
-      "name": "current_stop_sequence",
-      "type": "integer",
-      "description": "The stop the vehicle reports. `current_status` has not been sent so far"
-     },
-     {
-      "name": "stop_id",
-      "type": "string",
-      "description": "The stop the vehicle reports. `current_status` has not been sent so far"
-     },
-     {
-      "name": "current_status",
-      "type": "string",
-      "description": "The stop the vehicle reports. `current_status` has not been sent so far"
-     },
-     {
-      "name": "congestion_level",
-      "type": "string",
-      "description": "As sent"
-     },
-     {
-      "name": "occupancy_status",
-      "type": "string",
-      "description": "As sent"
-     },
-     {
-      "name": "occupancy_percentage",
-      "type": "integer",
-      "description": "As sent",
-      "unit": "percent"
-     },
-     {
-      "name": "first_fetch_id",
-      "type": "integer",
-      "description": "First and last fetch of the run; join to the fetch log"
-     },
-     {
-      "name": "last_fetch_id",
-      "type": "integer",
-      "description": "First and last fetch of the run; join to the fetch log"
-     },
-     {
-      "name": "first_requested_at",
-      "type": "datetime",
-      "description": "When those fetches were requested",
-      "timezone": "UTC"
-     },
-     {
-      "name": "last_requested_at",
-      "type": "datetime",
-      "description": "When those fetches were requested",
-      "timezone": "UTC"
-     },
-     {
-      "name": "times_seen",
-      "type": "integer",
-      "description": "Number of fetches in the run"
-     }
-    ],
-    "missingValues": [
-     ""
-    ]
-   }
-  },
-  {
-   "name": "trip-updates",
-   "title": "Parsed trip updates",
-   "pathPattern": "trip-updates-YYYY-MM-DD.parquet",
-   "release": "parsed-YYYY-MM",
-   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/trip-updates-YYYY-MM-DD-<sha8>.parquet",
-   "addresses": "files.csv",
-   "format": "parquet",
-   "mediatype": "application/vnd.apache.parquet",
-   "oneRowIs": "one run of fetches in which a trip's update stayed the same",
-   "schema": {
-    "fields": [
-     {
-      "name": "trip_key",
-      "type": "string",
-      "description": "`trip_id`, or `entity:<id>` if the feed sent no trip id"
-     },
-     {
-      "name": "trip_id",
-      "type": "string",
-      "description": "The trip the vehicle reports. `direction_id`, `start_date` and `start_time` have not been sent so far"
-     },
-     {
-      "name": "route_id",
-      "type": "string",
-      "description": "The trip the vehicle reports. `direction_id`, `start_date` and `start_time` have not been sent so far"
-     },
-     {
-      "name": "direction_id",
-      "type": "integer",
-      "description": "The trip the vehicle reports. `direction_id`, `start_date` and `start_time` have not been sent so far"
-     },
-     {
-      "name": "start_date",
-      "type": "string",
-      "description": "The trip the vehicle reports. `direction_id`, `start_date` and `start_time` have not been sent so far"
-     },
-     {
-      "name": "start_time",
-      "type": "string",
-      "description": "The trip the vehicle reports. `direction_id`, `start_date` and `start_time` have not been sent so far"
-     },
-     {
-      "name": "trip_schedule_relationship",
-      "type": "string",
-      "description": "The trip the vehicle reports. `direction_id`, `start_date` and `start_time` have not been sent so far"
-     },
-     {
-      "name": "vehicle_id",
-      "type": "string",
-      "description": "Vehicle assigned to the trip. The feed also lists upcoming trips that have no vehicle yet"
-     },
-     {
-      "name": "trip_update_ts",
-      "type": "datetime",
-      "description": "Time of the update",
-      "timezone": "UTC"
-     },
-     {
-      "name": "trip_delay",
-      "type": "integer",
-      "description": "Trip-level delay in seconds, if sent",
-      "unit": "seconds"
-     },
-     {
-      "name": "stop_time_update_count",
-      "type": "integer",
-      "description": "Number of stops with a prediction"
-     },
-     {
-      "name": "first_fetch_id",
-      "type": "integer",
-      "description": "First and last fetch of the run; join to the fetch log"
-     },
-     {
-      "name": "last_fetch_id",
-      "type": "integer",
-      "description": "First and last fetch of the run; join to the fetch log"
-     },
-     {
-      "name": "first_requested_at",
-      "type": "datetime",
-      "description": "When those fetches were requested",
-      "timezone": "UTC"
-     },
-     {
-      "name": "last_requested_at",
-      "type": "datetime",
-      "description": "When those fetches were requested",
-      "timezone": "UTC"
-     },
-     {
-      "name": "times_seen",
-      "type": "integer",
-      "description": "Number of fetches in the run"
-     }
-    ],
-    "missingValues": [
-     ""
-    ]
-   }
-  },
-  {
-   "name": "trip-update-stops",
-   "title": "Parsed trip update stops",
-   "pathPattern": "trip-update-stops-YYYY-MM-DD.parquet",
-   "release": "parsed-YYYY-MM",
-   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/trip-update-stops-YYYY-MM-DD-<sha8>.parquet",
-   "addresses": "files.csv",
-   "format": "parquet",
-   "mediatype": "application/vnd.apache.parquet",
-   "oneRowIs": "one run of fetches in which a stop's prediction stayed the same",
-   "schema": {
-    "fields": [
-     {
-      "name": "trip_key",
-      "type": "string",
-      "description": "`trip_id`, or `entity:<id>` if the feed sent no trip id"
-     },
-     {
-      "name": "trip_id",
-      "type": "string",
-      "description": "The trip the vehicle reports. `direction_id`, `start_date` and `start_time` have not been sent so far"
-     },
-     {
-      "name": "route_id",
-      "type": "string",
-      "description": "The trip the vehicle reports. `direction_id`, `start_date` and `start_time` have not been sent so far"
-     },
-     {
-      "name": "direction_id",
-      "type": "integer",
-      "description": "The trip the vehicle reports. `direction_id`, `start_date` and `start_time` have not been sent so far"
-     },
-     {
-      "name": "start_date",
-      "type": "string",
-      "description": "The trip the vehicle reports. `direction_id`, `start_date` and `start_time` have not been sent so far"
-     },
-     {
-      "name": "start_time",
-      "type": "string",
-      "description": "The trip the vehicle reports. `direction_id`, `start_date` and `start_time` have not been sent so far"
-     },
-     {
-      "name": "trip_schedule_relationship",
-      "type": "string",
-      "description": "The trip the vehicle reports. `direction_id`, `start_date` and `start_time` have not been sent so far"
-     },
-     {
-      "name": "vehicle_id",
-      "type": "string",
-      "description": "Vehicle assigned to the trip. The feed also lists upcoming trips that have no vehicle yet"
-     },
-     {
-      "name": "trip_update_ts",
-      "type": "datetime",
-      "description": "Time of the update",
-      "timezone": "UTC"
-     },
-     {
-      "name": "trip_delay",
-      "type": "integer",
-      "description": "Trip-level delay in seconds, if sent",
-      "unit": "seconds"
-     },
-     {
-      "name": "stop_sequence",
-      "type": "integer",
-      "description": "The stop"
-     },
-     {
-      "name": "stop_id",
-      "type": "string",
-      "description": "The stop"
-     },
-     {
-      "name": "arrival_time",
-      "type": "datetime",
-      "description": "Predicted times",
-      "timezone": "UTC"
-     },
-     {
-      "name": "arrival_delay",
-      "type": "integer",
-      "description": "In seconds, if sent",
-      "unit": "seconds"
-     },
-     {
-      "name": "arrival_uncertainty",
-      "type": "integer",
-      "description": "In seconds, if sent",
-      "unit": "seconds"
-     },
-     {
-      "name": "departure_time",
-      "type": "datetime",
-      "description": "Predicted times",
-      "timezone": "UTC"
-     },
-     {
-      "name": "departure_delay",
-      "type": "integer",
-      "description": "In seconds, if sent",
-      "unit": "seconds"
-     },
-     {
-      "name": "departure_uncertainty",
-      "type": "integer",
-      "description": "In seconds, if sent",
-      "unit": "seconds"
-     },
-     {
-      "name": "stop_schedule_relationship",
-      "type": "string",
-      "description": "As sent"
-     },
-     {
-      "name": "first_fetch_id",
-      "type": "integer",
-      "description": "First and last fetch of the run; join to the fetch log"
-     },
-     {
-      "name": "last_fetch_id",
-      "type": "integer",
-      "description": "First and last fetch of the run; join to the fetch log"
-     },
-     {
-      "name": "first_requested_at",
-      "type": "datetime",
-      "description": "When those fetches were requested",
-      "timezone": "UTC"
-     },
-     {
-      "name": "last_requested_at",
-      "type": "datetime",
-      "description": "When those fetches were requested",
-      "timezone": "UTC"
-     },
-     {
-      "name": "times_seen",
-      "type": "integer",
-      "description": "Number of fetches in the run"
-     }
-    ],
-    "missingValues": [
-     ""
-    ]
-   }
-  },
-  {
-   "name": "alerts",
-   "title": "Parsed alerts",
-   "pathPattern": "alerts-YYYY-MM-DD.parquet",
-   "release": "parsed-YYYY-MM",
-   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/alerts-YYYY-MM-DD-<sha8>.parquet",
-   "addresses": "files.csv",
-   "format": "parquet",
-   "mediatype": "application/vnd.apache.parquet",
-   "oneRowIs": "one run of fetches in which an alert stayed the same",
-   "schema": {
-    "fields": [
-     {
-      "name": "entity_id",
-      "type": "string",
-      "description": "The alert's id in the feed"
-     },
-     {
-      "name": "active_periods",
-      "type": "array",
-      "description": "List of start and end times"
-     },
-     {
-      "name": "cause",
-      "type": "string",
-      "description": "As sent"
-     },
-     {
-      "name": "effect",
-      "type": "string",
-      "description": "As sent"
-     },
-     {
-      "name": "header",
-      "type": "string",
-      "description": "English text (or the first translation)"
-     },
-     {
-      "name": "description",
-      "type": "string",
-      "description": "English text (or the first translation)"
-     },
-     {
-      "name": "url",
-      "type": "string",
-      "description": "English text (or the first translation)"
-     },
-     {
-      "name": "route_ids",
-      "type": "array",
-      "description": "What the alert applies to"
-     },
-     {
-      "name": "stop_ids",
-      "type": "array",
-      "description": "What the alert applies to"
-     },
-     {
-      "name": "trip_ids",
-      "type": "array",
-      "description": "What the alert applies to"
-     },
-     {
-      "name": "first_fetch_id",
-      "type": "integer",
-      "description": "First and last fetch of the run; join to the fetch log"
-     },
-     {
-      "name": "last_fetch_id",
-      "type": "integer",
-      "description": "First and last fetch of the run; join to the fetch log"
-     },
-     {
-      "name": "first_requested_at",
-      "type": "datetime",
-      "description": "When those fetches were requested",
-      "timezone": "UTC"
-     },
-     {
-      "name": "last_requested_at",
-      "type": "datetime",
-      "description": "When those fetches were requested",
-      "timezone": "UTC"
-     },
-     {
-      "name": "times_seen",
-      "type": "integer",
-      "description": "Number of fetches in the run"
-     }
-    ],
-    "missingValues": [
-     ""
-    ]
-   }
-  },
-  {
-   "name": "stop-events",
-   "title": "Stop events",
-   "pathPattern": "stop-events-YYYY-MM-DD.parquet",
-   "release": "parsed-YYYY-MM",
-   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/stop-events-YYYY-MM-DD-<sha8>.parquet",
-   "addresses": "files.csv",
-   "format": "parquet",
-   "mediatype": "application/vnd.apache.parquet",
-   "oneRowIs": "one scheduled stop of one scheduled trip, observed or not",
-   "schema": {
-    "fields": [
-     {
-      "name": "trip_id",
-      "type": "string",
-      "description": "Passio ids"
-     },
-     {
-      "name": "route_id",
-      "type": "string",
-      "description": "Passio ids"
-     },
-     {
-      "name": "vehicle_key",
-      "type": "string",
-      "description": "The vehicle whose reports were used; empty if none carried the trip id"
-     },
-     {
-      "name": "stop_sequence",
-      "type": "integer",
-      "description": "Passio ids"
-     },
-     {
-      "name": "stop_id",
-      "type": "string",
-      "description": "Passio ids"
-     },
-     {
-      "name": "is_first_stop",
-      "type": "boolean",
-      "description": "Position in the trip"
-     },
-     {
-      "name": "is_last_stop",
-      "type": "boolean",
-      "description": "Position in the trip"
-     },
-     {
-      "name": "is_timepoint",
-      "type": "boolean",
-      "description": "A true timepoint (`timepoints/`): the stop is printed in Island Transit's timetable for this route and, since `events/0.3.2`, for this trip's direction"
-     },
-     {
-      "name": "stop_distance_m",
-      "type": "number",
-      "description": "The stop's distance along the trip's shape; empty if the stop is `unplaced`. Where two points on one stretch of the shape are equally near the stop, the earlier one (since `events/0.3.1`)",
-      "unit": "meters"
-     },
-     {
-      "name": "stop_offset_m",
-      "type": "number",
-      "description": "How far the stop sits from the shape at that point, in meters (since `events/0.3.0`)",
-      "unit": "meters"
-     },
-     {
-      "name": "scheduled_arrival",
-      "type": "datetime",
-      "description": "Passio schedule, as UTC timestamps",
-      "timezone": "UTC"
-     },
-     {
-      "name": "scheduled_departure",
-      "type": "datetime",
-      "description": "Passio schedule, as UTC timestamps",
-      "timezone": "UTC"
-     },
-     {
-      "name": "arrival_time",
-      "type": "datetime",
-      "description": "When the bus first came within 40 meters (about 130 feet) of the stop along the shape. At a trip's last stop, if that was not seen, since `events/0.6.0`: when the bus came inside a circle of 100 meters (about 330 feet) around the stop, after the trip's other timed stops (`report_source` starts with `terminal_`)",
-      "timezone": "UTC"
-     },
-     {
-      "name": "arrival_gap_s",
-      "type": "number",
-      "description": "Seconds between the two position reports the time was interpolated from",
-      "unit": "seconds"
-     },
-     {
-      "name": "arrival_status",
-      "type": "string",
-      "description": "`observed`; `gap` (reports more than 120 s apart, no time given); `not_reached` (tracking ended before the stop); `past_when_first_seen`; `skipped` (the bus left out the part of the shape the stop is on); `no_shape` (the trip has no shape); `unplaced` (the stop could not be placed on the shape in stop order within 150 m of it); `no_reports` (no vehicle carried the trip id); `not_applicable` (no arrival at the first stop, no departure at the last)"
-     },
-     {
-      "name": "departure_time",
-      "type": "datetime",
-      "description": "When it moved more than 40 meters past the stop. At a trip's first stop, if that was not seen, since `events/0.6.0`: when the bus last left the 100-meter circle around the stop before its other timed stops (`report_source` starts with `terminal_`)",
-      "timezone": "UTC"
-     },
-     {
-      "name": "departure_gap_s",
-      "type": "number",
-      "description": "Seconds between the two position reports the time was interpolated from",
-      "unit": "seconds"
-     },
-     {
-      "name": "departure_status",
-      "type": "string",
-      "description": "`observed`; `gap` (reports more than 120 s apart, no time given); `not_reached` (tracking ended before the stop); `past_when_first_seen`; `skipped` (the bus left out the part of the shape the stop is on); `no_shape` (the trip has no shape); `unplaced` (the stop could not be placed on the shape in stop order within 150 m of it); `no_reports` (no vehicle carried the trip id); `not_applicable` (no arrival at the first stop, no departure at the last)"
-     },
-     {
-      "name": "report_source",
-      "type": "string",
-      "description": "Where the two position reports that timed this stop came from (the least direct of them if the arrival and departure differ): `own` (the trip's own id), `borrowed_before` (the same bus before its first report under this trip's id, often still showing the previous trip's id at the first stop), `borrowed_after` (the same bus after its last report under this trip's id, often already showing the next trip's id), `borrowed_within` (the same bus between them, with no trip id or another one); since `events/0.6.0` also `relay` (a second bus that took the trip over, or handed it over, on the way) and, at a first or last stop timed by the 100-meter circle, `terminal_` followed by one of the others (`terminal_borrowed_after`: the bus already showed its next trip). Empty when the stop was not observed. Since `events/0.5.0` (`docs/methods.md`, section 3)"
-     }
-    ],
-    "missingValues": [
-     ""
-    ],
-    "primaryKey": [
-     "trip_id",
-     "stop_sequence"
-    ]
-   }
-  },
-  {
-   "name": "trip-tracks",
-   "title": "Trip tracks",
-   "pathPattern": "trip-tracks-YYYY-MM-DD.parquet",
-   "release": "parsed-YYYY-MM",
-   "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/trip-tracks-YYYY-MM-DD-<sha8>.parquet",
-   "addresses": "files.csv",
-   "format": "parquet",
-   "mediatype": "application/vnd.apache.parquet",
-   "oneRowIs": "one scheduled trip, with how its bus was followed",
-   "schema": {
-    "fields": [
-     {
-      "name": "trip_id",
-      "type": "string",
-      "description": "Passio ids"
-     },
-     {
-      "name": "route_id",
-      "type": "string",
-      "description": "Passio ids"
-     },
-     {
-      "name": "scheduled_start",
-      "type": "datetime",
-      "description": "First scheduled departure and last scheduled arrival, UTC",
-      "timezone": "UTC"
-     },
-     {
-      "name": "scheduled_end",
-      "type": "datetime",
-      "description": "First scheduled departure and last scheduled arrival, UTC",
-      "timezone": "UTC"
-     },
-     {
-      "name": "vehicles_with_trip_id",
-      "type": "integer",
-      "description": "Vehicles that carried the trip's id within 30 minutes of its schedule"
-     },
-     {
-      "name": "vehicle_key",
-      "type": "string",
-      "description": "The one whose reports were used (the one with the most)"
-     },
-     {
-      "name": "position_reports",
-      "type": "integer",
-      "description": "That vehicle's reports in the window"
-     },
-     {
-      "name": "glitch_reports",
-      "type": "integer",
-      "description": "That vehicle's reports in the window that were left out as GPS glitches (`pipeline/glitch.py`, `docs/methods.md` section 3). `position_reports` does not include them. Since `events/0.4.0`"
-     },
-     {
-      "name": "reports_borrowed_before",
-      "type": "integer",
-      "description": "Reports of the same bus under another trip id or none that the trip also used: before its first own report (from 30 minutes before its start, or the end of the bus's previous trip if later), after its last own report (up to 30 minutes after its end, but not past the moment the bus left its next trip's first stop), and in between. `position_reports` counts only its own. Since `events/0.5.0`"
-     },
-     {
-      "name": "reports_borrowed_after",
-      "type": "integer",
-      "description": "Reports of the same bus under another trip id or none that the trip also used: before its first own report (from 30 minutes before its start, or the end of the bus's previous trip if later), after its last own report (up to 30 minutes after its end, but not past the moment the bus left its next trip's first stop), and in between. `position_reports` counts only its own. Since `events/0.5.0`"
-     },
-     {
-      "name": "reports_borrowed_within",
-      "type": "integer",
-      "description": "Reports of the same bus under another trip id or none that the trip also used: before its first own report (from 30 minutes before its start, or the end of the bus's previous trip if later), after its last own report (up to 30 minutes after its end, but not past the moment the bus left its next trip's first stop), and in between. `position_reports` counts only its own. Since `events/0.5.0`"
-     },
-     {
-      "name": "relay_vehicle_key",
-      "type": "string",
-      "description": "A second vehicle that ran part of the trip under its id, right before or right after the chosen one: its reports end at most 5 minutes before the other's begin and within 300 meters (about 1,000 feet) of that place. Empty if none. Since `events/0.6.0`"
-     },
-     {
-      "name": "reports_relay",
-      "type": "integer",
-      "description": "The relay vehicle's reports the trip used; 0 if none"
-     },
-     {
-      "name": "relay_from",
-      "type": "datetime",
-      "description": "The relay vehicle's first and last report used, UTC; empty if none",
-      "timezone": "UTC"
-     },
-     {
-      "name": "relay_to",
-      "type": "datetime",
-      "description": "The relay vehicle's first and last report used, UTC; empty if none",
-      "timezone": "UTC"
-     },
-     {
-      "name": "reports_used",
-      "type": "integer",
-      "description": "Reports placed on the shape"
-     },
-     {
-      "name": "first_report_used",
-      "type": "datetime",
-      "description": "The first and last report the trip used, on the shape or for the 100-meter circle at its first and last stop, UTC. The quality stage counts the reports outside every trip's span (`between_trips`). Since `events/0.6.0`",
-      "timezone": "UTC"
-     },
-     {
-      "name": "last_report_used",
-      "type": "datetime",
-      "description": "The first and last report the trip used, on the shape or for the 100-meter circle at its first and last stop, UTC. The quality stage counts the reports outside every trip's span (`between_trips`). Since `events/0.6.0`",
-      "timezone": "UTC"
-     },
-     {
-      "name": "reports_before_start",
-      "type": "integer",
-      "description": "Reports from before tracking began or after the bus reached the end; never compared with the shape"
-     },
-     {
-      "name": "reports_after_end",
-      "type": "integer",
-      "description": "Reports from before tracking began or after the bus reached the end; never compared with the shape"
-     },
-     {
-      "name": "off_shape_reports",
-      "type": "integer",
-      "description": "Reports set aside while tracking. Since `events/0.3.1`, a report equally near two segments of the shape is measured on the earlier one, and one nearest a corner has its direction checked against the segment leaving the corner, so the counts are the same on any computer (`docs/methods.md`, section 3)"
-     },
-     {
-      "name": "wrong_direction_reports",
-      "type": "integer",
-      "description": "Reports set aside while tracking. Since `events/0.3.1`, a report equally near two segments of the shape is measured on the earlier one, and one nearest a corner has its direction checked against the segment leaving the corner, so the counts are the same on any computer (`docs/methods.md`, section 3)"
-     },
-     {
-      "name": "shape_id",
-      "type": "string",
-      "description": "The trip's shape and its length"
-     },
-     {
-      "name": "shape_length_m",
-      "type": "number",
-      "description": "The trip's shape and its length",
-      "unit": "meters"
-     },
-     {
-      "name": "max_distance_m",
-      "type": "number",
-      "description": "How far along the shape the bus was followed",
-      "unit": "meters"
-     },
-     {
-      "name": "shape_skips",
-      "type": "integer",
-      "description": "Stretches of the shape the bus left out, and their total length"
-     },
-     {
-      "name": "skipped_m",
-      "type": "number",
-      "description": "Stretches of the shape the bus left out, and their total length",
-      "unit": "meters"
-     },
-     {
-      "name": "problem",
-      "type": "string",
-      "description": "Empty, or why the trip could not be read from the schedule files (since `events/0.3.0`); such a trip has no stop events"
-     }
-    ],
-    "missingValues": [
-     ""
-    ],
-    "primaryKey": [
-     "trip_id"
-    ]
-   }
-  }
- ],
- "versionedTables": [
-  {
-   "name": "timepoints",
-   "title": "Printed timepoints matched to Passio stops",
-   "pathPattern": "timepoints/<passio version>__timetable-<date>-<hash>/timepoints.csv",
-   "format": "csv",
-   "mediatype": "text/csv",
-   "oneRowIs": "one printed timetable stop and the Passio stop it was matched to",
-   "schema": {
-    "fields": [
-     {
-      "name": "route_short_name",
-      "type": "string",
-      "description": "The route number as printed in the guide"
-     },
-     {
-      "name": "day_type",
-      "type": "string",
-      "description": "The kind of day the printed timetable is for: `weekday`, `weekday AM`, `weekday PM`, `weekday AM and PM`, `saturday` or `weekend`"
-     },
-     {
-      "name": "direction",
-      "type": "string",
-      "description": "The direction as printed, such as `northbound` or `loop`"
-     },
-     {
-      "name": "order",
-      "type": "integer",
-      "description": "Position of the stop in the printed timetable, counting from 1"
-     },
-     {
-      "name": "printed_stop",
-      "type": "string",
-      "description": "The stop's name as printed"
-     },
-     {
-      "name": "passio_route_id",
-      "type": "string",
-      "description": "The Passio route and stop the printed stop was matched to. The stop id and name are empty when the printed name is not a stop"
-     },
-     {
-      "name": "passio_direction_id",
-      "type": "string",
-      "description": "The Passio direction (`direction_id` in Passio's `trips.txt`) whose trips run the way the printed timetable reads. The stop counts as a timepoint only for trips going that direction. Since `timepoints/0.2.0`; lists made before have no such column"
-     },
-     {
-      "name": "passio_stop_id",
-      "type": "string",
-      "description": "The Passio route and stop the printed stop was matched to. The stop id and name are empty when the printed name is not a stop"
-     },
-     {
-      "name": "passio_stop_name",
-      "type": "string",
-      "description": "The Passio route and stop the printed stop was matched to. The stop id and name are empty when the printed name is not a stop"
-     },
-     {
-      "name": "match",
-      "type": "string",
-      "description": "How the match was made: `name` and a similarity score from 0 to 1, `override` for a match a person reviewed, or the reason there is none"
-     }
-    ],
-    "missingValues": [
-     ""
-    ]
-   },
-   "encoding": "utf-8",
-   "dialect": {
-    "delimiter": ",",
-    "header": true
-   }
-  },
-  {
-   "name": "crosswalk-stops",
-   "title": "Passio to Trillium crosswalk: stops",
-   "pathPattern": "crosswalk/<passio version>__<trillium version>/stops.csv",
-   "format": "csv",
-   "mediatype": "text/csv",
-   "oneRowIs": "one Passio stop",
-   "schema": {
-    "fields": [
-     {
-      "name": "passio_stop_id",
-      "type": "string",
-      "description": "The Passio stop"
-     },
-     {
-      "name": "passio_stop_code",
-      "type": "string",
-      "description": "The Passio stop"
-     },
-     {
-      "name": "passio_stop_name",
-      "type": "string",
-      "description": "The Passio stop"
-     },
-     {
-      "name": "trillium_stop_id",
-      "type": "string",
-      "description": "The matched Trillium stop. Empty when there is no match"
-     },
-     {
-      "name": "trillium_stop_code",
-      "type": "string",
-      "description": "The matched Trillium stop. Empty when there is no match"
-     },
-     {
-      "name": "trillium_stop_name",
-      "type": "string",
-      "description": "The matched Trillium stop. Empty when there is no match"
-     },
-     {
-      "name": "method",
-      "type": "string",
-      "description": "`stop_code`, `distance`, or empty for no match"
-     },
-     {
-      "name": "distance_m",
-      "type": "number",
-      "description": "Meters from the Passio stop to the matched stop, or to the nearest one when there is no match",
-      "unit": "meters"
-     },
-     {
-      "name": "nearest_trillium_stop_id",
-      "type": "string",
-      "description": "The nearest Trillium stop, matched or not, and its distance in meters"
-     },
-     {
-      "name": "nearest_trillium_stop_name",
-      "type": "string",
-      "description": "The nearest Trillium stop, matched or not, and its distance in meters"
-     },
-     {
-      "name": "nearest_distance_m",
-      "type": "number",
-      "description": "The nearest Trillium stop, matched or not, and its distance in meters",
-      "unit": "meters"
-     }
-    ],
-    "missingValues": [
-     ""
-    ]
-   },
-   "encoding": "utf-8",
-   "dialect": {
-    "delimiter": ",",
-    "header": true
-   }
-  },
-  {
-   "name": "crosswalk-routes",
-   "title": "Passio to Trillium crosswalk: routes",
-   "pathPattern": "crosswalk/<passio version>__<trillium version>/routes.csv",
-   "format": "csv",
-   "mediatype": "text/csv",
-   "oneRowIs": "one Passio route",
-   "schema": {
-    "fields": [
-     {
-      "name": "passio_route_id",
-      "type": "string",
-      "description": "The Passio route"
-     },
-     {
-      "name": "passio_route_short_name",
-      "type": "string",
-      "description": "The Passio route"
-     },
-     {
-      "name": "passio_route_long_name",
-      "type": "string",
-      "description": "The Passio route"
-     },
-     {
-      "name": "trillium_route_id",
-      "type": "string",
-      "description": "The matched Trillium route"
-     },
-     {
-      "name": "trillium_route_long_name",
-      "type": "string",
-      "description": "The matched Trillium route"
-     },
-     {
-      "name": "method",
-      "type": "string",
-      "description": "`route_short_name` when the two share a route number, or `no short name in either feed` for the NAS Whidbey routes"
-     }
-    ],
-    "missingValues": [
-     ""
-    ]
-   },
-   "encoding": "utf-8",
-   "dialect": {
-    "delimiter": ",",
-    "header": true
-   }
-  },
-  {
-   "name": "crosswalk-timepoint-stops",
-   "title": "Passio to Trillium crosswalk: timepoint_stops",
-   "pathPattern": "crosswalk/<passio version>__<trillium version>/timepoint_stops.csv",
-   "format": "csv",
-   "mediatype": "text/csv",
-   "oneRowIs": "one Passio route and stop",
-   "schema": {
-    "fields": [
-     {
-      "name": "passio_route_id",
-      "type": "string",
-      "description": "The Passio route and stop"
-     },
-     {
-      "name": "passio_stop_id",
-      "type": "string",
-      "description": "The Passio route and stop"
-     },
-     {
-      "name": "trillium_route_id",
-      "type": "string",
-      "description": "The matched Trillium route and stop. The stop is empty when it has no match"
-     },
-     {
-      "name": "trillium_stop_id",
-      "type": "string",
-      "description": "The matched Trillium route and stop. The stop is empty when it has no match"
-     },
-     {
-      "name": "passio_stop_times",
-      "type": "integer",
-      "description": "Passio stop times at this stop on this route"
-     },
-     {
-      "name": "trillium_stop_times",
-      "type": "integer",
-      "description": "Trillium stop times at the matched stop on the matched route, and how many of them Trillium marks as timepoints"
-     },
-     {
-      "name": "trillium_timepoint_stop_times",
-      "type": "integer",
-      "description": "Trillium stop times at the matched stop on the matched route, and how many of them Trillium marks as timepoints"
-     },
-     {
-      "name": "trillium_timepoint",
-      "type": "boolean",
-      "description": "`true` when Trillium marks at least one of them as a timepoint"
-     }
-    ],
-    "missingValues": [
-     ""
-    ]
-   },
-   "encoding": "utf-8",
-   "dialect": {
-    "delimiter": ",",
-    "header": true
-   }
-  },
-  {
-   "name": "crosswalk-schedule-agreement",
-   "title": "Passio to Trillium crosswalk: schedule_agreement",
-   "pathPattern": "crosswalk/<passio version>__<trillium version>/schedule_agreement.csv",
-   "format": "csv",
-   "mediatype": "text/csv",
-   "oneRowIs": "one Passio stop time at a Trillium timepoint",
-   "schema": {
-    "fields": [
-     {
-      "name": "passio_trip_id",
-      "type": "string",
-      "description": "The Passio trip, route and stop of the stop time"
-     },
-     {
-      "name": "passio_route_id",
-      "type": "string",
-      "description": "The Passio trip, route and stop of the stop time"
-     },
-     {
-      "name": "passio_stop_id",
-      "type": "string",
-      "description": "The Passio trip, route and stop of the stop time"
-     },
-     {
-      "name": "stop_sequence",
-      "type": "integer",
-      "description": "The stop's position in the trip"
-     },
-     {
-      "name": "passio_time",
-      "type": "string",
-      "description": "The scheduled time as written in the schedule file: a local Pacific clock time (`HH:MM:SS`), not a UTC timestamp"
-     },
-     {
-      "name": "nearest_trillium_minus_passio_s",
-      "type": "integer",
-      "description": "Seconds from the Passio time to the nearest Trillium timepoint time. Empty if Trillium has none",
-      "unit": "seconds"
-     }
-    ],
-    "missingValues": [
-     ""
     ]
    },
    "encoding": "utf-8",

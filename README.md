@@ -157,8 +157,9 @@ working. Every timestamp is in UTC, a service day is a calendar date in
 Pacific time, and shares are fractions from 0 to 1.
 
 To check that a download is complete, compare its SHA-256 with the `sha256`
-column of `files.csv`. [`datapackage.json`](datapackage.json) describes
-every table and column in a form programs can read; the
+column of `files.csv`. [`datapackage.json`](https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/data/datapackage.json)
+on the `data` branch describes every table and column in a form programs
+can read (a Frictionless Data Package that lists every published file); the
 [codebook](docs/codebook.md) says the same in words.
 
 To see whether the collector is running right now, ask it for its status:
@@ -178,7 +179,6 @@ curl -s "https://ekczqlmunyumtgtthppb.supabase.co/rest/v1/status_now" \
 | `reference/` | Timepoints and times from Island Transit's printed timetables, holidays, the ferry terminal stops, the peer agencies, field observations |
 | `scripts/` | Health check, feed check, a local rehearsal of the nightly run and a comparison of two rehearsals, the site's build checks and browser tests, a check of the examples |
 | `examples/` | Short scripts that read the data in Python, R and DuckDB |
-| `datapackage.json` | Every table and column with types and units, generated from the code and the codebook |
 | `.github/workflows/` | The nightly archive, the site build, the watchdog, the comparisons, the official validators, the weekly rebuild and the tests |
 | `constraints.txt` | The exact library versions every workflow installs, so a library update cannot change a figure unnoticed |
 | `tests/` | Tests and fixtures; `tests/site/` holds the browser tests of the site; `tests/golden/` holds what the whole nightly chain writes for a small made-up archive |

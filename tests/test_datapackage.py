@@ -4,8 +4,8 @@
 pipeline writes its files with, and each column's explanation from
 ``docs/codebook.md``. These tests hold the three together: a column added in
 code must be explained in the codebook, an explanation of a column that no
-longer exists must go, and the copy of the dictionary kept in the repository
-must be current.
+longer exists must go, and the package must list the published files as
+Frictionless expects.
 """
 
 import csv
@@ -45,36 +45,83 @@ def test_the_codebook_explains_no_column_that_is_gone(table):
     assert stale == [], f"docs/codebook.md, '{table.sections[0]}': no such column in {table.path}"
 
 
-def test_the_copy_in_the_repository_is_current():
-    kept = (ROOT / "datapackage.json").read_text(encoding="utf-8")
-    assert kept == datapackage.dumps(datapackage.build()), (
-        "datapackage.json is out of date: run python -m pipeline.datapackage --write "
-        "datapackage.json"
-    )
+def test_no_copy_is_kept_in_the_repository():
+    """Since dictionary/0.2.0 the package lists the published files, so it
+    exists only on the data branch, beside files.csv."""
+    assert not (ROOT / "datapackage.json").exists()
+
+
+PACKAGE = datapackage.build(data=GOLDEN)
 
 
 def test_it_is_a_data_package_other_tools_can_read():
-    package = datapackage.build()
+    """dictionary/0.2.0: every table is a standard resource. Tables on the
+    data branch have one path; tables with one file a day list every file's
+    address (from files.csv); a table written for each schedule version
+    points at the current version's file."""
+    package = PACKAGE
     assert package["profile"] == "data-package" and package["name"] == "open-island-transit-data"
+    assert "dailyTables" not in package and "versionedTables" not in package
     names = [r["name"] for r in package["resources"]]
-    assert names == ["quality-daily", "ontime-daily", "ontime-routes", "files"]
+    assert len(names) == len(set(names))
+    assert names[:2] == ["raw", "fetch-log"]
+    assert {"quality-daily", "ontime-daily", "ontime-routes", "files", "timepoints"} <= set(names)
+    with (GOLDEN / "files.csv").open(encoding="utf-8") as f:
+        index = list(csv.DictReader(f))
     for resource in package["resources"]:
-        assert resource["path"] and "<" not in resource["path"] and "YYYY" not in resource["path"]
         assert resource["schema"]["fields"] and resource["schema"]["missingValues"] == [""]
-    for table in package["dailyTables"]:
-        assert "path" not in table and "YYYY-MM-DD" in table["pathPattern"]
-        assert table["urlPattern"].startswith("https://github.com/")
-    every = [*package["resources"], *package["dailyTables"], *package["versionedTables"]]
-    assert len({t["name"] for t in every}) == len(every)
+        assert resource["description"].startswith("One row is ")
+        assert "oneRowIs" not in resource
+        versioned = resource["name"].startswith(("timepoints", "crosswalk"))
+        assert ("pathPattern" in resource) == versioned
+        if "release" in resource:
+            urls = [r["url"] for r in index if r["table"] == resource["name"]]
+            assert resource["path"] == urls and urls, resource["name"]
+            assert resource["urlPattern"].startswith("https://github.com/")
+        else:
+            path = resource["path"]
+            assert isinstance(path, str) and "<" not in path and "YYYY" not in path
+            assert (GOLDEN / path).is_file(), path
     allowed = {"string", "integer", "number", "boolean", "date", "datetime", "array", "object"}
+    allowed.add("any")  # binary: the response bodies of the raw tables
+    every = package["resources"]
     assert {f["type"] for t in every for f in t["schema"]["fields"]} <= allowed
+
+
+def test_response_bodies_are_typed_any_not_string():
+    """Frictionless rejects bytes in a string column (found when the daily
+    tables were first validated, dictionary/0.2.0)."""
+    raw = next(r for r in PACKAGE["resources"] if r["name"] == "raw")
+    assert next(f for f in raw["schema"]["fields"] if f["name"] == "body")["type"] == "any"
+
+
+def test_a_daily_table_with_no_file_yet_is_left_out(tmp_path):
+    """Frictionless refuses a resource with no path, so a daily table is
+    listed only once one of its files is published."""
+    names = [r["name"] for r in datapackage.build("o/r", data=tmp_path)["resources"]]
+    assert "vehicles" not in names and "raw" not in names
+    assert "quality-daily" in names
+
+
+def test_the_license_is_cc_by_and_the_raw_archive_is_noted():
+    [lic] = PACKAGE["licenses"]
+    assert lic["name"] == "CC-BY-4.0"
+    assert lic["path"] == "https://creativecommons.org/licenses/by/4.0/"
+    assert "as received" in PACKAGE["description"]
+
+
+def test_the_version_is_the_last_archived_day_and_stage_versions_are_listed():
+    with (GOLDEN / "files.csv").open(encoding="utf-8") as f:
+        last = max(r["service_date"] for r in csv.DictReader(f))
+    assert PACKAGE["version"] == last.replace("-", ".")
+    assert PACKAGE["dictionaryVersion"] == datapackage.DICTIONARY_VERSION
+    lock = json.loads((ROOT / "pipeline" / "versions.lock.json").read_text())["stages"]
+    assert PACKAGE["stageVersions"] == {k: v["version"] for k, v in lock.items()}
 
 
 def test_units_come_from_the_names_and_timestamps_are_utc():
     fields = {
-        (t["name"], f["name"]): f
-        for t in (lambda p: [*p["resources"], *p["dailyTables"]])(datapackage.build())
-        for f in t["schema"]["fields"]
+        (t["name"], f["name"]): f for t in PACKAGE["resources"] for f in t["schema"]["fields"]
     }
     assert fields["quality-daily", "trip_coverage"]["unit"] == "fraction from 0 to 1"
     assert fields["quality-daily", "position_age_s_median"]["unit"] == "seconds"
@@ -224,7 +271,11 @@ def _url_regex(pattern: str) -> re.Pattern[str]:
 
 
 def test_every_published_address_matches_its_tables_url_pattern():
-    patterns = {t["name"]: _url_regex(t["urlPattern"]) for t in datapackage.build()["dailyTables"]}
+    patterns = {
+        t["name"]: _url_regex(t["urlPattern"])
+        for t in datapackage.build(data=GOLDEN)["resources"]
+        if "urlPattern" in t
+    }
     with LIVE_FILES.open(encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f) if r["table"] in patterns]
     assert {r["table"] for r in rows} >= {"raw", "fetch-log", "vehicles", "stop-events"}
