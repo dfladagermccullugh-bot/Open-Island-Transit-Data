@@ -2921,11 +2921,39 @@
      "name": "static-2026-12-13-passio-53.zip",
      "bytes": 523281,
      "sha256": "c3cc0cde18c07c42ea57a4e79bc5d84203562a042c37cb4429afe5904f271855"
+    },
+    {
+     "name": "standby-fetch-log-2026-12-13.csv",
+     "bytes": 814735,
+     "sha256": "6585adf6c06f01c3b66c55eaf61d73e53964f7e7e1fb8cebe55b935a639cfbd3"
+    },
+    {
+     "name": "standby-2026-12-13.parquet",
+     "bytes": 5593,
+     "sha256": "6809efd19904642d3fa229f3ee51b62123fd1432b1a4103c1bf86d28dde48014"
     }
    ],
    "release_tag": "raw-2026-12",
    "archived_at": "2026-12-14T08:40:43+00:00",
-   "code_sha": "dda63362057a1a085fd142975505510055845e40"
+   "code_sha": "dda63362057a1a085fd142975505510055845e40",
+   "standby": {
+    "source": "standby",
+    "project": "nfcamqcdtblfwsnfzjje",
+    "fetch_rows": 2880,
+    "raw_rows": 2878,
+    "digest": "c3ecf4a3411d5e069e5cbbd802daad1d",
+    "code_sha": "dda63362057a1a085fd142975505510055845e40",
+    "status": "ok",
+    "used_rows": 2,
+    "minutes_used": {
+     "vehiclePositions": 1,
+     "tripUpdates": 1
+    },
+    "files": [
+     "standby-fetch-log-2026-12-13.csv",
+     "standby-2026-12-13.parquet"
+    ]
+   }
   }
  }
 }
