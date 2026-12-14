@@ -183,8 +183,9 @@ jobs:
           path: tests/site/playwright-report
           retention-days: 7
 
-  # Lighthouse on every page of the rendered site: an accessibility score of at
-  # least 0.95 and at most 450 KB of compressed JavaScript
+  # Lighthouse on every page of the rendered site: accessibility, SEO and
+  # best-practices scores of at least 0.95 and at most 450 KB of compressed
+  # JavaScript
   # (tests/site/lighthouserc.json).
   lighthouse:
     needs: site

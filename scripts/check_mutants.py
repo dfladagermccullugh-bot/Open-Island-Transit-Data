@@ -245,6 +245,15 @@ MUTANTS = (
            "    if at_ref and d[at_ref[-1]] <= radius and straddle < 0:",
            "    if at_ref and d[at_ref[-1]] <= radius:",
            "tests/properties/test_ends.py"),
+    # The bus's report just outside the trip's window (events/0.15.0).
+    Mutant("edge", "pipeline/events/infer.py",
+           "            edges = _edges(line, window, relay)",
+           "            edges = (None, None)",
+           "tests/test_terminals.py"),
+    Mutant("edge-side", "pipeline/events/infer.py",
+           "edges[0 if i == 0 else 1]",
+           "edges[1 if i == 0 else 0]",
+           "tests/test_terminals.py"),
 )  # fmt: skip
 
 

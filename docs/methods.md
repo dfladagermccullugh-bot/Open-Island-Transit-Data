@@ -584,6 +584,19 @@ A bus that only drives through the larger circle gets no time from it. On a
 loop, this keeps the bus's next run past its end stop from counting as the
 arrival.
 
+At loop terminals, the bus often starts its next trip as it pulls in. Its
+positions then carry the next trip's id, and the trip we are timing ends
+100 to 155 meters (about 330 to 510 feet) short of the stop. When neither
+circle gives a time, we add the bus's one position just past the trip's
+reports:
+
+- at the last stop, the bus's first position after them, under any trip id;
+- at the first stop, the bus's last position before them.
+
+The 100-meter rule then runs again. Its time stands only when that added
+position is one of the two that give it. The two positions must be at most
+120 seconds apart, as everywhere else.
+
 #### A bus that waits at the first stop
 
 A bus often arrives at its first stop several minutes early and waits.
@@ -779,7 +792,7 @@ one on each side of the road, often with the same name.
 
 | Problem | Handling |
 |---|---|
-| Layovers at terminals | First stop: departure only. Last stop: arrival only. When the 40-meter rule along the shape gives no time there, we use the moment the bus leaves or enters a circle of 100 meters (about 330 feet) around the stop. A bus that waits at its first stop leaves when it last leaves the circle (160 meters, about 520 feet, for a bay farther out). A bus that waits at least 60 seconds in a bay 100 to 160 meters from either end stop is timed on the 160-meter circle |
+| Layovers at terminals | First stop: departure only. Last stop: arrival only. When the 40-meter rule along the shape gives no time there, we use the moment the bus leaves or enters a circle of 100 meters (about 330 feet) around the stop. A bus that waits at its first stop leaves when it last leaves the circle (160 meters, about 520 feet, for a bay farther out). A bus that waits at least 60 seconds in a bay 100 to 160 meters from either end stop is timed on the 160-meter circle. At loop terminals, the bus's next position under the next trip's id may complete the 100-meter circle |
 | Vehicles with no trip | Excluded and counted as over-coverage. Positions that no trip used are counted as between trips, split into deadhead and unassigned (section 2) |
 | A trip run under another trip's name | When no location names the trip, we follow the bus that the feed's predictions name for it, over the locations that no other trip used. Kept only if it passed the trip's stops in order near the schedule and no other trip fits as well (`stale_trip_id`) |
 | Two buses on one trip, one after the other | Joined as a relay when the handover is within 5 minutes and 300 meters (about 1,000 feet); otherwise we use the bus with more positions |

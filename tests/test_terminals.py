@@ -299,3 +299,101 @@ def test_a_short_stop_near_the_first_stop_is_not_a_wait():
     first = events_of(events, "T1")["S0"]
     assert first["report_source"] == "own"
     assert first["departure_time"].timestamp() - T0 < 20
+
+
+# The bus's report just outside the trip's window (events/0.15.0, December 14,
+# 2026). At loop terminals the trip's window closes when the bus leaves its
+# next trip's first stop (or opens at the last report its previous trip used),
+# 100 to 155 m (about 330 to 510 feet) from the stop, while the bus's very next
+# report, under the next trip's id, lies inside the 100 m circle.
+
+
+def turn_back_zip() -> bytes:
+    """T1 runs S0 to S3 eastward, 06:00 to 06:12; T2 runs back west from S3,
+    06:13 to 06:25, on a shape that starts at S3."""
+    times = []
+    for i, ((s, _), m) in enumerate(zip(STOPS, (0, 4, 8, 12), strict=True)):
+        times.append(f"T1,06:{m:02d}:00,06:{m:02d}:00,{s},{i + 1}\n")
+    for i, ((s, _), m) in enumerate(zip(STOPS[::-1], (13, 17, 21, 25), strict=True)):
+        times.append(f"T2,06:{m:02d}:00,06:{m:02d}:00,{s},{i + 1}\n")
+    files = {
+        "agency.txt": "agency_id,agency_name\n1,IT\n",
+        "routes.txt": "route_id,route_short_name\nR1,1\n",
+        "calendar.txt": (
+            "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,"
+            "start_date,end_date\nWK,1,1,1,1,1,0,0,20260101,20271231\n"
+        ),
+        "trips.txt": "route_id,service_id,trip_id,shape_id\nR1,WK,T1,SH\nR1,WK,T2,SB\n",
+        "shapes.txt": "shape_id,shape_pt_lat,shape_pt_lon,shape_pt_sequence\n"
+        + "".join(f"SH,{LAT},{lon_at(d)},{i}\n" for i, d in enumerate((0, 3000, 6000)))
+        + "".join(f"SB,{LAT},{lon_at(d)},{i}\n" for i, d in enumerate((6000, 3000, 0))),
+        "stops.txt": "stop_id,stop_name,stop_lat,stop_lon\n"
+        + "".join(f"{s},{s},{LAT},{lon_at(d)}\n" for s, d in STOPS),
+        "stop_times.txt": "trip_id,arrival_time,departure_time,stop_id,stop_sequence\n"
+        + "".join(times),
+    }
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for name, text in files.items():
+            z.writestr(name, text)
+    return read_zip(buf.getvalue())
+
+
+def end_of_t1(next_t: float = 605, north: float = 0.0):
+    """T1 to 5,600 m, then a report 120 m short of S3 at 580 s; the bus's next
+    report, already T2's, at ``next_t`` 50 m short of S3 (and ``north``),
+    then T2 westward."""
+    t1 = [*drive(0, 0, 5600, speed=10.0), at(580, 5880, speed=10.0)]
+    t2 = [at(next_t, 5950, north=north, trip="T2", bearing=270.0, speed=5.0)]
+    t2 += [at(next_t + 20 * k, 5950 - 200 * k, trip="T2", bearing=270.0, speed=10.0)
+           for k in range(1, 25)]  # fmt: skip
+    return t1 + t2
+
+
+def test_the_next_report_beyond_the_window_times_the_last_arrival():
+    events, _ = infer_day(DAY, turn_back_zip(), end_of_t1())
+    last = events_of(events, "T1")["S3"]
+    assert last["arrival_status"] == "observed"
+    assert last["report_source"] == "terminal_borrowed_after"
+    # Inside 100 m between 580 s (120 m out) and 605 s (50 m out).
+    t = last["arrival_time"].timestamp() - T0
+    assert t == pytest.approx(580 + 20 / 70 * 25, abs=0.01)
+    assert last["arrival_gap_s"] == 25.0
+
+
+def test_no_borrowed_edge_across_a_long_silence():
+    events, _ = infer_day(DAY, turn_back_zip(), end_of_t1(next_t=580 + 130))
+    assert events_of(events, "T1")["S3"]["arrival_status"] != "observed"
+
+
+def test_no_borrowed_edge_outside_the_100_m_circle():
+    # The next report is 120 m north of the road: about 130 m from S3.
+    vehicles = end_of_t1(north=120)
+    assert distance_to("S3", vehicles[-25]) > 125
+    events, _ = infer_day(DAY, turn_back_zip(), vehicles)
+    assert events_of(events, "T1")["S3"]["arrival_status"] != "observed"
+
+
+def test_the_previous_report_before_the_window_times_the_first_departure():
+    # T1's window opens 30 minutes before its start. The bus waited 40 m from
+    # S0 until 20 s before that (under no trip id), and T1's first report is
+    # 110 m out: the bus left the 100 m circle in between.
+    lo = -1800
+    wait = [at(lo - 15 - 20 * k, 40, trip=None, speed=0.0) for k in range(4)]
+    run = [at(lo + 5, 110), *drive(lo + 25, 310, 6000, speed=10.0)]
+    events, _ = infer_day(DAY, two_trips_zip(), wait + run)
+    first = events_of(events, "T1")["S0"]
+    assert first["departure_status"] == "observed"
+    assert first["report_source"] == "terminal_borrowed_before"
+    t = first["departure_time"].timestamp() - T0
+    assert t == pytest.approx(lo - 15 + 60 / 70 * 20, abs=0.01)
+
+
+def test_a_trip_without_a_bus_gets_no_borrowed_edge():
+    # T2 has no report of its own: the bus's reports after T1 time nothing of it.
+    t1 = [*drive(0, 0, 5600, speed=10.0), at(580, 5880, speed=10.0)]
+    after = [at(605 + 20 * k, 5950 - 200 * k, trip=None, bearing=270.0) for k in range(25)]
+    events, tracks = infer_day(DAY, turn_back_zip(), t1 + after)
+    assert all(e["arrival_status"] != "observed" and e["departure_status"] != "observed"
+               for e in events if e["trip_id"] == "T2")  # fmt: skip
+    assert next(x for x in tracks if x["trip_id"] == "T2")["vehicle_key"] is None

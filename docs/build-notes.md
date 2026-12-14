@@ -227,6 +227,20 @@ Domain: since 2026-11-27 the site is at `https://islandtransitdata.org/` (Porkbu
   - Clinton ferry and Harbor Station last arrivals (about 15): the bus goes on inside the 100 m circle after the trip id changes, so the trip's reports never show it.
 - Scripts used (scratch, not kept): the events stage per day with a variant switch, and a tracer that prints the bus's positions around one event with distances to the stop.
 
+## Bay findings, part 2, 2026-12-14 (`events/0.15.0`)
+
+- **Traced:** the 112 first and last stop events that the 160 m circle timed but the wait guard refused (30 first, 82 last; 25 days from raw). Classes, from the trip's positions and the bus's whole timeline:
+  - Last stop, the bus's next position (next trip's id, 16 to 35 s later) inside 100 m: 26. Timed now.
+  - Last stop, the bus silent for the rest of the day at 100 to 140 m: 21. Freeland at Main St 12, Harbor Station 5. Left untimed: at Freeland the bus stops at about 110 m, then in other cases drives within 50 to 90 m and on to a layover about 400 m away.
+  - Last stop, the bus leaves the 160 m circle within 60 s (pass-by): 30. Terry's Corner 15, Haggen 6, Deception Pass 4.
+  - Last stop, next position later and outside: 5.
+  - First stop, drive-through (entered the circle under 60 s before leaving): 15. Skagit Station 10 (its bay sits at 160 to 177 m), Terry's Corner 4.
+  - First stop, the trip's positions start just outside 100 m: 13; the bus's previous position inside 100 m within 40 s: 6.
+- **Why the window closes early:** at loop terminals the next trip's first stop is the same place. `_leaves_first_stop` sees the bus pass the next trip's departure point on its way in and ends the borrowing window there.
+- **Kept:** `_edge` (the 100 m rule with the bus's one position just outside the window). 23 events newly timed, none lost or retimed; the 3 other last-stop cases and 3 first-stop cases fail the terminal rule's own checks.
+- **Left:** the 21 silent buses and the Skagit Station bay on the circle's edge (12). Neither has a position that shows the bus at the stop. The 13 lost loop trips are next.
+- Scripts used (scratch, not kept): a wrapper around `_bay` that logs every refused case with the trip's positions, and a classifier that reads the bus's timeline from the vehicles table.
+
 ## Reproduce gate refusal, 2026-12-14
 
 - **What happened:** the Sunday Reproduce run (49212657578) rebuilt November 20 and two other days, all identical, and wrote a new `checks/reproduce.json`. Its light gate then refused: I8, "error budget processing rebuilt_on does not follow its source".

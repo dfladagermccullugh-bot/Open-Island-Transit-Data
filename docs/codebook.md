@@ -654,6 +654,10 @@ Schema history of the stop events and trip tracks:
 - `events/0.14.0`: the 160-meter circle at first and last stops when the bus
   waited in it at least 60 seconds (still `terminal_` sources). No column
   changed.
+- `events/0.15.0`: the 100-meter circle at first and last stops may use the
+  bus's one position just outside the trip's reports, under any trip id
+  (`terminal_borrowed_before` at the first stop, `terminal_borrowed_after`
+  at the last). No column changed.
 
 ## `ontime/`
 

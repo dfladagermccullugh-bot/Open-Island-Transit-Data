@@ -47,6 +47,15 @@ static version pinned to it:
    meters from the stop's mapped point. At the first stop, the bus must be
    outside the circle at the trip's next timed event, read between the
    reports either side of it, not at the last report before it.
+   Since ``events/0.15.0``, when neither circle gives a time, the circle of
+   ``TERMINAL_RADIUS_M`` is tried once more with the bus's one report just
+   outside the trip's window added: the last report before the window's
+   start (first stop) or the first report after its end (last stop), from
+   the bus's own timeline (``_edge``). At loop terminals the window often
+   closes 100 to 155 meters from the stop, when the bus leaves its next
+   trip's first stop, while that next report lies inside the circle. The
+   time stands only if that report is one of the two that give it; the
+   terminal rule's other checks apply unchanged. Not on the side of a relay.
 6. Since ``events/0.7.0``, a trip no report names, which the feed does not
    mark canceled, is tracked over the free reports of a bus the trip
    updates name for it, if the fit passes the checks of
@@ -60,7 +69,7 @@ A stop that cannot be placed on the shape in stop order, within
 from __future__ import annotations
 
 import math
-from bisect import bisect_left
+from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
@@ -78,13 +87,14 @@ from pipeline.gtfs.tables import seconds as _seconds
 from pipeline.gtfs.timepoints import is_timepoint
 from pipeline.gtfs.zipread import ZipContents
 
+# 0.15.0: the bus's report just outside the trip's window at either end (December 14);
 # 0.14.0: bays beyond 100 m at either end, the bus's place at stop 1's time (December 14);
 # 0.13.0: loops whose ends share a road: start visits, first match, long jumps (December 14);
 # 0.12.0: a bus that has not moved stays put after a silence (STILL_M, December 14);
 # 0.11.0: a bus that waits at the first stop leaves when it drives off (December 10);
 # 0.10.0: stop order across unplaced stops, relay spans (session 3, December 4);
 # 0.9.0: near-pass checks and on-request stops (DQ3 decisions)
-EVENTS_VERSION = "events/0.14.0"
+EVENTS_VERSION = "events/0.15.0"
 
 WINDOW_MIN = 30
 OFF_SHAPE_M = 100.0
@@ -627,9 +637,10 @@ def infer_day(
             window = continuity.trip_window(trip, margin, prev_end, next_leaves)
             relay = relays[i]
             reports, sources = continuity.reports_for(own, line, window, relay)
+            edges = _edges(line, window, relay)
             stop_events, summary, span = _one_trip(
                 trip, static, reports, sources, timepoints, origin, vehicle_key, n_vehicles,
-                n_dropped, relay, on_request,
+                n_dropped, relay, on_request, edges,
             )  # fmt: skip
             if span is not None:
                 prev_end = span[1]
@@ -747,6 +758,30 @@ def _stale_pass(
         taken[key].append(span)
 
 
+Edges = tuple[continuity.Report | None, continuity.Report | None]
+
+
+def _edges(
+    line: list[continuity.Report], window: tuple[float, float], relay: continuity.Relay | None
+) -> Edges:
+    """The bus's last report before a trip's window and its first report
+    after it (step 5, since ``events/0.15.0``), or None. None on the side
+    where a relay bus drove the trip: the chosen bus was elsewhere then."""
+    if not line:
+        return None, None
+    lo, hi = window
+    times = [r[0] for r in line]
+    a, b = bisect_left(times, lo), bisect_right(times, hi)
+    before = line[a - 1] if a > 0 else None
+    after = line[b] if b < len(line) else None
+    if relay is not None:
+        if relay.side == "before":
+            before = None
+        else:
+            after = None
+    return before, after
+
+
 def _leaves_first_stop(trip: Trip, static: StaticData, own: dict[float, Row]) -> float | None:
     """When a bus left a trip's first stop, from the trip's own reports
     alone: the first report it tracked beyond the departure point, or None."""
@@ -777,6 +812,7 @@ def _one_trip(
     n_dropped: int,
     relay: continuity.Relay | None = None,
     on_request: onrequest.OnRequest | None = None,
+    edges: Edges = (None, None),
 ) -> tuple[list[Row], Row, tuple[float, float] | None]:
     """Stop events and the trip summary of one trip, and the span (first,
     last epoch seconds) of the reports of the trip's own bus it used (None if
@@ -823,7 +859,7 @@ def _one_trip(
         )
         tr, stop_events, used = _trip_events(
             trip, direction, stop_rows, placed, shape, reports, timepoints, origin, sources,
-            ends, clear, on_request,
+            ends, clear, on_request, edges,
         )  # fmt: skip
     except (KeyError, ValueError) as exc:
         summary.update(dict.fromkeys(_TRACK_FIELDS), problem=f"{type(exc).__name__}: {exc}")
@@ -900,6 +936,7 @@ def _trip_events(
     ends: tuple[tuple[float, float] | None, tuple[float, float] | None] = (None, None),
     clear: tuple[bool, bool] = (False, False),
     on_request: onrequest.OnRequest | None = None,
+    edges: Edges = (None, None),
 ) -> tuple[Track, list[Row], list[float]]:
     """Track one trip and time its stops. Also returns the span (first, last
     epoch seconds) of the reports used, by the track or the terminal rule;
@@ -969,6 +1006,8 @@ def _trip_events(
                 found_t = _terminal(reports, sources, point, out, i)
                 if found_t is None:
                     found_t = _bay(reports, sources, point, out, i)
+                if found_t is None:
+                    found_t = _edge(reports, sources, point, out, i, edges[0 if i == 0 else 1])
             elif row[f"{kind}_status"] != "observed":
                 continue
             start = found_t[0] if found_t else row[f"{kind}_time"]
@@ -1139,6 +1178,30 @@ def _waited(
             found = _terminal(reports, sources, point, rows, 0, radius)
             return found if found is not None and found[0] > t0 else None
     return None
+
+
+def _edge(
+    reports: list[tuple],
+    sources: dict[float, str],
+    point: tuple[float, float],
+    rows: list[Row],
+    i: int,
+    edge: continuity.Report | None,
+) -> tuple[float, float, str, list[float]] | None:
+    """Since ``events/0.15.0``: the terminal rule on the circle of
+    ``TERMINAL_RADIUS_M`` with ``edge``, the bus's report just outside the
+    trip's window, added after the trip's reports (last stop) or before
+    them (first stop). The time stands only if ``edge`` is one of the two
+    reports that give it. None otherwise."""
+    if edge is None:
+        return None
+    src = dict(sources)
+    if i == len(rows) - 1:
+        ext, src[edge[0]] = [*reports, edge], "borrowed_after"
+    else:
+        ext, src[edge[0]] = [edge, *reports], "borrowed_before"
+    found = _terminal(ext, src, point, rows, i)
+    return found if found is not None and edge[0] in found[3] else None
 
 
 def _bay(

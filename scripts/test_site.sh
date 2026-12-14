@@ -11,8 +11,9 @@
 #                                card drawn and scripts/prerender.py run).
 #   scripts/test_site.sh lighthouse
 #                                Lighthouse on every page of the site already
-#                                rendered in site/_site: accessibility score at
-#                                least 0.95, at most 450 KB of JavaScript
+#                                rendered in site/_site: accessibility, SEO
+#                                and best-practices scores of at least 0.95,
+#                                at most 450 KB of JavaScript
 #                                (tests/site/lighthouserc.json). Set CHROME_PATH
 #                                where no Chrome is installed.
 #   scripts/test_site.sh render  Only build the site from the kept copy of the
