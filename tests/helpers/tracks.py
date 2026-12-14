@@ -14,10 +14,22 @@ A Hypothesis strategy draws one trip and one bus that drives it:
   reports every 10 to 30 seconds. Each report is off the true position by up
   to 8 meters (GPS noise). It may go silent for a stretch (a gap), and a
   second bus may take over the trip part way (a relay).
+- **Bays** (``bays=True``): the bus lays over in a bay 45 to 150 meters
+  (about 150 to 490 feet) from where the schedule puts the first stop, and
+  ends the trip in a bay 45 to 150 meters from the last stop, as at the
+  Clinton ferry (about 120 meters of bus lane) and Harbor Station (six
+  slips). The first bay is ahead on the road or beside it, never behind the
+  start; the tracker may wake up with the bus already in it. The last bay
+  is beside the road short of the stop, or past the end of the line. The
+  bus waits 2 to 10 minutes in each.
+- **Creep** (``creep=True``): the bus covers the last 60 meters (about 200
+  feet) before the last stop at 0.5 to 3 m/s, pulling in.
 
 ``truth`` gives, for every stop, when the bus really left it: when it moved
 ``STOP_RADIUS_M`` past the stop along the line, the rule the pipeline
-measures. The properties compare the pipeline's times with it.
+measures. The properties compare the pipeline's times with it. With bays,
+``truth[0]`` is when the bus left the first bay and ``truth[-1]`` when it
+parked in the last one.
 
 Nothing reads the clock and every random choice comes from Hypothesis, so a
 failing case shrinks and replays.
@@ -96,6 +108,18 @@ class World:
     silence: tuple[float, float] | None  # a stretch with no reports, if any
     every: int = 20  # seconds between reports
     handover: float | None = None  # when the second bus took over, if one did
+    # Bays (``bays=True``): the true path off the line, (time, x, y) waypoints
+    # before ``motion`` starts and after it ends; empty otherwise.
+    pre: list[tuple[float, float, float]] = field(default_factory=list)
+    post: list[tuple[float, float, float]] = field(default_factory=list)
+    t_leave: float | None = None  # when the bus left the first bay
+    t_park: float | None = None  # when it parked in the last bay
+    bay_first: float | None = None  # meters from the first stop's point to its bay
+    bay_last: float | None = None  # meters from the last stop's point to its bay
+    bay_first_kind: str | None = None  # "ahead" (on the road) or "beside"
+    bay_last_kind: str | None = None  # "before" (short of the stop, beside) or "past"
+    seen_first_in_bay: bool = False  # the reports start with the bus in the bay
+    creep_mps: float | None = None  # speed over the last 60 m (``creep=True``)
 
     def zip_bytes(self, extra_trip: bool = False) -> bytes:
         """The schedule as a GTFS zip. ``extra_trip`` adds a second trip that
@@ -162,6 +186,19 @@ class World:
                 return t0 + (t1 - t0) * (d - d0) / (d1 - d0)
         return self.motion[0][0] if d <= self.motion[0][1] else self.motion[-1][0]
 
+    def position(self, t: float) -> tuple[float, float]:
+        """Where the bus really was at time ``t``, in meters east and north:
+        on the line while ``motion`` lasts, else on the path to or from a bay."""
+        if self.pre and t <= self.pre[-1][0]:
+            return _waypoint(self.pre, t)
+        if self.post and t >= self.post[0][0]:
+            return _waypoint(self.post, t)
+        return self.line.point(self.along_at(t))
+
+    def stop_point(self, i: int) -> tuple[float, float]:
+        """Stop ``i``'s mapped point, in meters."""
+        return self.line.point(self.stop_at[i], self.stop_side[i])
+
     def along_at(self, t: float) -> float:
         """Where the bus really was at time ``t``, meters along the line."""
         pts = self.motion
@@ -173,13 +210,41 @@ class World:
         return pts[-1][1]
 
 
+def _waypoint(path: list[tuple[float, float, float]], t: float) -> tuple[float, float]:
+    """The point at time ``t`` on a path of (time, x, y) waypoints, driven
+    straight and at an even speed between two of them."""
+    if t <= path[0][0]:
+        return path[0][1], path[0][2]
+    for (t0, x0, y0), (t1, x1, y1) in pairwise(path):
+        if t0 <= t <= t1:
+            f = (t - t0) / (t1 - t0) if t1 > t0 else 1.0
+            return x0 + f * (x1 - x0), y0 + f * (y1 - y0)
+    return path[-1][1], path[-1][2]
+
+
 def clock(seconds: float) -> str:
     s = round(seconds)
     return f"{s // 3600:02d}:{s % 3600 // 60:02d}:{s % 60:02d}"
 
 
+BAY_IN_MPS = 4.0  # into a bay
+BAY_OUT_MPS = 5.0  # out of the first bay, back to the road
+BAY_REJOIN_M = 60.0  # the bus rejoins the line this far past the bay
+
+
 @st.composite
-def worlds(draw: st.DrawFn, gaps: bool = True, relays: bool = True, steady: bool = False) -> World:
+def worlds(
+    draw: st.DrawFn,
+    gaps: bool = True,
+    relays: bool = True,
+    steady: bool = False,
+    bays: bool = False,
+    creep: bool = False,
+) -> World:
+    """``bays`` and ``creep`` are off by default; with both off, every draw
+    is as it was before they were added, so old failing examples replay."""
+    if bays and creep:
+        raise ValueError("bays and creep: the last stop has one or the other")
     # The line: legs that turn by at most 60 degrees from the one before.
     heading = draw(st.floats(0, 2 * math.pi))
     xs, ys = [0.0], [0.0]
@@ -222,8 +287,14 @@ def worlds(draw: st.DrawFn, gaps: bool = True, relays: bool = True, steady: bool
         truth.append(t + STOP_RADIUS_M / speeds[i])
     motion.append((t + 120.0, line.length))  # waits at the last stop
 
-    # Reports: every 10 to 30 s, each off by up to 8 m; a silence, maybe.
     world = World(line, stop_at, sides, scheduled, [], truth, motion, None)
+    if creep:
+        _creep(draw, world, speeds[-1])
+    if bays:
+        _bays(draw, world, speeds)
+    motion = world.motion
+
+    # Reports: every 10 to 30 s, each off by up to 8 m; a silence, maybe.
     every = draw(st.integers(10, 30))
     silence = None
     if gaps and draw(st.booleans()):
@@ -232,10 +303,11 @@ def worlds(draw: st.DrawFn, gaps: bool = True, relays: bool = True, steady: bool
     handover = None
     if relays and draw(st.booleans()):
         handover = draw(st.floats(motion[2][0], motion[-3][0]))
-    rt = motion[0][0]
-    while rt <= motion[-1][0]:
+    rt = world.pre[0][0] if world.pre else motion[0][0]
+    end = world.post[-1][0] if world.post else motion[-1][0]
+    while rt <= end:
         if not (silence and silence[0] <= rt <= silence[1]):
-            x, y = line.point(world.along_at(rt))
+            x, y = world.position(rt)
             x += draw(st.floats(-8, 8))
             y += draw(st.floats(-8, 8))
             bus = "B2" if handover is not None and rt >= handover else "B1"
@@ -254,6 +326,91 @@ def worlds(draw: st.DrawFn, gaps: bool = True, relays: bool = True, steady: bool
             kept.append(r)
     world.reports = kept
     return world
+
+
+def _creep(draw: st.DrawFn, w: World, speed: float) -> None:
+    """The last 60 m before the last stop at 0.5 to 3 m/s (pulling in)."""
+    length = w.line.length
+    v = draw(st.floats(0.5, 3.0))
+    t_dep = w.motion[-3][0]  # left the stop before the last one
+    t_slow = t_dep + (length - 60.0 - w.stop_at[-2]) / speed
+    t_in = t_slow + 60.0 / v
+    w.motion[-2:] = [(t_slow, length - 60.0), (t_in, length), (t_in + 120.0, length)]
+    w.truth[-1] = t_in
+    w.creep_mps = v
+
+
+def _bays(draw: st.DrawFn, w: World, speeds: list[float]) -> None:
+    """Move the bus's wait at each end of the trip into a bay."""
+    line = w.line
+    # Stop 1 at least 300 m along: the bus is back on the road (60 m past
+    # the bay, at most 210 m along) well before it. A middle stop at least.
+    assume(len(w.stop_at) >= 3 and w.stop_at[1] >= 300)
+
+    # The first stop. The bus leaves the bay when it used to leave the stop.
+    t_leave = w.motion[1][0]
+    p0 = w.stop_point(0)
+    seg = line.at[1]
+    ux, uy = (line.xs[1] - line.xs[0]) / seg, (line.ys[1] - line.ys[0]) / seg
+    heading = math.atan2(uy, ux)
+    kind0 = draw(st.sampled_from(["ahead", "beside"]))
+    b0 = draw(st.floats(45, 150))
+    if kind0 == "ahead":
+        # On the road, b0 from the stop's point (which is to its side).
+        bay0 = line.point(math.sqrt(b0**2 - w.stop_side[0] ** 2))
+    else:
+        turn = heading + math.radians(draw(st.floats(-90, 90)))
+        bay0 = (p0[0] + b0 * math.cos(turn), p0[1] + b0 * math.sin(turn))
+    proj = max(0.0, (bay0[0] - line.xs[0]) * ux + (bay0[1] - line.ys[0]) * uy)
+    j_at = proj + BAY_REJOIN_M
+    jx, jy = line.point(j_at)
+    t_join = t_leave + math.hypot(jx - bay0[0], jy - bay0[1]) / BAY_OUT_MPS
+    in_bay = draw(st.booleans())
+    wait0 = draw(st.floats(120, 600))
+    pre = [(t_leave - wait0, *bay0), (t_leave, *bay0), (t_join, jx, jy)]
+    if not in_bay:
+        drive = math.hypot(bay0[0] - p0[0], bay0[1] - p0[1]) / BAY_IN_MPS
+        stand = draw(st.floats(0, 30))
+        start = t_leave - wait0 - drive
+        pre = [(start - stand, *p0), (start, *p0), *pre]
+    # Back on the line at j_at: the rest of the trip moves by the difference.
+    shift = t_join - (t_leave + j_at / speeds[0])
+    motion = [(t_join, j_at)] + [(t + shift, d) for t, d in w.motion[2:]]
+    truth = [t_leave] + [t + shift for t in w.truth[1:]]
+
+    # The last stop. motion ends: left the stop before, at the line's end,
+    # waiting there.
+    length = line.length
+    t_dep = motion[-3][0]
+    pl = w.stop_point(len(w.stop_at) - 1)
+    kind1 = draw(st.sampled_from(["before", "past"]))
+    wait1 = draw(st.floats(120, 600))
+    if kind1 == "before":
+        a = draw(st.floats(50, 140))
+        side = draw(st.floats(20, 60)) * (1 if draw(st.booleans()) else -1)
+        bay1 = line.point(length - a, side)
+        b1 = math.hypot(bay1[0] - pl[0], bay1[1] - pl[1])
+        assume(45 <= b1 <= 150)
+        t_off = t_dep + (length - a - w.stop_at[-2]) / speeds[-1]
+        off = line.point(length - a)
+        motion[-2:] = [(t_off, length - a)]
+        t_park = t_off + abs(side) / BAY_IN_MPS
+    else:
+        b1 = draw(st.floats(45, 150))
+        k = len(line.xs) - 1
+        last = math.atan2(line.ys[k] - line.ys[k - 1], line.xs[k] - line.xs[k - 1])
+        turn = last + math.radians(draw(st.floats(-60, 60)))
+        bay1 = (pl[0] + b1 * math.cos(turn), pl[1] + b1 * math.sin(turn))
+        t_off = motion[-2][0]  # reached the end of the line
+        off = (line.xs[k], line.ys[k])
+        motion[-1:] = []
+        t_park = t_off + math.hypot(bay1[0] - off[0], bay1[1] - off[1]) / BAY_IN_MPS
+    post = [(t_off, *off), (t_park, *bay1), (t_park + wait1, *bay1)]
+    truth[-1] = t_park
+
+    w.motion, w.truth, w.pre, w.post = motion, truth, pre, post
+    w.t_leave, w.t_park, w.bay_first, w.bay_last = t_leave, t_park, b0, b1
+    w.bay_first_kind, w.bay_last_kind, w.seen_first_in_bay = kind0, kind1, in_bay
 
 
 # Loops: one bus drives a loop route twice, trip T1 and then trip T2.

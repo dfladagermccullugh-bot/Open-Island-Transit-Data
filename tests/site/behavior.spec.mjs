@@ -559,6 +559,65 @@ test.describe("nothing invisible takes the keyboard focus", () => {
   }
 });
 
+test.describe("the keyboard focus is always marked", () => {
+  // Enough presses to walk the longest page to its end (stops: about 150
+  // stops); the walk ends sooner when the focus comes back round.
+  const PRESSES = 400;
+  for (const name of PAGES) {
+    test(`every Tab stop on ${name} draws a visible focus mark`, async ({page}) => {
+      await open(page, name);
+      // How each element looks without the focus, to tell a focus ring
+      // drawn as a shadow or an underline from one it always has.
+      await page.evaluate(() => {
+        const plain = new Map();
+        for (const n of document.querySelectorAll("*")) {
+          if (n.tabIndex < 0) continue;
+          const s = getComputedStyle(n);
+          plain.set(n, {shadow: s.boxShadow, underline: s.textDecorationLine.includes("underline")});
+        }
+        window.__plainLook = plain;
+        document.activeElement?.blur();
+        window.scrollTo(0, 0);
+      });
+      const failures = [];
+      let stops = 0;
+      for (let i = 0; i < PRESSES; i++) {
+        await page.keyboard.press("Tab");
+        const stop = await page.evaluate(() => {
+          let n = document.activeElement;
+          while (n?.shadowRoot?.activeElement) n = n.shadowRoot.activeElement;
+          if (!n || n === document.body || n === document.documentElement) return {done: true};
+          if (!window.__seen) window.__seen = new Set();
+          if (window.__seen.has(n)) return {done: true};
+          window.__seen.add(n);
+          const s = getComputedStyle(n);
+          const b = n.getBoundingClientRect();
+          const before = window.__plainLook.get(n);
+          const clear = c => c === "transparent" || /rgba\(.*,\s*0\)$/.test(c);
+          const ring = s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 2 && !clear(s.outlineColor);
+          const shadow = s.boxShadow !== "none" && (!before || s.boxShadow !== before.shadow);
+          const underline = s.textDecorationLine.includes("underline") && before && !before.underline;
+          const inView = b.width > 0 && b.height > 0 && b.bottom > 0 && b.right > 0
+            && b.top < innerHeight && b.left < innerWidth;
+          const cls = typeof n.className === "string" ? n.className : n.className?.baseVal ?? "";
+          const label = `${n.tagName.toLowerCase()}${n.id ? `#${n.id}` : ""}${cls ? `.${cls.trim().split(/\s+/).join(".")}` : ""}`
+            + ` "${(n.innerText || n.getAttribute("aria-label") || n.value || "").trim().slice(0, 40)}"`;
+          const why = [];
+          if (!(ring || shadow || underline)) why.push(`no focus mark (outline ${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor})`);
+          if (!inView) why.push(`not in view (${Math.round(b.left)},${Math.round(b.top)} ${Math.round(b.width)}x${Math.round(b.height)})`);
+          return {done: false, problem: why.length ? `${label}: ${why.join("; ")}` : null};
+        });
+        if (stop.done) break;
+        stops++;
+        if (stop.problem) failures.push(stop.problem);
+      }
+      test.info().annotations.push({type: "focus stops", description: `${name}: ${stops}`});
+      expect(stops, "the Tab key reached something").toBeGreaterThan(0);
+      expect(failures).toEqual([]);
+    });
+  }
+});
+
 test.describe("the download page", () => {
   test("links go straight to the files, not to pages about them", async ({page}) => {
     await open(page, "data");

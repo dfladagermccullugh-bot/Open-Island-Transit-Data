@@ -40,7 +40,7 @@ that puts the bug back.
 | 8 | Two visits to a loop terminal confused in the field check | `field.py` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
 | 9 | Prune checked with HEAD and never pruned | `collect/prune.ts` | Deno test (TypeScript) | |
 | 10 | `prune_static` 72-hour rule could never be met | migration `0006` | A zip is cleared only 3 Pacific days on and only with its hash, for any mix of ages and hashes, against a real Postgres (`tests/test_prune_sql.py`, CI job `sql`) | the rule changed to 2 days, checked by hand |
-| 11 | Tracking ended short, so the last arrival had no time | `infer` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
+| 11 | Tracking ended short, so the last arrival had no time | `infer` | A bus that covers the last 60 m at 0.5 to 3 m/s has its last arrival timed on the route line, not by the 100 m circle, within one report interval plus 5 seconds of the truth (`test_ends.py`) | `11` |
 | 12 | An unplaceable stop got the previous stop's time | `infer` | A stop moved 400 m off the route is `unplaced`, with no arrival or departure time, and every other stop keeps its time, on any generated track (`test_tracks.py`) | `12` |
 | 13 | One unreadable trip stopped the whole day | `infer` | A second trip that names a stop missing from `stops.txt` gets a `problem` and no events; the first trip's events are unchanged (`test_tracks.py`) | `13` |
 | 14 | 411C weekday and Saturday timepoints counted on both | `gtfs/timepoints.py` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
@@ -70,7 +70,7 @@ that puts the bug back.
 | 38 | The watchdog said "OK" on a day with 67 jumps | `scripts/anomaly.py` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
 | 39 | An empty schedule fell back to the UTC service date | `compare_sample.py` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
 | 40 | The `asset` column typed as a number | `datapackage.py` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
-| 41 | Buses waiting in bays left first and last stops untimed | `infer._terminal` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
+| 41 | Buses waiting in bays left first and last stops untimed | `infer._terminal` | With a bay 45 to 150 m from the stop, the first departure lies between when the bus left the bay and when it left the 160 m circle, and the last arrival between when it entered the 100 m circle and when it parked, each within one report interval plus 5 seconds; three gaps are strict expected failures (`test_ends.py`) | `41`, `41-bay` |
 | 42 | Recount from rounded deviations; a sample on the day after Thanksgiving | `compare.py` | The comparisons' 1 and 5 minute window counts exactly what the on-time rule counts, both ends included; a wider window never counts fewer (`test_part2.py`) | `42` |
 | 43 | Trips ended before collection entered the stale-id rule | `events/__main__.py` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
 | 44 | On-request stops counted | `infer._near_checks`, `onrequest.py` | On-request stops are left out of every count and counted apart (`test_day_accounting.py`); the near checks in part 2 | `44` |
@@ -80,7 +80,7 @@ that puts the bug back.
 
 ## What is still an example test, and why
 
-Twenty-five bugs are still guarded by example tests and the golden replay rather
+Twenty-three bugs are still guarded by example tests and the golden replay rather
 than by a property. Most live in the tracking code (`pipeline/events/infer.py`,
 `continuity.py`, `quality/metrics.py`, `gtfs/versions.py`), where a property
 needs generated bus tracks that drive along a route's shape, stop, lose
@@ -189,8 +189,60 @@ The first is fixed in `events/0.12.0`; the second is still open. A trip with no 
 under its own id (the next trip's id shown for the whole lap) is left
 untimed, as it should be: nothing in the feed ties that lap to it.
 
-Not covered yet: buses waiting in bays off the route (the terminal circle,
-bug 41), and tracking that ends before the last stop (bug 11).
+### Bays and a bus pulling in (December 14, 2026)
+
+`worlds(bays=True)` moves the bus's wait at each end of the trip into a bay
+45 to 150 meters (about 150 to 490 feet) from the stop's mapped point. At
+the Clinton ferry, buses wait along about 120 meters of bus lane, and
+Harbor Station has six slips (Island Transit, December 11, 2026).
+
+- The first bay is ahead on the road or beside it. The bus waits there 2 to
+  10 minutes, and the tracker may wake up with the bus already in the bay.
+- The last bay is beside the road short of the stop, or past the end of
+  the line.
+- `worlds(creep=True)` slows the bus to 0.5 to 3 m/s over the last 60
+  meters (about 200 feet), as it pulls in.
+
+With both options off, every draw is the same as before (600 worlds checked
+by SHA-256), so old failing examples still replay.
+
+The properties in `tests/properties/test_ends.py`:
+
+| Property | Mutant |
+|---|---|
+| The first departure is timed, no earlier than when the bus left the bay and no later than when it last left the 160 m circle, each within one report interval plus 5 seconds | `41`, `41-bay` |
+| The last arrival is timed, no earlier than when the bus entered the 100 m circle and no later than when it parked | `41` |
+| A bus that pulls in slowly is timed on the route line, within one report interval plus 5 seconds of the truth | `11` |
+
+The bay properties leave out bays within GPS noise (11.3 m) of a circle's
+edge or of the line rule's point. There a noisy report can look like a
+departure while the bus is still parked; `_waited` replaces such a time
+only when the bus is still in the circle 60 seconds later, by design.
+
+What they found (deep profile, 5,000 examples each). Each gap is a strict
+expected failure on a hand-built straight road with no noise. Each fix is a
+timing-rule change, so it waits for a sprint that checks the published data
+first:
+
+1. **Reports that start in a bay more than 100 m from the first stop.**
+   The line rule says `past_when_first_seen`, and the terminal rule tries
+   only the 100 m circle. `_waited`, which would try 160 m, runs only on a
+   time one of them found. The departure is untimed.
+   (`test_reports_that_start_in_a_bay_beyond_100_m_time_the_first_departure`)
+2. **A last bay more than 100 m from the last stop, beside the road short
+   of it.** The last stop has no 160 m circle, so the arrival is untimed
+   (`not_reached`). (`test_a_last_bay_beyond_100_m_times_the_last_arrival`)
+3. **A report inside the circle just before stop 1.** `_terminal` refuses
+   when the last report at or before the trip's next timed event lies
+   inside the circle. With stop 1 close to the terminal and reports far
+   apart, the bus can be inside the circle at that report and well past it
+   at the event. `_waited` then keeps the line rule's time, taken when the
+   bus drove into the bay, here 5 minutes before it left. This hit about
+   10% of generated bay trips. The guard reads the last report, not where
+   the bus was at that moment.
+   (`test_a_report_inside_the_circle_just_before_stop_1_still_times_the_bay`)
+
+How often each happens in the published data is not measured yet.
 
 ## Rules of the on-time definition, guarded the same way
 

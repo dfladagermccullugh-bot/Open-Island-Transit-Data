@@ -1,0 +1,22 @@
+# Email log
+
+Every email the sprint loop sends, newest last. The full record of questions
+and answers, including those Davin sent himself, is in `docs/data-access.md`.
+
+Rules for the sprint loop (Davin, December 14, 2026):
+
+- Reply only in existing Island Transit threads: Nathan Schultz, Selene
+  Muldowney-Stratton, and the public records request.
+- At most 2 emails per thread per week, each under 300 words.
+- Plain language, at most 3 numbered questions.
+- Never agree to terms, pay, sign or promise dates.
+
+| Date (UTC) | Thread | To | Subject of the email | Words | Why |
+|---|---|---|---|---|---|
+
+## Sprint checks
+
+- December 14, 2026 (sprint 3): no new reply since Nathan Schultz's answer
+  of December 11 (14:39 UTC). The public records request was acknowledged
+  on December 8; its answer is due by December 22. No email sent: no open
+  question needs one before the records arrive.

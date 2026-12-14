@@ -218,6 +218,19 @@ MUTANTS = (
            "                # loop stands only if the next reports follow it.\n"
            "                pass",
            "tests/properties/test_loops.py"),
+    # The trip's ends: bays and a bus pulling in (tests/helpers/tracks.py).
+    Mutant("41", "pipeline/events/infer.py",
+           "                found_t = _terminal(reports, sources, point, out, i)",
+           "                found_t = None",
+           "tests/properties/test_ends.py"),
+    Mutant("41-bay", "pipeline/events/infer.py",
+           "    for radius in (TERMINAL_RADIUS_M, LAYOVER_RADIUS_M):",
+           "    for radius in (TERMINAL_RADIUS_M,):",
+           "tests/properties/test_ends.py"),
+    Mutant("11", "pipeline/events/infer.py",
+           "    end_at = max(shape.length - END_ZONE_M, min(last_arrival_m or 0.0, shape.length))",
+           "    end_at = shape.length - END_ZONE_M",
+           "tests/properties/test_ends.py"),
 )  # fmt: skip
 
 
