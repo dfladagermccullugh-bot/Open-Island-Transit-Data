@@ -193,6 +193,18 @@ Domain: since 2026-11-27 the site is at `https://islandtransitdata.org/` (Porkbu
   - `data_dir_main` turns any exception into exit 4, with its reason on stdout. So a check that cannot run fails the run and says why in the issue.
 - No figure changed. No stage version moved.
 
+## Loop findings, 2026-12-14
+
+- **Found by:** the loop generator of session 8 (`tests/helpers/tracks.py`, `loops`) under the deep profile, then checked in the published Release files (all 48 stop-event and trip-track files, at their `files.csv` SHA-256) and in the raw positions.
+- **Fault 1, a loop's terminal after a long silence** (`pipeline/events/infer.py`, `track`): the search window ahead is `MAX_SPEED_MS` times the time since the last report. After 13 minutes that is about 27 km, longer than route 9's 16.6 km loop. The first report after the silence, at the terminal, is then matched to the end of the loop. Tracking stops at once.
+  - Route 9, December 9: trip 1155610 (bus 17467) had 101 reports and used 7. Trip 1155614 had 98 and used 7. The `gap` statuses and the last arrival at 9:15:41 AM (scheduled 9:45) follow from that.
+  - All 24 days: 57 of 1,959 loop trips lost most of their run (routes 6743: 30, 7920: 16, 6737: 5, 6744: 3, 7914, 9431, 9432: 1 each). They hold 658 timepoint departures (468 `gap`, 134 `not_reached`, 22 `skipped`, 18 `no_reports`, 13 timed). 15 last arrivals were timed more than 10 minutes early and counted on time.
+  - `python scripts/check_loop_runs.py <folder>` recounts this from the published files.
+- **Fault 2, borrowing past a next run whose departure was not seen** (`pipeline/events/continuity.py`, `trip_window`): the limit needs the next trip's own reports to show it leaving its first stop. The generator found trips timed with the next lap. In the published data at most 10 timepoint times fit; the largest checked case is correct (bug 1's case: the bus drove the trip late while showing the next trip's id).
+- **Not changed:** both are timing rules, held until Davin lifts the hold. Each has a strict expected-failure test that a fix turns green.
+- **Also found, in the published data:** November 23, route 7923, trip 1155636: the bus showed that trip's id 3 times while it ran another trip; tracking began at the trip's end, and its last arrival is timed at 4:02:30 PM (scheduled 4:19), counted on time. One departure; it is the same family as fault 1 (a trip timed at its end before it began).
+- No figure changed. No stage version moved.
+
 ## Reproduce gate refusal, 2026-12-14
 
 - **What happened:** the Sunday Reproduce run (49212657578) rebuilt November 20 and two other days, all identical, and wrote a new `checks/reproduce.json`. Its light gate then refused: I8, "error budget processing rebuilt_on does not follow its source".

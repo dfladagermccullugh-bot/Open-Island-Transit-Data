@@ -168,6 +168,7 @@ The check made on GitHub after each pass of the December 10 plan. Earlier lines 
 
 ## Waiting on Davin
 
+- **Loop tracking fault (found December 14):** after a long silence at a loop's terminal (13–17 minutes on route 9), tracking matches the next report to the end of the loop: the run is lost, and the last arrival may be timed at the trip's start and counted on time. Over 24 days: 57 of 1,959 loop trips, 658 timepoint departures, 15 false arrivals (`python scripts/check_loop_runs.py <folder>`; `docs/build-notes.md`, "Loop findings"). A fix changes a timing rule: his yes first, with before-and-after figures.
 - **Lifting the hold** after the records arrive. Then, each with before-and-after figures first: the route 9 detour rule (dates settled: November 16 to 27; 120 untimed departures on November 19 to 27 would be excluded and reported separately; the on-time share of timed departures does not change), N1, N2, the gaps model (`HELD` in `pipeline/quality/gaps.py`), the "Chance" range (recommended: the wider of the bus-day and day ranges; `docs/decisions.md`, 2026-12-05), and the one-bus-two-places case (B2, `docs/invariants.md`).
 - **From Grokbot's review** (plan of December 10, "From Grokbot's review of December 12"): yes or no on Transit App's ETA accuracy benchmark on Predictions, and on one email asking gtfsrt.io to archive Island Transit. The other items are placed in sessions 7, 9 and 10, AI-agent-ready work included (Davin, December 13).
 - **Optional:** a secret key from the standby project, to close its raw bodies as D2 closed the main ones.

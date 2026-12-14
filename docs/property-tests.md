@@ -30,8 +30,8 @@ that puts the bug back.
 
 | # | Bug | Module | Property | Mutant |
 |---|---|---|---|---|
-| 1 | On loop routes the next trip's id showed early, so tracking anchored on the wrong positions | `events/infer.py` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
-| 2 | Loop stops placed greedily at the end of the shape | `infer.place_stops` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
+| 1 | On loop routes the next trip's id showed early, so tracking anchored on the wrong positions | `events/infer.py` | On a loop driven twice by one bus, with the next trip's id shown from any moment of the first trip, even its start, every timed departure of both trips is within one report interval of the truth (`test_loops.py`) | `1` |
+| 2 | Loop stops placed greedily at the end of the shape | `infer.place_stops` | On any generated loop, each stop is placed within 40 m of its own place: the terminal at the start for the first stop and at the end for the last (`test_loops.py`) | `2` |
 | 3 | 1C shapes drawn three times over | `geometry.drop_retraced` | A shape that never retraces is left as it is; one drawn over and over collapses to one pass; dropping twice changes nothing more (`test_part2.py`) | `3` |
 | 4 | Tracking stopped where the bus leaves out part of its shape | `infer` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
 | 5 | Next-day predictions swamped the prediction error | `quality/stops.py` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
@@ -63,7 +63,7 @@ that puts the bug back.
 | 31 | Replays never byte-equal (clock not fixed) | `common.utcnow` | Golden test (`tests/test_golden.py`) | |
 | 32 | Timepoints matched across direction | `timepoints.py` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
 | 33 | GPS glitches timed stops | `glitch.py` | A bus at road speed loses no report; one far jump is removed and nothing else; one bus never decides what is removed from another (`test_part2.py`) | `33` |
-| 34 | Borrowing without a limit timed a trip with the bus's next run | `events/continuity.py` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
+| 34 | Borrowing without a limit timed a trip with the bus's next run | `events/continuity.py` | A trip the bus showed only while parked 2–4 km from the route gets no time, and the bus's next run keeps all its times; no time of a trip is later than the bus's departure on its next run (`test_loops.py`) | `34` |
 | 35 | A quality file without stop events counted as processed | `quality`, `catch_up`, `watchdog` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
 | 36 | Canceled trips counted in on-time | `ontime.py` | Canceled trips are left out of every count and counted apart, for any mix of trips (`test_day_accounting.py`) | `36` |
 | 37 | The site's light gate failed after every version bump | `invariants` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
@@ -80,7 +80,7 @@ that puts the bug back.
 
 ## What is still an example test, and why
 
-Twenty-eight bugs are still guarded by example tests and the golden replay rather
+Twenty-five bugs are still guarded by example tests and the golden replay rather
 than by a property. Most live in the tracking code (`pipeline/events/infer.py`,
 `continuity.py`, `quality/metrics.py`, `gtfs/versions.py`), where a property
 needs generated bus tracks that drive along a route's shape, stop, lose
@@ -119,8 +119,65 @@ silence or on a relay that the rule does not join (the two buses' reports
 more than 5 minutes or 300 m apart), and every timed one was within 13
 seconds of the truth.
 
-Not covered yet: buses waiting in bays off the route (the terminal circle, bug 41), loop
-routes, trip ids that change early (bug 1), and several trips on one bus.
+### Loops and several trips on one bus (December 14, 2026)
+
+`loops` in the same file draws a loop of 5 to 8 corners whose first and
+last stop is one stop, as at Harbor Station, and one bus that drives it
+twice: trip `T1`, a layover of 5 to 15 minutes, then trip `T2`. Options:
+
+- `early`: the reports carry `T2`'s id from any moment of `T1`, even its
+  start (bug 1);
+- `gaps`: a silence of 130 to 400 seconds;
+- `parked`: the bus shows `T1`'s id for up to 15 minutes while parked 2 to
+  4 km from the loop, then drives `T2` (bug 34).
+
+The properties in `tests/properties/test_loops.py`:
+
+| Property | Mutant |
+|---|---|
+| Each stop is placed within 40 m of its own place on the loop | `2` |
+| Every timed departure of both trips is within one report interval plus 5 seconds of the truth | `1` |
+| With no silence, every stop of both trips is timed, and each trip's last arrival too, when the trip has a report under its own id | |
+| No time of `T1` is later than the bus's departure on `T2` | |
+| A trip shown only while parked gets no time; the next run keeps all its times | `34` |
+
+The loop has corners of at most 90 degrees, stops at least 60 m from a
+corner and at least one stop between the two visits to the terminal, and
+reports at most 300 m apart. Buses slow down for sharper turns, which this
+bus does not; a stop at a sharp corner can lie nearer the other leg; and a
+trip of only the terminal twice could be timed at either end.
+
+What they found (deep profile, 5,000 examples each, December 14, 2026):
+
+- **A loop's terminal after a long silence.** After a silence longer than
+  the loop takes to drive at `MAX_SPEED_MS`, the first report at the
+  terminal is matched to the end of the loop, not its start. Tracking stops,
+  and the run is lost. Found first in the published data while checking the
+  next finding: route 9, December 9, 2026, trips 1155610 and 1155614. Each
+  bus waited at the terminal with its tracker silent for 13 and 17.5
+  minutes. Over the 24 published days, `scripts/check_loop_runs.py` counts
+  57 of 1,959 loop trips that lost most of their run (route 9: 30). Their
+  658 timepoint departures are mostly untimed, and 15 last arrivals were
+  timed more than 10 minutes early, at the trip's start, and counted on
+  time. Example test: `test_a_long_silence_at_the_loop_terminal_does_not_end_the_trip`
+  (strict expected failure).
+- **Borrowing past a next run whose departure was not seen.** The limit
+  of bug 34 needs the next trip's own reports to show it leaving its first
+  stop. When a silence hides that, a trip may borrow the next run: in the
+  generated loops, a trip's middle stops and last arrival were timed with
+  the next lap, 632 to 1,000 seconds late. In the published data, at most
+  10 timepoint times fit the pattern; the largest (route 7922, December 7,
+  trip 1155540) checked against the raw positions is correct: the bus drove
+  that trip 20 minutes late while showing the next trip's id (bug 1's case).
+  Example test: `test_a_silence_through_the_next_run_still_borrows_it`
+  (strict expected failure); the property runs where the limit applies.
+
+Both are timing rules, held until Davin lifts the hold. A trip with no report
+under its own id (the next trip's id shown for the whole lap) is left
+untimed, as it should be: nothing in the feed ties that lap to it.
+
+Not covered yet: buses waiting in bays off the route (the terminal circle,
+bug 41), and tracking that ends before the last stop (bug 11).
 
 ## Rules of the on-time definition, guarded the same way
 

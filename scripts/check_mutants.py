@@ -185,6 +185,20 @@ MUTANTS = (
            "    except (KeyError, ValueError) as exc:",
            "    except ZeroDivisionError as exc:",
            "tests/properties/test_tracks.py"),
+    Mutant("1", "pipeline/events/infer.py",
+           "    chosen = min(visits, key=lambda v: (abs(reports[v[1]][0] - scheduled_start), "
+           "v[1]))",
+           "    chosen = visits[0]",
+           "tests/properties/test_loops.py"),
+    Mutant("2", "pipeline/events/infer.py",
+           "        for along, off in opts:",
+           "        for along, off in opts[-1:]:",
+           "tests/properties/test_loops.py"),
+    Mutant("34", "pipeline/events/continuity.py",
+           "        hi = min(hi, next_leaves - 0.001)  "
+           "# the report leaving that stop is not borrowed",
+           "        hi = hi",
+           "tests/properties/test_loops.py"),
 )  # fmt: skip
 
 
