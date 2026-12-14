@@ -1,7 +1,6 @@
 # Proposal: a bus that has not moved has not advanced (loop terminals)
 
-Status: **ready, not applied.** It changes a timing rule, so it waits for
-Davin's yes under the hold (CLAUDE.md). Written December 14, 2026.
+Status: **applied as `events/0.12.0`** (Davin, December 14, 2026). Written December 14, 2026.
 
 ## The fault
 

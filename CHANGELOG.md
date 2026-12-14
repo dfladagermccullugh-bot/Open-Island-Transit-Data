@@ -12,6 +12,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The data have their own version: the last archived day, as in
 `datapackage.json` (`2026.12.12`).
 
+## 2026-12-14
+
+### Fixed
+
+- `events/0.12.0`: A bus that has not moved has not advanced. After a long silence at a loop's terminal, the next position was matched to the end of the loop, so the trip's run was lost, and its last arrival could be timed at the trip's start and counted on time. Over the 23 service days through December 12, 2026: timed departures 45,946 → 46,325 of 50,074 scheduled; on-time share of timed 74.40% → 74.38%; loop trips that lost their run 57 → 29; false early last arrivals 15 → 2.
+
 ## 2026-12-13
 
 ### Changed

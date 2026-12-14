@@ -676,7 +676,14 @@ in step 1, so the same inputs give the same times on any computer.
 
 We search only a window ahead of the last distance matched, so the bus
 always moves forward along the shape. That is how we handle loops and stops
-that a route visits twice.
+that a route visits twice. The window grows with the time since the last
+position, at up to 35 m/s (about 78 mph).
+
+A bus that has not moved has not moved forward. When a position lies within
+30 meters (about 100 feet) of the last one matched, the window reaches only
+30 meters ahead, however long the bus was silent. Without this rule, a bus
+that waits at a loop's terminal with its tracker off would be matched to the
+end of the loop, where it also stands, and its whole run would be lost.
 
 Sometimes two positions in a row land on a later part of the shape, within
 30 meters (about 100 feet) of it and heading within 45 degrees of the

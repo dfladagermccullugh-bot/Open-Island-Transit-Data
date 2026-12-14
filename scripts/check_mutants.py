@@ -199,6 +199,10 @@ MUTANTS = (
            "# the report leaving that stop is not borrowed",
            "        hi = hi",
            "tests/properties/test_loops.py"),
+    Mutant("still", "pipeline/events/infer.py",
+           "                ahead = STILL_M",
+           "                ahead = MAX_SPEED_MS * dt",
+           "tests/properties/test_loops.py"),
 )  # fmt: skip
 
 

@@ -187,13 +187,9 @@ def silent_while_waiting_at_the_terminal() -> Loop:
     return lp
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="known fault, not fixed under the hold on timing rules: after a long "
-    "silence at a loop's terminal, the next report is matched to the end of the "
-    "loop, tracking stops, and the real run is lost (docs/property-tests.md)",
-)
 def test_a_long_silence_at_the_loop_terminal_does_not_end_the_trip():
+    """Fixed in events/0.12.0 (STILL_M): a bus that has not moved has not
+    advanced, so the report after the silence stays at the start of the loop."""
     lp = silent_while_waiting_at_the_terminal()
     by = events_of(lp)
     for i in range(1, len(lp.stop_at) - 1):

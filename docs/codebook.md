@@ -516,7 +516,10 @@ The statuses of `arrival_status` and `departure_status`:
 - `observed`: timed.
 - `gap`: the reports around the stop were more than 120 seconds apart, so
   no time is given.
-- `not_reached`: tracking ended before the stop.
+- `not_reached`: tracking ended before the stop. Since `events/0.12.0`, a
+  bus that stands within 30 meters (about 100 feet) of its last matched
+  position is never moved forward along the shape, so a long silence at a
+  loop's terminal no longer ends tracking at the start of the trip.
 - `past_when_first_seen`: the bus was already past the stop when it first
   reported.
 - `skipped`: the bus skipped the part of the shape where the stop is.

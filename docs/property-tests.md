@@ -159,8 +159,8 @@ What they found (deep profile, 5,000 examples each, December 14, 2026):
   57 of 1,959 loop trips that lost most of their run (route 9: 30). Their
   658 timepoint departures are mostly untimed, and 15 last arrivals were
   timed more than 10 minutes early, at the trip's start, and counted on
-  time. Example test: `test_a_long_silence_at_the_loop_terminal_does_not_end_the_trip`
-  (strict expected failure).
+  time. Example test: `test_a_long_silence_at_the_loop_terminal_does_not_end_the_trip`;
+  fixed in `events/0.12.0` (`STILL_M`, mutant `still`).
 - **Borrowing past a next run whose departure was not seen.** The limit
   of bug 34 needs the next trip's own reports to show it leaving its first
   stop. When a silence hides that, a trip may borrow the next run: in the
@@ -172,7 +172,7 @@ What they found (deep profile, 5,000 examples each, December 14, 2026):
   Example test: `test_a_silence_through_the_next_run_still_borrows_it`
   (strict expected failure); the property runs where the limit applies.
 
-Both are timing rules, held until Davin lifts the hold. A trip with no report
+The first is fixed in `events/0.12.0`; the second is still open. A trip with no report
 under its own id (the next trip's id shown for the whole lap) is left
 untimed, as it should be: nothing in the feed ties that lap to it.
 

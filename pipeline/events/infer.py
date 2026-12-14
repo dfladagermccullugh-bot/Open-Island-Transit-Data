@@ -75,13 +75,14 @@ from pipeline.gtfs.zipread import ZipContents
 # 0.11.0: a bus that waits at the first stop leaves when it drives off (December 10);
 # 0.10.0: stop order across unplaced stops, relay spans (session 3, December 4);
 # 0.9.0: near-pass checks and on-request stops (DQ3 decisions)
-EVENTS_VERSION = "events/0.11.0"
+EVENTS_VERSION = "events/0.12.0"
 
 WINDOW_MIN = 30
 OFF_SHAPE_M = 100.0
 STOP_RADIUS_M = 40.0
 MAX_GAP_S = 120.0
 MAX_SPEED_MS = 35.0  # 126 km/h: the search window ahead of the last position
+STILL_M = 30.0  # a report this close to the last tracked one: the bus has not moved
 BACKTRACK_M = 50.0
 START_ZONE_M = 300.0  # a report this close to the start of the shape starts tracking
 END_ZONE_M = 50.0  # tracking stops this close to the end of the shape
@@ -285,6 +286,7 @@ def track(
     tr.before_start = start
     end_at = max(shape.length - END_ZONE_M, min(last_arrival_m or 0.0, shape.length))
     pending: tuple[float, float, str] | None = None  # a report that may re-anchor tracking
+    here: tuple[float, float] | None = None  # where the last tracked report was
     for k in range(start, len(reports)):
         ts, lat, lon, bearing, speed = reports[k]
         if tr.dists and tr.dists[-1] >= end_at:
@@ -299,15 +301,19 @@ def track(
                     hit = early
         else:
             last, dt = tr.dists[-1], max(ts - tr.times[-1], 0.0)
-            hit = shape.project(
-                lat, lon, max(last - BACKTRACK_M, 0.0), last + BACKTRACK_M + MAX_SPEED_MS * dt
-            )
+            ahead = MAX_SPEED_MS * dt
+            if here is not None and meters_between(*here, lat, lon) <= STILL_M:
+                # The bus has not moved, however long it was silent: on a loop
+                # the window would otherwise reach the end, where it stands too.
+                ahead = STILL_M
+            hit = shape.project(lat, lon, max(last - BACKTRACK_M, 0.0), last + BACKTRACK_M + ahead)
         if hit is None or hit[1] > OFF_SHAPE_M:
             kind = "off_shape"
         elif _against(shape, hit[0], bearing, speed):
             kind = "wrong_direction"
         else:
             pending = None
+            here = (lat, lon)
             tr.times.append(ts)
             tr.dists.append(max(hit[0], tr.dists[-1]) if tr.dists else hit[0])
             continue
