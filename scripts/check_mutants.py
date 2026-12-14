@@ -231,6 +231,20 @@ MUTANTS = (
            "    end_at = max(shape.length - END_ZONE_M, min(last_arrival_m or 0.0, shape.length))",
            "    end_at = shape.length - END_ZONE_M",
            "tests/properties/test_ends.py"),
+    # Bays 100 to 160 m from the stop (events/0.14.0).
+    Mutant("41-wide", "pipeline/events/infer.py",
+           "                    found_t = _bay(reports, sources, point, out, i)",
+           "                    found_t = None",
+           "tests/properties/test_ends.py"),
+    Mutant("41-wait", "pipeline/events/infer.py",
+           "    inside = [meters_between(lat, lon, r[1], r[2])"
+           " <= LAYOVER_RADIUS_M for r in reports]",
+           "    inside = [True for r in reports]",
+           "tests/properties/test_ends.py"),
+    Mutant("41-straddle", "pipeline/events/infer.py",
+           "    if at_ref and d[at_ref[-1]] <= radius and straddle < 0:",
+           "    if at_ref and d[at_ref[-1]] <= radius:",
+           "tests/properties/test_ends.py"),
 )  # fmt: skip
 
 

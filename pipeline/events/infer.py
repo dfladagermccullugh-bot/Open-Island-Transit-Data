@@ -41,6 +41,12 @@ static version pinned to it:
    first entry after it; the first-stop departure needs a timed stop later
    in the trip and is the last exit before it. Not used when the next or
    previous stop lies within ``TERMINAL_CLEAR_M`` of the terminal.
+   Since ``events/0.14.0``, when the circle of ``TERMINAL_RADIUS_M`` gives no
+   time, the circle of ``LAYOVER_RADIUS_M`` is tried, if the bus waited in
+   it at least ``LINGER_S`` (``_bay``): a bus that parks in a bay 100 to 160
+   meters from the stop's mapped point. At the first stop, the bus must be
+   outside the circle at the trip's next timed event, read between the
+   reports either side of it, not at the last report before it.
 6. Since ``events/0.7.0``, a trip no report names, which the feed does not
    mark canceled, is tracked over the free reports of a bus the trip
    updates name for it, if the fit passes the checks of
@@ -72,12 +78,13 @@ from pipeline.gtfs.tables import seconds as _seconds
 from pipeline.gtfs.timepoints import is_timepoint
 from pipeline.gtfs.zipread import ZipContents
 
+# 0.14.0: bays beyond 100 m at either end, the bus's place at stop 1's time (December 14);
 # 0.13.0: loops whose ends share a road: start visits, first match, long jumps (December 14);
 # 0.12.0: a bus that has not moved stays put after a silence (STILL_M, December 14);
 # 0.11.0: a bus that waits at the first stop leaves when it drives off (December 10);
 # 0.10.0: stop order across unplaced stops, relay spans (session 3, December 4);
 # 0.9.0: near-pass checks and on-request stops (DQ3 decisions)
-EVENTS_VERSION = "events/0.13.0"
+EVENTS_VERSION = "events/0.14.0"
 
 WINDOW_MIN = 30
 OFF_SHAPE_M = 100.0
@@ -960,6 +967,8 @@ def _trip_events(
             found_t: tuple[float, float, str, list[float]] | None = None
             if row[f"{kind}_status"] in UNTIMED:
                 found_t = _terminal(reports, sources, point, out, i)
+                if found_t is None:
+                    found_t = _bay(reports, sources, point, out, i)
             elif row[f"{kind}_status"] != "observed":
                 continue
             start = found_t[0] if found_t else row[f"{kind}_time"]
@@ -1132,6 +1141,43 @@ def _waited(
     return None
 
 
+def _bay(
+    reports: list[tuple],
+    sources: dict[float, str],
+    point: tuple[float, float],
+    rows: list[Row],
+    i: int,
+) -> tuple[float, float, str, list[float]] | None:
+    """Since ``events/0.14.0``: a first-stop departure or last-stop arrival
+    that the circle of ``TERMINAL_RADIUS_M`` could not time, timed by the
+    terminal rule on the circle of ``LAYOVER_RADIUS_M``, when the bus waited
+    in it: every report from ``LINGER_S`` before the exit (first stop) to the
+    exit, or from the entry to ``LINGER_S`` after it (last stop), lies inside
+    the circle, and one of them is that far from the crossing. A bus that
+    only drives through the larger circle, or passes the end of a loop on its
+    next run, is not timed by it. None otherwise."""
+    found = _terminal(reports, sources, point, rows, i, LAYOVER_RADIUS_M)
+    if found is None:
+        return None
+    t, _, _, (ta, tb) = found
+    lat, lon = point
+    inside = [meters_between(lat, lon, r[1], r[2]) <= LAYOVER_RADIUS_M for r in reports]
+    times = [r[0] for r in reports]
+    if i == len(rows) - 1:
+        k = bisect_left(times, tb)
+        while k < len(reports) and inside[k]:
+            if times[k] >= t + LINGER_S:
+                return found
+            k += 1
+    else:
+        k = bisect_left(times, ta)
+        while k >= 0 and inside[k]:
+            if times[k] <= t - LINGER_S:
+                return found
+            k -= 1
+    return None
+
+
 def _terminal(
     reports: list[tuple],
     sources: dict[float, str],
@@ -1181,7 +1227,17 @@ def _terminal(
         return reports[a][0] + (d[a] - radius) / (d[a] - d[b]) * (reports[b][0] - reports[a][0])
 
     at_ref = [k for k, r in enumerate(reports) if r[0] <= ref]
-    if at_ref and d[at_ref[-1]] <= radius:
+    # Since events/0.14.0, at the first stop: where the bus was at the other
+    # timed event, interpolated between the reports either side of it, not
+    # where it was at the last report before it. A bus inside the circle at
+    # that report and outside it at the event left the circle in between.
+    straddle = -1
+    if not last and at_ref and at_ref[-1] + 1 < len(reports) and d[at_ref[-1]] <= radius:
+        a0 = at_ref[-1]
+        span = reports[a0 + 1][0] - reports[a0][0]
+        if span > 0 and d[a0] + (d[a0 + 1] - d[a0]) * (ref - reports[a0][0]) / span > radius:
+            straddle = a0
+    if at_ref and d[at_ref[-1]] <= radius and straddle < 0:
         return None  # inside the circle at the other timed event
     pair: tuple[int, int] | None = None
     if last:
@@ -1191,7 +1247,7 @@ def _terminal(
                 break
     else:
         for k in range(len(reports) - 1):
-            if reports[k + 1][0] > ref:
+            if reports[k + 1][0] > ref and k != straddle:
                 break
             if d[k] <= radius < d[k + 1] and plausible(moment(k, k + 1)):
                 pair = (k, k + 1)

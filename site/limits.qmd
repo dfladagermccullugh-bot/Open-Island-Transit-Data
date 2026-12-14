@@ -213,7 +213,8 @@ drivers sometimes change partway along a route. The feed's trip ID changes
 at those moments, often a little early or late. So we follow each bus, not
 each trip ID. Buses also wait in bays up to 160 meters (about 520 feet) from the
 scheduled first or last stop. So a bus within 100 meters (about 330 feet)
-of such a stop counts as there.
+of such a stop counts as there. So does a bus that waits at least a minute
+within 160 meters of it.
 
 ```{ojs}
 //| echo: false

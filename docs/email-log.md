@@ -20,3 +20,7 @@ Rules for the sprint loop (Davin, December 14, 2026):
   of December 11 (14:39 UTC). The public records request was acknowledged
   on December 8; its answer is due by December 22. No email sent: no open
   question needs one before the records arrive.
+- December 14, 2026 (sprint 4): no new reply since December 11. No email
+  sent: the bay fix needed no answer from Island Transit (its December 11
+  answer already confirms the slips and the bus lane), and the records
+  answer is still due by December 22.

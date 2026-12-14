@@ -70,7 +70,7 @@ that puts the bug back.
 | 38 | The watchdog said "OK" on a day with 67 jumps | `scripts/anomaly.py` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
 | 39 | An empty schedule fell back to the UTC service date | `compare_sample.py` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
 | 40 | The `asset` column typed as a number | `datapackage.py` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
-| 41 | Buses waiting in bays left first and last stops untimed | `infer._terminal` | With a bay 45 to 150 m from the stop, the first departure lies between when the bus left the bay and when it left the 160 m circle, and the last arrival between when it entered the 100 m circle and when it parked, each within one report interval plus 5 seconds; three gaps are strict expected failures (`test_ends.py`) | `41`, `41-bay` |
+| 41 | Buses waiting in bays left first and last stops untimed | `infer._terminal`, `infer._bay` | With a bay 45 to 150 m from the stop, the first departure lies between when the bus left the bay and when it left the 160 m circle, and the last arrival between when it entered the 100 m circle (160 m, if it never came within 100 m) and when it parked, each within one report interval plus 5 seconds; the three gaps found are closed in `events/0.14.0`, and a bus that only drives through the 160 m circle is not timed by it (`test_ends.py`) | `41`, `41-bay`, `41-wide`, `41-wait`, `41-straddle` |
 | 42 | Recount from rounded deviations; a sample on the day after Thanksgiving | `compare.py` | The comparisons' 1 and 5 minute window counts exactly what the on-time rule counts, both ends included; a wider window never counts fewer (`test_part2.py`) | `42` |
 | 43 | Trips ended before collection entered the stale-id rule | `events/__main__.py` | Example tests and the golden replay. A property here needs realistic bus tracks along a shape; a generator for them is the next step (see below) | |
 | 44 | On-request stops counted | `infer._near_checks`, `onrequest.py` | On-request stops are left out of every count and counted apart (`test_day_accounting.py`); the near checks in part 2 | `44` |
@@ -210,39 +210,65 @@ The properties in `tests/properties/test_ends.py`:
 
 | Property | Mutant |
 |---|---|
-| The first departure is timed, no earlier than when the bus left the bay and no later than when it last left the 160 m circle, each within one report interval plus 5 seconds | `41`, `41-bay` |
-| The last arrival is timed, no earlier than when the bus entered the 100 m circle and no later than when it parked | `41` |
+| The first departure is timed, no earlier than when the bus left the bay and no later than when it last left the 160 m circle, each within one report interval plus 5 seconds | `41`, `41-bay`, `41-wide`, `41-straddle` |
+| The last arrival is timed, no earlier than when the bus entered the 100 m circle (the 160 m circle, if it never came within 100 m) and no later than when it parked | `41`, `41-wide` |
 | A bus that pulls in slowly is timed on the route line, within one report interval plus 5 seconds of the truth | `11` |
 
 The bay properties leave out bays within GPS noise (11.3 m) of a circle's
 edge or of the line rule's point. There a noisy report can look like a
 departure while the bus is still parked; `_waited` replaces such a time
-only when the bus is still in the circle 60 seconds later, by design.
+only when the bus is still in the circle 60 seconds later, by design. At
+the last stop the same limit also applies to the bus's closest approach to
+the stop: a bus can pass within 100 m on the road and then park farther
+away. A bus parked at the edge of the 100 m circle can send a report
+inside it minutes after it parked, and the terminal rule takes that report
+as the arrival. Every generated bay lies inside the 160 m circle, and the
+bus waits there 2 to 10 minutes with a report every 10 to 30 seconds. So
+each bay beyond 100 m meets the minute of waiting that the 160 m circle
+needs, and no case is left out for it.
 
-What they found (deep profile, 5,000 examples each). Each gap is a strict
-expected failure on a hand-built straight road with no noise. Each fix is a
-timing-rule change, so it waits for a sprint that checks the published data
-first:
+The deep profile (5,000 examples each) found three gaps in the rules of
+`events/0.13.0`. Each was a strict expected failure on a hand-built
+straight road with no noise. `events/0.14.0` closes all three:
 
 1. **Reports that start in a bay more than 100 m from the first stop.**
-   The line rule says `past_when_first_seen`, and the terminal rule tries
-   only the 100 m circle. `_waited`, which would try 160 m, runs only on a
-   time one of them found. The departure is untimed.
+   The line rule said `past_when_first_seen`, and the terminal rule tried
+   only the 100 m circle. Now, when the 100 m circle gives no time, the
+   terminal rule tries the 160 m circle (`_bay`). It takes that time only
+   if the bus waited in the circle at least 60 seconds before it left.
    (`test_reports_that_start_in_a_bay_beyond_100_m_time_the_first_departure`)
 2. **A last bay more than 100 m from the last stop, beside the road short
-   of it.** The last stop has no 160 m circle, so the arrival is untimed
-   (`not_reached`). (`test_a_last_bay_beyond_100_m_times_the_last_arrival`)
-3. **A report inside the circle just before stop 1.** `_terminal` refuses
-   when the last report at or before the trip's next timed event lies
+   of it.** The last stop had no 160 m circle, so the arrival was untimed
+   (`not_reached`). `_bay` now gives it one, with the same wait: every
+   report for 60 seconds after the bus came in lies inside the circle.
+   (`test_a_last_bay_beyond_100_m_times_the_last_arrival`)
+3. **A report inside the circle just before stop 1.** `_terminal` refused
+   when the last report at or before the trip's next timed event lay
    inside the circle. With stop 1 close to the terminal and reports far
-   apart, the bus can be inside the circle at that report and well past it
-   at the event. `_waited` then keeps the line rule's time, taken when the
-   bus drove into the bay, here 5 minutes before it left. This hit about
-   10% of generated bay trips. The guard reads the last report, not where
-   the bus was at that moment.
+   apart, the bus could be inside at that report and well past it at the
+   event. The rule now reads where the bus was at the event, between the
+   reports either side of it. The exit between those two reports counts.
+   This hit about 10% of generated bay trips.
    (`test_a_report_inside_the_circle_just_before_stop_1_still_times_the_bay`)
 
-How often each happens in the published data is not measured yet.
+The wait guards the 160 m circle against a bus that only drives through
+it. On real data, without the wait, a loop trip's last arrival at Terry's
+Corner was timed when the bus drove past the stop 18 minutes later on its
+next run. Two hand-built tests keep it, and a control keeps bays within
+100 m on the 100 m circle:
+
+| Test | Mutant |
+|---|---|
+| Bays 80 m from the first stop and 81 m from the last are timed where the reports cross the 100 m circle, within 1 second, not the 160 m circle, 9 and 12 seconds away (`test_the_road_world_times_a_bay_the_rules_cover`) | `41` |
+| A bus that drives through the last stop's 160 m circle, never within 100 m and inside it for one report, leaves the last arrival untimed (`test_a_bus_driving_through_the_last_layover_circle_is_not_timed_by_it`) | `41-wait` |
+| Reports that start as the bus drives through the first stop's 160 m circle, never within 100 m and inside it for 20 seconds, leave the first departure untimed (`test_a_bus_driving_through_the_first_layover_circle_is_not_timed_by_it`) | `41-wait` |
+
+Measured in the 25 published days (December 14, 2026, sprint 4), each fix
+alone: gap 1 timed 83 first departures, gap 2 timed 91 last arrivals, gap 3
+changed 7 departures. With the 60-second wait guard, `events/0.14.0` changed
+76 events and left none untimed that had a time (`docs/build-notes.md`, "Bay
+findings"). The slow-approach property allows GPS noise over the creep speed
+since the same day: at 0.5 m/s, 8 m of noise moves the crossing 15.5 s.
 
 ## Rules of the on-time definition, guarded the same way
 

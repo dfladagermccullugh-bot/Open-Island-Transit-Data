@@ -33,7 +33,7 @@ SOURCES = ({own: "Trip's own reports", borrowed_before: "Same bus, previous trip
   borrowed_after: "Same bus, next trip ID", borrowed_within: "Same bus, no trip ID",
   relay: "Relay bus", stale_trip_id: "Assigned bus, other trip ID"})
 sourceName = v => v == null ? "–" : v.startsWith("terminal_")
-  ? `${SOURCES[v.slice(9)] ?? v.slice(9)}, 100 m circle`
+  ? `${SOURCES[v.slice(9)] ?? v.slice(9)}, end-stop circle`
   : v.startsWith("nearest_")
   ? `${SOURCES[v.slice(8)] ?? v.slice(8)}, nearest pass`
   : SOURCES[v] ?? v
@@ -56,7 +56,7 @@ sourceKey = html`<ul class="note source-key">
   <li>"Same bus" means the bus's own reports, sent while it still showed the previous trip, already showed the next one, or showed no trip.</li>
   <li>A relay bus took over the trip partway.</li>
   <li>An assigned bus is the one that the trip's predictions named while it showed another trip.</li>
-  <li>"100 m circle" means a first or last stop, timed where the bus crossed a circle of 100 meters (about 330 feet) around it.</li>
+  <li>"End-stop circle" means a first or last stop, timed where the bus crossed a circle of 100 meters (about 330 feet) around it. When the bus waited at least a minute in a bay farther out, the circle is 160 meters (about 520 feet).</li>
   <li>"Nearest pass" means a stop that the bus passed off its route shape, timed where it came closest.</li>
   <li>"Not served: on request" is an on-request stop that nobody asked for. It is not counted.</li>
 </ul>`

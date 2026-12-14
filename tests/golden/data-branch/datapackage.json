@@ -17,7 +17,7 @@
   "map": "map/0.1.0",
   "printed": "printed/0.2.0",
   "pin": "pin/0.2.0",
-  "events": "events/0.13.0",
+  "events": "events/0.14.0",
   "ontime": "ontime/0.10.0",
   "validate": "validate/0.4.0",
   "routes": "routes/0.2.0",
@@ -885,7 +885,7 @@
      {
       "name": "arrival_time",
       "type": "datetime",
-      "description": "When the bus first came within 40 meters (about 130 feet) of the stop along the shape. At a trip's last stop, if that was not seen: when the bus came inside a circle of 100 meters (about 330 feet) around the stop, after the trip's other timed stops (`report_source` then starts with `terminal_`)",
+      "description": "When the bus first came within 40 meters (about 130 feet) of the stop along the shape. At a trip's last stop, if that was not seen: when the bus came inside a circle of 100 meters (about 330 feet) around the stop, after the trip's other timed stops, or inside a circle of 160 meters if it then waited there at least 60 seconds (`report_source` then starts with `terminal_`)",
       "timezone": "UTC"
      },
      {
@@ -902,7 +902,7 @@
      {
       "name": "departure_time",
       "type": "datetime",
-      "description": "When the bus moved more than 40 meters past the stop. At a trip's first stop, if that was not seen: when the bus last left the 100-meter circle around the stop, before its other timed stops (`report_source` then starts with `terminal_`)",
+      "description": "When the bus moved more than 40 meters past the stop. At a trip's first stop, if that was not seen: when the bus last left the 100-meter circle around the stop, before its other timed stops, or the 160-meter circle if it waited there at least 60 seconds first (`report_source` then starts with `terminal_`)",
       "timezone": "UTC"
      },
      {

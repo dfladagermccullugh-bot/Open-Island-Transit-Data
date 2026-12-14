@@ -16,6 +16,7 @@ The data have their own version: the last archived day, as in
 
 ### Fixed
 
+- `events/0.14.0`: Bays at the ends of a trip. A bus that waits at least 60 seconds in a bay 100 to 160 meters from its first or last stop is timed on a 160-meter circle, and at the first stop the bus's place at the next stop's time is read between the positions either side of it. Over the 24 service days through December 13, 2026: timed departures 47,669 → 47,740 of 51,336 scheduled; on-time share of timed 74.85% → 74.88%; early 470 → 469.
 - `events/0.13.0`: Loop routes whose first and last stretch share a road. A bus that left the terminal after a long silence could be placed at the end of the loop, and a trip whose first position came after the bus left could start tracking at its return to the terminal. Either way the run was lost. Over the 24 service days through December 13, 2026: timed departures 47,489 → 47,669 of 51,336 scheduled; on-time share of timed 74.77% → 74.85%; loop trips that lost their run 30 → 13.
 - `events/0.12.0`: A bus that has not moved has not advanced. After a long silence at a loop's terminal, the next position was matched to the end of the loop, so the trip's run was lost, and its last arrival could be timed at the trip's start and counted on time. Over the 23 service days through December 12, 2026: timed departures 45,946 → 46,325 of 50,074 scheduled; on-time share of timed 74.40% → 74.38%; loop trips that lost their run 57 → 29; false early last arrivals 15 → 2.
 

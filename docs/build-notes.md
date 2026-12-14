@@ -215,6 +215,18 @@ Domain: since 2026-11-27 the site is at `https://islandtransitdata.org/` (Porkbu
 - **Kept:** a step of more than half a loop needs the next 3 positions; no first match in the last 10% of a loop; a start visit is the trip's end when the bus, followed in order, already drove half the loop. Lost loop trips 30 → 13, none new; 22 trips changed, all on loop routes. Figures in `docs/decisions.md` and `docs/corrections.md`.
 - **Left:** 13 lost loop trips (route 6737: 5, 7920: 2, 6743: 2, 6744: 2, 7914: 1, 9432: 1); not traced yet.
 
+## Bay findings, 2026-12-14 (`events/0.14.0`)
+
+- **Measured:** the events stage was run on every day's real inputs four ways: published code, and each of the three gap fixes alone. The published-code run equals the published first and last stop events (14,262 rows). Gap 1 alone: 83 first departures timed. Gap 2 alone: 91 last arrivals. Gap 3 alone: 7 departures changed.
+- **Found:** gap 2 with no guard timed a pass-by. December 13, trip 1154985 (route 6737, Terry's Corner loop): the bus arrived at 17:26, waited at 20 m until 17:46, then drove its next run; the 160 m circle caught it passing at 17:48 (18 minutes late). The same fix also took a bus away from the stale-trip pass for trip 1155021. Hence the wait guard: the bus must stay inside the 160 m circle 60 seconds.
+- **Kept:** `_bay` (160 m circle, 60 s wait) and the straddle fix in `_terminal`. 76 events changed in 76 trips; no event lost a time; loop counts unchanged (13 lost, 2 last arrivals more than 10 minutes early).
+- **Left (the next step):** 29 first departures and 81 last arrivals that the plain fixes timed fail the guard.
+  - Freeland at Main St (23 last arrivals): the trip's own reports end at the 160 m entry, often at about 110 m and under 1 m/s. The trip id changes there, or the tracker sleeps once the bus parks. A guard that reads the bus's next trip's reports, or a stopped bus (speed under 1 m/s) as a wait, would time most of them.
+  - Terry's Corner (19 last arrivals): mostly buses passing at 13 to 19 m/s, 127 to 154 m from the mapped point. Correctly untimed by the guard; the 100 m rule's refusal there is not traced yet.
+  - Skagit Station (12 first departures): the bay sits at 160 to 177 m, on the circle's edge.
+  - Clinton ferry and Harbor Station last arrivals (about 15): the bus goes on inside the 100 m circle after the trip id changes, so the trip's reports never show it.
+- Scripts used (scratch, not kept): the events stage per day with a variant switch, and a tracer that prints the bus's positions around one event with distances to the stop.
+
 ## Reproduce gate refusal, 2026-12-14
 
 - **What happened:** the Sunday Reproduce run (49212657578) rebuilt November 20 and two other days, all identical, and wrote a new `checks/reproduce.json`. Its light gate then refused: I8, "error budget processing rebuilt_on does not follow its source".

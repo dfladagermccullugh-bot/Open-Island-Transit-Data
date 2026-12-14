@@ -501,8 +501,8 @@ day's Passio schedule, timed or not.
 | `stop_offset_m` | How far the stop sits from the shape at that point, in meters |
 | `scheduled_arrival` | Passio's scheduled arrival, as a UTC timestamp |
 | `scheduled_departure` | Passio's scheduled departure, as a UTC timestamp |
-| `arrival_time` | When the bus first came within 40 meters (about 130 feet) of the stop along the shape. At a trip's last stop, if that was not seen: when the bus came inside a circle of 100 meters (about 330 feet) around the stop, after the trip's other timed stops (`report_source` then starts with `terminal_`) |
-| `departure_time` | When the bus moved more than 40 meters past the stop. At a trip's first stop, if that was not seen: when the bus last left the 100-meter circle around the stop, before its other timed stops (`report_source` then starts with `terminal_`) |
+| `arrival_time` | When the bus first came within 40 meters (about 130 feet) of the stop along the shape. At a trip's last stop, if that was not seen: when the bus came inside a circle of 100 meters (about 330 feet) around the stop, after the trip's other timed stops, or inside a circle of 160 meters if it then waited there at least 60 seconds (`report_source` then starts with `terminal_`) |
+| `departure_time` | When the bus moved more than 40 meters past the stop. At a trip's first stop, if that was not seen: when the bus last left the 100-meter circle around the stop, before its other timed stops, or the 160-meter circle if it waited there at least 60 seconds first (`report_source` then starts with `terminal_`) |
 | `arrival_gap_s` | Seconds between the two position reports that the arrival time was interpolated from |
 | `departure_gap_s` | Seconds between the two position reports that the departure time was interpolated from |
 | `arrival_status` | `observed` when the arrival was timed; otherwise the reason that it was not (the statuses are listed in the codebook) |
@@ -555,7 +555,8 @@ The sources of `report_source` (`docs/methods.md`, section 3):
   named for it drove the trip while showing another trip's id
   (`stale_trip_id_check` in the trip tracks).
 - `terminal_` followed by one of the others: a first or last stop timed by
-  the 100-meter circle. For example, `terminal_borrowed_after` means that
+  the 100-meter circle, or by the 160-meter circle when the bus waited in a
+  bay beyond 100 meters. For example, `terminal_borrowed_after` means that
   the bus already showed its next trip.
 - `nearest_` followed by one of the others: a stop that tracking called
   `skipped`, although the bus passed within 100 meters of it. It is timed
@@ -650,6 +651,9 @@ Schema history of the stop events and trip tracks:
 - `events/0.8.0`: `report_before` and `report_after`.
 - `events/0.9.0`: the statuses `not_near` and `on_request`, and the
   `nearest_` sources.
+- `events/0.14.0`: the 160-meter circle at first and last stops when the bus
+  waited in it at least 60 seconds (still `terminal_` sources). No column
+  changed.
 
 ## `ontime/`
 

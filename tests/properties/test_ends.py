@@ -12,7 +12,8 @@ every such trip (docs/property-tests.md, bugs 11 and 41):
 - the first-stop departure is timed, no earlier than when the bus left the
   bay and no later than when it left the layover circle around the stop;
 - the last-stop arrival is timed, no earlier than when the bus entered the
-  terminal circle and no later than when it parked;
+  terminal circle (the layover circle, for a bus that never came within
+  100 meters) and no later than when it parked;
 - a bus that pulls in slowly still has its last arrival timed on the route
   line, within one report interval of the truth.
 
@@ -23,16 +24,18 @@ of them:
 - Reports are off by up to 8 meters east and 8 meters north. A bay that
   close to the edge of a circle, or to the point where the line rule times
   the stop, can look like a departure while the bus is still parked.
-- Three gaps in the current rules are written as tests expected to fail.
-  Each fix is a timing-rule change, so it waits for a sprint that checks it
-  against the raw bus positions and measures it with two replays.
+
+Since ``events/0.14.0`` the rules also cover bays 100 to 160 meters from
+the stop: a bus that waited at least a minute in the layover circle is
+timed on it. Hand-built trips on a straight road check the three gaps that
+change closed, and that a bus that only drives through the layover circle
+is not timed by it.
 """
 
 from __future__ import annotations
 
 import math
 
-import pytest
 from hypothesis import assume, given
 
 from pipeline.events.infer import (
@@ -106,41 +109,51 @@ def bay_along(w: World) -> float:
     return w.motion[0][1] - BAY_REJOIN_M
 
 
-def seen_leaving(w: World, radius: float) -> bool:
-    """The last report before the bus reaches stop 1 shows it outside the
-    circle. The terminal rule refuses a trip whose bus is inside the circle
-    at the last report before the trip's next timed event (gap 3, below)."""
-    ref = w.when_at(w.stop_at[1] - STOP_RADIUS_M - GPS_M)
-    before = [r for r in w.reports if r[1] <= ref]
-    return not before or meters(before[-1][2:], w.stop_point(0)) > radius + GPS_M
+def closest(w: World, point: tuple[float, float], since: float) -> float:
+    """How close the bus came to ``point`` from ``since`` on."""
+    t, best = since, math.inf
+    end = w.post[-1][0] if w.post else w.motion[-1][0]
+    while t <= end:
+        best = min(best, meters(w.position(t), point))
+        t += 1
+    return best
+
+
+def near_edge(d: float) -> bool:
+    """Within GPS noise of the terminal circle's or the layover circle's
+    edge, where a report of a parked bus can fall on either side."""
+    return min(abs(d - TERMINAL_RADIUS_M), abs(d - LAYOVER_RADIUS_M)) <= GPS_M
 
 
 def covered_first(w: World) -> bool:
     """First bays the rules are built for: not within GPS noise of a
-    circle's edge or of the line rule's point (40 m past the stop), not
-    gap 1 (reports start in a bay beyond 100 m) or gap 3."""
+    circle's edge or of the line rule's point (40 m past the stop). Every
+    generated bay is inside the layover circle and the bus waits there 2 to
+    10 minutes, reported every 10 to 30 seconds, so a bay beyond 100 m
+    meets the minute of waiting that the layover circle needs."""
     b = w.bay_first
     assert b is not None
-    radius = TERMINAL_RADIUS_M if b <= TERMINAL_RADIUS_M else LAYOVER_RADIUS_M
-    return (
-        min(abs(b - TERMINAL_RADIUS_M), abs(b - LAYOVER_RADIUS_M)) > GPS_M
-        and abs(bay_along(w) - STOP_RADIUS_M) > GPS_M
-        and not (w.seen_first_in_bay and b > TERMINAL_RADIUS_M)
-        and seen_leaving(w, radius)
-    )
+    return not near_edge(b) and abs(bay_along(w) - STOP_RADIUS_M) > GPS_M
 
 
 def covered_last(w: World) -> bool:
     """Last bays the rules are built for: past the end of the line, or
-    beside it within the terminal circle (not gap 2), not within GPS noise
-    of the circle's edge or of the line rule's point (40 m short of the
-    stop)."""
+    beside it, where neither the bay nor the bus's closest approach to the
+    stop is within GPS noise of a circle's edge, and where the bus leaves
+    the road short of the line rule's point (40 m short of the stop) by
+    more than GPS noise. A bus parked at the edge of the 100 m circle can
+    send a report inside it minutes after it parked, and the terminal rule
+    takes that as the arrival. A bus that parks 100 to 160 m away waits
+    there 2 to 10 minutes, reported every 10 to 30 seconds, so it meets the
+    layover circle's minute."""
     if w.bay_last_kind == "past":
         return True
     b = w.bay_last
     assert b is not None
+    n = len(w.stop_at)
     short = w.line.length - w.motion[-1][1]  # where the bus left the line
-    return b < TERMINAL_RADIUS_M - GPS_M and short - STOP_RADIUS_M > GPS_M
+    c = closest(w, w.stop_point(n - 1), w.truth[n - 2])
+    return not near_edge(b) and not near_edge(c) and short - STOP_RADIUS_M > GPS_M
 
 
 def first_window(w: World) -> tuple[float, float]:
@@ -153,11 +166,15 @@ def first_window(w: World) -> tuple[float, float]:
 
 def last_window(w: World) -> tuple[float, float]:
     """From when the bus, past the stop before, first came inside the
-    terminal circle, to when it parked; one report interval and noise
-    either side."""
+    terminal circle (or the layover circle, if it never came within
+    100 m), to when it parked; one report interval and noise either side."""
     assert w.t_park is not None
     n = len(w.stop_at)
-    came = first_inside(w, w.stop_point(n - 1), TERMINAL_RADIUS_M, w.truth[n - 2])
+    point = w.stop_point(n - 1)
+    radius = TERMINAL_RADIUS_M
+    if closest(w, point, w.truth[n - 2]) > TERMINAL_RADIUS_M:
+        radius = LAYOVER_RADIUS_M
+    came = first_inside(w, point, radius, w.truth[n - 2])
     return came - w.every - NOISE_S, w.t_park + w.every + NOISE_S
 
 
@@ -184,18 +201,24 @@ def test_the_last_arrival_at_a_bay_is_when_the_bus_came_in(w):
 def test_a_bus_pulling_in_slowly_is_timed_on_the_line(w):
     """Bug 11: tracking stopped 50 m short of the end of the shape, so a bus
     that crept in had no report past the line rule's point (40 m short of
-    the stop). Since then tracking goes on to that point."""
+    the stop). Since then tracking goes on to that point. GPS noise moves
+    the line rule's crossing by up to the noise over the creep speed (15.5 s
+    at 0.5 m/s, found by the deep profile on December 14, 2026), so that is
+    allowed too."""
     n = len(w.stop_at)
     e = events_of(w)[f"S{n - 1}"]
     assert e["arrival_status"] == "observed", e["arrival_status"]
     assert not (e["report_source"] or "").startswith("terminal_"), e["report_source"]
     truth = w.when_at(w.line.length - STOP_RADIUS_M)
-    assert abs(secs(e["arrival_time"]) - truth) <= w.every + NOISE_S, w.creep_mps
+    assert w.creep_mps is not None
+    limit = w.every + NOISE_S + GPS_M / w.creep_mps
+    assert abs(secs(e["arrival_time"]) - truth) <= limit, w.creep_mps
 
 
-# The gaps: hand-built trips on a straight road east, stops at 0, 300, 1,000
-# and 2,000 m, on the line; reports every 20 s with no noise; 10 m/s on the
-# road, 4 m/s into a bay and 5 m/s out of one.
+# Bays beyond 100 m (the three gaps closed in events/0.14.0) and buses that
+# only drive through the layover circle: hand-built trips on a straight road
+# east, stops at 0, 300, 1,000 and 2,000 m, on the line; reports every 20 s
+# with no noise; 10 m/s on the road, 4 m/s into a bay and 5 m/s out of one.
 ROAD = Line([0.0, 2000.0], [0.0, 0.0])
 ROAD_STOPS = [0.0, 300.0, 1000.0, 2000.0]
 
@@ -231,10 +254,26 @@ def road_world(
     return w
 
 
+def crossing(w: World, point: tuple[float, float], radius: float, leaving: bool) -> float:
+    """When the reports cross the circle: the last exit or the first entry,
+    interpolated on the distances of the two reports either side."""
+    d = [meters(r[2:], point) for r in w.reports]
+    pairs = [
+        k
+        for k in range(len(d) - 1)
+        if (d[k] <= radius < d[k + 1] if leaving else d[k] > radius >= d[k + 1])
+    ]
+    k = pairs[-1] if leaving else pairs[0]
+    t0, t1 = w.reports[k][1], w.reports[k + 1][1]
+    return t0 + (d[k] - radius) / (d[k] - d[k + 1]) * (t1 - t0)
+
+
 def test_the_road_world_times_a_bay_the_rules_cover():
-    """The control for the three gaps below: the same road, a bay 80 m ahead
-    of the first stop and one 70 m short of the last, beside the road. Both
-    ends are timed by the terminal rule."""
+    """The control for the tests below: the same road, a bay 80 m ahead of
+    the first stop and one 70 m short of the last, beside the road. Both
+    ends are timed by the terminal rule on the 100 m circle, not the 160 m
+    one, which the bus crosses about 9 seconds (first stop) and 12 seconds (last
+    stop) apart from it in the reports."""
     s = float(START_S)
     w = road_world(
         [(s - 300, 80.0, 0.0), (s, 80.0, 0.0), (s + 12, 140.0, 0.0)],
@@ -243,24 +282,22 @@ def test_the_road_world_times_a_bay_the_rules_cover():
     by = events_of(w)
     lo, hi = first_window(w)
     assert by["S0"]["report_source"] == "terminal_own"
-    assert lo <= secs(by["S0"]["departure_time"]) <= hi
+    t = secs(by["S0"]["departure_time"])
+    assert lo <= t <= hi
+    assert abs(t - crossing(w, w.stop_point(0), TERMINAL_RADIUS_M, leaving=True)) < 1
     lo, hi = last_window(w)
     assert by["S3"]["report_source"] == "terminal_own"
-    assert lo <= secs(by["S3"]["arrival_time"]) <= hi
+    t = secs(by["S3"]["arrival_time"])
+    assert lo <= t <= hi
+    assert abs(t - crossing(w, w.stop_point(3), TERMINAL_RADIUS_M, leaving=False)) < 1
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="gap 1, a timing-rule change for a later sprint: when the reports start with the bus "
-    "already in a bay more than TERMINAL_RADIUS_M (100 m) from the first stop, the "
-    "line rule says past_when_first_seen, the terminal rule tries only the 100 m "
-    "circle and finds no exit, and _waited, which would try 160 m, runs only on a "
-    "time one of them found. The departure is left untimed (docs/property-tests.md, "
-    "bug 41).",
-)
 def test_reports_that_start_in_a_bay_beyond_100_m_time_the_first_departure():
-    """A bay 120 m ahead on the road (the Coupeville ferry's is 118 m). The
-    tracker wakes with the bus in the bay, 5 minutes before it leaves."""
+    """Gap 1, closed in events/0.14.0. A bay 120 m ahead on the road (the
+    Coupeville ferry's is 118 m). The tracker wakes with the bus in the
+    bay, 5 minutes before it leaves. The 100 m circle finds no exit, and
+    the line rule says past_when_first_seen. The bus waited in the 160 m
+    circle, so the departure is timed when it left that circle."""
     s = float(START_S)
     w = road_world([(s - 300, 120.0, 0.0), (s, 120.0, 0.0), (s + 12, 180.0, 0.0)], [])
     e = events_of(w)["S0"]
@@ -269,17 +306,12 @@ def test_reports_that_start_in_a_bay_beyond_100_m_time_the_first_departure():
     assert lo <= secs(e["departure_time"]) <= hi
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="gap 2, a timing-rule change for a later sprint: the last-stop arrival has no layover "
-    "circle. A bus that parks beside the road more than TERMINAL_RADIUS_M (100 m) "
-    "from the last stop never comes inside the terminal circle, and its reports, "
-    "on the line short of the stop, never reach the line rule's point: the arrival "
-    "is left untimed (not_reached; docs/property-tests.md, bug 41).",
-)
 def test_a_last_bay_beyond_100_m_times_the_last_arrival():
-    """The bus leaves the road 120 m short of the last stop and parks 40 m
-    beside it, 126 m from the stop's point."""
+    """Gap 2, closed in events/0.14.0. The bus leaves the road 120 m short
+    of the last stop and parks 40 m beside it, 126 m from the stop's point.
+    It never comes within 100 m, and its reports never reach the line
+    rule's point. It waited in the 160 m circle, so the arrival is timed
+    when it came into that circle."""
     s = float(START_S)
     w = road_world(
         [(s - 300, 80.0, 0.0), (s, 80.0, 0.0), (s + 12, 140.0, 0.0)],
@@ -291,21 +323,15 @@ def test_a_last_bay_beyond_100_m_times_the_last_arrival():
     assert lo <= secs(e["arrival_time"]) <= hi
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="gap 3, a timing-rule change for a later sprint: _terminal refuses when the last "
-    "report at or before the trip's next timed event lies inside the circle. With "
-    "stop 1 close to the terminal and reports far apart, the bus can be inside the "
-    "circle at that report and well past it at the event. _waited then keeps the "
-    "line rule's time, taken when the bus drove into the bay 5 minutes before it "
-    "left (or, with the reports starting in the bay, no time).",
-)
 def test_a_report_inside_the_circle_just_before_stop_1_still_times_the_bay():
-    """A bay 118 m ahead on the road; the bus stands 20 s at the stop, drives
-    to the bay and waits 5 minutes. Out of the bay at 5 m/s to 178 m, then
-    10 m/s. Reports at 5 s and 25 s after it leaves: 143 m (inside the 160 m
-    circle) and 313 m. Stop 1's arrival (260 m) is timed at about 19 s, so the
-    last report before it is the one inside the circle."""
+    """Gap 3, closed in events/0.14.0: the terminal rule reads where the
+    bus was at stop 1's time, between the reports either side of it, not
+    at the last report before it. A bay 118 m ahead on the road; the bus
+    stands 20 s at the stop, drives to the bay and waits 5 minutes. Out of
+    the bay at 5 m/s to 178 m, then 10 m/s. Reports at 5 s and 25 s after it
+    leaves: 143 m (inside the 160 m circle) and 313 m. Stop 1's arrival
+    (260 m) is timed at about 19 s, so the last report before it is the one
+    inside the circle."""
     s = float(START_S)
     pre = [(s - 350, 0.0, 0.0), (s - 330, 0.0, 0.0), (s - 300, 118.0, 0.0)]
     pre += [(s, 118.0, 0.0), (s + 12, 178.0, 0.0)]
@@ -316,3 +342,40 @@ def test_a_report_inside_the_circle_just_before_stop_1_still_times_the_bay():
     assert e["departure_status"] == "observed", e["departure_status"]
     lo, hi = first_window(w)
     assert lo <= secs(e["departure_time"]) <= hi, (secs(e["departure_time"]) - s, lo - s)
+
+
+def test_a_bus_driving_through_the_last_layover_circle_is_not_timed_by_it():
+    """The wait guard at the last stop. The bus leaves the road 140 m short
+    of the last stop and drives off at about 7 m/s, through the 160 m circle
+    but never within 100 m (123 m at its closest). One report lies inside
+    the circle; the next is outside, 20 s later. A bus that does not wait a
+    minute in the circle has not arrived, so the arrival stays untimed."""
+    s = float(START_S)
+    w = road_world(
+        [(s - 300, 80.0, 0.0), (s, 80.0, 0.0), (s + 12, 140.0, 0.0)],
+        [(0.0, 1860.0, 0.0), (12.0, 1890.0, 60.0), (30.0, 1900.0, 200.0),
+         (330.0, 1900.0, 200.0)],
+    )  # fmt: skip
+    inside = [r for r in w.reports if meters(r[2:], w.stop_point(3)) <= LAYOVER_RADIUS_M]
+    assert len(inside) == 1
+    assert all(meters(r[2:], w.stop_point(3)) > TERMINAL_RADIUS_M for r in w.reports)
+    e = events_of(w)["S3"]
+    assert e["arrival_status"] != "observed", (e["arrival_status"], e["report_source"])
+
+
+def test_a_bus_driving_through_the_first_layover_circle_is_not_timed_by_it():
+    """The wait guard at the first stop. The reports start 260 m from the
+    first stop; the bus drives through the 160 m circle at about 4 m/s,
+    never within 100 m (123 m at its closest), and on down the road. Two
+    reports lie inside the circle, 20 s apart. A bus that did not wait a
+    minute in the circle was not laid over there, so the departure stays
+    untimed."""
+    s = float(START_S)
+    pre = [(s - 60, 40.0, 260.0), (s - 20, 100.0, 80.0), (s, 130.0, 10.0)]
+    pre += [(s + 10, 180.0, 0.0)]
+    w = road_world(pre, [])
+    inside = [r for r in w.reports if meters(r[2:], w.stop_point(0)) <= LAYOVER_RADIUS_M]
+    assert [r[1] - s for r in inside] == [-20.0, 0.0]
+    assert all(meters(r[2:], w.stop_point(0)) > TERMINAL_RADIUS_M for r in w.reports)
+    e = events_of(w)["S0"]
+    assert e["departure_status"] != "observed", (e["departure_status"], e["report_source"])
