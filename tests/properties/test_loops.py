@@ -27,9 +27,10 @@ import math
 import pytest
 from hypothesis import given
 
-from pipeline.events.infer import MAX_GAP_S, infer_day
+from pipeline.events.geometry import Shape
+from pipeline.events.infer import MAX_GAP_S, infer_day, track
 from pipeline.gtfs.zipread import read_zip
-from tests.helpers.tracks import DAY, ORIGIN, START_S, Line, Loop, loops
+from tests.helpers.tracks import DAY, ORIGIN, START_S, Line, Loop, latlon, loops
 
 NOISE_S = 5.0
 PLACED_M = 40.0  # a stop up to 25 m to the side of a bent line projects this close
@@ -165,11 +166,12 @@ def test_a_silence_through_the_next_run_still_borrows_it():
     assert t is None or math.isclose(secs(t), lp.truth["T1"][-1], abs_tol=lp.every + NOISE_S)
 
 
-def silent_while_waiting_at_the_terminal() -> Loop:
+def silent_while_waiting_at_the_terminal(wakes: float = 30.0) -> Loop:
     """Route 9, December 9, 2026, trips 1155610 and 1155614, in miniature: the
     bus waits on the last leg 40 m short of the terminal, its tracker silent
     for 12.5 minutes, then drives the loop. A square of 1 km sides at
-    10 m/s, reports every 20 s, no noise."""
+    10 m/s, reports every 20 s, no noise. The tracker wakes ``wakes``
+    seconds before the bus leaves."""
     line = Line([0.0, 1000.0, 1000.0, 0.0, 0.0], [0.0, 0.0, 1000.0, 1000.0, 0.0])
     stop_at = [0.0, 500.0, 1500.0, 2500.0, 4000.0]
     t1 = float(START_S)
@@ -177,7 +179,7 @@ def silent_while_waiting_at_the_terminal() -> Loop:
     truth = {"T1": [t1 + (d + 80) / 10 for d in stop_at[:-1]] + [t1 + 400]}
     sched = {"T1": [t1 + d / 10 for d in stop_at], "T2": [t1 + 3600 + d / 10 for d in stop_at]}
     lp = Loop(line, stop_at, [0.0] * 5, sched, [], truth, motion, 20, t1 + 9999)
-    lp.silence = (t1 - 780, t1 - 30)
+    lp.silence = (t1 - 780, t1 - wakes)
     rt = motion[0][0]
     while rt <= motion[-1][0]:
         if not lp.silence[0] <= rt <= lp.silence[1]:
@@ -189,10 +191,123 @@ def silent_while_waiting_at_the_terminal() -> Loop:
 
 def test_a_long_silence_at_the_loop_terminal_does_not_end_the_trip():
     """Fixed in events/0.12.0 (STILL_M): a bus that has not moved has not
-    advanced, so the report after the silence stays at the start of the loop."""
-    lp = silent_while_waiting_at_the_terminal()
-    by = events_of(lp)
-    for i in range(1, len(lp.stop_at) - 1):
+    advanced, so the report after the silence stays at the start of the loop.
+    Waking 90 s early, the bus sends four reports from the same place before
+    it leaves: the next reports fit both ends of the loop equally, so the
+    lookahead of events/0.13.0 alone would not place it."""
+    for wakes in (30.0, 90.0):
+        lp = silent_while_waiting_at_the_terminal(wakes)
+        by = events_of(lp)
+        for i in range(1, len(lp.stop_at) - 1):
+            e = by[("T1", i)]
+            assert e["departure_status"] == "observed", (wakes, i, e["departure_status"])
+            assert abs(secs(e["departure_time"]) - lp.truth["T1"][i]) <= lp.every + NOISE_S, i
+
+
+# Loops whose first and last stretch share one road (route 7920): the shape
+# leaves the terminal east along a 400 m stem, drives a 1 km square, and
+# comes back along the stem's other lane, 4 m to the side. A report on the
+# way out that GPS noise puts 3 m toward the other lane lies nearer the end
+# of the shape than the start.
+STEM = Line(
+    [0.0, 400.0, 1400.0, 1400.0, 400.0, 400.0, 0.0], [0.0, 0.0, 0.0, 1000.0, 1000.0, 4.0, 4.0]
+)
+STEM_STOPS = [0.0, 900.0, 1900.0, 2900.0, 3900.0, STEM.length]
+
+
+def stem_loop(leaves: float, reports_at: list[float], speed: float = 10.0) -> Loop:
+    """One lap of ``STEM`` as trip T1, scheduled at ``START_S``: the bus
+    waits at the terminal, leaves at ``leaves`` at ``speed`` and waits at the
+    terminal again after the lap. Reports at ``reports_at``, none in
+    between; no noise but the 3 m drift on the way out."""
+    lap = STEM.length
+    sched = {
+        "T1": [START_S + d / 10 for d in STEM_STOPS],
+        "T2": [START_S + 7200 + d / 10 for d in STEM_STOPS],
+    }
+    end = leaves + lap / speed
+    motion = [(reports_at[0] - 1, 0.0), (leaves, 0.0), (end, lap), (end + 600, lap)]
+    truth = {"T1": [leaves + (d + 40) / speed for d in STEM_STOPS[:-1]] + [end - 40 / speed]}
+    lp = Loop(STEM, STEM_STOPS, [0.0] * len(STEM_STOPS), sched, [], truth, motion, 20, 1e9)
+    for rt in reports_at:
+        d = lp.along_at(rt)
+        x, y = STEM.point(d)
+        lp.reports.append(("T1", rt, x, y + 3.0 if d < 400 else y))
+    return lp
+
+
+def test_a_long_silence_then_a_report_on_the_shared_stem_keeps_the_trip():
+    """Route 7920, November 24, 2026, trip 1155275, in miniature: the bus
+    waits at the terminal, falls silent 21 minutes, and its first report
+    after the silence, 300 m out, lies nearer the shape's end than its
+    start. Fixed in events/0.13.0 (the next reports decide)."""
+    s = float(START_S)
+    at = [s - 300 + 20 * k for k in range(14)] + [s + 1000 + 20 * k for k in range(30)]
+    lp = stem_loop(s + 970, at)
+    events, trips = infer_day(DAY, read_zip(lp.zip_bytes()), lp.vehicle_rows())
+    by = {(e["trip_id"], e["stop_sequence"] - 1): e for e in events}
+    last = len(STEM_STOPS) - 1
+    for i in range(1, last):
         e = by[("T1", i)]
         assert e["departure_status"] == "observed", (i, e["departure_status"])
         assert abs(secs(e["departure_time"]) - lp.truth["T1"][i]) <= lp.every + NOISE_S, i
+    e = by[("T1", last)]
+    assert e["arrival_status"] == "observed", e["arrival_status"]
+    t1 = next(t for t in trips if t["trip_id"] == "T1")
+    assert t1["off_shape_reports"] == 0, t1["off_shape_reports"]
+
+
+def test_a_first_report_past_the_terminal_on_the_shared_stem_starts_the_trip():
+    """Route 7920, December 6, 2026, trip 1155261, in miniature: the trip's
+    first report is 360 m out, on the stem the bus will come back along;
+    then the whole lap and back into the terminal. Tracking used to start
+    at that return. Fixed in events/0.13.0 (a visit to the start zone after
+    half a lap is the trip's end)."""
+    s = float(START_S)
+    lp = stem_loop(s, [s + 36 + 20 * k for k in range(33)])
+    events, trips = infer_day(DAY, read_zip(lp.zip_bytes()), lp.vehicle_rows())
+    by = {(e["trip_id"], e["stop_sequence"] - 1): e for e in events}
+    last = len(STEM_STOPS) - 1
+    for i in range(1, last):
+        e = by[("T1", i)]
+        assert e["departure_status"] == "observed", (i, e["departure_status"])
+        assert abs(secs(e["departure_time"]) - lp.truth["T1"][i]) <= lp.every + NOISE_S, i
+    assert by[("T1", last)]["arrival_status"] == "observed"
+    t1 = next(t for t in trips if t["trip_id"] == "T1")
+    assert t1["reports_before_start"] <= 1, t1["reports_before_start"]
+
+
+def _shape(line: Line) -> Shape:
+    lats, lons = zip(*(latlon(x, y) for x, y in zip(line.xs, line.ys, strict=True)), strict=True)
+    return Shape.from_latlon(list(lats), list(lons))
+
+
+def _report(x: float, y: float, t: float) -> tuple:
+    lat, lon = latlon(x, y)
+    return (t, lat, lon, None, None)
+
+
+def test_a_first_report_near_only_the_end_of_a_loop_does_not_anchor_there():
+    """Route 7920, December 6, 2026, trip 1155261: the first report lies on
+    the road the loop comes back by, 130 m from the way out, so no pass near
+    the start is close enough to anchor on. Since events/0.13.0 it is
+    counted off the shape and the next report anchors tracking."""
+    line = Line([0.0, 600.0, 1600.0, 1600.0, 600.0, 600.0, 100.0, 0.0],
+                [0.0, 0.0, 0.0, 1000.0, 1000.0, 130.0, 130.0, 0.0])  # fmt: skip
+    shape = _shape(line)
+    reports = [_report(350.0, 128.0, 0.0), _report(520.0, 30.0, 20.0)]
+    reports += [_report(*line.point(d), 20.0 + (d - 520.0) / 10) for d in range(720, 4001, 200)]
+    tr = track(shape, reports, scheduled_start=60.0)
+    assert tr.before_start == 0
+    assert tr.off_shape == 1, tr.off_shape
+    assert tr.dists[0] < 1000 and tr.dists[-1] >= 3900, (tr.dists[0], tr.dists[-1])
+
+
+def test_a_first_report_near_the_end_of_a_line_still_anchors_there():
+    """Not a loop: a bus first seen near the end of a line is tracked from
+    there, as before events/0.13.0."""
+    line = Line([0.0, 1000.0], [0.0, 0.0])
+    shape = _shape(line)
+    tr = track(shape, [_report(920.0, 0.0, 0.0), _report(940.0, 0.0, 20.0)], scheduled_start=60.0)
+    assert tr.off_shape == 0
+    assert len(tr.dists) == 2 and tr.dists[0] > 0.9 * shape.length, tr.dists
