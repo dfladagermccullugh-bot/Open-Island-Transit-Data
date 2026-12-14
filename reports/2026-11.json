@@ -1,9 +1,9 @@
 {
  "report_version": "monthly/0.4.0",
  "month": "2026-11",
- "computed_at": "2026-12-14T07:57:49+00:00",
- "code_sha": "2151c2e2f34e45208270cf9706cbb8cb3895a43b",
- "inputs_digest": "9905c9947b869a88cc4da9b72664585ee969d2a372498983efb73524437a7735",
+ "computed_at": "2026-12-14T16:58:50+00:00",
+ "code_sha": "e999fc1543409c6eaa0adf21cee3b620ea240c74",
+ "inputs_digest": "db0b05bc89654d5ac694f49660f72f59a821bbc2345cf66d07f752597863cd22",
  "period": {
   "days_in_month": 30,
   "first_service_date": "2026-11-19",
@@ -97,19 +97,19 @@
    "timepoints": "stops printed in Island Transit's timetables"
   },
   "scheduled": 22258,
-  "observed": 20605,
-  "on_time": 15749,
+  "observed": 20648,
+  "on_time": 15793,
   "early": 219,
-  "late": 4637,
-  "observed_share": 0.925735,
-  "on_time_share_of_observed": 0.764329,
-  "early_share_of_observed": 0.010628,
-  "late_share_of_observed": 0.225042,
+  "late": 4636,
+  "observed_share": 0.927666,
+  "on_time_share_of_observed": 0.764868,
+  "early_share_of_observed": 0.010606,
+  "late_share_of_observed": 0.224525,
   "on_time_share_by_day": {
    "days": 11,
    "min": 0.61,
    "min_date": "2026-11-19",
-   "median": 0.7767,
+   "median": 0.7778,
    "max": 0.9119,
    "max_date": "2026-11-22"
   },
@@ -117,7 +117,7 @@
    "days": 11,
    "min": 83.1,
    "min_date": "2026-11-22",
-   "median": 148.4,
+   "median": 147.9,
    "max": 208.8,
    "max_date": "2026-11-19"
   },
@@ -148,12 +148,12 @@
     "short_name": "2",
     "long_name": "Ault Field Rd/ Oak Harbor",
     "scheduled": 1360,
-    "observed": 1296,
-    "on_time": 1089,
+    "observed": 1331,
+    "on_time": 1124,
     "early": 0,
     "late": 207,
-    "observed_share": 0.952941,
-    "on_time_share_of_observed": 0.840278
+    "observed_share": 0.978676,
+    "on_time_share_of_observed": 0.844478
    },
    "7914": {
     "short_name": "2C",
@@ -291,12 +291,12 @@
     "short_name": "",
     "long_name": "Naswi Am",
     "scheduled": 300,
-    "observed": 285,
-    "on_time": 253,
+    "observed": 293,
+    "on_time": 262,
     "early": 19,
-    "late": 13,
-    "observed_share": 0.95,
-    "on_time_share_of_observed": 0.887719
+    "late": 12,
+    "observed_share": 0.976667,
+    "on_time_share_of_observed": 0.894198
    },
    "9432": {
     "short_name": "",
@@ -404,7 +404,7 @@
    "days": 11,
    "min": 0.906776,
    "min_date": "2026-11-30",
-   "median": 0.926714,
+   "median": 0.931062,
    "max": 0.94305,
    "max_date": "2026-11-25"
   },
@@ -412,23 +412,23 @@
    "days": 11,
    "min": 0.902021,
    "min_date": "2026-11-30",
-   "median": 0.917243,
+   "median": 0.92181,
    "max": 0.92996,
    "max_date": "2026-11-25"
   },
   "off_shape_share": {
    "days": 11,
-   "min": 0.031258,
+   "min": 0.027807,
    "min_date": "2026-11-29",
-   "median": 0.034905,
-   "max": 0.052794,
+   "median": 0.034303,
+   "max": 0.052844,
    "max_date": "2026-11-19"
   },
   "prediction_mae_s_5min": {
    "days": 11,
    "min": 280.4,
    "min_date": "2026-11-19",
-   "median": 621.5,
+   "median": 620.7,
    "max": 836.2,
    "max_date": "2026-11-22"
   },
@@ -444,7 +444,7 @@
    "days": 11,
    "min": 0.010922,
    "min_date": "2026-11-19",
-   "median": 0.021119,
+   "median": 0.021051,
    "max": 0.024739,
    "max_date": "2026-11-27"
   },
@@ -452,7 +452,7 @@
    "days": 11,
    "min": 0.169094,
    "min_date": "2026-11-19",
-   "median": 0.192499,
+   "median": 0.192267,
    "max": 0.253679,
    "max_date": "2026-11-22"
   },
@@ -580,7 +580,7 @@
    "days": 11,
    "min": 0.915254,
    "min_date": "2026-11-30",
-   "median": 0.939909,
+   "median": 0.943677,
    "max": 0.948603,
    "max_date": "2026-11-25"
   },
@@ -610,8 +610,8 @@
   },
   "untimed_gap": {
    "days": 11,
-   "min": 37.0,
-   "min_date": "2026-11-19",
+   "min": 34.0,
+   "min_date": "2026-11-28",
    "median": 60.0,
    "max": 89.0,
    "max_date": "2026-11-27"
@@ -628,7 +628,7 @@
    "days": 11,
    "min": 20.0,
    "min_date": "2026-11-29",
-   "median": 34.0,
+   "median": 31.0,
    "max": 51.0,
    "max_date": "2026-11-30"
   },
@@ -642,7 +642,7 @@
   },
   "untimed_past_when_first_seen": {
    "days": 11,
-   "min": 0.0,
+   "min": 1.0,
    "min_date": "2026-11-28",
    "median": 6.0,
    "max": 24.0,
@@ -660,10 +660,10 @@
  "releases": {
   "parsed-2026-11": {
    "files": 75,
-   "bytes": 34438097,
+   "bytes": 34440524,
    "checksums_file": "SHA256SUMS-parsed-2026-11.txt",
    "checksums_bytes": 7963,
-   "checksums_sha256": "08f2bc8e7c1202afefac1fc978a3060c867ed66b33b65be6c7e453eb80870b79"
+   "checksums_sha256": "1a0eb116cf1a8e48e1e3fd35c13aab7c704e5df06e8243067672b8171f32e125"
   },
   "raw-2026-11": {
    "files": 52,
@@ -681,14 +681,14 @@
    {
     "name": "tides-stop-visits-2026-11-30.csv.gz",
     "rows": 86100,
-    "bytes": 1996912,
-    "sha256": "2ef3c32eb1e03ffc77161261c73ae9f790e3183c6b8f1e71ce3bcc9d356bc217"
+    "bytes": 1998402,
+    "sha256": "38917bb5a142b3e0e94c5f75974d10ed6a9924cda068cee1433b6f13143a6398"
    },
    {
     "name": "tides-trips-performed-2026-11-30.csv.gz",
     "rows": 2824,
-    "bytes": 81338,
-    "sha256": "9bed998f31597c33f244bc984d064ce9314fb1f90913901333472095bed04d39"
+    "bytes": 81372,
+    "sha256": "7ccd375d1af656ca8f1c566b82c72dfedfd892364ca26542cdfa459fb28fe459"
    },
    {
     "name": "tides-vehicle-locations-2026-11-30.csv.gz",
@@ -708,7 +708,7 @@
    "tables/0.2.0"
   ],
   "events": [
-   "events/0.12.0"
+   "events/0.13.0"
   ],
   "quality": [
    "quality/0.13.0"
