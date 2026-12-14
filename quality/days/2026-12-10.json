@@ -1,7 +1,7 @@
 {
  "service_date": "2026-12-10",
  "quality_version": "quality/0.13.0",
- "computed_at": "2026-12-14T16:53:10+00:00",
+ "computed_at": "2026-12-14T21:42:54+00:00",
  "scheduled_service": {
   "trips": 341,
   "trips_ended_before_collection": 0,
@@ -3224,15 +3224,15 @@
   }
  },
  "events": {
-  "events_version": "events/0.13.0",
+  "events_version": "events/0.14.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 2676,
-    "observed": 2506,
-    "coverage": 0.936472,
+    "observed": 2509,
+    "coverage": 0.937593,
     "on_request_left_out": 49,
     "not_observed_by_reason": {
-     "gap": 54,
+     "gap": 51,
      "skipped": 17,
      "not_reached": 60,
      "no_reports": 23,
@@ -3242,8 +3242,8 @@
     "by_route": {
      "6737": {
       "scheduled": 118,
-      "observed": 73,
-      "coverage": 0.618644
+      "observed": 74,
+      "coverage": 0.627119
      },
      "6743": {
       "scheduled": 165,
@@ -3262,8 +3262,8 @@
      },
      "7914": {
       "scheduled": 147,
-      "observed": 112,
-      "coverage": 0.761905
+      "observed": 113,
+      "coverage": 0.768707
      },
      "7915": {
       "scheduled": 77,
@@ -3292,8 +3292,8 @@
      },
      "7922": {
       "scheduled": 456,
-      "observed": 424,
-      "coverage": 0.929825
+      "observed": 425,
+      "coverage": 0.932018
      },
      "7923": {
       "scheduled": 120,
@@ -3319,8 +3319,8 @@
     "by_position": {
      "first": {
       "scheduled": 326,
-      "observed": 293,
-      "coverage": 0.898773
+      "observed": 296,
+      "coverage": 0.907975
      },
      "middle": {
       "scheduled": 2011,
@@ -3336,11 +3336,11 @@
    },
    "all_stops": {
     "scheduled": 10344,
-    "observed": 9525,
-    "coverage": 0.920824,
+    "observed": 9528,
+    "coverage": 0.921114,
     "on_request_left_out": 49,
     "not_observed_by_reason": {
-     "gap": 241,
+     "gap": 238,
      "skipped": 197,
      "not_reached": 205,
      "no_reports": 73,
@@ -3351,8 +3351,8 @@
     "by_route": {
      "6737": {
       "scheduled": 598,
-      "observed": 420,
-      "coverage": 0.702341
+      "observed": 421,
+      "coverage": 0.704013
      },
      "6743": {
       "scheduled": 286,
@@ -3371,8 +3371,8 @@
      },
      "7914": {
       "scheduled": 643,
-      "observed": 431,
-      "coverage": 0.670295
+      "observed": 432,
+      "coverage": 0.671851
      },
      "7915": {
       "scheduled": 168,
@@ -3401,8 +3401,8 @@
      },
      "7922": {
       "scheduled": 1643,
-      "observed": 1484,
-      "coverage": 0.903226
+      "observed": 1485,
+      "coverage": 0.903834
      },
      "7923": {
       "scheduled": 255,
@@ -3428,8 +3428,8 @@
     "by_position": {
      "first": {
       "scheduled": 341,
-      "observed": 308,
-      "coverage": 0.903226
+      "observed": 311,
+      "coverage": 0.912023
      },
      "middle": {
       "scheduled": 9662,
@@ -3626,143 +3626,143 @@
    ]
   },
   "prediction_error": {
-   "observed_events_with_predictions": 8267,
+   "observed_events_with_predictions": 8270,
    "definition": "predicted minus inferred time; arrival, or departure at a trip's first stop",
    "by_horizon_min": {
     "1": {
-     "n": 5839,
+     "n": 5842,
      "other_day": 149,
-     "other_day_share": 0.024883,
-     "bias_s": 487.5,
+     "other_day_share": 0.024871,
+     "bias_s": 488.6,
      "median_s": -8.2,
-     "mae_s": 546.9,
+     "mae_s": 548.1,
      "median_abs_s": 73.0,
-     "within_60s_share": 0.42747,
-     "over_30min": 101,
-     "over_30min_share": 0.017297,
+     "within_60s_share": 0.427251,
+     "over_30min": 102,
+     "over_30min_share": 0.01746,
      "quantiles_20_s": [
-      -127.5,
+      -128.2,
       -95.1,
-      -79.2,
+      -79.3,
       -66.7,
-      -57.5,
+      -57.6,
       -49.1,
       -41.0,
-      -32.7,
+      -32.8,
       -23.2,
       -13.3,
       -1.9,
-      17.7,
+      17.6,
       48.3,
       99.8,
       157.4,
       225.8,
-      306.2,
-      399.1,
-      497.9,
-      1024.0
+      306.4,
+      399.4,
+      499.0,
+      1043.2
      ]
     },
     "2": {
-     "n": 5830,
+     "n": 5833,
      "other_day": 145,
-     "other_day_share": 0.024268,
-     "bias_s": 526.2,
-     "median_s": -25.0,
-     "mae_s": 615.0,
+     "other_day_share": 0.024256,
+     "bias_s": 527.3,
+     "median_s": -25.1,
+     "mae_s": 616.1,
      "median_abs_s": 95.3,
-     "within_60s_share": 0.308748,
-     "over_30min": 124,
-     "over_30min_share": 0.021269,
+     "within_60s_share": 0.308589,
+     "over_30min": 125,
+     "over_30min_share": 0.02143,
      "quantiles_20_s": [
-      -168.1,
+      -168.0,
       -132.5,
-      -110.9,
+      -111.0,
       -96.8,
       -84.1,
       -73.1,
-      -63.1,
-      -53.8,
-      -44.0,
+      -63.2,
+      -53.9,
+      -44.1,
       -32.1,
       -17.2,
       3.7,
       39.4,
       87.7,
       141.2,
-      216.2,
+      216.4,
       299.9,
       388.4,
-      490.0,
-      1159.4
+      490.1,
+      1166.7
      ]
     },
     "5": {
-     "n": 5623,
+     "n": 5625,
      "other_day": 98,
-     "other_day_share": 0.01713,
-     "bias_s": 384.6,
+     "other_day_share": 0.017124,
+     "bias_s": 385.9,
      "median_s": -64.5,
-     "mae_s": 555.6,
+     "mae_s": 556.9,
      "median_abs_s": 147.3,
-     "within_60s_share": 0.184955,
-     "over_30min": 125,
-     "over_30min_share": 0.02223,
+     "within_60s_share": 0.184889,
+     "over_30min": 126,
+     "over_30min_share": 0.0224,
      "quantiles_20_s": [
-      -288.3,
+      -288.2,
       -226.2,
       -197.3,
       -176.6,
-      -160.4,
+      -160.3,
       -143.8,
       -128.0,
       -111.0,
-      -94.0,
+      -93.8,
       -75.4,
       -53.7,
       -29.3,
       2.1,
-      39.4,
-      95.9,
-      160.4,
-      244.1,
-      323.9,
-      455.2,
-      1285.2
+      39.5,
+      96.2,
+      160.5,
+      244.6,
+      324.0,
+      455.5,
+      1296.8
      ]
     },
     "10": {
-     "n": 5047,
+     "n": 5049,
      "other_day": 54,
-     "other_day_share": 0.010586,
-     "bias_s": 316.8,
-     "median_s": -102.7,
-     "mae_s": 590.2,
+     "other_day_share": 0.010582,
+     "bias_s": 318.3,
+     "median_s": -102.6,
+     "mae_s": 591.6,
      "median_abs_s": 190.9,
-     "within_60s_share": 0.167228,
-     "over_30min": 127,
-     "over_30min_share": 0.025163,
+     "within_60s_share": 0.167162,
+     "over_30min": 128,
+     "over_30min_share": 0.025352,
      "quantiles_20_s": [
       -452.7,
       -357.4,
-      -313.9,
+      -313.8,
       -281.9,
-      -253.3,
-      -225.7,
-      -194.9,
-      -169.2,
-      -141.0,
-      -114.8,
-      -91.6,
+      -253.2,
+      -225.6,
+      -194.7,
+      -169.1,
+      -140.8,
+      -114.7,
+      -91.5,
       -64.8,
       -36.7,
       -5.4,
-      32.3,
-      93.9,
-      178.9,
-      277.5,
-      509.9,
-      1802.1
+      32.4,
+      94.0,
+      179.2,
+      277.9,
+      510.5,
+      1848.9
      ]
     },
     "15": {
@@ -3878,13 +3878,13 @@
    "new_today": []
   },
   "quiet": {
-   "departures": 114,
+   "departures": 111,
    "by_class": {
     "kept_reporting": 72,
     "our_requests": 0,
     "feed_wide": 0,
     "rest_of_day": 12,
-    "layover": 25,
+    "layover": 22,
     "along_route": 5,
     "unmatched": 0
    },
@@ -3894,7 +3894,7 @@
      "our_requests": 0,
      "feed_wide": 0,
      "rest_of_day": 0,
-     "layover": 15,
+     "layover": 12,
      "along_route": 4,
      "unmatched": 0
     },
@@ -3919,19 +3919,19 @@
     "9404": 1
    },
    "spells": {
-    "count": 24,
+    "count": 21,
     "by_class": {
      "kept_reporting": 0,
      "our_requests": 0,
      "feed_wide": 0,
      "rest_of_day": 4,
-     "layover": 16,
+     "layover": 13,
      "along_route": 4,
      "unmatched": 0
     },
-    "quiet_s_median": 531.5,
-    "first_seen_age_s_median": 11.6,
-    "last_seen_age_s_median": 111.5,
+    "quiet_s_median": 454.0,
+    "first_seen_age_s_median": 11.3,
+    "last_seen_age_s_median": 111.4,
     "columns": [
      "vehicle_key",
      "quiet_from",
@@ -4142,60 +4142,6 @@
       16,
       14,
       21.6,
-      [
-       "6737"
-      ],
-      1
-     ],
-     [
-      "17470",
-      "2026-12-10T10:34:10-08:00",
-      "2026-12-10T10:46:19-08:00",
-      729.0,
-      10,
-      "layover",
-      48.242542,
-      -122.454712,
-      0.0,
-      "178376",
-      "Terry's Corner",
-      3.7,
-      true,
-      48.24263,
-      -122.456673,
-      145.5,
-      16.2,
-      116.3,
-      17,
-      17,
-      20.4,
-      [
-       "7914"
-      ],
-      1
-     ],
-     [
-      "17470",
-      "2026-12-10T11:31:50-08:00",
-      "2026-12-10T11:46:14-08:00",
-      864.0,
-      11,
-      "layover",
-      48.242535,
-      -122.454781,
-      0.0,
-      "178376",
-      "Terry's Corner",
-      1.6,
-      true,
-      48.242699,
-      -122.456413,
-      122.3,
-      21.3,
-      121.8,
-      16,
-      16,
-      21.9,
       [
        "6737"
       ],
@@ -4499,33 +4445,6 @@
       1
      ],
      [
-      "17449",
-      "2026-12-10T19:07:25-08:00",
-      "2026-12-10T19:12:14-08:00",
-      289.0,
-      19,
-      "layover",
-      47.975021,
-      -122.350151,
-      0.0,
-      "178409",
-      "Clinton Ferry Terminal",
-      9.4,
-      true,
-      47.974842,
-      -122.351715,
-      118.1,
-      9.7,
-      109.7,
-      16,
-      15,
-      20.2,
-      [
-       "7922"
-      ],
-      1
-     ],
-     [
       "17452",
       "2026-12-10T19:27:33-08:00",
       null,
@@ -4706,7 +4625,7 @@
   "raw_sha256": "6be13db6cc7ecd77c98e88ce7ced83c7f6bbe36ea98dc7446409697e80e56253",
   "vehicles_sha256": "2541f8731e7a6e7ce827a8e294883397d9ac56ec8c1bc2f835e0c289e36c26a6",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "6f8ab674d3adba8cfa7ab1f601554e3e299a958c0ed06703c111edd69094e6fc",
-  "code_sha": "e999fc1543409c6eaa0adf21cee3b620ea240c74"
+  "stop_events_sha256": "8c6fad91397ae15890415547222e19d0cf7f2b68dcf56eede4aaa1e3b86b87bd",
+  "code_sha": "0bffa59e777bee3badeca277c5259c7cad762c47"
  }
 }

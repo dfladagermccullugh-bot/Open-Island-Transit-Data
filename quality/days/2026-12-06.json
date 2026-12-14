@@ -1,7 +1,7 @@
 {
  "service_date": "2026-12-06",
  "quality_version": "quality/0.13.0",
- "computed_at": "2026-12-14T16:53:52+00:00",
+ "computed_at": "2026-12-14T21:43:27+00:00",
  "scheduled_service": {
   "trips": 163,
   "trips_ended_before_collection": 0,
@@ -1762,19 +1762,19 @@
   }
  },
  "events": {
-  "events_version": "events/0.13.0",
+  "events_version": "events/0.14.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 1256,
-    "observed": 1116,
-    "coverage": 0.888535,
+    "observed": 1118,
+    "coverage": 0.890127,
     "on_request_left_out": 12,
     "not_observed_by_reason": {
      "gap": 27,
      "skipped": 1,
-     "not_reached": 34,
+     "not_reached": 33,
      "no_reports": 68,
-     "past_when_first_seen": 7,
+     "past_when_first_seen": 6,
      "not_near": 3
     },
     "by_route": {
@@ -1805,8 +1805,8 @@
      },
      "7918": {
       "scheduled": 129,
-      "observed": 122,
-      "coverage": 0.945736
+      "observed": 124,
+      "coverage": 0.96124
      },
      "7920": {
       "scheduled": 130,
@@ -1837,8 +1837,8 @@
     "by_position": {
      "first": {
       "scheduled": 153,
-      "observed": 126,
-      "coverage": 0.823529
+      "observed": 127,
+      "coverage": 0.830065
      },
      "middle": {
       "scheduled": 940,
@@ -1847,22 +1847,22 @@
      },
      "last": {
       "scheduled": 163,
-      "observed": 139,
-      "coverage": 0.852761
+      "observed": 140,
+      "coverage": 0.858896
      }
     }
    },
    "all_stops": {
     "scheduled": 4717,
-    "observed": 4145,
-    "coverage": 0.878736,
+    "observed": 4147,
+    "coverage": 0.87916,
     "on_request_left_out": 12,
     "not_observed_by_reason": {
      "gap": 86,
      "skipped": 43,
-     "not_reached": 119,
+     "not_reached": 118,
      "no_reports": 279,
-     "past_when_first_seen": 8,
+     "past_when_first_seen": 7,
      "not_near": 23,
      "unplaced": 14
     },
@@ -1894,8 +1894,8 @@
      },
      "7918": {
       "scheduled": 478,
-      "observed": 444,
-      "coverage": 0.92887
+      "observed": 446,
+      "coverage": 0.933054
      },
      "7920": {
       "scheduled": 299,
@@ -1926,8 +1926,8 @@
     "by_position": {
      "first": {
       "scheduled": 163,
-      "observed": 135,
-      "coverage": 0.828221
+      "observed": 136,
+      "coverage": 0.834356
      },
      "middle": {
       "scheduled": 4391,
@@ -1936,8 +1936,8 @@
      },
      "last": {
       "scheduled": 163,
-      "observed": 139,
-      "coverage": 0.852761
+      "observed": 140,
+      "coverage": 0.858896
      }
     }
    }
@@ -2082,12 +2082,12 @@
   },
   "between_trips": {
    "position_reports": 20956,
-   "in_trips": 18461,
-   "between_trips": 2495,
-   "between_trips_share": 0.119059,
-   "deadhead": 1120,
+   "in_trips": 18462,
+   "between_trips": 2494,
+   "between_trips_share": 0.119011,
+   "deadhead": 1119,
    "deadhead_by": {
-    "between_two_trips": 904,
+    "between_two_trips": 903,
     "to_or_from_the_depot": 215,
     "depot_area": 1
    },
@@ -2101,7 +2101,7 @@
    ]
   },
   "prediction_error": {
-   "observed_events_with_predictions": 3490,
+   "observed_events_with_predictions": 3491,
    "definition": "predicted minus inferred time; arrival, or departure at a trip's first stop",
    "by_horizon_min": {
     "1": {
@@ -2139,23 +2139,23 @@
      ]
     },
     "2": {
-     "n": 2498,
+     "n": 2499,
      "other_day": 60,
-     "other_day_share": 0.023456,
+     "other_day_share": 0.023447,
      "bias_s": 584.2,
      "median_s": -22.9,
      "mae_s": 678.1,
      "median_abs_s": 90.9,
-     "within_60s_share": 0.340272,
+     "within_60s_share": 0.340136,
      "over_30min": 45,
-     "over_30min_share": 0.018014,
+     "over_30min_share": 0.018007,
      "quantiles_20_s": [
       -180.7,
       -139.2,
       -115.4,
       -96.3,
       -83.7,
-      -71.0,
+      -70.9,
       -61.5,
       -51.9,
       -41.1,
@@ -2163,13 +2163,13 @@
       -16.4,
       -0.9,
       23.9,
-      61.2,
-      120.4,
-      199.7,
-      268.0,
-      357.9,
-      456.2,
-      945.9
+      61.4,
+      120.5,
+      199.8,
+      268.1,
+      358.4,
+      456.8,
+      944.3
      ]
     },
     "5": {
@@ -2275,37 +2275,37 @@
      ]
     },
     "30": {
-     "n": 1162,
+     "n": 1163,
      "other_day": 3,
-     "other_day_share": 0.002575,
-     "bias_s": 315.4,
-     "median_s": -36.8,
-     "mae_s": 621.4,
-     "median_abs_s": 144.4,
-     "within_60s_share": 0.218589,
+     "other_day_share": 0.002573,
+     "bias_s": 315.7,
+     "median_s": -36.6,
+     "mae_s": 621.5,
+     "median_abs_s": 144.5,
+     "within_60s_share": 0.218401,
      "over_30min": 103,
-     "over_30min_share": 0.08864,
+     "over_30min_share": 0.088564,
      "quantiles_20_s": [
-      -1601.5,
+      -1597.6,
       -465.4,
       -295.4,
-      -212.0,
+      -211.9,
       -170.0,
-      -136.8,
-      -113.3,
+      -136.6,
+      -113.2,
       -90.6,
-      -71.8,
+      -71.7,
       -50.2,
-      -26.1,
-      -9.5,
-      22.7,
-      60.1,
-      110.8,
-      173.0,
-      240.7,
-      422.5,
-      1693.5,
-      4362.8
+      -25.9,
+      -9.4,
+      22.9,
+      61.4,
+      111.3,
+      173.8,
+      241.2,
+      425.0,
+      1686.3,
+      4362.4
      ]
     }
    }
@@ -2363,9 +2363,9 @@
    "new_today": []
   },
   "quiet": {
-   "departures": 61,
+   "departures": 60,
    "by_class": {
-    "kept_reporting": 38,
+    "kept_reporting": 37,
     "our_requests": 0,
     "feed_wide": 0,
     "rest_of_day": 7,
@@ -2384,7 +2384,7 @@
      "unmatched": 0
     },
     "not_reached": {
-     "kept_reporting": 21,
+     "kept_reporting": 20,
      "our_requests": 0,
      "feed_wide": 0,
      "rest_of_day": 7,
@@ -2396,7 +2396,6 @@
    "kept_reporting_by_route": {
     "6737": 25,
     "7914": 6,
-    "7918": 1,
     "7922": 4,
     "7924": 1,
     "9404": 1
@@ -3000,7 +2999,7 @@
   "raw_sha256": "d90fd131ea4f096fe2e1cf91f12578a0c16f869a704de70a7e4a61b28419d624",
   "vehicles_sha256": "15579bc62fdc8e1a1e9892d299ab6e7257e83bf674f8a0e1784eb7fde36dc90c",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "a5c0ac6c01dabfd089f018dcf34223be0e6fcf8a3bfec8fedd2ccce5f3012325",
-  "code_sha": "e999fc1543409c6eaa0adf21cee3b620ea240c74"
+  "stop_events_sha256": "d068f15ad5d9b43ae6f3482d5e4801ad396d565cc05cfa56efe716172a3899c9",
+  "code_sha": "0bffa59e777bee3badeca277c5259c7cad762c47"
  }
 }

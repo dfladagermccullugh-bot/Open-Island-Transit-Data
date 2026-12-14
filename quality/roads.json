@@ -21451,6 +21451,126 @@
     }
    },
    {
+    "route_id": "7915",
+    "route": "411C",
+    "stop_id": "178371",
+    "stop_name": "Skagit Station",
+    "is_timepoint": true,
+    "tracked": 263,
+    "skipped": 0,
+    "skipped_share": 0.0,
+    "came_near": 255,
+    "came_near_share": 0.9696,
+    "skipped_came_near": 0,
+    "timed_not_near": 1,
+    "on_request": 0,
+    "pattern": "rarely",
+    "days_skipped": 0,
+    "days_tracked": 24,
+    "by_day": {
+     "2026-11-19": [
+      0,
+      8
+     ],
+     "2026-11-20": [
+      0,
+      13
+     ],
+     "2026-11-21": [
+      0,
+      6
+     ],
+     "2026-11-22": [
+      0,
+      6
+     ],
+     "2026-11-23": [
+      0,
+      14
+     ],
+     "2026-11-24": [
+      0,
+      12
+     ],
+     "2026-11-25": [
+      0,
+      14
+     ],
+     "2026-11-27": [
+      0,
+      14
+     ],
+     "2026-11-28": [
+      0,
+      6
+     ],
+     "2026-11-29": [
+      0,
+      6
+     ],
+     "2026-11-30": [
+      0,
+      14
+     ],
+     "2026-12-01": [
+      0,
+      14
+     ],
+     "2026-12-02": [
+      0,
+      14
+     ],
+     "2026-12-03": [
+      0,
+      14
+     ],
+     "2026-12-04": [
+      0,
+      14
+     ],
+     "2026-12-05": [
+      0,
+      6
+     ],
+     "2026-12-06": [
+      0,
+      6
+     ],
+     "2026-12-07": [
+      0,
+      14
+     ],
+     "2026-12-08": [
+      0,
+      14
+     ],
+     "2026-12-09": [
+      0,
+      14
+     ],
+     "2026-12-10": [
+      0,
+      14
+     ],
+     "2026-12-11": [
+      0,
+      14
+     ],
+     "2026-12-12": [
+      0,
+      6
+     ],
+     "2026-12-13": [
+      0,
+      6
+     ]
+    },
+    "trips_skipped": {},
+    "shape_class_at_stop": {
+     "driven": 263
+    }
+   },
+   {
     "route_id": "7916",
     "route": "412",
     "stop_id": "178258",
@@ -21462,7 +21582,7 @@
     "came_near": 140,
     "came_near_share": 0.9722,
     "skipped_came_near": 0,
-    "timed_not_near": 3,
+    "timed_not_near": 4,
     "on_request": 0,
     "pattern": "rarely",
     "days_skipped": 0,
@@ -21815,7 +21935,7 @@
     "came_near": 400,
     "came_near_share": 0.9501,
     "skipped_came_near": 0,
-    "timed_not_near": 3,
+    "timed_not_near": 13,
     "on_request": 0,
     "pattern": "rarely",
     "days_skipped": 0,
@@ -52781,11 +52901,11 @@
      "lat": 47.97348,
      "lon": -122.19719,
      "squares": 1,
-     "positions": 681,
-     "trips": 19,
-     "days": 11,
-     "trips_share": 0.1319,
-     "near_another_shape_share": 0.0132,
+     "positions": 684,
+     "trips": 20,
+     "days": 12,
+     "trips_share": 0.1389,
+     "near_another_shape_share": 0.0146,
      "kind": "no_shape",
      "nearest_stop": "Everett Station",
      "nearest_stop_m": 156.9,
@@ -53702,11 +53822,11 @@
        "to_m": 28000.0,
        "length_m": 200.0,
        "class": "varies",
-       "trips_seen": 225,
-       "trips_drove": 166,
+       "trips_seen": 226,
+       "trips_drove": 168,
        "trips_out_of_order": 0,
        "trips_other_way": 0,
-       "trips_left_out": 59,
+       "trips_left_out": 58,
        "same_every_trip": false,
        "shape_doubles_back_share": 1.0,
        "stops_inside": [],
@@ -53726,7 +53846,7 @@
          6
         ],
         "2026-11-20": [
-         8,
+         9,
          11
         ],
         "2026-11-21": [
@@ -53806,8 +53926,8 @@
          11
         ],
         "2026-12-11": [
-         6,
-         10
+         7,
+         11
         ],
         "2026-12-12": [
          5,
@@ -53862,6 +53982,10 @@
         [
          "2026-11-20",
          "1155468"
+        ],
+        [
+         "2026-11-20",
+         "1155475"
         ],
         [
          "2026-11-20",
@@ -54433,6 +54557,10 @@
         ],
         [
          "2026-12-11",
+         "1155474"
+        ],
+        [
+         "2026-12-11",
          "1155475"
         ],
         [
@@ -54490,11 +54618,11 @@
        "to_m": 28500.0,
        "length_m": 500.0,
        "class": "not_driven",
-       "trips_seen": 225,
+       "trips_seen": 226,
        "trips_drove": 1,
        "trips_out_of_order": 0,
        "trips_other_way": 0,
-       "trips_left_out": 224,
+       "trips_left_out": 225,
        "same_every_trip": true,
        "shape_doubles_back_share": 1.0,
        "stops_inside": [],
@@ -54595,7 +54723,7 @@
         ],
         "2026-12-11": [
          0,
-         10
+         11
         ],
         "2026-12-12": [
          0,

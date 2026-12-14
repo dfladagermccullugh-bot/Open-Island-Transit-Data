@@ -306,14 +306,14 @@
    "2026-12-12",
    "2026-12-13"
   ],
-  "departures": 2229,
+  "departures": 2169,
   "by_class": {
-   "kept_reporting": 1410,
+   "kept_reporting": 1404,
    "our_requests": 0,
    "feed_wide": 2,
    "rest_of_day": 232,
-   "layover": 421,
-   "along_route": 164,
+   "layover": 370,
+   "along_route": 161,
    "unmatched": 0
   },
   "by_reason": {
@@ -322,12 +322,12 @@
     "our_requests": 0,
     "feed_wide": 0,
     "rest_of_day": 0,
-    "layover": 383,
-    "along_route": 82,
+    "layover": 332,
+    "along_route": 79,
     "unmatched": 0
    },
    "not_reached": {
-    "kept_reporting": 559,
+    "kept_reporting": 553,
     "our_requests": 0,
     "feed_wide": 2,
     "rest_of_day": 232,
@@ -342,29 +342,29 @@
    "6743": 104,
    "7923": 96,
    "7922": 88,
-   "7916": 57,
+   "7916": 56,
    "9404": 52,
    "7913": 26,
-   "7918": 26,
    "6744": 21,
+   "7918": 21,
    "7915": 15,
    "7920": 14,
    "7919": 4,
    "7924": 4
   },
-  "spells": 595,
+  "spells": 541,
   "spells_by_class": {
    "kept_reporting": 0,
    "our_requests": 0,
    "feed_wide": 2,
    "rest_of_day": 117,
-   "layover": 366,
-   "along_route": 110,
+   "layover": 315,
+   "along_route": 107,
    "unmatched": 0
   },
-  "quiet_s_median": 723.5,
-  "first_seen_age_s_median": 8.4,
-  "last_seen_age_s_median": 108.8,
+  "quiet_s_median": 735.0,
+  "first_seen_age_s_median": 7.8,
+  "last_seen_age_s_median": 107.9,
   "all_reports_first_seen_age_s_median_of_days": 4.0,
   "places": [
    {
@@ -372,19 +372,19 @@
     "stop_ids": [
      "178398"
     ],
-    "spells": 242,
-    "departures": 283,
-    "buses": 34,
+    "spells": 220,
+    "departures": 261,
+    "buses": 32,
     "days": 24,
     "by_class": {
      "rest_of_day": 5,
-     "layover": 237
+     "layover": 215
     },
     "by_hour_band": {
-     "early": 16,
-     "morning": 37,
-     "midday": 95,
-     "afternoon": 58,
+     "early": 15,
+     "morning": 32,
+     "midday": 82,
+     "afternoon": 55,
      "evening": 36
     },
     "route_ids": [
@@ -393,11 +393,10 @@
      "7918",
      "7920",
      "9404",
-     "9430",
      "9432"
     ],
-    "quiet_s_median": 810.0,
-    "moved_m_median": 295.4,
+    "quiet_s_median": 809.0,
+    "moved_m_median": 303.2,
     "pattern": "layover"
    },
    {
@@ -405,61 +404,29 @@
     "stop_ids": [
      "178409"
     ],
-    "spells": 95,
-    "departures": 122,
+    "spells": 79,
+    "departures": 106,
     "buses": 27,
     "days": 23,
     "by_class": {
      "rest_of_day": 4,
-     "layover": 87,
-     "along_route": 4
+     "layover": 72,
+     "along_route": 3
     },
     "by_hour_band": {
-     "early": 6,
+     "early": 5,
      "morning": 9,
-     "midday": 34,
-     "afternoon": 21,
-     "evening": 25
+     "midday": 25,
+     "afternoon": 19,
+     "evening": 21
     },
     "route_ids": [
      "7922",
      "7923",
      "9404"
     ],
-    "quiet_s_median": 581.0,
-    "moved_m_median": 397.7,
-    "pattern": "layover"
-   },
-   {
-    "stop_name": "Terry's Corner",
-    "stop_ids": [
-     "178376"
-    ],
-    "spells": 45,
-    "departures": 57,
-    "buses": 9,
-    "days": 19,
-    "by_class": {
-     "rest_of_day": 4,
-     "layover": 29,
-     "along_route": 12
-    },
-    "by_hour_band": {
-     "early": 7,
-     "morning": 10,
-     "midday": 21,
-     "afternoon": 5,
-     "evening": 2
-    },
-    "route_ids": [
-     "6737",
-     "7913",
-     "7914",
-     "7915",
-     "7916"
-    ],
-    "quiet_s_median": 729.0,
-    "moved_m_median": 241.3,
+    "quiet_s_median": 585.0,
+    "moved_m_median": 542.2,
     "pattern": "layover"
    },
    {
@@ -488,6 +455,38 @@
     "quiet_s_median": null,
     "moved_m_median": null,
     "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "Terry's Corner",
+    "stop_ids": [
+     "178376"
+    ],
+    "spells": 31,
+    "departures": 43,
+    "buses": 9,
+    "days": 16,
+    "by_class": {
+     "rest_of_day": 4,
+     "layover": 17,
+     "along_route": 10
+    },
+    "by_hour_band": {
+     "early": 5,
+     "morning": 4,
+     "midday": 16,
+     "afternoon": 4,
+     "evening": 2
+    },
+    "route_ids": [
+     "6737",
+     "7913",
+     "7914",
+     "7915",
+     "7916"
+    ],
+    "quiet_s_median": 850.0,
+    "moved_m_median": 346.2,
+    "pattern": "layover"
    },
    {
     "stop_name": "Main St at Maple Ridge",
@@ -735,34 +734,6 @@
     "pattern": "rest_of_day"
    },
    {
-    "stop_name": "Bayshore at City Beach",
-    "stop_ids": [
-     "178185"
-    ],
-    "spells": 8,
-    "departures": 8,
-    "buses": 8,
-    "days": 6,
-    "by_class": {
-     "rest_of_day": 6,
-     "layover": 2
-    },
-    "by_hour_band": {
-     "early": 1,
-     "morning": 0,
-     "midday": 1,
-     "afternoon": 0,
-     "evening": 6
-    },
-    "route_ids": [
-     "6744",
-     "7920"
-    ],
-    "quiet_s_median": 212.5,
-    "moved_m_median": 199.7,
-    "pattern": "rest_of_day"
-   },
-   {
     "stop_name": "Coupeville Park & Ride",
     "stop_ids": [
      "178316"
@@ -791,30 +762,32 @@
     "pattern": "rest_of_day"
    },
    {
-    "stop_name": "March Point",
+    "stop_name": "Bayshore at City Beach",
     "stop_ids": [
-     "197263"
+     "178185"
     ],
-    "spells": 6,
-    "departures": 6,
-    "buses": 3,
+    "spells": 7,
+    "departures": 7,
+    "buses": 7,
     "days": 6,
     "by_class": {
-     "layover": 6
+     "rest_of_day": 6,
+     "layover": 1
     },
     "by_hour_band": {
-     "early": 0,
+     "early": 1,
      "morning": 0,
-     "midday": 4,
-     "afternoon": 2,
-     "evening": 0
+     "midday": 0,
+     "afternoon": 0,
+     "evening": 6
     },
     "route_ids": [
-     "7919"
+     "6744",
+     "7920"
     ],
-    "quiet_s_median": 361.0,
-    "moved_m_median": 247.2,
-    "pattern": "layover"
+    "quiet_s_median": 220.0,
+    "moved_m_median": 269.0,
+    "pattern": "rest_of_day"
    },
    {
     "stop_name": "SR 525 at Cultus Bay Rd",
@@ -947,6 +920,32 @@
     "quiet_s_median": 1623.0,
     "moved_m_median": 525.8,
     "pattern": "dead_spot"
+   },
+   {
+    "stop_name": "March Point",
+    "stop_ids": [
+     "197263"
+    ],
+    "spells": 5,
+    "departures": 5,
+    "buses": 3,
+    "days": 5,
+    "by_class": {
+     "layover": 5
+    },
+    "by_hour_band": {
+     "early": 0,
+     "morning": 0,
+     "midday": 4,
+     "afternoon": 1,
+     "evening": 0
+    },
+    "route_ids": [
+     "7919"
+    ],
+    "quiet_s_median": 393.0,
+    "moved_m_median": 257.7,
+    "pattern": "layover"
    },
    {
     "stop_name": "Cresent Harbor Rd at Western Dr",
@@ -2278,8 +2277,8 @@
     "pattern": "some_trips"
    }
   ],
-  "timed_not_near": 44,
-  "timed_not_near_at_timepoints": 25,
+  "timed_not_near": 56,
+  "timed_not_near_at_timepoints": 37,
   "timed_not_near_stops": [
    {
     "route": "3C",
@@ -2292,6 +2291,34 @@
     "came_near": 483,
     "came_near_share": 0.9527,
     "timed_not_near": 15,
+    "on_request": 0,
+    "pattern": "rarely"
+   },
+   {
+    "route": "6",
+    "stop_id": "178134",
+    "stop_name": "Engle Rd at Coupeville Ferry Terminal",
+    "is_timepoint": true,
+    "tracked": 421,
+    "skipped": 0,
+    "skipped_share": 0.0,
+    "came_near": 400,
+    "came_near_share": 0.9501,
+    "timed_not_near": 13,
+    "on_request": 0,
+    "pattern": "rarely"
+   },
+   {
+    "route": "412",
+    "stop_id": "178258",
+    "stop_name": "Everett Station",
+    "is_timepoint": true,
+    "tracked": 144,
+    "skipped": 0,
+    "skipped_share": 0.0,
+    "came_near": 140,
+    "came_near_share": 0.9722,
+    "timed_not_near": 4,
     "on_request": 0,
     "pattern": "rarely"
    },
@@ -2310,30 +2337,16 @@
     "pattern": "rarely"
    },
    {
-    "route": "412",
-    "stop_id": "178258",
-    "stop_name": "Everett Station",
+    "route": "411C",
+    "stop_id": "178371",
+    "stop_name": "Skagit Station",
     "is_timepoint": true,
-    "tracked": 144,
+    "tracked": 263,
     "skipped": 0,
     "skipped_share": 0.0,
-    "came_near": 140,
-    "came_near_share": 0.9722,
-    "timed_not_near": 3,
-    "on_request": 0,
-    "pattern": "rarely"
-   },
-   {
-    "route": "6",
-    "stop_id": "178134",
-    "stop_name": "Engle Rd at Coupeville Ferry Terminal",
-    "is_timepoint": true,
-    "tracked": 421,
-    "skipped": 0,
-    "skipped_share": 0.0,
-    "came_near": 400,
-    "came_near_share": 0.9501,
-    "timed_not_near": 3,
+    "came_near": 255,
+    "came_near_share": 0.9696,
+    "timed_not_near": 1,
     "on_request": 0,
     "pattern": "rarely"
    },
@@ -2629,8 +2642,8 @@
     "after_stop": "Engle Rd at Hill Rd",
     "before_stop": "Engle Rd at Fort Casey State Park",
     "stops_inside": [],
-    "trips_seen": 225,
-    "trips_same": 224,
+    "trips_seen": 226,
+    "trips_same": 225,
     "same_every_trip": true,
     "shape_doubles_back_share": 1.0
    },
