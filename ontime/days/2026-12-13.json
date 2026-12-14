@@ -6,13 +6,13 @@
   "timepoints": "stops printed in Island Transit's timetables"
  },
  "scheduled": 1262,
- "observed": 1173,
- "observed_share": 0.9295,
- "on_time": 1059,
+ "observed": 1174,
+ "observed_share": 0.9303,
+ "on_time": 1060,
  "early": 13,
  "late": 101,
- "on_time_share_of_observed": 0.9028,
- "deviation_s_median": 97.5,
+ "on_time_share_of_observed": 0.9029,
+ "deviation_s_median": 97.4,
  "last_stop_early_arrivals": 68,
  "canceled": {
   "trip_ids": [],
@@ -79,13 +79,13 @@
   },
   "7918": {
    "scheduled": 129,
-   "observed": 117,
-   "observed_share": 0.907,
-   "on_time": 85,
+   "observed": 118,
+   "observed_share": 0.9147,
+   "on_time": 86,
    "early": 6,
    "late": 26,
-   "on_time_share_of_observed": 0.7265,
-   "deviation_s_median": 100.3
+   "on_time_share_of_observed": 0.7288,
+   "deviation_s_median": 98.2
   },
   "7920": {
    "scheduled": 130,
@@ -163,14 +163,14 @@
   },
   "8": {
    "scheduled": 106,
-   "observed": 95,
-   "observed_share": 0.8962,
-   "on_time": 91,
+   "observed": 96,
+   "observed_share": 0.9057,
+   "on_time": 92,
    "early": 3,
    "late": 1,
-   "on_time_share_of_observed": 0.9579,
-   "deviation_s_median": 72.5,
-   "deviations_s": [-353,-273,-190,-130,-87,-86,-68,-62,-36,-29,-22,-14,6,8,9,9,11,15,15,15,17,18,20,21,23,24,28,28,30,31,36,36,39,39,40,47,47,49,50,51,51,61,61,63,64,68,68,73,77,78,79,80,81,82,82,94,94,94,94,96,102,104,104,105,106,110,113,113,114,115,122,122,128,128,128,135,140,142,151,153,162,177,185,206,209,220,221,222,237,238,276,294,296,297,372]
+   "on_time_share_of_observed": 0.9583,
+   "deviation_s_median": 73.1,
+   "deviations_s": [-353,-273,-190,-130,-87,-86,-68,-62,-36,-29,-22,-14,6,8,9,9,11,15,15,15,17,18,20,21,23,24,28,28,30,31,36,36,39,39,40,47,47,49,50,51,51,61,61,63,64,68,68,73,74,77,78,79,80,81,82,82,94,94,94,94,96,102,104,104,105,106,110,113,113,114,115,122,122,128,128,128,135,140,142,151,153,162,177,185,206,209,220,221,222,237,238,276,294,296,297,372]
   },
   "9": {
    "scheduled": 114,
@@ -317,21 +317,21 @@
   },
   "last": {
    "scheduled": 168,
-   "observed": 151,
-   "observed_share": 0.8988,
-   "on_time": 142,
+   "observed": 152,
+   "observed_share": 0.9048,
+   "on_time": 143,
    "early": 0,
    "late": 9,
-   "on_time_share_of_observed": 0.9404,
-   "deviation_s_median": -41.2
+   "on_time_share_of_observed": 0.9408,
+   "deviation_s_median": -39.1
   }
  },
  "untimed": {
-  "departures": 89,
+  "departures": 88,
   "by_reason": {
    "gap": 30,
    "skipped": 2,
-   "not_reached": 31,
+   "not_reached": 30,
    "no_reports": 20,
    "past_when_first_seen": 5,
    "not_near": 1
@@ -356,7 +356,7 @@
    "last": {
     "gap": 3,
     "skipped": 0,
-    "not_reached": 11,
+    "not_reached": 10,
     "no_reports": 3,
     "past_when_first_seen": 0,
     "not_near": 0
@@ -382,7 +382,7 @@
    "8": {
     "gap": 2,
     "skipped": 0,
-    "not_reached": 1,
+    "not_reached": 0,
     "no_reports": 7,
     "past_when_first_seen": 1,
     "not_near": 0
@@ -536,7 +536,7 @@
   "7918|midday|last": [6,5,4],
   "7918|midday|middle": [39,34,20],
   "7918|morning|first": [3,3,2],
-  "7918|morning|last": [3,2,2],
+  "7918|morning|last": [3,3,3],
   "7918|morning|middle": [17,17,17],
   "7920|afternoon|first": [3,3,3],
   "7920|afternoon|last": [3,3,3],
@@ -1206,7 +1206,7 @@
   },
   "1155440": {
    "7918|morning|first": [1,1,1],
-   "7918|morning|last": [1,0,0],
+   "7918|morning|last": [1,1,1],
    "7918|morning|middle": [7,7,7]
   },
   "1155441": {
@@ -2139,14 +2139,14 @@
     "stop_sequence_median": 22,
     "position": "last",
     "scheduled": 15,
-    "observed": 11,
-    "observed_share": 0.7333,
-    "on_time": 9,
+    "observed": 12,
+    "observed_share": 0.8,
+    "on_time": 10,
     "early": 0,
     "late": 2,
-    "on_time_share_of_observed": 0.8182,
-    "deviation_s_median": 44.8,
-    "deviations_s": [-1,-1,6,36,39,45,69,102,261,341,462]
+    "on_time_share_of_observed": 0.8333,
+    "deviation_s_median": 57.1,
+    "deviations_s": [-1,-1,6,36,39,45,69,74,102,261,341,462]
    },
    "178399": {
     "name": "Main St at Coupeville Elementary School",
@@ -3149,7 +3149,7 @@
   "1155397": [3,3],
   "1155399": [3,3],
   "1155437": [2,2],
-  "1155440": [8,8],
+  "1155440": [9,9],
   "1155441": [9,0],
   "1155450": [9,6],
   "1155451": [9,9],
@@ -3367,7 +3367,7 @@
  "no_service_day": null,
  "passio_version": "passio-acc411efc974",
  "timepoints": "passio-acc411efc974__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.14.0",
+ "events_version": "events/0.15.0",
  "routes": {
   "7920": {
    "short_name": "2",
@@ -3510,7 +3510,7 @@
    }
   },
   "travel_times": {
-   "segments": 8385,
+   "segments": 8386,
    "negative": 3,
    "over_max_speed": 27,
    "across_skipped_stretch": 35,

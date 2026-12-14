@@ -6,13 +6,13 @@
   "timepoints": "stops printed in Island Transit's timetables"
  },
  "scheduled": 2669,
- "observed": 2564,
- "observed_share": 0.9607,
- "on_time": 1888,
+ "observed": 2565,
+ "observed_share": 0.961,
+ "on_time": 1889,
  "early": 19,
  "late": 657,
- "on_time_share_of_observed": 0.7363,
- "deviation_s_median": 169.6,
+ "on_time_share_of_observed": 0.7365,
+ "deviation_s_median": 169.5,
  "last_stop_early_arrivals": 71,
  "canceled": {
   "trip_ids": [],
@@ -129,13 +129,13 @@
   },
   "7922": {
    "scheduled": 456,
-   "observed": 443,
-   "observed_share": 0.9715,
-   "on_time": 341,
+   "observed": 444,
+   "observed_share": 0.9737,
+   "on_time": 342,
    "early": 10,
    "late": 92,
-   "on_time_share_of_observed": 0.7698,
-   "deviation_s_median": 129.1
+   "on_time_share_of_observed": 0.7703,
+   "deviation_s_median": 129.0
   },
   "7923": {
    "scheduled": 120,
@@ -346,14 +346,14 @@
   },
   "18": {
    "scheduled": 197,
-   "observed": 183,
-   "observed_share": 0.9289,
-   "on_time": 141,
+   "observed": 184,
+   "observed_share": 0.934,
+   "on_time": 142,
    "early": 3,
    "late": 39,
-   "on_time_share_of_observed": 0.7705,
-   "deviation_s_median": 153.7,
-   "deviations_s": [-393,-356,-232,-173,-169,-127,-124,-76,-69,-59,-58,-57,-33,-32,-31,-21,-15,-5,6,12,17,18,19,19,20,21,23,23,29,30,31,33,35,35,37,40,40,43,48,50,52,52,53,53,53,55,56,56,57,59,60,64,65,68,74,79,83,84,89,90,91,93,97,98,98,100,101,102,104,105,110,111,112,115,118,119,120,127,128,130,131,132,134,134,134,138,140,141,151,151,151,154,159,160,164,165,166,168,168,171,171,175,176,181,182,184,190,195,195,195,198,199,200,204,206,207,210,218,219,220,220,221,228,231,239,245,248,252,256,257,259,262,265,270,274,275,283,284,288,289,290,294,297,299,306,324,326,341,349,350,358,366,367,367,368,382,393,404,422,425,435,436,442,503,506,515,597,631,632,650,664,667,670,680,692,728,732,735,735,737,756,775,926]
+   "on_time_share_of_observed": 0.7717,
+   "deviation_s_median": 152.5,
+   "deviations_s": [-393,-356,-232,-173,-169,-127,-124,-76,-69,-59,-58,-57,-33,-32,-31,-21,-15,-5,6,12,17,18,19,19,19,20,21,23,23,29,30,31,33,35,35,37,40,40,43,48,50,52,52,53,53,53,55,56,56,57,59,60,64,65,68,74,79,83,84,89,90,91,93,97,98,98,100,101,102,104,105,110,111,112,115,118,119,120,127,128,130,131,132,134,134,134,138,140,141,151,151,151,154,159,160,164,165,166,168,168,171,171,175,176,181,182,184,190,195,195,195,198,199,200,204,206,207,210,218,219,220,220,221,228,231,239,245,248,252,256,257,259,262,265,270,274,275,283,284,288,289,290,294,297,299,306,324,326,341,349,350,358,366,367,367,368,382,393,404,422,425,435,436,442,503,506,515,597,631,632,650,664,667,670,680,692,728,732,735,735,737,756,775,926]
   },
   "19": {
    "scheduled": 115,
@@ -401,21 +401,21 @@
   },
   "last": {
    "scheduled": 339,
-   "observed": 317,
-   "observed_share": 0.9351,
-   "on_time": 243,
+   "observed": 318,
+   "observed_share": 0.9381,
+   "on_time": 244,
    "early": 0,
    "late": 74,
-   "on_time_share_of_observed": 0.7666,
-   "deviation_s_median": 104.5
+   "on_time_share_of_observed": 0.7673,
+   "deviation_s_median": 103.0
   }
  },
  "untimed": {
-  "departures": 105,
+  "departures": 104,
   "by_reason": {
    "gap": 39,
    "skipped": 14,
-   "not_reached": 31,
+   "not_reached": 30,
    "no_reports": 12,
    "past_when_first_seen": 5,
    "not_near": 4
@@ -440,7 +440,7 @@
    "last": {
     "gap": 1,
     "skipped": 0,
-    "not_reached": 17,
+    "not_reached": 16,
     "no_reports": 4,
     "past_when_first_seen": 0,
     "not_near": 0
@@ -562,7 +562,7 @@
    "18": {
     "gap": 5,
     "skipped": 2,
-    "not_reached": 4,
+    "not_reached": 3,
     "no_reports": 0,
     "past_when_first_seen": 1,
     "not_near": 2
@@ -736,7 +736,7 @@
   "7922|early|last": [7,7,6],
   "7922|early|middle": [45,45,43],
   "7922|evening|first": [4,3,3],
-  "7922|evening|last": [6,4,4],
+  "7922|evening|last": [6,5,5],
   "7922|evening|middle": [33,32,32],
   "7922|midday|first": [24,22,19],
   "7922|midday|last": [24,21,13],
@@ -2198,7 +2198,7 @@
   "1155576": {
    "7922|afternoon|first": [1,1,1],
    "7922|afternoon|middle": [2,2,2],
-   "7922|evening|last": [1,0,0],
+   "7922|evening|last": [1,1,1],
    "7922|evening|middle": [4,4,4]
   },
   "1155577": {
@@ -3921,14 +3921,14 @@
     "stop_sequence_median": 28,
     "position": "last",
     "scheduled": 57,
-    "observed": 52,
-    "observed_share": 0.9123,
-    "on_time": 46,
+    "observed": 53,
+    "observed_share": 0.9298,
+    "on_time": 47,
     "early": 2,
     "late": 4,
-    "on_time_share_of_observed": 0.8846,
-    "deviation_s_median": 99.6,
-    "deviations_s": [-101,-89,-86,-24,-20,-12,-9,-6,3,7,12,17,31,35,36,40,50,62,65,66,70,81,84,90,93,98,102,107,108,111,112,115,117,126,136,137,140,149,155,168,172,172,173,182,184,208,219,268,436,462,933,965]
+    "on_time_share_of_observed": 0.8868,
+    "deviation_s_median": 97.6,
+    "deviations_s": [-101,-89,-86,-24,-20,-12,-9,-6,3,7,12,17,19,31,35,36,40,50,62,65,66,70,81,84,90,93,98,102,107,108,111,112,115,117,126,136,137,140,149,155,168,172,172,173,182,184,208,219,268,436,462,933,965]
    },
    "178385": {
     "name": "South Whidbey High School",
@@ -5013,7 +5013,7 @@
   "1155573": [8,8],
   "1155574": [7,6],
   "1155575": [8,1],
-  "1155576": [7,7],
+  "1155576": [8,8],
   "1155577": [5,5],
   "1155578": [8,8],
   "1155579": [7,7],
@@ -5421,7 +5421,7 @@
  "no_service_day": null,
  "passio_version": "passio-bd1af5d77daf",
  "timepoints": "passio-bd1af5d77daf__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.14.0",
+ "events_version": "events/0.15.0",
  "routes": {
   "7920": {
    "short_name": "2",
@@ -5584,7 +5584,7 @@
    }
   },
   "travel_times": {
-   "segments": 18700,
+   "segments": 18701,
    "negative": 13,
    "over_max_speed": 69,
    "across_skipped_stretch": 118,

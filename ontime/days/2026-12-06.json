@@ -6,13 +6,13 @@
   "timepoints": "stops printed in Island Transit's timetables"
  },
  "scheduled": 1256,
- "observed": 1118,
- "observed_share": 0.8901,
- "on_time": 980,
+ "observed": 1119,
+ "observed_share": 0.8909,
+ "on_time": 981,
  "early": 12,
  "late": 126,
- "on_time_share_of_observed": 0.8766,
- "deviation_s_median": 111.9,
+ "on_time_share_of_observed": 0.8767,
+ "deviation_s_median": 111.7,
  "last_stop_early_arrivals": 53,
  "canceled": {
   "trip_ids": [],
@@ -99,13 +99,13 @@
   },
   "7922": {
    "scheduled": 160,
-   "observed": 149,
-   "observed_share": 0.9313,
-   "on_time": 110,
+   "observed": 150,
+   "observed_share": 0.9375,
+   "on_time": 111,
    "early": 0,
    "late": 39,
-   "on_time_share_of_observed": 0.7383,
-   "deviation_s_median": 174.1
+   "on_time_share_of_observed": 0.74,
+   "deviation_s_median": 172.2
   },
   "7924": {
    "scheduled": 50,
@@ -163,14 +163,14 @@
   },
   "8": {
    "scheduled": 106,
-   "observed": 93,
-   "observed_share": 0.8774,
-   "on_time": 91,
+   "observed": 94,
+   "observed_share": 0.8868,
+   "on_time": 92,
    "early": 1,
    "late": 1,
-   "on_time_share_of_observed": 0.9785,
-   "deviation_s_median": 94.3,
-   "deviations_s": [-409,-208,-159,-82,-79,-59,-55,-18,-18,-11,-9,-7,3,10,15,16,18,30,33,34,36,39,40,46,47,49,51,52,52,53,53,53,53,54,56,60,62,70,72,73,76,78,84,85,87,92,94,98,98,101,106,113,113,117,126,129,130,134,134,138,139,145,146,150,150,152,152,155,161,169,170,174,174,177,178,178,183,187,191,192,197,206,212,215,218,219,226,232,255,262,276,281,345]
+   "on_time_share_of_observed": 0.9787,
+   "deviation_s_median": 93.0,
+   "deviations_s": [-409,-208,-159,-82,-79,-59,-55,-18,-18,-11,-9,-7,3,10,10,15,16,18,30,33,34,36,39,40,46,47,49,51,52,52,53,53,53,53,54,56,60,62,70,72,73,76,78,84,85,87,92,94,98,98,101,106,113,113,117,126,129,130,134,134,138,139,145,146,150,150,152,152,155,161,169,170,174,174,177,178,178,183,187,191,192,197,206,212,215,218,219,226,232,255,262,276,281,345]
   },
   "9": {
    "scheduled": 112,
@@ -317,21 +317,21 @@
   },
   "last": {
    "scheduled": 163,
-   "observed": 140,
-   "observed_share": 0.8589,
-   "on_time": 132,
+   "observed": 141,
+   "observed_share": 0.865,
+   "on_time": 133,
    "early": 0,
    "late": 8,
-   "on_time_share_of_observed": 0.9429,
-   "deviation_s_median": -17.6
+   "on_time_share_of_observed": 0.9433,
+   "deviation_s_median": -16.8
   }
  },
  "untimed": {
-  "departures": 138,
+  "departures": 137,
   "by_reason": {
    "gap": 27,
    "skipped": 1,
-   "not_reached": 33,
+   "not_reached": 32,
    "no_reports": 68,
    "past_when_first_seen": 6,
    "not_near": 3
@@ -356,7 +356,7 @@
    "last": {
     "gap": 1,
     "skipped": 0,
-    "not_reached": 13,
+    "not_reached": 12,
     "no_reports": 9,
     "past_when_first_seen": 0,
     "not_near": 0
@@ -382,7 +382,7 @@
    "8": {
     "gap": 1,
     "skipped": 0,
-    "not_reached": 8,
+    "not_reached": 7,
     "no_reports": 2,
     "past_when_first_seen": 2,
     "not_near": 0
@@ -566,7 +566,7 @@
   "7922|midday|last": [10,9,7],
   "7922|midday|middle": [60,58,39],
   "7922|morning|first": [3,2,2],
-  "7922|morning|last": [3,2,2],
+  "7922|morning|last": [3,3,3],
   "7922|morning|middle": [18,18,18],
   "7924|afternoon|first": [4,2,1],
   "7924|afternoon|last": [4,3,3],
@@ -1273,7 +1273,7 @@
   },
   "1155523": {
    "7922|morning|first": [1,1,1],
-   "7922|morning|last": [1,0,0],
+   "7922|morning|last": [1,1,1],
    "7922|morning|middle": [6,6,6]
   },
   "1155524": {
@@ -2460,14 +2460,14 @@
     "stop_sequence_median": 27,
     "position": "middle",
     "scheduled": 20,
-    "observed": 17,
-    "observed_share": 0.85,
-    "on_time": 13,
+    "observed": 18,
+    "observed_share": 0.9,
+    "on_time": 14,
     "early": 0,
     "late": 4,
-    "on_time_share_of_observed": 0.7647,
-    "deviation_s_median": 202.5,
-    "deviations_s": [-60,-41,28,38,54,72,87,121,203,215,229,278,294,456,473,912,1044]
+    "on_time_share_of_observed": 0.7778,
+    "deviation_s_median": 161.9,
+    "deviations_s": [-60,-41,10,28,38,54,72,87,121,203,215,229,278,294,456,473,912,1044]
    },
    "178413": {
     "name": "Bayview P&R",
@@ -3120,7 +3120,7 @@
   "1155482": [8,8],
   "1155492": [6,4],
   "1155522": [8,8],
-  "1155523": [7,7],
+  "1155523": [8,8],
   "1155524": [8,8],
   "1155525": [8,8],
   "1155526": [7,7],
@@ -3310,7 +3310,7 @@
  "no_service_day": null,
  "passio_version": "passio-86edda6a8de1",
  "timepoints": "passio-86edda6a8de1__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.14.0",
+ "events_version": "events/0.15.0",
  "routes": {
   "7920": {
    "short_name": "2",
@@ -3453,7 +3453,7 @@
    }
   },
   "travel_times": {
-   "segments": 7862,
+   "segments": 7863,
    "negative": 4,
    "over_max_speed": 23,
    "across_skipped_stretch": 34,
@@ -3670,7 +3670,7 @@
   "consecutive_trip_pairs": 142,
   "block_disagreements": 1,
   "relays": 0,
-  "trips_with_borrowed_reports": 141
+  "trips_with_borrowed_reports": 140
  },
  "stale_trip_ids": {
   "trips_checked": 0,
