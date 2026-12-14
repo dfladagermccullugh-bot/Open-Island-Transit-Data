@@ -1,7 +1,7 @@
 {
  "service_date": "2026-12-05",
  "quality_version": "quality/0.13.0",
- "computed_at": "2026-12-11T01:05:07+00:00",
+ "computed_at": "2026-12-14T07:51:28+00:00",
  "scheduled_service": {
   "trips": 163,
   "trips_ended_before_collection": 0,
@@ -1754,7 +1754,7 @@
   }
  },
  "events": {
-  "events_version": "events/0.11.0",
+  "events_version": "events/0.12.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 1259,
@@ -1762,9 +1762,9 @@
     "coverage": 0.932486,
     "on_request_left_out": 13,
     "not_observed_by_reason": {
-     "gap": 40,
+     "gap": 36,
      "skipped": 5,
-     "not_reached": 17,
+     "not_reached": 21,
      "no_reports": 20,
      "past_when_first_seen": 0,
      "not_near": 3
@@ -1850,9 +1850,9 @@
     "coverage": 0.929899,
     "on_request_left_out": 13,
     "not_observed_by_reason": {
-     "gap": 86,
+     "gap": 78,
      "skipped": 81,
-     "not_reached": 41,
+     "not_reached": 49,
      "no_reports": 85,
      "past_when_first_seen": 0,
      "not_near": 25,
@@ -1936,11 +1936,11 @@
   },
   "shape_fit": {
    "position_reports": 20740,
-   "tracked_reports": 20369,
-   "off_shape": 339,
-   "off_shape_share": 0.016643,
-   "wrong_direction": 41,
-   "wrong_direction_share": 0.002013,
+   "tracked_reports": 20434,
+   "off_shape": 376,
+   "off_shape_share": 0.018401,
+   "wrong_direction": 43,
+   "wrong_direction_share": 0.002104,
    "threshold_m": 100,
    "trips_skipping_part_of_shape": 27,
    "skipped_km": 188.2,
@@ -1955,11 +1955,11 @@
    "by_route": {
     "6737": {
      "position_reports": 1145,
-     "tracked_reports": 1140,
-     "off_shape": 41,
-     "off_shape_share": 0.035965,
-     "wrong_direction": 6,
-     "wrong_direction_share": 0.005263
+     "tracked_reports": 1205,
+     "off_shape": 78,
+     "off_shape_share": 0.06473,
+     "wrong_direction": 7,
+     "wrong_direction_share": 0.005809
     },
     "6744": {
      "position_reports": 2505,
@@ -1990,8 +1990,8 @@
      "tracked_reports": 959,
      "off_shape": 14,
      "off_shape_share": 0.014599,
-     "wrong_direction": 1,
-     "wrong_direction_share": 0.001043
+     "wrong_direction": 2,
+     "wrong_direction_share": 0.002086
     },
     "7918": {
      "position_reports": 1946,
@@ -2068,12 +2068,12 @@
   },
   "between_trips": {
    "position_reports": 21865,
-   "in_trips": 20198,
-   "between_trips": 1667,
-   "between_trips_share": 0.076241,
-   "deadhead": 1667,
+   "in_trips": 20207,
+   "between_trips": 1658,
+   "between_trips_share": 0.075829,
+   "deadhead": 1658,
    "deadhead_by": {
-    "between_two_trips": 1392,
+    "between_two_trips": 1383,
     "to_or_from_the_depot": 275,
     "depot_area": 0
    },
@@ -2364,7 +2364,7 @@
    },
    "by_reason": {
     "gap": {
-     "kept_reporting": 30,
+     "kept_reporting": 26,
      "our_requests": 0,
      "feed_wide": 0,
      "rest_of_day": 0,
@@ -2373,7 +2373,7 @@
      "unmatched": 0
     },
     "not_reached": {
-     "kept_reporting": 13,
+     "kept_reporting": 17,
      "our_requests": 0,
      "feed_wide": 0,
      "rest_of_day": 2,
@@ -2906,7 +2906,7 @@
   "raw_sha256": "0cb57104b554b60328b8e18dd13f070124aea3d217cbb5d6ed8cce7c4fb52172",
   "vehicles_sha256": "12e8a1f34961d05a42785b141aefde56aacdd8c4aa11ecc0743a449afe13bd3b",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "ce9ff6c9b3b47cf56f9e058398f27c029beaaa0d7f248b813ee05864d6d817c1",
-  "code_sha": "bf18cbee249e51219be16eea449de84759d00265"
+  "stop_events_sha256": "ab59da4b15506257b842f3a22f204ba9607162332825d8f15402e6b4338cc939",
+  "code_sha": "2151c2e2f34e45208270cf9706cbb8cb3895a43b"
  }
 }

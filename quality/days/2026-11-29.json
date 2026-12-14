@@ -1,7 +1,7 @@
 {
  "service_date": "2026-11-29",
  "quality_version": "quality/0.13.0",
- "computed_at": "2026-12-11T01:05:55+00:00",
+ "computed_at": "2026-12-14T07:52:50+00:00",
  "scheduled_service": {
   "trips": 168,
   "trips_ended_before_collection": 0,
@@ -1793,7 +1793,7 @@
   }
  },
  "events": {
-  "events_version": "events/0.11.0",
+  "events_version": "events/0.12.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 1262,
@@ -1975,11 +1975,11 @@
   },
   "shape_fit": {
    "position_reports": 21157,
-   "tracked_reports": 20274,
-   "off_shape": 625,
-   "off_shape_share": 0.030828,
+   "tracked_reports": 20283,
+   "off_shape": 634,
+   "off_shape_share": 0.031258,
    "wrong_direction": 64,
-   "wrong_direction_share": 0.003157,
+   "wrong_direction_share": 0.003155,
    "threshold_m": 100,
    "trips_skipping_part_of_shape": 25,
    "skipped_km": 179.7,
@@ -1993,11 +1993,11 @@
    "by_route": {
     "6737": {
      "position_reports": 1272,
-     "tracked_reports": 1194,
-     "off_shape": 118,
-     "off_shape_share": 0.098827,
+     "tracked_reports": 1203,
+     "off_shape": 127,
+     "off_shape_share": 0.105569,
      "wrong_direction": 4,
-     "wrong_direction_share": 0.00335
+     "wrong_direction_share": 0.003325
     },
     "6744": {
      "position_reports": 2406,
@@ -2103,17 +2103,17 @@
   },
   "between_trips": {
    "position_reports": 21959,
-   "in_trips": 20055,
-   "between_trips": 1904,
-   "between_trips_share": 0.086707,
+   "in_trips": 20064,
+   "between_trips": 1895,
+   "between_trips_share": 0.086297,
    "deadhead": 1684,
    "deadhead_by": {
     "between_two_trips": 1233,
     "to_or_from_the_depot": 450,
     "depot_area": 1
    },
-   "unassigned": 220,
-   "unassigned_share": 0.010019,
+   "unassigned": 211,
+   "unassigned_share": 0.009609,
    "depot_area": [
     48.08,
     48.23,
@@ -2964,7 +2964,7 @@
   "raw_sha256": "b8a01fee56274006eab689a393058b3745cae7c47452bb885ee01986b64a0c92",
   "vehicles_sha256": "3de5817c8cce83b62861ca9b889138b8e9f9c94e29009e2ee08b798883b4473a",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "dd4d4a0fc259613d2b9d4e70c69184ba439d18f1cabf89e93cd165e0d25bfdf1",
-  "code_sha": "bf18cbee249e51219be16eea449de84759d00265"
+  "stop_events_sha256": "6a92b2074085f155b6cd1fa6e1cfaad377bfd26335800bf13125667c25aa6eac",
+  "code_sha": "2151c2e2f34e45208270cf9706cbb8cb3895a43b"
  }
 }

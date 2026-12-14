@@ -1,7 +1,7 @@
 {
  "service_date": "2026-11-22",
  "quality_version": "quality/0.13.0",
- "computed_at": "2026-12-11T01:06:39+00:00",
+ "computed_at": "2026-12-14T07:54:06+00:00",
  "scheduled_service": {
   "trips": 168,
   "trips_ended_before_collection": 0,
@@ -1790,7 +1790,7 @@
   }
  },
  "events": {
-  "events_version": "events/0.11.0",
+  "events_version": "events/0.12.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 1261,
@@ -1975,8 +1975,8 @@
    "tracked_reports": 19687,
    "off_shape": 640,
    "off_shape_share": 0.032509,
-   "wrong_direction": 72,
-   "wrong_direction_share": 0.003657,
+   "wrong_direction": 73,
+   "wrong_direction_share": 0.003708,
    "threshold_m": 100,
    "trips_skipping_part_of_shape": 30,
    "skipped_km": 192.7,
@@ -1993,8 +1993,8 @@
      "tracked_reports": 1478,
      "off_shape": 102,
      "off_shape_share": 0.069012,
-     "wrong_direction": 5,
-     "wrong_direction_share": 0.003383
+     "wrong_direction": 6,
+     "wrong_direction_share": 0.00406
     },
     "6744": {
      "position_reports": 2062,
@@ -2262,33 +2262,33 @@
      "n": 2046,
      "other_day": 14,
      "other_day_share": 0.006796,
-     "bias_s": 321.0,
-     "median_s": -42.3,
-     "mae_s": 548.7,
+     "bias_s": 320.1,
+     "median_s": -42.5,
+     "mae_s": 548.9,
      "median_abs_s": 152.2,
      "within_60s_share": 0.232649,
      "over_30min": 51,
      "over_30min_share": 0.024927,
      "quantiles_20_s": [
-      -586.4,
-      -380.7,
-      -280.1,
-      -225.9,
+      -586.9,
+      -381.8,
+      -280.3,
+      -226.2,
       -194.0,
-      -153.4,
-      -124.7,
-      -102.9,
-      -79.3,
+      -153.6,
+      -124.8,
+      -103.2,
+      -79.4,
       -55.1,
-      -31.8,
-      -12.3,
-      12.2,
-      45.9,
-      89.9,
-      147.8,
-      223.6,
-      339.9,
-      587.5,
+      -32.0,
+      -12.7,
+      12.0,
+      45.5,
+      89.1,
+      147.3,
+      222.1,
+      339.2,
+      585.2,
       1786.2
      ]
     },
@@ -3308,7 +3308,7 @@
   "raw_sha256": "8d7cce1c8240712d7b15c1cc2563a1032c8a1e10e3594e2001a0461b75239753",
   "vehicles_sha256": "8f5f0e4ba7e6478a0e27e53efaf2d56076c41f6cd7a9b57326671c81767f36ad",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "082c5e717263a2d68f1715fd647c3cf6c0f226eb60e356e9234bf70f6f1e8fbc",
-  "code_sha": "bf18cbee249e51219be16eea449de84759d00265"
+  "stop_events_sha256": "8045d9feab77f85cc3d54d64225289537133577afc6d6f3b2f275269b35aea27",
+  "code_sha": "2151c2e2f34e45208270cf9706cbb8cb3895a43b"
  }
 }

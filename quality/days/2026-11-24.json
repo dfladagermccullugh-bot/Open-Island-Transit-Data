@@ -1,7 +1,7 @@
 {
  "service_date": "2026-11-24",
  "quality_version": "quality/0.13.0",
- "computed_at": "2026-12-11T01:06:25+00:00",
+ "computed_at": "2026-12-14T07:53:40+00:00",
  "scheduled_service": {
   "trips": 341,
   "trips_ended_before_collection": 0,
@@ -3219,20 +3219,20 @@
   }
  },
  "events": {
-  "events_version": "events/0.11.0",
+  "events_version": "events/0.12.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 2669,
-    "observed": 2425,
-    "coverage": 0.90858,
+    "observed": 2438,
+    "coverage": 0.913451,
     "on_request_left_out": 56,
     "not_observed_by_reason": {
-     "gap": 98,
+     "gap": 83,
      "skipped": 14,
      "not_reached": 35,
      "no_reports": 73,
      "past_when_first_seen": 14,
-     "not_near": 10
+     "not_near": 12
     },
     "by_route": {
      "6737": {
@@ -3242,8 +3242,8 @@
      },
      "6743": {
       "scheduled": 165,
-      "observed": 101,
-      "coverage": 0.612121
+      "observed": 114,
+      "coverage": 0.690909
      },
      "6744": {
       "scheduled": 280,
@@ -3314,33 +3314,33 @@
     "by_position": {
      "first": {
       "scheduled": 326,
-      "observed": 280,
-      "coverage": 0.858896
+      "observed": 281,
+      "coverage": 0.861963
      },
      "middle": {
       "scheduled": 2004,
-      "observed": 1842,
-      "coverage": 0.919162
+      "observed": 1853,
+      "coverage": 0.924651
      },
      "last": {
       "scheduled": 339,
-      "observed": 303,
-      "coverage": 0.893805
+      "observed": 304,
+      "coverage": 0.896755
      }
     }
    },
    "all_stops": {
     "scheduled": 10337,
-    "observed": 9370,
-    "coverage": 0.906453,
+    "observed": 9393,
+    "coverage": 0.908678,
     "on_request_left_out": 56,
     "not_observed_by_reason": {
-     "gap": 354,
+     "gap": 328,
      "skipped": 215,
      "not_reached": 89,
      "no_reports": 170,
      "past_when_first_seen": 18,
-     "not_near": 120,
+     "not_near": 123,
      "unplaced": 1
     },
     "by_route": {
@@ -3351,8 +3351,8 @@
      },
      "6743": {
       "scheduled": 286,
-      "observed": 181,
-      "coverage": 0.632867
+      "observed": 204,
+      "coverage": 0.713287
      },
      "6744": {
       "scheduled": 616,
@@ -3423,29 +3423,29 @@
     "by_position": {
      "first": {
       "scheduled": 341,
-      "observed": 293,
-      "coverage": 0.859238
+      "observed": 294,
+      "coverage": 0.86217
      },
      "middle": {
       "scheduled": 9655,
-      "observed": 8773,
-      "coverage": 0.908648
+      "observed": 8794,
+      "coverage": 0.910823
      },
      "last": {
       "scheduled": 341,
-      "observed": 304,
-      "coverage": 0.891496
+      "observed": 305,
+      "coverage": 0.894428
      }
     }
    }
   },
   "shape_fit": {
    "position_reports": 43716,
-   "tracked_reports": 43073,
-   "off_shape": 1941,
-   "off_shape_share": 0.045063,
-   "wrong_direction": 165,
-   "wrong_direction_share": 0.003831,
+   "tracked_reports": 43160,
+   "off_shape": 1945,
+   "off_shape_share": 0.045065,
+   "wrong_direction": 167,
+   "wrong_direction_share": 0.003869,
    "threshold_m": 100,
    "trips_skipping_part_of_shape": 71,
    "skipped_km": 715.3,
@@ -3467,16 +3467,16 @@
      "tracked_reports": 2345,
      "off_shape": 173,
      "off_shape_share": 0.073774,
-     "wrong_direction": 8,
-     "wrong_direction_share": 0.003412
+     "wrong_direction": 10,
+     "wrong_direction_share": 0.004264
     },
     "6743": {
      "position_reports": 976,
-     "tracked_reports": 907,
-     "off_shape": 48,
-     "off_shape_share": 0.052922,
+     "tracked_reports": 984,
+     "off_shape": 52,
+     "off_shape_share": 0.052846,
      "wrong_direction": 11,
-     "wrong_direction_share": 0.012128
+     "wrong_direction_share": 0.011179
     },
     "6744": {
      "position_reports": 2739,
@@ -3523,8 +3523,8 @@
      "tracked_reports": 2745,
      "off_shape": 44,
      "off_shape_share": 0.016029,
-     "wrong_direction": 15,
-     "wrong_direction_share": 0.005464
+     "wrong_direction": 16,
+     "wrong_direction_share": 0.005829
     },
     "7919": {
      "position_reports": 2630,
@@ -3544,11 +3544,11 @@
     },
     "7922": {
      "position_reports": 6124,
-     "tracked_reports": 6060,
+     "tracked_reports": 6070,
      "off_shape": 353,
-     "off_shape_share": 0.058251,
-     "wrong_direction": 21,
-     "wrong_direction_share": 0.003465
+     "off_shape_share": 0.058155,
+     "wrong_direction": 20,
+     "wrong_direction_share": 0.003295
     },
     "7923": {
      "position_reports": 988,
@@ -3604,12 +3604,12 @@
   },
   "between_trips": {
    "position_reports": 46221,
-   "in_trips": 42212,
-   "between_trips": 4009,
-   "between_trips_share": 0.086735,
-   "deadhead": 4009,
+   "in_trips": 42289,
+   "between_trips": 3932,
+   "between_trips_share": 0.08507,
+   "deadhead": 3932,
    "deadhead_by": {
-    "between_two_trips": 2637,
+    "between_two_trips": 2560,
     "to_or_from_the_depot": 1234,
     "depot_area": 138
    },
@@ -3623,211 +3623,211 @@
    ]
   },
   "prediction_error": {
-   "observed_events_with_predictions": 8138,
+   "observed_events_with_predictions": 8161,
    "definition": "predicted minus inferred time; arrival, or departure at a trip's first stop",
    "by_horizon_min": {
     "1": {
-     "n": 5749,
+     "n": 5770,
      "other_day": 112,
-     "other_day_share": 0.019109,
-     "bias_s": 454.8,
-     "median_s": -6.8,
-     "mae_s": 516.4,
-     "median_abs_s": 74.7,
-     "within_60s_share": 0.416072,
+     "other_day_share": 0.019041,
+     "bias_s": 453.1,
+     "median_s": -7.3,
+     "mae_s": 514.7,
+     "median_abs_s": 74.6,
+     "within_60s_share": 0.417331,
      "over_30min": 105,
-     "over_30min_share": 0.018264,
+     "over_30min_share": 0.018198,
      "quantiles_20_s": [
-      -125.2,
-      -97.4,
-      -80.1,
+      -125.0,
+      -97.3,
+      -79.9,
       -68.6,
-      -58.7,
+      -58.6,
       -50.2,
-      -40.6,
-      -31.7,
-      -22.5,
-      -13.2,
-      -0.2,
-      19.4,
-      50.5,
-      104.0,
-      163.4,
-      236.1,
-      313.3,
-      406.0,
-      499.5,
-      1060.4
+      -40.8,
+      -31.8,
+      -22.8,
+      -13.3,
+      -0.6,
+      19.0,
+      49.8,
+      103.7,
+      162.4,
+      234.7,
+      312.5,
+      405.6,
+      499.4,
+      1056.5
      ]
     },
     "2": {
-     "n": 5749,
+     "n": 5770,
      "other_day": 113,
-     "other_day_share": 0.019277,
-     "bias_s": 495.2,
-     "median_s": -21.4,
-     "mae_s": 584.9,
-     "median_abs_s": 97.1,
-     "within_60s_share": 0.297791,
+     "other_day_share": 0.019208,
+     "bias_s": 493.0,
+     "median_s": -22.1,
+     "mae_s": 583.2,
+     "median_abs_s": 96.9,
+     "within_60s_share": 0.298267,
      "over_30min": 121,
-     "over_30min_share": 0.021047,
+     "over_30min_share": 0.020971,
      "quantiles_20_s": [
       -170.2,
-      -131.7,
-      -112.1,
-      -97.1,
-      -84.0,
+      -131.4,
+      -112.0,
+      -97.0,
+      -83.9,
       -73.9,
-      -63.6,
-      -53.8,
-      -42.3,
-      -29.1,
-      -13.1,
-      9.1,
-      44.1,
-      96.4,
-      147.5,
-      223.4,
-      308.1,
-      396.3,
-      493.7,
-      1281.3
+      -63.8,
+      -54.0,
+      -42.8,
+      -29.5,
+      -13.8,
+      8.3,
+      43.4,
+      95.5,
+      146.1,
+      222.5,
+      307.1,
+      395.3,
+      493.6,
+      1262.3
      ]
     },
     "5": {
-     "n": 5517,
+     "n": 5540,
      "other_day": 90,
-     "other_day_share": 0.016051,
-     "bias_s": 371.9,
-     "median_s": -59.5,
-     "mae_s": 543.6,
-     "median_abs_s": 147.4,
-     "within_60s_share": 0.19159,
+     "other_day_share": 0.015986,
+     "bias_s": 370.0,
+     "median_s": -59.7,
+     "mae_s": 541.7,
+     "median_abs_s": 146.9,
+     "within_60s_share": 0.192058,
      "over_30min": 117,
-     "over_30min_share": 0.021207,
+     "over_30min_share": 0.021119,
      "quantiles_20_s": [
       -291.6,
-      -227.9,
-      -197.6,
-      -175.8,
-      -158.5,
-      -143.1,
+      -227.8,
+      -197.5,
+      -175.6,
+      -158.3,
+      -142.9,
       -125.9,
       -109.2,
-      -92.6,
-      -71.1,
-      -48.2,
-      -23.7,
-      6.0,
-      45.4,
-      100.9,
-      161.8,
-      233.9,
-      319.2,
-      427.9,
-      1362.5
+      -92.8,
+      -71.4,
+      -49.0,
+      -24.0,
+      5.5,
+      44.6,
+      99.4,
+      160.7,
+      232.9,
+      318.3,
+      426.7,
+      1353.3
      ]
     },
     "10": {
-     "n": 5011,
+     "n": 5034,
      "other_day": 49,
-     "other_day_share": 0.009684,
-     "bias_s": 268.4,
-     "median_s": -97.8,
-     "mae_s": 542.3,
-     "median_abs_s": 184.1,
-     "within_60s_share": 0.170625,
+     "other_day_share": 0.00964,
+     "bias_s": 266.7,
+     "median_s": -97.9,
+     "mae_s": 540.3,
+     "median_abs_s": 182.7,
+     "within_60s_share": 0.171236,
      "over_30min": 126,
-     "over_30min_share": 0.025145,
+     "over_30min_share": 0.02503,
      "quantiles_20_s": [
-      -471.2,
+      -471.5,
       -362.7,
-      -321.0,
-      -282.9,
-      -246.4,
-      -214.2,
-      -184.8,
-      -158.6,
-      -133.4,
-      -109.5,
-      -85.1,
-      -61.6,
-      -35.5,
-      -4.4,
-      35.7,
-      101.2,
-      181.6,
-      282.5,
-      481.7,
-      1798.7
+      -320.5,
+      -282.6,
+      -245.8,
+      -213.6,
+      -184.0,
+      -158.2,
+      -133.0,
+      -109.2,
+      -85.4,
+      -61.8,
+      -36.3,
+      -5.1,
+      34.2,
+      99.9,
+      180.2,
+      280.7,
+      479.8,
+      1788.2
      ]
     },
     "15": {
-     "n": 4253,
+     "n": 4276,
      "other_day": 49,
-     "other_day_share": 0.01139,
-     "bias_s": 279.2,
-     "median_s": -117.2,
-     "mae_s": 618.2,
-     "median_abs_s": 212.7,
-     "within_60s_share": 0.143663,
+     "other_day_share": 0.011329,
+     "bias_s": 277.2,
+     "median_s": -117.0,
+     "mae_s": 615.4,
+     "median_abs_s": 211.2,
+     "within_60s_share": 0.144528,
      "over_30min": 143,
-     "over_30min_share": 0.033623,
+     "over_30min_share": 0.033442,
      "quantiles_20_s": [
-      -596.2,
-      -470.4,
-      -408.6,
-      -352.1,
-      -300.2,
-      -254.3,
-      -218.0,
-      -185.2,
-      -158.9,
-      -131.5,
+      -596.9,
+      -469.9,
+      -407.9,
+      -351.1,
+      -298.8,
+      -253.4,
+      -217.0,
+      -184.7,
+      -157.7,
+      -131.2,
       -103.5,
-      -71.1,
-      -36.8,
-      -1.3,
-      47.8,
-      127.3,
-      199.2,
-      320.5,
-      549.4,
-      2688.3
+      -71.2,
+      -37.4,
+      -2.2,
+      46.0,
+      125.9,
+      197.1,
+      315.3,
+      545.6,
+      2679.0
      ]
     },
     "30": {
-     "n": 2661,
+     "n": 2676,
      "other_day": 24,
-     "other_day_share": 0.008939,
-     "bias_s": 236.8,
-     "median_s": -124.8,
-     "mae_s": 627.5,
-     "median_abs_s": 216.0,
-     "within_60s_share": 0.139045,
+     "other_day_share": 0.008889,
+     "bias_s": 234.5,
+     "median_s": -124.9,
+     "mae_s": 625.1,
+     "median_abs_s": 215.0,
+     "within_60s_share": 0.138266,
      "over_30min": 155,
-     "over_30min_share": 0.058249,
+     "over_30min_share": 0.057922,
      "quantiles_20_s": [
-      -780.5,
+      -782.6,
       -554.7,
-      -432.8,
-      -368.1,
-      -313.4,
-      -259.9,
-      -220.7,
-      -189.2,
-      -164.6,
-      -136.1,
-      -109.1,
-      -75.4,
-      -35.3,
-      -0.6,
-      48.1,
-      124.3,
-      202.9,
-      321.3,
-      686.2,
-      3455.5
+      -432.5,
+      -368.0,
+      -312.7,
+      -259.4,
+      -220.1,
+      -188.5,
+      -163.9,
+      -135.4,
+      -109.9,
+      -76.6,
+      -36.8,
+      -1.4,
+      47.2,
+      122.6,
+      201.7,
+      317.1,
+      678.9,
+      3452.4
      ]
     }
    }
@@ -3872,13 +3872,13 @@
    ]
   },
   "quiet": {
-   "departures": 133,
+   "departures": 118,
    "by_class": {
     "kept_reporting": 73,
     "our_requests": 0,
     "feed_wide": 0,
     "rest_of_day": 10,
-    "layover": 48,
+    "layover": 33,
     "along_route": 2,
     "unmatched": 0
    },
@@ -3888,7 +3888,7 @@
      "our_requests": 0,
      "feed_wide": 0,
      "rest_of_day": 0,
-     "layover": 47,
+     "layover": 32,
      "along_route": 2,
      "unmatched": 0
     },
@@ -3916,19 +3916,19 @@
     "9404": 1
    },
    "spells": {
-    "count": 34,
+    "count": 33,
     "by_class": {
      "kept_reporting": 0,
      "our_requests": 0,
      "feed_wide": 0,
      "rest_of_day": 6,
-     "layover": 26,
+     "layover": 25,
      "along_route": 2,
      "unmatched": 0
     },
-    "quiet_s_median": 889.0,
+    "quiet_s_median": 845.0,
     "first_seen_age_s_median": 7.0,
-    "last_seen_age_s_median": 107.5,
+    "last_seen_age_s_median": 107.4,
     "columns": [
      "vehicle_key",
      "quiet_from",
@@ -4035,33 +4035,6 @@
        "7914"
       ],
       1
-     ],
-     [
-      "17470",
-      "2026-11-24T06:54:00-08:00",
-      "2026-11-24T07:15:23-08:00",
-      1283.0,
-      6,
-      "layover",
-      48.287582,
-      -122.64843,
-      0.0,
-      "178398",
-      "Harbor Station Transfer Center Bayshore Dr",
-      42.8,
-      true,
-      48.287502,
-      -122.648796,
-      28.5,
-      7.1,
-      107.6,
-      19,
-      18,
-      21.1,
-      [
-       "6743"
-      ],
-      15
      ],
      [
       "17433",
@@ -4973,7 +4946,7 @@
   "raw_sha256": "bb0b7db85e3b39b36ec4f8b7e9e84c14d0406889b8b29d3e4d3de3ea6e4cf383",
   "vehicles_sha256": "3c5bab378ff2c73da73731668ee54436f40f8b0d3b3cce44240ff5d785490f4e",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "ff26e4406c47cb97124aa54ac25d38cbdc677585522492499014478575210b58",
-  "code_sha": "bf18cbee249e51219be16eea449de84759d00265"
+  "stop_events_sha256": "08df5385d622bac9224a1354425303d647aec795d07d9b3be6a0883c26394ead",
+  "code_sha": "2151c2e2f34e45208270cf9706cbb8cb3895a43b"
  }
 }

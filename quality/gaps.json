@@ -304,28 +304,28 @@
    "2026-12-11",
    "2026-12-12"
   ],
-  "departures": 2729,
+  "departures": 2338,
   "by_class": {
-   "kept_reporting": 1447,
+   "kept_reporting": 1468,
    "our_requests": 0,
    "feed_wide": 2,
    "rest_of_day": 247,
-   "layover": 876,
+   "layover": 464,
    "along_route": 157,
    "unmatched": 0
   },
   "by_reason": {
    "gap": {
-    "kept_reporting": 839,
+    "kept_reporting": 843,
     "our_requests": 0,
     "feed_wide": 0,
     "rest_of_day": 0,
-    "layover": 829,
+    "layover": 417,
     "along_route": 82,
     "unmatched": 0
    },
    "not_reached": {
-    "kept_reporting": 608,
+    "kept_reporting": 625,
     "our_requests": 0,
     "feed_wide": 2,
     "rest_of_day": 247,
@@ -335,9 +335,9 @@
    }
   },
   "kept_reporting_by_route": {
-   "6737": 442,
+   "6737": 454,
    "7914": 412,
-   "6743": 140,
+   "6743": 149,
    "7923": 96,
    "7922": 88,
    "7920": 65,
@@ -350,19 +350,19 @@
    "7919": 4,
    "7924": 3
   },
-  "spells": 612,
+  "spells": 586,
   "spells_by_class": {
    "kept_reporting": 0,
    "our_requests": 0,
    "feed_wide": 2,
    "rest_of_day": 116,
-   "layover": 386,
+   "layover": 360,
    "along_route": 108,
    "unmatched": 0
   },
-  "quiet_s_median": 753.0,
-  "first_seen_age_s_median": 8.6,
-  "last_seen_age_s_median": 108.8,
+  "quiet_s_median": 728.0,
+  "first_seen_age_s_median": 8.1,
+  "last_seen_age_s_median": 108.5,
   "all_reports_first_seen_age_s_median_of_days": 4.0,
   "places": [
    {
@@ -370,19 +370,19 @@
     "stop_ids": [
      "178398"
     ],
-    "spells": 269,
-    "departures": 754,
+    "spells": 241,
+    "departures": 349,
     "buses": 34,
     "days": 23,
     "by_class": {
      "rest_of_day": 7,
-     "layover": 262
+     "layover": 234
     },
     "by_hour_band": {
-     "early": 19,
-     "morning": 44,
-     "midday": 109,
-     "afternoon": 60,
+     "early": 15,
+     "morning": 38,
+     "midday": 93,
+     "afternoon": 58,
      "evening": 37
     },
     "route_ids": [
@@ -395,8 +395,8 @@
      "9431",
      "9432"
     ],
-    "quiet_s_median": 825.5,
-    "moved_m_median": 289.4,
+    "quiet_s_median": 813.5,
+    "moved_m_median": 295.4,
     "pattern": "layover"
    },
    {
@@ -404,61 +404,29 @@
     "stop_ids": [
      "178409"
     ],
-    "spells": 88,
-    "departures": 115,
-    "buses": 25,
+    "spells": 93,
+    "departures": 120,
+    "buses": 26,
     "days": 22,
     "by_class": {
      "rest_of_day": 4,
-     "layover": 80,
+     "layover": 85,
      "along_route": 4
     },
     "by_hour_band": {
-     "early": 5,
-     "morning": 6,
-     "midday": 33,
+     "early": 6,
+     "morning": 8,
+     "midday": 34,
      "afternoon": 20,
-     "evening": 24
+     "evening": 25
     },
     "route_ids": [
      "7922",
      "7923",
      "9404"
     ],
-    "quiet_s_median": 555.0,
-    "moved_m_median": 395.9,
-    "pattern": "layover"
-   },
-   {
-    "stop_name": "Terry's Corner",
-    "stop_ids": [
-     "178376"
-    ],
-    "spells": 47,
-    "departures": 66,
-    "buses": 9,
-    "days": 19,
-    "by_class": {
-     "rest_of_day": 3,
-     "layover": 32,
-     "along_route": 12
-    },
-    "by_hour_band": {
-     "early": 7,
-     "morning": 10,
-     "midday": 24,
-     "afternoon": 4,
-     "evening": 2
-    },
-    "route_ids": [
-     "6737",
-     "7913",
-     "7914",
-     "7915",
-     "7916"
-    ],
-    "quiet_s_median": 783.0,
-    "moved_m_median": 224.6,
+    "quiet_s_median": 585.0,
+    "moved_m_median": 394.2,
     "pattern": "layover"
    },
    {
@@ -487,6 +455,38 @@
     "quiet_s_median": null,
     "moved_m_median": null,
     "pattern": "rest_of_day"
+   },
+   {
+    "stop_name": "Terry's Corner",
+    "stop_ids": [
+     "178376"
+    ],
+    "spells": 44,
+    "departures": 54,
+    "buses": 9,
+    "days": 18,
+    "by_class": {
+     "rest_of_day": 3,
+     "layover": 29,
+     "along_route": 12
+    },
+    "by_hour_band": {
+     "early": 7,
+     "morning": 10,
+     "midday": 21,
+     "afternoon": 4,
+     "evening": 2
+    },
+    "route_ids": [
+     "6737",
+     "7913",
+     "7914",
+     "7915",
+     "7916"
+    ],
+    "quiet_s_median": 729.0,
+    "moved_m_median": 241.3,
+    "pattern": "layover"
    },
    {
     "stop_name": "Main St at Maple Ridge",
@@ -2648,8 +2648,8 @@
    }
   ],
   "metres": {
-   "driven": 1510973.4,
-   "varies": 112844.6,
+   "driven": 1525373.4,
+   "varies": 98444.6,
    "not_driven": 66600.0,
    "out_of_order": 200.0,
    "other_way": 1600.0,
