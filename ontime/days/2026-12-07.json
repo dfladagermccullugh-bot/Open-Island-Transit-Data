@@ -6,13 +6,13 @@
   "timepoints": "stops printed in Island Transit's timetables"
  },
  "scheduled": 2668,
- "observed": 2494,
- "observed_share": 0.9348,
- "on_time": 1913,
+ "observed": 2508,
+ "observed_share": 0.94,
+ "on_time": 1927,
  "early": 24,
  "late": 557,
- "on_time_share_of_observed": 0.767,
- "deviation_s_median": 151.3,
+ "on_time_share_of_observed": 0.7683,
+ "deviation_s_median": 151.2,
  "last_stop_early_arrivals": 92,
  "canceled": {
   "trip_ids": [],
@@ -39,13 +39,13 @@
   },
   "6743": {
    "scheduled": 165,
-   "observed": 148,
-   "observed_share": 0.897,
-   "on_time": 119,
+   "observed": 162,
+   "observed_share": 0.9818,
+   "on_time": 133,
    "early": 0,
    "late": 29,
-   "on_time_share_of_observed": 0.8041,
-   "deviation_s_median": 201.0
+   "on_time_share_of_observed": 0.821,
+   "deviation_s_median": 194.0
   },
   "6744": {
    "scheduled": 280,
@@ -302,14 +302,14 @@
   },
   "14": {
    "scheduled": 184,
-   "observed": 161,
-   "observed_share": 0.875,
-   "on_time": 113,
+   "observed": 175,
+   "observed_share": 0.9511,
+   "on_time": 127,
    "early": 0,
    "late": 48,
-   "on_time_share_of_observed": 0.7019,
-   "deviation_s_median": 198.5,
-   "deviations_s": [-273,-181,-144,-78,-75,-37,-18,2,12,13,16,16,21,28,30,32,34,39,41,48,48,50,52,54,66,67,70,70,71,76,77,78,80,85,87,88,89,91,92,96,97,98,98,103,109,119,120,122,123,124,124,128,135,142,142,143,145,145,146,152,161,163,164,164,166,167,169,170,171,173,174,174,174,179,180,180,185,189,191,192,198,199,203,204,205,207,210,212,215,219,225,231,233,238,242,244,246,249,250,256,256,259,260,261,264,274,275,282,287,287,295,296,300,300,307,308,315,315,320,321,329,341,341,357,358,359,365,368,373,377,381,395,399,411,415,419,425,430,439,457,460,461,479,480,489,495,509,532,556,569,574,578,585,600,602,618,758,1048,1080,1112,1722]
+   "on_time_share_of_observed": 0.7257,
+   "deviation_s_median": 189.3,
+   "deviations_s": [-273,-181,-144,-78,-75,-37,-22,-18,2,12,13,16,16,21,28,30,32,34,39,41,48,48,50,52,54,58,66,67,70,70,71,76,77,78,80,85,87,87,88,89,91,91,92,96,97,98,98,103,103,109,119,120,122,123,124,124,128,135,137,141,141,142,142,143,145,145,146,152,157,161,163,164,164,166,167,169,170,171,173,174,174,174,179,180,180,184,185,189,191,191,192,198,199,203,204,205,207,210,212,215,219,225,225,231,233,238,242,244,246,249,250,256,256,257,259,260,261,264,267,274,275,282,287,287,295,296,300,300,307,308,315,315,320,321,329,341,341,357,358,359,365,368,373,377,381,395,399,411,415,419,425,430,439,457,460,461,479,480,489,495,509,532,556,569,574,578,585,600,602,618,758,1048,1080,1112,1722]
   },
   "15": {
    "scheduled": 175,
@@ -391,48 +391,48 @@
   },
   "middle": {
    "scheduled": 2003,
-   "observed": 1883,
-   "observed_share": 0.9401,
-   "on_time": 1396,
+   "observed": 1896,
+   "observed_share": 0.9466,
+   "on_time": 1409,
    "early": 20,
    "late": 467,
-   "on_time_share_of_observed": 0.7414,
-   "deviation_s_median": 180.5
+   "on_time_share_of_observed": 0.7431,
+   "deviation_s_median": 180.3
   },
   "last": {
    "scheduled": 339,
-   "observed": 308,
-   "observed_share": 0.9086,
-   "on_time": 244,
+   "observed": 309,
+   "observed_share": 0.9115,
+   "on_time": 245,
    "early": 0,
    "late": 64,
-   "on_time_share_of_observed": 0.7922,
-   "deviation_s_median": 81.2
+   "on_time_share_of_observed": 0.7929,
+   "deviation_s_median": 78.2
   }
  },
  "untimed": {
-  "departures": 174,
+  "departures": 160,
   "by_reason": {
    "gap": 52,
    "skipped": 13,
-   "not_reached": 50,
+   "not_reached": 35,
    "no_reports": 47,
-   "past_when_first_seen": 11,
+   "past_when_first_seen": 12,
    "not_near": 1
   },
   "by_position": {
    "first": {
     "gap": 7,
     "skipped": 0,
-    "not_reached": 2,
+    "not_reached": 1,
     "no_reports": 9,
-    "past_when_first_seen": 5,
+    "past_when_first_seen": 6,
     "not_near": 0
    },
    "middle": {
     "gap": 44,
     "skipped": 13,
-    "not_reached": 28,
+    "not_reached": 15,
     "no_reports": 28,
     "past_when_first_seen": 6,
     "not_near": 1
@@ -440,7 +440,7 @@
    "last": {
     "gap": 1,
     "skipped": 0,
-    "not_reached": 20,
+    "not_reached": 19,
     "no_reports": 10,
     "past_when_first_seen": 0,
     "not_near": 0
@@ -530,9 +530,9 @@
    "14": {
     "gap": 2,
     "skipped": 2,
-    "not_reached": 15,
+    "not_reached": 0,
     "no_reports": 4,
-    "past_when_first_seen": 0,
+    "past_when_first_seen": 1,
     "not_near": 0
    },
    "15": {
@@ -605,8 +605,8 @@
   "6743|afternoon|last": [3,2,2],
   "6743|afternoon|middle": [39,39,26],
   "6743|midday|first": [6,5,5],
-  "6743|midday|last": [6,5,5],
-  "6743|midday|middle": [78,65,50],
+  "6743|midday|last": [6,6,6],
+  "6743|midday|middle": [78,78,63],
   "6743|morning|first": [2,2,2],
   "6743|morning|last": [2,2,2],
   "6743|morning|middle": [26,26,25],
@@ -2352,8 +2352,8 @@
   },
   "1155606": {
    "6743|midday|first": [1,0,0],
-   "6743|midday|last": [1,0,0],
-   "6743|midday|middle": [13,0,0]
+   "6743|midday|last": [1,1,1],
+   "6743|midday|middle": [13,13,13]
   },
   "1155607": {
    "6743|afternoon|first": [1,0,0],
@@ -2643,196 +2643,196 @@
     "stop_sequence_median": 16,
     "position": "middle",
     "scheduled": 11,
-    "observed": 10,
-    "observed_share": 0.9091,
-    "on_time": 3,
+    "observed": 11,
+    "observed_share": 1.0,
+    "on_time": 4,
     "early": 0,
     "late": 7,
-    "on_time_share_of_observed": 0.3,
-    "deviation_s_median": 317.3,
-    "deviations_s": [240,262,275,314,314,320,333,344,387,443]
+    "on_time_share_of_observed": 0.3636,
+    "deviation_s_median": 314.3,
+    "deviations_s": [240,262,267,275,314,314,320,333,344,387,443]
    },
    "178159": {
     "name": "Barrington Dr at Walmart",
     "stop_sequence_median": 19,
     "position": "middle",
     "scheduled": 11,
-    "observed": 10,
-    "observed_share": 0.9091,
-    "on_time": 8,
+    "observed": 11,
+    "observed_share": 1.0,
+    "on_time": 9,
     "early": 0,
     "late": 2,
-    "on_time_share_of_observed": 0.8,
-    "deviation_s_median": 245.3,
-    "deviations_s": [150,187,189,210,240,251,263,265,326,368]
+    "on_time_share_of_observed": 0.8182,
+    "deviation_s_median": 239.9,
+    "deviations_s": [150,187,189,191,210,240,251,263,265,326,368]
    },
    "178196": {
     "name": "Walmart at Erie St",
     "stop_sequence_median": 22,
     "position": "middle",
     "scheduled": 11,
-    "observed": 10,
-    "observed_share": 0.9091,
-    "on_time": 8,
+    "observed": 11,
+    "observed_share": 1.0,
+    "on_time": 9,
     "early": 0,
     "late": 2,
-    "on_time_share_of_observed": 0.8,
-    "deviation_s_median": 219.4,
-    "deviations_s": [70,167,172,173,189,250,272,287,348,382]
+    "on_time_share_of_observed": 0.8182,
+    "deviation_s_median": 188.9,
+    "deviations_s": [70,137,167,172,173,189,250,272,287,348,382]
    },
    "178241": {
     "name": "Barrington Dr at Post Office",
     "stop_sequence_median": 23,
     "position": "middle",
     "scheduled": 11,
-    "observed": 10,
-    "observed_share": 0.9091,
-    "on_time": 9,
+    "observed": 11,
+    "observed_share": 1.0,
+    "on_time": 10,
     "early": 0,
     "late": 1,
-    "on_time_share_of_observed": 0.9,
-    "deviation_s_median": 175.6,
-    "deviations_s": [38,135,156,168,170,181,273,273,294,391]
+    "on_time_share_of_observed": 0.9091,
+    "deviation_s_median": 170.3,
+    "deviations_s": [38,87,135,156,168,170,181,273,273,294,391]
    },
    "178310": {
     "name": "Fort Nugent at Stremler Dr",
     "stop_sequence_median": 8,
     "position": "middle",
     "scheduled": 11,
-    "observed": 10,
-    "observed_share": 0.9091,
-    "on_time": 10,
+    "observed": 11,
+    "observed_share": 1.0,
+    "on_time": 11,
     "early": 0,
     "late": 0,
     "on_time_share_of_observed": 1.0,
-    "deviation_s_median": 180.0,
-    "deviations_s": [135,136,147,148,174,186,195,211,232,283]
+    "deviation_s_median": 173.6,
+    "deviations_s": [135,136,141,147,148,174,186,195,211,232,283]
    },
    "178323": {
     "name": "Walmart at Erie St",
     "stop_sequence_median": 4,
     "position": "middle",
     "scheduled": 11,
-    "observed": 10,
-    "observed_share": 0.9091,
-    "on_time": 10,
+    "observed": 11,
+    "observed_share": 1.0,
+    "on_time": 11,
     "early": 0,
     "late": 0,
     "on_time_share_of_observed": 1.0,
-    "deviation_s_median": 102.0,
-    "deviations_s": [52,59,68,82,92,112,115,118,134,171]
+    "deviation_s_median": 91.9,
+    "deviations_s": [52,59,68,82,91,92,112,115,118,134,171]
    },
    "178398": {
     "name": "Harbor Station Transfer Center Bayshore Dr",
     "stop_sequence_median": 26,
     "position": "middle",
     "scheduled": 22,
-    "observed": 18,
-    "observed_share": 0.8182,
-    "on_time": 18,
+    "observed": 19,
+    "observed_share": 0.8636,
+    "on_time": 19,
     "early": 0,
     "late": 0,
     "on_time_share_of_observed": 1.0,
-    "deviation_s_median": 41.2,
-    "deviations_s": [-106,13,19,20,24,25,26,33,38,45,51,53,61,63,83,171,179,200]
+    "deviation_s_median": 37.8,
+    "deviations_s": [-106,-22,13,19,20,24,25,26,33,38,45,51,53,61,63,83,171,179,200]
    },
    "178489": {
     "name": "SW 24th Ave at Ridgeway Dr",
     "stop_sequence_median": 6,
     "position": "middle",
     "scheduled": 11,
-    "observed": 10,
-    "observed_share": 0.9091,
-    "on_time": 10,
+    "observed": 11,
+    "observed_share": 1.0,
+    "on_time": 11,
     "early": 0,
     "late": 0,
     "on_time_share_of_observed": 1.0,
-    "deviation_s_median": 89.7,
-    "deviations_s": [28,37,67,73,84,96,100,110,114,202]
+    "deviation_s_median": 83.7,
+    "deviations_s": [28,37,58,67,73,84,96,100,110,114,202]
    },
    "178490": {
     "name": "Swantown Rd at Fairway Ln",
     "stop_sequence_median": 11,
     "position": "middle",
     "scheduled": 11,
-    "observed": 10,
-    "observed_share": 0.9091,
-    "on_time": 9,
+    "observed": 11,
+    "observed_share": 1.0,
+    "on_time": 10,
     "early": 0,
     "late": 1,
-    "on_time_share_of_observed": 0.9,
-    "deviation_s_median": 225.3,
-    "deviations_s": [151,184,193,214,216,235,243,249,272,322]
+    "on_time_share_of_observed": 0.9091,
+    "deviation_s_median": 215.9,
+    "deviations_s": [151,157,184,193,214,216,235,243,249,272,322]
    },
    "178491": {
     "name": "Monticello Way at Orchard Loop",
     "stop_sequence_median": 13,
     "position": "middle",
     "scheduled": 11,
-    "observed": 10,
-    "observed_share": 0.9091,
-    "on_time": 9,
+    "observed": 11,
+    "observed_share": 1.0,
+    "on_time": 10,
     "early": 0,
     "late": 1,
-    "on_time_share_of_observed": 0.9,
-    "deviation_s_median": 208.9,
-    "deviations_s": [136,168,177,199,200,217,229,231,256,310]
+    "on_time_share_of_observed": 0.9091,
+    "deviation_s_median": 200.4,
+    "deviations_s": [136,141,168,177,199,200,217,229,231,256,310]
    },
    "178492": {
     "name": "NW Crosby Rd at NW Scenic Vista St",
     "stop_sequence_median": 15,
     "position": "middle",
     "scheduled": 11,
-    "observed": 10,
-    "observed_share": 0.9091,
-    "on_time": 6,
+    "observed": 11,
+    "observed_share": 1.0,
+    "on_time": 7,
     "early": 0,
     "late": 4,
-    "on_time_share_of_observed": 0.6,
-    "deviation_s_median": 293.2,
-    "deviations_s": [220,247,255,282,293,294,307,319,357,421]
+    "on_time_share_of_observed": 0.6364,
+    "deviation_s_median": 292.8,
+    "deviations_s": [220,225,247,255,282,293,294,307,319,357,421]
    },
    "178493": {
     "name": "SW Barrington Dr at Kaleeton Loop",
     "stop_sequence_median": 18,
     "position": "middle",
     "scheduled": 11,
-    "observed": 10,
-    "observed_share": 0.9091,
-    "on_time": 6,
+    "observed": 11,
+    "observed_share": 1.0,
+    "on_time": 7,
     "early": 0,
     "late": 4,
-    "on_time_share_of_observed": 0.6,
-    "deviation_s_median": 292.1,
-    "deviations_s": [220,241,255,279,284,300,307,324,385,429]
+    "on_time_share_of_observed": 0.6364,
+    "deviation_s_median": 284.5,
+    "deviations_s": [220,241,255,257,279,284,300,307,324,385,429]
    },
    "178494": {
     "name": "Bayshore Dr at Grocery Outlet",
     "stop_sequence_median": 21,
     "position": "middle",
     "scheduled": 11,
-    "observed": 10,
-    "observed_share": 0.9091,
-    "on_time": 7,
+    "observed": 11,
+    "observed_share": 1.0,
+    "on_time": 8,
     "early": 0,
     "late": 3,
-    "on_time_share_of_observed": 0.7,
-    "deviation_s_median": 258.7,
-    "deviations_s": [133,192,202,212,239,279,298,322,410,421]
+    "on_time_share_of_observed": 0.7273,
+    "deviation_s_median": 238.8,
+    "deviations_s": [133,184,192,202,212,239,279,298,322,410,421]
    },
    "178495": {
     "name": "SE Ireland St at SE 8th Ave",
     "stop_sequence_median": 24,
     "position": "middle",
     "scheduled": 11,
-    "observed": 10,
-    "observed_share": 0.9091,
-    "on_time": 6,
+    "observed": 11,
+    "observed_share": 1.0,
+    "on_time": 7,
     "early": 0,
     "late": 4,
-    "on_time_share_of_observed": 0.6,
-    "deviation_s_median": 188.4,
-    "deviations_s": [43,152,167,183,187,190,306,308,317,408]
+    "on_time_share_of_observed": 0.6364,
+    "deviation_s_median": 186.6,
+    "deviations_s": [43,103,152,167,183,187,190,306,308,317,408]
    }
   },
   "6744": {
@@ -5035,6 +5035,7 @@
   "1155603": [10,9],
   "1155604": [10,10],
   "1155605": [15,15],
+  "1155606": [14,14],
   "1155607": [14,14],
   "1155608": [15,14],
   "1155609": [15,15],
@@ -5365,6 +5366,7 @@
   "1155603": "17443",
   "1155604": "17443",
   "1155605": "17453",
+  "1155606": "17453",
   "1155607": "17453",
   "1155608": "17443",
   "1155609": "17443",
@@ -5403,7 +5405,7 @@
  "no_service_day": null,
  "passio_version": "passio-ed534c19c305",
  "timepoints": "passio-ed534c19c305__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.12.0",
+ "events_version": "events/0.13.0",
  "routes": {
   "7920": {
    "short_name": "2",
@@ -5477,9 +5479,9 @@
  "validation": {
   "validate_version": "validate/0.4.0",
   "feed_agreement": {
-   "compared": 8624,
-   "inside_change_interval_share": 0.624,
-   "within_tolerance_share": 0.9464,
+   "compared": 8647,
+   "inside_change_interval_share": 0.6238,
+   "within_tolerance_share": 0.9466,
    "tolerance_s": 30.0,
    "feed_change_after_departure_s": {
     "p5": -26.0,
@@ -5494,9 +5496,9 @@
      "share": 0.964
     },
     "6743": {
-     "compared": 231,
-     "within_tolerance": 223,
-     "share": 0.9654
+     "compared": 254,
+     "within_tolerance": 246,
+     "share": 0.9685
     },
     "6744": {
      "compared": 559,
@@ -5566,7 +5568,7 @@
    }
   },
   "travel_times": {
-   "segments": 18248,
+   "segments": 18294,
    "negative": 8,
    "over_max_speed": 83,
    "across_skipped_stretch": 121,
@@ -5676,7 +5678,7 @@
    ]
   },
   "trip_offsets": {
-   "trips_measured": 327,
+   "trips_measured": 328,
    "shifted_trips": 16,
    "flagged_routes": [],
    "rule": {
@@ -5691,7 +5693,7 @@
      "shifted": 0
     },
     "6743": {
-     "trips": 10,
+     "trips": 11,
      "shifted": 0
     },
     "6744": {
@@ -5869,5 +5871,5 @@
   },
   "timepoint_events_timed": 33
  },
- "feed_agreement_share": 0.9464
+ "feed_agreement_share": 0.9466
 }

@@ -6,14 +6,14 @@
   "timepoints": "stops printed in Island Transit's timetables"
  },
  "scheduled": 2676,
- "observed": 2481,
- "observed_share": 0.9271,
- "on_time": 1754,
+ "observed": 2506,
+ "observed_share": 0.9365,
+ "on_time": 1779,
  "early": 19,
  "late": 708,
- "on_time_share_of_observed": 0.707,
- "deviation_s_median": 175.1,
- "last_stop_early_arrivals": 75,
+ "on_time_share_of_observed": 0.7099,
+ "deviation_s_median": 173.1,
+ "last_stop_early_arrivals": 76,
  "canceled": {
   "trip_ids": [],
   "timepoint_events_left_out": 0
@@ -119,13 +119,13 @@
   },
   "7920": {
    "scheduled": 130,
-   "observed": 102,
-   "observed_share": 0.7846,
-   "on_time": 78,
+   "observed": 127,
+   "observed_share": 0.9769,
+   "on_time": 103,
    "early": 0,
    "late": 24,
-   "on_time_share_of_observed": 0.7647,
-   "deviation_s_median": 194.1
+   "on_time_share_of_observed": 0.811,
+   "deviation_s_median": 155.4
   },
   "7922": {
    "scheduled": 456,
@@ -225,14 +225,14 @@
   },
   "7": {
    "scheduled": 188,
-   "observed": 175,
-   "observed_share": 0.9309,
-   "on_time": 155,
+   "observed": 183,
+   "observed_share": 0.9734,
+   "on_time": 163,
    "early": 1,
    "late": 19,
-   "on_time_share_of_observed": 0.8857,
-   "deviation_s_median": 105.6,
-   "deviations_s": [-493,-460,-271,-215,-140,-79,-40,-38,-37,-36,-27,-27,-26,-24,-13,-10,1,8,9,13,13,15,16,18,18,20,22,22,23,24,26,34,35,35,36,36,39,41,42,43,43,44,45,47,50,51,54,55,56,59,60,60,61,62,66,68,68,69,70,71,71,72,73,75,77,78,79,81,81,82,84,85,85,85,88,89,89,90,90,96,96,97,99,101,101,103,105,106,110,110,111,111,116,119,122,123,126,128,129,130,131,135,136,136,139,139,142,142,145,149,149,150,151,153,156,156,157,159,160,160,162,162,165,174,190,200,206,211,211,212,214,214,216,222,225,231,233,235,236,239,241,244,245,247,255,256,259,262,264,264,272,286,289,291,295,295,309,310,322,328,330,340,341,345,346,348,363,367,377,421,450,676,752,786,821]
+   "on_time_share_of_observed": 0.8907,
+   "deviation_s_median": 102.6,
+   "deviations_s": [-493,-460,-271,-215,-140,-79,-40,-38,-37,-36,-27,-27,-26,-24,-24,-13,-10,1,5,8,9,13,13,15,16,18,18,20,22,22,23,24,26,34,35,35,36,36,39,41,42,43,43,44,45,47,50,51,54,55,56,59,60,60,61,62,66,66,68,68,69,70,70,71,71,72,73,75,77,78,79,81,81,82,84,85,85,85,88,89,89,90,90,90,96,96,97,98,99,101,101,103,103,105,106,110,110,111,111,111,116,119,122,123,126,128,129,130,131,135,136,136,139,139,142,142,145,149,149,150,151,153,156,156,157,159,160,160,162,162,165,174,190,200,206,211,211,212,214,214,216,222,225,231,233,235,236,239,241,244,245,247,255,256,259,262,264,264,272,286,289,291,295,295,309,310,322,328,330,340,341,345,346,348,363,367,377,421,450,676,752,786,821]
   },
   "8": {
    "scheduled": 190,
@@ -269,14 +269,14 @@
   },
   "11": {
    "scheduled": 178,
-   "observed": 164,
-   "observed_share": 0.9213,
-   "on_time": 109,
+   "observed": 172,
+   "observed_share": 0.9663,
+   "on_time": 117,
    "early": 0,
    "late": 55,
-   "on_time_share_of_observed": 0.6646,
-   "deviation_s_median": 188.8,
-   "deviations_s": [-542,-215,-163,-133,-57,-53,-20,-14,-10,-1,2,6,8,11,12,13,14,15,18,18,20,25,26,27,28,31,34,34,35,36,37,39,39,47,48,48,50,51,51,53,54,55,56,59,61,62,68,72,78,82,84,86,91,95,106,108,114,116,118,120,120,122,125,130,130,132,145,146,147,151,152,156,160,165,168,172,172,174,179,183,186,188,189,190,192,199,206,218,220,221,222,225,227,231,238,239,239,243,245,246,249,250,253,273,275,277,290,296,297,305,311,313,315,316,320,325,327,333,334,335,339,339,340,340,357,363,363,369,381,386,389,406,417,421,426,431,434,435,438,440,440,441,447,449,450,453,458,462,469,472,475,483,487,502,505,507,508,511,511,546,562,600,611,1359]
+   "on_time_share_of_observed": 0.6802,
+   "deviation_s_median": 184.4,
+   "deviations_s": [-542,-215,-163,-133,-57,-53,-20,-14,-10,-1,2,6,8,11,12,13,14,15,18,18,20,25,26,27,28,31,34,34,35,36,37,39,39,47,48,48,50,51,51,53,54,55,56,59,61,62,68,72,78,82,84,86,91,95,106,108,114,116,118,118,120,120,122,125,130,130,132,134,142,145,146,147,151,152,155,156,157,160,165,168,170,172,172,174,179,183,186,188,189,190,192,199,206,218,220,221,222,225,227,231,233,236,238,239,239,243,245,246,249,250,253,273,275,277,290,296,297,305,311,313,315,316,320,325,327,333,334,335,339,339,340,340,357,363,363,369,381,386,389,406,417,421,426,431,434,435,438,440,440,441,447,449,450,453,458,462,469,472,475,483,487,502,505,507,508,511,511,546,562,600,611,1359]
   },
   "12": {
    "scheduled": 180,
@@ -346,14 +346,14 @@
   },
   "18": {
    "scheduled": 197,
-   "observed": 180,
-   "observed_share": 0.9137,
-   "on_time": 145,
+   "observed": 189,
+   "observed_share": 0.9594,
+   "on_time": 154,
    "early": 0,
    "late": 35,
-   "on_time_share_of_observed": 0.8056,
-   "deviation_s_median": 191.0,
-   "deviations_s": [-343,-158,-125,-99,-62,-25,-23,-21,-14,-7,-5,-2,-1,2,4,6,8,9,13,13,14,15,21,22,28,33,37,37,38,44,48,51,56,60,60,61,64,64,65,66,68,70,71,84,85,86,92,93,96,96,96,97,98,101,102,102,104,108,108,115,118,119,119,120,126,127,129,129,133,134,134,136,139,139,143,144,145,145,151,153,153,155,156,158,170,171,173,176,184,190,192,193,194,196,199,200,201,203,204,206,207,207,208,209,212,212,214,217,222,223,224,224,226,228,231,236,238,239,239,240,241,247,253,254,256,259,265,268,271,272,272,273,273,276,277,277,280,282,285,286,287,291,291,296,298,306,316,323,331,342,343,345,345,351,351,357,362,363,363,376,381,381,387,404,405,410,411,425,428,439,450,458,486,487,493,496,560,1233,1248,1287]
+   "on_time_share_of_observed": 0.8148,
+   "deviation_s_median": 170.6,
+   "deviations_s": [-343,-235,-158,-125,-99,-62,-25,-23,-21,-14,-7,-5,-2,-1,2,4,6,8,9,13,13,13,14,15,21,22,28,33,35,37,37,38,44,48,51,54,56,60,60,61,61,62,64,64,65,66,68,70,71,78,81,82,84,85,86,92,93,96,96,96,97,98,101,102,102,104,108,108,115,118,119,119,120,126,127,129,129,133,134,134,136,139,139,143,144,145,145,151,153,153,155,156,158,170,171,173,176,184,190,192,193,194,196,199,200,201,203,204,206,207,207,208,209,212,212,214,217,222,223,224,224,226,228,231,236,238,239,239,240,241,247,253,254,256,259,265,268,271,272,272,273,273,276,277,277,280,282,285,286,287,291,291,296,298,306,316,323,331,342,343,345,345,351,351,357,362,363,363,376,381,381,387,404,405,410,411,425,428,439,450,458,486,487,493,496,560,1233,1248,1287]
   },
   "19": {
    "scheduled": 115,
@@ -391,48 +391,48 @@
   },
   "middle": {
    "scheduled": 2011,
-   "observed": 1870,
-   "observed_share": 0.9299,
-   "on_time": 1253,
+   "observed": 1894,
+   "observed_share": 0.9418,
+   "on_time": 1277,
    "early": 16,
    "late": 601,
-   "on_time_share_of_observed": 0.6701,
-   "deviation_s_median": 208.4
+   "on_time_share_of_observed": 0.6742,
+   "deviation_s_median": 205.9
   },
   "last": {
    "scheduled": 339,
-   "observed": 318,
-   "observed_share": 0.9381,
-   "on_time": 245,
+   "observed": 319,
+   "observed_share": 0.941,
+   "on_time": 246,
    "early": 0,
    "late": 73,
-   "on_time_share_of_observed": 0.7704,
-   "deviation_s_median": 101.6
+   "on_time_share_of_observed": 0.7712,
+   "deviation_s_median": 101.4
   }
  },
  "untimed": {
-  "departures": 195,
+  "departures": 170,
   "by_reason": {
-   "gap": 69,
+   "gap": 54,
    "skipped": 17,
-   "not_reached": 70,
+   "not_reached": 60,
    "no_reports": 23,
    "past_when_first_seen": 16,
    "not_near": 0
   },
   "by_position": {
    "first": {
-    "gap": 16,
+    "gap": 17,
     "skipped": 0,
-    "not_reached": 5,
+    "not_reached": 4,
     "no_reports": 5,
     "past_when_first_seen": 7,
     "not_near": 0
    },
    "middle": {
-    "gap": 53,
+    "gap": 37,
     "skipped": 17,
-    "not_reached": 49,
+    "not_reached": 41,
     "no_reports": 13,
     "past_when_first_seen": 9,
     "not_near": 0
@@ -440,7 +440,7 @@
    "last": {
     "gap": 0,
     "skipped": 0,
-    "not_reached": 16,
+    "not_reached": 15,
     "no_reports": 5,
     "past_when_first_seen": 0,
     "not_near": 0
@@ -472,7 +472,7 @@
     "not_near": 0
    },
    "7": {
-    "gap": 11,
+    "gap": 3,
     "skipped": 2,
     "not_reached": 0,
     "no_reports": 0,
@@ -504,7 +504,7 @@
     "not_near": 0
    },
    "11": {
-    "gap": 14,
+    "gap": 6,
     "skipped": 0,
     "not_reached": 0,
     "no_reports": 0,
@@ -560,9 +560,9 @@
     "not_near": 0
    },
    "18": {
-    "gap": 4,
+    "gap": 5,
     "skipped": 1,
-    "not_reached": 11,
+    "not_reached": 1,
     "no_reports": 0,
     "past_when_first_seen": 1,
     "not_near": 0
@@ -721,14 +721,14 @@
   "7920|early|last": [1,1,1],
   "7920|early|middle": [8,8,8],
   "7920|evening|first": [1,0,0],
-  "7920|evening|last": [1,0,0],
-  "7920|evening|middle": [8,0,0],
+  "7920|evening|last": [1,1,1],
+  "7920|evening|middle": [8,8,8],
   "7920|midday|first": [6,5,5],
   "7920|midday|last": [6,6,6],
-  "7920|midday|middle": [48,40,27],
+  "7920|midday|middle": [48,48,35],
   "7920|morning|first": [2,1,1],
   "7920|morning|last": [2,2,2],
-  "7920|morning|middle": [16,8,8],
+  "7920|morning|middle": [16,16,16],
   "7922|afternoon|first": [12,12,9],
   "7922|afternoon|last": [12,12,6],
   "7922|afternoon|middle": [72,69,33],
@@ -1534,7 +1534,7 @@
   "1155253": {
    "7920|morning|first": [1,0,0],
    "7920|morning|last": [1,1,1],
-   "7920|morning|middle": [8,0,0]
+   "7920|morning|middle": [8,8,8]
   },
   "1155254": {
    "7920|morning|first": [1,1,1],
@@ -1548,8 +1548,8 @@
   },
   "1155256": {
    "7920|evening|first": [1,0,0],
-   "7920|evening|last": [1,0,0],
-   "7920|evening|middle": [8,0,0]
+   "7920|evening|last": [1,1,1],
+   "7920|evening|middle": [8,8,8]
   },
   "1155265": {
    "7920|midday|first": [1,1,1],
@@ -1564,7 +1564,7 @@
   "1155270": {
    "7920|midday|first": [1,0,0],
    "7920|midday|last": [1,1,1],
-   "7920|midday|middle": [8,0,0]
+   "7920|midday|middle": [8,8,8]
   },
   "1155271": {
    "7920|afternoon|first": [1,1,1],
@@ -3751,126 +3751,126 @@
     "stop_sequence_median": 17,
     "position": "middle",
     "scheduled": 13,
-    "observed": 10,
-    "observed_share": 0.7692,
-    "on_time": 6,
+    "observed": 13,
+    "observed_share": 1.0,
+    "on_time": 9,
     "early": 0,
     "late": 4,
-    "on_time_share_of_observed": 0.6,
-    "deviation_s_median": 270.7,
-    "deviations_s": [102,132,185,208,245,296,349,453,521,586]
+    "on_time_share_of_observed": 0.6923,
+    "deviation_s_median": 208.5,
+    "deviations_s": [82,98,102,132,170,185,208,245,296,349,453,521,586]
    },
    "178144": {
     "name": "Oak Harbor Rd at Oak Hallow",
     "stop_sequence_median": 15,
     "position": "middle",
     "scheduled": 13,
-    "observed": 10,
-    "observed_share": 0.7692,
-    "on_time": 8,
+    "observed": 13,
+    "observed_share": 1.0,
+    "on_time": 11,
     "early": 0,
     "late": 2,
-    "on_time_share_of_observed": 0.8,
-    "deviation_s_median": 235.2,
-    "deviations_s": [66,98,129,152,184,286,295,300,390,556]
+    "on_time_share_of_observed": 0.8462,
+    "deviation_s_median": 155.4,
+    "deviations_s": [62,66,90,98,129,152,155,184,286,295,300,390,556]
    },
    "178149": {
     "name": "Whidbey Ave at Saars Super Saver Foods",
     "stop_sequence_median": 19,
     "position": "middle",
     "scheduled": 13,
-    "observed": 10,
-    "observed_share": 0.7692,
-    "on_time": 6,
+    "observed": 13,
+    "observed_share": 1.0,
+    "on_time": 9,
     "early": 0,
     "late": 4,
-    "on_time_share_of_observed": 0.6,
-    "deviation_s_median": 280.3,
-    "deviations_s": [90,179,222,247,279,281,376,444,521,718]
+    "on_time_share_of_observed": 0.6923,
+    "deviation_s_median": 246.8,
+    "deviations_s": [81,90,111,179,222,233,247,279,281,376,444,521,718]
    },
    "178373": {
     "name": "Heller St at Oak Harbor High School",
     "stop_sequence_median": 8,
     "position": "middle",
     "scheduled": 13,
-    "observed": 10,
-    "observed_share": 0.7692,
-    "on_time": 8,
+    "observed": 13,
+    "observed_share": 1.0,
+    "on_time": 11,
     "early": 0,
     "late": 2,
-    "on_time_share_of_observed": 0.8,
-    "deviation_s_median": 218.9,
-    "deviations_s": [39,74,91,136,184,254,269,295,314,520]
+    "on_time_share_of_observed": 0.8462,
+    "deviation_s_median": 136.4,
+    "deviations_s": [39,61,66,74,91,134,136,184,254,269,295,314,520]
    },
    "178398": {
     "name": "Harbor Station Transfer Center Bayshore Dr",
     "stop_sequence_median": 23,
     "position": "middle",
     "scheduled": 26,
-    "observed": 22,
-    "observed_share": 0.8462,
-    "on_time": 22,
+    "observed": 23,
+    "observed_share": 0.8846,
+    "on_time": 23,
     "early": 0,
     "late": 0,
     "on_time_share_of_observed": 1.0,
-    "deviation_s_median": 27.3,
-    "deviations_s": [-358,-271,-215,-167,-143,-123,-120,11,13,18,27,27,74,118,121,130,134,187,202,207,266,280]
+    "deviation_s_median": 27.2,
+    "deviations_s": [-358,-271,-235,-215,-167,-143,-123,-120,11,13,18,27,27,74,118,121,130,134,187,202,207,266,280]
    },
    "178401": {
     "name": "Barrington Dr at Haggens",
     "stop_sequence_median": 3,
     "position": "middle",
     "scheduled": 13,
-    "observed": 10,
-    "observed_share": 0.7692,
-    "on_time": 8,
+    "observed": 13,
+    "observed_share": 1.0,
+    "on_time": 11,
     "early": 0,
     "late": 2,
-    "on_time_share_of_observed": 0.8,
-    "deviation_s_median": 151.3,
-    "deviations_s": [55,67,72,93,113,189,205,270,331,421]
+    "on_time_share_of_observed": 0.8462,
+    "deviation_s_median": 113.3,
+    "deviations_s": [5,35,55,67,72,93,113,142,189,205,270,331,421]
    },
    "178481": {
     "name": "Ault Field Rd at Langley Blvd",
     "stop_sequence_median": 11,
     "position": "middle",
     "scheduled": 13,
-    "observed": 10,
-    "observed_share": 0.7692,
-    "on_time": 7,
+    "observed": 13,
+    "observed_share": 1.0,
+    "on_time": 10,
     "early": 0,
     "late": 3,
-    "on_time_share_of_observed": 0.7,
-    "deviation_s_median": 219.5,
-    "deviations_s": [70,77,92,154,199,240,274,302,341,522]
+    "on_time_share_of_observed": 0.7692,
+    "deviation_s_median": 157.3,
+    "deviations_s": [54,70,70,77,92,154,157,199,240,274,302,341,522]
    },
    "197232": {
     "name": "Walmart at Erie St",
     "stop_sequence_median": 4,
     "position": "middle",
     "scheduled": 13,
-    "observed": 10,
-    "observed_share": 0.7692,
-    "on_time": 9,
+    "observed": 13,
+    "observed_share": 1.0,
+    "on_time": 12,
     "early": 0,
     "late": 1,
-    "on_time_share_of_observed": 0.9,
-    "deviation_s_median": 130.6,
-    "deviations_s": [21,56,60,69,97,164,167,229,288,401]
+    "on_time_share_of_observed": 0.9231,
+    "deviation_s_median": 97.0,
+    "deviations_s": [-24,13,21,56,60,69,97,118,164,167,229,288,401]
    },
    "197267": {
     "name": "Jerome St at Senior Ctr/Pool",
     "stop_sequence_median": 20,
     "position": "middle",
     "scheduled": 13,
-    "observed": 10,
-    "observed_share": 0.7692,
-    "on_time": 4,
+    "observed": 13,
+    "observed_share": 1.0,
+    "on_time": 7,
     "early": 0,
     "late": 6,
-    "on_time_share_of_observed": 0.4,
-    "deviation_s_median": 332.3,
-    "deviations_s": [72,236,257,280,308,356,414,506,528,697]
+    "on_time_share_of_observed": 0.5385,
+    "deviation_s_median": 279.7,
+    "deviations_s": [72,78,103,236,236,257,280,308,356,414,506,528,697]
    }
   },
   "7922": {
@@ -4881,12 +4881,13 @@
   "1155242": [2,2],
   "1155247": [10,10],
   "1155248": [10,9],
-  "1155253": [1,1],
+  "1155253": [9,9],
   "1155254": [10,10],
   "1155255": [10,7],
+  "1155256": [9,9],
   "1155265": [10,10],
   "1155266": [10,5],
-  "1155270": [1,1],
+  "1155270": [9,9],
   "1155271": [10,2],
   "1155275": [10,5],
   "1155276": [10,8],
@@ -5217,6 +5218,7 @@
   "1155253": "17467",
   "1155254": "17467",
   "1155255": "17467",
+  "1155256": "17467",
   "1155265": "17436",
   "1155266": "17436",
   "1155270": "18551",
@@ -5409,7 +5411,7 @@
  "no_service_day": null,
  "passio_version": "passio-bd1af5d77daf",
  "timepoints": "passio-bd1af5d77daf__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.12.0",
+ "events_version": "events/0.13.0",
  "routes": {
   "7920": {
    "short_name": "2",
@@ -5483,9 +5485,9 @@
  "validation": {
   "validate_version": "validate/0.4.0",
   "feed_agreement": {
-   "compared": 8688,
-   "inside_change_interval_share": 0.6187,
-   "within_tolerance_share": 0.9433,
+   "compared": 8749,
+   "inside_change_interval_share": 0.6186,
+   "within_tolerance_share": 0.9434,
    "tolerance_s": 30.0,
    "feed_change_after_departure_s": {
     "p5": -26.4,
@@ -5540,9 +5542,9 @@
      "share": 0.9357
     },
     "7920": {
-     "compared": 210,
-     "within_tolerance": 192,
-     "share": 0.9143
+     "compared": 271,
+     "within_tolerance": 251,
+     "share": 0.9262
     },
     "7922": {
      "compared": 1362,
@@ -5572,7 +5574,7 @@
    }
   },
   "travel_times": {
-   "segments": 17962,
+   "segments": 18083,
    "negative": 15,
    "over_max_speed": 77,
    "across_skipped_stretch": 117,
@@ -5682,7 +5684,7 @@
    ]
   },
   "trip_offsets": {
-   "trips_measured": 326,
+   "trips_measured": 329,
    "shifted_trips": 12,
    "flagged_routes": [],
    "rule": {
@@ -5729,7 +5731,7 @@
      "shifted": 0
     },
     "7920": {
-     "trips": 10,
+     "trips": 13,
      "shifted": 1
     },
     "7922": {
@@ -5851,5 +5853,5 @@
   },
   "timepoint_events_timed": 8
  },
- "feed_agreement_share": 0.9433
+ "feed_agreement_share": 0.9434
 }
