@@ -1,9 +1,9 @@
 {
  "report_version": "monthly/0.4.0",
  "month": "2026-11",
- "computed_at": "2026-12-13T02:31:13+00:00",
- "code_sha": "008432aee53b586a51337b004e776621c91a9bb2",
- "inputs_digest": "64490966a7553cacae8444fd299e09af686f594d30fc3eaec344eb1ac0188990",
+ "computed_at": "2026-12-14T07:57:49+00:00",
+ "code_sha": "2151c2e2f34e45208270cf9706cbb8cb3895a43b",
+ "inputs_digest": "9905c9947b869a88cc4da9b72664585ee969d2a372498983efb73524437a7735",
  "period": {
   "days_in_month": 30,
   "first_service_date": "2026-11-19",
@@ -97,19 +97,19 @@
    "timepoints": "stops printed in Island Transit's timetables"
   },
   "scheduled": 22258,
-  "observed": 20469,
-  "on_time": 15653,
-  "early": 221,
-  "late": 4595,
-  "observed_share": 0.919624,
-  "on_time_share_of_observed": 0.764717,
-  "early_share_of_observed": 0.010797,
-  "late_share_of_observed": 0.224486,
+  "observed": 20605,
+  "on_time": 15749,
+  "early": 219,
+  "late": 4637,
+  "observed_share": 0.925735,
+  "on_time_share_of_observed": 0.764329,
+  "early_share_of_observed": 0.010628,
+  "late_share_of_observed": 0.225042,
   "on_time_share_by_day": {
    "days": 11,
-   "min": 0.6118,
+   "min": 0.61,
    "min_date": "2026-11-19",
-   "median": 0.7777,
+   "median": 0.7767,
    "max": 0.9119,
    "max_date": "2026-11-22"
   },
@@ -117,8 +117,8 @@
    "days": 11,
    "min": 83.1,
    "min_date": "2026-11-22",
-   "median": 147.9,
-   "max": 207.2,
+   "median": 148.4,
+   "max": 208.8,
    "max_date": "2026-11-19"
   },
   "by_route": {
@@ -126,12 +126,12 @@
     "short_name": "1",
     "long_name": "Clinton / Oak Harbor",
     "scheduled": 4830,
-    "observed": 4724,
+    "observed": 4723,
     "on_time": 3739,
-    "early": 54,
+    "early": 53,
     "late": 931,
-    "observed_share": 0.978054,
-    "on_time_share_of_observed": 0.79149
+    "observed_share": 0.977847,
+    "on_time_share_of_observed": 0.791658
    },
    "6737": {
     "short_name": "1C",
@@ -203,12 +203,12 @@
     "short_name": "9",
     "long_name": "West Oak Harbor",
     "scheduled": 1060,
-    "observed": 719,
-    "on_time": 378,
+    "observed": 857,
+    "on_time": 475,
     "early": 1,
-    "late": 340,
-    "observed_share": 0.678302,
-    "on_time_share_of_observed": 0.52573
+    "late": 381,
+    "observed_share": 0.808491,
+    "on_time_share_of_observed": 0.554259
    },
    "6744": {
     "short_name": "10",
@@ -236,12 +236,12 @@
     "short_name": "60",
     "long_name": "Freeland - Langley - Clinton",
     "scheduled": 3565,
-    "observed": 3391,
-    "on_time": 2089,
-    "early": 22,
-    "late": 1280,
-    "observed_share": 0.951192,
-    "on_time_share_of_observed": 0.616042
+    "observed": 3390,
+    "on_time": 2088,
+    "early": 21,
+    "late": 1281,
+    "observed_share": 0.950912,
+    "on_time_share_of_observed": 0.615929
    },
    "7915": {
     "short_name": "411C",
@@ -402,33 +402,33 @@
   },
   "timepoint_coverage": {
    "days": 11,
-   "min": 0.905932,
-   "min_date": "2026-11-19",
-   "median": 0.924723,
-   "max": 0.937795,
-   "max_date": "2026-11-21"
+   "min": 0.906776,
+   "min_date": "2026-11-30",
+   "median": 0.926714,
+   "max": 0.94305,
+   "max_date": "2026-11-25"
   },
   "stop_coverage": {
    "days": 11,
    "min": 0.902021,
    "min_date": "2026-11-30",
    "median": 0.917243,
-   "max": 0.92917,
-   "max_date": "2026-11-22"
+   "max": 0.92996,
+   "max_date": "2026-11-25"
   },
   "off_shape_share": {
    "days": 11,
-   "min": 0.030828,
+   "min": 0.031258,
    "min_date": "2026-11-29",
-   "median": 0.036075,
-   "max": 0.052867,
+   "median": 0.034905,
+   "max": 0.052794,
    "max_date": "2026-11-19"
   },
   "prediction_mae_s_5min": {
    "days": 11,
-   "min": 281.1,
+   "min": 280.4,
    "min_date": "2026-11-19",
-   "median": 622.9,
+   "median": 621.5,
    "max": 836.2,
    "max_date": "2026-11-22"
   },
@@ -436,23 +436,23 @@
    "days": 11,
    "min": 126.1,
    "min_date": "2026-11-22",
-   "median": 143.2,
-   "max": 149.0,
+   "median": 143.6,
+   "max": 149.1,
    "max_date": "2026-11-25"
   },
   "prediction_over_30min_share_5min": {
    "days": 11,
-   "min": 0.011007,
+   "min": 0.010922,
    "min_date": "2026-11-19",
-   "median": 0.021207,
-   "max": 0.024996,
+   "median": 0.021119,
+   "max": 0.024739,
    "max_date": "2026-11-27"
   },
   "prediction_within_60s_5min": {
    "days": 11,
-   "min": 0.170404,
+   "min": 0.169094,
    "min_date": "2026-11-19",
-   "median": 0.193083,
+   "median": 0.192499,
    "max": 0.253679,
    "max_date": "2026-11-22"
   },
@@ -570,34 +570,34 @@
   },
   "first_stop_timepoint_coverage": {
    "days": 11,
-   "min": 0.81295,
+   "min": 0.820144,
    "min_date": "2026-11-19",
-   "median": 0.898773,
+   "median": 0.904908,
    "max": 0.934641,
    "max_date": "2026-11-28"
   },
   "middle_stop_timepoint_coverage": {
    "days": 11,
-   "min": 0.907046,
-   "min_date": "2026-11-27",
-   "median": 0.929325,
-   "max": 0.946259,
-   "max_date": "2026-11-21"
+   "min": 0.915254,
+   "min_date": "2026-11-30",
+   "median": 0.939909,
+   "max": 0.948603,
+   "max_date": "2026-11-25"
   },
   "last_stop_timepoint_coverage": {
    "days": 11,
-   "min": 0.867925,
+   "min": 0.874214,
    "min_date": "2026-11-19",
    "median": 0.904762,
-   "max": 0.926254,
+   "max": 0.929204,
    "max_date": "2026-11-20"
   },
   "between_trips_share": {
    "days": 11,
    "min": 0.03693,
    "min_date": "2026-11-22",
-   "median": 0.073021,
-   "max": 0.116308,
+   "median": 0.067116,
+   "max": 0.111543,
    "max_date": "2026-11-19"
   },
   "between_trips_unassigned_share": {
@@ -610,10 +610,10 @@
   },
   "untimed_gap": {
    "days": 11,
-   "min": 39.0,
-   "min_date": "2026-11-21",
-   "median": 68.0,
-   "max": 131.0,
+   "min": 37.0,
+   "min_date": "2026-11-19",
+   "median": 60.0,
+   "max": 89.0,
    "max_date": "2026-11-27"
   },
   "untimed_skipped": {
@@ -628,7 +628,7 @@
    "days": 11,
    "min": 20.0,
    "min_date": "2026-11-29",
-   "median": 33.0,
+   "median": 34.0,
    "max": 51.0,
    "max_date": "2026-11-30"
   },
@@ -651,19 +651,19 @@
   "untimed_not_near": {
    "days": 11,
    "min": 0.0,
-   "min_date": "2026-11-19",
+   "min_date": "2026-11-28",
    "median": 2.0,
-   "max": 11.0,
+   "max": 13.0,
    "max_date": "2026-11-23"
   }
  },
  "releases": {
   "parsed-2026-11": {
    "files": 75,
-   "bytes": 34432119,
+   "bytes": 34438097,
    "checksums_file": "SHA256SUMS-parsed-2026-11.txt",
    "checksums_bytes": 7963,
-   "checksums_sha256": "d4c758160c4238a7e60adc859d2c557ef82587eabaaca0730530950f3e90c4c8"
+   "checksums_sha256": "08f2bc8e7c1202afefac1fc978a3060c867ed66b33b65be6c7e453eb80870b79"
   },
   "raw-2026-11": {
    "files": 52,
@@ -681,14 +681,14 @@
    {
     "name": "tides-stop-visits-2026-11-30.csv.gz",
     "rows": 86100,
-    "bytes": 1993453,
-    "sha256": "5d13c97407768f74539ae4e76432f8e589aa154b966ed73c41ac022a6ef203e7"
+    "bytes": 1996912,
+    "sha256": "2ef3c32eb1e03ffc77161261c73ae9f790e3183c6b8f1e71ce3bcc9d356bc217"
    },
    {
     "name": "tides-trips-performed-2026-11-30.csv.gz",
     "rows": 2824,
-    "bytes": 81239,
-    "sha256": "641bc0cb98a263d881227f15134c29dcebb648c259a04e10f6d92447947ddea5"
+    "bytes": 81338,
+    "sha256": "9bed998f31597c33f244bc984d064ce9314fb1f90913901333472095bed04d39"
    },
    {
     "name": "tides-vehicle-locations-2026-11-30.csv.gz",
@@ -708,7 +708,7 @@
    "tables/0.2.0"
   ],
   "events": [
-   "events/0.11.0"
+   "events/0.12.0"
   ],
   "quality": [
    "quality/0.13.0"
