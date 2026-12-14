@@ -6,12 +6,12 @@
   "timepoints": "stops printed in Island Transit's timetables"
  },
  "scheduled": 1261,
- "observed": 1169,
- "observed_share": 0.927,
- "on_time": 1066,
+ "observed": 1171,
+ "observed_share": 0.9286,
+ "on_time": 1068,
  "early": 9,
  "late": 94,
- "on_time_share_of_observed": 0.9119,
+ "on_time_share_of_observed": 0.912,
  "deviation_s_median": 83.1,
  "last_stop_early_arrivals": 80,
  "canceled": {
@@ -89,13 +89,13 @@
   },
   "7920": {
    "scheduled": 130,
-   "observed": 126,
-   "observed_share": 0.9692,
-   "on_time": 118,
+   "observed": 127,
+   "observed_share": 0.9769,
+   "on_time": 119,
    "early": 0,
    "late": 8,
-   "on_time_share_of_observed": 0.9365,
-   "deviation_s_median": 55.8
+   "on_time_share_of_observed": 0.937,
+   "deviation_s_median": 57.8
   },
   "7922": {
    "scheduled": 160,
@@ -129,13 +129,13 @@
   },
   "9430": {
    "scheduled": 70,
-   "observed": 67,
-   "observed_share": 0.9571,
-   "on_time": 57,
+   "observed": 68,
+   "observed_share": 0.9714,
+   "on_time": 58,
    "early": 3,
    "late": 7,
-   "on_time_share_of_observed": 0.8507,
-   "deviation_s_median": 61.8
+   "on_time_share_of_observed": 0.8529,
+   "deviation_s_median": 61.1
   }
  },
  "by_hour": {
@@ -207,14 +207,14 @@
   },
   "12": {
    "scheduled": 107,
-   "observed": 99,
-   "observed_share": 0.9252,
-   "on_time": 81,
+   "observed": 101,
+   "observed_share": 0.9439,
+   "on_time": 83,
    "early": 0,
    "late": 18,
-   "on_time_share_of_observed": 0.8182,
+   "on_time_share_of_observed": 0.8218,
    "deviation_s_median": 136.8,
-   "deviations_s": [-280,-270,-261,-189,-143,-97,3,4,6,9,11,15,18,18,20,22,22,25,29,30,36,39,41,46,50,53,53,55,56,65,66,67,78,80,83,88,92,97,98,98,100,100,102,109,115,117,118,122,134,137,139,146,147,149,149,156,161,166,175,182,184,186,188,193,195,209,212,216,225,248,254,256,257,262,271,273,275,284,284,293,299,306,322,327,362,379,382,382,397,411,417,428,438,446,448,477,509,523,629]
+   "deviations_s": [-280,-270,-261,-189,-143,-97,3,4,6,9,11,15,18,18,20,22,22,25,29,30,36,39,41,46,50,51,53,53,55,56,65,66,67,78,80,83,88,92,97,98,98,100,100,102,109,115,117,118,122,134,137,139,146,147,149,149,156,161,166,175,182,184,186,188,193,195,198,209,212,216,225,248,254,256,257,262,271,273,275,284,284,293,299,306,322,327,362,379,382,382,397,411,417,428,438,446,448,477,509,523,629]
   },
   "13": {
    "scheduled": 105,
@@ -297,13 +297,13 @@
  "by_position": {
   "first": {
    "scheduled": 153,
-   "observed": 128,
-   "observed_share": 0.8366,
-   "on_time": 124,
+   "observed": 130,
+   "observed_share": 0.8497,
+   "on_time": 126,
    "early": 3,
    "late": 1,
-   "on_time_share_of_observed": 0.9688,
-   "deviation_s_median": 24.9
+   "on_time_share_of_observed": 0.9692,
+   "deviation_s_median": 25.4
   },
   "middle": {
    "scheduled": 940,
@@ -327,9 +327,9 @@
   }
  },
  "untimed": {
-  "departures": 92,
+  "departures": 90,
   "by_reason": {
-   "gap": 49,
+   "gap": 47,
    "skipped": 2,
    "not_reached": 25,
    "no_reports": 11,
@@ -338,7 +338,7 @@
   },
   "by_position": {
    "first": {
-    "gap": 19,
+    "gap": 17,
     "skipped": 0,
     "not_reached": 0,
     "no_reports": 2,
@@ -412,7 +412,7 @@
     "not_near": 0
    },
    "12": {
-    "gap": 8,
+    "gap": 6,
     "skipped": 0,
     "not_reached": 0,
     "no_reports": 0,
@@ -547,7 +547,7 @@
   "7920|evening|first": [1,1,1],
   "7920|evening|last": [1,1,1],
   "7920|evening|middle": [8,8,8],
-  "7920|midday|first": [6,4,4],
+  "7920|midday|first": [6,5,5],
   "7920|midday|last": [6,6,6],
   "7920|midday|middle": [48,48,40],
   "7920|morning|first": [2,1,1],
@@ -591,7 +591,7 @@
   "9430|afternoon|first": [2,2,2],
   "9430|afternoon|last": [5,5,5],
   "9430|afternoon|middle": [10,10,9],
-  "9430|midday|first": [6,5,5],
+  "9430|midday|first": [6,6,6],
   "9430|midday|last": [12,12,9],
   "9430|midday|middle": [24,23,17],
   "9430|morning|first": [2,1,1],
@@ -966,7 +966,7 @@
    "7920|midday|middle": [8,8,7]
   },
   "1155273": {
-   "7920|midday|first": [1,0,0],
+   "7920|midday|first": [1,1,1],
    "7920|midday|last": [1,1,1],
    "7920|midday|middle": [8,8,1]
   },
@@ -1151,7 +1151,7 @@
    "9430|midday|middle": [2,2,2]
   },
   "1155377": {
-   "9430|midday|first": [1,0,0],
+   "9430|midday|first": [1,1,1],
    "9430|midday|last": [1,1,1],
    "9430|midday|middle": [2,2,2]
   },
@@ -2323,14 +2323,14 @@
     "stop_sequence_median": 23,
     "position": "middle",
     "scheduled": 26,
-    "observed": 22,
-    "observed_share": 0.8462,
-    "on_time": 22,
+    "observed": 23,
+    "observed_share": 0.8846,
+    "on_time": 23,
     "early": 0,
     "late": 0,
     "on_time_share_of_observed": 1.0,
-    "deviation_s_median": -123.8,
-    "deviations_s": [-448,-448,-439,-404,-395,-350,-324,-295,-190,-159,-147,-101,9,12,13,14,17,19,27,28,30,30]
+    "deviation_s_median": -100.9,
+    "deviations_s": [-448,-448,-439,-404,-395,-350,-324,-295,-190,-159,-147,-101,9,12,13,14,17,19,27,28,30,30,198]
    },
    "178401": {
     "name": "Barrington Dr at Haggens",
@@ -2961,14 +2961,14 @@
     "stop_sequence_median": 9,
     "position": "middle",
     "scheduled": 20,
-    "observed": 18,
-    "observed_share": 0.9,
-    "on_time": 15,
+    "observed": 19,
+    "observed_share": 0.95,
+    "on_time": 16,
     "early": 0,
     "late": 3,
-    "on_time_share_of_observed": 0.8333,
-    "deviation_s_median": 54.3,
-    "deviations_s": [-68,-51,2,18,23,32,34,37,48,60,83,89,103,112,154,321,339,411]
+    "on_time_share_of_observed": 0.8421,
+    "deviation_s_median": 50.7,
+    "deviations_s": [-68,-51,2,18,23,32,34,37,48,51,60,83,89,103,112,154,321,339,411]
    },
    "197260": {
     "name": "Goldie Rd at Whidbey-Health",
@@ -3100,7 +3100,7 @@
   "1155263": [10,10],
   "1155264": [10,10],
   "1155272": [10,9],
-  "1155273": [9,2],
+  "1155273": [10,3],
   "1155274": [9,9],
   "1155280": [10,10],
   "1155281": [10,10],
@@ -3137,7 +3137,7 @@
   "1155372": [4,3],
   "1155373": [4,3],
   "1155375": [4,4],
-  "1155377": [3,3],
+  "1155377": [4,4],
   "1155379": [4,4],
   "1155383": [3,3],
   "1155384": [2,2],
@@ -3369,7 +3369,7 @@
  "no_service_day": null,
  "passio_version": "passio-9b1efa882037",
  "timepoints": "passio-9b1efa882037__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.13.0",
+ "events_version": "events/0.14.0",
  "routes": {
   "7920": {
    "short_name": "2",
@@ -3512,7 +3512,7 @@
    }
   },
   "travel_times": {
-   "segments": 8405,
+   "segments": 8407,
    "negative": 2,
    "over_max_speed": 20,
    "across_skipped_stretch": 50,

@@ -6,12 +6,12 @@
   "timepoints": "stops printed in Island Transit's timetables"
  },
  "scheduled": 2670,
- "observed": 2498,
- "observed_share": 0.9356,
- "on_time": 1782,
+ "observed": 2499,
+ "observed_share": 0.936,
+ "on_time": 1783,
  "early": 18,
  "late": 698,
- "on_time_share_of_observed": 0.7134,
+ "on_time_share_of_observed": 0.7135,
  "deviation_s_median": 165.8,
  "last_stop_early_arrivals": 89,
  "canceled": {
@@ -29,13 +29,13 @@
  "by_route": {
   "6737": {
    "scheduled": 113,
-   "observed": 88,
-   "observed_share": 0.7788,
-   "on_time": 71,
+   "observed": 89,
+   "observed_share": 0.7876,
+   "on_time": 72,
    "early": 0,
    "late": 17,
-   "on_time_share_of_observed": 0.8068,
-   "deviation_s_median": 164.5
+   "on_time_share_of_observed": 0.809,
+   "deviation_s_median": 163.4
   },
   "6743": {
    "scheduled": 165,
@@ -225,14 +225,14 @@
   },
   "7": {
    "scheduled": 188,
-   "observed": 180,
-   "observed_share": 0.9574,
-   "on_time": 156,
+   "observed": 181,
+   "observed_share": 0.9628,
+   "on_time": 157,
    "early": 0,
    "late": 24,
-   "on_time_share_of_observed": 0.8667,
-   "deviation_s_median": 121.6,
-   "deviations_s": [-286,-220,-210,-198,-192,-184,-180,-169,-88,-85,-64,0,3,8,11,14,16,17,18,18,18,19,20,20,27,28,33,35,35,36,37,39,43,43,43,45,48,52,53,54,54,54,54,55,57,58,60,61,61,63,64,64,64,66,68,69,70,72,74,75,76,77,78,79,82,82,82,84,86,87,88,90,92,95,96,99,99,100,101,103,104,107,107,107,110,115,116,118,118,121,122,123,123,127,127,127,128,128,130,138,138,139,141,142,144,144,148,150,151,151,151,154,155,158,159,161,161,162,162,163,163,166,166,167,179,179,182,189,195,196,199,201,217,220,220,228,241,244,244,245,248,249,249,250,255,255,259,261,263,265,268,272,288,296,298,298,304,305,310,315,322,326,333,347,350,354,363,367,377,382,389,396,414,434,464,641,674,714,779,822]
+   "on_time_share_of_observed": 0.8674,
+   "deviation_s_median": 121.1,
+   "deviations_s": [-286,-220,-210,-198,-192,-184,-180,-169,-88,-85,-64,0,3,8,11,14,16,17,18,18,18,19,20,20,27,28,33,35,35,36,37,39,43,43,43,45,48,51,52,53,54,54,54,54,55,57,58,60,61,61,63,64,64,64,66,68,69,70,72,74,75,76,77,78,79,82,82,82,84,86,87,88,90,92,95,96,99,99,100,101,103,104,107,107,107,110,115,116,118,118,121,122,123,123,127,127,127,128,128,130,138,138,139,141,142,144,144,148,150,151,151,151,154,155,158,159,161,161,162,162,163,163,166,166,167,179,179,182,189,195,196,199,201,217,220,220,228,241,244,244,245,248,249,249,250,255,255,259,261,263,265,268,272,288,296,298,298,304,305,310,315,322,326,333,347,350,354,363,367,377,382,389,396,414,434,464,641,674,714,779,822]
   },
   "8": {
    "scheduled": 190,
@@ -381,12 +381,12 @@
  "by_position": {
   "first": {
    "scheduled": 326,
-   "observed": 299,
-   "observed_share": 0.9172,
-   "on_time": 259,
+   "observed": 300,
+   "observed_share": 0.9202,
+   "on_time": 260,
    "early": 0,
    "late": 40,
-   "on_time_share_of_observed": 0.8662,
+   "on_time_share_of_observed": 0.8667,
    "deviation_s_median": 53.5
   },
   "middle": {
@@ -411,9 +411,9 @@
   }
  },
  "untimed": {
-  "departures": 172,
+  "departures": 171,
   "by_reason": {
-   "gap": 67,
+   "gap": 66,
    "skipped": 11,
    "not_reached": 44,
    "no_reports": 37,
@@ -422,7 +422,7 @@
   },
   "by_position": {
    "first": {
-    "gap": 13,
+    "gap": 12,
     "skipped": 0,
     "not_reached": 1,
     "no_reports": 7,
@@ -464,7 +464,7 @@
     "not_near": 0
    },
    "7": {
-    "gap": 5,
+    "gap": 4,
     "skipped": 2,
     "not_reached": 0,
     "no_reports": 0,
@@ -590,7 +590,7 @@
   "6737|midday|first": [6,6,6],
   "6737|midday|last": [6,6,6],
   "6737|midday|middle": [29,24,14],
-  "6737|morning|first": [2,1,1],
+  "6737|morning|first": [2,2,2],
   "6737|morning|last": [2,2,2],
   "6737|morning|middle": [10,8,7],
   "6743|afternoon|first": [3,3,2],
@@ -828,7 +828,7 @@
    "6737|early|middle": [5,3,3]
   },
   "1154999": {
-   "6737|morning|first": [1,0,0],
+   "6737|morning|first": [1,1,1],
    "6737|morning|last": [1,1,1],
    "6737|morning|middle": [5,4,3]
   },
@@ -2605,14 +2605,14 @@
     "stop_sequence_median": 39,
     "position": "middle",
     "scheduled": 32,
-    "observed": 29,
-    "observed_share": 0.9062,
-    "on_time": 29,
+    "observed": 30,
+    "observed_share": 0.9375,
+    "on_time": 30,
     "early": 0,
     "late": 0,
     "on_time_share_of_observed": 1.0,
-    "deviation_s_median": 10.2,
-    "deviations_s": [-298,-272,-233,-180,-166,-147,-114,-84,-69,-41,-24,-24,-18,2,10,12,12,12,14,17,20,28,28,29,39,52,144,161,203]
+    "deviation_s_median": 11.1,
+    "deviations_s": [-298,-272,-233,-180,-166,-147,-114,-84,-69,-41,-24,-24,-18,2,10,12,12,12,14,17,20,28,28,29,39,51,52,144,161,203]
    },
    "218433": {
     "name": "Russell Rd at Sunrise Blvd",
@@ -4739,7 +4739,7 @@
   "1154996": [6,3],
   "1154997": [6,6],
   "1154998": [5,5],
-  "1154999": [5,4],
+  "1154999": [6,5],
   "1155000": [6,5],
   "1155001": [6,4],
   "1155002": [6,5],
@@ -5403,7 +5403,7 @@
  "no_service_day": null,
  "passio_version": "passio-bd1af5d77daf",
  "timepoints": "passio-bd1af5d77daf__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.13.0",
+ "events_version": "events/0.14.0",
  "routes": {
   "7920": {
    "short_name": "2",
@@ -5566,7 +5566,7 @@
    }
   },
   "travel_times": {
-   "segments": 18172,
+   "segments": 18173,
    "negative": 7,
    "over_max_speed": 73,
    "across_skipped_stretch": 114,

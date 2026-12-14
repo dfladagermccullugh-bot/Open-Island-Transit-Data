@@ -6,13 +6,13 @@
   "timepoints": "stops printed in Island Transit's timetables"
  },
  "scheduled": 1269,
- "observed": 1194,
- "observed_share": 0.9409,
- "on_time": 944,
+ "observed": 1195,
+ "observed_share": 0.9417,
+ "on_time": 945,
  "early": 9,
  "late": 241,
- "on_time_share_of_observed": 0.7906,
- "deviation_s_median": 129.3,
+ "on_time_share_of_observed": 0.7908,
+ "deviation_s_median": 129.2,
  "last_stop_early_arrivals": 65,
  "canceled": {
   "trip_ids": [],
@@ -78,13 +78,13 @@
   },
   "7918": {
    "scheduled": 129,
-   "observed": 126,
-   "observed_share": 0.9767,
-   "on_time": 111,
+   "observed": 127,
+   "observed_share": 0.9845,
+   "on_time": 112,
    "early": 0,
    "late": 15,
-   "on_time_share_of_observed": 0.881,
-   "deviation_s_median": 153.3
+   "on_time_share_of_observed": 0.8819,
+   "deviation_s_median": 152.4
   },
   "7919": {
    "scheduled": 65,
@@ -184,14 +184,14 @@
   },
   "10": {
    "scheduled": 96,
-   "observed": 93,
-   "observed_share": 0.9688,
-   "on_time": 86,
+   "observed": 94,
+   "observed_share": 0.9792,
+   "on_time": 87,
    "early": 1,
    "late": 6,
-   "on_time_share_of_observed": 0.9247,
-   "deviation_s_median": 110.8,
-   "deviations_s": [-576,-340,-309,-238,-192,-136,-88,-84,-68,-31,4,8,13,16,20,21,23,28,32,34,34,37,37,38,39,42,45,52,54,56,62,62,63,76,76,78,78,79,79,83,87,98,103,106,108,109,111,111,113,114,114,118,123,124,130,132,133,145,154,157,159,161,163,165,165,175,185,189,216,221,225,230,234,238,238,238,244,250,253,262,276,276,276,288,294,299,300,300,309,313,315,377,480]
+   "on_time_share_of_observed": 0.9255,
+   "deviation_s_median": 110.0,
+   "deviations_s": [-576,-340,-309,-238,-192,-136,-88,-84,-68,-31,4,8,13,16,20,21,23,28,32,34,34,37,37,38,39,42,45,52,54,56,62,62,63,76,76,78,78,79,79,82,83,87,98,103,106,108,109,111,111,113,114,114,118,123,124,130,132,133,145,154,157,159,161,163,165,165,175,185,189,216,221,225,230,234,238,238,238,244,250,253,262,276,276,276,288,294,299,300,300,309,313,315,377,480]
   },
   "11": {
    "scheduled": 113,
@@ -235,7 +235,7 @@
    "late": 28,
    "on_time_share_of_observed": 0.713,
    "deviation_s_median": 141.4,
-   "deviations_s": [-400,-229,-147,-122,-115,-105,-87,-53,-21,-19,-10,-6,-1,11,15,17,21,27,27,29,33,42,44,46,49,50,51,54,57,58,60,62,69,83,84,97,101,109,116,116,118,119,120,120,121,124,125,135,135,136,136,139,140,141,142,146,150,155,156,159,160,162,185,189,193,197,197,200,201,212,213,217,226,232,240,270,276,281,283,288,313,330,338,355,356,357,360,362,368,379,383,385,386,389,427,477,480,485,487,497,525,531,619,665,927,1200,1294,1385]
+   "deviations_s": [-400,-229,-147,-122,-115,-105,-87,-53,-21,-19,-10,-6,-1,15,17,21,27,27,29,33,42,44,46,49,50,51,54,57,58,60,62,69,75,83,84,97,101,109,116,116,118,119,120,120,121,124,125,135,135,136,136,139,140,141,142,146,150,155,156,159,160,162,185,189,193,197,197,200,201,212,213,217,226,232,240,270,276,281,283,288,313,330,338,355,356,357,360,362,368,379,383,385,386,389,427,477,480,485,487,497,525,531,619,665,927,1200,1294,1385]
   },
   "15": {
    "scheduled": 105,
@@ -296,13 +296,13 @@
  "by_position": {
   "first": {
    "scheduled": 153,
-   "observed": 143,
-   "observed_share": 0.9346,
-   "on_time": 130,
+   "observed": 144,
+   "observed_share": 0.9412,
+   "on_time": 131,
    "early": 1,
    "late": 12,
-   "on_time_share_of_observed": 0.9091,
-   "deviation_s_median": 46.2
+   "on_time_share_of_observed": 0.9097,
+   "deviation_s_median": 46.5
   },
   "middle": {
    "scheduled": 948,
@@ -326,9 +326,9 @@
   }
  },
  "untimed": {
-  "departures": 75,
+  "departures": 74,
   "by_reason": {
-   "gap": 34,
+   "gap": 33,
    "skipped": 7,
    "not_reached": 31,
    "no_reports": 2,
@@ -337,7 +337,7 @@
   },
   "by_position": {
    "first": {
-    "gap": 7,
+    "gap": 6,
     "skipped": 0,
     "not_reached": 1,
     "no_reports": 1,
@@ -395,7 +395,7 @@
     "not_near": 0
    },
    "10": {
-    "gap": 2,
+    "gap": 1,
     "skipped": 0,
     "not_reached": 1,
     "no_reports": 0,
@@ -523,7 +523,7 @@
   "7918|evening|first": [2,1,1],
   "7918|evening|last": [3,2,2],
   "7918|evening|middle": [13,13,13],
-  "7918|midday|first": [6,5,5],
+  "7918|midday|first": [6,6,6],
   "7918|midday|last": [6,6,5],
   "7918|midday|middle": [39,39,30],
   "7918|morning|first": [3,3,3],
@@ -1307,7 +1307,7 @@
    "7918|afternoon|middle": [6,6,6]
   },
   "1155477": {
-   "7918|midday|first": [1,0,0],
+   "7918|midday|first": [1,1,1],
    "7918|midday|last": [1,1,1],
    "7918|midday|middle": [6,6,5]
   },
@@ -1656,8 +1656,8 @@
     "early": 0,
     "late": 0,
     "on_time_share_of_observed": 1.0,
-    "deviation_s_median": 10.7,
-    "deviations_s": [-345,-309,-299,-276,-271,-263,-250,-241,-235,-219,-180,-177,-173,-150,-136,-130,-127,-122,-115,-92,-44,7,8,8,11,12,16,16,17,17,19,20,20,24,25,28,28,30,32,32,32,33,45,47,59,62,94,100,124]
+    "deviation_s_median": 12.0,
+    "deviations_s": [-345,-309,-299,-276,-271,-263,-250,-241,-235,-219,-180,-177,-173,-150,-136,-130,-127,-122,-115,-92,-44,7,8,8,12,16,16,17,17,19,20,20,24,25,28,28,30,32,32,32,33,45,47,59,62,75,94,100,124]
    },
    "197268": {
     "name": "Skagit Valley College/Library",
@@ -2106,14 +2106,14 @@
     "stop_sequence_median": 22,
     "position": "last",
     "scheduled": 15,
-    "observed": 14,
-    "observed_share": 0.9333,
-    "on_time": 12,
+    "observed": 15,
+    "observed_share": 1.0,
+    "on_time": 13,
     "early": 0,
     "late": 2,
-    "on_time_share_of_observed": 0.8571,
-    "deviation_s_median": 70.4,
-    "deviations_s": [-67,11,15,49,60,62,68,73,86,199,276,281,332,356]
+    "on_time_share_of_observed": 0.8667,
+    "deviation_s_median": 73.0,
+    "deviations_s": [-67,11,15,49,60,62,68,73,82,86,199,276,281,332,356]
    },
    "178399": {
     "name": "Main St at Coupeville Elementary School",
@@ -3180,7 +3180,7 @@
   "1155463": [8,8],
   "1155464": [8,7],
   "1155465": [8,8],
-  "1155477": [7,6],
+  "1155477": [8,7],
   "1155479": [8,7],
   "1155480": [8,8],
   "1155491": [6,6],
@@ -3378,7 +3378,7 @@
  "no_service_day": null,
  "passio_version": "passio-9b1efa882037",
  "timepoints": "passio-9b1efa882037__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.13.0",
+ "events_version": "events/0.14.0",
  "routes": {
   "7920": {
    "short_name": "2",
@@ -3521,7 +3521,7 @@
    }
   },
   "travel_times": {
-   "segments": 8365,
+   "segments": 8366,
    "negative": 4,
    "over_max_speed": 27,
    "across_skipped_stretch": 53,
