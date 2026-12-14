@@ -161,6 +161,19 @@ What they found (deep profile, 5,000 examples each, December 14, 2026):
   timed more than 10 minutes early, at the trip's start, and counted on
   time. Example test: `test_a_long_silence_at_the_loop_terminal_does_not_end_the_trip`;
   fixed in `events/0.12.0` (`STILL_M`, mutant `still`).
+- **Loops whose first and last stretch share a road** (found in the
+  published data, December 14, 2026, after `events/0.12.0`). A bus that
+  leaves the terminal after a silence, or whose trip's first position comes
+  after it left, could be placed at the end of the loop. Example tests in
+  `tests/properties/test_loops.py`:
+  `test_a_long_silence_then_a_report_on_the_shared_stem_keeps_the_trip`,
+  `test_a_silence_then_an_exit_by_the_end_road_keeps_the_trip`,
+  `test_a_first_report_past_the_terminal_on_the_shared_stem_starts_the_trip`,
+  `test_a_first_report_near_only_the_end_of_a_loop_does_not_anchor_there`,
+  and two checks that nothing else moved:
+  `test_a_visit_after_a_pass_on_a_road_driven_twice_still_starts_the_trip`,
+  `test_a_first_report_near_the_end_of_a_line_still_anchors_there`. Fixed in
+  `events/0.13.0` (mutants `loop-start`, `loop-first`, `loop-jump`).
 - **Borrowing past a next run whose departure was not seen.** The limit
   of bug 34 needs the next trip's own reports to show it leaving its first
   stop. When a silence hides that, a trip may borrow the next run: in the

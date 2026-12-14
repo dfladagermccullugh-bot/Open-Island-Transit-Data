@@ -685,6 +685,16 @@ A bus that has not moved has not moved forward. When a position lies within
 that waits at a loop's terminal with its tracker off would be matched to the
 end of the loop, where it also stands, and its whole run would be lost.
 
+On a loop, the shape ends where it starts, and its first and last stretch
+often share a road. Three rules keep a bus at the right end of the loop:
+
+- A step forward of more than half the loop stands only when the next 3
+  positions all follow it. Otherwise the position is counted off the
+  shape.
+- Tracking never starts in the last 10% of a loop.
+- A visit to the start that comes after the bus already drove half the
+  loop is the trip's end, not its start.
+
 Sometimes two positions in a row land on a later part of the shape, within
 30 meters (about 100 feet) of it and heading within 45 degrees of the
 shape's direction there. Then we conclude that the bus skipped part of the

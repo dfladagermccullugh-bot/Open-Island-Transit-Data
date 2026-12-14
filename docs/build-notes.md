@@ -205,6 +205,16 @@ Domain: since 2026-11-27 the site is at `https://islandtransitdata.org/` (Porkbu
 - **Also found, in the published data:** November 23, route 7923, trip 1155636: the bus showed that trip's id 3 times while it ran another trip; tracking began at the trip's end, and its last arrival is timed at 4:02:30 PM (scheduled 4:19), counted on time. One departure; it is the same family as fault 1 (a trip timed at its end before it began).
 - No figure changed. No stage version moved.
 
+## Loop findings, part 2, 2026-12-14 (`events/0.13.0`)
+
+- **Traced:** the 29 loop trips still lost after `events/0.12.0` (25 days: 30), with a script that runs the day's real inputs and prints every position, its passes of the shape and what tracking did.
+- **A, 11 trips: a jump to the end after a silence.** Route 7920's shape starts and ends on one road. November 24, trip 1155275: the bus sat at the terminal, silent 22 minutes, then reported 316 m out; the window reached the whole loop and the best match was 14,434 m (1 m off against 2 m). November 29, trip 1155280: the bus left by the road the shape uses only at its end, 132 m from the start leg, so no second match was within 100 m.
+- **B, 13 trips: tracking started at the end.** December 6, trip 1155261: the trip's first position came after the bus left; the only start-zone visit was its return 22 minutes later.
+- **Other, 6 trips:** among them December 1, trip 1155270, whose bus sat 12 km from the route with the trip's id the whole time (correctly untimed).
+- **First build, not kept:** choosing between two passes by the next 3 positions. The first replay fixed 12 trips, left 6 of A (the exit by the end road has no second pass) and regressed 6 (route 7914, a 62 km loop that drives some roads twice: a match over the whole shape counted a short wait as half the loop driven).
+- **Kept:** a step of more than half a loop needs the next 3 positions; no first match in the last 10% of a loop; a start visit is the trip's end when the bus, followed in order, already drove half the loop. Lost loop trips 30 → 13, none new; 22 trips changed, all on loop routes. Figures in `docs/decisions.md` and `docs/corrections.md`.
+- **Left:** 13 lost loop trips (route 6737: 5, 7920: 2, 6743: 2, 6744: 2, 7914: 1, 9432: 1); not traced yet.
+
 ## Reproduce gate refusal, 2026-12-14
 
 - **What happened:** the Sunday Reproduce run (49212657578) rebuilt November 20 and two other days, all identical, and wrote a new `checks/reproduce.json`. Its light gate then refused: I8, "error budget processing rebuilt_on does not follow its source".

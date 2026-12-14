@@ -520,6 +520,9 @@ The statuses of `arrival_status` and `departure_status`:
   bus that stands within 30 meters (about 100 feet) of its last matched
   position is never moved forward along the shape, so a long silence at a
   loop's terminal no longer ends tracking at the start of the trip.
+  Since `events/0.13.0`, on a loop, a step forward of more than half the
+  loop needs the next 3 positions to follow it, and tracking never starts
+  at the loop's end.
 - `past_when_first_seen`: the bus was already past the stop when it first
   reported.
 - `skipped`: the bus skipped the part of the shape where the stop is.
