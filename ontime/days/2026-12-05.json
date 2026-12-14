@@ -328,9 +328,9 @@
  "untimed": {
   "departures": 85,
   "by_reason": {
-   "gap": 40,
+   "gap": 36,
    "skipped": 5,
-   "not_reached": 17,
+   "not_reached": 21,
    "no_reports": 20,
    "past_when_first_seen": 0,
    "not_near": 3
@@ -345,17 +345,17 @@
     "not_near": 0
    },
    "middle": {
-    "gap": 26,
+    "gap": 23,
     "skipped": 5,
-    "not_reached": 9,
+    "not_reached": 12,
     "no_reports": 14,
     "past_when_first_seen": 0,
     "not_near": 3
    },
    "last": {
-    "gap": 5,
+    "gap": 4,
     "skipped": 0,
-    "not_reached": 8,
+    "not_reached": 9,
     "no_reports": 3,
     "past_when_first_seen": 0,
     "not_near": 0
@@ -411,9 +411,9 @@
     "not_near": 0
    },
    "13": {
-    "gap": 5,
+    "gap": 1,
     "skipped": 0,
-    "not_reached": 1,
+    "not_reached": 5,
     "no_reports": 0,
     "past_when_first_seen": 0,
     "not_near": 0
@@ -1979,7 +1979,7 @@
     "early": 0,
     "late": 0,
     "on_time_share_of_observed": 1.0,
-    "deviation_s_median": -75.5,
+    "deviation_s_median": -75.4,
     "deviations_s": [-445,-369,-152,1,269,274]
    }
   },
@@ -3333,7 +3333,7 @@
  "no_service_day": null,
  "passio_version": "passio-86edda6a8de1",
  "timepoints": "passio-86edda6a8de1__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.11.0",
+ "events_version": "events/0.12.0",
  "routes": {
   "7920": {
    "short_name": "2",
