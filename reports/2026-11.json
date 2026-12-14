@@ -1,9 +1,9 @@
 {
  "report_version": "monthly/0.4.0",
  "month": "2026-11",
- "computed_at": "2026-12-14T21:47:28+00:00",
- "code_sha": "0bffa59e777bee3badeca277c5259c7cad762c47",
- "inputs_digest": "1e674c721a1b00bd74e7a263b12b68b98edde499b86ef0221af57efa2549e918",
+ "computed_at": "2026-12-14T23:29:19+00:00",
+ "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b",
+ "inputs_digest": "b272b62391006ee26b34819d204bd53ca269321b69d803e6b7af02b901773e65",
  "period": {
   "days_in_month": 30,
   "first_service_date": "2026-11-19",
@@ -97,19 +97,19 @@
    "timepoints": "stops printed in Island Transit's timetables"
   },
   "scheduled": 22258,
-  "observed": 20680,
-  "on_time": 15825,
+  "observed": 20687,
+  "on_time": 15831,
   "early": 219,
-  "late": 4636,
-  "observed_share": 0.929104,
-  "on_time_share_of_observed": 0.765232,
-  "early_share_of_observed": 0.01059,
-  "late_share_of_observed": 0.224178,
+  "late": 4637,
+  "observed_share": 0.929419,
+  "on_time_share_of_observed": 0.765263,
+  "early_share_of_observed": 0.010586,
+  "late_share_of_observed": 0.22415,
   "on_time_share_by_day": {
    "days": 11,
    "min": 0.6107,
    "min_date": "2026-11-19",
-   "median": 0.7783,
+   "median": 0.7784,
    "max": 0.912,
    "max_date": "2026-11-22"
   },
@@ -192,12 +192,12 @@
     "short_name": "6",
     "long_name": "Oak Harbor/ Coupeville Ferry",
     "scheduled": 1635,
-    "observed": 1539,
-    "on_time": 1290,
+    "observed": 1542,
+    "on_time": 1293,
     "early": 14,
     "late": 235,
-    "observed_share": 0.941284,
-    "on_time_share_of_observed": 0.838207
+    "observed_share": 0.943119,
+    "on_time_share_of_observed": 0.838521
    },
    "6743": {
     "short_name": "9",
@@ -236,12 +236,12 @@
     "short_name": "60",
     "long_name": "Freeland - Langley - Clinton",
     "scheduled": 3565,
-    "observed": 3394,
-    "on_time": 2092,
+    "observed": 3398,
+    "on_time": 2095,
     "early": 21,
-    "late": 1281,
-    "observed_share": 0.952034,
-    "on_time_share_of_observed": 0.616382
+    "late": 1282,
+    "observed_share": 0.953156,
+    "on_time_share_of_observed": 0.616539
    },
    "7915": {
     "short_name": "411C",
@@ -402,18 +402,18 @@
   },
   "timepoint_coverage": {
    "days": 11,
-   "min": 0.907525,
+   "min": 0.9079,
    "min_date": "2026-11-30",
    "median": 0.931062,
-   "max": 0.944549,
+   "max": 0.945298,
    "max_date": "2026-11-25"
   },
   "stop_coverage": {
    "days": 11,
-   "min": 0.902215,
+   "min": 0.902312,
    "min_date": "2026-11-30",
    "median": 0.922018,
-   "max": 0.930347,
+   "max": 0.930541,
    "max_date": "2026-11-25"
   },
   "off_shape_share": {
@@ -428,7 +428,7 @@
    "days": 11,
    "min": 280.9,
    "min_date": "2026-11-19",
-   "median": 620.5,
+   "median": 620.4,
    "max": 836.0,
    "max_date": "2026-11-22"
   },
@@ -452,7 +452,7 @@
    "days": 11,
    "min": 0.168957,
    "min_date": "2026-11-19",
-   "median": 0.192199,
+   "median": 0.192342,
    "max": 0.253581,
    "max_date": "2026-11-22"
   },
@@ -573,7 +573,7 @@
    "min": 0.820144,
    "min_date": "2026-11-19",
    "median": 0.908497,
-   "max": 0.941718,
+   "max": 0.944785,
    "max_date": "2026-11-25"
   },
   "middle_stop_timepoint_coverage": {
@@ -586,9 +586,9 @@
   },
   "last_stop_timepoint_coverage": {
    "days": 11,
-   "min": 0.876106,
+   "min": 0.879056,
    "min_date": "2026-11-30",
-   "median": 0.904762,
+   "median": 0.905605,
    "max": 0.932153,
    "max_date": "2026-11-20"
   },
@@ -629,7 +629,7 @@
    "min": 20.0,
    "min_date": "2026-11-29",
    "median": 31.0,
-   "max": 51.0,
+   "max": 50.0,
    "max_date": "2026-11-30"
   },
   "untimed_no_reports": {
@@ -644,7 +644,7 @@
    "days": 11,
    "min": 1.0,
    "min_date": "2026-11-28",
-   "median": 6.0,
+   "median": 5.0,
    "max": 23.0,
    "max_date": "2026-11-27"
   },
@@ -660,10 +660,10 @@
  "releases": {
   "parsed-2026-11": {
    "files": 75,
-   "bytes": 34440645,
+   "bytes": 34440686,
    "checksums_file": "SHA256SUMS-parsed-2026-11.txt",
    "checksums_bytes": 7963,
-   "checksums_sha256": "c8f34347648e1b9c085ef61ed9ea2cc6cbda11314bb14acea9e5ad81ad7ab090"
+   "checksums_sha256": "39e931100522d6d38d6ac9df54120f1deefc33ea280b49bb76e06bafcf5e3f70"
   },
   "raw-2026-11": {
    "files": 52,
@@ -681,14 +681,14 @@
    {
     "name": "tides-stop-visits-2026-11-30.csv.gz",
     "rows": 86100,
-    "bytes": 1998658,
-    "sha256": "0e1bae60d5ec2ad7aa9ee82a35c9a9331a038477e75fee755e1222e3557b4358"
+    "bytes": 1998714,
+    "sha256": "5b38a95cb2f9bb663776f623a1977070bc8453f7a83bf91925e783ea8c83d78a"
    },
    {
     "name": "tides-trips-performed-2026-11-30.csv.gz",
     "rows": 2824,
-    "bytes": 81603,
-    "sha256": "176e96a105f16ae0a4caedb37f723ba904f3947e51efee1d40472829d5d96382"
+    "bytes": 81648,
+    "sha256": "1c03dda6a396a7a1af932aa6894a866b346e735751ad8262d324ea0559c30a8a"
    },
    {
     "name": "tides-vehicle-locations-2026-11-30.csv.gz",
@@ -708,7 +708,7 @@
    "tables/0.2.0"
   ],
   "events": [
-   "events/0.14.0"
+   "events/0.15.0"
   ],
   "quality": [
    "quality/0.13.0"
