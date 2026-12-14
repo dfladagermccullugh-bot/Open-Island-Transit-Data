@@ -1,7 +1,7 @@
 {
  "service_date": "2026-12-13",
  "quality_version": "quality/0.13.0",
- "computed_at": "2026-12-14T21:42:34+00:00",
+ "computed_at": "2026-12-14T23:21:32+00:00",
  "scheduled_service": {
   "trips": 168,
   "trips_ended_before_collection": 0,
@@ -1804,17 +1804,17 @@
   }
  },
  "events": {
-  "events_version": "events/0.14.0",
+  "events_version": "events/0.15.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 1262,
-    "observed": 1173,
-    "coverage": 0.929477,
+    "observed": 1174,
+    "coverage": 0.930269,
     "on_request_left_out": 16,
     "not_observed_by_reason": {
      "gap": 30,
      "skipped": 2,
-     "not_reached": 31,
+     "not_reached": 30,
      "no_reports": 20,
      "past_when_first_seen": 5,
      "not_near": 1
@@ -1847,8 +1847,8 @@
      },
      "7918": {
       "scheduled": 129,
-      "observed": 117,
-      "coverage": 0.906977
+      "observed": 118,
+      "coverage": 0.914729
      },
      "7920": {
       "scheduled": 130,
@@ -1889,20 +1889,20 @@
      },
      "last": {
       "scheduled": 168,
-      "observed": 151,
-      "coverage": 0.89881
+      "observed": 152,
+      "coverage": 0.904762
      }
     }
    },
    "all_stops": {
     "scheduled": 4773,
-    "observed": 4427,
-    "coverage": 0.927509,
+    "observed": 4428,
+    "coverage": 0.927718,
     "on_request_left_out": 16,
     "not_observed_by_reason": {
      "gap": 79,
      "skipped": 72,
-     "not_reached": 78,
+     "not_reached": 77,
      "no_reports": 85,
      "past_when_first_seen": 6,
      "not_near": 12,
@@ -1936,8 +1936,8 @@
      },
      "7918": {
       "scheduled": 478,
-      "observed": 423,
-      "coverage": 0.884937
+      "observed": 424,
+      "coverage": 0.887029
      },
      "7920": {
       "scheduled": 299,
@@ -1978,8 +1978,8 @@
      },
      "last": {
       "scheduled": 168,
-      "observed": 151,
-      "coverage": 0.89881
+      "observed": 152,
+      "coverage": 0.904762
      }
     }
    }
@@ -2397,9 +2397,9 @@
    "new_today": []
   },
   "quiet": {
-   "departures": 61,
+   "departures": 60,
    "by_class": {
-    "kept_reporting": 39,
+    "kept_reporting": 38,
     "our_requests": 0,
     "feed_wide": 0,
     "rest_of_day": 5,
@@ -2418,7 +2418,7 @@
      "unmatched": 0
     },
     "not_reached": {
-     "kept_reporting": 19,
+     "kept_reporting": 18,
      "our_requests": 0,
      "feed_wide": 0,
      "rest_of_day": 5,
@@ -2431,7 +2431,6 @@
     "6737": 25,
     "7913": 1,
     "7914": 11,
-    "7918": 1,
     "7924": 1
    },
    "spells": {
@@ -2979,7 +2978,7 @@
   "raw_sha256": "1d8f2fdf6b3713615506e77b1d8cd4af8cdd5720c57526a76923954c3f9ceef6",
   "vehicles_sha256": "00ecf68bb8d7d3217f4ea59f0f4b87b7d9d60b38344b72b974cbb1143da3fdc6",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "f497da9f0e15590b66f514b82b9c4e0102ecfed03fd450c851b59db1279682d3",
-  "code_sha": "0bffa59e777bee3badeca277c5259c7cad762c47"
+  "stop_events_sha256": "5bbdda634e2b087d4c7fb9888cffa5c0bda4b99a0483e56eb5b473db24e899eb",
+  "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
  }
 }
