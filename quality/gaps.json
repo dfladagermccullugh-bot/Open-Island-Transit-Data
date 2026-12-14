@@ -306,64 +306,64 @@
    "2026-12-12",
    "2026-12-13"
   ],
-  "departures": 2411,
+  "departures": 2229,
   "by_class": {
-   "kept_reporting": 1519,
+   "kept_reporting": 1410,
    "our_requests": 0,
    "feed_wide": 2,
-   "rest_of_day": 252,
-   "layover": 474,
+   "rest_of_day": 232,
+   "layover": 421,
    "along_route": 164,
    "unmatched": 0
   },
   "by_reason": {
    "gap": {
-    "kept_reporting": 866,
+    "kept_reporting": 851,
     "our_requests": 0,
     "feed_wide": 0,
     "rest_of_day": 0,
-    "layover": 427,
+    "layover": 383,
     "along_route": 82,
     "unmatched": 0
    },
    "not_reached": {
-    "kept_reporting": 653,
+    "kept_reporting": 559,
     "our_requests": 0,
     "feed_wide": 2,
-    "rest_of_day": 252,
-    "layover": 47,
+    "rest_of_day": 232,
+    "layover": 38,
     "along_route": 82,
     "unmatched": 0
    }
   },
   "kept_reporting_by_route": {
-   "6737": 481,
+   "6737": 480,
    "7914": 423,
-   "6743": 149,
+   "6743": 104,
    "7923": 96,
    "7922": 88,
-   "7920": 75,
    "7916": 57,
    "9404": 52,
    "7913": 26,
    "7918": 26,
-   "6744": 23,
+   "6744": 21,
    "7915": 15,
+   "7920": 14,
    "7919": 4,
    "7924": 4
   },
-  "spells": 601,
+  "spells": 595,
   "spells_by_class": {
    "kept_reporting": 0,
    "our_requests": 0,
    "feed_wide": 2,
-   "rest_of_day": 119,
-   "layover": 370,
+   "rest_of_day": 117,
+   "layover": 366,
    "along_route": 110,
    "unmatched": 0
   },
-  "quiet_s_median": 728.0,
-  "first_seen_age_s_median": 8.2,
+  "quiet_s_median": 723.5,
+  "first_seen_age_s_median": 8.4,
   "last_seen_age_s_median": 108.8,
   "all_reports_first_seen_age_s_median_of_days": 4.0,
   "places": [
@@ -372,20 +372,20 @@
     "stop_ids": [
      "178398"
     ],
-    "spells": 248,
-    "departures": 356,
-    "buses": 35,
+    "spells": 242,
+    "departures": 283,
+    "buses": 34,
     "days": 24,
     "by_class": {
-     "rest_of_day": 7,
-     "layover": 241
+     "rest_of_day": 5,
+     "layover": 237
     },
     "by_hour_band": {
      "early": 16,
-     "morning": 38,
-     "midday": 97,
-     "afternoon": 60,
-     "evening": 37
+     "morning": 37,
+     "midday": 95,
+     "afternoon": 58,
+     "evening": 36
     },
     "route_ids": [
      "6743",
@@ -394,7 +394,6 @@
      "7920",
      "9404",
      "9430",
-     "9431",
      "9432"
     ],
     "quiet_s_median": 810.0,
@@ -2106,8 +2105,8 @@
    "2026-12-12",
    "2026-12-13"
   ],
-  "stop_events_skipped": 4269,
-  "timepoint_departures_skipped": 230,
+  "stop_events_skipped": 4283,
+  "timepoint_departures_skipped": 232,
   "skipped_every_trip": 5,
   "skipped_stops": [
    {
@@ -2116,8 +2115,8 @@
     "stop_name": "Cama Beach",
     "is_timepoint": true,
     "tracked": 303,
-    "skipped": 291,
-    "skipped_share": 0.9604,
+    "skipped": 292,
+    "skipped_share": 0.9637,
     "came_near": 0,
     "came_near_share": 0.0,
     "timed_not_near": 0,

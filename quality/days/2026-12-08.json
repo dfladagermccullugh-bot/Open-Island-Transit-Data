@@ -1,7 +1,7 @@
 {
  "service_date": "2026-12-08",
  "quality_version": "quality/0.13.0",
- "computed_at": "2026-12-14T07:50:55+00:00",
+ "computed_at": "2026-12-14T16:53:32+00:00",
  "scheduled_service": {
   "trips": 341,
   "trips_ended_before_collection": 0,
@@ -3228,17 +3228,17 @@
   }
  },
  "events": {
-  "events_version": "events/0.12.0",
+  "events_version": "events/0.13.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 2670,
-    "observed": 2489,
-    "coverage": 0.93221,
+    "observed": 2498,
+    "coverage": 0.935581,
     "on_request_left_out": 55,
     "not_observed_by_reason": {
-     "gap": 66,
+     "gap": 67,
      "skipped": 11,
-     "not_reached": 54,
+     "not_reached": 44,
      "no_reports": 37,
      "past_when_first_seen": 10,
      "not_near": 3
@@ -3291,8 +3291,8 @@
      },
      "7920": {
       "scheduled": 130,
-      "observed": 120,
-      "coverage": 0.923077
+      "observed": 129,
+      "coverage": 0.992308
      },
      "7922": {
       "scheduled": 456,
@@ -3328,25 +3328,25 @@
      },
      "middle": {
       "scheduled": 2005,
-      "observed": 1883,
-      "coverage": 0.939152
+      "observed": 1891,
+      "coverage": 0.943142
      },
      "last": {
       "scheduled": 339,
-      "observed": 307,
-      "coverage": 0.905605
+      "observed": 308,
+      "coverage": 0.908555
      }
     }
    },
    "all_stops": {
     "scheduled": 10338,
-    "observed": 9545,
-    "coverage": 0.923293,
+    "observed": 9566,
+    "coverage": 0.925324,
     "on_request_left_out": 55,
     "not_observed_by_reason": {
-     "gap": 264,
+     "gap": 266,
      "skipped": 176,
-     "not_reached": 149,
+     "not_reached": 126,
      "no_reports": 103,
      "past_when_first_seen": 35,
      "not_near": 47,
@@ -3400,8 +3400,8 @@
      },
      "7920": {
       "scheduled": 299,
-      "observed": 276,
-      "coverage": 0.923077
+      "observed": 297,
+      "coverage": 0.993311
      },
      "7922": {
       "scheduled": 1643,
@@ -3437,24 +3437,24 @@
      },
      "middle": {
       "scheduled": 9656,
-      "observed": 8923,
-      "coverage": 0.924089
+      "observed": 8943,
+      "coverage": 0.92616
      },
      "last": {
       "scheduled": 341,
-      "observed": 309,
-      "coverage": 0.906158
+      "observed": 310,
+      "coverage": 0.909091
      }
     }
    }
   },
   "shape_fit": {
    "position_reports": 45720,
-   "tracked_reports": 43976,
-   "off_shape": 1596,
-   "off_shape_share": 0.036293,
+   "tracked_reports": 44052,
+   "off_shape": 1599,
+   "off_shape_share": 0.036298,
    "wrong_direction": 118,
-   "wrong_direction_share": 0.002683,
+   "wrong_direction_share": 0.002679,
    "threshold_m": 100,
    "trips_skipping_part_of_shape": 65,
    "skipped_km": 677.3,
@@ -3546,11 +3546,11 @@
     },
     "7920": {
      "position_reports": 1190,
-     "tracked_reports": 1019,
-     "off_shape": 29,
-     "off_shape_share": 0.028459,
+     "tracked_reports": 1095,
+     "off_shape": 32,
+     "off_shape_share": 0.029224,
      "wrong_direction": 2,
-     "wrong_direction_share": 0.001963
+     "wrong_direction_share": 0.001826
     },
     "7922": {
      "position_reports": 6139,
@@ -3614,12 +3614,12 @@
   },
   "between_trips": {
    "position_reports": 49489,
-   "in_trips": 43169,
-   "between_trips": 6320,
-   "between_trips_share": 0.127705,
-   "deadhead": 5230,
+   "in_trips": 43245,
+   "between_trips": 6244,
+   "between_trips_share": 0.126169,
+   "deadhead": 5154,
    "deadhead_by": {
-    "between_two_trips": 2702,
+    "between_two_trips": 2626,
     "to_or_from_the_depot": 1665,
     "depot_area": 863
    },
@@ -3633,177 +3633,177 @@
    ]
   },
   "prediction_error": {
-   "observed_events_with_predictions": 8305,
+   "observed_events_with_predictions": 8326,
    "definition": "predicted minus inferred time; arrival, or departure at a trip's first stop",
    "by_horizon_min": {
     "1": {
-     "n": 5903,
+     "n": 5913,
      "other_day": 140,
-     "other_day_share": 0.023167,
-     "bias_s": 509.7,
+     "other_day_share": 0.023129,
+     "bias_s": 508.8,
      "median_s": -4.5,
-     "mae_s": 569.8,
+     "mae_s": 568.9,
      "median_abs_s": 74.6,
-     "within_60s_share": 0.408606,
+     "within_60s_share": 0.408929,
      "over_30min": 110,
-     "over_30min_share": 0.018635,
+     "over_30min_share": 0.018603,
      "quantiles_20_s": [
-      -125.4,
-      -95.5,
-      -79.0,
+      -125.6,
+      -95.6,
+      -79.1,
       -66.7,
       -57.7,
       -48.3,
       -39.6,
       -30.7,
-      -22.2,
+      -22.1,
       -11.2,
       3.2,
-      25.0,
-      62.6,
-      106.6,
-      168.8,
-      236.4,
-      308.1,
-      399.7,
-      506.7,
-      932.0
+      24.9,
+      62.5,
+      106.2,
+      168.3,
+      235.8,
+      307.6,
+      399.3,
+      506.6,
+      931.6
      ]
     },
     "2": {
-     "n": 5855,
+     "n": 5868,
      "other_day": 147,
-     "other_day_share": 0.024492,
-     "bias_s": 511.9,
-     "median_s": -16.6,
-     "mae_s": 598.6,
-     "median_abs_s": 96.1,
-     "within_60s_share": 0.299061,
+     "other_day_share": 0.024439,
+     "bias_s": 510.7,
+     "median_s": -16.7,
+     "mae_s": 597.4,
+     "median_abs_s": 95.8,
+     "within_60s_share": 0.300102,
      "over_30min": 115,
-     "over_30min_share": 0.019641,
+     "over_30min_share": 0.019598,
      "quantiles_20_s": [
       -169.4,
       -131.4,
       -111.3,
       -94.6,
       -82.6,
-      -70.8,
-      -60.3,
-      -50.3,
-      -39.8,
+      -70.7,
+      -60.2,
+      -50.2,
+      -39.7,
       -25.3,
-      -7.3,
-      20.4,
-      59.4,
-      99.2,
-      154.1,
-      230.8,
-      303.2,
-      390.0,
-      503.6,
-      1108.2
+      -7.4,
+      20.2,
+      58.8,
+      98.0,
+      153.4,
+      229.2,
+      303.1,
+      389.7,
+      502.6,
+      1105.7
      ]
     },
     "5": {
-     "n": 5608,
+     "n": 5619,
      "other_day": 101,
-     "other_day_share": 0.017691,
-     "bias_s": 432.3,
-     "median_s": -53.1,
-     "mae_s": 597.7,
-     "median_abs_s": 144.6,
-     "within_60s_share": 0.198645,
+     "other_day_share": 0.017657,
+     "bias_s": 431.3,
+     "median_s": -53.2,
+     "mae_s": 596.6,
+     "median_abs_s": 144.4,
+     "within_60s_share": 0.199324,
      "over_30min": 121,
-     "over_30min_share": 0.021576,
+     "over_30min_share": 0.021534,
      "quantiles_20_s": [
-      -292.3,
-      -224.9,
-      -195.3,
-      -173.1,
-      -155.4,
-      -139.9,
-      -123.8,
+      -292.1,
+      -224.8,
+      -195.2,
+      -172.9,
+      -155.2,
+      -139.8,
+      -123.6,
       -104.0,
       -83.6,
       -63.6,
-      -41.3,
-      -15.2,
-      15.5,
-      55.4,
-      103.8,
-      166.1,
-      238.0,
-      320.9,
-      466.6,
-      1343.3
+      -41.4,
+      -15.8,
+      15.1,
+      54.8,
+      103.0,
+      165.5,
+      237.0,
+      320.6,
+      465.5,
+      1340.1
      ]
     },
     "10": {
-     "n": 5062,
+     "n": 5070,
      "other_day": 59,
-     "other_day_share": 0.011521,
-     "bias_s": 349.9,
-     "median_s": -81.8,
-     "mae_s": 614.5,
-     "median_abs_s": 186.0,
-     "within_60s_share": 0.176808,
+     "other_day_share": 0.011503,
+     "bias_s": 349.3,
+     "median_s": -81.4,
+     "mae_s": 613.6,
+     "median_abs_s": 185.7,
+     "within_60s_share": 0.177515,
      "over_30min": 146,
-     "over_30min_share": 0.028842,
+     "over_30min_share": 0.028797,
      "quantiles_20_s": [
-      -473.1,
+      -472.7,
       -366.2,
-      -322.9,
-      -288.7,
-      -247.6,
-      -208.6,
-      -178.6,
-      -148.9,
-      -120.8,
-      -94.3,
-      -71.4,
+      -322.8,
+      -288.6,
+      -247.3,
+      -208.5,
+      -178.5,
+      -148.8,
+      -120.4,
+      -93.9,
+      -71.2,
       -48.5,
-      -21.6,
-      10.3,
-      55.7,
-      126.8,
-      205.2,
-      302.4,
-      593.4,
-      2588.8
+      -21.7,
+      9.8,
+      55.1,
+      126.3,
+      204.8,
+      301.9,
+      592.8,
+      2584.3
      ]
     },
     "15": {
-     "n": 4365,
+     "n": 4368,
      "other_day": 55,
-     "other_day_share": 0.012443,
-     "bias_s": 413.0,
+     "other_day_share": 0.012435,
+     "bias_s": 412.6,
      "median_s": -91.7,
-     "mae_s": 732.2,
-     "median_abs_s": 216.3,
-     "within_60s_share": 0.15441,
+     "mae_s": 731.8,
+     "median_abs_s": 216.2,
+     "within_60s_share": 0.154533,
      "over_30min": 159,
-     "over_30min_share": 0.036426,
+     "over_30min_share": 0.036401,
      "quantiles_20_s": [
-      -608.8,
+      -608.6,
       -468.5,
-      -406.0,
-      -344.7,
-      -293.3,
+      -405.9,
+      -344.5,
+      -293.2,
       -248.0,
-      -210.2,
+      -210.1,
       -171.4,
       -138.7,
       -106.7,
-      -76.8,
+      -76.9,
       -49.0,
       -15.9,
       23.1,
-      82.3,
-      153.9,
-      235.2,
-      377.2,
-      655.1,
-      3726.0
+      81.9,
+      153.8,
+      234.9,
+      377.0,
+      654.9,
+      3720.3
      ]
     },
     "30": {
@@ -3881,9 +3881,9 @@
    "new_today": []
   },
   "quiet": {
-   "departures": 120,
+   "departures": 111,
    "by_class": {
-    "kept_reporting": 90,
+    "kept_reporting": 81,
     "our_requests": 0,
     "feed_wide": 0,
     "rest_of_day": 7,
@@ -3893,7 +3893,7 @@
    },
    "by_reason": {
     "gap": {
-     "kept_reporting": 44,
+     "kept_reporting": 45,
      "our_requests": 0,
      "feed_wide": 0,
      "rest_of_day": 0,
@@ -3902,7 +3902,7 @@
      "unmatched": 0
     },
     "not_reached": {
-     "kept_reporting": 46,
+     "kept_reporting": 36,
      "our_requests": 0,
      "feed_wide": 0,
      "rest_of_day": 7,
@@ -3919,7 +3919,7 @@
     "7915": 1,
     "7916": 4,
     "7918": 2,
-    "7920": 10,
+    "7920": 1,
     "7922": 9,
     "7923": 4,
     "9404": 5
@@ -4658,7 +4658,7 @@
   "raw_sha256": "5351a790912f3601f3e8943fb3b6f5f29cd54220bdd03cf17e2879e1e5b3f094",
   "vehicles_sha256": "ebb4e56672a8901d6f878b0acbb021965e5ff7c9e72a38e518e97419f66291b1",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "e3a741ed138dc6d539da2821a81b88b2a296d24840a2e681b00d0e7263288592",
-  "code_sha": "2151c2e2f34e45208270cf9706cbb8cb3895a43b"
+  "stop_events_sha256": "cc938fbb6ac4208eabf21846557b3f43be1c3230da907c3375cea3ed9f0c379b",
+  "code_sha": "e999fc1543409c6eaa0adf21cee3b620ea240c74"
  }
 }
