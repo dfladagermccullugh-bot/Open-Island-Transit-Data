@@ -193,6 +193,14 @@ Domain: since 2026-11-27 the site is at `https://islandtransitdata.org/` (Porkbu
   - `data_dir_main` turns any exception into exit 4, with its reason on stdout. So a check that cannot run fails the run and says why in the issue.
 - No figure changed. No stage version moved.
 
+## Reproduce gate refusal, 2026-12-14
+
+- **What happened:** the Sunday Reproduce run (49212657578) rebuilt November 20 and two other days, all identical, and wrote a new `checks/reproduce.json`. Its light gate then refused: I8, "error budget processing rebuilt_on does not follow its source".
+- **Why:** since `periods/0.7.0` (December 10) the headline's error budget quotes the report's date. Only the nightly job rewrote the headline. This was the first Sunday run since then.
+- **Harm:** none. `data` stayed where it was; the 05:15 UTC nightly rewrote the headline, passed the full gate and promoted.
+- **Fix:** `reproduce.yml` runs `python -m pipeline.periods --data data-branch` after copying the report. `tests/test_writer_workflows.py` holds every writer of an error-budget input to the same order.
+- No figure changed. No stage version moved.
+
 ## Verified log, November 21 to December 9, 2026
 
 Moved from `CLAUDE.md` on December 12, 2026. Each line is the check made on GitHub after a pass was pushed.

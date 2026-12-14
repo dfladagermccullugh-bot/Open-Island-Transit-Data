@@ -54,6 +54,13 @@ jobs:
             mkdir -p data-branch/checks
             cp "$RUNNER_TEMP/reproduce.json" data-branch/checks/reproduce.json
           fi
+      # The headline's error budget quotes the report (its "processing"
+      # source), and the gate's rule I8 checks that it follows it, so the
+      # period files are rewritten from the same data before the gate.
+      - name: Rewrite the period files that quote the report
+        if: steps.reproduce.outputs.code == '0' || steps.reproduce.outputs.code == '1'
+        timeout-minutes: 3
+        run: python -m pipeline.periods --data data-branch
       - name: Publish to data-staging
         run: scripts/publish_data.sh data-staging "Reproduce:"
       - name: Check the figures and move data

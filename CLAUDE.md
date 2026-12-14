@@ -124,6 +124,7 @@ History: `docs/build-notes.md` (working notes and the verified log through Decem
 
 **Gotchas** (each learned once; details in `docs/build-notes.md`):
 - A new library imported by the light gate, `scripts/anomaly.py` or `scripts/watchdog.py`, even lazily, goes in `scripts/watchdog-requirements.txt` (December 13, 2026: `gate/0.7.0` needed `jsonschema`, the watchdog lacked it, and its data check crashed on every run for about 20 hours; CI's `watchdog-light` job now catches it).
+- A writer that changes an input of the headline's error budget (`checks/reproduce.json`, `checks/sensitivity.json`) runs `python -m pipeline.periods` before its gate, or I8 refuses (December 14, 2026: the Sunday Reproduce run; `tests/test_writer_workflows.py`).
 - A change to `scripts/site_views.py` that moves any view or the Explore table needs a `VIEWS_VERSION` bump (no nightly needed: views are built at site build).
 - A stage version bump: the push-triggered Site run fails its light gate (I6) until the nightly has rebuilt every day; dispatch the nightly by hand (since B4 of the December 2 plan, one run rebuilds every day: each stage stops starting new days after its time budget, `--budget-min`, and leaves the rest to the next attempt with a line saying so). A writer started on code older than the data cannot promote; the next nightly does.
 - A push whose pages need a new data file fails the smoke test on live data until the nightly has written it (a missing file logs a 404).
