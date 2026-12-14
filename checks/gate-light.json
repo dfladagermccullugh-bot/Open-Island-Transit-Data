@@ -1,6 +1,6 @@
 {
  "gate_version": "gate/0.7.0",
- "passed": true,
+ "passed": false,
  "mode": "light",
  "rules": [
   "I1",
@@ -15,11 +15,13 @@
   "I14"
  ],
  "rules_count": 10,
- "problems": [],
+ "problems": [
+  "I8 headline.json: error budget processing rebuilt_on does not follow its source"
+ ],
  "notes": [],
- "latest_service_date": "2026-12-11",
- "checked_commit": "bd2459ef45d0de9df54446e0002b0056b49e08b6",
- "ran_at": "2026-12-13T06:39:58+00:00",
- "workflow": "Validators",
- "run_url": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/actions/runs/49077754703"
+ "latest_service_date": "2026-12-12",
+ "checked_commit": "f003e7eb7c6f7363d80533f62e60da67c4330fbd",
+ "ran_at": "2026-12-14T04:32:34+00:00",
+ "workflow": "Reproduce",
+ "run_url": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/actions/runs/49212657578"
 }
