@@ -28,7 +28,7 @@ import pytest
 from hypothesis import given
 
 from pipeline.events.geometry import Shape
-from pipeline.events.infer import MAX_GAP_S, infer_day, track
+from pipeline.events.infer import MAX_GAP_S, _start_visit, infer_day, track
 from pipeline.gtfs.zipread import read_zip
 from tests.helpers.tracks import DAY, ORIGIN, START_S, Line, Loop, latlon, loops
 
@@ -193,8 +193,8 @@ def test_a_long_silence_at_the_loop_terminal_does_not_end_the_trip():
     """Fixed in events/0.12.0 (STILL_M): a bus that has not moved has not
     advanced, so the report after the silence stays at the start of the loop.
     Waking 90 s early, the bus sends four reports from the same place before
-    it leaves: the next reports fit both ends of the loop equally, so the
-    lookahead of events/0.13.0 alone would not place it."""
+    it leaves: they all fit a jump to the end of the loop, so the jump check
+    of events/0.13.0 alone would accept it."""
     for wakes in (30.0, 90.0):
         lp = silent_while_waiting_at_the_terminal(wakes)
         by = events_of(lp)
@@ -240,7 +240,8 @@ def test_a_long_silence_then_a_report_on_the_shared_stem_keeps_the_trip():
     """Route 7920, November 24, 2026, trip 1155275, in miniature: the bus
     waits at the terminal, falls silent 21 minutes, and its first report
     after the silence, 300 m out, lies nearer the shape's end than its
-    start. Fixed in events/0.13.0 (the next reports decide)."""
+    start. Fixed in events/0.13.0 (a jump past half the loop needs the next
+    reports to follow it)."""
     s = float(START_S)
     at = [s - 300 + 20 * k for k in range(14)] + [s + 1000 + 20 * k for k in range(30)]
     lp = stem_loop(s + 970, at)
@@ -254,7 +255,7 @@ def test_a_long_silence_then_a_report_on_the_shared_stem_keeps_the_trip():
     e = by[("T1", last)]
     assert e["arrival_status"] == "observed", e["arrival_status"]
     t1 = next(t for t in trips if t["trip_id"] == "T1")
-    assert t1["off_shape_reports"] == 0, t1["off_shape_reports"]
+    assert t1["off_shape_reports"] <= 1, t1["off_shape_reports"]  # the jump refused
 
 
 def test_a_first_report_past_the_terminal_on_the_shared_stem_starts_the_trip():
@@ -311,3 +312,64 @@ def test_a_first_report_near_the_end_of_a_line_still_anchors_there():
     tr = track(shape, [_report(920.0, 0.0, 0.0), _report(940.0, 0.0, 20.0)], scheduled_start=60.0)
     assert tr.off_shape == 0
     assert len(tr.dists) == 2 and tr.dists[0] > 0.9 * shape.length, tr.dists
+
+
+# A loop that leaves by a road it uses only at its end (route 7920, the
+# November 29 case): out along y = 0, a 2 km square, back along y = 130,
+# then a short diagonal into the terminal. On the road back, the way out is
+# 130 m away: no second pass within OFF_SHAPE_M.
+EXIT = Line([0.0, 600.0, 2600.0, 2600.0, 600.0, 600.0, 100.0, 0.0],
+            [0.0, 0.0, 0.0, 2000.0, 2000.0, 130.0, 130.0, 0.0])  # fmt: skip
+EXIT_STOPS = [0.0, 1000.0, 3000.0, 5000.0, 7000.0, EXIT.length]
+
+
+def test_a_silence_then_an_exit_by_the_end_road_keeps_the_trip():
+    """Route 7920, November 29, 2026, trip 1155280, in miniature: after a
+    13-minute silence at the terminal the bus reports twice on the road the
+    loop comes back by, then joins the way out. Since events/0.13.0 the
+    jump to the end of the loop needs the next reports to follow it; they
+    do not, so tracking waits and picks the bus up on the way out."""
+    s = float(START_S)
+    lap = EXIT.length
+    sched = {
+        "T1": [s + d / 10 for d in EXIT_STOPS],
+        "T2": [s + 7200 + d / 10 for d in EXIT_STOPS],
+    }
+    leaves = s + 800  # at (700, 0), 700 m along, at s + 800
+    motion = [(s - 1000, 0.0), (leaves, 700.0), (leaves + (lap - 700) / 10, lap)]
+    motion.append((motion[-1][0] + 300, lap))
+    truth = {"T1": [leaves + (d + 40 - 700) / 10 for d in EXIT_STOPS[:-1]]}
+    truth["T1"].append(motion[2][0] - 4)
+    lp = Loop(EXIT, EXIT_STOPS, [0.0] * len(EXIT_STOPS), sched, [], truth, motion, 20, 1e9)
+    lp.reports = [("T1", s - 1000 + 20 * k, 0.0, 0.0) for k in range(5)]
+    lp.reports += [("T1", leaves - 40, 350.0, 128.0), ("T1", leaves - 20, 560.0, 128.0)]
+    t = leaves
+    while t <= motion[-1][0]:
+        lp.reports.append(("T1", t, *EXIT.point(lp.along_at(t))))
+        t += 20
+    events, _ = infer_day(DAY, read_zip(lp.zip_bytes()), lp.vehicle_rows())
+    by = {(e["trip_id"], e["stop_sequence"] - 1): e for e in events}
+    last = len(EXIT_STOPS) - 1
+    for i in range(1, last):
+        e = by[("T1", i)]
+        assert e["departure_status"] == "observed", (i, e["departure_status"])
+        assert abs(secs(e["departure_time"]) - truth["T1"][i]) <= 20 + NOISE_S, i
+    assert by[("T1", last)]["arrival_status"] == "observed"
+
+
+def test_a_visit_after_a_pass_on_a_road_driven_twice_still_starts_the_trip():
+    """Route 7914, December 10, 2026, trip 1155057, in miniature: the loop
+    drives its first road again, 4 m to the side, about three quarters of the
+    way round. Before the trip, the bus comes in to the terminal along that
+    road. A best match over the whole shape put one of those reports on the
+    far pass, which looked like a lap driven, and the visit was dropped.
+    Following the bus in order keeps it (events/0.13.0)."""
+    line = Line([0.0, 1000.0, 1000.0, -2000.0, -2000.0, 1200.0, 1200.0, 0.0, 0.0],
+                [0.0, 0.0, 3000.0, 3000.0, 4.0, 4.0, -1000.0, -1000.0, 0.0])  # fmt: skip
+    shape = _shape(line)
+    s = 10_000.0
+    reports = [_report(600.0, 3.0, s - 100), _report(350.0, 1.0, s - 80)]
+    reports += [_report(150.0, 0.0, s - 60)] + [_report(0.0, 0.0, s + t) for t in (-40, -20, 0)]
+    reports += [_report(200.0, 0.0, s + 20), _report(400.0, 0.0, s + 40)]
+    assert _start_visit(shape, reports, s) == 3
+    assert track(shape, reports, s).before_start == 3

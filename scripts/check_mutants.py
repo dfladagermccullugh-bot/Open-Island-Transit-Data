@@ -205,16 +205,18 @@ MUTANTS = (
            "tests/properties/test_loops.py"),
     # Loops whose ends share a road (events/0.13.0).
     Mutant("loop-start", "pipeline/events/infer.py",
-           "        out.append(first < begin or not ran)",
+           "        out.append(first < begin or ran < LOOP_RUN_SHARE * shape.length)",
            "        out.append(True)",
            "tests/properties/test_loops.py"),
     Mutant("loop-first", "pipeline/events/infer.py",
            "                elif loop:",
            "                elif False:",
            "tests/properties/test_loops.py"),
-    Mutant("loop-lookahead", "pipeline/events/infer.py",
-           "                hit = _lookahead(shape, reports, k, hit, lo, hi)",
-           "                hit = hit",
+    Mutant("loop-jump", "pipeline/events/infer.py",
+           "                # loop stands only if the next reports follow it.\n"
+           "                hit = None",
+           "                # loop stands only if the next reports follow it.\n"
+           "                pass",
            "tests/properties/test_loops.py"),
 )  # fmt: skip
 

@@ -72,7 +72,7 @@ from pipeline.gtfs.tables import seconds as _seconds
 from pipeline.gtfs.timepoints import is_timepoint
 from pipeline.gtfs.zipread import ZipContents
 
-# 0.13.0: loops whose ends share a road: start visits, first match, lookahead (December 14);
+# 0.13.0: loops whose ends share a road: start visits, first match, long jumps (December 14);
 # 0.12.0: a bus that has not moved stays put after a silence (STILL_M, December 14);
 # 0.11.0: a bus that waits at the first stop leaves when it drives off (December 10);
 # 0.10.0: stop order across unplaced stops, relay spans (session 3, December 4);
@@ -90,7 +90,7 @@ START_ZONE_M = 300.0  # a report this close to the start of the shape starts tra
 END_ZONE_M = 50.0  # tracking stops this close to the end of the shape
 LATE_JOIN_S = 120.0  # without a report near the start, track from 2 min before departure
 LOOP_RUN_SHARE = 0.5  # on a loop, a visit to the start zone after this share of it is the end
-LOOKAHEAD_REPORTS = 3  # on a loop, the reports that choose between two passes of one report
+LOOKAHEAD_REPORTS = 3  # on a loop, the reports that must confirm a jump past half of it
 MOVING_MS = 3.0  # above this speed, the bearing is trusted
 WRONG_WAY_DEG = 120.0  # bearing this far from the shape's heading: moving the other way
 REANCHOR_M = 30.0  # a report this close to a later part of the shape may re-anchor there
@@ -285,10 +285,11 @@ def track(
 
     Since ``events/0.13.0``, on a loop (``_is_loop``), whose start and end
     may share a road: a first report near only the end of the shape does
-    not start tracking there, and when a report lies on two passes of the
-    shape within the search window, the next ``LOOKAHEAD_REPORTS`` reports
-    choose between them (``_lookahead``). Before, a report just past the
-    terminal could be placed at the end of the loop and the run was lost."""
+    not start tracking there, and a step forward of more than
+    ``LOOP_RUN_SHARE`` of the loop is taken only when the next
+    ``LOOKAHEAD_REPORTS`` reports all follow it (``_fits``). Before, a
+    report just past the terminal after a silence could be placed at the end
+    of the loop, and the run was lost."""
     loop = _is_loop(shape)
     tr = Track([], [], reports=len(reports))
     start = _start_visit(shape, reports, scheduled_start)
@@ -323,12 +324,18 @@ def track(
                 # The bus has not moved, however long it was silent: on a loop
                 # the window would otherwise reach the end, where it stands too.
                 ahead = STILL_M
-            lo, hi = max(last - BACKTRACK_M, 0.0), last + BACKTRACK_M + ahead
-            hit = shape.project(lat, lon, lo, hi)
-            if loop and hit is not None:
-                # After a silence the window can hold both ends of a loop
-                # that shares a road: let the next reports decide.
-                hit = _lookahead(shape, reports, k, hit, lo, hi)
+            hit = shape.project(lat, lon, max(last - BACKTRACK_M, 0.0), last + BACKTRACK_M + ahead)
+            if (
+                loop
+                and hit is not None
+                and hit[1] <= OFF_SHAPE_M
+                and hit[0] - last > LOOP_RUN_SHARE * shape.length
+                and _fits(shape, reports, k, hit[0]) < min(LOOKAHEAD_REPORTS, len(reports) - k - 1)
+            ):
+                # After a silence the window reaches the end of the loop,
+                # whose road the bus may also leave by. A jump past half the
+                # loop stands only if the next reports follow it.
+                hit = None
         if hit is None or hit[1] > OFF_SHAPE_M:
             kind = "off_shape"
         elif _against(shape, hit[0], bearing, speed):
@@ -365,39 +372,24 @@ def _is_loop(shape: Shape) -> bool:
     return math.hypot(shape.x[-1] - shape.x[0], shape.y[-1] - shape.y[0]) <= START_ZONE_M
 
 
-def _fits(shape: Shape, reports: list[tuple], k: int, along: float) -> int:
-    """How many of the ``LOOKAHEAD_REPORTS`` reports after ``k`` fit the
-    search window, the bus being at ``along`` at report ``k``."""
-    prev, t, n = along, reports[k][0], 0
-    for ts, lat, lon, *_ in reports[k + 1 : k + 1 + LOOKAHEAD_REPORTS]:
+def _follow(shape: Shape, rows: list[tuple], along: float, t: float) -> tuple[float, int]:
+    """Follow the bus from ``along`` at time ``t`` through ``rows`` with the
+    search window of ``track``: (the farthest point reached, how many of the
+    rows fit the window)."""
+    prev, n = along, 0
+    for ts, lat, lon, *_ in rows:
         hi = prev + BACKTRACK_M + MAX_SPEED_MS * max(ts - t, 0.0)
         hit = shape.project(lat, lon, max(prev - BACKTRACK_M, 0.0), hi)
         if hit is not None and hit[1] <= OFF_SHAPE_M:
             n += 1
             prev, t = max(prev, hit[0]), ts
-    return n
+    return prev, n
 
 
-def _lookahead(
-    shape: Shape, reports: list[tuple], k: int, hit: tuple[float, float], lo: float, hi: float
-) -> tuple[float, float]:
-    """Of the passes of the shape near report ``k`` within [lo, hi], the one
-    the next reports fit best; ``hit`` when no other pass is far from it or
-    on a tie, so a lone pass is placed as before ``events/0.13.0``."""
-    _, lat, lon, *_ = reports[k]
-    others = [
-        p
-        for p in shape.passes(lat, lon, OFF_SHAPE_M)
-        if p[1] <= OFF_SHAPE_M and lo <= p[0] <= hi and abs(p[0] - hit[0]) > 2 * BACKTRACK_M
-    ]
-    if not others:
-        return hit
-    best, score = hit, _fits(shape, reports, k, hit[0])
-    for p in others:  # sorted by along: the choice is reproducible
-        n = _fits(shape, reports, k, p[0])
-        if n > score:
-            best, score = p, n
-    return best
+def _fits(shape: Shape, reports: list[tuple], k: int, along: float) -> int:
+    """How many of the ``LOOKAHEAD_REPORTS`` reports after ``k`` fit the
+    search window, the bus being at ``along`` at report ``k``."""
+    return _follow(shape, reports[k + 1 : k + 1 + LOOKAHEAD_REPORTS], along, reports[k][0])[1]
 
 
 def _start_visit(shape: Shape, reports: list[tuple], scheduled_start: float) -> int | None:
@@ -445,20 +437,22 @@ def _loop_starts(
     at least ``LOOP_RUN_SHARE`` of the loop since the trip began (the first
     report from ``scheduled_start`` minus ``LATE_JOIN_S``). That visit is
     the trip's end, as when the trip's first report is already past the
-    terminal. A visit that began before the trip did always counts."""
+    terminal. A visit that began before the trip did always counts.
+
+    The bus is followed in order, as ``track`` does, from its first report
+    near the first tenth of the loop: a best match over the whole shape
+    could land on a far pass of a road the loop drives twice."""
     late = scheduled_start - LATE_JOIN_S
     begin = next((k for k, r in enumerate(reports) if r[0] >= late), len(reports))
-    band = (START_ZONE_M, shape.length - START_ZONE_M)  # clear of the ends, which may share a road
-    seen: list[float] = []  # along, of the reports in the band from ``begin`` on
-    k, out = begin, []
+    out = []
     for first in firsts:
-        for j in range(k, first):
-            hit = shape.project(reports[j][1], reports[j][2])
-            if hit and hit[1] <= OFF_SHAPE_M and band[0] <= hit[0] <= band[1]:
-                seen.append(hit[0])
-        k = max(k, first)
-        ran = bool(seen) and max(seen) - min(seen) >= LOOP_RUN_SHARE * shape.length
-        out.append(first < begin or not ran)
+        ran = 0.0
+        for j in range(begin, first):
+            hit = shape.project(reports[j][1], reports[j][2], 0.0, 0.1 * shape.length)
+            if hit is not None and hit[1] <= OFF_SHAPE_M:
+                ran = _follow(shape, reports[j + 1 : first], hit[0], reports[j][0])[0] - hit[0]
+                break
+        out.append(first < begin or ran < LOOP_RUN_SHARE * shape.length)
     return out
 
 
