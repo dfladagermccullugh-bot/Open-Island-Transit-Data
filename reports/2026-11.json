@@ -1,9 +1,9 @@
 {
  "report_version": "monthly/0.4.0",
  "month": "2026-11",
- "computed_at": "2026-12-14T16:58:50+00:00",
- "code_sha": "e999fc1543409c6eaa0adf21cee3b620ea240c74",
- "inputs_digest": "db0b05bc89654d5ac694f49660f72f59a821bbc2345cf66d07f752597863cd22",
+ "computed_at": "2026-12-14T21:47:28+00:00",
+ "code_sha": "0bffa59e777bee3badeca277c5259c7cad762c47",
+ "inputs_digest": "1e674c721a1b00bd74e7a263b12b68b98edde499b86ef0221af57efa2549e918",
  "period": {
   "days_in_month": 30,
   "first_service_date": "2026-11-19",
@@ -97,28 +97,28 @@
    "timepoints": "stops printed in Island Transit's timetables"
   },
   "scheduled": 22258,
-  "observed": 20648,
-  "on_time": 15793,
+  "observed": 20680,
+  "on_time": 15825,
   "early": 219,
   "late": 4636,
-  "observed_share": 0.927666,
-  "on_time_share_of_observed": 0.764868,
-  "early_share_of_observed": 0.010606,
-  "late_share_of_observed": 0.224525,
+  "observed_share": 0.929104,
+  "on_time_share_of_observed": 0.765232,
+  "early_share_of_observed": 0.01059,
+  "late_share_of_observed": 0.224178,
   "on_time_share_by_day": {
    "days": 11,
-   "min": 0.61,
+   "min": 0.6107,
    "min_date": "2026-11-19",
-   "median": 0.7778,
-   "max": 0.9119,
+   "median": 0.7783,
+   "max": 0.912,
    "max_date": "2026-11-22"
   },
   "deviation_s_median_by_day": {
    "days": 11,
    "min": 83.1,
    "min_date": "2026-11-22",
-   "median": 147.9,
-   "max": 208.8,
+   "median": 147.5,
+   "max": 208.0,
    "max_date": "2026-11-19"
   },
   "by_route": {
@@ -126,12 +126,12 @@
     "short_name": "1",
     "long_name": "Clinton / Oak Harbor",
     "scheduled": 4830,
-    "observed": 4723,
-    "on_time": 3739,
+    "observed": 4729,
+    "on_time": 3745,
     "early": 53,
     "late": 931,
-    "observed_share": 0.977847,
-    "on_time_share_of_observed": 0.791658
+    "observed_share": 0.979089,
+    "on_time_share_of_observed": 0.791922
    },
    "6737": {
     "short_name": "1C",
@@ -148,34 +148,34 @@
     "short_name": "2",
     "long_name": "Ault Field Rd/ Oak Harbor",
     "scheduled": 1360,
-    "observed": 1331,
-    "on_time": 1124,
+    "observed": 1333,
+    "on_time": 1126,
     "early": 0,
     "late": 207,
-    "observed_share": 0.978676,
-    "on_time_share_of_observed": 0.844478
+    "observed_share": 0.980147,
+    "on_time_share_of_observed": 0.844711
    },
    "7914": {
     "short_name": "2C",
     "long_name": "East Camano",
     "scheduled": 1195,
-    "observed": 974,
-    "on_time": 712,
+    "observed": 977,
+    "on_time": 715,
     "early": 0,
     "late": 262,
-    "observed_share": 0.815063,
-    "on_time_share_of_observed": 0.731006
+    "observed_share": 0.817573,
+    "on_time_share_of_observed": 0.731832
    },
    "7913": {
     "short_name": "3C",
     "long_name": "Stanwood/ Camano Island",
     "scheduled": 813,
-    "observed": 775,
-    "on_time": 703,
+    "observed": 776,
+    "on_time": 704,
     "early": 17,
     "late": 55,
-    "observed_share": 0.95326,
-    "on_time_share_of_observed": 0.907097
+    "observed_share": 0.95449,
+    "on_time_share_of_observed": 0.907216
    },
    "7924": {
     "short_name": "4",
@@ -192,56 +192,56 @@
     "short_name": "6",
     "long_name": "Oak Harbor/ Coupeville Ferry",
     "scheduled": 1635,
-    "observed": 1533,
-    "on_time": 1284,
+    "observed": 1539,
+    "on_time": 1290,
     "early": 14,
     "late": 235,
-    "observed_share": 0.937615,
-    "on_time_share_of_observed": 0.837573
+    "observed_share": 0.941284,
+    "on_time_share_of_observed": 0.838207
    },
    "6743": {
     "short_name": "9",
     "long_name": "West Oak Harbor",
     "scheduled": 1060,
-    "observed": 857,
-    "on_time": 475,
+    "observed": 859,
+    "on_time": 477,
     "early": 1,
     "late": 381,
-    "observed_share": 0.808491,
-    "on_time_share_of_observed": 0.554259
+    "observed_share": 0.810377,
+    "on_time_share_of_observed": 0.555297
    },
    "6744": {
     "short_name": "10",
     "long_name": "Central Oak Harbor",
     "scheduled": 2811,
-    "observed": 2772,
-    "on_time": 2495,
+    "observed": 2773,
+    "on_time": 2496,
     "early": 6,
     "late": 271,
-    "observed_share": 0.986126,
-    "on_time_share_of_observed": 0.900072
+    "observed_share": 0.986482,
+    "on_time_share_of_observed": 0.900108
    },
    "7923": {
     "short_name": "58",
     "long_name": "Clinton Ferry/ Scatchet Head",
     "scheduled": 780,
-    "observed": 635,
-    "on_time": 333,
+    "observed": 636,
+    "on_time": 334,
     "early": 5,
     "late": 297,
-    "observed_share": 0.814103,
-    "on_time_share_of_observed": 0.524409
+    "observed_share": 0.815385,
+    "on_time_share_of_observed": 0.525157
    },
    "7922": {
     "short_name": "60",
     "long_name": "Freeland - Langley - Clinton",
     "scheduled": 3565,
-    "observed": 3390,
-    "on_time": 2088,
+    "observed": 3394,
+    "on_time": 2092,
     "early": 21,
     "late": 1281,
-    "observed_share": 0.950912,
-    "on_time_share_of_observed": 0.615929
+    "observed_share": 0.952034,
+    "on_time_share_of_observed": 0.616382
    },
    "7915": {
     "short_name": "411C",
@@ -258,45 +258,45 @@
     "short_name": "411W",
     "long_name": "March Point Anacortes/ Oak Harbor",
     "scheduled": 1145,
-    "observed": 1107,
-    "on_time": 728,
+    "observed": 1109,
+    "on_time": 730,
     "early": 1,
     "late": 378,
-    "observed_share": 0.966812,
-    "on_time_share_of_observed": 0.657633
+    "observed_share": 0.968559,
+    "on_time_share_of_observed": 0.658251
    },
    "7916": {
     "short_name": "412",
     "long_name": "Everett/ Camano Island",
     "scheduled": 392,
-    "observed": 299,
-    "on_time": 164,
+    "observed": 301,
+    "on_time": 166,
     "early": 14,
     "late": 121,
-    "observed_share": 0.762755,
-    "on_time_share_of_observed": 0.548495
+    "observed_share": 0.767857,
+    "on_time_share_of_observed": 0.551495
    },
    "9430": {
     "short_name": "",
     "long_name": "Naswi Wkend",
     "scheduled": 280,
-    "observed": 275,
-    "on_time": 231,
+    "observed": 276,
+    "on_time": 232,
     "early": 14,
     "late": 30,
-    "observed_share": 0.982143,
-    "on_time_share_of_observed": 0.84
+    "observed_share": 0.985714,
+    "on_time_share_of_observed": 0.84058
    },
    "9431": {
     "short_name": "",
     "long_name": "Naswi Am",
     "scheduled": 300,
-    "observed": 293,
-    "on_time": 262,
+    "observed": 294,
+    "on_time": 263,
     "early": 19,
     "late": 12,
-    "observed_share": 0.976667,
-    "on_time_share_of_observed": 0.894198
+    "observed_share": 0.98,
+    "on_time_share_of_observed": 0.894558
    },
    "9432": {
     "short_name": "",
@@ -402,18 +402,18 @@
   },
   "timepoint_coverage": {
    "days": 11,
-   "min": 0.906776,
+   "min": 0.907525,
    "min_date": "2026-11-30",
    "median": 0.931062,
-   "max": 0.94305,
+   "max": 0.944549,
    "max_date": "2026-11-25"
   },
   "stop_coverage": {
    "days": 11,
-   "min": 0.902021,
+   "min": 0.902215,
    "min_date": "2026-11-30",
-   "median": 0.92181,
-   "max": 0.92996,
+   "median": 0.922018,
+   "max": 0.930347,
    "max_date": "2026-11-25"
   },
   "off_shape_share": {
@@ -426,15 +426,15 @@
   },
   "prediction_mae_s_5min": {
    "days": 11,
-   "min": 280.4,
+   "min": 280.9,
    "min_date": "2026-11-19",
-   "median": 620.7,
-   "max": 836.2,
+   "median": 620.5,
+   "max": 836.0,
    "max_date": "2026-11-22"
   },
   "prediction_median_abs_s_5min": {
    "days": 11,
-   "min": 126.1,
+   "min": 126.2,
    "min_date": "2026-11-22",
    "median": 143.6,
    "max": 149.1,
@@ -442,18 +442,18 @@
   },
   "prediction_over_30min_share_5min": {
    "days": 11,
-   "min": 0.010922,
+   "min": 0.010914,
    "min_date": "2026-11-19",
-   "median": 0.021051,
-   "max": 0.024739,
+   "median": 0.021047,
+   "max": 0.024898,
    "max_date": "2026-11-27"
   },
   "prediction_within_60s_5min": {
    "days": 11,
-   "min": 0.169094,
+   "min": 0.168957,
    "min_date": "2026-11-19",
-   "median": 0.192267,
-   "max": 0.253679,
+   "median": 0.192199,
+   "max": 0.253581,
    "max_date": "2026-11-22"
   },
   "jitter_m_p95": {
@@ -572,9 +572,9 @@
    "days": 11,
    "min": 0.820144,
    "min_date": "2026-11-19",
-   "median": 0.904908,
-   "max": 0.934641,
-   "max_date": "2026-11-28"
+   "median": 0.908497,
+   "max": 0.941718,
+   "max_date": "2026-11-25"
   },
   "middle_stop_timepoint_coverage": {
    "days": 11,
@@ -586,10 +586,10 @@
   },
   "last_stop_timepoint_coverage": {
    "days": 11,
-   "min": 0.874214,
-   "min_date": "2026-11-19",
+   "min": 0.876106,
+   "min_date": "2026-11-30",
    "median": 0.904762,
-   "max": 0.929204,
+   "max": 0.932153,
    "max_date": "2026-11-20"
   },
   "between_trips_share": {
@@ -610,10 +610,10 @@
   },
   "untimed_gap": {
    "days": 11,
-   "min": 34.0,
+   "min": 33.0,
    "min_date": "2026-11-28",
-   "median": 60.0,
-   "max": 89.0,
+   "median": 57.0,
+   "max": 85.0,
    "max_date": "2026-11-27"
   },
   "untimed_skipped": {
@@ -645,7 +645,7 @@
    "min": 1.0,
    "min_date": "2026-11-28",
    "median": 6.0,
-   "max": 24.0,
+   "max": 23.0,
    "max_date": "2026-11-27"
   },
   "untimed_not_near": {
@@ -660,10 +660,10 @@
  "releases": {
   "parsed-2026-11": {
    "files": 75,
-   "bytes": 34440524,
+   "bytes": 34440645,
    "checksums_file": "SHA256SUMS-parsed-2026-11.txt",
    "checksums_bytes": 7963,
-   "checksums_sha256": "1a0eb116cf1a8e48e1e3fd35c13aab7c704e5df06e8243067672b8171f32e125"
+   "checksums_sha256": "c8f34347648e1b9c085ef61ed9ea2cc6cbda11314bb14acea9e5ad81ad7ab090"
   },
   "raw-2026-11": {
    "files": 52,
@@ -681,14 +681,14 @@
    {
     "name": "tides-stop-visits-2026-11-30.csv.gz",
     "rows": 86100,
-    "bytes": 1998402,
-    "sha256": "38917bb5a142b3e0e94c5f75974d10ed6a9924cda068cee1433b6f13143a6398"
+    "bytes": 1998658,
+    "sha256": "0e1bae60d5ec2ad7aa9ee82a35c9a9331a038477e75fee755e1222e3557b4358"
    },
    {
     "name": "tides-trips-performed-2026-11-30.csv.gz",
     "rows": 2824,
-    "bytes": 81372,
-    "sha256": "7ccd375d1af656ca8f1c566b82c72dfedfd892364ca26542cdfa459fb28fe459"
+    "bytes": 81603,
+    "sha256": "176e96a105f16ae0a4caedb37f723ba904f3947e51efee1d40472829d5d96382"
    },
    {
     "name": "tides-vehicle-locations-2026-11-30.csv.gz",
@@ -708,7 +708,7 @@
    "tables/0.2.0"
   ],
   "events": [
-   "events/0.13.0"
+   "events/0.14.0"
   ],
   "quality": [
    "quality/0.13.0"
