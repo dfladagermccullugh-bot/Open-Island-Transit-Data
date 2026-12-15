@@ -1,0 +1,44 @@
+{
+ "service_date": "2026-12-14",
+ "agency_alerts_version": "agency-alerts/0.1.0",
+ "source": "Island Transit rider alerts (Simplify Transit, GTFS-Realtime)",
+ "fetches": {
+  "attempted": 288,
+  "parsed": 288,
+  "failed": 0,
+  "decode_errors": 0
+ },
+ "alerts_seen": 1,
+ "alerts_active": 1,
+ "alerts": [
+  {
+   "entity_id": "1c4fa9ff-d7ee-4b76-be00-003e6eeffba9",
+   "header": "Whidbey Alert: Route 1NB cancelled at Mutiny Bay Rd. at 11:59am due to mechanical issue. Details linked.",
+   "description": "Due to a mechanical failure, Route 1NB from Mutiny Bay Rd has been cancelled. The next bus is delayed by approximately 20 mins starting from the Coupeville Transit Base at 12:15pm. \n\nIf you need assistance, please contact our dispatchers at 360.678.7771",
+   "cause": "TECHNICAL_PROBLEM",
+   "effect": "SIGNIFICANT_DELAYS",
+   "route_ids": [
+    "32474"
+   ],
+   "passio_route_ids": [
+    "9404"
+   ],
+   "routes": [
+    "1"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-14T20:35:06Z",
+     "end": "2026-12-14T20:50:12Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-14T20:45:00.098000Z",
+   "last_seen": "2026-12-14T20:50:01.372000Z",
+   "times_seen": 2,
+   "runs": 1
+  }
+ ]
+}
