@@ -4,7 +4,7 @@
  "days": {
   "2026-11-19": {
    "service_date": "2026-11-19",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -18,24 +18,24 @@
    "files": [
     {
      "name": "stop-events-2026-11-19.parquet",
-     "bytes": 116083,
-     "sha256": "8f6d49533e25fe617aa5509e775428ded1a5cdbb0f85b64480e9b16ebee33133",
-     "asset": "stop-events-2026-11-19-8f6d4953.parquet"
+     "bytes": 116086,
+     "sha256": "3f03599d5603e46a9d5c96641b6fdf1d31058a665e55aac3660eef288265c851",
+     "asset": "stop-events-2026-11-19-3f03599d.parquet"
     },
     {
      "name": "trip-tracks-2026-11-19.parquet",
      "bytes": 18330,
-     "sha256": "48749f2200542df34e93c55f4a3b4e110e9f37cb4aaf814b71895e718e504136",
-     "asset": "trip-tracks-2026-11-19-48749f22.parquet"
+     "sha256": "20345c6519e079e2407352159c76f56eb5f77bfcefa6b141c3d9a125e210cd1a",
+     "asset": "trip-tracks-2026-11-19-20345c65.parquet"
     }
    ],
    "release_tag": "parsed-2026-11",
-   "built_at": "2026-12-14T23:21:23+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:47:59+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-11-20": {
    "service_date": "2026-11-20",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -49,24 +49,24 @@
    "files": [
     {
      "name": "stop-events-2026-11-20.parquet",
-     "bytes": 186263,
-     "sha256": "ee25d9d4660158a15c731a8fd96f232a15d1fcdd877723279a5556f20fc3fec8",
-     "asset": "stop-events-2026-11-20-ee25d9d4.parquet"
+     "bytes": 186234,
+     "sha256": "998001262be9cf6aed1faefd443832d425a54b2cfe2693fcc0e36cc8471dfab9",
+     "asset": "stop-events-2026-11-20-99800126.parquet"
     },
     {
      "name": "trip-tracks-2026-11-20.parquet",
-     "bytes": 23113,
-     "sha256": "c414b67f12b46aab16b572d28758e37c790d3f3c627e5e7903b2272c2dba3d9f",
-     "asset": "trip-tracks-2026-11-20-c414b67f.parquet"
+     "bytes": 23121,
+     "sha256": "03590a3c3fcd3182a8e7a3aef2eded24f9610b52af660c9f0ae45f18586b3130",
+     "asset": "trip-tracks-2026-11-20-03590a3c.parquet"
     }
    ],
    "release_tag": "parsed-2026-11",
-   "built_at": "2026-12-14T23:21:11+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:47:49+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-11-21": {
    "service_date": "2026-11-21",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -81,23 +81,23 @@
     {
      "name": "stop-events-2026-11-21.parquet",
      "bytes": 95242,
-     "sha256": "5b52916b4e9c1c443fb3edc7aadf2e64c6eb6bb580816a9eb33160fe9631e60e",
-     "asset": "stop-events-2026-11-21-5b52916b.parquet"
+     "sha256": "03f5e47269ad22741575b9811c2d836b6c1c9ec29181051f27274aeab5272563",
+     "asset": "stop-events-2026-11-21-03f5e472.parquet"
     },
     {
      "name": "trip-tracks-2026-11-21.parquet",
-     "bytes": 16334,
-     "sha256": "29265e2d4ccc7e15467ae4ccb5ff1209465cbcaefa1adf5213b45feb594a8e31",
-     "asset": "trip-tracks-2026-11-21-29265e2d.parquet"
+     "bytes": 16333,
+     "sha256": "b693b21d1c2c3a4fdc80698725346778a45c7fce2f04bc2ff775b0df9888a873",
+     "asset": "trip-tracks-2026-11-21-b693b21d.parquet"
     }
    ],
    "release_tag": "parsed-2026-11",
-   "built_at": "2026-12-14T23:20:48+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:47:31+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-11-22": {
    "service_date": "2026-11-22",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -112,23 +112,23 @@
     {
      "name": "stop-events-2026-11-22.parquet",
      "bytes": 94633,
-     "sha256": "09b260db31492e5bb0c6b275ab3514c79a8aa89025a8a43e182e5aad2e72e06b",
-     "asset": "stop-events-2026-11-22-09b260db.parquet"
+     "sha256": "e244b6da9229461f644b8dbacc49288a3b63044a391f1bfffccdfbf460998761",
+     "asset": "stop-events-2026-11-22-e244b6da.parquet"
     },
     {
      "name": "trip-tracks-2026-11-22.parquet",
      "bytes": 16233,
-     "sha256": "fd9d4dabd6c947bce394a9e0a414c4aaa541bfcd101f48676fd5596ecad148fe",
-     "asset": "trip-tracks-2026-11-22-fd9d4dab.parquet"
+     "sha256": "781e2ff1eee5baa6d1eae85b7a44816b27db7afa7ebf3875eaf165445587de85",
+     "asset": "trip-tracks-2026-11-22-781e2ff1.parquet"
     }
    ],
    "release_tag": "parsed-2026-11",
-   "built_at": "2026-12-14T23:20:35+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:47:20+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-11-23": {
    "service_date": "2026-11-23",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -142,24 +142,24 @@
    "files": [
     {
      "name": "stop-events-2026-11-23.parquet",
-     "bytes": 185793,
-     "sha256": "8da6ac8142d4b8f99f15ab2227a3c63116b105537885a7842fa91fa09ffb599d",
-     "asset": "stop-events-2026-11-23-8da6ac81.parquet"
+     "bytes": 185814,
+     "sha256": "7f20b562a7782c5da26c6cc0d47e63f5686046b45054aa8b41db065575e1f0ea",
+     "asset": "stop-events-2026-11-23-7f20b562.parquet"
     },
     {
      "name": "trip-tracks-2026-11-23.parquet",
-     "bytes": 22717,
-     "sha256": "62701381bfd431bef5201c639680a3f8cf74190aed8dedbfb67158a742c04c6b",
-     "asset": "trip-tracks-2026-11-23-62701381.parquet"
+     "bytes": 22722,
+     "sha256": "4a16bb888ddcd69a3198d446545cca40bee9efa3b261dac4f0925dbbc156981c",
+     "asset": "trip-tracks-2026-11-23-4a16bb88.parquet"
     }
    ],
    "release_tag": "parsed-2026-11",
-   "built_at": "2026-12-14T23:20:23+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:47:10+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-11-24": {
    "service_date": "2026-11-24",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -173,24 +173,24 @@
    "files": [
     {
      "name": "stop-events-2026-11-24.parquet",
-     "bytes": 185434,
-     "sha256": "1fdf9eaa75a8272203b4c532eec07252cb5d18318b9e5a7930ea90bb3b162ed7",
-     "asset": "stop-events-2026-11-24-1fdf9eaa.parquet"
+     "bytes": 185432,
+     "sha256": "438cfebee7c6f6b6e7163a658fbf4d5c23ed3f5ef6530e0b107b40d5c28840a8",
+     "asset": "stop-events-2026-11-24-438cfebe.parquet"
     },
     {
      "name": "trip-tracks-2026-11-24.parquet",
-     "bytes": 22811,
-     "sha256": "a6758c822b8b3410e9c1d015f77bf41c26a05a623a5dce29c6e142cd18cc091a",
-     "asset": "trip-tracks-2026-11-24-a6758c82.parquet"
+     "bytes": 22819,
+     "sha256": "bc313f09290f557d93cda7f05286b9a817e67be0f5f245ec6e82dc19fb631978",
+     "asset": "trip-tracks-2026-11-24-bc313f09.parquet"
     }
    ],
    "release_tag": "parsed-2026-11",
-   "built_at": "2026-12-14T23:20:00+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:46:53+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-11-25": {
    "service_date": "2026-11-25",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -205,23 +205,23 @@
     {
      "name": "stop-events-2026-11-25.parquet",
      "bytes": 188181,
-     "sha256": "9850254291b14ba9827d0d99461eb5479a88667bd89ca526008b5695f57b365d",
-     "asset": "stop-events-2026-11-25-98502542.parquet"
+     "sha256": "e2ddf0684700aeef6956959f2d7ededcda8b8a6bc85df0ecda347770165c688f",
+     "asset": "stop-events-2026-11-25-e2ddf068.parquet"
     },
     {
      "name": "trip-tracks-2026-11-25.parquet",
-     "bytes": 22811,
-     "sha256": "c48475d5242c84a3e37e94960d2a42185afd061a3824ea0178548e53451e75a0",
-     "asset": "trip-tracks-2026-11-25-c48475d5.parquet"
+     "bytes": 22810,
+     "sha256": "a3294faf0706a5578506fba16caffe7e21a55797648a4f0eaba306c88294452b",
+     "asset": "trip-tracks-2026-11-25-a3294faf.parquet"
     }
    ],
    "release_tag": "parsed-2026-11",
-   "built_at": "2026-12-14T23:19:36+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:46:34+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-11-26": {
    "service_date": "2026-11-26",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": false,
@@ -236,23 +236,23 @@
     {
      "name": "stop-events-2026-11-26.parquet",
      "bytes": 60863,
-     "sha256": "d9e755ffb6d5f0d6919269969c19bd78a4641dbb2e3f4843dd7e77a1313cb5b2",
-     "asset": "stop-events-2026-11-26-d9e755ff.parquet"
+     "sha256": "f6af2b739c0cf11afd286e03f4b8a60a96eb35d19c8f4929bc2b75105ea887ed",
+     "asset": "stop-events-2026-11-26-f6af2b73.parquet"
     },
     {
      "name": "trip-tracks-2026-11-26.parquet",
      "bytes": 13380,
-     "sha256": "22c42911a02c60e4a819a60c6b148f3ee7e24b46ebd05237dc9e8de97fa0ddb6",
-     "asset": "trip-tracks-2026-11-26-22c42911.parquet"
+     "sha256": "5568f24c5f537478167df1ce12e0d3cd8ffdcab73375798e8c89f961a7abc538",
+     "asset": "trip-tracks-2026-11-26-5568f24c.parquet"
     }
    ],
    "release_tag": "parsed-2026-11",
-   "built_at": "2026-12-14T23:19:10+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:46:15+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-11-27": {
    "service_date": "2026-11-27",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -266,24 +266,24 @@
    "files": [
     {
      "name": "stop-events-2026-11-27.parquet",
-     "bytes": 184308,
-     "sha256": "0af372e121278fe1084ae494ed45913b2245ccdd2d37eeb8b408fae86726490b",
-     "asset": "stop-events-2026-11-27-0af372e1.parquet"
+     "bytes": 184573,
+     "sha256": "5a419886c6d55e28ba1c9b8b890b225119ee738fad4ad8dc38e9ce363b749827",
+     "asset": "stop-events-2026-11-27-5a419886.parquet"
     },
     {
      "name": "trip-tracks-2026-11-27.parquet",
-     "bytes": 22818,
-     "sha256": "7b118ef31c8806a68f732cf0670b86af6d204f12b385e6047884f26ccd040f71",
-     "asset": "trip-tracks-2026-11-27-7b118ef3.parquet"
+     "bytes": 22800,
+     "sha256": "b9b18f5940a4edc4ee7b4a3b8617da697eb06c49b09cb6281519349cf9d5b870",
+     "asset": "trip-tracks-2026-11-27-b9b18f59.parquet"
     }
    ],
    "release_tag": "parsed-2026-11",
-   "built_at": "2026-12-14T23:19:05+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:46:09+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-11-28": {
    "service_date": "2026-11-28",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -297,24 +297,24 @@
    "files": [
     {
      "name": "stop-events-2026-11-28.parquet",
-     "bytes": 94311,
-     "sha256": "0f6d1bbfd6bb687b2bd581f84c4e7c83b32912874e5795f2f382a52777005591",
-     "asset": "stop-events-2026-11-28-0f6d1bbf.parquet"
+     "bytes": 94308,
+     "sha256": "9c6cc5ae2161da07adfb916bb5fcdb39a912c7335b4fdea6bc3ccb4553cc92a4",
+     "asset": "stop-events-2026-11-28-9c6cc5ae.parquet"
     },
     {
      "name": "trip-tracks-2026-11-28.parquet",
-     "bytes": 16266,
-     "sha256": "f918c5373473f43355269426f1fb3e36c4d2e227fc0c7f688f00a2a641441a57",
-     "asset": "trip-tracks-2026-11-28-f918c537.parquet"
+     "bytes": 16268,
+     "sha256": "00288d2b52700cab26925a79db3ada8b83feafd953fa8d955e67187e3f2e296a",
+     "asset": "trip-tracks-2026-11-28-00288d2b.parquet"
     }
    ],
    "release_tag": "parsed-2026-11",
-   "built_at": "2026-12-14T23:18:44+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:45:53+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-11-29": {
    "service_date": "2026-11-29",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -329,23 +329,23 @@
     {
      "name": "stop-events-2026-11-29.parquet",
      "bytes": 93142,
-     "sha256": "057bfe86f7dbde4d2b55298aa7efa13c28c05cedc97a3cb797841a9380ffa9be",
-     "asset": "stop-events-2026-11-29-057bfe86.parquet"
+     "sha256": "4ca67322f6d6e8b799f0bf293f4d5988683e066f26088fa9cae6e57e8713b0e6",
+     "asset": "stop-events-2026-11-29-4ca67322.parquet"
     },
     {
      "name": "trip-tracks-2026-11-29.parquet",
-     "bytes": 16308,
-     "sha256": "4788bf4e57e3af02dad385fdce7abc6ae251b8f27a5806fc2a6f9f1729aff87c",
-     "asset": "trip-tracks-2026-11-29-4788bf4e.parquet"
+     "bytes": 16332,
+     "sha256": "fde2ad934830b28f73f4f61dc2f36ee615824eabb6dd717ef4dc643572b41f7d",
+     "asset": "trip-tracks-2026-11-29-fde2ad93.parquet"
     }
    ],
    "release_tag": "parsed-2026-11",
-   "built_at": "2026-12-14T23:18:32+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:45:43+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-11-30": {
    "service_date": "2026-11-30",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -359,24 +359,24 @@
    "files": [
     {
      "name": "stop-events-2026-11-30.parquet",
-     "bytes": 182741,
-     "sha256": "c533a68439cf11b1b7234d857a37eb5ee5250901f1f51cbd249524ae83d9bd94",
-     "asset": "stop-events-2026-11-30-c533a684.parquet"
+     "bytes": 182990,
+     "sha256": "8f06249cab4e79e2c1a0c32da62a5bb50c535ccf221e8b90b04ff457c2982905",
+     "asset": "stop-events-2026-11-30-8f06249c.parquet"
     },
     {
      "name": "trip-tracks-2026-11-30.parquet",
-     "bytes": 22939,
-     "sha256": "5419265c556892c1f61a5e4def9b7a702eed55eb19d641fdc31aaf9ca7bd9d33",
-     "asset": "trip-tracks-2026-11-30-5419265c.parquet"
+     "bytes": 22932,
+     "sha256": "948e442e5bafbb5d69c0491921f26a85dc387f8cda73b8dda37f381c7b80fb3d",
+     "asset": "trip-tracks-2026-11-30-948e442e.parquet"
     }
    ],
    "release_tag": "parsed-2026-11",
-   "built_at": "2026-12-14T23:18:20+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:45:32+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-12-01": {
    "service_date": "2026-12-01",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -391,23 +391,23 @@
     {
      "name": "stop-events-2026-12-01.parquet",
      "bytes": 184459,
-     "sha256": "ff94af418882a788b16027f7bb6ac0e6de9845a4deb83b69b8347a0b15c13606",
-     "asset": "stop-events-2026-12-01-ff94af41.parquet"
+     "sha256": "c01681e0bcfb6cfe7c698ab97d881b88ef50e0abfadf84ce2511630293abbf01",
+     "asset": "stop-events-2026-12-01-c01681e0.parquet"
     },
     {
      "name": "trip-tracks-2026-12-01.parquet",
      "bytes": 22610,
-     "sha256": "b5c7861ed9a336b03c7a93efea8c8ed5b03d30d7af511742956be530c68d8aad",
-     "asset": "trip-tracks-2026-12-01-b5c7861e.parquet"
+     "sha256": "306780fdc769bf99096699c6511727c19f7eb02cee25856a6302922a8c664c41",
+     "asset": "trip-tracks-2026-12-01-306780fd.parquet"
     }
    ],
    "release_tag": "parsed-2026-12",
-   "built_at": "2026-12-14T23:17:57+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:45:14+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-12-02": {
    "service_date": "2026-12-02",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -421,24 +421,24 @@
    "files": [
     {
      "name": "stop-events-2026-12-02.parquet",
-     "bytes": 186655,
-     "sha256": "74d6037680bca7a2d081bb72f1c36920b2d3ba534fedcf9e761eb6affb5377d5",
-     "asset": "stop-events-2026-12-02-74d60376.parquet"
+     "bytes": 186658,
+     "sha256": "35156d671258ba5089b102a643cb827cf0d838b47f54ad38c00e94836a7d10bd",
+     "asset": "stop-events-2026-12-02-35156d67.parquet"
     },
     {
      "name": "trip-tracks-2026-12-02.parquet",
-     "bytes": 22729,
-     "sha256": "967551a8d662524f594fd1d5ebe0249e2282b0b715c219df4a323507d943eed0",
-     "asset": "trip-tracks-2026-12-02-967551a8.parquet"
+     "bytes": 22718,
+     "sha256": "3e9641b791cbc40290163c4301ff4518e62094dfd65239931224fcb1930ffbd9",
+     "asset": "trip-tracks-2026-12-02-3e9641b7.parquet"
     }
    ],
    "release_tag": "parsed-2026-12",
-   "built_at": "2026-12-14T23:17:35+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:44:56+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-12-03": {
    "service_date": "2026-12-03",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -453,23 +453,23 @@
     {
      "name": "stop-events-2026-12-03.parquet",
      "bytes": 187369,
-     "sha256": "104eb7d1ba03a6c475721bf517a55ffbe6126a53674ba255a01a091c66d7f54b",
-     "asset": "stop-events-2026-12-03-104eb7d1.parquet"
+     "sha256": "7891c06aa62cf391172974722fb4f724027ba3c27e5a0c53a00c56bc49197683",
+     "asset": "stop-events-2026-12-03-7891c06a.parquet"
     },
     {
      "name": "trip-tracks-2026-12-03.parquet",
-     "bytes": 22873,
-     "sha256": "bbe07222f7411fd0e090a5350fd4b9f0d34a148726bc59d2d875b5f2a937256b",
-     "asset": "trip-tracks-2026-12-03-bbe07222.parquet"
+     "bytes": 22871,
+     "sha256": "121df694789eefd19f6122e4ef670105bab508591f306e27ed8635925face4cf",
+     "asset": "trip-tracks-2026-12-03-121df694.parquet"
     }
    ],
    "release_tag": "parsed-2026-12",
-   "built_at": "2026-12-14T23:17:15+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:44:41+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-12-04": {
    "service_date": "2026-12-04",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -484,23 +484,23 @@
     {
      "name": "stop-events-2026-12-04.parquet",
      "bytes": 182078,
-     "sha256": "ae35cce61af35a946d326004ee800e7eebd328e2a4311b5ad5edbbc0dfc309e4",
-     "asset": "stop-events-2026-12-04-ae35cce6.parquet"
+     "sha256": "c6c905a4cdbc1332c42fa0be8be27181da64fafd971b738367ae573805bbcb76",
+     "asset": "stop-events-2026-12-04-c6c905a4.parquet"
     },
     {
      "name": "trip-tracks-2026-12-04.parquet",
-     "bytes": 22779,
-     "sha256": "6987cffdf4e28d684390841e93261febf2e759cf85dfe5be78088fbdda56acbb",
-     "asset": "trip-tracks-2026-12-04-6987cffd.parquet"
+     "bytes": 22778,
+     "sha256": "966bc86da0f28e8c9701ee6a4f8d5ae4d5e8262537e0d4030a098020df49564a",
+     "asset": "trip-tracks-2026-12-04-966bc86d.parquet"
     }
    ],
    "release_tag": "parsed-2026-12",
-   "built_at": "2026-12-14T23:16:54+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:44:23+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-12-05": {
    "service_date": "2026-12-05",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -515,23 +515,23 @@
     {
      "name": "stop-events-2026-12-05.parquet",
      "bytes": 93528,
-     "sha256": "8abbc2fdb8468cff48ea939fb0f60f07ffd5a011ab1834330ee5a923f435f943",
-     "asset": "stop-events-2026-12-05-8abbc2fd.parquet"
+     "sha256": "df75d5cc6203e0b541703405684bd06f3ec90599f51e54ce204521b4a028bbf6",
+     "asset": "stop-events-2026-12-05-df75d5cc.parquet"
     },
     {
      "name": "trip-tracks-2026-12-05.parquet",
      "bytes": 16215,
-     "sha256": "232045567c213914ad3c06d21ce59088006902d84dfcddfbdaa5a51610effb2b",
-     "asset": "trip-tracks-2026-12-05-23204556.parquet"
+     "sha256": "0ee912d21583c994205a41dd46d06e9dcefce50b19596d92c30f56a49676c643",
+     "asset": "trip-tracks-2026-12-05-0ee912d2.parquet"
     }
    ],
    "release_tag": "parsed-2026-12",
-   "built_at": "2026-12-14T23:16:31+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:44:06+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-12-06": {
    "service_date": "2026-12-06",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -546,23 +546,23 @@
     {
      "name": "stop-events-2026-12-06.parquet",
      "bytes": 89702,
-     "sha256": "7a10ff5a2a1a5462b4f3b2f9d5cdf965081bb895a1e4aad4b7401e11411741cd",
-     "asset": "stop-events-2026-12-06-7a10ff5a.parquet"
+     "sha256": "77457a8cf49c20fe3a7f8153a9b6c5db04e1893e7e25b986e21a6b8599651702",
+     "asset": "stop-events-2026-12-06-77457a8c.parquet"
     },
     {
      "name": "trip-tracks-2026-12-06.parquet",
      "bytes": 16005,
-     "sha256": "b30fdd21c6d518e1ecf3f114c5ab8236982cc1c8a9bf08eb69e9997f57f488eb",
-     "asset": "trip-tracks-2026-12-06-b30fdd21.parquet"
+     "sha256": "420784b5cea8cde4ea0a2f941de1d1a950fa53672da01ae82260e7428c0c317f",
+     "asset": "trip-tracks-2026-12-06-420784b5.parquet"
     }
    ],
    "release_tag": "parsed-2026-12",
-   "built_at": "2026-12-14T23:16:17+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:43:54+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-12-07": {
    "service_date": "2026-12-07",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -577,23 +577,23 @@
     {
      "name": "stop-events-2026-12-07.parquet",
      "bytes": 186439,
-     "sha256": "69d933b1bb8dafcf09f426f18c57b881a570e34b9641c0b938b3d1a66ed13862",
-     "asset": "stop-events-2026-12-07-69d933b1.parquet"
+     "sha256": "ff5cb4a54fb17b81a2faf002963df7cd0e916539e782250b144dda4c67155f69",
+     "asset": "stop-events-2026-12-07-ff5cb4a5.parquet"
     },
     {
      "name": "trip-tracks-2026-12-07.parquet",
-     "bytes": 22928,
-     "sha256": "9e97c52c81e3627b81ac364838b9135f7d0b1dfcc36a75f49cd870392cb4aa7f",
-     "asset": "trip-tracks-2026-12-07-9e97c52c.parquet"
+     "bytes": 22927,
+     "sha256": "ed8f85aef725a313b58c267331ab143dd568326db13f0b779a350687cabb9b76",
+     "asset": "trip-tracks-2026-12-07-ed8f85ae.parquet"
     }
    ],
    "release_tag": "parsed-2026-12",
-   "built_at": "2026-12-14T23:16:04+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:43:44+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-12-08": {
    "service_date": "2026-12-08",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -608,23 +608,23 @@
     {
      "name": "stop-events-2026-12-08.parquet",
      "bytes": 186884,
-     "sha256": "4160d2020015687acd3dd56986c3c67a4a84555325fd039956f95fca89621af2",
-     "asset": "stop-events-2026-12-08-4160d202.parquet"
+     "sha256": "0ef50f87c3197d7fdc395e342b239e69a18e9456a4c36d80879235d8e287ce7f",
+     "asset": "stop-events-2026-12-08-0ef50f87.parquet"
     },
     {
      "name": "trip-tracks-2026-12-08.parquet",
-     "bytes": 22898,
-     "sha256": "2442dafd6e84b93cfc0acbaf6cfd5221a4782a9f18900449484e1ae5c787b5df",
-     "asset": "trip-tracks-2026-12-08-2442dafd.parquet"
+     "bytes": 22899,
+     "sha256": "66ffb05f27b5cf51864cb84d8cd442d6189fde6ba8c6354ca4a6f5492e434496",
+     "asset": "trip-tracks-2026-12-08-66ffb05f.parquet"
     }
    ],
    "release_tag": "parsed-2026-12",
-   "built_at": "2026-12-14T23:15:37+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:43:24+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-12-09": {
    "service_date": "2026-12-09",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -638,24 +638,24 @@
    "files": [
     {
      "name": "stop-events-2026-12-09.parquet",
-     "bytes": 188594,
-     "sha256": "ef86b848d612cec99824580cc736b6e7e4fbe0b6e2ac66f7642ce13db64aa46b",
-     "asset": "stop-events-2026-12-09-ef86b848.parquet"
+     "bytes": 188586,
+     "sha256": "7d3a834abba2a9937ce2d43fac22578ad640662667bd105b10e1f488e6688204",
+     "asset": "stop-events-2026-12-09-7d3a834a.parquet"
     },
     {
      "name": "trip-tracks-2026-12-09.parquet",
-     "bytes": 22649,
-     "sha256": "bee473ee2f6c56ecf8e985cbb834d4e0d1b1f721afc7d1b7e45d35886357b705",
-     "asset": "trip-tracks-2026-12-09-bee473ee.parquet"
+     "bytes": 22647,
+     "sha256": "5271d62e40a61ad6b025831b2102afc3d4408e48d8c5f6487537e811660e777c",
+     "asset": "trip-tracks-2026-12-09-5271d62e.parquet"
     }
    ],
    "release_tag": "parsed-2026-12",
-   "built_at": "2026-12-14T23:15:13+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:43:05+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-12-10": {
    "service_date": "2026-12-10",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -670,23 +670,23 @@
     {
      "name": "stop-events-2026-12-10.parquet",
      "bytes": 185685,
-     "sha256": "8ab6acf6d4129d83b641a8efeac284c8b8e4b1e732638f1a1d179fde8b37cd86",
-     "asset": "stop-events-2026-12-10-8ab6acf6.parquet"
+     "sha256": "b3dd684d6311e8edad534d6e83fa1dd969cf9de04a78c0fbcf414d19a61ae778",
+     "asset": "stop-events-2026-12-10-b3dd684d.parquet"
     },
     {
      "name": "trip-tracks-2026-12-10.parquet",
      "bytes": 22931,
-     "sha256": "e1dd182d068dd7bf3d290be52be983c83d9d6acdc7af7d8e267a32df53e32a67",
-     "asset": "trip-tracks-2026-12-10-e1dd182d.parquet"
+     "sha256": "ac318791543e4f36c38d83b33d1cf64a9e12deaa9592812d75f103ac824efa90",
+     "asset": "trip-tracks-2026-12-10-ac318791.parquet"
     }
    ],
    "release_tag": "parsed-2026-12",
-   "built_at": "2026-12-14T23:14:52+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:42:49+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-12-11": {
    "service_date": "2026-12-11",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -700,24 +700,24 @@
    "files": [
     {
      "name": "stop-events-2026-12-11.parquet",
-     "bytes": 184919,
-     "sha256": "2cd70c4b0fec15b84c3e7c596b4a4e19df2cd880229fd2e9e7e6547c15655b45",
-     "asset": "stop-events-2026-12-11-2cd70c4b.parquet"
+     "bytes": 184864,
+     "sha256": "56b00864cebc71c0e21005bf4eaa74785028b0ecd5e9af7858a34ed683fb523e",
+     "asset": "stop-events-2026-12-11-56b00864.parquet"
     },
     {
      "name": "trip-tracks-2026-12-11.parquet",
-     "bytes": 22766,
-     "sha256": "e373fd2cdbdd076e6dbae275d8944be4fbe54b1e11d636a2edf6dbb1400f79cc",
-     "asset": "trip-tracks-2026-12-11-e373fd2c.parquet"
+     "bytes": 22759,
+     "sha256": "0f8ab5a113c926a8d9d7caec84644168ecab5762357249a947b4cd08a5d48c85",
+     "asset": "trip-tracks-2026-12-11-0f8ab5a1.parquet"
     }
    ],
    "release_tag": "parsed-2026-12",
-   "built_at": "2026-12-14T23:14:28+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:42:32+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-12-12": {
    "service_date": "2026-12-12",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -731,24 +731,24 @@
    "files": [
     {
      "name": "stop-events-2026-12-12.parquet",
-     "bytes": 92957,
-     "sha256": "179170718595ea6739463d6e28336bb5270565f400d2a83b8ff30dec42decec0",
-     "asset": "stop-events-2026-12-12-17917071.parquet"
+     "bytes": 93130,
+     "sha256": "b7782825b29976e4dd21d9ba4e0fe4e2c0f3104f750cac87197c0b9f96e8feeb",
+     "asset": "stop-events-2026-12-12-b7782825.parquet"
     },
     {
      "name": "trip-tracks-2026-12-12.parquet",
-     "bytes": 16420,
-     "sha256": "2a7dd17d946190e7d9d5a114f70a79803aa4f20e481f1983d4bf72c9fe5a19b3",
-     "asset": "trip-tracks-2026-12-12-2a7dd17d.parquet"
+     "bytes": 16404,
+     "sha256": "a989132b033a3bcc13d9101780fdbc20b57061d72f7ce63fa5a30cd46903d79f",
+     "asset": "trip-tracks-2026-12-12-a989132b.parquet"
     }
    ],
    "release_tag": "parsed-2026-12",
-   "built_at": "2026-12-14T23:14:05+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:42:14+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   },
   "2026-12-13": {
    "service_date": "2026-12-13",
-   "events_version": "events/0.15.0",
+   "events_version": "events/0.16.0",
    "ontime_version": "ontime/0.10.0",
    "validate_version": "validate/0.4.0",
    "service_expected": true,
@@ -763,19 +763,50 @@
     {
      "name": "stop-events-2026-12-13.parquet",
      "bytes": 93437,
-     "sha256": "5bbdda634e2b087d4c7fb9888cffa5c0bda4b99a0483e56eb5b473db24e899eb",
-     "asset": "stop-events-2026-12-13-5bbdda63.parquet"
+     "sha256": "99c7cc2ba85d9545fe0625a92a50378318875f08cc429622ca547bd0ed1caf5b",
+     "asset": "stop-events-2026-12-13-99c7cc2b.parquet"
     },
     {
      "name": "trip-tracks-2026-12-13.parquet",
-     "bytes": 16260,
-     "sha256": "6efd13d194fb3d614623c7ba5df896eda73ae5f29d4a6f35989573c757c46bb0",
-     "asset": "trip-tracks-2026-12-13-6efd13d1.parquet"
+     "bytes": 16250,
+     "sha256": "933647b138b42b0d1ce864ea564f38f40f7405e4224e88614d00ff9472466d55",
+     "asset": "trip-tracks-2026-12-13-933647b1.parquet"
     }
    ],
    "release_tag": "parsed-2026-12",
-   "built_at": "2026-12-14T23:13:51+00:00",
-   "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+   "built_at": "2026-12-15T08:42:03+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
+  },
+  "2026-12-14": {
+   "service_date": "2026-12-14",
+   "events_version": "events/0.16.0",
+   "ontime_version": "ontime/0.10.0",
+   "validate_version": "validate/0.4.0",
+   "service_expected": true,
+   "passio_version": "passio-acc411efc974",
+   "timepoints": "passio-acc411efc974__timetable-2026-09-27-d7e09c5d",
+   "vehicles_sha256": "0c9140bd67fb64e54a96af0bb92644a60eceb6270d2e884d3ff72da9beee6f46",
+   "rows": {
+    "stop-events": 10393,
+    "trip-tracks": 341
+   },
+   "files": [
+    {
+     "name": "stop-events-2026-12-14.parquet",
+     "bytes": 183959,
+     "sha256": "687dd3aa80d935f05d3d7fc9b6751f2c2707f7b28febf5b34ce7893dcf9c6717",
+     "asset": "stop-events-2026-12-14-687dd3aa.parquet"
+    },
+    {
+     "name": "trip-tracks-2026-12-14.parquet",
+     "bytes": 22869,
+     "sha256": "0f53cca14ea50f6f9d97ff472287bf5e1d5d02acad07346678e35d044932d7db",
+     "asset": "trip-tracks-2026-12-14-0f53cca1.parquet"
+    }
+   ],
+   "release_tag": "parsed-2026-12",
+   "built_at": "2026-12-15T08:41:52+00:00",
+   "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
   }
  }
 }

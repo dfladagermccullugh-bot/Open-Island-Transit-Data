@@ -6,12 +6,12 @@
   "timepoints": "stops printed in Island Transit's timetables"
  },
  "scheduled": 2669,
- "observed": 2453,
- "observed_share": 0.9191,
+ "observed": 2452,
+ "observed_share": 0.9187,
  "on_time": 1756,
  "early": 21,
- "late": 676,
- "on_time_share_of_observed": 0.7159,
+ "late": 675,
+ "on_time_share_of_observed": 0.7162,
  "deviation_s_median": 174.0,
  "last_stop_early_arrivals": 71,
  "canceled": {
@@ -49,13 +49,13 @@
   },
   "6744": {
    "scheduled": 280,
-   "observed": 269,
-   "observed_share": 0.9607,
+   "observed": 268,
+   "observed_share": 0.9571,
    "on_time": 198,
    "early": 4,
-   "late": 67,
-   "on_time_share_of_observed": 0.7361,
-   "deviation_s_median": 156.8
+   "late": 66,
+   "on_time_share_of_observed": 0.7388,
+   "deviation_s_median": 156.0
   },
   "7913": {
    "scheduled": 105,
@@ -302,14 +302,14 @@
   },
   "14": {
    "scheduled": 184,
-   "observed": 158,
-   "observed_share": 0.8587,
+   "observed": 157,
+   "observed_share": 0.8533,
    "on_time": 93,
    "early": 0,
-   "late": 65,
-   "on_time_share_of_observed": 0.5886,
-   "deviation_s_median": 225.9,
-   "deviations_s": [-249,-134,-131,-102,-73,-62,-6,7,8,10,11,14,21,29,29,29,30,31,40,43,45,46,50,53,59,62,69,70,72,81,81,83,83,86,87,93,97,101,104,104,107,110,120,130,135,135,141,141,144,145,153,153,155,155,157,159,161,161,165,172,175,180,180,181,186,187,193,196,197,203,204,206,211,212,217,218,218,218,221,231,252,265,265,267,270,273,280,281,288,293,294,296,299,300,309,311,311,314,314,315,323,324,330,343,344,360,362,363,364,368,369,370,370,374,389,390,394,396,397,406,409,411,411,413,434,499,530,532,540,578,589,590,610,625,640,673,677,761,761,761,777,780,809,816,832,847,851,868,875,882,894,899,911,933,958,1152,1260,1266]
+   "late": 64,
+   "on_time_share_of_observed": 0.5924,
+   "deviation_s_median": 220.7,
+   "deviations_s": [-249,-134,-131,-102,-73,-62,-6,7,8,10,11,14,21,29,29,29,30,31,40,43,45,46,50,53,59,62,69,70,72,81,81,83,83,86,87,93,97,101,104,104,107,110,120,130,135,135,141,141,144,145,153,153,155,155,157,159,161,161,165,172,175,180,180,181,186,187,193,196,197,203,204,206,211,212,217,218,218,218,221,231,252,265,265,267,270,273,280,281,288,293,294,296,299,300,309,311,311,314,314,315,323,324,330,343,344,360,362,363,364,368,369,370,370,374,389,390,394,396,397,406,409,411,411,413,434,499,530,532,540,578,589,590,610,640,673,677,761,761,761,777,780,809,816,832,847,851,868,875,882,894,899,911,933,958,1152,1260,1266]
   },
   "15": {
    "scheduled": 175,
@@ -391,13 +391,13 @@
   },
   "middle": {
    "scheduled": 2004,
-   "observed": 1867,
-   "observed_share": 0.9316,
+   "observed": 1866,
+   "observed_share": 0.9311,
    "on_time": 1272,
    "early": 19,
-   "late": 576,
-   "on_time_share_of_observed": 0.6813,
-   "deviation_s_median": 204.8
+   "late": 575,
+   "on_time_share_of_observed": 0.6817,
+   "deviation_s_median": 204.7
   },
   "last": {
    "scheduled": 339,
@@ -411,14 +411,14 @@
   }
  },
  "untimed": {
-  "departures": 216,
+  "departures": 217,
   "by_reason": {
-   "gap": 75,
+   "gap": 77,
    "skipped": 11,
    "not_reached": 50,
    "no_reports": 67,
    "past_when_first_seen": 10,
-   "not_near": 3
+   "not_near": 2
   },
   "by_position": {
    "first": {
@@ -430,12 +430,12 @@
     "not_near": 0
    },
    "middle": {
-    "gap": 47,
+    "gap": 49,
     "skipped": 11,
     "not_reached": 29,
     "no_reports": 45,
     "past_when_first_seen": 2,
-    "not_near": 3
+    "not_near": 2
    },
    "last": {
     "gap": 0,
@@ -528,12 +528,12 @@
     "not_near": 0
    },
    "14": {
-    "gap": 10,
+    "gap": 12,
     "skipped": 0,
     "not_reached": 6,
     "no_reports": 5,
     "past_when_first_seen": 3,
-    "not_near": 2
+    "not_near": 1
    },
    "15": {
     "gap": 6,
@@ -621,7 +621,7 @@
   "6744|evening|middle": [32,32,17],
   "6744|midday|first": [12,11,8],
   "6744|midday|last": [12,12,11],
-  "6744|midday|middle": [96,89,57],
+  "6744|midday|middle": [96,88,57],
   "6744|morning|first": [4,4,4],
   "6744|morning|last": [4,4,4],
   "6744|morning|middle": [32,32,31],
@@ -1614,7 +1614,7 @@
   "1155287": {
    "6744|midday|first": [1,1,0],
    "6744|midday|last": [1,1,1],
-   "6744|midday|middle": [8,1,0]
+   "6744|midday|middle": [8,0,0]
   },
   "1155288": {
    "6744|afternoon|first": [1,1,1],
@@ -2911,14 +2911,14 @@
     "stop_sequence_median": 19,
     "position": "middle",
     "scheduled": 28,
-    "observed": 28,
-    "observed_share": 1.0,
+    "observed": 27,
+    "observed_share": 0.9643,
     "on_time": 19,
     "early": 1,
-    "late": 8,
-    "on_time_share_of_observed": 0.6786,
-    "deviation_s_median": 231.6,
-    "deviations_s": [-112,42,58,67,98,100,102,103,113,115,152,175,187,228,235,243,245,274,278,290,333,366,428,477,602,625,747,899]
+    "late": 7,
+    "on_time_share_of_observed": 0.7037,
+    "deviation_s_median": 228.0,
+    "deviations_s": [-112,42,58,67,98,100,102,103,113,115,152,175,187,228,235,243,245,274,278,290,333,366,428,477,602,747,899]
    },
    "178351": {
     "name": "Midway Blvd at NE 4th Ave",
@@ -4886,7 +4886,7 @@
   "1155284": [10,10],
   "1155285": [10,2],
   "1155286": [10,1],
-  "1155287": [3,1],
+  "1155287": [2,1],
   "1155288": [10,10],
   "1155289": [10,0],
   "1155290": [9,5],
@@ -5389,7 +5389,7 @@
  "no_service_day": null,
  "passio_version": "passio-acc411efc974",
  "timepoints": "passio-acc411efc974__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.15.0",
+ "events_version": "events/0.16.0",
  "routes": {
   "7920": {
    "short_name": "2",
@@ -5463,8 +5463,8 @@
  "validation": {
   "validate_version": "validate/0.4.0",
   "feed_agreement": {
-   "compared": 8685,
-   "inside_change_interval_share": 0.5901,
+   "compared": 8684,
+   "inside_change_interval_share": 0.5902,
    "within_tolerance_share": 0.9344,
    "tolerance_s": 30.0,
    "feed_change_after_departure_s": {
@@ -5485,9 +5485,9 @@
      "share": 0.9655
     },
     "6744": {
-     "compared": 517,
-     "within_tolerance": 467,
-     "share": 0.9033
+     "compared": 516,
+     "within_tolerance": 466,
+     "share": 0.9031
     },
     "7913": {
      "compared": 345,
@@ -5552,10 +5552,10 @@
    }
   },
   "travel_times": {
-   "segments": 18032,
+   "segments": 18028,
    "negative": 11,
    "over_max_speed": 86,
-   "across_skipped_stretch": 117,
+   "across_skipped_stretch": 116,
    "max_speed_ms": 292.3,
    "max_allowed_ms": 35.0,
    "fastest": [
@@ -5662,7 +5662,7 @@
    ]
   },
   "trip_offsets": {
-   "trips_measured": 326,
+   "trips_measured": 325,
    "shifted_trips": 17,
    "flagged_routes": [],
    "rule": {
@@ -5681,7 +5681,7 @@
      "shifted": 1
     },
     "6744": {
-     "trips": 28,
+     "trips": 27,
      "shifted": 2
     },
     "7913": {

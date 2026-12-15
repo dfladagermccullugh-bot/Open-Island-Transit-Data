@@ -8,10 +8,10 @@
  "scheduled": 1262,
  "observed": 1174,
  "observed_share": 0.9303,
- "on_time": 1060,
- "early": 13,
+ "on_time": 1061,
+ "early": 12,
  "late": 101,
- "on_time_share_of_observed": 0.9029,
+ "on_time_share_of_observed": 0.9037,
  "deviation_s_median": 97.4,
  "last_stop_early_arrivals": 68,
  "canceled": {
@@ -81,10 +81,10 @@
    "scheduled": 129,
    "observed": 118,
    "observed_share": 0.9147,
-   "on_time": 86,
-   "early": 6,
+   "on_time": 87,
+   "early": 5,
    "late": 26,
-   "on_time_share_of_observed": 0.7288,
+   "on_time_share_of_observed": 0.7373,
    "deviation_s_median": 98.2
   },
   "7920": {
@@ -165,12 +165,12 @@
    "scheduled": 106,
    "observed": 96,
    "observed_share": 0.9057,
-   "on_time": 92,
-   "early": 3,
+   "on_time": 93,
+   "early": 2,
    "late": 1,
-   "on_time_share_of_observed": 0.9583,
+   "on_time_share_of_observed": 0.9688,
    "deviation_s_median": 73.1,
-   "deviations_s": [-353,-273,-190,-130,-87,-86,-68,-62,-36,-29,-22,-14,6,8,9,9,11,15,15,15,17,18,20,21,23,24,28,28,30,31,36,36,39,39,40,47,47,49,50,51,51,61,61,63,64,68,68,73,74,77,78,79,80,81,82,82,94,94,94,94,96,102,104,104,105,106,110,113,113,114,115,122,122,128,128,128,135,140,142,151,153,162,177,185,206,209,220,221,222,237,238,276,294,296,297,372]
+   "deviations_s": [-353,-273,-190,-87,-86,-68,-62,-36,-29,-22,-14,6,8,9,9,10,11,15,15,15,17,18,20,21,23,24,28,28,30,31,36,36,39,39,40,47,47,49,50,51,51,61,61,63,64,68,68,73,74,77,78,79,80,81,82,82,94,94,94,94,96,102,104,104,105,106,110,113,113,114,115,122,122,128,128,128,135,140,142,151,153,162,177,185,206,209,220,221,222,237,238,276,294,296,297,372]
   },
   "9": {
    "scheduled": 114,
@@ -299,10 +299,10 @@
    "scheduled": 153,
    "observed": 135,
    "observed_share": 0.8824,
-   "on_time": 124,
-   "early": 3,
+   "on_time": 125,
+   "early": 2,
    "late": 8,
-   "on_time_share_of_observed": 0.9185,
+   "on_time_share_of_observed": 0.9259,
    "deviation_s_median": 32.7
   },
   "middle": {
@@ -535,7 +535,7 @@
   "7918|midday|first": [6,5,3],
   "7918|midday|last": [6,5,4],
   "7918|midday|middle": [39,34,20],
-  "7918|morning|first": [3,3,2],
+  "7918|morning|first": [3,3,3],
   "7918|morning|last": [3,3,3],
   "7918|morning|middle": [17,17,17],
   "7920|afternoon|first": [3,3,3],
@@ -1217,7 +1217,7 @@
   "1155450": {
    "7918|midday|last": [1,1,1],
    "7918|midday|middle": [3,3,1],
-   "7918|morning|first": [1,1,0],
+   "7918|morning|first": [1,1,1],
    "7918|morning|middle": [4,4,4]
   },
   "1155451": {
@@ -2057,12 +2057,12 @@
     "scheduled": 16,
     "observed": 15,
     "observed_share": 0.9375,
-    "on_time": 10,
-    "early": 3,
+    "on_time": 11,
+    "early": 2,
     "late": 2,
-    "on_time_share_of_observed": 0.6667,
-    "deviation_s_median": -29.2,
-    "deviations_s": [-205,-135,-130,-127,-102,-95,-65,-29,19,54,86,87,123,390,479]
+    "on_time_share_of_observed": 0.7333,
+    "deviation_s_median": 10.3,
+    "deviations_s": [-205,-135,-127,-102,-95,-65,-29,10,19,54,86,87,123,390,479]
    },
    "178140": {
     "name": "Libbey Rd at SR 20",
@@ -3151,7 +3151,7 @@
   "1155437": [2,2],
   "1155440": [9,9],
   "1155441": [9,0],
-  "1155450": [9,6],
+  "1155450": [9,7],
   "1155451": [9,9],
   "1155452": [8,6],
   "1155453": [8,5],
@@ -3367,7 +3367,7 @@
  "no_service_day": null,
  "passio_version": "passio-acc411efc974",
  "timepoints": "passio-acc411efc974__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.15.0",
+ "events_version": "events/0.16.0",
  "routes": {
   "7920": {
    "short_name": "2",

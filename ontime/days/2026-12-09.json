@@ -8,11 +8,11 @@
  "scheduled": 2669,
  "observed": 2565,
  "observed_share": 0.961,
- "on_time": 1889,
- "early": 19,
+ "on_time": 1890,
+ "early": 18,
  "late": 657,
- "on_time_share_of_observed": 0.7365,
- "deviation_s_median": 169.5,
+ "on_time_share_of_observed": 0.7368,
+ "deviation_s_median": 169.7,
  "last_stop_early_arrivals": 71,
  "canceled": {
   "trip_ids": [],
@@ -171,11 +171,11 @@
    "scheduled": 40,
    "observed": 37,
    "observed_share": 0.925,
-   "on_time": 33,
-   "early": 2,
+   "on_time": 34,
+   "early": 1,
    "late": 2,
-   "on_time_share_of_observed": 0.8919,
-   "deviation_s_median": 122.2
+   "on_time_share_of_observed": 0.9189,
+   "deviation_s_median": 139.8
   }
  },
  "by_hour": {
@@ -293,12 +293,12 @@
    "scheduled": 182,
    "observed": 178,
    "observed_share": 0.978,
-   "on_time": 135,
-   "early": 1,
+   "on_time": 136,
+   "early": 0,
    "late": 42,
-   "on_time_share_of_observed": 0.7584,
-   "deviation_s_median": 172.6,
-   "deviations_s": [-526,-374,-211,-148,-111,-97,-52,-46,-44,-36,-31,-24,-22,-16,-16,0,0,4,7,14,17,17,20,21,21,27,30,35,36,39,43,43,43,48,51,53,53,54,57,58,59,59,66,74,75,85,85,86,88,89,89,90,97,98,99,102,103,104,106,111,113,113,113,116,117,121,121,128,129,134,138,140,140,140,141,143,147,149,152,154,155,157,159,160,161,165,166,170,172,173,174,174,174,176,178,179,179,181,182,184,190,191,192,197,199,200,210,212,213,215,218,223,226,227,227,230,231,232,234,235,240,241,242,243,247,254,254,254,258,261,264,266,275,279,292,294,313,330,335,350,350,355,355,363,403,405,409,413,430,435,442,443,446,447,447,450,463,476,478,482,493,494,500,516,522,545,568,575,619,631,636,667,723,736,743,754,764,807]
+   "on_time_share_of_observed": 0.764,
+   "deviation_s_median": 173.5,
+   "deviations_s": [-526,-374,-148,-111,-97,-52,-46,-44,-36,-31,-22,-16,-16,0,0,4,7,14,17,17,20,21,21,27,30,35,36,39,43,43,43,48,51,53,53,54,57,58,59,59,66,74,75,85,85,86,88,89,89,90,97,98,99,102,103,104,106,111,113,113,113,116,117,121,121,128,129,134,138,140,140,140,141,143,147,149,152,154,155,157,159,160,161,165,166,167,170,172,173,174,174,174,176,178,179,179,181,182,184,190,191,192,197,197,199,200,210,212,213,215,218,223,226,227,227,230,231,232,234,235,240,241,242,243,247,254,254,254,258,261,264,266,275,279,292,294,313,330,335,350,350,355,355,363,403,405,409,413,430,435,442,443,446,447,447,450,463,476,478,482,493,494,500,516,522,545,568,575,619,631,636,667,723,736,743,754,764,807]
   },
   "14": {
    "scheduled": 185,
@@ -393,11 +393,11 @@
    "scheduled": 2004,
    "observed": 1940,
    "observed_share": 0.9681,
-   "on_time": 1362,
-   "early": 16,
+   "on_time": 1363,
+   "early": 15,
    "late": 562,
-   "on_time_share_of_observed": 0.7021,
-   "deviation_s_median": 194.9
+   "on_time_share_of_observed": 0.7026,
+   "deviation_s_median": 195.1
   },
   "last": {
    "scheduled": 339,
@@ -791,7 +791,7 @@
   "9432|evening|middle": [8,5,4],
   "9432|midday|first": [1,1,1],
   "9432|midday|last": [1,1,1],
-  "9432|midday|middle": [8,8,7]
+  "9432|midday|middle": [8,8,8]
  },
  "by_trip_cell": {
   "1154991": {
@@ -2403,7 +2403,7 @@
   "1155616": {
    "9432|midday|first": [1,1,1],
    "9432|midday|last": [1,1,1],
-   "9432|midday|middle": [8,8,7]
+   "9432|midday|middle": [8,8,8]
   },
   "1155617": {
    "9432|afternoon|first": [1,1,1],
@@ -4664,7 +4664,7 @@
     "late": 0,
     "on_time_share_of_observed": 1.0,
     "deviation_s_median": 223.5,
-    "deviations_s": [-24,224,253]
+    "deviations_s": [197,224,253]
    },
    "218475": {
     "name": "Guam Ave at Raven Dr",
@@ -4673,12 +4673,12 @@
     "scheduled": 4,
     "observed": 3,
     "observed_share": 0.75,
-    "on_time": 2,
-    "early": 1,
+    "on_time": 3,
+    "early": 0,
     "late": 0,
-    "on_time_share_of_observed": 0.6667,
+    "on_time_share_of_observed": 1.0,
     "deviation_s_median": 208.9,
-    "deviations_s": [-211,209,217]
+    "deviations_s": [167,209,217]
    },
    "218476": {
     "name": "Eastern Dr at Larch Dr",
@@ -5053,7 +5053,7 @@
   "1155613": [15,6],
   "1155614": [15,15],
   "1155615": [15,1],
-  "1155616": [10,9],
+  "1155616": [10,10],
   "1155617": [10,9],
   "1155618": [10,9],
   "1155619": [7,6],
@@ -5421,7 +5421,7 @@
  "no_service_day": null,
  "passio_version": "passio-bd1af5d77daf",
  "timepoints": "passio-bd1af5d77daf__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.15.0",
+ "events_version": "events/0.16.0",
  "routes": {
   "7920": {
    "short_name": "2",
@@ -5496,13 +5496,13 @@
   "validate_version": "validate/0.4.0",
   "feed_agreement": {
    "compared": 9019,
-   "inside_change_interval_share": 0.5863,
-   "within_tolerance_share": 0.9468,
+   "inside_change_interval_share": 0.5864,
+   "within_tolerance_share": 0.9472,
    "tolerance_s": 30.0,
    "feed_change_after_departure_s": {
     "p5": -25.6,
     "median": 2.5,
-    "p95": 17.2
+    "p95": 17.1
    },
    "feed_sequence_going_backwards": 210,
    "by_route": {
@@ -5578,8 +5578,8 @@
     },
     "9432": {
      "compared": 93,
-     "within_tolerance": 85,
-     "share": 0.914
+     "within_tolerance": 89,
+     "share": 0.957
     }
    }
   },
@@ -5851,5 +5851,5 @@
   },
   "timepoint_events_timed": 0
  },
- "feed_agreement_share": 0.9468
+ "feed_agreement_share": 0.9472
 }

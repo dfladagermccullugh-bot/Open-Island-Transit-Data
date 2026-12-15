@@ -6,13 +6,13 @@
   "timepoints": "stops printed in Island Transit's timetables"
  },
  "scheduled": 2670,
- "observed": 2506,
- "observed_share": 0.9386,
+ "observed": 2505,
+ "observed_share": 0.9382,
  "on_time": 1812,
  "early": 28,
- "late": 666,
- "on_time_share_of_observed": 0.7231,
- "deviation_s_median": 169.3,
+ "late": 665,
+ "on_time_share_of_observed": 0.7234,
+ "deviation_s_median": 169.1,
  "last_stop_early_arrivals": 100,
  "canceled": {
   "trip_ids": [],
@@ -69,13 +69,13 @@
   },
   "7914": {
    "scheduled": 147,
-   "observed": 121,
-   "observed_share": 0.8231,
+   "observed": 120,
+   "observed_share": 0.8163,
    "on_time": 76,
    "early": 0,
-   "late": 45,
-   "on_time_share_of_observed": 0.6281,
-   "deviation_s_median": 243.0
+   "late": 44,
+   "on_time_share_of_observed": 0.6333,
+   "deviation_s_median": 242.8
   },
   "7915": {
    "scheduled": 77,
@@ -320,7 +320,7 @@
    "late": 59,
    "on_time_share_of_observed": 0.6258,
    "deviation_s_median": 208.7,
-   "deviations_s": [-863,-300,-257,-159,-124,-82,-82,-64,-61,-21,-21,-20,-8,-2,3,8,19,21,24,24,25,26,27,29,33,36,39,39,52,55,55,56,58,59,61,62,63,65,66,80,83,85,88,99,99,101,109,110,110,115,117,120,124,125,132,138,141,146,146,147,165,170,170,171,173,176,179,179,181,182,182,184,184,190,191,193,194,195,199,200,208,209,211,213,221,225,236,236,237,242,242,247,250,257,258,260,261,263,263,278,278,282,292,292,303,311,313,314,318,322,327,330,332,333,338,338,338,339,340,348,353,354,355,359,360,364,364,371,373,375,384,392,397,401,404,416,417,435,448,448,450,454,455,459,465,470,481,485,510,546,572,632,689,878,925,941,945,951,965,975,986,1060,1085]
+   "deviations_s": [-863,-300,-257,-159,-124,-82,-82,-64,-61,-21,-21,-20,-8,-2,3,8,19,21,24,24,25,26,27,29,33,36,39,39,52,55,55,56,58,59,61,62,63,65,66,80,83,85,88,99,99,101,109,110,110,115,117,120,124,125,132,138,141,146,146,147,165,170,170,171,173,176,179,179,181,182,182,184,184,190,191,193,194,195,199,200,208,209,211,213,221,225,236,236,237,242,242,247,250,257,258,260,261,263,263,278,278,282,292,292,303,311,313,314,318,322,327,330,332,333,338,338,338,339,340,348,353,354,355,359,360,364,364,371,373,375,384,392,397,401,404,416,417,435,448,448,450,454,455,459,465,470,481,485,510,546,572,632,689,878,925,943,945,951,965,975,986,1060,1085]
   },
   "16": {
    "scheduled": 191,
@@ -368,14 +368,14 @@
   },
   "20": {
    "scheduled": 16,
-   "observed": 2,
-   "observed_share": 0.125,
+   "observed": 1,
+   "observed_share": 0.0625,
    "on_time": 1,
    "early": 0,
-   "late": 1,
-   "on_time_share_of_observed": 0.5,
-   "deviation_s_median": 163.4,
-   "deviations_s": [-140,467]
+   "late": 0,
+   "on_time_share_of_observed": 1.0,
+   "deviation_s_median": -140.3,
+   "deviations_s": [-140]
   }
  },
  "by_position": {
@@ -391,12 +391,12 @@
   },
   "middle": {
    "scheduled": 2005,
-   "observed": 1890,
-   "observed_share": 0.9426,
+   "observed": 1889,
+   "observed_share": 0.9421,
    "on_time": 1298,
    "early": 27,
-   "late": 565,
-   "on_time_share_of_observed": 0.6868,
+   "late": 564,
+   "on_time_share_of_observed": 0.6871,
    "deviation_s_median": 197.3
   },
   "last": {
@@ -411,9 +411,9 @@
   }
  },
  "untimed": {
-  "departures": 164,
+  "departures": 165,
   "by_reason": {
-   "gap": 68,
+   "gap": 69,
    "skipped": 10,
    "not_reached": 33,
    "no_reports": 32,
@@ -430,7 +430,7 @@
     "not_near": 0
    },
    "middle": {
-    "gap": 57,
+    "gap": 58,
     "skipped": 10,
     "not_reached": 17,
     "no_reports": 18,
@@ -568,7 +568,7 @@
     "not_near": 0
    },
    "20": {
-    "gap": 1,
+    "gap": 2,
     "skipped": 0,
     "not_reached": 11,
     "no_reports": 2,
@@ -640,7 +640,7 @@
   "7914|early|middle": [16,14,8],
   "7914|evening|first": [2,2,2],
   "7914|evening|last": [3,1,1],
-  "7914|evening|middle": [21,11,10],
+  "7914|evening|middle": [21,10,10],
   "7914|midday|first": [6,6,6],
   "7914|midday|last": [6,6,2],
   "7914|midday|middle": [43,36,13],
@@ -1082,7 +1082,7 @@
   "1155085": {
    "7914|evening|first": [1,1,1],
    "7914|evening|last": [1,0,0],
-   "7914|evening|middle": [8,2,1]
+   "7914|evening|middle": [8,1,1]
   },
   "1155086": {
    "7914|evening|first": [1,1,1],
@@ -2726,7 +2726,7 @@
     "late": 3,
     "on_time_share_of_observed": 0.8571,
     "deviation_s_median": 59.1,
-    "deviations_s": [-301,-285,-59,-29,9,14,16,24,26,36,59,59,67,101,142,147,163,229,301,644,941]
+    "deviations_s": [-301,-285,-59,-29,9,14,16,24,26,36,59,59,67,101,142,147,163,229,301,644,943]
    },
    "178489": {
     "name": "SW 24th Ave at Ridgeway Dr",
@@ -3075,14 +3075,14 @@
     "stop_sequence_median": 30,
     "position": "middle",
     "scheduled": 32,
-    "observed": 31,
-    "observed_share": 0.9688,
+    "observed": 30,
+    "observed_share": 0.9375,
     "on_time": 15,
     "early": 0,
-    "late": 16,
-    "on_time_share_of_observed": 0.4839,
-    "deviation_s_median": 300.3,
-    "deviations_s": [48,54,94,101,143,149,166,167,177,184,214,230,230,254,284,300,314,317,331,379,397,467,500,514,559,618,693,720,744,820,908]
+    "late": 15,
+    "on_time_share_of_observed": 0.5,
+    "deviation_s_median": 292.2,
+    "deviations_s": [48,54,94,101,143,149,166,167,177,184,214,230,230,254,284,300,314,317,331,379,397,500,514,559,618,693,720,744,820,908]
    },
    "178376": {
     "name": "Terry's Corner",
@@ -4791,7 +4791,7 @@
   "1155080": [8,1],
   "1155081": [8,5],
   "1155084": [8,3],
-  "1155085": [3,2],
+  "1155085": [2,2],
   "1155086": [6,6],
   "1155099": [6,6],
   "1155100": [6,6],
@@ -5407,7 +5407,7 @@
  "no_service_day": null,
  "passio_version": "passio-9b1efa882037",
  "timepoints": "passio-9b1efa882037__timetable-2026-09-27-d7e09c5d",
- "events_version": "events/0.15.0",
+ "events_version": "events/0.16.0",
  "routes": {
   "7920": {
    "short_name": "2",
@@ -5570,7 +5570,7 @@
    }
   },
   "travel_times": {
-   "segments": 18158,
+   "segments": 18156,
    "negative": 9,
    "over_max_speed": 73,
    "across_skipped_stretch": 143,
