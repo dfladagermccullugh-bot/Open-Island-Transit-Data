@@ -157,7 +157,7 @@
     "feed_version": "20260917"
    },
    "first_seen": "2026-12-11T10:15:00.723+00:00",
-   "last_seen": "2026-12-13T16:30:00.495+00:00",
+   "last_seen": "2026-12-14T16:30:00.762+00:00",
    "first_day": "2026-12-11",
    "example": {
     "release_tag": "raw-2026-12",
@@ -170,7 +170,9 @@
     50,
     51,
     52,
-    53
+    53,
+    54,
+    56
    ]
   },
   "passio-bd1af5d77daf": {
@@ -321,7 +323,7 @@
     "feed_id": "islandtransit-wa-us"
    },
    "first_seen": "2026-11-19T21:24:28.069+00:00",
-   "last_seen": "2026-12-07T10:20:00.935+00:00",
+   "last_seen": "2026-12-14T10:20:00.918+00:00",
    "first_day": "2026-11-19",
    "example": {
     "release_tag": "raw-2026-11",
@@ -332,7 +334,8 @@
     2,
     10,
     25,
-    40
+    40,
+    55
    ]
   }
  },
@@ -1076,6 +1079,48 @@
    "missing": [],
    "version": "passio-acc411efc974",
    "content_sha256": "acc411efc97409d32a47701bc3ef33e1d36e67a28172775ff2bf0822cffc4181"
+  },
+  "54": {
+   "static_fetch_id": 54,
+   "source": "passio",
+   "day": "2026-12-14",
+   "requested_at": "2026-12-14T10:15:00.614+00:00",
+   "release_tag": "raw-2026-12",
+   "file": "static-2026-12-14-passio-54.zip",
+   "sha256": "8414c5de576b85c5db543c5171f8b94c7c21ddaf330073575375c968dadec83a",
+   "complete": true,
+   "problems": [],
+   "missing": [],
+   "version": "passio-acc411efc974",
+   "content_sha256": "acc411efc97409d32a47701bc3ef33e1d36e67a28172775ff2bf0822cffc4181"
+  },
+  "55": {
+   "static_fetch_id": 55,
+   "source": "trillium",
+   "day": "2026-12-14",
+   "requested_at": "2026-12-14T10:20:00.918+00:00",
+   "release_tag": "raw-2026-12",
+   "file": "static-2026-12-14-trillium-55.zip",
+   "sha256": "1be99962507fc442320eab7d192a3c81a09562dc9231864e6ddb160217614cc1",
+   "complete": true,
+   "problems": [],
+   "missing": [],
+   "version": "trillium-a4cf6ffeea6a",
+   "content_sha256": "a4cf6ffeea6a230b2047bfeb0721f5e6400c4a11d675bb399715bce696ca1d60"
+  },
+  "56": {
+   "static_fetch_id": 56,
+   "source": "passio",
+   "day": "2026-12-14",
+   "requested_at": "2026-12-14T16:30:00.762+00:00",
+   "release_tag": "raw-2026-12",
+   "file": "static-2026-12-14-passio-56.zip",
+   "sha256": "06d5a8ffa0a98dbce7a228a79605498ee61d0ca54b3551aac705e26496bce27e",
+   "complete": true,
+   "problems": [],
+   "missing": [],
+   "version": "passio-acc411efc974",
+   "content_sha256": "acc411efc97409d32a47701bc3ef33e1d36e67a28172775ff2bf0822cffc4181"
   }
  },
  "days": {
@@ -1442,6 +1487,20 @@
    "trillium": {
     "version": "trillium-a4cf6ffeea6a",
     "basis": "carried forward from 2026-12-07",
+    "changed_during_day": false
+   },
+   "crosswalk": "passio-acc411efc974__trillium-a4cf6ffeea6a",
+   "timepoints": "passio-acc411efc974__timetable-2026-09-27-d7e09c5d"
+  },
+  "2026-12-14": {
+   "passio": {
+    "version": "passio-acc411efc974",
+    "basis": "complete download that day",
+    "changed_during_day": false
+   },
+   "trillium": {
+    "version": "trillium-a4cf6ffeea6a",
+    "basis": "complete download that day",
     "changed_during_day": false
    },
    "crosswalk": "passio-acc411efc974__trillium-a4cf6ffeea6a",
