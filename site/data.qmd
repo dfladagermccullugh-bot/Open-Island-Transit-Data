@@ -79,13 +79,26 @@ guard(() => {
     const rows = (files ?? []).filter(f => f.table === name).sort((a, b) => String(a.service_date).localeCompare(String(b.service_date)));
     return rows.at(-1) ?? null;
   };
-  const kind = t => t.name === "raw" || t.name === "fetch-log" ? "raw" : t.format;
+  // Every table in a raw-YYYY-MM Release is part of the raw archive: the
+  // feed's responses and fetch log, the standby's, and the rider alerts
+  // (pipeline/datapackage.py). DUE-15.
+  const kind = t => String(t.release ?? "").startsWith("raw-") ? "raw" : t.format;
+  // How often a table gets a new file. Tables kept per schedule version
+  // (timepoints, crosswalk: a folder named for the Passio version) change
+  // only when the schedule does; the standby's answers are kept only for
+  // days it filled a minute the main collector missed
+  // (pipeline/archive/standby.py). DUE-15.
+  const cadence = (t, monthly) => monthly ? "One file per closed month"
+    : t.name === "standby" ? "One file for each day the standby filled a missed minute"
+    : t.kind === "daily" ? "One file per day, added nightly"
+    : /(^|\/)passio-/.test(String(t.path ?? "")) ? "A new folder for each schedule version"
+    : "Updated nightly";
   const card = t => {
     const fields = t.schema?.fields ?? [];
     const monthly = t.name.startsWith("tides-");
     const last = t.kind === "daily" ? latest(t.name) : null;
     const href = t.kind === "daily" ? last?.url : `${DATA_RAW_URL}/${t.path}`;
-    const when = monthly ? "One file per closed month" : t.kind === "daily" ? "One file per day, added nightly" : "Updated nightly";
+    const when = cadence(t, monthly);
     const size = last?.bytes ? ` · ${fileSize(+last.bytes)} for ${monthly ? "the month through " : ""}${longDate(last.service_date)}` : "";
     // Where the table lives, which the separate list of tables used to say
     // (Neon's review, December 2: every table was listed three times).

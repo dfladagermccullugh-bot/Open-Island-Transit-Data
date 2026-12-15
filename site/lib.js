@@ -352,6 +352,12 @@ function fragment(markup) {
   return t.content;
 }
 
+// esc(text): text made safe to put inside an HTML string (a Leaflet tooltip or
+// popup given as markup). Prefer h(), which never reads text as markup.
+export function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+}
+
 // h("p", {class: "note"}, "text", node): an element with attributes and
 // children. Text is always inserted as text, never as markup.
 export function h(tag, attrs = {}, ...children) {
@@ -777,6 +783,15 @@ export const COLLECTION_START_DAY = "2026-11-19";
 export function firstDayNote(days) {
   if (!(days ?? []).includes(COLLECTION_START_DAY)) return "";
   return " Collection began at 1:24 PM on Thursday, November 19, 2026, so some cells stay blank until more days of that weekday come in.";
+}
+
+// "2.1 points higher than the 21 service days before": the change from the
+// period before, with that period's real length (ontime/headline.json
+// previous.days, 14 to 28 days; pipeline/periods.py MIN_PREVIOUS). DUE-18.
+export function changeLine(head) {
+  const n = head?.previous?.days;
+  const before = n != null ? `the ${n} service days before` : "the period before";
+  return `${Math.abs(head.change_points).toFixed(1)} points ${head.change_points >= 0 ? "higher" : "lower"} than ${before}`;
 }
 
 // The line shown while a period cannot yet be compared with the one before

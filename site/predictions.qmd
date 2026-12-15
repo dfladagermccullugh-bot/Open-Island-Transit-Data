@@ -275,7 +275,7 @@ guard(() => {
 guard(() => {
   if (!ready) return noData();
   const ph = summary.phantom ?? {};
-  const intro = html`<p>Some trips had predictions, but no bus was ever seen running them: no location report, no timed stop, and no bus named in the predictions. Riders waiting for these trips saw a time for a bus that never came. Over the last ${count(summary.window.days)} service days, ${count(ph.phantom_trips ?? 0)} of ${count(ph.trips_with_predictions ?? 0)} scheduled trips with predictions were never seen${ph.phantom_share != null ? ` (${pct(ph.phantom_share, 1)})` : ""}. We only count these trips. They do not change any on-time figure.</p>`;
+  const intro = html`<p>Some trips had predictions, but no bus was ever seen running them. No location report carried the trip, no bus took it over, no stop was timed, and the bus the predictions named could not time it either. Riders waiting for these trips saw a time for a bus that never came. Over the last ${count(summary.window.days)} service days, ${count(ph.phantom_trips ?? 0)} of ${count(ph.trips_with_predictions ?? 0)} scheduled trips with predictions were never seen${ph.phantom_share != null ? ` (${pct(ph.phantom_share, 1)})` : ""}. Trips the feed marked as canceled are not counted. We only count these trips. They do not change any on-time figure.</p>`;
   const recent = ph.recent ?? [];
   if (recent.length === 0) return intro;
   const routes = summary.by_route ?? {};

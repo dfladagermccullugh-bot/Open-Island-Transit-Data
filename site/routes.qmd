@@ -296,7 +296,7 @@ routeCards = (r, view, day, chips) => {
       h("p", {class: "note"}, `${count(b.on_time)} of ${count(b.observed)} departures timed`), splitBar(parts)),
     h("div", {class: "card mini-card"}, h("span", {class: "eyebrow"}, "Median departure"),
       h("p", {class: "mini-big"}, b.minutes_late_median == null ? "–" : lateness(b.minutes_late_median * 60), spark),
-      h("p", {class: "note"}, "The bars count timed departures minute by minute, from 5 early to 20 late.")),
+      h("p", {class: "note"}, `The bars count timed departures minute by minute, from ${-hist.from} early to ${hist.to} late. The first bar also holds earlier ones, and the last bar later ones.`)),
     h("div", {class: "card mini-card"}, h("span", {class: "eyebrow"}, "Untimed"),
       h("p", {class: "mini-big"}, fmtShare(missed / b.scheduled)),
       h("p", {class: "note"}, `${count(missed)} of ${count(b.scheduled)} scheduled departures were untimed.`)));

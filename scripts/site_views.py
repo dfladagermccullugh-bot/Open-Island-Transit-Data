@@ -45,6 +45,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import sys
 import urllib.request
 from collections import defaultdict
@@ -63,6 +64,27 @@ from pipeline.events.ontime import classify, not_requested, position
 VIEWS_VERSION = "views/0.2.1"  # 0.2.1: NAS shuttles by name in the table; 0.2.0: departures table
 DAYS = 28
 TRIP_DAYS = 7
+
+
+# A stop, route or trip id names a file of the views. Ids come from the feed
+# and the schedule, so each is checked before it becomes part of a path: a
+# letter or digit first, then letters, digits, ".", "_", "-" and "~" only
+# (no "/", "\\", ".." or absolute path), and a service date is YYYY-MM-DD
+# (DUE-42). An id that fails stops the build: the site keeps its last deploy.
+SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._~-]{0,127}")
+SAFE_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def view_path(folder: Path, name: str, *, date: bool = False) -> Path:
+    """``folder / f"{name}.json"``, once ``name`` is a safe id (or date) and the
+    path stays inside ``folder``; ``ValueError`` otherwise."""
+    pattern = SAFE_DATE if date else SAFE_ID
+    if not isinstance(name, str) or not pattern.fullmatch(name):
+        raise ValueError(f"unsafe {'date' if date else 'id'} for a view file: {name!r}")
+    path = folder / f"{name}.json"
+    if path.resolve().parent != folder.resolve():
+        raise ValueError(f"view file outside {folder}: {name!r}")
+    return path
 
 
 def _sha(data: bytes) -> str:
@@ -631,6 +653,8 @@ def write_departures(out: Path, days: list[str], table: list[list[Any]]) -> dict
         months[r[0][:7]].append(r)
     files = []
     for month, rows in sorted(months.items()):
+        if not re.fullmatch(r"\d{4}-\d{2}", month):
+            raise ValueError(f"unsafe month for a departures file: {month!r}")
         path = out / f"departures-{month}.csv"
         write_csv(path, list(DEPARTURE_COLUMNS), rows)
         body = path.read_bytes()
@@ -683,14 +707,14 @@ def main(argv: list[str] | None = None) -> int:
     (views / "trips").mkdir(parents=True, exist_ok=True)
     (views / "stops" / "index.json").write_text(json.dumps(index) + "\n")
     for sid, rows in stops.items():
-        (views / "stops" / f"{sid}.json").write_text(
+        view_path(views / "stops", sid).write_text(
             json.dumps({"stop_id": sid, "rows": rows}) + "\n"
         )
     every_name = {**stop_names(args.data), **names}
     for d, per_trip in trips.items():
         used = sorted({r[1] for rows in per_trip.values() for r in rows})
         named = {sid: every_name[sid] for sid in used if sid in every_name}
-        (views / "trips" / f"{d}.json").write_text(json.dumps(
+        view_path(views / "trips", d, date=True).write_text(json.dumps(
             {"service_date": d, "columns": ["stop_sequence", "stop_id", "is_timepoint",
              "scheduled_arrival", "arrival", "scheduled_departure", "departure", "report_source"],
              "trips": per_trip, "stop_names": named}) + "\n")  # fmt: skip
@@ -700,13 +724,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     (views / "routes").mkdir(parents=True, exist_ok=True)
     for route, view in routes.items():
-        (views / "routes" / f"{route}.json").write_text(
+        view_path(views / "routes", route).write_text(
             json.dumps({"days": window, **view}, separators=(",", ":")) + "\n"
         )
     replays = replay_views(args.data, args.releases, args.replay_days) if args.replay_days else {}
     (views / "replay").mkdir(parents=True, exist_ok=True)
     for d, day_view in replays.items():
-        (views / "replay" / f"{d}.json").write_text(
+        view_path(views / "replay", d, date=True).write_text(
             json.dumps(day_view, separators=(",", ":")) + "\n"
         )
     (views / "replay" / "index.json").write_text(json.dumps({"days": sorted(replays)}) + "\n")

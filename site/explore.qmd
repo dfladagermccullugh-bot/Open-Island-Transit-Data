@@ -95,6 +95,7 @@ The columns of `departures`:
 | `report_source` | Which bus reports timed it ([Codebook](codebook.qmd#stop-events)) |
 
 On time means from 1 minute early to 5 minutes late. At a trip's last stop
-the time is the arrival; everywhere else it is the departure
+the time is the arrival, and an early arrival there counts as on time;
+everywhere else it is the departure
 ([Methods](methods.qmd)). To work with the whole archive, use the files on
 [Download data](data.qmd).

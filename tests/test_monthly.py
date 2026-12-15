@@ -287,3 +287,29 @@ def test_the_checksums_list_the_parsed_rider_alerts(tmp_path):
 def test_pacific_clock_times_have_no_leading_zero():
     assert monthly._pacific("2026-11-24T17:05:00+00:00") == "9:05 AM Pacific"
     assert monthly._pacific("2026-11-24T20:30:00+00:00") == "12:30 PM Pacific"
+
+
+# DUE-39 (December 15, 2026): a route name from the schedule is text in the
+# report, never HTML, a shortcode, a citation or a second table row.
+
+HOSTILE = "X<script>alert(1)</script> | {{< include /etc/passwd >}}\n@cite $x$ [a](b) *b*"
+
+
+def test_a_route_name_with_markup_stays_one_plain_table_cell(tmp_path):
+    make_branch(tmp_path, ["2026-11-30"])
+    day = ontime_day("2026-11-30", {"evil": (10, 8, 6, 0, 2)})
+    day["routes"] = {"evil": {"short_name": HOSTILE, "long_name": ""}}
+    write(tmp_path / "ontime/days/2026-11-30.json", day)
+    text = monthly.markdown(monthly.build(tmp_path, "2026-11", date(2026, 12, 1)))
+    row = next(line for line in text.splitlines() if line.startswith("| X"))
+    # One row of four cells: the name added no "|" and no line break.
+    assert row.count("|") == 5
+    for raw in ("<", ">", "{{", "@", "$", "[", "*"):
+        assert raw not in row.split("|")[1], raw
+    assert "&#60;script&#62;" in row and "&#123;&#123;&#60;" in row
+
+
+def test_plain_route_names_are_written_exactly_as_before():
+    for name in ("1", "1C", "411W", "Naswi Wkend", "Naswi Am", "Base Shuttle", "Route 9 (detour)"):
+        assert monthly.md_cell(name) == name
+    assert monthly.md_cell("a\n  b") == "a b"

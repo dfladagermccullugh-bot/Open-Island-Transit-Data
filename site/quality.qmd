@@ -122,7 +122,7 @@ guard(() => {
     {label: "How close are arrival predictions?", value: unit(lq.prediction_min_5min, "min", 1, "min"),
      note: `median miss for predictions made 5 minutes ahead${far ? ` (${pct(far)} were off by more than 30 minutes)` : ""}`},
     {label: "Do buses follow the route shape?", value: lq.off_shape_share == null ? "–" : fmtShare(1 - lq.off_shape_share),
-     note: "of locations were within 100 meters (about 330 feet) of the route shape"},
+     note: "of tracked locations were within 100 meters (about 330 feet) of the route shape"},
   ])}`;
 }, "The day's grades")
 ```
@@ -365,7 +365,8 @@ guard(() => {
 <details class="more"><summary>Arrival predictions <span class="tse">Measurement error</span></summary>
 
 The grade above is a quick feed check: every stop, predictions made 5
-minutes ahead, measured at the bus's arrival. For riders, the
+minutes ahead, measured at the bus's arrival (at a trip's first stop, its
+departure). For riders, the
 [Predictions](predictions.qmd) page goes further. It compares each
 prediction with the time the bus left a timetable stop, from 1 to 60
 minutes ahead, by route, stop and time of day.
@@ -427,11 +428,14 @@ guard(() => {
           ["first", "middle", "last"].map(p => pct(ev.stop_coverage.timepoints.by_position[p]?.coverage, 1)).join(", ")],
       ]),
       ...(ev.between_trips == null ? [] : [
-        ["Positions between trips, explained (driving to the next trip, waiting or to the depot)", pct(ev.between_trips.between_trips_share, 1)],
+        // between_trips_share counts the explained and the unexplained
+        // together (pipeline/quality/stops.py); "explained" is deadhead only.
+        ["Positions between trips, explained (driving to the next trip, waiting or to the depot)",
+          pct(ev.between_trips.position_reports ? ev.between_trips.deadhead / ev.between_trips.position_reports : null, 1)],
         ["Positions between trips, unexplained", pct(ev.between_trips.unassigned_share, 2)],
       ]),
-      ["Positions more than 100 meters (about 330 feet) off the route shape", pct(fit.off_shape_share, 1)],
-      ["Positions moving against the route shape", pct(fit.wrong_direction_share, 1)],
+      ["Tracked positions more than 100 meters (about 330 feet) off the route shape", pct(fit.off_shape_share, 1)],
+      ["Tracked positions moving against the route shape", pct(fit.wrong_direction_share, 1)],
       ["Trips that skipped part of the route shape", fit.trips_skipping_part_of_shape == null ? "–"
         : `${count(fit.trips_skipping_part_of_shape)} (${num(fit.skipped_km, 1)} km, about ${num(fit.skipped_km * 0.621371, 1)} miles)`],
       ["Route shapes that cover one stretch three times (corrected)", of(ev.retraced_shapes?.shapes_retraced, ev.retraced_shapes?.shapes_used)],
@@ -555,7 +559,8 @@ guard(() => {
 //| echo: false
 html`<p>The model and the data behind it are in
 <a href="${DATA_RAW_URL}/quality/gaps.json"><code>quality/gaps.json</code></a>.
-Holidays on which Island Transit runs no buses are excluded.</p>`
+Holidays on which Island Transit runs no buses are excluded, and so are trips
+the feed marked as canceled that no bus reported${gaps?.canceled_left_out ? ` (${count(gaps.canceled_left_out)})` : ""}.</p>`
 ```
 
 </details>
@@ -599,6 +604,7 @@ guard(() => {
         route, and it came back only after it had left.</li>
       <li><strong>${count(c.rest_of_day)}: done for the day.</strong> The bus sent nothing more that day.</li>
       <li><strong>${count(c.along_route)}: along the route.</strong> The bus went quiet somewhere along the route.</li>
+      ${c.unmatched ? html`<li><strong>${count(c.unmatched)}: bus not matched.</strong> No location report of the trip's bus matched the silence.</li>` : ""}
     </ul>
     <p>${ours}${wide}</p>
     <p>When a bus went quiet, its last location was a median ${num(q.first_seen_age_s_median, 1)} seconds

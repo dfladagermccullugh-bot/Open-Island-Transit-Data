@@ -201,6 +201,50 @@ export const SCENARIOS = {
     }
     return JSON.stringify(c);
   },
+  // Bus and trip ids that carry markup, as a hostile or broken feed could send
+  // them. The page must show them as text (DUE-40).
+  "hostile-names": (rel, text) => {
+    if (!/^views\/replay\/\d{4}-\d{2}-\d{2}\.json$/.test(rel)) return text;
+    const d = JSON.parse(text);
+    const bad = '<img src=x onerror="window.__xss=1"><b class="injected">x</b>';
+    d.buses = d.buses.map(b => ({...b, bus: `${b.bus}${bad}`}));
+    d.trips = d.trips.map(t => ({...t, trip_id: `${t.trip_id}${bad}`}));
+    return JSON.stringify(d);
+  },
+  // DUE-15 and DUE-18: values the pages used to state as fixed text. A
+  // previous period of 21 service days, five groups clearly worse (three
+  // listed), a peer sample with no departure measured, and the catalog's
+  // raw tables, standby table and per-version tables as published.
+  "page-claims": (rel, text) => {
+    if (rel === "ontime/headline.json") {
+      const h = JSON.parse(text);
+      return JSON.stringify({...h, change_points: 2.3, previous: {...(h.current ?? {}), days: 21}});
+    }
+    if (rel === "ontime/highlights.json") {
+      const h = JSON.parse(text);
+      let extra = 2;
+      for (const g of h.running_late.groups) if (!g.below_system && extra > 0) { g.below_system = true; extra--; }
+      return JSON.stringify(h);
+    }
+    if (rel === "compare/summary.json") {
+      const c = JSON.parse(text);
+      const pool = c.peers?.find(p => p.our_method_on_their_feed)?.our_method_on_their_feed;
+      if (pool) pool.samples_skipped = [...(pool.samples_skipped ?? []), {service_date: "2026-12-08", sample_start: "2026-12-08T19:30:00Z", reason: "no departure measured"}];
+      return JSON.stringify(c);
+    }
+    if (rel === "datapackage.json") {
+      const d = JSON.parse(text);
+      const like = (name, base, extra) => ({...d.resources.find(r => r.name === base), name, title: name, ...extra});
+      d.resources.push(
+        like("standby", "raw", {}),
+        like("standby-fetch-log", "fetch-log", {}),
+        like("raw-agency-alerts", "raw", {}),
+        like("timepoints", "quality-daily", {path: "timepoints/passio-acc411efc974__timetable-2026-09-27-d7e09c5d/timepoints.csv"}),
+      );
+      return JSON.stringify(d);
+    }
+    return text;
+  },
   // The latest replay day is a day with no service.
   "replay-holiday": (rel, text) => {
     if (rel !== "ontime/headline.json") return text;

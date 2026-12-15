@@ -239,3 +239,53 @@ def test_stops_in_a_direction_follow_the_stop_order(site_views):
     }
     view = site_views.route_views(rows, {"A": "A", "B": "B", "C": "C"})
     assert [s["stop_id"] for s in view["R"]["directions"][0]["stops"]] == ["A", "C", "B"]
+
+
+# DUE-42 (December 15, 2026): ids from the feed name view files, so an id
+# that could leave the views folder stops the build instead of writing.
+
+
+@pytest.mark.parametrize(
+    "bad", ["../escape", "..", "a/b", "a\\b", "/etc/passwd", "", ".hidden", "x" * 200, "a b", "é"]
+)
+def test_an_unsafe_id_never_becomes_a_view_path(tmp_path, site_views, bad):
+    folder = tmp_path / "views" / "stops"
+    folder.mkdir(parents=True)
+    with pytest.raises(ValueError):
+        site_views.view_path(folder, bad)
+
+
+def test_real_ids_and_dates_become_paths_inside_the_folder(tmp_path, site_views):
+    folder = tmp_path / "views" / "routes"
+    folder.mkdir(parents=True)
+    for ok in ("178149", "9430", "1155190", "411C", "A.b_c-d~1"):
+        assert site_views.view_path(folder, ok) == folder / f"{ok}.json"
+    assert site_views.view_path(folder, "2026-11-20", date=True).name == "2026-11-20.json"
+    for bad in ("2026-11-20/../x", "20261120", "../2026-11-20"):
+        with pytest.raises(ValueError):
+            site_views.view_path(folder, bad, date=True)
+
+
+def test_a_hostile_stop_id_stops_the_build_and_writes_nothing_outside(
+    tmp_path,
+    replay,  # noqa: F811
+    site_views,
+    monkeypatch,
+):
+    world = tmp_path / "world"
+    assert replay(world) == 0
+    data, releases, out = world / "data-branch", world / "releases", tmp_path / "site"
+    real_build = site_views.build
+
+    def hostile(*args, **kwargs):
+        index, stops, trips = real_build(*args, **kwargs)
+        sid = next(iter(stops))
+        stops["../../canary"] = stops.pop(sid)
+        return index, stops, trips
+
+    monkeypatch.setattr(site_views, "build", hostile)
+    monkeypatch.setattr(site_views, "check", lambda *a: [])
+    monkeypatch.setattr(site_views, "check_routes", lambda *a: [])
+    with pytest.raises(ValueError, match="unsafe id"):
+        site_views.main([str(data), str(out), "--releases", str(releases)])
+    assert not list(tmp_path.rglob("canary.json"))

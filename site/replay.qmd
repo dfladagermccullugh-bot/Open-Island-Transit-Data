@@ -250,8 +250,14 @@ markers = {
   for (const b of now) {
     seen.add(b.bus);
     const runs = b.runs.map(r => `${routeName(r.route)} from ${clockOf(r.from)}`).join(", ");
-    const tip = `<strong>Bus ${b.bus}</strong><br>${b.trip ? `${routeName(b.trip.route_id)}, trip ${b.trip.trip_id}` : "Not running a trip"}<br>${
-      b.late != null ? `${lateness(b.late)} at its last timed stop` : "Not timed yet on this trip"}${runs ? `<br>Its day: ${runs}` : ""}`;
+    // The tooltip's lines, as text. The bus, route and trip names come from the
+    // feed and the schedule, so they go in as text nodes (h), never as markup.
+    const lines = [
+      `Bus ${b.bus}`,
+      b.trip ? `${routeName(b.trip.route_id)}, trip ${b.trip.trip_id}` : "Not running a trip",
+      b.late != null ? `${lateness(b.late)} at its last timed stop` : "Not timed yet on this trip",
+      ...(runs ? [`Its day: ${runs}`] : []),
+    ];
     let m = markers.get(b.bus);
     if (!m) {
       m = L.marker([b.lat, b.lon], {keyboard: true, icon: L.divIcon({className: "bus-marker", html: "", iconSize: [28, 28]})})
@@ -267,7 +273,11 @@ markers = {
       m.setIcon(L.divIcon({className: "bus-marker", html: bandIconHTML(b.state, 16), iconSize: [28, 28]}));
       m.state = b.state.key;
     }
-    m.setTooltipContent(tip);
+    const tipKey = lines.join("\n");
+    if (m.tipKey !== tipKey) {
+      m.setTooltipContent(h("div", {}, h("strong", {}, lines[0]), lines.slice(1).map(t => [h("br"), t])));
+      m.tipKey = tipKey;
+    }
     m.label = `Bus ${b.bus}: ${b.trip ? routeName(b.trip.route_id) : "not running a trip"}, ${b.state.label.toLowerCase()}`;
     if (!mapView.buses.hasLayer(m)) mapView.buses.addLayer(m);
     m.getElement()?.setAttribute("aria-label", m.label);

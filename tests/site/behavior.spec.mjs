@@ -1017,6 +1017,22 @@ test.describe("replay a day", () => {
     await page.locator(".replay-play").click();
     await expect(page.locator(".replay-play")).toHaveText("Play");
   });
+
+  test("bus and trip names from the feed show as text, never as markup (DUE-40)", async ({page}) => {
+    await useScenario(page, "hostile-names");
+    await open(page, "replay", {hash: "#2026-11-20"});
+    const clock = page.locator("#replay-clock");
+    await clock.evaluate(el => { el.value = 32400; el.dispatchEvent(new Event("input", {bubbles: true})); });
+    const marker = page.locator(".bus-marker").first();
+    await expect(marker).toBeAttached();
+    await marker.focus();
+    await marker.hover({force: true});
+    const tip = page.locator(".leaflet-tooltip.map-tip").first();
+    await expect(tip).toBeVisible();
+    await expect(tip).toContainText('<img src=x onerror="window.__xss=1">');
+    expect(await page.locator(".leaflet-tooltip img, .leaflet-tooltip .injected, main .injected").count()).toBe(0);
+    expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+  });
 });
 
 test.describe("statistics", () => {
@@ -1476,5 +1492,64 @@ test.describe("the Explore page", () => {
     await page.locator("#explore-stop").selectOption(stop);
     await expect(page.locator("#explore-sql")).toHaveValue(new RegExp(`stop_id = '${stop}'`));
     await expectClean(page, problems);
+  });
+});
+
+// DUE-15 and DUE-18 (December 15, 2026): page text that the code had
+// stopped matching. Each claim now follows the published value.
+test.describe("page claims follow the published figures", () => {
+  test("the change line names the real length of the period before", async ({page}) => {
+    await useScenario(page, "page-claims");
+    await open(page, "index");
+    await expect(page.locator("main")).toContainText("2.3 points higher than the 21 service days before");
+    await open(page, "ontime");
+    await expect(page.locator("main")).toContainText("2.3 points higher than the 21 service days before");
+    await expect(page.locator("main")).not.toContainText("than the 28 days before");
+  });
+
+  test("the home list says when more ran clearly worse than it shows", async ({page}) => {
+    await useScenario(page, "page-claims");
+    await open(page, "index");
+    const late = page.locator(".slot-late");
+    await expect(late).toContainText("5 routes and times of day ran clearly worse. These 3 ran worst:");
+    await expect(late.locator(".late-list li")).toHaveCount(3);
+  });
+
+  test("the route histogram says its end bars hold everything beyond", async ({page}) => {
+    await open(page, "routes", {hash: "#60"});
+    await expect(page.locator("main")).toContainText("from 5 early to 20 late. The first bar also holds earlier ones, and the last bar later ones.");
+  });
+
+  test("Compare gives each reason a sample was excluded", async ({page}) => {
+    await useScenario(page, "page-claims");
+    await open(page, "compare", {hash: "#agencies"});
+    const main = page.locator("main");
+    await expect(main).toContainText("in which no departure was measured (December 8, 2026)");
+    await expect(main).not.toContainText("next to a holiday (December 8, 2026, no departure measured)");
+    await expect(main).toContainText("except at a trip's last stop, where an early arrival counts as on time");
+  });
+
+  test("the catalog puts every raw-archive table under Raw archive, with its real cadence", async ({page}) => {
+    await useScenario(page, "page-claims");
+    await open(page, "data");
+    await page.locator(".chip", {hasText: "Raw archive"}).click();
+    const shown = page.locator(".catalog-list .catalog-item:not([hidden])");
+    await expect(shown).toHaveCount(5);
+    for (const name of ["standby", "standby-fetch-log", "raw-agency-alerts"]) {
+      await expect(shown.filter({has: page.locator("h3", {hasText: new RegExp(`^${name}$`)})})).toHaveCount(1);
+    }
+    await page.locator(".chip", {hasText: "All formats"}).click();
+    const item = name => page.locator(".catalog-item", {has: page.locator("h3", {hasText: new RegExp(`^${name}$`)})});
+    await expect(item("standby")).toContainText("One file for each day the standby filled a missed minute");
+    await expect(item("timepoints")).toContainText("A new folder for each schedule version");
+  });
+
+  test("the quality page counts explained positions apart from unexplained ones", async ({page}) => {
+    await open(page, "quality");
+    const row = page.locator("tr", {hasText: "Positions between trips, explained"});
+    const day = JSON.parse(await page.evaluate(async () => JSON.stringify(await (await fetch("data/quality/days/2026-11-20.json")).json())));
+    const b = day.events.between_trips;
+    const want = `${(100 * b.deadhead / b.position_reports).toFixed(1)}%`;
+    await expect(row).toContainText(want);
   });
 });

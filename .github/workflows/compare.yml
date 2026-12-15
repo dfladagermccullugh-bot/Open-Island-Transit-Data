@@ -156,6 +156,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
+      # What the light gate needs (I14 reads jsonschema), and no more; the
+      # run of December 15, 2026 failed here without it (DUE-72).
+      - run: pip install -r scripts/watchdog-requirements.txt -c constraints.txt
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: sample-*

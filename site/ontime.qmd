@@ -20,7 +20,7 @@ Transit's official figures. [Methods](methods.qmd) explains how.
 ```{ojs}
 //| echo: false
 //| output: false
-import {csv, json, pct, num, count, unit, band, bandIcon, lateness, longDate, comparisonWait, firstDayNote, COLLECTION_START_DAY, hourLabel, plural, serviceDays, recentDays, withDates, showAllToggle, bandLegend, emptyNote, guard, h, MIN_OBSERVED, REPO_URL, DATA_URL, DATA_RAW_URL, RELEASES_URL, periodInput, periodName, chipGroup, sparkline, routeTitle, routeSub} from "./lib.js"
+import {csv, json, pct, num, count, unit, band, bandIcon, lateness, longDate, comparisonWait, changeLine, firstDayNote, COLLECTION_START_DAY, hourLabel, plural, serviceDays, recentDays, withDates, showAllToggle, bandLegend, emptyNote, guard, h, MIN_OBSERVED, REPO_URL, DATA_URL, DATA_RAW_URL, RELEASES_URL, periodInput, periodName, chipGroup, sparkline, routeTitle, routeSub} from "./lib.js"
 import {makeCharts, splitLegend} from "./charts.js"
 import {Plot, d3} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -87,7 +87,7 @@ guard(() => {
   // service (ontime/headline.json), so other choices show no such line.
   const change = range !== "28" || service !== "all" ? null
     : headline?.change_points != null
-      ? `${Math.abs(headline.change_points).toFixed(1)} points ${headline.change_points >= 0 ? "higher" : "lower"} than the 28 days before`
+      ? changeLine(headline)
       : comparisonWait(headline, days.length);
   const partial = d => d.day === COLLECTION_START_DAY ? ". Partial day: collection began that afternoon." : "";
   const day = d => d == null ? "–" : d.date.toLocaleDateString("en-US", {weekday: "long", month: "long", day: "numeric", timeZone: "UTC"});

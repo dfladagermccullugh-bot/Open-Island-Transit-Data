@@ -11,7 +11,7 @@
 // window or turning a phone neither rebuilds it nor undoes the reader's
 // zooming, and `destroy()` takes it down cleanly.
 
-import {MIN_OBSERVED, NO_BAND, band, bandIcon, bandIconHTML, ferryTag, ferryWhere, h, islandOf, lateness, longName, pct, plural, routeOrder, routeSub, routeTitle} from "./lib.js";
+import {MIN_OBSERVED, NO_BAND, band, bandIcon, bandIconHTML, esc, ferryTag, ferryWhere, h, islandOf, lateness, longName, pct, plural, routeOrder, routeSub, routeTitle} from "./lib.js";
 
 // CARTO's light and dark basemaps (Positron and Dark Matter): quiet grays that
 // let the route colors stand out, with OpenStreetMap's data. Since September
@@ -41,10 +41,6 @@ const LINE = 4, LINE_BOLD = 7, CASING = 7, CASING_BOLD = 10;
 // A finger needs a wider target than the eye: an unseen line this wide lies
 // over each route and takes the pointing and tapping.
 const HIT = 24;
-
-function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
-}
 
 // "67% on time, median 3.2 min late", or why there is no figure.
 export function routeSummary(stats) {

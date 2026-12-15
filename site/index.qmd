@@ -39,7 +39,7 @@ guard(() => {
   if (o == null || !o.observed) return emptyNote("unavailable", "The on-time figures");
   const change = !useHead ? null
     : head.change_points != null
-      ? `${Math.abs(head.change_points).toFixed(1)} points ${head.change_points >= 0 ? "higher" : "lower"} than the ${head.previous?.days ?? 28} service days before`
+      ? changeLine(head)
       : comparisonWait(head, head.since?.service_days ?? nDays);
   const spark = useHead ? sparkline((head.spark ?? []).map(d => d.on_time_share_of_observed)) : null;
   // A schedule change stays beside the number for a week, then moves into
@@ -102,6 +102,11 @@ guard(() => {
     : `over the ${high.days} service days through ${longDate(high.last_service_date)}`;
   const routes = mapData?.routes ?? [];
   const items = late.items;
+  // The list holds at most high.max_items (pipeline/periods.py
+  // MAX_HIGHLIGHTS); say so when more ran clearly worse (DUE-18).
+  const worseLead = (shown, all) => all > shown
+    ? `${all} routes and times of day ran clearly worse. These ${shown} ran worst:`
+    : "These ran clearly worse:";
   // A scale in steps of 10 points that holds every range and the line.
   const ends = items.flatMap(i => [i.interval95?.low ?? i.on_time_share_of_observed, i.interval95?.high ?? i.on_time_share_of_observed]);
   const lo = Math.max(0, Math.floor((Math.min(all ?? 1, ...ends) - 0.02) * 10) / 10);
@@ -134,7 +139,7 @@ guard(() => {
   };
   const axis = items.length ? html`<div class="range-axis" aria-hidden="true">${ticks.map((t, k) => html`<span class="${k === 0 ? "first" : k === ticks.length - 1 ? "last" : ""}" style="left:${at(t)}">${pct(t)}</span>`)}${all != null ? html`<span class="range-ref-label" style="left:${at(all)}">${pct(all)} all buses</span>` : ""}</div>` : "";
   const body = items.length
-    ? html`<p>Of all the departures we timed ${days}, ${pct(all)} were on time. These ran clearly worse:</p>
+    ? html`<p>Of all the departures we timed ${days}, ${pct(all)} were on time. ${worseLead(items.length, (late.groups ?? []).filter(g => g.below_system).length)}</p>
       ${axis}<ul class="late-list">${items.map(item)}</ul>`
     : html`<p>Of all the departures we timed ${days}, ${pct(all)} were on time. No route and no time of day ran clearly worse than that.</p>`;
   return html`<div class="late-callout">${body}
@@ -149,7 +154,7 @@ guard(() => {
 ```{ojs}
 //| echo: false
 //| output: false
-import {json, pct, count, lateness, longDate, comparisonWait, routeMap, routeSlug, routeOrder, routeTitle, routeSub, band, bandIcon, bandLegend, emptyNote, guard, stats, h, sparkline, splitBar, fmtShare, longName, reasonBars, ferryRoutes, ferryTag, ferryWhere, sinceLine, timeOfDay} from "./lib.js"
+import {json, pct, count, lateness, longDate, comparisonWait, changeLine, routeMap, routeSlug, routeOrder, routeTitle, routeSub, band, bandIcon, bandLegend, emptyNote, guard, stats, h, sparkline, splitBar, fmtShare, longName, reasonBars, ferryRoutes, ferryTag, ferryWhere, sinceLine, timeOfDay} from "./lib.js"
 import {drawRouteMap, routeScorecard} from "./map.js"
 import {jumpBox, jumpItems} from "./jump.js"
 high = json("data/ontime/highlights.json")

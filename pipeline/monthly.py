@@ -412,6 +412,25 @@ def _long(day: str) -> str:
     return f"{d:%B} {d.day}, {d.year}"
 
 
+# Characters that Markdown, Pandoc or Quarto read as markup in a table cell,
+# written as HTML character references so that they show as themselves.
+_MD_MARKUP = {c: f"&#{ord(c)};" for c in "&<>|\\`*_[]{}$@~^#!"}
+
+
+def md_cell(text: object) -> str:
+    """``text`` as one Markdown table cell that shows exactly as written.
+
+    Route names come from the schedule, which Island Transit's vendor
+    writes; a name must never become HTML, a link, a Quarto shortcode
+    (``{{< >}}``), a citation (``@``), math (``$``) or a second table row
+    (DUE-39). Line breaks and runs of white space become one space; the
+    markup characters become character references. Letters, digits and
+    plain punctuation are unchanged, so every route name published so far
+    is written exactly as before."""
+    flat = " ".join(str(text).split())
+    return "".join(_MD_MARKUP.get(c, c) for c in flat)
+
+
 def markdown(r: dict[str, Any]) -> str:
     p, c, o = r["period"], r["coverage"], r["ontime"]
     title = datetime.strptime(r["month"], "%Y-%m").strftime("%B %Y")
@@ -473,7 +492,7 @@ def markdown(r: dict[str, Any]) -> str:
         lines += ["", "| Route | Scheduled | Observed | On time (of observed) |",
                   "|---|---:|---:|---:|"]  # fmt: skip
         for route, x in o["by_route"].items():
-            name = x["short_name"] or x["long_name"] or route
+            name = md_cell(x["short_name"] or x["long_name"] or route)
             lines.append(
                 f"| {name} | {x['scheduled']:,} | {x['observed']:,} | "
                 f"{_pct(x['on_time_share_of_observed'])} |"

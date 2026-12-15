@@ -25,9 +25,24 @@ from pathlib import Path
 MONTH = re.compile(r"\d{4}-\d{2}")
 
 
+# The reports hold no HTML, Quarto shortcode or citation of their own, so any
+# "<", "{{" or "@" in one came from outside (a route name) and is shown as
+# text. ``pipeline/monthly.py`` (``md_cell``) escapes route names first; this
+# is a second guard for the page (DUE-39).
+_INERT = {"<": "&lt;", ">": "&gt;", "@": "&#64;"}
+
+
+def inert(line: str) -> str:
+    """``line`` with HTML, shortcodes and citations turned to plain text.
+    A ">" that opens a line is kept (Markdown's quote); none is written now."""
+    lead = len(line) - len(line.lstrip(">"))
+    body = "".join(_INERT.get(c, c) for c in line[lead:])
+    return line[:lead] + body.replace("{{", "&#123;&#123;").replace("}}", "&#125;&#125;")
+
+
 def page(month: str, report: str) -> str:
     """The ``.qmd`` text of one month's page."""
-    lines = report.splitlines()
+    lines = [inert(line) for line in report.splitlines()]
     title = f"Monthly report: {month}"
     if lines and lines[0].startswith("# "):
         title, lines = lines[0][2:].strip(), lines[1:]

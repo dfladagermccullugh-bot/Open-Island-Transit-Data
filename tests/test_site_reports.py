@@ -73,3 +73,18 @@ def test_each_table_scrolls_in_a_labeled_box_that_takes_keyboard_focus(tmp_path)
     after = body.split(opening, 1)[1].lstrip("\n").splitlines()
     assert after[0] == "| Feed | Uptime |"
     assert after[3] == ":::"
+
+
+def test_markup_in_a_report_shows_as_text_on_the_page(tmp_path):
+    """DUE-39: a second guard. Even an unescaped route name cannot add HTML,
+    a Quarto shortcode or a citation to the page."""
+    root = site(tmp_path)
+    bad = "| X<img src=x onerror=alert(1)> {{< include /etc/passwd >}} @cite | 1 |\n"
+    (root / "data" / "reports" / "2026-11.md").write_text(REPORT + bad)
+    site_reports.write(root)
+    body = (root / "report-2026-11.qmd").read_text(encoding="utf-8").split("\n---\n", 1)[1]
+    assert "<img" not in body and "{{<" not in body and "@cite" not in body
+    assert "&lt;img src=x onerror=alert(1)&gt;" in body
+    assert "&#123;&#123;&lt; include" in body
+    # The report's own lines are unchanged.
+    assert "| vehiclePositions | 99.83% |" in body

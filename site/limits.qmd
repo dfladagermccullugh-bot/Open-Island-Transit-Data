@@ -348,8 +348,9 @@ Transit and Intercity Transit, with our own method. The samples are two
 hours long, taken on Tuesdays and Thursdays around midday, and pooled over
 eight weeks. They miss early mornings, evenings and weekends, and each
 agency picks its own timepoints. We exclude samples taken on a federal
-holiday or on the day before or after one. The first samples, on November
-27, 2026, the day after Thanksgiving, were excluded this way.
+holiday or on the day before or after one, and any sample in which no
+departure was measured. The first samples, on November 27, 2026, the day
+after Thanksgiving, were excluded for the holiday.
 
 GitHub started the samples planned for Tuesday, December 1, 2026, about 20
 hours late. They were taken on the morning of Wednesday, December 2. A scheduled job on our database now starts it at the planned

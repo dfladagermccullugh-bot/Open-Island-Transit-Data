@@ -83,7 +83,7 @@ guard(() => {
     .map(([id, r]) => ({...r, route_id: id, title: routeTitle(r), share: r.observed >= MIN_OBSERVED ? r.on_time_share_of_observed : null,
       band: band(r.observed >= MIN_OBSERVED ? r.on_time_share_of_observed : null, r.observed)}));
   if (!rows.length) return emptyNote("unavailable", "The ranking");
-  return html`${ranking(rows)}<p class="note">Over the ${recent.days} service days through ${longDate(recent.last_service_date)}. Early means more than 1 minute early, and late means more than 5 minutes late.</p>`;
+  return html`${ranking(rows)}<p class="note">Over the ${recent.days} service days through ${longDate(recent.last_service_date)}. Early means more than 1 minute early, except at a trip's last stop, where an early arrival counts as on time. Late means more than 5 minutes late.</p>`;
 }, "The ranking")
 ```
 ::::
@@ -194,7 +194,12 @@ guard(() => {
     {name: p.agency, value: pool(p).on_time_share, lo: pool(p).on_time_interval_95?.[0] ?? pool(p).on_time_share, hi: pool(p).on_time_interval_95?.[1] ?? pool(p).on_time_share, group: p.agency},
     {name: `Island Transit, same hours as ${p.agency}`, value: p.island_same_hours?.recount_under_our_rule, lo: null, hi: null, group: p.agency, us: true},
   ]).filter(d => d.value != null);
-  const skipNote = skipped.length ? ` We excluded ${plural(skipped.length, "sample")} taken on or next to a holiday (${[...new Set(skipped.map(s => `${longDate(s.service_date)}, ${s.reason}`))].join("; ")}), because service and traffic differ then.` : "";
+  // pipeline/compare.py skips a sample on or next to a holiday, and one in
+  // which no departure was measured; each reason gets its own sentence (DUE-18).
+  const NONE = "no departure measured";
+  const near = skipped.filter(s => s.reason !== NONE), empty = skipped.filter(s => s.reason === NONE);
+  const skipNote = (near.length ? ` We excluded ${plural(near.length, "sample")} taken on or next to a holiday (${[...new Set(near.map(s => `${longDate(s.service_date)}, ${s.reason}`))].join("; ")}), because service and traffic differ then.` : "")
+    + (empty.length ? ` We excluded ${plural(empty.length, "sample")} in which no departure was measured (${[...new Set(empty.map(s => longDate(s.service_date)))].join("; ")}).` : "");
   if (rows.length === 0) return html`<p class="empty">No sample is pooled yet. The first samples are taken on the next Tuesday or Thursday.${skipNote}</p>`;
   return ch.figure({
     title: "Share on time, 1 minute early to 5 minutes late",
