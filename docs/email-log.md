@@ -28,3 +28,8 @@ Rules for the sprint loop (Davin, December 14, 2026):
   sent: 7 of the 13 lost loop trips were trips not run as scheduled, which
   is the canceled-trip question the public records answer (due December 22)
   should settle; the other 6 needed no answer from Island Transit.
+- December 15, 2026 (sprint 7): no new answer from Island Transit since
+  December 11. Davin wrote to Nathan Schultz himself at 22:05 UTC (a
+  thank-you; Nathan reacted to it at 22:06). Nothing from Passio. No email
+  sent: the sprint's fixes (security, page text) needed no answer from
+  Island Transit, and the records answer is still due by December 22.
