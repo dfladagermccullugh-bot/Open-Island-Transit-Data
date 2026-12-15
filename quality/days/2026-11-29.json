@@ -1,7 +1,7 @@
 {
  "service_date": "2026-11-29",
  "quality_version": "quality/0.13.0",
- "computed_at": "2026-12-14T23:24:24+00:00",
+ "computed_at": "2026-12-15T08:50:36+00:00",
  "scheduled_service": {
   "trips": 168,
   "trips_ended_before_collection": 0,
@@ -1793,7 +1793,7 @@
   }
  },
  "events": {
-  "events_version": "events/0.15.0",
+  "events_version": "events/0.16.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 1262,
@@ -1975,11 +1975,11 @@
   },
   "shape_fit": {
    "position_reports": 21157,
-   "tracked_reports": 20283,
-   "off_shape": 564,
-   "off_shape_share": 0.027807,
-   "wrong_direction": 64,
-   "wrong_direction_share": 0.003155,
+   "tracked_reports": 20222,
+   "off_shape": 563,
+   "off_shape_share": 0.027841,
+   "wrong_direction": 63,
+   "wrong_direction_share": 0.003115,
    "threshold_m": 100,
    "trips_skipping_part_of_shape": 25,
    "skipped_km": 179.7,
@@ -2073,11 +2073,11 @@
     },
     "9430": {
      "position_reports": 2291,
-     "tracked_reports": 2190,
-     "off_shape": 63,
-     "off_shape_share": 0.028767,
-     "wrong_direction": 4,
-     "wrong_direction_share": 0.001826
+     "tracked_reports": 2129,
+     "off_shape": 62,
+     "off_shape_share": 0.029122,
+     "wrong_direction": 3,
+     "wrong_direction_share": 0.001409
     }
    }
   },
@@ -2103,12 +2103,12 @@
   },
   "between_trips": {
    "position_reports": 21959,
-   "in_trips": 20064,
-   "between_trips": 1895,
-   "between_trips_share": 0.086297,
-   "deadhead": 1684,
+   "in_trips": 20012,
+   "between_trips": 1947,
+   "between_trips_share": 0.088665,
+   "deadhead": 1736,
    "deadhead_by": {
-    "between_two_trips": 1233,
+    "between_two_trips": 1285,
     "to_or_from_the_depot": 450,
     "depot_area": 1
    },
@@ -2167,7 +2167,7 @@
      "median_s": -24.9,
      "mae_s": 739.2,
      "median_abs_s": 87.4,
-     "within_60s_share": 0.346198,
+     "within_60s_share": 0.34658,
      "over_30min": 49,
      "over_30min_share": 0.018724,
      "quantiles_20_s": [
@@ -2938,7 +2938,7 @@
   "raw_sha256": "b8a01fee56274006eab689a393058b3745cae7c47452bb885ee01986b64a0c92",
   "vehicles_sha256": "3de5817c8cce83b62861ca9b889138b8e9f9c94e29009e2ee08b798883b4473a",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "057bfe86f7dbde4d2b55298aa7efa13c28c05cedc97a3cb797841a9380ffa9be",
-  "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+  "stop_events_sha256": "4ca67322f6d6e8b799f0bf293f4d5988683e066f26088fa9cae6e57e8713b0e6",
+  "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
  }
 }

@@ -1,7 +1,7 @@
 {
  "service_date": "2026-12-11",
  "quality_version": "quality/0.13.0",
- "computed_at": "2026-12-14T23:21:50+00:00",
+ "computed_at": "2026-12-15T08:48:32+00:00",
  "scheduled_service": {
   "trips": 341,
   "trips_ended_before_collection": 0,
@@ -3224,20 +3224,20 @@
   }
  },
  "events": {
-  "events_version": "events/0.15.0",
+  "events_version": "events/0.16.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 2669,
-    "observed": 2453,
-    "coverage": 0.919071,
+    "observed": 2452,
+    "coverage": 0.918696,
     "on_request_left_out": 56,
     "not_observed_by_reason": {
-     "gap": 75,
+     "gap": 77,
      "skipped": 11,
      "not_reached": 50,
      "no_reports": 67,
      "past_when_first_seen": 10,
-     "not_near": 3
+     "not_near": 2
     },
     "by_route": {
      "6737": {
@@ -3252,8 +3252,8 @@
      },
      "6744": {
       "scheduled": 280,
-      "observed": 269,
-      "coverage": 0.960714
+      "observed": 268,
+      "coverage": 0.957143
      },
      "7913": {
       "scheduled": 105,
@@ -3324,8 +3324,8 @@
      },
      "middle": {
       "scheduled": 2004,
-      "observed": 1867,
-      "coverage": 0.931637
+      "observed": 1866,
+      "coverage": 0.931138
      },
      "last": {
       "scheduled": 339,
@@ -3336,16 +3336,16 @@
    },
    "all_stops": {
     "scheduled": 10337,
-    "observed": 9486,
-    "coverage": 0.917674,
+    "observed": 9484,
+    "coverage": 0.917481,
     "on_request_left_out": 56,
     "not_observed_by_reason": {
-     "gap": 249,
+     "gap": 252,
      "skipped": 148,
      "not_reached": 155,
      "no_reports": 216,
      "past_when_first_seen": 22,
-     "not_near": 42,
+     "not_near": 41,
      "unplaced": 19
     },
     "by_route": {
@@ -3361,8 +3361,8 @@
      },
      "6744": {
       "scheduled": 616,
-      "observed": 590,
-      "coverage": 0.957792
+      "observed": 588,
+      "coverage": 0.954545
      },
      "7913": {
       "scheduled": 405,
@@ -3433,8 +3433,8 @@
      },
      "middle": {
       "scheduled": 9655,
-      "observed": 8883,
-      "coverage": 0.920041
+      "observed": 8881,
+      "coverage": 0.919834
      },
      "last": {
       "scheduled": 341,
@@ -3447,10 +3447,10 @@
   "shape_fit": {
    "position_reports": 45585,
    "tracked_reports": 44028,
-   "off_shape": 1285,
-   "off_shape_share": 0.029186,
-   "wrong_direction": 139,
-   "wrong_direction_share": 0.003157,
+   "off_shape": 1316,
+   "off_shape_share": 0.02989,
+   "wrong_direction": 137,
+   "wrong_direction_share": 0.003112,
    "threshold_m": 100,
    "trips_skipping_part_of_shape": 63,
    "skipped_km": 643.0,
@@ -3485,10 +3485,10 @@
     "6744": {
      "position_reports": 2742,
      "tracked_reports": 2683,
-     "off_shape": 22,
-     "off_shape_share": 0.0082,
-     "wrong_direction": 6,
-     "wrong_direction_share": 0.002236
+     "off_shape": 53,
+     "off_shape_share": 0.019754,
+     "wrong_direction": 4,
+     "wrong_direction_share": 0.001491
     },
     "7913": {
      "position_reports": 2180,
@@ -3627,7 +3627,7 @@
    ]
   },
   "prediction_error": {
-   "observed_events_with_predictions": 8264,
+   "observed_events_with_predictions": 8262,
    "definition": "predicted minus inferred time; arrival, or departure at a trip's first stop",
    "by_horizon_min": {
     "1": {
@@ -3878,9 +3878,9 @@
    "new_today": []
   },
   "quiet": {
-   "departures": 125,
+   "departures": 127,
    "by_class": {
-    "kept_reporting": 76,
+    "kept_reporting": 78,
     "our_requests": 0,
     "feed_wide": 0,
     "rest_of_day": 10,
@@ -3890,7 +3890,7 @@
    },
    "by_reason": {
     "gap": {
-     "kept_reporting": 46,
+     "kept_reporting": 48,
      "our_requests": 0,
      "feed_wide": 0,
      "rest_of_day": 0,
@@ -3910,7 +3910,7 @@
    },
    "kept_reporting_by_route": {
     "6737": 14,
-    "6744": 6,
+    "6744": 8,
     "7913": 4,
     "7914": 26,
     "7915": 1,
@@ -5058,7 +5058,7 @@
   "raw_sha256": "a985dfe0749714ff97ecd16f2d6ffbcb71c50cc0a2ab41991b1507b6cc2f4dd1",
   "vehicles_sha256": "8b9d83a46fe8df870a20b598da7116a486d58b4b8b172b600dab04fcb248e663",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "2cd70c4b0fec15b84c3e7c596b4a4e19df2cd880229fd2e9e7e6547c15655b45",
-  "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+  "stop_events_sha256": "56b00864cebc71c0e21005bf4eaa74785028b0ecd5e9af7858a34ed683fb523e",
+  "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
  }
 }

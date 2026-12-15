@@ -1,7 +1,7 @@
 {
  "service_date": "2026-11-24",
  "quality_version": "quality/0.13.0",
- "computed_at": "2026-12-14T23:25:14+00:00",
+ "computed_at": "2026-12-15T08:51:16+00:00",
  "scheduled_service": {
   "trips": 341,
   "trips_ended_before_collection": 0,
@@ -3219,7 +3219,7 @@
   }
  },
  "events": {
-  "events_version": "events/0.15.0",
+  "events_version": "events/0.16.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 2669,
@@ -3441,11 +3441,11 @@
   },
   "shape_fit": {
    "position_reports": 43716,
-   "tracked_reports": 43160,
-   "off_shape": 1881,
-   "off_shape_share": 0.043582,
-   "wrong_direction": 167,
-   "wrong_direction_share": 0.003869,
+   "tracked_reports": 43167,
+   "off_shape": 1911,
+   "off_shape_share": 0.04427,
+   "wrong_direction": 165,
+   "wrong_direction_share": 0.003822,
    "threshold_m": 100,
    "trips_skipping_part_of_shape": 71,
    "skipped_km": 715.3,
@@ -3473,8 +3473,8 @@
     "6743": {
      "position_reports": 976,
      "tracked_reports": 984,
-     "off_shape": 52,
-     "off_shape_share": 0.052846,
+     "off_shape": 72,
+     "off_shape_share": 0.073171,
      "wrong_direction": 11,
      "wrong_direction_share": 0.011179
     },
@@ -3497,10 +3497,10 @@
     "7914": {
      "position_reports": 2270,
      "tracked_reports": 2540,
-     "off_shape": 225,
-     "off_shape_share": 0.088583,
-     "wrong_direction": 6,
-     "wrong_direction_share": 0.002362
+     "off_shape": 226,
+     "off_shape_share": 0.088976,
+     "wrong_direction": 5,
+     "wrong_direction_share": 0.001969
     },
     "7915": {
      "position_reports": 1438,
@@ -3536,11 +3536,11 @@
     },
     "7920": {
      "position_reports": 1190,
-     "tracked_reports": 1185,
-     "off_shape": 74,
-     "off_shape_share": 0.062447,
-     "wrong_direction": 17,
-     "wrong_direction_share": 0.014346
+     "tracked_reports": 1192,
+     "off_shape": 83,
+     "off_shape_share": 0.069631,
+     "wrong_direction": 16,
+     "wrong_direction_share": 0.013423
     },
     "7922": {
      "position_reports": 6124,
@@ -3604,13 +3604,13 @@
   },
   "between_trips": {
    "position_reports": 46221,
-   "in_trips": 42289,
-   "between_trips": 3932,
-   "between_trips_share": 0.08507,
-   "deadhead": 3932,
+   "in_trips": 42288,
+   "between_trips": 3933,
+   "between_trips_share": 0.085091,
+   "deadhead": 3933,
    "deadhead_by": {
     "between_two_trips": 2560,
-    "to_or_from_the_depot": 1234,
+    "to_or_from_the_depot": 1235,
     "depot_area": 138
    },
    "unassigned": 0,
@@ -4865,7 +4865,7 @@
   "raw_sha256": "bb0b7db85e3b39b36ec4f8b7e9e84c14d0406889b8b29d3e4d3de3ea6e4cf383",
   "vehicles_sha256": "3c5bab378ff2c73da73731668ee54436f40f8b0d3b3cce44240ff5d785490f4e",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "1fdf9eaa75a8272203b4c532eec07252cb5d18318b9e5a7930ea90bb3b162ed7",
-  "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+  "stop_events_sha256": "438cfebee7c6f6b6e7163a658fbf4d5c23ed3f5ef6530e0b107b40d5c28840a8",
+  "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
  }
 }

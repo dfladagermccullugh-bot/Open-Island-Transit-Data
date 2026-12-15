@@ -1,7 +1,7 @@
 {
  "service_date": "2026-12-02",
  "quality_version": "quality/0.13.0",
- "computed_at": "2026-12-14T23:23:45+00:00",
+ "computed_at": "2026-12-15T08:50:05+00:00",
  "scheduled_service": {
   "trips": 341,
   "trips_ended_before_collection": 0,
@@ -3231,7 +3231,7 @@
   }
  },
  "events": {
-  "events_version": "events/0.15.0",
+  "events_version": "events/0.16.0",
   "stop_coverage": {
    "timepoints": {
     "scheduled": 2670,
@@ -3454,10 +3454,10 @@
   "shape_fit": {
    "position_reports": 46081,
    "tracked_reports": 44397,
-   "off_shape": 1235,
-   "off_shape_share": 0.027817,
-   "wrong_direction": 290,
-   "wrong_direction_share": 0.006532,
+   "off_shape": 1246,
+   "off_shape_share": 0.028065,
+   "wrong_direction": 282,
+   "wrong_direction_share": 0.006352,
    "threshold_m": 100,
    "trips_skipping_part_of_shape": 70,
    "skipped_km": 717.6,
@@ -3484,10 +3484,10 @@
     "6743": {
      "position_reports": 1242,
      "tracked_reports": 1291,
-     "off_shape": 5,
-     "off_shape_share": 0.003873,
-     "wrong_direction": 10,
-     "wrong_direction_share": 0.007746
+     "off_shape": 8,
+     "off_shape_share": 0.006197,
+     "wrong_direction": 6,
+     "wrong_direction_share": 0.004648
     },
     "6744": {
      "position_reports": 2861,
@@ -3508,10 +3508,10 @@
     "7914": {
      "position_reports": 2883,
      "tracked_reports": 2728,
-     "off_shape": 264,
-     "off_shape_share": 0.096774,
-     "wrong_direction": 22,
-     "wrong_direction_share": 0.008065
+     "off_shape": 272,
+     "off_shape_share": 0.099707,
+     "wrong_direction": 18,
+     "wrong_direction_share": 0.006598
     },
     "7915": {
      "position_reports": 1744,
@@ -5142,7 +5142,7 @@
   "raw_sha256": "7c65d74ca0b2d04a3542a4cac86b9e5b80ced4033b5f0b3a63165c23bdaf8183",
   "vehicles_sha256": "f0b2f746153a767cb461370bdf52051bc2e28c62bead5f0343cf0d15010be994",
   "tables_version": "tables/0.2.0",
-  "stop_events_sha256": "74d6037680bca7a2d081bb72f1c36920b2d3ba534fedcf9e761eb6affb5377d5",
-  "code_sha": "f106964cc89a3913e1e72fecad4969ed894b342b"
+  "stop_events_sha256": "35156d671258ba5089b102a643cb827cf0d838b47f54ad38c00e94836a7d10bd",
+  "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d"
  }
 }
