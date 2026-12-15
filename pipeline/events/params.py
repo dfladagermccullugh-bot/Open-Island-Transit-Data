@@ -32,6 +32,7 @@ TUNABLE = (
     "START_ZONE_M",
     "END_ZONE_M",
     "LATE_JOIN_S",
+    "RESTART_M",
     "MOVING_MS",
     "WRONG_WAY_DEG",
     "REANCHOR_M",

@@ -522,7 +522,10 @@ The statuses of `arrival_status` and `departure_status`:
   loop's terminal no longer ends tracking at the start of the trip.
   Since `events/0.13.0`, on a loop, a step forward of more than half the
   loop needs the next 3 positions to follow it, and tracking never starts
-  at the loop's end.
+  at the loop's end. Since `events/0.16.0`, that step also needs the bus to
+  move on at least 30 meters, and a skip past half a loop, or a step of more
+  than 1 km after the bus left its path, needs the next positions to follow
+  it.
 - `past_when_first_seen`: the bus was already past the stop when it first
   reported.
 - `skipped`: the bus skipped the part of the shape where the stop is.
@@ -605,7 +608,7 @@ section 3).
 | `reports_used` | Reports placed on the shape |
 | `first_report_used` | The first report that the trip used, on the shape or for the 100-meter circle at its first or last stop, UTC |
 | `last_report_used` | The last report that the trip used, on the shape or for the 100-meter circle at its first or last stop, UTC |
-| `reports_before_start` | Reports from before tracking began. They are never compared with the shape |
+| `reports_before_start` | Reports from before tracking began. They are never compared with the shape. Since `events/0.16.0`, when the bus came back to its first stop after less than 1 km, tracking begins again there, and the reports before it count here |
 | `reports_after_end` | Reports from after the bus reached the end. They are never compared with the shape |
 | `off_shape_reports` | Reports set aside while tracking, because they were more than 100 meters from the shape. A report equally near two segments of the shape is measured on the earlier one, so the count is the same on any computer |
 | `wrong_direction_reports` | Reports set aside while tracking, because the bus moved against the shape. A report nearest a corner has its direction checked against the segment leaving the corner, so the count is the same on any computer |
@@ -658,6 +661,11 @@ Schema history of the stop events and trip tracks:
   bus's one position just outside the trip's reports, under any trip id
   (`terminal_borrowed_before` at the first stop, `terminal_borrowed_after`
   at the last). No column changed.
+- `events/0.16.0`: a short false start at the first stop restarts tracking
+  (`reports_before_start` counts the positions before the restart), and on
+  a loop no skip or step past half of it, or step of more than 1 km after
+  the bus left its path, stands unless the bus's next positions follow it.
+  No column changed.
 
 ## `ontime/`
 

@@ -24,3 +24,7 @@ Rules for the sprint loop (Davin, December 14, 2026):
   sent: the bay fix needed no answer from Island Transit (its December 11
   answer already confirms the slips and the bus lane), and the records
   answer is still due by December 22.
+- December 15, 2026 (sprint 6): no new reply since December 11. No email
+  sent: 7 of the 13 lost loop trips were trips not run as scheduled, which
+  is the canceled-trip question the public records answer (due December 22)
+  should settle; the other 6 needed no answer from Island Transit.

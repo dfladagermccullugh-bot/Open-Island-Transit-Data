@@ -719,17 +719,30 @@ On a loop, the shape ends where it starts, and its first and last stretch
 often share a road. Three rules keep a bus at the right end of the loop:
 
 - A step forward of more than half the loop stands only when the next 3
-  positions all follow it. Otherwise the position is counted off the
-  shape.
+  positions all follow it and the bus moves on at least 30 meters (about
+  100 feet) from it. A bus parked on the road that the loop returns by is
+  not at the trip's end. Otherwise the position is counted off the shape.
+- After the bus has been off its path, a step forward of more than 1 km
+  (about 0.6 miles) on a loop needs the same check. A bus that drives the
+  loop in reverse is not picked up again partway round.
 - Tracking never starts in the last 10% of a loop.
 - A visit to the start that comes after the bus already drove half the
   loop is the trip's end, not its start.
+
+A bus sometimes leaves its first stop, turns and comes back before the real
+run: it repositions, or goes around a block. When the bus is back within
+300 meters (about 980 feet) of the start of the shape before tracking has
+reached 1 km, tracking starts again there. On a loop this applies only
+while the bus could not yet have driven all the way around.
 
 Sometimes two positions in a row land on a later part of the shape, within
 30 meters (about 100 feet) of it and heading within 45 degrees of the
 shape's direction there. Then we conclude that the bus skipped part of the
 route, such as a loop that it drives only on request, and we move tracking
 forward. Stops in the skipped stretch get no time and are marked `skipped`.
+On a loop, a skip past half of it stands only when the next 3 positions
+follow it and do not lead straight to the loop's end. A bus that comes back
+to its first stop by the loop's last road has not driven the loop.
 
 ### Step 5: Time each stop
 

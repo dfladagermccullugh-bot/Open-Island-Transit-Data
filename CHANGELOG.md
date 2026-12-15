@@ -12,6 +12,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The data have their own version: the last archived day, as in
 `datapackage.json` (`2026.12.12`).
 
+## 2026-12-15
+
+### Fixed
+
+- `events/0.16.0`: Short false starts and loop steps that the bus does not follow. A bus that comes back to its first stop after less than 1 km starts the trip again there. On a loop, a skip or step past half of it, or a step of more than 1 km after the bus left its path, stands only if the bus's next positions follow it. Over the 24 service days through December 13, 2026: timed departures 47,763 → 47,790 of 51,336 scheduled; on-time share of timed 74.88% → 74.89%; early 469 → 465; loop trips that lost their run 13 → 11.
+
 ## 2026-12-14
 
 ### Fixed

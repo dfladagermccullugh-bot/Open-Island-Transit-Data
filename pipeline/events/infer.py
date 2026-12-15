@@ -20,7 +20,14 @@ static version pinned to it:
    create a second crossing. If two consecutive reports lie on a later part
    of the shape, heading its way, tracking moves there and the stretch in
    between is recorded as not driven (the published shape can include a
-   branch a trip does not take).
+   branch a trip does not take). Since ``events/0.16.0``, a report back in
+   the start zone after tracking reached less than ``RESTART_M`` restarts
+   tracking there (a short false start); on a loop a re-anchor past half
+   of it stands only if the next reports follow it, and a step past half
+   of it in the window also needs the bus to move on at least ``STILL_M``;
+   after
+   the bus has been off its path, a step of more than ``RESTART_M`` on a
+   loop also needs the next reports to follow it.
 4. Arrival at a stop is the moment the bus first comes within
    ``STOP_RADIUS_M`` of it along the shape; departure is the moment it moves
    beyond that distance. Each is interpolated linearly between the two
@@ -87,6 +94,10 @@ from pipeline.gtfs.tables import seconds as _seconds
 from pipeline.gtfs.timepoints import is_timepoint
 from pipeline.gtfs.zipread import ZipContents
 
+# 0.16.0: a short false start at the first stop restarts tracking; on a loop a re-anchor
+#         past half of it stands only if the next reports follow it, no parked jump past
+#         half of it, and after the bus left its path no step of more than RESTART_M that
+#         the next reports do not follow (December 15);
 # 0.15.0: the bus's report just outside the trip's window at either end (December 14);
 # 0.14.0: bays beyond 100 m at either end, the bus's place at stop 1's time (December 14);
 # 0.13.0: loops whose ends share a road: start visits, first match, long jumps (December 14);
@@ -94,7 +105,7 @@ from pipeline.gtfs.zipread import ZipContents
 # 0.11.0: a bus that waits at the first stop leaves when it drives off (December 10);
 # 0.10.0: stop order across unplaced stops, relay spans (session 3, December 4);
 # 0.9.0: near-pass checks and on-request stops (DQ3 decisions)
-EVENTS_VERSION = "events/0.15.0"
+EVENTS_VERSION = "events/0.16.0"
 
 WINDOW_MIN = 30
 OFF_SHAPE_M = 100.0
@@ -108,6 +119,7 @@ END_ZONE_M = 50.0  # tracking stops this close to the end of the shape
 LATE_JOIN_S = 120.0  # without a report near the start, track from 2 min before departure
 LOOP_RUN_SHARE = 0.5  # on a loop, a visit to the start zone after this share of it is the end
 LOOKAHEAD_REPORTS = 3  # on a loop, the reports that must confirm a jump past half of it
+RESTART_M = 1000.0  # back in the start zone before tracking reached this: the trip restarts
 MOVING_MS = 3.0  # above this speed, the bearing is trusted
 WRONG_WAY_DEG = 120.0  # bearing this far from the shape's heading: moving the other way
 REANCHOR_M = 30.0  # a report this close to a later part of the shape may re-anchor there
@@ -306,7 +318,26 @@ def track(
     ``LOOP_RUN_SHARE`` of the loop is taken only when the next
     ``LOOKAHEAD_REPORTS`` reports all follow it (``_fits``). Before, a
     report just past the terminal after a silence could be placed at the end
-    of the loop, and the run was lost."""
+    of the loop, and the run was lost.
+
+    Since ``events/0.16.0``: a report that does not fit the search window
+    but lies in the start zone, not moving against the shape, restarts
+    tracking there while tracking has reached less than ``RESTART_M``, and
+    on a loop only while the bus could not yet have driven round it
+    (``_restart``). The reports before it count in ``before_start``. A bus
+    that left the first stop, turned and came back had not begun the trip.
+    On a loop, a re-anchor (``_forward_pass``) past ``LOOP_RUN_SHARE`` of
+    it stands only if the next ``LOOKAHEAD_REPORTS`` reports follow it
+    (``_fits``) without reaching ``end_at``: a re-anchor that only leads to
+    the loop's end is the bus coming back to its first stop. A step that
+    long in the search window also needs the next reports to follow it and
+    the bus to move on at least ``STILL_M``, unless it reaches the end or
+    no report follows (``_jump_holds``): a bus parked on the road a loop
+    returns by is not at the trip's end.
+    After the bus has been off its path (a report was rejected since the
+    last tracked one), a step of more than ``RESTART_M`` on a loop also
+    needs the next reports to follow it: a bus driving the loop in reverse
+    can otherwise be picked up again at the wrong place."""
     loop = _is_loop(shape)
     tr = Track([], [], reports=len(reports))
     start = _start_visit(shape, reports, scheduled_start)
@@ -317,6 +348,7 @@ def track(
     end_at = max(shape.length - END_ZONE_M, min(last_arrival_m or 0.0, shape.length))
     pending: tuple[float, float, str] | None = None  # a report that may re-anchor tracking
     here: tuple[float, float] | None = None  # where the last tracked report was
+    strayed = False  # a report was rejected since the last tracked one
     for k in range(start, len(reports)):
         ts, lat, lon, bearing, speed = reports[k]
         if tr.dists and tr.dists[-1] >= end_at:
@@ -347,18 +379,40 @@ def track(
                 and hit is not None
                 and hit[1] <= OFF_SHAPE_M
                 and hit[0] - last > LOOP_RUN_SHARE * shape.length
-                and _fits(shape, reports, k, hit[0]) < min(LOOKAHEAD_REPORTS, len(reports) - k - 1)
+                and not _jump_holds(shape, reports, k, hit[0], end_at)
             ):
                 # After a silence the window reaches the end of the loop,
                 # whose road the bus may also leave by. A jump past half the
                 # loop stands only if the next reports follow it.
                 hit = None
+            elif (
+                loop
+                and strayed
+                and hit is not None
+                and hit[1] <= OFF_SHAPE_M
+                and hit[0] - last > RESTART_M
+                and not _jump_holds(shape, reports, k, hit[0], end_at)
+            ):
+                # The bus has been off its path (a reverse run, a detour)
+                # while the window grew: a long step back onto the loop
+                # stands only if the next reports follow it.
+                hit = None
+        if tr.dists and (hit is None or hit[1] > OFF_SHAPE_M):
+            again = _restart(shape, tr, loop, ts, lat, lon, bearing, speed)
+            if again is not None:
+                # Back at the first stop after a short false start: the trip
+                # begins here, and what was tracked before it is dropped.
+                tr.times, tr.dists, tr.skips = [ts], [again], []
+                tr.off_shape = tr.wrong_direction = 0
+                tr.before_start = k
+                pending, here, strayed = None, (lat, lon), False
+                continue
         if hit is None or hit[1] > OFF_SHAPE_M:
             kind = "off_shape"
         elif _against(shape, hit[0], bearing, speed):
             kind = "wrong_direction"
         else:
-            pending = None
+            pending, strayed = None, False
             here = (lat, lon)
             tr.times.append(ts)
             tr.dists.append(max(hit[0], tr.dists[-1]) if tr.dists else hit[0])
@@ -366,19 +420,36 @@ def track(
         setattr(tr, kind, getattr(tr, kind) + 1)
         if not tr.dists:
             continue
+        strayed = True
         jump = _forward_pass(shape, lat, lon, bearing, speed, tr.dists[-1])
-        if (
+        agree = (
             jump is not None
             and pending is not None
             and pending[1] <= jump <= pending[1] + BACKTRACK_M + MAX_SPEED_MS * (ts - pending[0])
+        )
+        if (
+            agree
+            and loop
+            and jump is not None
+            and jump - tr.dists[-1] > LOOP_RUN_SHARE * shape.length
+            and (
+                _fits(shape, reports, k, jump)[1] < min(LOOKAHEAD_REPORTS, len(reports) - k - 1)
+                or _fits(shape, reports, k, jump)[0] >= end_at
+            )
         ):
+            # A re-anchor past half of a loop stands only if the next
+            # reports follow it and do not reach the end: a re-anchor that
+            # only leads to the loop's end is the bus coming back to its
+            # first stop.
+            jump, agree = None, False
+        if agree and jump is not None and pending is not None:
             # Two reports in a row agree: the bus left out part of the shape.
             setattr(tr, pending[2], getattr(tr, pending[2]) - 1)
             setattr(tr, kind, getattr(tr, kind) - 1)
             tr.skips.append((tr.dists[-1], pending[1]))
             tr.times += [pending[0], ts]
             tr.dists += [pending[1], jump]
-            pending = None
+            pending, strayed = None, False
         else:
             pending = (ts, jump, kind) if jump is not None else None
     return tr
@@ -403,10 +474,55 @@ def _follow(shape: Shape, rows: list[tuple], along: float, t: float) -> tuple[fl
     return prev, n
 
 
-def _fits(shape: Shape, reports: list[tuple], k: int, along: float) -> int:
-    """How many of the ``LOOKAHEAD_REPORTS`` reports after ``k`` fit the
-    search window, the bus being at ``along`` at report ``k``."""
-    return _follow(shape, reports[k + 1 : k + 1 + LOOKAHEAD_REPORTS], along, reports[k][0])[1]
+def _fits(shape: Shape, reports: list[tuple], k: int, along: float) -> tuple[float, int]:
+    """Of the ``LOOKAHEAD_REPORTS`` reports after ``k``, the bus being at
+    ``along`` at report ``k``: the farthest point they reach and how many
+    fit the search window (``_follow``)."""
+    return _follow(shape, reports[k + 1 : k + 1 + LOOKAHEAD_REPORTS], along, reports[k][0])
+
+
+def _jump_holds(shape: Shape, reports: list[tuple], k: int, along: float, end_at: float) -> bool:
+    """Whether a step to ``along`` at report ``k``, past ``LOOP_RUN_SHARE``
+    of a loop, stands: the next ``LOOKAHEAD_REPORTS`` reports (as many as
+    there are) all follow it, and, since ``events/0.16.0``, the bus moves on
+    from it at least ``STILL_M``, unless the step reaches ``end_at`` or no
+    report follows. A bus parked on the road a loop returns by is not at
+    the trip's end."""
+    rest = len(reports) - k - 1
+    farthest, n = _fits(shape, reports, k, along)
+    if n < min(LOOKAHEAD_REPORTS, rest):
+        return False
+    return along >= end_at or rest == 0 or farthest - along >= STILL_M
+
+
+def _restart(
+    shape: Shape,
+    tr: Track,
+    loop: bool,
+    ts: float,
+    lat: float,
+    lon: float,
+    bearing: float | None,
+    speed: float | None,
+) -> float | None:
+    """Where tracking restarts at a report that did not fit the search
+    window, or None (since ``events/0.16.0``). It restarts when the report
+    lies in the start zone (within ``START_ZONE_M`` of the start of the
+    shape and ``OFF_SHAPE_M`` of it), not moving against the shape, and
+    tracking has reached less than ``RESTART_M``: the bus left the first
+    stop, turned and came back, and had not begun the trip. On a loop, whose
+    start zone is also its end, only while the bus could not yet have
+    driven round it at ``MAX_SPEED_MS`` since tracking began."""
+    if max(tr.dists) >= RESTART_M:
+        return None
+    if loop and ts - tr.times[0] >= shape.length / MAX_SPEED_MS:
+        return None
+    hit = shape.project(lat, lon, 0.0, START_ZONE_M)
+    if hit is None or hit[0] >= START_ZONE_M or hit[1] > OFF_SHAPE_M:
+        return None
+    if _against(shape, hit[0], bearing, speed):
+        return None
+    return hit[0]
 
 
 def _start_visit(shape: Shape, reports: list[tuple], scheduled_start: float) -> int | None:
