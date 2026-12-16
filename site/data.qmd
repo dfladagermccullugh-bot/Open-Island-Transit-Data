@@ -35,7 +35,7 @@ your browser.
 ```{ojs}
 //| echo: false
 //| output: false
-import {csvPlain, json, count, pct, megabytes, fileSize, longDate, emptyNote, guard, h, REPO_URL, DATA_URL, DATA_RAW_URL, RELEASES_URL} from "./lib.js"
+import {csvPlain, json, count, pct, megabytes, fileSize, longDate, emptyNote, guard, h, copyButton, REPO_URL, DATA_URL, DATA_RAW_URL, RELEASES_URL} from "./lib.js"
 // Tables only: no chart library on this page (d3 and Plot are never loaded).
 import {table} from "./charts.js"
 ch = ({table})
@@ -43,20 +43,6 @@ raw = json("data/manifest/raw.json")
 files = csvPlain("data/files.csv")
 dictionary = json("data/datapackage.json")
 reports = json("data/reports/index.json")
-// A button that copies a value, and says so to screen readers.
-copyButton = (text, label) => {
-  const b = h("button", {type: "button", class: "copy", "aria-label": label}, "Copy");
-  b.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      b.textContent = "Copied";
-    } catch (e) {
-      b.textContent = "Press Ctrl+C";
-    }
-    setTimeout(() => { b.textContent = "Copy"; }, 2000);
-  });
-  return b;
-}
 ```
 
 ::::: {.bento .two-one .catalog-band}
@@ -93,6 +79,12 @@ guard(() => {
     : t.kind === "daily" ? "One file per day, added nightly"
     : /(^|\/)passio-/.test(String(t.path ?? "")) ? "A new folder for each schedule version"
     : "Updated nightly";
+  // The three TIDES tables share one long note (pipeline/tides.py NOTE) and
+  // say their cadence in their own description: each card keeps its first
+  // sentence, and the note is said once under the list (DUE-20).
+  const tides = all.filter(t => t.name.startsWith("tides-"));
+  const firstSentence = text => String(text ?? "").match(/^.*?\.(?=\s|$)/)?.[0] ?? String(text ?? "");
+  const tidesNote = tides.length ? String(tides[0].description ?? "").slice(firstSentence(tides[0].description).length).replace(/\s*TIDES v[\d.]+, one file per closed month\.\s*$/, "").trim() : "";
   const card = t => {
     const fields = t.schema?.fields ?? [];
     const monthly = t.name.startsWith("tides-");
@@ -108,7 +100,7 @@ guard(() => {
     return h("li", {class: "catalog-item", "data-kind": kind(t)},
       h("div", {class: "catalog-text"},
         h("h3", {}, t.title),
-        h("p", {class: "note"}, `${t.description ?? `One row is ${t.oneRowIs}.`} ${when}. ${(t.format ?? "").toUpperCase()}${size}.`),
+        h("p", {class: "note"}, `${monthly ? `${firstSentence(t.description)} TIDES format.` : t.description ?? `One row is ${t.oneRowIs}.`} ${when}. ${(t.format ?? "").toUpperCase()}${size}.`),
         where,
         h("p", {class: "col-chips", "aria-label": `${fields.length} columns`},
           ...fields.slice(0, 7).map(f => h("code", {}, f.name)),
@@ -129,6 +121,7 @@ guard(() => {
   });
   return html`<div class="catalog-head">${shown}</div>
     <div class="chips" role="group" aria-label="Show tables in this format">${chips}</div>${list}
+    ${tidesNote ? html`<p class="note tides-note"><strong>TIDES tables.</strong> ${tidesNote}</p>` : ""}
     <p class="note">The larger tables have one file for each service day and live in monthly Releases on GitHub: the raw archive in <code>raw-YYYY-MM</code> and everything parsed from it in <code>parsed-YYYY-MM</code>. Every column is described in the <a href="codebook.html">Codebook</a>. Older days are listed under "Files for one day" below.</p>`;
 }, "The catalog")
 ```

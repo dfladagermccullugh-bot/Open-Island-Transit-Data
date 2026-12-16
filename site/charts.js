@@ -145,7 +145,11 @@ export function splitLegend() {
 //
 //   columns: [{key, label, format, align, sortValue, sortable}]
 //   sort:    {key, descending}
-export function table(rows, {columns, caption, sort = null, pageSize = 25, wide = false}) {
+//   live:    the rows will change (Replay's buses, ten times a second): the
+//            headers always sort, and the element's update(rows, {caption})
+//            refills the body in place, keeping the order the reader chose,
+//            "Show all" and the focus on a header (DUE-58).
+export function table(rows, {columns, caption, sort = null, pageSize = 25, wide = false, live = false}) {
   const cols = columns.filter(Boolean).map(c => {
     const sample = rows.map(r => r[c.key]).find(v => v != null);
     const numeric = c.align ? c.align === "right" : typeof sample === "number";
@@ -153,11 +157,13 @@ export function table(rows, {columns, caption, sort = null, pageSize = 25, wide 
   });
   let order = sort ? {...sort} : null;
   let showAll = rows.length <= pageSize + 3;
+  let expanded = false;
+  const sorts = c => c.sortable && (live || rows.length >= 2);
 
   const tbody = h("tbody");
   const headers = cols.map(c => {
     const th = h("th", {scope: "col", class: c.numeric ? "num" : null});
-    if (!c.sortable || rows.length < 2) {
+    if (!sorts(c)) {
       th.append(c.label);
       return th;
     }
@@ -172,6 +178,7 @@ export function table(rows, {columns, caption, sort = null, pageSize = 25, wide 
   const more = h("button", {type: "button", class: "show-more"});
   more.addEventListener("click", () => {
     showAll = true;
+    expanded = true;
     fill();
   });
 
@@ -195,7 +202,7 @@ export function table(rows, {columns, caption, sort = null, pageSize = 25, wide 
     }
     cols.forEach((c, i) => {
       const on = order?.key === c.key;
-      if (c.sortable && rows.length >= 2) {
+      if (sorts(c)) {
         headers[i].setAttribute("aria-sort", on ? (order.descending ? "descending" : "ascending") : "none");
       }
     });
@@ -210,14 +217,27 @@ export function table(rows, {columns, caption, sort = null, pageSize = 25, wide 
   }
   fill();
 
+  const captionEl = h("caption", {class: "visually-hidden"}, caption);
   const el = h("table", {class: wide ? "data-table wide" : "data-table"},
-    h("caption", {class: "visually-hidden"}, caption),
+    captionEl,
     h("thead", {}, h("tr", {}, ...headers)),
     tbody);
   // A wide table scrolls sideways inside its own box; the box can take the
   // keyboard focus so it can be scrolled without a mouse.
   const scroller = h("div", {class: "table-scroll", role: "region", "aria-label": caption, tabindex: "0"}, el);
-  return h("div", {class: "table-wrap"}, scroller, more);
+  const wrap = h("div", {class: "table-wrap"}, scroller, more);
+  if (live) {
+    wrap.update = (next, {caption: text = null} = {}) => {
+      rows = next;
+      if (!expanded) showAll = rows.length <= pageSize + 3;
+      if (text != null && text !== captionEl.textContent) {
+        captionEl.textContent = text;
+        scroller.setAttribute("aria-label", text);
+      }
+      fill();
+    };
+  }
+  return wrap;
 }
 
 export function makeCharts({Plot}) {

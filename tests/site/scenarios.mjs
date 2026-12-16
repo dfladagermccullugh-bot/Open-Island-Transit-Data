@@ -253,6 +253,22 @@ export const SCENARIOS = {
   },
   // periods/0.6.0: the headline's ranges with whole bus-days and whole days
   // resampled, about twice as wide as the trip range of the fixture.
+  // DUE-58: a holiday in Replay. November 20 has no bus positions and no
+  // service; November 19 is listed before it (its file is not in the fixture).
+  "replay-empty-day": (rel, text) => {
+    if (rel === "ontime/headline.json") {
+      const h = JSON.parse(text);
+      return JSON.stringify({...h, days_without_service: [...(h.days_without_service ?? []), "2026-11-20"]});
+    }
+    if (rel === "views/replay/index.json") {
+      const x = JSON.parse(text);
+      return JSON.stringify({...x, days: ["2026-11-19", ...x.days.filter(d => d !== "2026-11-19")]});
+    }
+    if (rel === "views/replay/2026-11-20.json") return JSON.stringify({...JSON.parse(text), buses: [], trips: []});
+    return text;
+  },
+  // DUE-63: the routes and stops behind the home page's search fail to load.
+  "jump-data-fails": (rel, text) => (rel === "views/stops/index.json" || rel === "ontime/recent.json" ? FAIL : text),
   "grouped-ranges": (rel, text) => {
     if (rel !== "ontime/headline.json") return text;
     const h = JSON.parse(text);

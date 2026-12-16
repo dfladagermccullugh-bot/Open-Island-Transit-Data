@@ -218,13 +218,30 @@ stop.
 L = require(new URL("vendor/leaflet-1.9.4/leaflet.js", document.baseURI).href)
 mapData = routeMap(recent?.timepoints)
 routeHref = id => `routes.html#${routeSlug(mapData.routes.find(r => r.route_id === id), id)}`
-// Wire up the jump box once the routes and stops are in.
+// Wire up the jump box once the routes and stops are in. Its help line says
+// while they load, and says so with a way on when they could not be loaded
+// (DUE-63): the box stays off, so the line must not invite typing.
+jumpLoading = {
+  const help = document.getElementById("jump-help");
+  const input = document.getElementById("jump-input");
+  if (help && input?.disabled) help.textContent = "Loading the routes and stops…";
+}
 jump = {
   const root = document.getElementById("jump");
   if (root == null || root.classList.contains("ready")) return null;
+  const help = document.getElementById("jump-help");
   const routes = [...(mapData?.routes ?? [])].sort(routeOrder);
   const items = jumpItems({routes, stops: stopIndex?.stops ?? [], routeTitle, routeSub, routeSlug, longName});
-  return items.length ? jumpBox(root, items) : null;
+  if (!items.length) {
+    const again = h("button", {type: "button", class: "btn btn-sm btn-outline-secondary try-again"}, "Try again");
+    again.addEventListener("click", () => location.reload());
+    help?.replaceChildren("The routes and stops could not be loaded. ", again, " Or browse ",
+      h("a", {href: "routes.html"}, "all routes"), " or ", h("a", {href: "stops.html"}, "all stops"), ".");
+    help?.classList.add("load-failed");
+    return null;
+  }
+  if (help) help.textContent = "Type a route number, a stop name or a stop number, then choose a result.";
+  return jumpBox(root, items, {browse: [["all routes", "routes.html"], ["all stops", "stops.html"]]});
 }
 homeMap = {
   if (mapData == null || !Array.isArray(mapData.routes)) return null;

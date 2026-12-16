@@ -43,7 +43,7 @@
       "title": "Day by day",
       "about": "Each service day: the share of timed departures on time, the share of scheduled departures timed, and the share of scheduled trips seen in the feed. From the two daily tables.",
       "sql": "SELECT o.service_date,\n  round(100 * o.on_time_share_of_observed, 1) AS on_time_pct,\n  round(100 * o.observed_share, 1) AS timed_pct,\n  round(100 * q.trip_coverage, 1) AS trips_seen_pct\nFROM ontime_daily o\nJOIN quality_daily q USING (service_date)\nWHERE o.service_expected\nORDER BY o.service_date",
-      "chart": {"mark": "line", "x": "service_date", "y": ["on_time_pct", "timed_pct"], "xLabel": null, "yLabel": "Percent"}
+      "chart": {"mark": "line", "x": "service_date", "y": ["on_time_pct", "timed_pct", "trips_seen_pct"], "xLabel": null, "yLabel": "Percent"}
     },
     {
       "id": "untimed",

@@ -3,7 +3,7 @@
 // hints on underlined terms, the live collector badge on the home page, and
 // opening folded sections for printing.
 
-import {longDate, watchStatusPill} from "./lib.js";
+import {copyText, longDate, watchStatusPill} from "./lib.js";
 
 // The site's own address, whatever page this is (the 404 page can be shown
 // at any depth).
@@ -150,15 +150,7 @@ function setUpCopying() {
     button.className = "copy";
     button.textContent = "Copy";
     button.setAttribute("aria-label", "Copy this code");
-    button.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(block.innerText);
-        button.textContent = "Copied";
-      } catch (e) {
-        button.textContent = "Select and copy by hand";
-      }
-      setTimeout(() => { button.textContent = "Copy"; }, 2000);
-    });
+    copyText(button, () => block.innerText);
     block.parentElement.insertBefore(button, block);
   }
 }

@@ -437,6 +437,8 @@ export function h(tag, attrs = {}, ...children) {
 // One wording for each reason a part of a page has nothing to show.
 const EMPTY = {
   "no-days": () => "No day has been processed yet.",
+  // A choice that nothing matches: the sentence is given whole (DUE-20).
+  none: what => what ?? "Nothing matches this choice.",
   unavailable: what => `${what ?? "These figures"} can't be shown right now.`,
   "one-day": what => `${what ?? "A day-by-day line"} will appear once there are two days of data.`,
 };
@@ -466,6 +468,41 @@ export function guard(render, what) {
     console.warn("part of the page could not be drawn:", e);
     return emptyNote("unavailable", what);
   }
+}
+
+// --- one wording across pages (DUE-20) -----------------------------------------
+
+// A share left out because it rests on too few departures (MIN_OBSERVED).
+export const TOO_FEW = "too few timed";
+
+// The hours of each time of day, as the pipeline groups them
+// (pipeline/events/ontime.py HOUR_BANDS; pipeline/periods.py BAND_HOURS).
+export const TIME_OF_DAY_HOURS = {early: [0, 7], morning: [7, 9], midday: [9, 15], afternoon: [15, 18], evening: [18, 24]};
+
+// "Before 7 AM", "7 to 9 AM", ..., "From 6 PM", for a table's row label.
+export function timeOfDayLabel(key) {
+  const words = timeOfDay(TIME_OF_DAY_HOURS[key]);
+  return words ? words[0].toUpperCase() + words.slice(1) : key;
+}
+
+// Copy text with a button, and say whether it worked; where the browser
+// refuses, the button asks the reader to copy by hand. Used by the Download
+// page's checksums and every block of example code (page.js).
+export function copyText(button, text) {
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(typeof text === "function" ? text() : text);
+      button.textContent = "Copied";
+    } catch (e) {
+      button.textContent = "Select and copy by hand";
+    }
+    setTimeout(() => { button.textContent = "Copy"; }, 2000);
+  });
+  return button;
+}
+
+export function copyButton(text, label) {
+  return copyText(h("button", {type: "button", class: "copy", "aria-label": label}, "Copy"), text);
 }
 
 // A row of figures, each with a short label above and a note below:
@@ -612,6 +649,18 @@ export function chipGroup(options, {label, value = options[0]?.[0]} = {}) {
   }
   Object.defineProperty(group, "value", {get: () => current, set: v => { current = v; }});
   return group;
+}
+
+// Which days a chart or table covers, said above it in a short tag, so a
+// reader can tell which views follow the page's buttons and which keep their
+// own window (DUE-57): scopeTag("Last 28 service days", {follows: false}).
+export function scopeTag(text, {follows = null} = {}) {
+  const tag = h("p", {class: `scope-tag${follows === false ? " fixed" : ""}`},
+    h("span", {class: "scope-label"}, "Covers"), " ", text);
+  if (follows != null) {
+    tag.append(" ", h("span", {class: "scope-follow"}, follows ? "· Follows the buttons above" : "· Not changed by the buttons above"));
+  }
+  return tag;
 }
 
 export const SERIES = "var(--series-1)";

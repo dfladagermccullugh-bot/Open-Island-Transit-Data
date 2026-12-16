@@ -8,7 +8,7 @@
 // file against the SHA-256 in data/explore/index.json. The engine never asks
 // another server: extensions are neither installed nor loaded.
 
-import {SERIES, count, h} from "./lib.js";
+import {SERIES, REASON_WORDS, count, h, hourLabel} from "./lib.js";
 import {responsive, table as dataTable} from "./charts.js";
 
 export const ENGINE = "vendor/duckdb-wasm-1.33.1-dev57.0/";
@@ -25,6 +25,53 @@ export const COLUMNS = [
 ];
 
 const sqlText = s => `'${String(s).replaceAll("'", "''")}'`;
+
+// Plain words for the columns of the set questions and of the departures
+// table, in result tables and chart legends (DUE-59, DUE-20). A column the
+// reader names in their own query keeps its own name.
+export const COLUMN_WORDS = {
+  service_date: "Service day", day_type: "Day type", route: "Route", route_id: "Route ID",
+  trip_id: "Trip ID", stop_id: "Stop ID", stop_name: "Stop", stop_position: "Place in trip",
+  scheduled: "Scheduled", hour: "Hour", result: "Result", minutes_late: "Minutes late",
+  report_source: "Timed from", timed: "Timed", on_time_pct: "On time (%)",
+  median_minutes_late: "Median minutes late", trip: "Trip", days: "Days", late_pct: "Late (%)",
+  minutes: "Minutes late", departures: "Departures", timed_pct: "Timed (%)",
+  trips_seen_pct: "Trips seen (%)", reason: "Why untimed", stop: "Stop", early: "Early",
+  early_pct: "Early (%)",
+};
+export const columnWords = c => COLUMN_WORDS[c] ?? c;
+
+// Plain words for the codes in a few columns (the Codebook lists them all).
+const RESULT_WORDS = {...REASON_WORDS, on_time: "On time", early: "Early", late: "Late",
+  on_request: "Not served: on request", canceled: "Canceled"};
+const VALUE_WORDS = {
+  result: RESULT_WORDS, reason: RESULT_WORDS,
+  day_type: {weekday: "Weekday", saturday: "Saturday", sunday: "Sunday"},
+  stop_position: {first: "First stop", middle: "Middle stop", last: "Last stop"},
+};
+export function valueWords(column, value) {
+  return typeof value === "string" ? VALUE_WORDS[column]?.[value] ?? value : value;
+}
+
+// A result table's columns: plain headers, codes in words (the code itself
+// in the cell's tooltip), hours on a 12-hour clock.
+export function resultColumns(columns) {
+  return columns.map(c => ({
+    key: c, label: columnWords(c),
+    ...(VALUE_WORDS[c] ? {format: v => {
+      if (v == null) return "–";
+      const word = valueWords(c, v);
+      return word === v ? String(v) : h("span", {title: `Code: ${v}`}, word);
+    }} : {}),
+    ...(c === "hour" ? {format: v => (Number.isInteger(v) ? hourLabel(v) : v == null ? "–" : String(v)), align: "right"} : {}),
+  }));
+}
+
+// A long category label cut to the room beside its bar; the tooltip keeps it whole.
+const cut = (label, chars) => {
+  const s = String(label ?? "");
+  return s.length <= chars ? s : `${s.slice(0, Math.max(1, chars - 1)).trimEnd()}…`;
+};
 
 // A preset's query with its picker's value filled in.
 export function fillQuery(preset, values = {}) {
@@ -110,10 +157,12 @@ export function chartFor(Plot, spec, rows, columns) {
   const ys = [spec.y].flat();
   if (![spec.x, ...ys, spec.symbol].filter(Boolean).every(c => columns.includes(c))) return null;
   const numeric = c => rows.every(r => r[c] == null || typeof r[c] === "number");
-  let data = rows;
+  // Codes become words before drawing: the reason a departure is untimed,
+  // the day type (DUE-59).
+  let data = rows.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, valueWords(k, v)])));
   if (spec.sum) {
     const total = new Map();
-    for (const r of rows) total.set(r[spec.y], (total.get(r[spec.y]) ?? 0) + (r[spec.x] ?? 0));
+    for (const r of data) total.set(r[spec.y], (total.get(r[spec.y]) ?? 0) + (r[spec.x] ?? 0));
     data = [...total].map(([k, v]) => ({[spec.y]: k, [spec.x]: v})).sort((a, b) => b[spec.x] - a[spec.x]);
   }
   // Two rows with one label would be drawn as one bar (or one dot) and
@@ -123,9 +172,12 @@ export function chartFor(Plot, spec, rows, columns) {
   const FRAME = {background: "transparent", fontSize: "12px", overflow: "visible"};
   const describe = `${spec.yLabel ?? spec.y} by ${spec.xLabel ?? spec.x}`;
   if (spec.mark === "barY" && numeric(spec.y)) {
+    // The bars keep the query's order: "Hardest hours of the day" is worst
+    // first, as its ORDER BY says (DUE-59).
     return responsive(width => Plot.plot({
       width, height: 260, style: FRAME, ariaLabel: describe, marginLeft: 48,
-      x: {type: "band", label: spec.xLabel, domain: [...new Set(data.map(r => r[spec.x]))].sort((a, b) => a - b)},
+      x: {type: "band", label: spec.xLabel, domain: [...new Set(data.map(r => r[spec.x]))],
+          tickFormat: spec.x === "hour" ? v => hourLabel(v) : undefined},
       y: {grid: true, label: spec.yLabel, zero: true},
       marks: [Plot.barY(data, {x: spec.x, y: spec.y, fill: SERIES, tip: true})],
     }), {height: 260});
@@ -133,13 +185,18 @@ export function chartFor(Plot, spec, rows, columns) {
   if (spec.mark === "barX" && numeric(spec.x)) {
     const height = Math.max(120, 26 * data.length + 50);
     const longest = Math.max(...data.map(r => String(r[spec.y]).length));
-    return responsive(width => Plot.plot({
-      width, height, style: FRAME, ariaLabel: describe,
-      marginLeft: Math.min(width * 0.5, 14 + 6.6 * longest),
-      y: {label: spec.yLabel, domain: data.map(r => r[spec.y])},
+    return responsive(width => {
+      // Labels longer than the room beside the bars are cut with "…"; the
+      // tooltip gives each in full (DUE-59: they were clipped at the edge).
+      const marginLeft = Math.min(width * 0.5, 14 + 6.6 * longest);
+      const room = Math.floor((marginLeft - 14) / 6.6);
+      return Plot.plot({
+      width, height, style: FRAME, ariaLabel: describe, marginLeft,
+      y: {label: spec.yLabel, domain: data.map(r => r[spec.y]), tickFormat: v => cut(v, room)},
       x: {grid: true, label: spec.xLabel, zero: true},
       marks: [Plot.barX(data, {y: spec.y, x: spec.x, fill: SERIES, tip: true})],
-    }), {height});
+      });
+    }, {height});
   }
   if (spec.mark === "dot" && numeric(spec.x)) {
     const names = [...new Set(data.map(r => r[spec.y]))];
@@ -148,17 +205,18 @@ export function chartFor(Plot, spec, rows, columns) {
       width, height, style: FRAME, ariaLabel: describe, marginLeft: 70,
       y: {label: spec.yLabel, domain: names},
       x: {grid: true, label: spec.xLabel},
-      symbol: spec.symbol ? {legend: true} : undefined,
+      symbol: spec.symbol ? {legend: true, domain: [...new Set(data.map(r => r[spec.symbol]))]} : undefined,
       marks: [Plot.dot(data, {x: spec.x, y: spec.y, symbol: spec.symbol, stroke: SERIES, r: 4, tip: true})],
     }), {height});
   }
   if (spec.mark === "line" && ys.every(numeric)) {
-    const long = ys.flatMap(y => data.map(r => ({x: new Date(`${r[spec.x]}T12:00:00Z`), y: r[y], series: y})));
+    // The legend names each line in words, not by its column (DUE-20).
+    const long = ys.flatMap(y => data.map(r => ({x: new Date(`${r[spec.x]}T12:00:00Z`), y: r[y], series: columnWords(y)})));
     return responsive(width => Plot.plot({
       width, height: 260, style: FRAME, ariaLabel: describe, marginLeft: 48,
       x: {type: "utc", label: spec.xLabel},
       y: {grid: true, label: spec.yLabel, zero: true},
-      color: {legend: true, domain: ys},
+      color: {legend: true, domain: ys.map(columnWords)},
       marks: [Plot.lineY(long, {x: "x", y: "y", stroke: "series", strokeWidth: 2, defined: d => d.y != null, tip: true})],
     }), {height: 260});
   }
@@ -277,7 +335,7 @@ export function explorer({Plot, presets, index, stops, routes}) {
       answer.replaceChildren(
         chart ?? h("span"),
         rows.length
-          ? dataTable(shown, {columns: columns.map(c => ({key: c, label: c})), caption: preset.title, pageSize: 25, wide: columns.length > 5})
+          ? dataTable(shown, {columns: resultColumns(columns), caption: preset.title, pageSize: 25, wide: columns.length > 5})
           : h("p", {class: "empty explore-none"}, "No rows match this query."),
       );
       answered = sql;
@@ -309,11 +367,18 @@ export function explorer({Plot, presets, index, stops, routes}) {
   });
 
   show(current());
+  // Run sits right under the pickers; the query, which most readers never
+  // need, is folded under "The query (SQL)" with its Reset (DUE-59). An edit
+  // the pickers kept is said above Run, folded or not.
+  const query = h("details", {class: "explore-query"},
+    h("summary", {}, "The query (SQL): see or edit it"),
+    h("p", {class: "note"}, "The question is written in SQL, the language most databases use. Edit it and press Run. Reset brings back the question's own query."),
+    h("label", {for: "explore-sql", class: "visually-hidden"}, "Query (SQL)"),
+    box,
+    h("p", {class: "explore-buttons"}, reset));
   return h("div", {class: "explore card"},
     h("p", {class: "explore-picker"}, h("label", {for: "explore-question"}, "Question"), choose),
     title, about, stopField, routeField, notice,
-    h("label", {for: "explore-sql", class: "visually-hidden"}, "Query (SQL)"),
-    box,
-    h("p", {class: "explore-buttons"}, run, " ", reset),
-    status, answer);
+    h("p", {class: "explore-buttons explore-go"}, run),
+    status, query, answer);
 }

@@ -19,7 +19,7 @@ every bus over a whole day, open [Replay a day](replay.qmd).
 ```{ojs}
 //| echo: false
 //| output: false
-import {json, pct, count, longDate, lateness, emptyNote, guard, h, band, bandIcon, splitBar, hourLabel, clock12, islandAt, routeTitle, MIN_OBSERVED, fmtShare} from "./lib.js"
+import {json, pct, count, longDate, lateness, emptyNote, guard, h, band, bandIcon, splitBar, hourLabel, clock12, islandAt, routeTitle, chipGroup, MIN_OBSERVED, TOO_FEW, fmtShare} from "./lib.js"
 import {makeCharts} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -259,7 +259,7 @@ guard(() => {
     <table class="data-table wide by-route"><caption class="visually-hidden">On time at this stop, route by route</caption>
       <thead><tr><th scope="col">Route</th><th scope="col" class="num">On time</th><th scope="col" class="num">Timed</th><th scope="col" class="num">Median</th></tr></thead>
       <tbody>${byRoute.map(r => html`<tr class="band-${band(r.share, r.timed).key}"><th scope="row"><a href="routes.html#${encodeURIComponent(routeSlugs[r.id] ?? r.id)}">${r.name}</a></th>
-        <td class="num">${r.share == null ? "too few" : pct(r.share)}</td><td class="num">${count(r.timed)}</td>
+        <td class="num">${r.share == null ? TOO_FEW : pct(r.share)}</td><td class="num">${count(r.timed)}</td>
         <td class="num">${r.median == null ? "–" : lateness(r.median * 60)}</td></tr>`)}</tbody></table>
     ${hourBars}
   </div>`;
@@ -286,35 +286,92 @@ stop = stopId ? json(`data/views/stops/${encodeURIComponent(stopId)}.json`) : nu
 info = stopList.find(s => s.stop_id === stopId) ?? null
 cols = index?.columns ?? []
 rows = (stop?.rows ?? []).map(r => Object.fromEntries(cols.map((c, i) => [c, r[i]])))
-  .map(r => ({...r, date: new Date(`${r.service_date}T12:00:00Z`)}))
+  .map(r => ({...r, date: new Date(`${r.service_date}T12:00:00Z`), route: routeNames[r.route_id] ?? `Route ${r.route_id}`}))
+// The days whose trips can be followed stop by stop (views/trips/).
+tripDays = new Set(index?.days?.slice(-7) ?? [])
+canFollow = r => tripDays.has(r.service_date)
+// Open one trip in "Follow a trip" below: from a dot on the chart or a row
+// of the table (DUE-55). The picker lists the trips of the route chosen.
+followTrip = r => {
+  const select = document.getElementById("trip-pick");
+  const key = `${r.service_date}|${r.trip_id}`;
+  if (!select || !canFollow(r) || ![...select.options].some(o => o.value === key)) return false;
+  select.value = key;
+  select.dispatchEvent(new Event("change", {bubbles: true}));
+  select.closest(".slot-picker")?.scrollIntoView({block: "start"});
+  select.focus({preventScroll: true});
+  return true;
+}
 ```
 
 ::: {.slot-chart}
 ```{ojs}
 //| echo: false
+// The routes that serve the stop, busiest first; chips to keep one of them
+// when there are two or more (DUE-55).
+viewof routePick = {
+  const n = new Map();
+  for (const r of rows) n.set(r.route_id, (n.get(r.route_id) ?? 0) + 1);
+  const ids = [...n.keys()].sort((a, b) => n.get(b) - n.get(a));
+  if (ids.length < 2) return Object.assign(h("span"), {value: "all"});
+  const group = chipGroup([["all", "All routes"], ...ids.map(id => [id, routeNames[id] ?? `Route ${id}`])], {label: "Show the departures of"});
+  const box = h("div", {class: "route-chips"}, h("span", {class: "chips-label", "aria-hidden": "true"}, "Show"), group);
+  Object.defineProperty(box, "value", {get: () => group.value});
+  return box;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+shown = routePick === "all" ? rows : rows.filter(r => r.route_id === routePick)
+shownRoute = routePick === "all" ? null : (routeNames[routePick] ?? `Route ${routePick}`)
+```
+
+```{ojs}
+//| echo: false
 guard(() => {
   if (!info) return emptyNote("unavailable", "This stop");
-  const timed = rows.filter(r => r.minutes_late != null);
+  const timed = shown.filter(r => r.minutes_late != null);
   const onTime = timed.filter(r => r.result === "on_time").length;
-  const say = timed.length ? `${pct(onTime / timed.length)} of the ${count(timed.length)} timed departures were on time. ${count(rows.length - timed.length)} were untimed.` : "No departure here has been timed yet.";
+  const what = shownRoute ? `${shownRoute}'s` : "the";
+  const say = timed.length ? `${pct(onTime / timed.length)} of ${what} ${count(timed.length)} timed departures were on time. ${count(shown.length - timed.length)} were untimed.` : "No departure here has been timed yet.";
+  const follow = timed.some(canFollow) ? " Click or tap a dot from the last 7 days to follow its trip." : "";
   return ch.figure({
-    title: info.name,
-    note: `${say} Each dot is one departure. The shaded band is the on-time window, 1 minute early to 5 minutes late.`,
-    chart: ch.responsive((width) => Plot.plot({
-      ariaLabel: `Minutes from the timetable of each departure from ${info.name}, by day`,
-      ariaDescription: say,
-      style: {background: "transparent", fontSize: "12px", overflow: "visible"},
-      width, height: 260, marginLeft: 48, marginBottom: 34,
-      x: {type: "utc", label: null, tickFormat: d => d.toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "UTC"}), ticks: 6},
-      y: {label: "Minutes late (negative: early)", grid: true},
-      marks: [
-        Plot.rectY([0], {x1: timed.length ? timed[0].date : new Date(), x2: timed.length ? timed.at(-1).date : new Date(), y1: -1, y2: 5, fill: "var(--status-good)", fillOpacity: 0.13}),
-        Plot.ruleY([0], {stroke: "var(--rule)"}),
-        Plot.dot(timed, {x: "date", y: "minutes_late", r: 2.5, fill: "var(--series-1)", fillOpacity: 0.7}),
-        Plot.tip(timed, Plot.pointer({x: "date", y: "minutes_late",
-          title: d => `${longDate(d.service_date)} ${clock12(d.scheduled)}\nTrip ${d.trip_id}\n${lateness(d.minutes_late * 60)}`})),
-      ],
-    }), {height: 260}),
+    title: shownRoute ? `${info.name} · ${shownRoute}` : info.name,
+    note: `${say} Each dot is one departure. The shaded band is the on-time window, 1 minute early to 5 minutes late.${follow}`,
+    chart: ch.responsive((width) => {
+      const plot = Plot.plot({
+        ariaLabel: `Minutes from the timetable of each departure from ${info.name}${shownRoute ? ` on ${shownRoute}` : ""}, by day`,
+        ariaDescription: say,
+        style: {background: "transparent", fontSize: "12px", overflow: "visible"},
+        width, height: 260, marginLeft: 48, marginBottom: 34,
+        x: {type: "utc", label: null, tickFormat: d => d.toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "UTC"}), ticks: 6},
+        y: {label: "Minutes late (negative: early)", grid: true},
+        marks: [
+          Plot.rectY([0], {x1: timed.length ? timed[0].date : new Date(), x2: timed.length ? timed.at(-1).date : new Date(), y1: -1, y2: 5, fill: "var(--status-good)", fillOpacity: 0.13}),
+          Plot.ruleY([0], {stroke: "var(--rule)"}),
+          Plot.dot(timed, {x: "date", y: "minutes_late", r: 2.5, fill: "var(--series-1)", fillOpacity: 0.7}),
+          Plot.tip(timed, Plot.pointer({x: "date", y: "minutes_late",
+            title: d => `${d.route}\n${longDate(d.service_date)} ${clock12(d.scheduled)}\nTrip ${d.trip_id}\n${lateness(d.minutes_late * 60)}${canFollow(d) ? "\nClick to follow this trip" : ""}`})),
+        ],
+      });
+      // A click opens the trip of the nearest dot within 12 pixels, found from
+      // the chart's own scales.
+      plot.addEventListener("click", e => {
+        const x = plot.scale("x"), y = plot.scale("y"), box = plot.getBoundingClientRect();
+        const k = box.width / (+plot.getAttribute("width") || box.width);
+        const px = (e.clientX - box.left) / k, py = (e.clientY - box.top) / k;
+        let best = null, near = 12 * 12;
+        for (const d of timed) {
+          const dx = x.apply(d.date) - px, dy = y.apply(d.minutes_late) - py;
+          if (dx * dx + dy * dy < near) { near = dx * dx + dy * dy; best = d; }
+        }
+        if (best) followTrip(best);
+      });
+      plot.classList.add("follow-dots");
+      return plot;
+    }, {height: 260}),
     methods: "arrival-and-departure-times",
   });
 }, "The stop chart")
@@ -325,12 +382,13 @@ guard(() => {
 ```{ojs}
 //| echo: false
 viewof tripKey = {
-  const recent = [...rows].reverse();
-  const tripDays = new Set(index?.days?.slice(-7) ?? []);
-  const options = recent.filter(r => tripDays.has(r.service_date));
+  const options = [...shown].reverse().filter(canFollow);
   if (options.length === 0) return Object.assign(h("p", {class: "empty"}, "No trip from the last 7 days to follow."), {value: null});
-  const select = h("select", {id: "trip-pick"}, ...options.map(r =>
-    h("option", {value: `${r.service_date}|${r.trip_id}`}, `${routeNames[r.route_id] ? `${routeNames[r.route_id]} · ` : ""}${longDate(r.service_date)}, ${clock12(r.scheduled)} (trip ${r.trip_id})`)));
+  // One group of options per service day, newest first (DUE-55).
+  const days = [...new Set(options.map(r => r.service_date))];
+  const select = h("select", {id: "trip-pick"}, ...days.map(day => h("optgroup", {label: longDate(day)},
+    ...options.filter(r => r.service_date === day).map(r =>
+      h("option", {value: `${r.service_date}|${r.trip_id}`}, `${clock12(r.scheduled)} · ${r.route} (trip ${r.trip_id})`)))));
   const box = h("div", {class: "picker route-picker"}, h("label", {for: "trip-pick", class: "picker-label"}, "Follow a trip"), select);
   box.value = select.value;
   select.addEventListener("change", () => { box.value = select.value; box.dispatchEvent(new Event("input", {bubbles: true})); });
@@ -373,22 +431,29 @@ guard(() => {
 
 ```{ojs}
 //| echo: false
-guard(() => rows.length === 0 ? emptyNote("unavailable", "The departures") : ch.table([...rows].reverse(), {
-  caption: `Departures from ${info?.name ?? "this stop"}`,
+guard(() => shown.length === 0 ? emptyNote("unavailable", "The departures") : ch.table([...shown].reverse(), {
+  caption: `Departures from ${info?.name ?? "this stop"}${shownRoute ? `, ${shownRoute}` : ""}`,
   columns: [
     {key: "service_date", label: "Day", format: v => longDate(v)},
     {key: "scheduled", label: "Scheduled", format: v => clock12(v)},
+    {key: "route", label: "Route"},
     {key: "minutes_late", label: "Minutes late", align: "right", format: v => v == null ? "–" : v.toFixed(1)},
     {key: "result", label: "Result", format: v => RESULTS[v] ?? v},
     {key: "report_source", label: "Timed from", format: sourceName},
-    {key: "trip_id", label: "Trip"},
+    // A trip of the last 7 days opens in "Follow a trip" above.
+    {key: "trip_id", label: "Trip", format: (v, r) => {
+      if (!canFollow(r)) return String(v);
+      const b = h("button", {type: "button", class: "follow-trip", "aria-label": `Follow trip ${v} on ${longDate(r.service_date)}`}, String(v));
+      b.addEventListener("click", () => followTrip(r));
+      return b;
+    }},
   ],
 }), "The departures table")
 ```
 
 ```{ojs}
 //| echo: false
-rows.length ? sourceKey : html``
+shown.length ? html`${sourceKey}<p class="note">A trip number that is a button opens that trip under "Follow a trip". Trips from the last 7 days can be followed.</p>` : html``
 ```
 
 </details>

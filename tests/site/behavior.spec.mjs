@@ -1523,6 +1523,7 @@ test.describe("the Explore page", () => {
     desktopOnly({}, info);
     test.setTimeout(90_000);
     await open(page, "explore");
+    await page.locator(".explore-query > summary").click();
     const box = page.locator("#explore-sql");
     const original = await box.inputValue();
     await box.fill("SELEC hour FROM departures");
@@ -1579,6 +1580,7 @@ test.describe("the Explore page's states", () => {
   test("a picker never overwrites a query the reader edited", async ({page, problems}) => {
     await open(page, "explore");
     await page.locator("#explore-question").selectOption("route-minutes");
+    await page.locator(".explore-query > summary").click();
     const box = page.locator("#explore-sql");
     await box.fill("SELECT count(*) AS n FROM departures");
     const route = await page.locator("#explore-route option").nth(1).getAttribute("value");
@@ -1603,6 +1605,7 @@ test.describe("the Explore page's states", () => {
     await page.locator("#explore-route").selectOption({index: 2});
     await expect(page.locator(".explore-answer")).toHaveClass(/explore-stale/);
     await expect(status).toContainText("The answer below is for the earlier query.");
+    await page.locator(".explore-query > summary").click();
     await page.locator("#explore-sql").fill("SELECT * FROM departures WHERE false");
     await page.locator(".explore-run").click();
     await expect(status).toContainText("0 rows in");
@@ -1710,5 +1713,273 @@ test.describe("failed loads (DUE-60)", () => {
     await expect(main).toContainText("This figure is not available yet.");
     await expect(main).not.toContainText("not yet known");
     await expect(main).not.toContainText("Over the last  service days");
+  });
+});
+
+// Sprint 11 (December 16, 2026): interactivity.
+test.describe("Trends says which days each view covers (DUE-57)", () => {
+  test("the buttons sit with the figures they change, and every view names its days", async ({page, problems}) => {
+    await open(page, "ontime");
+    const panel = page.getByRole("group", {name: "Daily summary"});
+    await expect(panel).toContainText("These buttons choose the days counted in the three figures below and in the Day view of the chart.");
+    await expect(panel.getByRole("button", {name: "Weekdays only"})).toBeVisible();
+    await expect(panel.locator(".three-cards")).toBeVisible();
+    // Day follows the buttons; the tag says which days.
+    await page.locator('.period-switch [data-period="day"]').click();
+    const chartTag = page.locator(".slot-chart .scope-tag");
+    await expect(chartTag).toContainText("The last 28 service days");
+    await expect(chartTag).toContainText("Follows the buttons above");
+    await panel.getByRole("button", {name: "Weekdays only"}).click();
+    await expect(chartTag).toContainText("The last 28 service days, weekdays only");
+    // Hour, Week and Month keep their own days and say so.
+    for (const p of ["hour", "week", "month"]) {
+      await page.locator(`.period-switch [data-period="${p}"]`).click();
+      await expect(chartTag, p).toContainText("Not changed by the buttons above");
+    }
+    await expect(page.locator(".trend-heat .scope-tag")).toContainText(/The last \d+ service days, through /);
+    await expect(page.locator(".trend-routes .scope-tag")).toContainText("Not changed by the buttons above");
+    await expectClean(page, problems);
+  });
+
+  test("days of a kind the range does not hold are said plainly, not as a failure (DUE-20)", async ({page}) => {
+    await open(page, "ontime");
+    await page.getByRole("button", {name: "Weekends only"}).click();
+    await expect(page.locator(".slot-trend-cards")).toContainText("None of the days chosen is a weekend day.");
+    await expect(page.locator(".slot-trend-cards")).not.toContainText("can't be shown");
+  });
+});
+
+test.describe("Stops: routes and trips (DUE-55)", () => {
+  test("a stop that several routes serve can show one route, and a trip opens from the table", async ({page, problems}) => {
+    await open(page, "stops", {hash: "#178409"});
+    const chips = page.getByRole("group", {name: "Show the departures of"});
+    await expect(chips.getByRole("button", {name: "All routes"})).toHaveAttribute("aria-pressed", "true");
+    await chips.getByRole("button", {name: "Route 60"}).click();
+    await expect(chips.getByRole("button", {name: "Route 60"})).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".slot-chart figure")).toContainText("Route 60");
+    // The trip picker lists Route 60 only, grouped by service day.
+    const pick = page.locator("#trip-pick");
+    expect(await pick.locator("optgroup").count()).toBeGreaterThan(0);
+    const labels = await pick.locator("option").allTextContents();
+    expect(labels.length).toBeGreaterThan(0);
+    expect(labels.filter(t => !t.includes("Route 60"))).toEqual([]);
+    // Every departure, with its route; a trip number opens it above.
+    await page.locator("details.more > summary", {hasText: "Every departure from this stop"}).click();
+    const table = page.locator("table", {has: page.locator("caption", {hasText: "Departures from Clinton Ferry Terminal, Route 60"})});
+    await expect(table).toBeVisible();
+    const routeCells = await table.locator("tbody tr td:nth-child(3)").allTextContents();
+    expect(new Set(routeCells)).toEqual(new Set(["Route 60"]));
+    const button = table.locator("button.follow-trip").nth(1);
+    const trip = await button.textContent();
+    await button.click();
+    await expect(pick).toHaveValue(new RegExp(`\\|${trip}$`));
+    await expect(page.locator("table caption", {hasText: new RegExp(`^Trip ${trip} on `)})).toBeAttached();
+    await expect(pick).toBeFocused();
+    await expectClean(page, problems);
+  });
+
+  test("a dot on the stop's chart opens its trip", async ({page}, info) => {
+    desktopOnly({}, info);
+    await open(page, "stops", {hash: "#178409"});
+    const svg = page.locator(".slot-chart svg.follow-dots").first();
+    await expect(svg).toBeVisible();
+    await svg.scrollIntoViewIfNeeded();
+    const before = await page.locator("#trip-pick").inputValue();
+    const dots = svg.locator("circle");
+    const n = await dots.count();
+    expect(n).toBeGreaterThan(2);
+    const box = await dots.nth(Math.floor(n / 2)).boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.locator(".slot-chart")).toContainText("Click to follow this trip");
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.locator("#trip-pick")).not.toHaveValue(before);
+    const [, trip] = (await page.locator("#trip-pick").inputValue()).split("|");
+    await expect(page.locator("table caption", {hasText: new RegExp(`^Trip ${trip} on `)})).toBeAttached();
+  });
+});
+
+test.describe("Replay keeps its table and its clock in step (DUE-58)", () => {
+  test("the bus table is filled in place, keeping its sort, as the clock moves", async ({page, problems}) => {
+    await open(page, "replay", {hash: "#2026-11-20"});
+    const clock = page.locator("#replay-clock");
+    await clock.evaluate(el => { el.value = 32400; el.dispatchEvent(new Event("input", {bubbles: true})); });
+    const table = page.locator(".replay-list table");
+    await expect(table.locator("caption")).toHaveText("Buses at 9:00 AM");
+    await table.evaluate(el => { el.__kept = true; });
+    const busHeader = table.locator("thead th").first();
+    await busHeader.getByRole("button", {name: "Bus"}).click();
+    await busHeader.getByRole("button", {name: "Bus"}).click();
+    await expect(busHeader).toHaveAttribute("aria-sort", "descending");
+    await clock.evaluate(el => { el.value = 36000; el.dispatchEvent(new Event("input", {bubbles: true})); });
+    await expect(table.locator("caption")).toHaveText("Buses at 10:00 AM");
+    expect(await table.evaluate(el => el.__kept === true), "the same table, not a new one").toBe(true);
+    await expect(busHeader).toHaveAttribute("aria-sort", "descending");
+    const ids = await table.locator("tbody tr > :first-child").allTextContents();
+    expect(ids).toEqual([...ids].sort((a, b) => b.localeCompare(a, "en", {numeric: true})));
+    await expectClean(page, problems);
+  });
+
+  test("Play moves in whole 20-second steps, and moving the slider pauses it", async ({page}) => {
+    await open(page, "replay", {hash: "#2026-11-20"});
+    const clock = page.locator("#replay-clock");
+    await expect(clock).toBeEnabled();
+    const lo = Number(await clock.getAttribute("min"));
+    await page.locator(".replay-play").click();
+    await expect(page.locator(".replay-play")).toHaveAttribute("aria-pressed", "true");
+    await page.waitForTimeout(700);
+    const value = Number(await clock.inputValue());
+    expect((value - lo) % 20).toBe(0);
+    await clock.evaluate(el => { el.value = 36000; el.dispatchEvent(new Event("input", {bubbles: true})); });
+    await expect(page.locator(".replay-play")).toHaveText("Play");
+    await expect(page.locator(".replay-play")).toHaveAttribute("aria-pressed", "false");
+    await page.waitForTimeout(500);
+    await expect(clock).toHaveValue("36000");
+  });
+
+  test("a day with no service says so, with a way to the nearest day", async ({page}) => {
+    await useScenario(page, "replay-empty-day");
+    await open(page, "replay", {hash: "#2026-11-20"});
+    const note = page.locator(".replay-none");
+    await expect(note).toContainText("No buses ran on November 20, 2026. Island Transit runs no service that day.");
+    await expect(page.locator("#replay-clock")).toHaveCount(0);
+    await expect(page.locator(".replay-list table")).toHaveCount(0);
+    await note.getByRole("button", {name: "Show November 19, 2026"}).click();
+    await expect(page.locator("#day-pick")).toHaveValue("2026-11-19");
+    await expect(page).toHaveURL(/replay\.html#2026-11-19$/);
+  });
+});
+
+test.describe("Explore in plain words (DUE-59)", () => {
+  test("Run sits under the pickers, and the query is folded until asked for", async ({page, problems}) => {
+    await open(page, "explore");
+    await expect(page.locator(".explore-run")).toBeVisible();
+    await expect(page.locator("#explore-sql")).toBeHidden();
+    const order = await page.evaluate(() => {
+      const run = document.querySelector(".explore-run"), query = document.querySelector(".explore-query");
+      return Boolean(run.compareDocumentPosition(query) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    expect(order, "Run comes before the query").toBe(true);
+    await page.locator(".explore-query > summary").click();
+    await expect(page.locator("#explore-sql")).toBeVisible();
+    await expect(page.locator(".explore-reset")).toBeVisible();
+    await expectClean(page, problems);
+  });
+
+  test("charts keep the query's order, name their lines in words and fit their labels", async ({page}) => {
+    await open(page, "explore");
+    const got = await page.evaluate(async () => {
+      const {chartFor, resultColumns} = await import("./explore.js");
+      const {Plot} = await import("./vendor/plot-0.6.11/plot.js");
+      const wrap = node => { const d = document.createElement("div"); d.style.width = "600px"; document.body.append(d); d.append(node); return d; };
+      const drawn = async d => { for (let i = 0; i < 50 && !d.querySelector("svg text"); i++) await new Promise(r => setTimeout(r, 50)); };
+      const texts = d => [...d.querySelectorAll("svg text")].map(t => t.textContent);
+      // Worst first, as the query ordered it.
+      const hours = wrap(chartFor(Plot, {mark: "barY", x: "hour", y: "on_time_pct"},
+        [{hour: 16, on_time_pct: 40}, {hour: 7, on_time_pct: 60}, {hour: 12, on_time_pct: 80}], ["hour", "on_time_pct"]));
+      await drawn(hours);
+      const ticks = texts(hours).filter(t => / [AP]M$/.test(t));
+      // A line per column, named in words.
+      const day = wrap(chartFor(Plot, {mark: "line", x: "service_date", y: ["on_time_pct", "timed_pct", "trips_seen_pct"]},
+        [{service_date: "2026-11-19", on_time_pct: 70, timed_pct: 90, trips_seen_pct: 97},
+         {service_date: "2026-11-20", on_time_pct: 72, timed_pct: 91, trips_seen_pct: 98}], ["service_date", "on_time_pct", "timed_pct", "trips_seen_pct"]));
+      await drawn(day);
+      // A long label is cut to the room beside its bar.
+      const long = "Route 1, 05:35 from Coupeville Elementary School Park and Ride (saturday)";
+      const bars = wrap(chartFor(Plot, {mark: "barX", x: "late_pct", y: "trip"},
+        [{trip: long, late_pct: 50}, {trip: "Route 60, 14:20", late_pct: 30}], ["trip", "late_pct"]));
+      await drawn(bars);
+      const yTicks = texts(bars).filter(t => t.startsWith("Route"));
+      const reasons = wrap(chartFor(Plot, {mark: "barX", x: "departures", y: "reason", sum: true},
+        [{reason: "gap", departures: 10}, {reason: "not_reached", departures: 4}], ["reason", "departures"]));
+      await drawn(reasons);
+      const reasonTicks = texts(reasons).filter(t => /[A-Z]/.test(t[0] ?? ""));
+      const cols = resultColumns(["hour", "on_time_pct", "reason", "my_own"]).map(c => c.label);
+      return {ticks, legend: day.textContent, yTicks, reasonTicks, cols};
+    });
+    expect(got.ticks).toEqual(["4 PM", "7 AM", "12 PM"]);
+    expect(got.legend).toContain("Trips seen (%)");
+    expect(got.legend).not.toContain("trips_seen_pct");
+    expect(got.yTicks.some(t => t.endsWith("…"))).toBe(true);
+    expect(got.yTicks).toContain("Route 60, 14:20");
+    expect(got.reasonTicks).toEqual(["No usable reports near stop", "Tracking ended before stop"]);
+    expect(got.cols).toEqual(["Hour", "On time (%)", "Why untimed", "my_own"]);
+  });
+
+  test("an answer's table has plain headers and the untimed reasons in words", async ({page, problems}, info) => {
+    desktopOnly({}, info);
+    test.setTimeout(90_000);
+    await open(page, "explore");
+    await page.locator("#explore-question").selectOption("untimed");
+    await page.locator(".explore-run").click();
+    await expect(page.locator(".explore-status")).toContainText(/\d+ rows? in/, {timeout: 60_000});
+    const table = page.locator(".explore-answer table");
+    await expect(table.locator("thead")).toContainText("Why untimed");
+    await expect(table.locator("thead")).not.toContainText("reason");
+    const cells = await table.locator("tbody tr td:nth-child(2), tbody tr th:nth-child(2)").allTextContents();
+    expect(cells.length).toBeGreaterThan(0);
+    expect(cells.filter(c => /^[a-z_]+$/.test(c)), "codes shown as codes").toEqual([]);
+    await expectClean(page, problems);
+  });
+});
+
+test.describe("the home page's search (DUE-63)", () => {
+  test("opens on focus, finds words in any order and stop numbers, and says when nothing matches", async ({page, problems}) => {
+    await open(page, "index");
+    const box = page.getByRole("combobox", {name: "Find a route or a stop"});
+    await expect(box).toBeEnabled();
+    await expect(page.locator("#jump-help")).toContainText("a stop number");
+    await box.click();
+    await expect(box).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByRole("option").first()).toContainText("Route");
+    await box.fill("ferry clinton");
+    await expect(page.getByRole("option").first()).toContainText("Clinton Ferry Terminal");
+    await box.fill("178409");
+    await expect(page.getByRole("option").first()).toContainText("Clinton Ferry Terminal");
+    await expect(page.getByRole("option").first()).toContainText("Stop 178409");
+    await box.fill("zzzz");
+    await expect(box).toHaveAttribute("aria-expanded", "false");
+    const empty = page.locator(".jump-empty");
+    await expect(empty).toBeVisible();
+    await expect(empty).toContainText("No route or stop matches “zzzz”.");
+    await expect(empty.getByRole("link", {name: "all stops"})).toHaveAttribute("href", "stops.html");
+    await box.press("Escape");
+    await expect(empty).toBeHidden();
+    await expectClean(page, problems);
+  });
+
+  test("says so, and offers a way on, when the routes and stops could not be loaded", async ({page}) => {
+    await useScenario(page, "jump-data-fails");
+    await open(page, "index");
+    const help = page.locator("#jump-help");
+    await expect(help).toContainText("The routes and stops could not be loaded.", {timeout: 15_000});
+    await expect(help.getByRole("button", {name: "Try again"})).toBeVisible();
+    await expect(help.getByRole("link", {name: "all routes"})).toHaveAttribute("href", "routes.html");
+    await expect(page.getByRole("combobox", {name: "Find a route or a stop"})).toBeDisabled();
+  });
+});
+
+test.describe("one vocabulary across pages (DUE-20)", () => {
+  test("the predictions table says what it covers when a stop and a route are both picked", async ({page}) => {
+    await open(page, "predictions");
+    const route = page.locator("#prediction-route");
+    await route.selectOption({index: 1});
+    const routeName = (await route.locator("option:checked").textContent()).trim();
+    const stop = page.locator("#prediction-stop");
+    await expect(stop.locator("option").first()).toHaveText("All stops on this route");
+    await stop.selectOption({index: 1});
+    const tag = page.locator(".slot-table .scope-tag").first();
+    await expect(tag).toContainText("every route that stops there, not only");
+    await expect(tag).toContainText(routeName);
+    await expect(page.locator(".slot-table").nth(1)).toContainText("From 6 PM");
+  });
+
+  test("shared helpers give one wording", async ({page}) => {
+    await open(page, "index");
+    const got = await page.evaluate(async () => {
+      const lib = await import("./lib.js");
+      return [lib.timeOfDayLabel("early"), lib.timeOfDayLabel("midday"), lib.timeOfDayLabel("evening"), lib.TOO_FEW,
+              lib.emptyNote("none", "None of the days chosen is a weekday.").textContent];
+    });
+    expect(got).toEqual(["Before 7 AM", "9 AM to 3 PM", "From 6 PM", "too few timed", "None of the days chosen is a weekday."]);
   });
 });

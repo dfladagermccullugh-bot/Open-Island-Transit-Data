@@ -101,7 +101,7 @@ does, so we can time their buses with our own method and rule.
 ```{ojs}
 //| echo: false
 //| output: false
-import {json, pct, count, longDate, emptyNote, guard, h, hourLabel, plural, band, bandIcon, routeTitle, plotLabel, lateness, MIN_OBSERVED} from "./lib.js"
+import {json, pct, count, longDate, emptyNote, guard, h, hourLabel, plural, band, bandIcon, routeTitle, plotLabel, lateness, MIN_OBSERVED, TOO_FEW} from "./lib.js"
 import {makeCharts, placeLabels} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -112,7 +112,7 @@ ranking = (rows, caption = "Every route, ranked by its share on time") => ch.tab
   caption,
   columns: [
     {key: "title", label: "Route", format: (v, r) => h("a", {href: `routes.html#${encodeURIComponent(r.short_name ? r.short_name.toLowerCase() : r.route_id)}`}, v)},
-    {key: "share", label: "On time", align: "right", format: (v, r) => h("span", {class: "rank-fig"}, bandIcon(r.band), v == null ? "too few" : pct(v)), sortValue: r => r.share ?? -1},
+    {key: "share", label: "On time", align: "right", format: (v, r) => h("span", {class: "rank-fig"}, bandIcon(r.band), v == null ? TOO_FEW : pct(v)), sortValue: r => r.share ?? -1},
     {key: "deviation_s_median", label: "Median delay", align: "right", format: v => lateness(v)},
     {key: "observed", label: "Timed", align: "right", format: count},
     {key: "early_share_of_observed", label: "Early", align: "right", format: v => pct(v)},

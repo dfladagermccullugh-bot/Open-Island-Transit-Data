@@ -8,6 +8,9 @@
 //   Alt + Down       open the list without moving
 //   Enter            go to the option the arrows are on, or the first match
 //   Escape           close the list; a second Escape clears the box
+// A click on the box, or the focus arriving in it, opens the list of routes.
+// When nothing matches, a short panel says so under the box, with links to
+// browse every route and every stop (DUE-63).
 // The markup is in index.qmd, so the box takes its place before the data
 // loads and the page does not shift; jumpBox only wires it up.
 
@@ -17,14 +20,25 @@ const fold = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ
   .replace(/[^a-z0-9]+/g, " ").trim();
 
 // How well an item matches the typed text: lower is better, null is no match.
+// A route's number or a stop's number typed in full matches best; a stop's
+// number matches from its first three digits. Words in any order match last
+// ("ferry clinton" finds Clinton Ferry Terminal; DUE-63).
 export function score(item, query) {
-  const q = fold(query).replace(/^route /, "");
+  const q = fold(query).replace(/^(route|stop) /, "");
   if (!q) return null;
   if (item.kind === "route" && fold(item.short) === q) return 0;
+  const code = fold(item.code);
+  if (code && code === q) return 0;
   const text = fold(item.text);
   if (text.startsWith(q)) return 1;
   if (` ${text}`.includes(` ${q}`)) return 2;
   if (text.includes(q)) return 3;
+  if (code && /^\d{3,}$/.test(q) && code.startsWith(q)) return 3;
+  // Every word in any order: in the name itself first, then anywhere.
+  const words = q.split(" ");
+  const has = t => words.length > 1 && words.every(w => ` ${t}`.includes(` ${w}`));
+  if (has(fold(item.label))) return 4;
+  if (has(text)) return 5;
   return null;
 }
 
@@ -48,12 +62,47 @@ export function jumpBox(root, items, {
   initial = all => all.filter(x => x.kind === "route").slice(0, MAX_SHOWN),
   kindName = item => (item.kind === "route" ? "Route" : "Stop"),
   none = "No route or stop matches.",
+  // Links shown under the box when nothing matches: [[text, href], ...].
+  browse = [],
+  // What an empty box lists, said to screen readers: (n) => "8 routes".
+  listed = n => `${n} ${n === 1 ? "route" : "routes"}`,
 } = {}) {
   const input = root.querySelector("[role=combobox]");
   const list = root.querySelector("[role=listbox]");
   const status = root.querySelector(".jump-status");
   let shown = [];
   let active = -1;
+  // The visible "nothing matches" panel (only when there are links to offer).
+  let empty = null;
+  if (browse.length) {
+    empty = document.createElement("div");
+    empty.className = "jump-empty";
+    empty.hidden = true;
+    // A press in the panel, on a link too, keeps the focus in the box, so the
+    // panel stays until the link opens (some browsers do not focus a link
+    // that is pressed). Tab still reaches the links.
+    empty.addEventListener("mousedown", e => e.preventDefault());
+    empty.addEventListener("focusout", e => { if (!root.contains(e.relatedTarget)) close(); });
+    list.after(empty);
+  }
+  const showEmpty = q => {
+    if (!empty) return;
+    if (q == null) { empty.hidden = true; return; }
+    const say = document.createElement("p");
+    say.textContent = `${none.replace(/\.$/, "")} “${q.trim()}”.`;
+    const links = document.createElement("p");
+    links.append("Browse ");
+    browse.forEach(([text, href], k) => {
+      const a = document.createElement("a");
+      a.href = href;
+      a.textContent = text;
+      if (k > 0) links.append(k === browse.length - 1 ? " or " : ", ");
+      links.append(a);
+    });
+    links.append(".");
+    empty.replaceChildren(say, links);
+    empty.hidden = false;
+  };
 
   const setActive = i => {
     active = i;
@@ -69,6 +118,7 @@ export function jumpBox(root, items, {
 
   const close = () => {
     list.hidden = true;
+    showEmpty(null);
     input.setAttribute("aria-expanded", "false");
     setActive(-1);
   };
@@ -99,17 +149,21 @@ export function jumpBox(root, items, {
       li.addEventListener("click", () => go(item.href));
       return li;
     }));
-    const empty = shown.length === 0;
-    list.hidden = empty;
-    input.setAttribute("aria-expanded", String(!empty));
+    const nothing = shown.length === 0;
+    list.hidden = nothing;
+    input.setAttribute("aria-expanded", String(!nothing));
     setActive(-1);
+    showEmpty(nothing && q.trim() ? q : null);
     if (status) {
-      status.textContent = !q.trim() ? "" : empty ? none :
-        `${shown.length} ${shown.length === 1 ? "match" : "matches"}. Use the arrow keys to pick one.`;
+      status.textContent = !q.trim() ? (nothing ? "" : `${listed(shown.length)}. Type to search, or use the arrow keys to pick one.`)
+        : nothing ? none : `${shown.length} ${shown.length === 1 ? "match" : "matches"}. Use the arrow keys to pick one.`;
     }
   };
 
   input.addEventListener("input", open);
+  // A click on the box, or the focus arriving, opens the list (DUE-63).
+  input.addEventListener("focus", () => { if (list.hidden) open(); });
+  input.addEventListener("click", () => { if (list.hidden) open(); });
   input.addEventListener("keydown", e => {
     const isOpen = !list.hidden;
     if (e.key === "ArrowDown") {
@@ -124,11 +178,11 @@ export function jumpBox(root, items, {
       const pick = active >= 0 ? shown[active] : input.value.trim() ? match(items, input.value, 1)[0] : null;
       if (pick) { e.preventDefault(); go(pick.href); }
     } else if (e.key === "Escape") {
-      if (isOpen) { e.preventDefault(); close(); }
+      if (isOpen || (empty && !empty.hidden)) { e.preventDefault(); close(); }
       else if (input.value) { e.preventDefault(); input.value = ""; if (status) status.textContent = ""; }
     }
   });
-  input.addEventListener("blur", close);
+  input.addEventListener("blur", e => { if (!root.contains(e.relatedTarget)) close(); });
   input.disabled = false;
   root.classList.add("ready");
   return {input, list, open, close};
@@ -146,7 +200,8 @@ export function jumpItems({routes = [], stops = [], routeTitle, routeSub, routeS
   const stopItems = stops.map(s => {
     const names = (s.routes ?? []).map(id => byId[id]?.short_name || longName(byId[id]?.long_name) || id);
     const sub = names.length ? `${names.length === 1 ? "Route" : "Routes"} ${names.join(", ")}` : "";
-    return {kind: "stop", label: s.name, sub, short: "", href: `stops.html#${encodeURIComponent(s.stop_id)}`, text: s.name};
+    return {kind: "stop", label: s.name, sub: `Stop ${s.stop_id}${sub ? ` · ${sub}` : ""}`, short: "", code: String(s.stop_id),
+      href: `stops.html#${encodeURIComponent(s.stop_id)}`, text: s.name};
   });
   return [...routeItems, ...stopItems];
 }

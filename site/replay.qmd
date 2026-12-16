@@ -47,6 +47,12 @@ STATES = [
   {key: "critical", short: "late", shape: "square", label: "Late at its last timed stop"},
   {key: "none", short: "not timed", shape: "ring", label: "Not timed yet on this trip, or not on a trip"},
 ]
+// Play's step at a speed (clock seconds a second): a whole number of
+// 20-second slider steps, at most 10 ticks a second.
+playStep = speed => {
+  const seconds = 20 * Math.max(1, Math.ceil(speed / 200));
+  return {seconds, ms: Math.round(1000 * seconds / speed)};
+}
 clockOf = s => {
   const hh = Math.floor(s / 3600) % 24, mm = Math.floor(s / 60) % 60;
   return `${(hh + 11) % 12 + 1}:${String(mm).padStart(2, "0")} ${hh < 12 ? "AM" : "PM"}`;
@@ -101,6 +107,26 @@ buses = {
     return {bus: b.bus, t, lat, lon, tripAt, runs};
   });
 }
+noBuses = () => {
+  const others = replayDays.filter(d => d !== day && !noService.has(d));
+  const before = others.filter(d => d < day).at(-1), after = others.find(d => d > day);
+  const target = before ?? after ?? null;
+  const say = noService.has(day)
+    ? `No buses ran on ${longDate(day)}. Island Transit runs no service that day.`
+    : `No bus positions were recorded on ${longDate(day)}.`;
+  const box = h("div", {class: "replay-none", role: "status"}, h("p", {}, h("strong", {}, say)));
+  if (target) {
+    const go = h("button", {type: "button", class: "btn btn-sm btn-outline-secondary"}, `Show ${longDate(target)}`);
+    go.addEventListener("click", () => {
+      const select = document.getElementById("day-pick");
+      if (!select) return;
+      select.value = target;
+      select.dispatchEvent(new Event("change", {bubbles: true}));
+    });
+    box.append(h("p", {}, go));
+  }
+  return box;
+}
 span = buses.length ? [Math.min(...buses.map(b => b.t[0])), Math.max(...buses.map(b => b.t.at(-1)))] : [0, 0]
 ```
 
@@ -108,6 +134,11 @@ span = buses.length ? [Math.min(...buses.map(b => b.t[0])), Math.max(...buses.ma
 ```{ojs}
 //| echo: false
 viewof clock = {
+  // A day with no bus positions (a holiday, or a day the feed was silent)
+  // says so, with a button to the nearest day that has them, in place of a
+  // slider stuck at midnight (DUE-58).
+  if (!raw) return Object.assign(h("span"), {value: null});
+  if (buses.length === 0) return Object.assign(noBuses(), {value: null});
   // Whole minutes at both ends, so every step of the slider is a clock time
   // ending in :00, :20 or :40. It starts at 8 AM, when most buses are out.
   const lo = Math.floor(span[0] / 60) * 60, hi = Math.ceil(span[1] / 60) * 60;
@@ -128,19 +159,29 @@ viewof clock = {
     input.setAttribute("aria-valuetext", clockOf(box.value));
     box.dispatchEvent(new Event("input", {bubbles: true}));
   };
-  input.addEventListener("input", () => set(+input.value));
   let timer = null;
   const stop = () => { clearInterval(timer); timer = null; play.textContent = "Play"; play.setAttribute("aria-pressed", "false"); };
+  // Moving the slider by hand pauses Play (DUE-58).
+  input.addEventListener("input", () => { if (timer) stop(); set(+input.value); });
+  // Play moves in whole steps of the slider (20 seconds), a few times a
+  // second: 20 s every third of a second at 1 minute a second, 40 s at 5
+  // minutes, 100 s at 15 minutes. A tab out of sight does not move the clock.
+  const start = () => {
+    const step = playStep(+speed.value);
+    timer = setInterval(() => {
+      if (document.hidden) return;
+      set(box.value + step.seconds);
+      if (box.value >= hi) stop();
+    }, step.ms);
+  };
   play.addEventListener("click", () => {
     if (timer) return stop();
     if (box.value >= hi) set(lo);
     play.textContent = "Pause";
     play.setAttribute("aria-pressed", "true");
-    timer = setInterval(() => {
-      set(box.value + +speed.value / 10);
-      if (box.value >= hi) stop();
-    }, 100);
+    start();
   });
+  speed.addEventListener("change", () => { if (timer) { clearInterval(timer); start(); } });
   if (lo === hi) { input.disabled = true; play.disabled = true; }
   invalidation.then(stop);
   return box;
@@ -159,10 +200,18 @@ mapView = {
   invalidation.then(() => view.destroy());
   return view;
 }
+// The trip's last timed stop at or before a time: the list is in time order
+// (scripts/site_views.py), so a binary search finds it.
+lastTimed = (timed, at) => {
+  let lo = 0, hi = timed.length - 1, found = null;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (timed[mid][0] <= at) { found = timed[mid]; lo = mid + 1; } else hi = mid - 1; }
+  return found;
+}
 // Where each bus was, what it was running and how its last timed stop went,
 // at the time on the slider. A bus not heard from in 5 minutes is not shown.
 now = {
   const out = [];
+  if (clock == null) return out;
   for (const b of buses) {
     let i = -1, lo = 0, hi = b.t.length - 1;
     while (lo <= hi) { const mid = (lo + hi) >> 1; if (b.t[mid] <= clock) { i = mid; lo = mid + 1; } else hi = mid - 1; }
@@ -176,7 +225,7 @@ now = {
     }
     const k = b.tripAt[i];
     const trip = tripList[k] ?? null;
-    const last = trip?.timed.filter(x => x[0] <= clock).at(-1) ?? null;
+    const last = lastTimed(trip?.timed ?? [], clock);
     const state = STATES[last ? last[2] : 3];
     out.push({bus: b.bus, lat, lon, trip, state, late: last ? last[1] * 6 : null, runs: b.runs});
   }
@@ -204,7 +253,7 @@ markers = {
   // at and tapped. The ring depends on the zoom, so it is redrawn with it.
   keep.fan = () => {
     const map = mapView?.map;
-    if (!map || !map._loaded) return;
+    if (!map || !map._loaded) return false;
     const shown = [...keep.values()].filter(m => mapView.buses.hasLayer(m) && m.home);
     const home = new Map(shown.map(m => [m, map.latLngToLayerPoint(m.home)]));
     const at = new Map();
@@ -239,6 +288,7 @@ markers = {
       if (!moved) break;
     }
     for (const m of shown) m.setLatLng(map.layerPointToLatLng(at.get(m)));
+    return true;
   };
   mapView?.map.on("load zoomend", keep.fan);
   invalidation.then(() => { mapView?.map.off("load zoomend", keep.fan); mapView?.buses.clearLayers(); });
@@ -267,8 +317,8 @@ markers = {
       m.on("add", () => m.getElement()?.setAttribute("aria-label", m.label));
       markers.set(b.bus, m);
     }
+    // Placed once, by the fan below (or at home before the map has loaded).
     m.home = L.latLng(b.lat, b.lon);
-    m.setLatLng(m.home);
     if (m.state !== b.state.key) {
       m.setIcon(L.divIcon({className: "bus-marker", html: bandIconHTML(b.state, 16), iconSize: [28, 28]}));
       m.state = b.state.key;
@@ -283,7 +333,7 @@ markers = {
     m.getElement()?.setAttribute("aria-label", m.label);
   }
   for (const [bus, m] of markers) if (!seen.has(bus)) mapView.buses.removeLayer(m);
-  markers.fan();
+  if (!markers.fan()) for (const m of markers.values()) if (m.home) m.setLatLng(m.home);
 }
 ```
 
@@ -294,25 +344,42 @@ h("div", {class: "band-legend"}, h("ul", {}, ...STATES.map(s => h("li", {}, band
 
 ```{ojs}
 //| echo: false
-guard(() => {
+// The list of buses is drawn once a day and filled in place as the clock
+// moves, so a sort, "Show all" and the keyboard focus stay put (DUE-58).
+busList = guard(() => {
   if (!raw) return emptyNote("unavailable", "This day's buses");
-  const count = k => now.filter(b => b.state.key === k).length;
-  const say = now.length === 0 ? `No bus was out at ${clockOf(clock)} on ${longDate(day)}.`
-    : `At ${clockOf(clock)} on ${longDate(day)}, we saw ${plural(now.length, "bus", "buses")}: ${count("good")} on time, ${count("warning")} early, ${count("critical")} late and ${count("none")} not timed yet or not on a trip.`;
-  return html`<p class="replay-summary">${say}</p>${now.length === 0 ? "" : ch.table(now.map(b => ({...b, route: b.trip ? routeName(b.trip.route_id) : "No trip"})), {
-    caption: `Buses at ${clockOf(clock)}`,
+  if (buses.length === 0) return html``;
+  const summary = h("p", {class: "replay-summary"});
+  const list = ch.table([], {
+    live: true,
+    caption: "Buses",
     columns: [
-      {key: "bus", label: "Bus"},
-      {key: "route", label: "Route"},
-      {key: "late", label: "Last timed stop", format: v => v == null ? "Not timed yet" : lateness(v).replace(/^o/, "O")},
+      {key: "bus", label: "Bus", align: "left"},
+      {key: "route", label: "Route", align: "left"},
+      {key: "late", label: "Last timed stop", align: "left", format: v => v == null ? "Not timed yet" : lateness(v).replace(/^o/, "O")},
       {key: "state", label: "Status", format: v => v.short[0].toUpperCase() + v.short.slice(1), sortValue: r => r.state.key},
       // Short route names in the order the bus ran them, a repeat in a row
       // shown once ("411W → 2 → 10 → 2").
       {key: "runs", label: "Routes that day", format: v => v.map(r => routeById[r.route] ? plotLabel(routeById[r.route]) : String(r.route ?? ""))
-        .filter((x, i, xs) => x && x !== xs[i - 1]).join(" → ") || "–"},
+        .filter((x, i, xs) => x && x !== xs[i - 1]).join(" → ") || "–", sortValue: r => r.runs.length},
     ],
-  })}`;
+  });
+  const box = h("div", {class: "replay-list"}, summary, list);
+  box.show = (buses, at) => {
+    const n = k => buses.filter(b => b.state.key === k).length;
+    summary.textContent = buses.length === 0 ? `No bus was out at ${clockOf(at)} on ${longDate(day)}.`
+      : `At ${clockOf(at)} on ${longDate(day)}, we saw ${plural(buses.length, "bus", "buses")}: ${n("good")} on time, ${n("warning")} early, ${n("critical")} late and ${n("none")} not timed yet or not on a trip.`;
+    list.hidden = buses.length === 0;
+    list.update(buses.map(b => ({...b, route: b.trip ? routeName(b.trip.route_id) : "No trip"})), {caption: `Buses at ${clockOf(at)}`});
+  };
+  return box;
 }, "The list of buses")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+busList?.show?.(now, clock)
 ```
 
 Bus positions come from the live feed every 20 seconds, with GPS glitches

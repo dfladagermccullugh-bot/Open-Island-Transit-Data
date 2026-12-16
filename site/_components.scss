@@ -900,3 +900,52 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 .cite-box { background: var(--panel); border-left: 4px solid var(--rule);
   padding: .75rem 1rem; margin: 1rem 0; border-radius: 4px; }
 .cite-box p:last-child { margin-bottom: 0; }
+
+// Trends (DUE-57): the buttons and the three figures they drive sit in one
+// bounded panel, and each view says which days it covers in a short tag.
+.trend-summary { border: 1px solid var(--control-border); border-radius: var(--radius-lg); background: var(--card);
+  padding: var(--sp-3) var(--sp-4) var(--sp-4); margin: var(--sp-3) 0 var(--sp-5); }
+.trend-summary .summary-title { display: block; font-weight: 700; margin: 0; }
+.trend-summary .scope-caption { display: block; margin: var(--sp-1) 0 0; }
+.trend-summary .slot-trend-cards { margin-bottom: 0; }
+// One row for each group of buttons, so the space held for them before they
+// are drawn is the space they take.
+@media (min-width: 641px) {
+  .trend-summary .slot-trend-chips { flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
+  // Each row is its own cell and arrives on its own: hold each row.
+  .trend-summary .slot-trend-chips:not(:has(button)) { min-height: 0; }
+  .trend-summary .slot-trend-chips > .cell:not(:has(button)) { min-height: 2.4rem; }
+}
+.scope-tag { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-1); margin: 0 0 var(--sp-2);
+  padding: 2px var(--sp-2); border-radius: var(--radius-sm); background: var(--panel-accent); font-size: var(--fs-sm); color: var(--text-primary); }
+.scope-tag .scope-label { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: var(--fs-xs); color: var(--text-secondary); }
+.scope-tag .scope-follow { color: var(--text-secondary); }
+
+// Stops (DUE-55): route chips above the chart, dots that open their trip,
+// and trip numbers that work as buttons in the table of departures.
+.route-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); margin: 0 0 var(--sp-3); }
+.route-chips .chips { padding: 0; }
+.route-chips .chips-label { font-weight: 600; font-size: var(--fs-sm); color: var(--text-secondary); }
+.follow-dots { cursor: pointer; }
+.follow-trip { font: inherit; color: var(--link); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.follow-trip:hover { text-decoration-thickness: 2px; }
+
+// Replay (DUE-58): a day without bus positions says so in place of the slider.
+.replay-none { border: 1px solid var(--control-border); border-left: 4px solid var(--status-none); border-radius: var(--radius-sm);
+  background: var(--card); padding: var(--sp-3) var(--sp-4); margin: var(--sp-3) 0; }
+.replay-none p { margin: 0; }
+.replay-none p + p { margin-top: var(--sp-2); }
+
+// Explore (DUE-59): the query folded under Run.
+.explore-query { margin: var(--sp-3) 0; }
+.explore-query > summary { cursor: pointer; font-weight: 600; color: var(--link); }
+.explore-query[open] > summary { margin-bottom: var(--sp-2); }
+.explore-go { margin: var(--sp-3) 0 var(--sp-1); }
+
+// The jump box's "nothing matches" panel (DUE-63), placed like its list.
+.jump .jump-empty { position: absolute; z-index: 1100; left: 0; right: 0; top: calc(100% + 2px); padding: var(--sp-2) var(--sp-3);
+  background: var(--card); border: 1px solid var(--control-border); border-radius: var(--radius-md); box-shadow: var(--shadow-md); }
+.jump .jump-empty[hidden] { display: none; }
+.jump .jump-empty p { margin: 0; }
+.jump .jump-empty p + p { margin-top: var(--sp-1); font-size: var(--fs-sm); }
+.jump .jump-help.load-failed { color: var(--text-primary); }

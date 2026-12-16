@@ -21,7 +21,7 @@ each minute from 1 to 60 minutes before the bus left.
 ```{ojs}
 //| echo: false
 //| output: false
-import {json, count, unit, longDate, clock12, emptyNote, guard, stats, h, routeTitle, routeOrder} from "./lib.js"
+import {json, count, unit, longDate, clock12, emptyNote, guard, stats, h, routeTitle, routeOrder, scopeTag, timeOfDayLabel} from "./lib.js"
 import {makeCharts} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -198,26 +198,34 @@ viewof stopId = {
 //| echo: false
 guard(() => {
   if (!ready) return noData();
-  let rowsOf, what;
+  let rowsOf, what, scope;
   if (stopId != null) {
     const s = summary.by_stop?.[stopId];
     rowsOf = name => cell(s?.by_band?.[name]);
     what = `${s?.name ?? stopId}, all routes`;
+    // The stop's figures pool every route that stops there; with a route
+    // picked, say so, since the table is not that route alone (DUE-20).
+    scope = routeId != null
+      ? `${s?.name ?? stopId}, every route that stops there, not only ${routeName(summary.by_route?.[routeId] ?? {short_name: routeId})}`
+      : `${s?.name ?? stopId}, every route that stops there`;
   } else if (routeId != null) {
     const r = summary.by_route?.[routeId];
     rowsOf = name => cell(r?.by_band?.[name]);
     what = routeName(r);
+    scope = `${what}, every stop`;
   } else {
     rowsOf = name => summary.by_band?.[name] ?? cell(null);
     what = "All routes";
+    scope = "Every route and stop";
   }
   const rows = BANDS.map(({name}) => {
     const c = rowsOf(name);
     return {band: bandLabel(name), n: c.n, within: share("within_1min", c), late: share("predicted_late_over_1min", c),
             beats: share("beats_timetable", c), ties: share("ties_timetable", c)};
   });
-  const fmt = v => v == null ? "too few" : pct(v);
-  return ch.table(rows, {
+  const fmt = v => v == null ? "too few predictions" : pct(v);
+  const days = summary.window?.days;
+  return html`${scopeTag(`${scope}${days ? ` · the last ${count(days)} service days` : ""}`)}${ch.table(rows, {
     caption: `Predictions by minutes ahead: ${what}`, wide: true,
     columns: [
       {key: "band", label: "Minutes ahead", sortable: false},
@@ -227,7 +235,7 @@ guard(() => {
       {key: "beats", label: "Closer than timetable", align: "right", format: fmt},
       {key: "ties", label: "Same as timetable", align: "right", format: fmt},
     ],
-  });
+  })}`;
 }, "The table for the chosen route or stop")
 ```
 :::
@@ -241,8 +249,8 @@ Figures for predictions made 3 to 5 minutes before the bus left.
 //| echo: false
 guard(() => {
   if (!ready) return noData();
-  const HOURS = [["early", "Before 7 AM"], ["morning", "7 to 9 AM"], ["midday", "9 AM to 3 PM"],
-                 ["afternoon", "3 to 6 PM"], ["evening", "After 6 PM"]];
+  // The same hours, in the same words, as the home page's times of day.
+  const HOURS = ["early", "morning", "midday", "afternoon", "evening"].map(k => [k, timeOfDayLabel(k)]);
   const rows = HOURS.filter(([k]) => summary.by_hour?.[k]).map(([k, label]) => {
     const c = cell(summary.by_hour[k][FOCUS]);
     return {when: label, n: c.n, within: share("within_1min", c), late: share("predicted_late_over_1min", c), beats: share("beats_timetable", c)};
@@ -252,7 +260,7 @@ guard(() => {
     if (c) rows.push({when: label, n: c.n, within: share("within_1min", c), late: share("predicted_late_over_1min", c), beats: share("beats_timetable", c)});
   }
   if (rows.length === 0) return noData();
-  const fmt = v => v == null ? "too few" : pct(v);
+  const fmt = v => v == null ? "too few predictions" : pct(v);
   return ch.table(rows, {
     caption: "Predictions 3 to 5 minutes ahead, by time of day and day type", wide: true,
     columns: [
