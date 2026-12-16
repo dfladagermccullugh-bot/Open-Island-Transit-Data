@@ -6,8 +6,10 @@ The work is split into phases P0 to P10. This file records what is built and
 how to check it. The plan, the design review matrix and the review notes are
 in the project's private handoff.
 
-**State on December 16, 2026:** P0 and P1 are built on the working branch.
-They are not pushed, merged or deployed. They wait for an independent review.
+**State on December 16, 2026:** P0 is accepted. P1 is built on the working
+branch and was corrected after an independent review found five defects (R1
+to R5 below). It is not pushed, merged or deployed, and it waits for a second
+independent review.
 
 ## P1: the 3D view of the Replay page
 
@@ -38,6 +40,12 @@ day, as before. A change of view (story, fleet, evidence) is one step of the
 browser's Back button. A change of time replaces the address and makes no
 step.
 
+A day named after `#` is taken as asked. When the replay does not have that
+day, the view shows no buses under that day's name and says why. The address
+keeps the day, the time and the bus that were asked for, so a reload, Back,
+Forward and a shared link all show the same thing. Another day comes only
+when the reader asks for it. An address with no day gets the page's own day.
+
 One line of `site/replay.qmd` switches the view off: `window.OITD_ATLAS =
 false`. The page is then the page of before, and the two addresses above are
 ignored.
@@ -64,6 +72,23 @@ ignored.
   holds the story's day, the story still opens (it reads only its own file),
   the fleet of that day is said to be unavailable, and the newest day is
   offered under its own date.
+- **The exact second crosses between the two views.** A stop's result can
+  turn on one second (bus 127 is on time at 9:39:44 and late at 9:39:45). The
+  3D view hands the 2D page its time to the second, and the 2D page hands it
+  back. The 2D clock holds any whole second; a drag, an arrow key and Play
+  move it in steps of 20 seconds, and Page Up and Page Down move 5 minutes.
+- **"The same day and time" is said only when it is true.** When the view
+  closes or fails (no WebGL 2, a lost graphics context, a download that does
+  not arrive), the line under the button names the day and time the view had
+  and the day and time the page shows. It says they are the same only after
+  the page is in fact at that day and second.
+- **Only the latest request is shown.** A change of story or day takes a
+  ticket. Its file is read into a value of its own and is shown only if no
+  later change, and no closing, came in between. A late answer, or a late
+  failure, changes nothing.
+- **A failed download is asked for again.** The stylesheet, the view's code,
+  the drawing library and the terrain are each requested again on the next
+  try, with no page reload. A failure puts the address and the focus back.
 
 ### The story file
 
@@ -134,6 +159,18 @@ them:
 | A real evidence path | `atlas.spec.mjs` "trip evidence opens at each named place", "trip evidence: the nearby trips, Back, and an address that opens it", "from the Replay page on a phone or a desk" |
 | Test 3D explicitly | `behavior.spec.mjs` "replay loads at most 450 KB of JavaScript" (unchanged); `atlas.spec.mjs` "nothing of it loads until a reader asks", "the first opening: what it loads, by kind", "on and off four times", "a lost graphics context", "a browser without WebGL" |
 
+Findings of the independent review of P1 (handoff section 09), and the tests
+in `atlas.spec.mjs` that hold each one:
+
+| Finding | Tests |
+|---|---|
+| R1. Switching views reversed the result (the time was rounded to 20 seconds) | "R1: the exact second goes from 3D to 2D and back": one second before Arnold Road (34784), at Arnold Road (34785), at Coupeville (33769), at the arrival at Harbor Station (35627); and "the 2D clock holds any second" |
+| R2. A lost context could name the wrong day as "the same moment" | "R2: when the view fails, the page says which day and time it shows" (lost context, no WebGL twice, the view's code not arriving); "a lost graphics context" |
+| R3. An expired link could follow another day's bus | "R3: an address with a day that has left the replay keeps that day" (four tests: reload, Back, Forward, a second tab, the explicit step to another day, the 2D page's own notice) |
+| R4. A slow request undid a later choice | "R4: only the latest request is shown" (a late answer, a late failure, a change to the story, a closed view, a failed latest request with Try again). The tests wait on `atlas.idle()`, not on a fixed time |
+| R5. A retry never asked for the stylesheet again | "R5: after a failed download, the next try asks the server again" (the stylesheet, the view's code, the drawing library, the roads and scenery file, the terrain picture) |
+| "Estimated from GPS" beside the time | "the estimate is named beside the time" |
+
 ### What the first opening loads
 
 Measured by the test "the first opening: what it loads, by kind" (text as a
@@ -141,16 +178,26 @@ server sends it with gzip; pictures and typefaces as they are):
 
 | Kind | Size | Limit in the test |
 |---|---:|---:|
-| JavaScript (the view 35 KB, three.js 135 KB) | 170 KB | 200 KB |
+| JavaScript (the view 38 KB, three.js 135 KB) | 173 KB | 200 KB |
 | Styles | 7 KB | 12 KB |
 | Terrain (picture 1,699 KB, height field 880 KB, roads and scenery 471 KB) | 3,051 KB | 3,200 KB |
 | Typefaces (five files) | 70 KB | 150 KB |
 | Data (one replay day, kept test data) | 170 KB | 400 KB |
-| **All** | **3,467 KB** | |
+| The page's own icon (full Chrome only, see below) | 0 to 1 KB | 4 KB, 2 requests |
+| **All** | **3,471 KB** | |
 
 Before the view is opened, the Replay page loads none of this. The replay day
 is asked for a second time when the fleet opens; a browser's cache answers it
 on the published site.
+
+The full Chrome build asks for the page's icon (`favicon.svg`) again after an
+address change made with the History API when the server does not let the
+icon be kept. The test server sends `no-store`, so each change is a request
+there; the headless shell that the tests use by default never asks for
+icons. The view writes its address twice when it opens (the button's step,
+then its own address), and the test counts icon requests as their own kind
+(`PW_CHROMIUM=<full Chrome> npx playwright test atlas.spec.mjs -g "first
+opening"` shows them). Anything else the opening asks for fails the test.
 
 The Replay page itself loads 448 KB of JavaScript against its limit of 450 KB.
 Of that, `replay-clock.js` is 2 KB as sent; the code it replaced was inline in
@@ -162,9 +209,16 @@ either page needs room made first.
 - The published position rule (120 seconds in the same trip, held 300 seconds)
   in place of the prototype's rule (60 seconds, no trip check).
 - Results from the published records, not from rounded minutes.
-- The replay clock follows real time: "60×" is 60 seconds of the day each
-  second at any frame rate. The prototype's clock slows when a frame takes
-  more than 0.09 seconds.
+- The replay clock follows real time: at "60×" each frame adds 60 times the
+  real time since the frame before it. One frame never adds more than 1
+  second of real time, so a stall longer than that (a tab out of sight, a
+  blocked browser) is not played back as a jump. The clock keeps its labeled
+  rate down to one frame a second and runs slow below that. The prototype's
+  cap is 0.09 seconds, so its clock slows below about 11 frames a second.
+- "Estimated from GPS" stands beside every estimated time, in the open panel
+  and in the folded phone panel. The full sentence ("Times are estimates from
+  GPS reports. The map shows when the delay changed, not why.") is on the map
+  where there is room and opens under the label everywhere.
 - Six measured chapters and the three named places of the design frames
   (Clinton, Coupeville, Oak Harbor), with pale nearby trips on the chart.
 - During a story the other buses are pale and have no tag, so the story's bus
@@ -179,7 +233,7 @@ either page needs room made first.
   not start the clock on its own.
 - On a phone: "Frame the whole route" and "Full screen" leave the tool column
   (the camera buttons do the first; a phone browser has no second), and on a
-  short screen the folded panel is one line.
+  short screen the folded panel is two short lines.
 - Tags over the map are at least 24 px, not 44 px, on a phone. Each does what
   a full-size control also does (Follow bus, the bus list, the stop list).
 
@@ -198,5 +252,9 @@ either page needs room made first.
 - Speed on a graphics card and on a physical phone. Every run so far used
   software WebGL in a headless browser.
 - Safari and Firefox. The test browser is Chromium.
-- The CI time limit for the site tests (raised from 15 to 25 minutes) has not
-  run on GitHub, because the branch is not pushed.
+- The new tests have not run on GitHub, because the branch is not pushed. The
+  site test jobs take 3.1 to 4.4 minutes there (three runs of December 16,
+  2026, four workers). The 3D tests take about 3.5 minutes for each project
+  here with two workers, so the 15-minute limit of the job is kept.
+- A stall of the browser longer than 1 second while the replay plays (the
+  clock's cap) is covered by the code's rule, not by a test.
