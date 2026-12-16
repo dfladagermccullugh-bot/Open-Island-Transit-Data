@@ -253,6 +253,12 @@ Domain: since 2026-11-27 the site is at `https://islandtransitdata.org/` (Porkbu
 - **Kept:** four rules, measured over three builds (`docs/decisions.md`, December 15, 2026). Fixed: November 27 (6743), December 12 (6744), November 30 (7920). **Known limits:** November 25 route 6737 trip 1155002 keeps its side-trip time at timepoint 36 (27 minutes early): the side trip runs 2 km forward along the loop's last road, which no short lookahead tells from a real run. December 11 route 6744 trip 1155287 loses stop 19 (the bus drove backward to it, waited 8 minutes, then drove the tail): a strict expected failure in `tests/test_loop_restarts.py`.
 - Scripts used (scratch, not kept): a tracer that runs the day's real inputs through `infer_day` and prints every report with its projections and what `track` kept, and a path summary (runs of reports by nearest trip stop, with the trip id they carried).
 
+## Loop findings, part 4, 2026-12-16 (`events/0.17.0`, DUE-78)
+
+- **Case 1, fixed:** November 25, route 6737, trip 1155002. Traced report by report (a capture of the trip's real `_trip_events` inputs from the day's replay): at 13:48:31 PST the bus at 1.8 km turned south down the loop's last road, turned at 13:51, and two reports heading north re-anchored tracking at 50.8 km of 54.7 km (13:52:47 and 13:53:11). At 13:56:12 the bus was back at 1.8 km and drove the loop in order to 21 km (14:14), then left the shape at an on-request loop. A check that the bus drove half the skipped stretch afterwards missed it (39%); a quarter catches it. The real positions are a test fixture (`tests/fixtures/loop-side-trip-2026-11-25.json.gz`, `tests/test_loop_restarts.py`, R4).
+- **Measured:** two replays of all 25 service days from raw; this trip is the only one that changed (`docs/decisions.md`, December 16, 2026).
+- **Case 2, left:** December 11, route 6744, trip 1155287 still loses stop 19. Listed on the Limits page as a known limit.
+
 ## Reproduce gate refusal, 2026-12-14
 
 - **What happened:** the Sunday Reproduce run (49212657578) rebuilt November 20 and two other days, all identical, and wrote a new `checks/reproduce.json`. Its light gate then refused: I8, "error budget processing rebuilt_on does not follow its source".

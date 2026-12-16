@@ -308,3 +308,60 @@ def test_a_bus_that_shifts_once_in_a_lot_on_the_road_a_loop_returns_by_is_not_at
     tr = track(s, out + run, T0)
     assert [d for t, d in zip(tr.times, tr.dists, strict=True) if 900 <= t - T0 < 1040] == []
     assert tr.dists[-1] < 1000
+
+
+# R4 (events/0.17.0, DUE-78) ----------------------------------------------------
+
+
+def _side_trip_case():
+    import gzip
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).parent / "fixtures" / "loop-side-trip-2026-11-25.json.gz"
+    with gzip.open(path, "rt") as fh:
+        case = json.loads(fh.read())
+    lats, lons = zip(*case["shape"], strict=True)
+    reports = [tuple(r) for r in case["reports"]]
+    return Shape.from_latlon(list(lats), list(lons)), reports, case
+
+
+def test_a_side_trip_down_a_loops_last_road_is_not_a_skip_of_the_loop():
+    """Route 6737, November 25, trip 1155002, from the raw positions: 1.8 km
+    out, the bus went down the loop's last road and back. Driving back up
+    that road, it was re-anchored at 50.8 km of the 54.7 km loop, and stop 36
+    got a time 27 minutes early. Then it rejoined the route at 1.8 km and
+    drove 19 km of the loop in order. That skip was false: the trip is
+    tracked from where the bus rejoined."""
+    from pipeline.events.infer import _track
+
+    s, reports, case = _side_trip_case()
+    args = (s, reports, case["scheduled_start"], case["last_arrival_m"])
+    before = _track(*args)  # events/0.16.0: the false skip
+    assert [(round(a, -2), round(b, -2)) for a, b in before.skips] == [(1800, 50800)]
+    tr = track(*args, scheduled_end=case["scheduled_end"])
+    assert all(b - a < 0.5 * s.length for a, b in tr.skips)
+    # The bus was at 6.1 km (stop 7) at about 14:01 PST, 16 minutes after the trip began.
+    at_stop_7 = next(t for t, d in zip(tr.times, tr.dists, strict=True) if d >= 6097)
+    assert 15 * 60 < at_stop_7 - case["scheduled_start"] < 17 * 60
+    # Stop 36, 52.4 km along, is reached only at the end of the run, not during the side trip.
+    at_stop_36 = next(t for t, d in zip(tr.times, tr.dists, strict=True) if d >= 52418)
+    assert at_stop_36 > case["scheduled_start"] + 40 * 60
+
+
+def test_without_its_scheduled_end_track_keeps_the_old_rule():
+    s, reports, case = _side_trip_case()
+    tr = track(s, reports, case["scheduled_start"], case["last_arrival_m"])
+    assert len(tr.skips) == 1
+
+
+def test_a_real_skip_past_half_a_loop_is_kept():
+    """A bus that leaves out most of a loop (a short-turn) and reaches its
+    end keeps the skip: it never drives the stretch it left out."""
+    s = rectangle(4000, 2000)  # 12 km
+    out = [at(20 * i, 200 * i, 0) for i in range(6)]  # 1,000 m east
+    # Straight to the loop's last road, then south to the end: reports on it re-anchor.
+    out += [at(140 + 20 * i, 0, 1600 - 200 * i, bearing=SOUTH) for i in range(9)]
+    out += [at(340 + 20 * i, 0, 0, speed=0.0) for i in range(5)]
+    tr = track(s, out, T0, scheduled_end=T0 + 3600)
+    assert len(tr.skips) == 1 and tr.skips[0][1] - tr.skips[0][0] > 0.5 * s.length

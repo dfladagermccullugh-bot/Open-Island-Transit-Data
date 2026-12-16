@@ -289,6 +289,9 @@ export const SCENARIOS = {
     ? JSON.stringify({first_day: null, last_day: null, days: [], alerts: []}) : text),
   // The prediction scores: a site built before the stage existed (no file),
   // and one built before its first day (the empty shape site_data.py writes).
+  // DUE-60: the server fails on the day files; a missing file is a 404.
+  "server-error": (rel, text) => (rel === "ontime/daily.csv" || rel === "quality/daily.csv" ? FAIL : text),
+  "no-headline": (rel, text) => (rel === "ontime/headline.json" ? null : text),
   "before-predictions": (rel, text) => (rel === "predictions/summary.json" ? null : text),
   "no-predictions-yet": (rel, text) => (rel === "predictions/summary.json"
     ? JSON.stringify({...JSON.parse(text), window: {...JSON.parse(text).window, days: 0, first: null, last: null},
@@ -305,6 +308,9 @@ export const SCENARIOS = {
 };
 
 // Stand between the page and its data. Call before opening the page.
+// What a scenario returns for a file the server fails to send (HTTP 503).
+export const FAIL = Symbol("fail");
+
 export async function useScenario(page, name) {
   const change = SCENARIOS[name];
   if (!change) throw new Error(`no scenario named ${name}`);
@@ -313,6 +319,7 @@ export async function useScenario(page, name) {
     const rel = decodeURIComponent(url.pathname.split("/data/")[1] ?? "");
     const file = path.join(dataDir, rel);
     const text = fs.existsSync(file) ? change(rel, fs.readFileSync(file, "utf8")) : null;
+    if (text === FAIL) return route.fulfill({status: 503, body: "unavailable", contentType: "text/plain"});
     if (text == null) return route.fulfill({status: 404, body: "not found", contentType: "text/plain"});
     return route.fulfill({body: text, contentType: rel.endsWith(".csv") ? "text/csv" : "application/json"});
   });

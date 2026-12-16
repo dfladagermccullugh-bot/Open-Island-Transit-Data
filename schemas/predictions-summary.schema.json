@@ -27,7 +27,8 @@
     "service_days",
     "days",
     "first",
-    "last"
+    "last",
+    "days_without_service"
    ],
    "properties": {
     "service_days": {
@@ -60,14 +61,31 @@
      "name",
      "from_min",
      "to_min"
-    ]
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "from_min": {
+      "type": "integer"
+     },
+     "to_min": {
+      "type": "integer"
+     }
+    }
    }
   },
   "counts": {
-   "type": "array",
-   "items": {
-    "type": "string"
-   }
+   "const": [
+    "slots",
+    "n",
+    "other_day",
+    "within_1min",
+    "predicted_late_over_1min",
+    "bus_early_too",
+    "beats_timetable",
+    "ties_timetable"
+   ]
   },
   "by_band": {
    "type": "object",
@@ -76,13 +94,62 @@
    }
   },
   "by_route": {
-   "type": "object"
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "by_band"
+    ],
+    "properties": {
+     "short_name": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "long_name": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "by_band": {
+      "$ref": "#/$defs/bands_of_counts"
+     }
+    }
+   }
   },
   "by_stop": {
-   "type": "object"
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "by_band"
+    ],
+    "properties": {
+     "name": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "route_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "by_band": {
+      "$ref": "#/$defs/bands_of_counts"
+     }
+    }
+   }
   },
   "by_hour": {
-   "type": "object"
+   "type": "object",
+   "additionalProperties": {
+    "$ref": "#/$defs/bands_of_counts"
+   }
   },
   "by_day_type": {
    "type": "object"
@@ -92,11 +159,15 @@
    "items": {
     "type": "object",
     "required": [
-     "service_date"
+     "service_date",
+     "by_band"
     ],
     "properties": {
      "service_date": {
       "$ref": "#/$defs/date"
+     },
+     "by_band": {
+      "type": "object"
      }
     }
    }
@@ -117,8 +188,20 @@
     },
     "phantom_share": {
      "$ref": "#/$defs/share"
+    },
+    "predicted_not_in_schedule": {
+     "$ref": "#/$defs/count"
+    },
+    "by_day": {
+     "type": "array"
+    },
+    "recent": {
+     "type": "array"
     }
    }
+  },
+  "definition": {
+   "type": "object"
   }
  },
  "$defs": {
@@ -158,25 +241,36 @@
     },
     "high": {
      "$ref": "#/$defs/share"
-    }
-   }
-  },
-  "shares": {
-   "type": "object",
-   "patternProperties": {
-    "(_share|_share_of_observed)$": {
-     "$ref": "#/$defs/share"
     },
-    "_interval95$": {
-     "$ref": "#/$defs/interval"
+    "blocks": {
+     "$ref": "#/$defs/count"
+    },
+    "stratified": {
+     "type": "boolean"
+    },
+    "blocks_by_stratum": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/count"
+     }
     }
    }
   },
   "band": {
    "type": "object",
    "required": [
+    "slots",
     "n",
-    "slots"
+    "other_day",
+    "within_1min",
+    "predicted_late_over_1min",
+    "bus_early_too",
+    "beats_timetable",
+    "ties_timetable",
+    "available_share",
+    "median_s",
+    "p10_s",
+    "p90_s"
    ],
    "patternProperties": {
     "(_share)$": {
@@ -215,6 +309,64 @@
     },
     "ties_timetable": {
      "$ref": "#/$defs/count"
+    },
+    "median_s": {
+     "$ref": "#/$defs/seconds_or_null"
+    },
+    "p10_s": {
+     "$ref": "#/$defs/seconds_or_null"
+    },
+    "p90_s": {
+     "$ref": "#/$defs/seconds_or_null"
+    },
+    "median_interval95": {
+     "if": {
+      "type": "null"
+     },
+     "else": {
+      "$ref": "#/$defs/interval_s"
+     }
+    }
+   }
+  },
+  "seconds_or_null": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "count_list": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/count"
+   },
+   "minItems": 8,
+   "maxItems": 8
+  },
+  "bands_of_counts": {
+   "type": "object",
+   "additionalProperties": {
+    "$ref": "#/$defs/count_list"
+   }
+  },
+  "interval_s": {
+   "type": "object",
+   "required": [
+    "low",
+    "high"
+   ],
+   "properties": {
+    "low": {
+     "$ref": "#/$defs/seconds_or_null"
+    },
+    "high": {
+     "$ref": "#/$defs/seconds_or_null"
+    },
+    "blocks": {
+     "$ref": "#/$defs/count"
+    },
+    "stratified": {
+     "type": "boolean"
     }
    }
   }

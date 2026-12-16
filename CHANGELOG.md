@@ -12,6 +12,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The data have their own version: the last archived day, as in
 `datapackage.json` (`2026.12.12`).
 
+## 2026-12-16
+
+### Fixed
+
+- `events/0.17.0`: A side trip down a loop's last road is not a skip of the loop. When, after a skip past half a loop, the bus drives at least a quarter of the skipped stretch in order before the trip's scheduled end, the skip is dropped and the trip is tracked again. Over the 25 service days through December 14, 2026, one trip changed (route 6737, November 25): a departure timed 26.6 minutes early is now untimed, and four timepoints are newly timed late. Timed departures 50,222 → 50,225 of 54,008 scheduled; on-time share of timed 74.80% → 74.80%; early 479 → 478; loop trips that lost their run 11 → 10.
+
+### Changed
+
+- `compare/0.3.1`: Each peer's `measured` reads as a phrase ("departures at published timepoints"), with its parts in `measured_moment` and `measured_where`. No figure changed.
+- `views/0.2.2`: In the Explore table, `minutes_late` never contradicts `result`: a late departure that would round to 5.00 shows 5.01, and an early one that would round to -1.00 shows -1.01 (26 of 50,226 timed departures). No figure changed.
+
 ## 2026-12-15
 
 ### Fixed

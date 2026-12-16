@@ -28,7 +28,7 @@ The smaller files live on the `data` branch of the repository:
   timetables.
 - `quality/` holds the daily feed-quality figures.
 - `ontime/` holds the daily on-time summaries.
-- `predictions/` holds the scores of the feed's arrival predictions.
+- `predictions/` holds the scores of the feed's predicted departures (arrivals at a trip's last stop).
 - `maps/` holds the route lines that the site draws.
 - `reports/` holds one report for each complete month.
 
@@ -74,8 +74,9 @@ data passed:
 | Field | Meaning |
 |---|---|
 | `passed` | Always true on `data` |
-| `mode` | `full` |
-| `rules`, `rules_count` | The rules checked, and how many |
+| `gate_version` | The version of the gate's code |
+| `mode` | `full`, or `light` in `gate-light.json` |
+| `rules`, `rules_count` | The rules checked (I1 to I14, and any outside check, such as `frictionless`), and how many |
 | `problems` | Empty on `data` |
 | `notes` | Findings that did not stop publication |
 | `latest_service_date` | The latest service day checked |
@@ -83,7 +84,7 @@ data passed:
 | `ran_at`, `workflow`, `run_url` | When the gate ran, the workflow that ran it, and the run's address |
 
 `checks/gate-light.json` is the same report for the light gate (rules I1 to
-I8 and I13). The comparison and validator jobs run it when they add files
+I8, I13 and I14). The comparison and validator jobs run it when they add files
 during the day. On `data-staging`, either file can also hold a failed run,
 with its problems listed.
 
@@ -539,7 +540,8 @@ The statuses of `arrival_status` and `departure_status`:
   within 100 meters of the stop's place on the shape. So the time is
   dropped.
 - `on_request`: a timepoint whose printed time the guide marks `*` (served
-  on request), and that the bus never came within 100 meters of. Nobody
+  on request), that tracking marked `skipped` or `not_near`, and that the
+  bus never came within 100 meters of. Nobody
   asked for it, so it is not a scheduled departure
   (`pipeline/events/onrequest.py`).
 
@@ -666,6 +668,10 @@ Schema history of the stop events and trip tracks:
   a loop no skip or step past half of it, or step of more than 1 km after
   the bus left its path, stands unless the bus's next positions follow it.
   No column changed.
+- `events/0.17.0`: on a loop, a skip past half of it is dropped when the
+  bus then drove at least a quarter of the skipped stretch in order before
+  the trip's scheduled end, and the trip is tracked again. No column
+  changed.
 
 ## `ontime/`
 
@@ -679,7 +685,9 @@ an event as late just because it is untimed. Events scheduled before
 collection began are excluded.
 
 Shares in the `ontime/` files are rounded to four decimal places. Shares in
-the `quality/` files and the monthly reports are rounded to six. Every
+the `quality/` files and the monthly reports are rounded to six, except
+those in `quality/roads*` and `timepoints.resolved_share` (four). Shares in
+`predictions/` are rounded to four. Every
 share is a fraction from 0 to 1, not a percentage. Every median is the
 middle value, or the average of the two middle values when the count is
 even.
@@ -732,7 +740,9 @@ bands of the scheduled time, in Pacific time, are `early` (before 7 AM),
 agreement share as `feed_agreement_share`. `validation` also counts travel
 times between stops that run backwards or go faster than 35 meters per
 second (126 km/h, about 78 mph), and lists the fastest. Each of those gives
-its distance in `meters`. It has two more parts:
+its distance in `meters`. Segments across a stretch that the bus left out
+(`skipped`, `not_near` or `on_request`) are counted in
+`across_skipped_stretch`, not measured for speed. It has two more parts:
 
 - `trip_offsets`: for each route, how many measured trips ran a steady few
   minutes off the schedule (spread under 60 seconds, median beyond 4
@@ -766,6 +776,8 @@ Schema history:
 - `validate/0.2.0` (November 22, 2026): distances named `meters`. Files
   written before named them `metres`.
 - `validate/0.3.0`: `trip_offsets` and `flagged_routes`.
+- `validate/0.4.0`: travel times leave out `not_near` and `on_request`
+  stretches, as they do `skipped` ones.
 - `events/0.5.0`: `continuity`; `events/0.6.0`: `continuity.relays`.
 
 ### `ontime/daily.csv`
@@ -1203,7 +1215,7 @@ timed far away.
 | `skipped` | Of those, the trips whose bus skipped the stretch of shape that the stop lies on, by tracking (status `skipped`) |
 | `came_near` | Trips whose bus came within 100 meters (about 330 feet) of the stop's place on the trip's shape: a position, or the straight line between two positions in a row at most 120 seconds apart. From the positions alone |
 | `skipped_came_near` | Trips counted in both `skipped` and `came_near`: tracking calls the stop skipped, but the bus passed close to it |
-| `timed_not_near` | Trips that got a time at the stop (status `observed`), although the bus never came within 100 meters of it. Since `events/0.9.0` tracking drops such times. So this counts only what the 100-meter check of this file sees and tracking's own check does not; tracking's check uses the point 40 meters past the stop, not the stop's place |
+| `timed_not_near` | Trips that got a time at the stop (status `observed`), although the bus never came within 100 meters of it. Since `events/0.9.0` tracking drops such times. So this counts only what the 100-meter check of this file sees and tracking's own check does not; tracking's check reads only the positions that tracking used, and does not apply to first and last stops timed by the terminal circle (`terminal_`) |
 | `on_request` | Of `skipped`, the trips whose stop has status `on_request` (served on request, and nobody asked for it). `skipped` counts them, because the bus skipped the stop all the same. Since `quality/0.12.0` |
 | `trip_ids` | The trips in `skipped` |
 
@@ -1492,7 +1504,9 @@ Schema history:
 
 ## `predictions/`
 
-`pipeline/predictions.py` scores the feed's arrival predictions against the
+`pipeline/predictions.py` scores the feed's predicted departures (at a trip's
+last stop, its predicted arrival; either one when the other is missing)
+against the
 time that the on-time figures use: the departure from a timepoint, or the
 arrival at a trip's last stop (`docs/methods.md`, section 7). Only timed
 departures count. For each one, the prediction in force at each whole
@@ -1524,7 +1538,7 @@ One file per service day, written without spaces.
 | `predictions_version`, `service_date`, `service_expected`, `day_type` | The version of the code, the day, whether service was scheduled (false on a holiday) and `weekday` or `weekend` |
 | `definition` | The rules above in words, with `in_force_s` (30) and `bin_s` (30) |
 | `departures_timed`, `departures_with_prediction` | Timed timepoint departures, and those with a prediction at any minute from 1 to 60 ahead |
-| `by_band.<band>` | The counts above, `median_s`, `p10_s` and `p90_s` (exact, in seconds), and `hist` |
+| `by_band.<band>` | The counts above, `median_s`, `p10_s` and `p90_s` (in seconds, to 0.1), and `hist` |
 | `by_band.<band>.hist` | The scored errors in half-minute bins: `[first bin, count, count, ...]`. Bin k holds errors from 30k − 15 to 30k + 15 seconds; errors beyond 60 minutes either way fall in the end bins (−120 and 120) |
 | `by_route.<route id>` | `short_name`, `long_name`, and `by_band.<band>`: the counts only, as a list in the order above |
 | `by_stop.<stop id>` | `name`, `route_ids`, and `by_band` as for routes |
@@ -1542,8 +1556,8 @@ The last 28 service days, pooled. Holidays are left out and listed in
 | `window` | `service_days` (28), `days`, `first`, `last`, `days_without_service` |
 | `definition`, `bands`, `counts` | As in the day files; `bands` gives each band's `from_min` and `to_min` |
 | `by_band.<band>` | The counts, `available_share` (`n` over `slots`), `median_s`, `p10_s`, `p90_s` (from the pooled half-minute bins, exact to within 15 seconds), and the shares `within_1min_share`, `predicted_late_over_1min_share`, `beats_timetable_share` and `ties_timetable_share` (each over `n`), and `bus_early_too_share` (over `predicted_late_over_1min`) |
-| `by_band.<band>.<count>_interval95` | 95% ranges for `within_1min`, `predicted_late_over_1min` and `beats_timetable`: whole days resampled 2,000 times within day type, with `low`, `high`, `blocks` and `blocks_by_stratum` |
-| `by_band.<band>.median_interval95` | The same for the median error, in seconds |
+| `by_band.<band>.<count>_interval95` | 95% ranges for `within_1min`, `predicted_late_over_1min` and `beats_timetable`: whole days resampled 2,000 times within day type (both types together when either has fewer than 2 days), with `low`, `high`, `blocks`, `stratified` and `blocks_by_stratum` |
+| `by_band.<band>.median_interval95` | The same for the median error: `low` and `high` in seconds, to 0.1, `blocks` and `stratified`, without `blocks_by_stratum` |
 | `by_route`, `by_stop`, `by_hour` | The day files' count lists, summed over the window |
 | `by_day_type.<weekday or weekend>.<band>` | As `by_band`, without ranges |
 | `daily[]` | Each day's `n`, `median_s`, `within_1min_share` and `beats_timetable_share` per band |
@@ -1577,7 +1591,8 @@ Each entry of `peers` is one agency from `reference/peers/definitions.csv`
 | Field of a peer | Meaning |
 |---|---|
 | `window` | The agency's on-time window: minutes early, minutes late |
-| `measured` | What the agency times |
+| `measured` | What the agency times, as a phrase: "departures at published timepoints", or "departures, place not stated" |
+| `measured_moment`, `measured_where` | The two parts of `measured`, as `reference/peers/definitions.csv` gives them (since `compare/0.3.1`) |
 | `cancellations` | How it treats canceled trips |
 | `published_share`, `published_period` | Its own published on-time share, and the period it covers |
 | `sources`, `confidence` | Where its figure comes from, and the confidence recorded for it |
@@ -1646,14 +1661,16 @@ section 2, "What the official validators say"), since `feedcheck/0.1.0`
 `validation/static/<version>.json` holds what MobilityData's GTFS Schedule
 validator found in one Passio schedule version:
 
-- the `validator` and `validator_version`;
+- the `validation_version` (our code), the `validator` and
+  `validator_version`, and the `schedule_version` checked;
 - the `date_for_validation` (the version's first day) and the `file`
   checked;
 - the totals `errors`, `warnings` and `infos`;
 - `notices`: one entry per rule, with its `code`, `severity` and `count`.
 
 `validation/realtime/<date>.json` holds what MobilityData's GTFS Realtime
-validator found in one hour of that day (`hour`, from and to), checked
+validator found in one hour of that day (`service_date`, `hour`, from and
+to), with `validation_version` and `validator`, checked
 against `schedule_version`. For each feed in `feeds`, it gives the number
 of `responses` read, and `rules`: one entry per rule, with its `code`,
 `severity`, `title`, `occurrences`, and the number of `responses` that it

@@ -18,8 +18,9 @@ for (const scenario of Object.keys(SCENARIOS).filter(s => s !== "real")) {
     test(`${name} runs clean with ${scenario} data`, async ({page, problems}) => {
       await useScenario(page, scenario);
       await open(page, name);
-      // A missing file is a 404 the page is built to expect, not a problem.
-      const real = problems.filter(p => !/Failed to load resource.*404/.test(p));
+      // A missing file is a 404 the page is built to expect, not a problem;
+      // so is the 503 of the server-error scenario (DUE-60), which the page must survive.
+      const real = problems.filter(p => !/Failed to load resource.*(404|503)/.test(p));
       await expectClean(page, real);
       expect(await page.locator("main").innerText()).not.toMatch(/NaN|undefined|Invalid Date|\[object Object\]/);
     });

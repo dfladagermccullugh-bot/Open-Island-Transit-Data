@@ -94,6 +94,7 @@ from pipeline.gtfs.tables import seconds as _seconds
 from pipeline.gtfs.timepoints import is_timepoint
 from pipeline.gtfs.zipread import ZipContents
 
+# 0.17.0: a skip past half a loop that the bus then drove is false (DUE-78, December 16);
 # 0.16.0: a short false start at the first stop restarts tracking; on a loop a re-anchor
 #         past half of it stands only if the next reports follow it, no parked jump past
 #         half of it, and after the bus left its path no step of more than RESTART_M that
@@ -105,7 +106,7 @@ from pipeline.gtfs.zipread import ZipContents
 # 0.11.0: a bus that waits at the first stop leaves when it drives off (December 10);
 # 0.10.0: stop order across unplaced stops, relay spans (session 3, December 4);
 # 0.9.0: near-pass checks and on-request stops (DQ3 decisions)
-EVENTS_VERSION = "events/0.16.0"
+EVENTS_VERSION = "events/0.17.0"
 
 WINDOW_MIN = 30
 OFF_SHAPE_M = 100.0
@@ -120,6 +121,8 @@ LATE_JOIN_S = 120.0  # without a report near the start, track from 2 min before 
 LOOP_RUN_SHARE = 0.5  # on a loop, a visit to the start zone after this share of it is the end
 LOOKAHEAD_REPORTS = 3  # on a loop, the reports that must confirm a jump past half of it
 RESTART_M = 1000.0  # back in the start zone before tracking reached this: the trip restarts
+SKIP_DRIVEN_SHARE = 0.25  # on a loop, a skip the bus later drove this much of was false
+DRIVE_STEP_S = 60.0  # ... followed in steps no longer than the window allows in this time
 MOVING_MS = 3.0  # above this speed, the bearing is trusted
 WRONG_WAY_DEG = 120.0  # bearing this far from the shape's heading: moving the other way
 REANCHOR_M = 30.0  # a report this close to a later part of the shape may re-anchor there
@@ -282,6 +285,8 @@ class Track:
     off_shape: int = 0  # dropped: more than OFF_SHAPE_M from the shape
     wrong_direction: int = 0  # dropped: moving against the shape's direction
     skips: list[tuple[float, float]] = field(default_factory=list)  # stretches not driven
+    # When each skip was taken: (last report before it, the report that re-anchored).
+    skip_times: list[tuple[float, float]] = field(default_factory=list, repr=False, compare=False)
 
 
 def _angle(a: float, b: float) -> float:
@@ -289,7 +294,11 @@ def _angle(a: float, b: float) -> float:
 
 
 def track(
-    shape: Shape, reports: list[tuple], scheduled_start: float, last_arrival_m: float | None = None
+    shape: Shape,
+    reports: list[tuple],
+    scheduled_start: float,
+    last_arrival_m: float | None = None,
+    scheduled_end: float | None = None,
 ) -> Track:
     """Follow one vehicle along a trip's shape.
 
@@ -337,7 +346,38 @@ def track(
     After the bus has been off its path (a report was rejected since the
     last tracked one), a step of more than ``RESTART_M`` on a loop also
     needs the next reports to follow it: a bus driving the loop in reverse
-    can otherwise be picked up again at the wrong place."""
+    can otherwise be picked up again at the wrong place.
+
+    Since ``events/0.17.0``, on a loop: a skip of more than
+    ``LOOP_RUN_SHARE`` of it is false when, after it, the bus drives
+    through at least ``SKIP_DRIVEN_SHARE`` of the stretch it skipped, in
+    order, starting before ``scheduled_end`` (``_drove_skipped``). The bus
+    had gone down the loop's last road and back, then driven the loop.
+    The trip is then tracked again with no long step or re-anchor from the
+    skip until the bus came back to the stretch (route 6737, November 25,
+    2026, trip 1155002)."""
+    tr = _track(shape, reports, scheduled_start, last_arrival_m)
+    if scheduled_end is None or not _is_loop(shape):
+        return tr
+    for (a, b), (before, at) in zip(tr.skips, tr.skip_times, strict=True):
+        if b - a <= LOOP_RUN_SHARE * shape.length:
+            continue
+        back = _drove_skipped(shape, reports, before, a, b, scheduled_end)
+        if back is not None:
+            return _track(shape, reports, scheduled_start, last_arrival_m, hold=(at, back))
+    return tr
+
+
+def _track(
+    shape: Shape,
+    reports: list[tuple],
+    scheduled_start: float,
+    last_arrival_m: float | None,
+    hold: tuple[float, float] | None = None,
+) -> Track:
+    """``track`` without the check for false skips. ``hold``: (from, to)
+    epoch seconds in which no step past ``LOOP_RUN_SHARE`` of a loop and no
+    re-anchor is taken."""
     loop = _is_loop(shape)
     tr = Track([], [], reports=len(reports))
     start = _start_visit(shape, reports, scheduled_start)
@@ -374,12 +414,13 @@ def track(
                 # the window would otherwise reach the end, where it stands too.
                 ahead = STILL_M
             hit = shape.project(lat, lon, max(last - BACKTRACK_M, 0.0), last + BACKTRACK_M + ahead)
+            held = hold is not None and hold[0] <= ts < hold[1]
             if (
                 loop
                 and hit is not None
                 and hit[1] <= OFF_SHAPE_M
                 and hit[0] - last > LOOP_RUN_SHARE * shape.length
-                and not _jump_holds(shape, reports, k, hit[0], end_at)
+                and (held or not _jump_holds(shape, reports, k, hit[0], end_at))
             ):
                 # After a silence the window reaches the end of the loop,
                 # whose road the bus may also leave by. A jump past half the
@@ -402,7 +443,7 @@ def track(
             if again is not None:
                 # Back at the first stop after a short false start: the trip
                 # begins here, and what was tracked before it is dropped.
-                tr.times, tr.dists, tr.skips = [ts], [again], []
+                tr.times, tr.dists, tr.skips, tr.skip_times = [ts], [again], [], []
                 tr.off_shape = tr.wrong_direction = 0
                 tr.before_start = k
                 pending, here, strayed = None, (lat, lon), False
@@ -442,11 +483,14 @@ def track(
             # only leads to the loop's end is the bus coming back to its
             # first stop.
             jump, agree = None, False
+        if agree and hold is not None and hold[0] <= ts < hold[1]:
+            agree = False  # a skip found false (``track``): the bus has not come back yet
         if agree and jump is not None and pending is not None:
             # Two reports in a row agree: the bus left out part of the shape.
             setattr(tr, pending[2], getattr(tr, pending[2]) - 1)
             setattr(tr, kind, getattr(tr, kind) - 1)
             tr.skips.append((tr.dists[-1], pending[1]))
+            tr.skip_times.append((tr.times[-1], ts))
             tr.times += [pending[0], ts]
             tr.dists += [pending[1], jump]
             pending, strayed = None, False
@@ -458,6 +502,35 @@ def track(
 def _is_loop(shape: Shape) -> bool:
     """The shape ends where it starts: within ``START_ZONE_M``."""
     return math.hypot(shape.x[-1] - shape.x[0], shape.y[-1] - shape.y[0]) <= START_ZONE_M
+
+
+def _drove_skipped(
+    shape: Shape, reports: list[tuple], after: float, a: float, b: float, until: float
+) -> float | None:
+    """When the bus, after epoch seconds ``after``, began to drive through
+    the skipped stretch from ``a`` to ``b`` (metres along a loop): the time
+    of the first report of a run, starting before ``until``, that reaches at
+    least ``SKIP_DRIVEN_SHARE`` of the stretch in order. None if it never
+    did. Each report must lie within ``OFF_SHAPE_M`` of the stretch, not
+    moving against it, and no farther on than the search window of
+    ``track`` allows in ``DRIVE_STEP_S``: a report past the stretch's end,
+    after a silence, does not count as driving it."""
+    prev, last_t, start = a, after, None
+    for ts, lat, lon, bearing, speed in reports:
+        if ts <= after:
+            continue
+        step = BACKTRACK_M + MAX_SPEED_MS * min(ts - last_t, DRIVE_STEP_S)
+        hit = shape.project(lat, lon, max(prev - BACKTRACK_M, a), min(prev + step, b))
+        if hit is None or hit[1] > OFF_SHAPE_M or _against(shape, hit[0], bearing, speed):
+            continue
+        if start is None:
+            if ts >= until:
+                return None
+            start = ts
+        prev, last_t = max(prev, hit[0]), ts
+        if prev - a >= SKIP_DRIVEN_SHARE * (b - a):
+            return start
+    return None
 
 
 def _follow(shape: Shape, rows: list[tuple], along: float, t: float) -> tuple[float, int]:
@@ -1066,6 +1139,7 @@ def _trip_events(
             reports,
             epoch_s(trip.start),
             last_sd - STOP_RADIUS_M if last_sd is not None else None,
+            epoch_s(trip.end),
         )
     else:
         tr = Track([], [], reports=len(reports))

@@ -56,12 +56,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pipeline.common import schedule_day, write_csv
 from pipeline.config import COLLECTION_START, PACIFIC
-from pipeline.events.ontime import classify, not_requested, position
+from pipeline.events.ontime import EARLY_S, LATE_S, classify, not_requested, position
 
 # The views are built with the site and not kept on the data branch, so this
 # version is stamped nowhere; it is in pipeline/versions.lock.json so that a
 # change to how the views count is a deliberate one.
-VIEWS_VERSION = "views/0.2.1"  # 0.2.1: NAS shuttles by name in the table; 0.2.0: departures table
+# 0.2.2: minutes_late never contradicts result (sprint 8)
+VIEWS_VERSION = "views/0.2.2"  # 0.2.1: NAS shuttles by name in the table; 0.2.0: departures table
 DAYS = 28
 TRIP_DAYS = 7
 
@@ -157,6 +158,22 @@ def clock(dt: Any) -> str | None:
     return dt.astimezone(PACIFIC).strftime("%H:%M") if dt is not None else None
 
 
+def minutes_late(dev: float, cat: str) -> float:
+    """A deviation in minutes, to 0.01, as the Explore table shows it. The
+    result is decided on the unrounded seconds, so a departure 300.0 to
+    300.3 seconds late would round to 5.00 and still be ``late``, and one
+    60.0 to 60.3 seconds early to -1.00 and ``early``. Such a value is shown
+    as 5.01 or -1.01, the nearest value on the result's side of the window,
+    so the two columns never disagree (views/0.2.2; 26 of 50,226 timed
+    departures through December 14, 2026)."""
+    value = round(dev / 60, 2)
+    if cat == "late" and value <= LATE_S / 60:
+        return round(LATE_S / 60 + 0.01, 2)
+    if cat == "early" and value >= EARLY_S / 60:
+        return round(EARLY_S / 60 - 0.01, 2)
+    return value
+
+
 def departure(e: dict[str, Any], canceled: set[str]) -> dict[str, Any] | None:
     """One timepoint event as a scheduled departure, or ``None`` when the
     on-time day file does not count it (``pipeline/events/ontime.py``): not a
@@ -177,7 +194,7 @@ def departure(e: dict[str, Any], canceled: set[str]) -> dict[str, Any] | None:
     status = e["arrival_status"] if last else e["departure_status"]
     return {
         "scheduled": scheduled,
-        "minutes_late": round(dev / 60, 2) if dev is not None else None,
+        "minutes_late": minutes_late(dev, cat) if dev is not None else None,
         "result": status if dev is None else cat,
         "position": position(e),
     }

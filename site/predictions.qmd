@@ -132,7 +132,7 @@ guard(() => {
       y: {domain: [0, 100], label: "Closer than the timetable (%)", grid: true},
       marks: [
         Plot.barY(rows, {x: "label", y: "v", fill: "var(--series-1)", fillOpacity: 0.8}),
-        Plot.ruleX(rows.filter(r => r.lo != null), {x: "label", y1: "lo", y2: "hi", stroke: "var(--text)", strokeWidth: 1.5}),
+        Plot.ruleX(rows.filter(r => r.lo != null), {x: "label", y1: "lo", y2: "hi", stroke: "var(--text-primary)", strokeWidth: 1.5}),
         Plot.ruleY([50], {stroke: "var(--rule)", strokeDasharray: "4,3"}),
         Plot.tip(rows, Plot.pointerX({x: "label", y: "v", title: r => `${r.label} ahead: ${pct(r.beats_timetable_share)} closer than the timetable, ${pct(r.ties_timetable_share)} the same (${count(r.n)} predictions)`})),
       ],

@@ -131,3 +131,27 @@ def test_the_theme_passed_to_bootstrap_matches_the_named_link_color():
 
 def test_contrast_of_black_on_white_is_21():
     assert round(contrast("#000000", "#ffffff"), 1) == 21.0
+
+
+def test_every_css_variable_the_site_uses_is_defined():
+    """DUE-54: ``var(--text)`` named no color, so the 95% range whiskers on
+    Predictions were drawn with no stroke. Every ``var(--name)`` in the site's
+    pages, scripts and styles must be defined in one of them (Bootstrap's own
+    ``--bs-*`` variables aside)."""
+    skip = {"vendor", "_site", "site_libs"}
+    files = [p for p in SITE.rglob("*")
+             if p.suffix in (".qmd", ".js", ".mjs", ".scss", ".css")
+             and not skip & set(p.relative_to(SITE).parts)]  # fmt: skip
+    files += list(SITE.glob("_*.html"))
+    defined: set[str] = set()
+    used: dict[str, set[str]] = {}
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        defined |= set(re.findall(r"(--[A-Za-z][\w-]*)\s*:", text))
+        defined |= set(re.findall(r"setProperty\(\s*['\"](--[\w-]+)", text))
+        for name in re.findall(r"var\(\s*(--[A-Za-z][\w-]*)", text):
+            used.setdefault(name, set()).add(path.name)
+    missing = {
+        n: sorted(w) for n, w in used.items() if n not in defined and not n.startswith("--bs-")
+    }
+    assert not missing, f"CSS variables used but never defined: {missing}"

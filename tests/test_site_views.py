@@ -289,3 +289,19 @@ def test_a_hostile_stop_id_stops_the_build_and_writes_nothing_outside(
     with pytest.raises(ValueError, match="unsafe id"):
         site_views.main([str(data), str(out), "--releases", str(releases)])
     assert not list(tmp_path.rglob("canary.json"))
+
+
+def test_minutes_late_never_contradicts_the_result():
+    """Sprint 7's open question (DUE-15/DUE-21): the result is decided on
+    the unrounded seconds, so 300.2 s late rounds to 5.00 yet is late. The
+    table shows 5.01 (and -1.01 for 60.2 s early), and nothing else moves."""
+    from scripts.site_views import minutes_late
+
+    assert minutes_late(300.2, "late") == 5.01
+    assert minutes_late(300.0118, "late") == 5.01
+    assert minutes_late(-60.2, "early") == -1.01
+    assert minutes_late(300.0, "on_time") == 5.0
+    assert minutes_late(-60.0, "on_time") == -1.0
+    assert minutes_late(301.0, "late") == round(301 / 60, 2)
+    assert minutes_late(-75.0, "on_time") == -1.25  # early at a last stop counts on time
+    assert minutes_late(123.4, "on_time") == round(123.4 / 60, 2)

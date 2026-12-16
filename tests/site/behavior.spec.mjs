@@ -1053,6 +1053,12 @@ test.describe("statistics", () => {
     await expect(fig).toBeVisible();
     await expect(fig).toContainText(/1–2 min ahead, the median bus left \d\.\d minutes after the predicted time/);
     expect(await fig.locator("svg circle").count()).toBe(6);
+    // DUE-54: the 95% range whiskers are drawn (an undefined color token computes to no stroke).
+    const ranges = page.locator("figure", {hasText: "Share of predictions closer than the printed time"}).locator("g[stroke^='var(--'] line");
+    expect(await ranges.count()).toBeGreaterThan(1);
+    for (const stroke of await ranges.evaluateAll(ls => ls.map(l => getComputedStyle(l).stroke))) {
+      expect(stroke).not.toBe("none");
+    }
   });
 });
 
@@ -1087,7 +1093,8 @@ test.describe("the Compare page", () => {
     await expect(main).toContainText("No sample is pooled yet. The first samples are taken on the next Tuesday or Thursday.");
     await expect(main).toContainText("We excluded 6 samples taken on or next to a holiday");
     await expect(main).not.toContainText("Nothing Found Transit");
-    await expect(page.locator("tr", {hasText: "Intercity Transit"})).toContainText("0 min early to 5 min late");
+    await expect(page.locator("tr", {hasText: "Intercity Transit"})).toContainText("on schedule to 5 min late, departures at published timepoints");
+    await expect(page.locator("tr", {hasText: "Intercity Transit"})).not.toContainText("0 min early");
   });
 });
 
@@ -1551,5 +1558,30 @@ test.describe("page claims follow the published figures", () => {
     const b = day.events.between_trips;
     const want = `${(100 * b.deadhead / b.position_reports).toFixed(1)}%`;
     await expect(row).toContainText(want);
+  });
+});
+
+test.describe("failed loads (DUE-60)", () => {
+  test("a file the server fails to send is said to be unloaded, with a way to try again", async ({page}) => {
+    await useScenario(page, "server-error");
+    await open(page, "quality");
+    const main = page.locator("main");
+    await expect(main.locator(".load-failed").first()).toContainText("could not be loaded");
+    await expect(main).not.toContainText("No day has been processed yet");
+    const again = main.locator(".load-failed button.try-again").first();
+    await expect(again).toBeVisible();
+    // Trying again loads the page anew; once the server answers, the figures come back.
+    await page.unrouteAll({behavior: "ignoreErrors"});
+    await Promise.all([page.waitForEvent("load"), again.click()]);
+    await expect(page.locator("main .load-failed")).toHaveCount(0);
+  });
+
+  test("Limits never says \"not yet known\" in mid-sentence", async ({page}) => {
+    await useScenario(page, "no-headline");
+    await open(page, "limits");
+    const main = page.locator("main");
+    await expect(main).toContainText("This figure is not available yet.");
+    await expect(main).not.toContainText("not yet known");
+    await expect(main).not.toContainText("Over the last  service days");
   });
 });

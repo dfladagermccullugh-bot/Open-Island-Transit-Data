@@ -91,7 +91,7 @@ The columns of `departures`:
 | `scheduled` | The scheduled time, 24-hour clock, Pacific (`HH:MM`) |
 | `hour` | The hour of the scheduled time, 0 to 23 |
 | `result` | `on_time`, `early` or `late` when timed; otherwise the reason it is untimed ([Codebook](codebook.qmd#stop-events)) |
-| `minutes_late` | Minutes from the schedule; negative is early; empty when untimed |
+| `minutes_late` | Minutes from the schedule, to 0.01; negative is early; empty when untimed. A late departure never shows 5.00 or less, and an early one never −1.00 or more |
 | `report_source` | Which bus reports timed it ([Codebook](codebook.qmd#stop-events)) |
 
 On time means from 1 minute early to 5 minutes late. At a trip's last stop

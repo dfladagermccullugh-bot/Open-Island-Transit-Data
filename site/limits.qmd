@@ -22,7 +22,7 @@ toc-location: left
 ```{ojs}
 //| echo: false
 //| output: false
-import {csv, json, pct, num, count, unit, longDate, shortDate, isoDate, plural, h, reasonBars} from "./lib.js"
+import {csv, json, pct, num, count, unit, longDate, shortDate, isoDate, plural, h, reasonBars, loadFailed, errorNote} from "./lib.js"
 head = json("data/ontime/headline.json")
 fc = json("data/ontime/field-check.json")
 import {d3} from "./vendor/plot-0.6.11/plot.js"
@@ -32,8 +32,23 @@ lastQ = quality.filter(d => String(d.service_expected).toLowerCase() !== "false"
 lastO = ontime.filter(d => String(d.service_expected).toLowerCase() !== "false").at(-1) ?? null
 day = lastO && isoDate(lastO.service_date) ? json(`data/ontime/days/${isoDate(lastO.service_date)}.json`) : null
 hc = head?.current ?? null
-// A figure in a sentence, or a plain word when it is not there.
-say = (value, format) => value == null || Number.isNaN(value) ? "not yet known" : format(value)
+// A figure in a sentence. When one is missing, the whole sentence gives way
+// to one that says so (``para``), never a placeholder word in mid-sentence; when
+// a file could not be loaded, it says that and offers to try again (DUE-60).
+Missing = class extends Error {}
+say = (value, format) => {
+  if (value == null || Number.isNaN(value)) throw new Missing();
+  return format(value);
+}
+para = (render, fallback) => {
+  try {
+    return render();
+  } catch (e) {
+    if (!(e instanceof Missing)) throw e;
+    if (fallback !== undefined) return fallback;
+    return loadFailed() ? errorNote("This figure") : h("p", {class: "empty"}, "This figure is not available yet.");
+  }
+}
 when = lastQ ? longDate(lastQ.service_date) : "the latest day"
 lastDay = lastO ? longDate(lastO.service_date) : "the latest day"
 range = r => `${pct(r.low, 1)}–${pct(r.high, 1)}`
@@ -61,7 +76,7 @@ either one.
 
 ```{ojs}
 //| echo: false
-html`<p>Timing buses in person tests both. So far that covers one route, route 60: ${say(fc?.overall?.n, n => plural(n, "moment"))} on ${say(fc?.days?.length, n => plural(n, "day"))}. Island Transit's own departure records would test them across every route, and we have asked for a few days of them.</p>`
+para(() => html`<p>Timing buses in person tests both. So far that covers one route, route 60: ${say(fc?.overall?.n, n => plural(n, "moment"))} on ${say(fc?.days?.length, n => plural(n, "day"))}. Island Transit's own departure records would test them across every route, and we have asked for a few days of them.</p>`)
 ```
 
 These numbers can't tell you why a bus was late, how long anyone waited or
@@ -90,7 +105,7 @@ the detour count as untimed.
 
 ```{ojs}
 //| echo: false
-html`<p>Over the last ${say(hc?.days, count)} service days, we timed ${say(hc?.observed_share, x => pct(x, 1))} of the departures at timepoints. The rest are the main gap in this data: we can't say whether those buses were on time.</p>`
+para(() => html`<p>Over the last ${say(hc?.days, count)} service days, we timed ${say(hc?.observed_share, x => pct(x, 1))} of the departures at timepoints. The rest are the main gap in this data: we can't say whether those buses were on time.</p>`)
 ```
 
 Untimed departures are never treated as late. We exclude them from the
@@ -98,7 +113,7 @@ on-time share and report them separately, with the reason for each:
 
 ```{ojs}
 //| echo: false
-hc?.untimed ? html`<p class="reasons-title">Why ${count(hc.untimed.departures)} departures were untimed over the last ${say(hc?.days, count)} service days:</p>${reasonBars(hc.untimed)}` : html``
+hc?.untimed ? para(() => html`<p class="reasons-title">Why ${count(hc.untimed.departures)} departures were untimed over the last ${say(hc?.days, count)} service days:</p>${reasonBars(hc.untimed)}`) : html``
 ```
 
 Where the feed seems to go quiet, about half the time the bus kept sending
@@ -140,13 +155,13 @@ wider = (g, trip) => {
 //| echo: false
 {
   const chance = iv?.low != null
-    ? html`<li><strong>Chance.</strong> The trips we timed are a sample, and other trips would give a slightly different share. Over the last ${say(hc?.days, count)} service days, the share was ${pct(hc.on_time_share_of_observed, 1)}, with a 95% range of ${range(iv)}. That range treats each trip as independent. ${wider(grouped, iv)}</li>` : "";
+    ? para(() => html`<li><strong>Chance.</strong> The trips we timed are a sample, and other trips would give a slightly different share. Over the last ${say(hc?.days, count)} service days, the share was ${pct(hc.on_time_share_of_observed, 1)}, with a 95% range of ${range(iv)}. That range treats each trip as independent. ${wider(grouped, iv)}</li>`, "") : "";
   const adjusted = adj?.value != null
     ? html`<li><strong>Untimed departures.</strong> ${adj.shown
         ? `Weighted for them, about ${pct(adj.value, 1)} of all scheduled departures left on time${adj.interval95 ? ` (95% range ${range(adj.interval95)})` : ""}.`
         : "Some groups have too few timed departures to represent the rest, so the weighted share is not shown yet."} The weighting assumes that untimed departures ran like timed ones with the same route, time of day and point along the trip.</li>` : "";
   const bounds = hc?.bounds?.low != null
-    ? html`<li><strong>Hard limits.</strong> Assuming nothing about the untimed departures, between ${pct(hc.bounds.low, 1)} and ${pct(hc.bounds.high, 1)} of the ${say(hc.scheduled, count)} scheduled departures left on time. The low end counts every untimed departure as late, and the high end counts every one as on time.</li>` : "";
+    ? para(() => html`<li><strong>Hard limits.</strong> Assuming nothing about the untimed departures, between ${pct(hc.bounds.low, 1)} and ${pct(hc.bounds.high, 1)} of the ${say(hc.scheduled, count)} scheduled departures left on time. The low end counts every untimed departure as late, and the high end counts every one as on time.</li>`, "") : "";
   return html`<ul class="limits-list">${chance}${adjusted}${bounds}</ul>`;
 }
 ```
@@ -218,8 +233,14 @@ within 160 meters of it.
 
 ```{ojs}
 //| echo: false
-day?.continuity == null ? html`` : html`<p>On ${lastDay}, ${say(day?.continuity?.trips_with_borrowed_reports, n => plural(n, "trip"))} used locations that their bus sent under another trip ID, and ${say(day?.continuity?.vehicles_on_two_or_more_routes, n => plural(n, "bus", "buses"))} ran two or more routes.</p>`
+day?.continuity == null ? html`` : para(() => html`<p>On ${lastDay}, ${say(day?.continuity?.trips_with_borrowed_reports, n => plural(n, "trip"))} used locations that their bus sent under another trip ID, and ${say(day?.continuity?.vehicles_on_two_or_more_routes, n => plural(n, "bus", "buses"))} ran two or more routes.</p>`)
 ```
+
+Loops are harder to follow, because a loop starts and ends at the same
+stop. When a bus leaves a loop and rejoins it, we pick it up where it
+rejoined. One known limit remains. A bus that falls silent, reappears far
+round the loop and waits there before driving on is not picked up at that
+stop. Its time there counts as untimed.
 
 Sometimes a bus runs a whole trip under the wrong ID, so the trip sends
 nothing under its own ID. The feed's arrival predictions still name the bus
@@ -229,7 +250,7 @@ close to the schedule, and if no other trip fits as well.
 
 ```{ojs}
 //| echo: false
-day?.stale_trip_ids == null || !day.stale_trip_ids.trips_checked ? html`` : html`<p>On ${lastDay}, ${say(day.stale_trip_ids.trips_checked, n => plural(n, "trip"))} sent nothing under ${day.stale_trip_ids.trips_checked === 1 ? "its" : "their"} own ID but had a bus named, and we timed ${say(day.stale_trip_ids.trips_timed, count)} of them from that bus.</p>`
+day?.stale_trip_ids == null || !day.stale_trip_ids.trips_checked ? html`` : para(() => html`<p>On ${lastDay}, ${say(day.stale_trip_ids.trips_checked, n => plural(n, "trip"))} sent nothing under ${day.stale_trip_ids.trips_checked === 1 ? "its" : "their"} own ID but had a bus named, and we timed ${say(day.stale_trip_ids.trips_timed, count)} of them from that bus.</p>`)
 ```
 
 GPS sometimes puts a bus somewhere it can't be. When a bus seems to jump
@@ -239,7 +260,7 @@ can't tell which side is wrong.
 
 ```{ojs}
 //| echo: false
-html`<p>On ${when}, ${say(lastQ?.glitch_reports_removed, n => plural(n, "location"))} ${lastQ?.glitch_reports_removed === 1 ? "was" : "were"} dropped this way, and ${say(lastQ?.unresolved_jumps, n => plural(n, "jump"))} stayed in.</p>`
+para(() => html`<p>On ${when}, ${say(lastQ?.glitch_reports_removed, n => plural(n, "location"))} ${lastQ?.glitch_reports_removed === 1 ? "was" : "were"} dropped this way, and ${say(lastQ?.unresolved_jumps, n => plural(n, "jump"))} stayed in.</p>`)
 ```
 
 [How a departure is timed](methods.qmd#arrival-and-departure-times)
@@ -259,7 +280,7 @@ seconds, bus positions in those minutes are less precise.
 
 ```{ojs}
 //| echo: false
-html`<p>On ${when}, the collector got a good answer to ${say(lastQ?.vehicle_uptime, x => pct(x, 1))} of its requests for bus locations, and ${say(lastQ?.trip_coverage, x => pct(x, 1))} of the trips on the schedule showed up in the feed.</p>`
+para(() => html`<p>On ${when}, the collector got a good answer to ${say(lastQ?.vehicle_uptime, x => pct(x, 1))} of its requests for bus locations, and ${say(lastQ?.trip_coverage, x => pct(x, 1))} of the trips on the schedule showed up in the feed.</p>`)
 ```
 
 [Collection](methods.qmd#collection)
@@ -273,7 +294,7 @@ also time buses in person, but so far only on route 60.
 
 ```{ojs}
 //| echo: false
-html`<p>On ${lastDay}, ${say(lastO?.feed_agreement_share, x => pct(x, 1))} of our departure times agreed with the feed within 30 seconds. Timed in person, our times were off by ${say(fc?.overall?.mae_s, x => unit(x, "second", 1))} on average, over ${say(fc?.overall?.n, count)} moments, all on route 60.</p>`
+para(() => html`<p>On ${lastDay}, ${say(lastO?.feed_agreement_share, x => pct(x, 1))} of our departure times agreed with the feed within 30 seconds. Timed in person, our times were off by ${say(fc?.overall?.mae_s, x => unit(x, "second", 1))} on average, over ${say(fc?.overall?.n, count)} moments, all on route 60.</p>`)
 ```
 
 [Validation](methods.qmd#validation)

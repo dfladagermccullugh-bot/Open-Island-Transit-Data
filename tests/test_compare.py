@@ -46,6 +46,24 @@ def test_the_summary_labels_each_peer_with_its_classes(tmp_path):
     classes = {p["agency"]: p["classes"] for p in out["peers"]}
     assert classes == {"Rule only": ["R"], "Rule and figure": ["R", "B"], "Headways": []}
     assert out["island_transit"]["departures"] > 0
+    # DUE-16: what each agency times reads as a phrase, and its parts stay apart.
+    by = {p["agency"]: p for p in out["peers"]}
+    assert by["Rule only"]["measured"] == "departures at timepoints"
+    assert (by["Rule only"]["measured_moment"], by["Rule only"]["measured_where"]) == (
+        "departure",
+        "timepoints",
+    )
+    assert by["Headways"]["measured"] == ""
+
+
+def test_measured_text_is_a_phrase():
+    """DUE-16: "departure published timepoints" lacked its preposition."""
+    assert compare.measured_text("departure", "published timepoints") == (
+        "departures at published timepoints"
+    )
+    assert compare.measured_text("departure", "not stated") == "departures, place not stated"
+    assert compare.measured_text("arrivals", "") == "arrivals, place not stated"
+    assert compare.measured_text("", "anywhere") == ""
 
 
 def _sample(day: str, start: str, moments: int, on_time: int, trips: int = 6) -> dict:

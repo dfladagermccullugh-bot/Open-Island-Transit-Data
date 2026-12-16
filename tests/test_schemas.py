@@ -75,6 +75,16 @@ CASES = [
          "1.2 is greater than the maximum of 1"),
         ("predictions/summary.json", _set(["phantom", "phantom_trips"], 1.5),
          "1.5 is not of type 'integer'"),
+        # DUE-21: the schema follows what pipeline/predictions.py writes.
+        ("predictions/summary.json", _drop(["by_band", "3-5", "median_s"]),
+         "'median_s' is a required property"),
+        ("predictions/summary.json",
+         _set(["by_band", "3-5", "median_interval95"], {"low": "a", "high": 1}),
+         "'a' is not of type"),
+        ("predictions/summary.json", _set(["counts"], ["n", "slots"]), "was expected"),
+        ("predictions/summary.json", _set(["by_hour", "morning", "3-5"], [1, 2]), "is too short"),
+        ("predictions/summary.json", _drop(["window", "days_without_service"]),
+         "'days_without_service' is a required property"),
 ]
 # fmt: on
 

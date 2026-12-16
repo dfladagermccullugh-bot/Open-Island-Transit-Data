@@ -125,7 +125,9 @@ sampled = p => pool(p)?.on_time_share != null
 // A row is shown only when it has a figure of some kind.
 peers = (cmp?.peers ?? []).filter(p => p && p.agency &&
   (p.published_share != null || p.island_under_their_rule != null || sampled(p)))
-rule = p => p.window != null ? `${p.window[0] ?? 0} min early to ${p.window[1]} min late` : "not stated"
+// A window that starts at 0 means never early: "on schedule to 5 min late" (DUE-16).
+rule = p => p.window == null ? "not stated"
+  : `${p.window[0] ? `${p.window[0]} min early` : "on schedule"} to ${p.window[1]} min late`
 // "Tuesdays and Thursdays, 11 AM to 2 PM" from {"Thursday": [11, 12, 13], "Tuesday": [11, 12, 13]}.
 hoursText = hours => {
   const days = Object.keys(hours ?? {});

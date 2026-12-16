@@ -38,7 +38,7 @@
     "reference/timetable-overrides-*.csv",
     "constraints.txt"
    ],
-   "hash": "15878800e23afd0c0675804fc5bd362ee6563be9c93ac2d37d7da97cb8dc7b32"
+   "hash": "65b12e4e322ce628e89b2bc05e94b8750ae48729274e3a4bbb8a4ce765031d1e"
   },
   "crosswalk": {
    "version": "crosswalk/0.2.0",
@@ -86,7 +86,7 @@
    "hash": "908e3b5d0afa9a4540e24a21b2251dbf50bd7cbe945a14d182e534cc1a27d5a8"
   },
   "events": {
-   "version": "events/0.16.0",
+   "version": "events/0.17.0",
    "constant": "pipeline/events/infer.py::EVENTS_VERSION",
    "sources": [
     "pipeline/events/infer.py",
@@ -112,7 +112,7 @@
     "pipeline/common.py::epoch_s",
     "constraints.txt"
    ],
-   "hash": "e4738b52cd8325307f49ab2fa6346fa28bd097f56de6b55b4b5f47978441d11d"
+   "hash": "22b671bcbed931f5f47b3b5cade3cbb4ea507e08ec1e2015a8c1819977e6ade4"
   },
   "ontime": {
    "version": "ontime/0.10.0",
@@ -294,7 +294,7 @@
    "hash": "4ad9d702a778b180b9b353de1d90c96de432d81245db006dbc383702b269b381"
   },
   "compare": {
-   "version": "compare/0.3.0",
+   "version": "compare/0.3.1",
    "constant": "pipeline/compare.py::COMPARE_VERSION",
    "sources": [
     "pipeline/compare.py",
@@ -304,7 +304,7 @@
     "reference/peers/",
     "constraints.txt"
    ],
-   "hash": "7765945d1138d9a06a28c04cda6bd0e2642bab77cebcc19e0024dafab26e3be5"
+   "hash": "2e2c347e0edf21ab430c5630f6d6b17e7fb8a149f0f46110cb8b9c6788ea44ee"
   },
   "feedcheck": {
    "version": "feedcheck/0.1.0",
@@ -329,7 +329,7 @@
    "hash": "4381ebaf5f1a2d544c5dafad9e992a49c02f16262bf9e10c59c463bc82c85b3b"
   },
   "views": {
-   "version": "views/0.2.1",
+   "version": "views/0.2.2",
    "constant": "scripts/site_views.py::VIEWS_VERSION",
    "sources": [
     "scripts/site_views.py",
@@ -339,7 +339,7 @@
     "pipeline/common.py::_date",
     "constraints.txt"
    ],
-   "hash": "bf74ce08b87397beb880de4d19cfd93910ce62d0941a919355addf18b3cc7f09"
+   "hash": "d51296fd90c8637f8371d202bee0f035f2d3c97604d598f4c353e75b6301d16e"
   }
  }
 }

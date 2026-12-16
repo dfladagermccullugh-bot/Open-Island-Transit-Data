@@ -744,6 +744,15 @@ On a loop, a skip past half of it stands only when the next 3 positions
 follow it and do not lead straight to the loop's end. A bus that comes back
 to its first stop by the loop's last road has not driven the loop.
 
+A skip past half a loop is also checked against what the bus did next. If
+the bus then drove at least a quarter of the skipped stretch in order,
+starting before the trip's scheduled end, the skip was false. The bus had
+gone down the loop's last road and back, then driven the loop. We track the
+trip again with no skip until the bus came back to the stretch. Each
+position counted as driving the stretch must lie within 100 meters of it,
+must not move against it, and must be no farther on than a bus could drive
+in 60 seconds.
+
 ### Step 5: Time each stop
 
 For each stop, we estimate the moment the bus crossed it by interpolation:
@@ -812,7 +821,7 @@ one on each side of the road, often with the same name.
 | Trip label changes early or late at a layover | Positions accepted only within the trip's scheduled window ± 30 minutes and on its shape |
 | Detours | Positions more than 100 meters (about 330 feet) off the shape are set aside and counted. A stop that the bus passed while off the shape gets no time and is untimed |
 | Parts of the shape not driven | Tracking moves past them once two positions agree. Their stops are `skipped` and untimed, unless the bus passed within 100 meters of the stop. Then the stop is timed at its nearest pass (`nearest_` in `report_source`) |
-| Stops served on request | A timepoint that the printed guide marks with `*`, and that the bus never came within 100 meters of, is not a scheduled departure (`on_request`). Excluded from every count and reported separately |
+| Stops served on request | A timepoint that the printed guide marks with `*`, that tracking found skipped or not near, and that the bus never came within 100 meters of, is not a scheduled departure (`on_request`). Excluded from every count and reported separately |
 | A time drawn across a stretch that the bus skipped | A stop that the bus never came within 100 meters of gets no time (`not_near`) and is untimed |
 | Gaps in positions | No interpolation across more than 120 s |
 | Interpolated schedule times | On-time figures use true timepoints only: the stops printed in Island Transit's public timetables for the service period, matched to Passio stops on the same route and in the same direction. Where a route prints separate weekday and Saturday timetables, each day uses the stops of its own timetable. Printed names that cannot be tied to one stop are excluded and counted. Scheduled times are Passio's, the schedule that the real-time feed follows (`pipeline/gtfs/timepoints.py`, `reference/`, `timepoints/`) |
@@ -1226,7 +1235,8 @@ sure that the published numbers agree with each other. They check that:
 - the daily tables match the day files cell for cell;
 - the 28-day figures on the home and routes pages are the sums of the days
   they cover;
-- no day is missing, no day was made by an older version of our code, and
+- no day is missing, the newest day was made by the current version of our
+  code (older days still waiting to be rebuilt are noted, not refused), and
   no bus is timed on two trips at once;
 - a recount of the last three days from the stop times gives the same
   on-time figures;

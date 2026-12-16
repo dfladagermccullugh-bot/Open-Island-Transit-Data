@@ -61,7 +61,8 @@ from pipeline.common import DayFiles
 from pipeline.gtfs import holidays
 from pipeline.stats import median, quantile, share
 
-COMPARE_VERSION = "compare/0.3.0"  # 0.3.0: pooled samples, same hours, holidays, one rule
+# 0.3.1: measured_moment, measured_where; measured reads as a phrase (DUE-16)
+COMPARE_VERSION = "compare/0.3.1"
 OUR_WINDOW = (1.0, 5.0)  # minutes early, minutes late
 WINDOW_DAYS = 28  # service days pooled for our deviations
 POOL_DAYS = 56  # samples of the last 8 weeks are pooled
@@ -332,6 +333,19 @@ def same_hours(
     }
 
 
+def measured_text(moment: str, where: str) -> str:
+    """What a peer times, as a short phrase for the Compare table (DUE-16):
+    "departures at published timepoints", or "departures, place not stated"
+    when the agency does not say where. Empty when neither is known."""
+    moment, where = moment.strip(), where.strip()
+    if not moment:
+        return ""
+    moments = moment if moment.endswith("s") else f"{moment}s"
+    if not where or where == "not stated":
+        return f"{moments}, place not stated"
+    return f"{moments} at {where}"
+
+
 def summarize(
     devs: list[int],
     about: dict[str, Any],
@@ -356,9 +370,9 @@ def summarize(
             "region": p.get("region", ""),
             "country": p.get("country", ""),
             "window": [early, late] if early is not None and late is not None else None,
-            "measured": " ".join(
-                x for x in (p.get("measured_moment", ""), p.get("measured_where", "")) if x
-            ),
+            "measured": measured_text(p.get("measured_moment", ""), p.get("measured_where", "")),
+            "measured_moment": p.get("measured_moment", ""),
+            "measured_where": p.get("measured_where", ""),
             "cancellations": p.get("cancellations", ""),
             "published_share": published,
             "published_period": p.get("published_period", ""),

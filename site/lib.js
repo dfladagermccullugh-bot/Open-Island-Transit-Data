@@ -25,25 +25,62 @@ export const NARROW = 640;
 
 // --- loading -----------------------------------------------------------------
 
+// A file that is missing (404) is a real state: before the first day, or
+// before a stage first writes it. A file that could not be read (no network,
+// a server error) is not: it is retried twice, and if it still fails the page
+// says so and offers to try again, rather than showing it as "no data"
+// (DUE-60). Both loaders keep their old answers (null, or no rows), so every
+// page still draws; ``loadFailed()`` tells the two apart.
+export const loadFailures = new Set();
+const RETRY_MS = [400, 1200];
+
+async function fetchText(path) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const r = await fetch(path);
+      // Read the body of a missing file too, so the request ends (a page
+      // waiting for the network to go quiet would otherwise wait forever).
+      const text = await r.text();
+      if (r.ok) return text;
+      if (r.status === 404 || r.status === 410) return null;
+    } catch (e) { /* network error: retried below */ }
+    if (attempt >= RETRY_MS.length) {
+      loadFailures.add(path);
+      return null;
+    }
+    await new Promise(done => setTimeout(done, RETRY_MS[attempt]));
+  }
+}
+
 export async function csv(d3, path) {
+  const text = await fetchText(path);
+  if (text == null) return [];
+  // The vendored d3 has csv() but not csvParse(): it parses the text already
+  // read from a local Blob address, so the file is fetched only once.
+  const url = URL.createObjectURL(new Blob([text], {type: "text/csv"}));
   try {
-    return await d3.csv(path, d3.autoType);
+    return await d3.csv(url, d3.autoType);
   } catch (e) {
+    loadFailures.add(path);
     return [];
+  } finally {
+    URL.revokeObjectURL(url);
   }
 }
 
 export async function json(path) {
+  const text = await fetchText(path);
   try {
-    const r = await fetch(path);
-    if (r.ok) return await r.json();
-    // Read the body of a missing file too, so the request ends (a page
-    // waiting for the network to go quiet would otherwise wait forever).
-    await r.text();
-    return null;
+    return text == null ? null : JSON.parse(text);
   } catch (e) {
+    loadFailures.add(path);
     return null;
   }
+}
+
+// Whether a file (any of ``paths``, or any file at all) could not be read.
+export function loadFailed(...paths) {
+  return paths.length ? paths.some(p => loadFailures.has(p)) : loadFailures.size > 0;
 }
 
 // The collector's live status, or null if it cannot be read within 8 seconds.
@@ -378,7 +415,18 @@ const EMPTY = {
 };
 
 export function emptyNote(kind, what) {
+  // An empty state after a failed load is the failure, not "no data".
+  if ((kind === "no-days" || kind === "unavailable") && loadFailed()) return errorNote(what);
   return h("p", {class: "empty"}, (EMPTY[kind] ?? EMPTY.unavailable)(what));
+}
+
+// Said in place of a part of a page whose data could not be loaded, with a
+// button that loads the page again.
+export function errorNote(what) {
+  const again = h("button", {type: "button", class: "btn btn-sm btn-outline-secondary try-again"}, "Try again");
+  again.addEventListener("click", () => location.reload());
+  return h("p", {class: "empty load-failed", role: "status"},
+    `${what ?? "These figures"} could not be loaded. Check your connection, then `, again, ".");
 }
 
 // Run a part of a page; if it cannot be drawn, say so in plain words in its
@@ -666,12 +714,8 @@ export function splitBar(b) {
 // numbers become numbers, true and false become booleans, an empty cell is
 // null. Quoted cells may hold commas, quotes ("") and line breaks.
 export async function csvPlain(path) {
-  try {
-    const r = await fetch(path);
-    return r.ok ? parseCsv(await r.text()) : [];
-  } catch (e) {
-    return [];
-  }
+  const text = await fetchText(path);
+  return text == null ? [] : parseCsv(text);
 }
 
 export function parseCsv(text) {
