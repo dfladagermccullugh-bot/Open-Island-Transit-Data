@@ -1,0 +1,23 @@
+# Service Atlas terrain and scenery
+
+`earth.jpg`, `earth.png` and `scene.json` are the terrain of the Service
+Atlas: a shaded relief of Whidbey and Camano Islands, its height field, and
+road lines, with illustrative trees and buildings. They were made for the
+Service Atlas reference design (December 2026) and are written here by
+`tests/site/make-atlas-geo.mjs`.
+
+Sources:
+
+- Elevation: Mapzen terrain tiles (Terrain Tiles on AWS Open Data),
+  <https://registry.opendata.aws/terrain-tiles/>. Attribution:
+  <https://github.com/tilezen/joerd/blob/master/docs/attribution.md>.
+- Shoreline: U.S. Census Bureau cartographic boundary files, 2024 (public
+  domain).
+- Roads: U.S. Census Bureau TIGER/Line roads, Island County, 2024 (public
+  domain).
+- Route lines used to keep causeways and ferry approaches as land: Island
+  Transit's schedule, through Open Island Transit Data.
+
+The relief is exaggerated about five times. Trees and buildings show scale
+only: they do not mark real trees or addresses. The model is a picture of
+the islands, not a map for finding a place.
