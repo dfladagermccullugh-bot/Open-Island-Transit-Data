@@ -27,6 +27,7 @@ drawn side by side. Times are Pacific.
 //| output: false
 import {json, routeMap, routeTitle, plotLabel, longDate, lateness, emptyNote, guard, h, BANDS, NO_BAND, bandIconHTML, bandIcon, plural} from "./lib.js"
 import {drawRouteMap} from "./map.js"
+import {decodeDay, sampleBus, lastTimed} from "./replay-clock.js"
 import {makeCharts} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -84,29 +85,11 @@ viewof day = {
 //| echo: false
 //| output: false
 raw = day ? json(`data/views/replay/${day}.json`) : null
-// A trip's timed stops; a malformed entry is left out rather than trusted.
-tripList = (raw?.trips ?? []).map(x => ({trip_id: x?.trip_id ?? null, route_id: x?.route_id ?? null,
-  timed: (Array.isArray(x?.timed) ? x.timed : []).filter(e => Array.isArray(e) && e.every(Number.isFinite))}))
-// Undo the delta coding once per day: absolute times and positions.
-buses = {
-  if (!Array.isArray(raw?.buses) || !Number.isFinite(raw.scale)) return [];
-  const sum = a => { let x = 0; return a.map(d => (x += d)); };
-  const whole = a => Array.isArray(a) && a.length > 0 && a.every(Number.isFinite);
-  return raw.buses.filter(b => b && whole(b.t) && whole(b.lat) && whole(b.lon) && b.lat.length === b.t.length
-    && b.lon.length === b.t.length && Array.isArray(b.trips) && b.trips.every(r => Array.isArray(r) && r.every(Number.isInteger)))
-  .map(b => {
-    const t = sum(b.t), lat = sum(b.lat).map(v => v / raw.scale), lon = sum(b.lon).map(v => v / raw.scale);
-    const tripAt = new Int32Array(t.length).fill(-1);
-    b.trips.forEach(([from, k], j) => tripAt.fill(k, from, b.trips[j + 1]?.[0] ?? t.length));
-    // The routes this bus ran, in order, with the time it started each.
-    const runs = [];
-    for (const [from, k] of b.trips) {
-      const route = tripList[k]?.route_id ?? null;
-      if (route != null && runs.at(-1)?.route !== route) runs.push({route, from: t[from]});
-    }
-    return {bus: b.bus, t, lat, lon, tripAt, runs};
-  });
-}
+// The day, with its delta coding undone (replay-clock.js): each trip's timed
+// stops, and each bus's reports with absolute times and positions.
+decoded = decodeDay(raw)
+tripList = decoded.trips
+buses = decoded.buses
 noBuses = () => {
   const others = replayDays.filter(d => d !== day && !noService.has(d));
   const before = others.filter(d => d < day).at(-1), after = others.find(d => d > day);
@@ -200,31 +183,17 @@ mapView = {
   invalidation.then(() => view.destroy());
   return view;
 }
-// The trip's last timed stop at or before a time: the list is in time order
-// (scripts/site_views.py), so a binary search finds it.
-lastTimed = (timed, at) => {
-  let lo = 0, hi = timed.length - 1, found = null;
-  while (lo <= hi) { const mid = (lo + hi) >> 1; if (timed[mid][0] <= at) { found = timed[mid]; lo = mid + 1; } else hi = mid - 1; }
-  return found;
-}
 // Where each bus was, what it was running and how its last timed stop went,
 // at the time on the slider. A bus not heard from in 5 minutes is not shown.
 now = {
   const out = [];
   if (clock == null) return out;
   for (const b of buses) {
-    let i = -1, lo = 0, hi = b.t.length - 1;
-    while (lo <= hi) { const mid = (lo + hi) >> 1; if (b.t[mid] <= clock) { i = mid; lo = mid + 1; } else hi = mid - 1; }
-    if (i < 0 || clock - b.t[i] > 300) continue;
-    let lat = b.lat[i], lon = b.lon[i];
-    const j = i + 1;
-    if (j < b.t.length && b.t[j] - b.t[i] <= 120 && b.tripAt[j] === b.tripAt[i]) {
-      const f = (clock - b.t[i]) / (b.t[j] - b.t[i]);
-      lat += f * (b.lat[j] - lat);
-      lon += f * (b.lon[j] - lon);
-    }
-    const k = b.tripAt[i];
-    const trip = tripList[k] ?? null;
+    // The one rule for where a bus is drawn (replay-clock.js).
+    const at = sampleBus(b, clock);
+    if (!at) continue;
+    const {lat, lon} = at;
+    const trip = tripList[at.trip] ?? null;
     const last = lastTimed(trip?.timed ?? [], clock);
     const state = STATES[last ? last[2] : 3];
     out.push({bus: b.bus, lat, lon, trip, state, late: last ? last[1] * 6 : null, runs: b.runs});

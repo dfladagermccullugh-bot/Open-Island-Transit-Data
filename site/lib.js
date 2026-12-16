@@ -849,6 +849,29 @@ export function reasonBars(untimed) {
   }));
 }
 
+// --- evidence in words (the Stops page and the 3D replay's trip evidence) ----
+
+// Which reports timed a stop (stop events' report_source), in plain words.
+export const SOURCE_WORDS = {own: "Trip's own reports", borrowed_before: "Same bus, previous trip ID",
+  borrowed_after: "Same bus, next trip ID", borrowed_within: "Same bus, no trip ID",
+  relay: "Relay bus", stale_trip_id: "Assigned bus, other trip ID"};
+
+// "Trip's own reports", "Same bus, next trip ID, end-stop circle", or a dash.
+export function sourceName(v) {
+  return v == null ? "–" : v.startsWith("terminal_")
+    ? `${SOURCE_WORDS[v.slice(9)] ?? v.slice(9)}, end-stop circle`
+    : v.startsWith("nearest_")
+    ? `${SOURCE_WORDS[v.slice(8)] ?? v.slice(8)}, nearest pass`
+    : SOURCE_WORDS[v] ?? v;
+}
+
+// A departure's result, or why it has no time.
+export const RESULT_WORDS = {on_time: "On time", early: "Early", late: "Late", gap: "Untimed: report gap",
+  not_reached: "Untimed: tracking ended", past_when_first_seen: "Untimed: started past stop",
+  no_reports: "Untimed: no trip reports", skipped: "Untimed: route part skipped",
+  unplaced: "Untimed: stop off route shape",
+  not_near: "Untimed: not within 100 m", on_request: "Not served: on request"};
+
 // --- highlights: running late, ferries, tracking since (periods/0.4.0) -------
 
 // "before 7 AM", "7 to 9 AM", "9 AM to 3 PM", "from 6 PM": the hours of a

@@ -19,7 +19,7 @@ every bus over a whole day, open [Replay a day](replay.qmd).
 ```{ojs}
 //| echo: false
 //| output: false
-import {json, pct, count, longDate, lateness, emptyNote, guard, h, band, bandIcon, splitBar, hourLabel, clock12, islandAt, routeTitle, chipGroup, MIN_OBSERVED, TOO_FEW, fmtShare} from "./lib.js"
+import {json, pct, count, longDate, lateness, emptyNote, guard, h, band, bandIcon, splitBar, hourLabel, clock12, islandAt, routeTitle, chipGroup, MIN_OBSERVED, TOO_FEW, fmtShare, SOURCE_WORDS, RESULT_WORDS, sourceName} from "./lib.js"
 import {makeCharts} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -27,21 +27,11 @@ index = json("data/views/stops/index.json")
 high = json("data/ontime/highlights.json")
 stopList = (index?.stops ?? []).filter(s => s && s.stop_id)
 fromHash = () => decodeURIComponent(location.hash.slice(1))
-// Short labels for the "Timed from" and "Result" cells; sourceKey explains
-// them once, under the tables (the review of December 3).
-SOURCES = ({own: "Trip's own reports", borrowed_before: "Same bus, previous trip ID",
-  borrowed_after: "Same bus, next trip ID", borrowed_within: "Same bus, no trip ID",
-  relay: "Relay bus", stale_trip_id: "Assigned bus, other trip ID"})
-sourceName = v => v == null ? "–" : v.startsWith("terminal_")
-  ? `${SOURCES[v.slice(9)] ?? v.slice(9)}, end-stop circle`
-  : v.startsWith("nearest_")
-  ? `${SOURCES[v.slice(8)] ?? v.slice(8)}, nearest pass`
-  : SOURCES[v] ?? v
-RESULTS = ({on_time: "On time", early: "Early", late: "Late", gap: "Untimed: report gap",
-  not_reached: "Untimed: tracking ended", past_when_first_seen: "Untimed: started past stop",
-  no_reports: "Untimed: no trip reports", skipped: "Untimed: route part skipped",
-  unplaced: "Untimed: stop off route shape",
-  not_near: "Untimed: not within 100 m", on_request: "Not served: on request"})
+// Short labels for the "Timed from" and "Result" cells (lib.js, shared with
+// the 3D replay's trip evidence); sourceKey explains them once, under the
+// tables (the review of December 3).
+SOURCES = SOURCE_WORDS
+RESULTS = RESULT_WORDS
 // "routes 1, 60 and 58" from "Route 1", "Route 60", "Route 58"; a route
 // without a number keeps its name, after a semicolon, since some names hold a
 // comma ("routes 1 and 6; NAS Whidbey, morning").
