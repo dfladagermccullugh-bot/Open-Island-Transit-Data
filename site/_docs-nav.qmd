@@ -1,4 +1,5 @@
 ```{=html}
+<div class="docs-bar">
 <nav class="docs-nav" aria-label="Data and docs">
 <ul>
 <li><a href="quality.html">Data quality</a></li>
@@ -10,4 +11,13 @@
 <li><a href="glossary.html">Glossary</a></li>
 </ul>
 </nav>
+<div class="jump docs-search" id="docs-search" role="search" aria-label="Data and docs pages">
+  <label for="docs-search-input" class="visually-hidden">Search the data and docs pages</label>
+  <div class="jump-field">
+    <input id="docs-search-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="docs-search-list" autocomplete="off" spellcheck="false" placeholder="Search the docs">
+    <ul id="docs-search-list" role="listbox" aria-label="Sections of the data and docs pages" hidden></ul>
+  </div>
+  <p class="jump-status visually-hidden" role="status"></p>
+</div>
+</div>
 ```

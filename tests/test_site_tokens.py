@@ -155,3 +155,42 @@ def test_every_css_variable_the_site_uses_is_defined():
         n: sorted(w) for n, w in used.items() if n not in defined and not n.startswith("--bs-")
     }
     assert not missing, f"CSS variables used but never defined: {missing}"
+
+
+# DUE-34 (December 16, 2026): the edges of inputs, selects, the query box and
+# the filter chips, and a pressed chip's fill, keep 3 to 1 against the page
+# (WCAG 2.2, 1.4.11). The translucent --border and --border-strong did not
+# (1.2 and 1.9 to 1 in the light theme, 2.7 in the dark one), and the dark
+# theme's pressed chip was 1.2 to 1 against its card.
+CONTROL_RULES = (".jump input {", ".replay-bar button, .replay-bar select {",
+                 ".route-picker select {", ".chip {", ".topbar select {",
+                 ".dir-tools input, .dir-tools select {", ".explore .explore-sql {",
+                 ".period-switch button {", ".form-select, .form-control {")  # fmt: skip
+
+
+@pytest.mark.parametrize("theme", THEMES)
+@pytest.mark.parametrize("name", ("control-border", "control-active-bg"))
+@pytest.mark.parametrize("background", (*BACKGROUNDS, "panel-accent"))
+def test_controls_can_be_found(theme, name, background):
+    colors = tokens(THEMES[theme])
+    assert contrast(colors[name], colors[background]) >= 3.0, f"{theme}: --{name} on --{background}"
+
+
+@pytest.mark.parametrize("theme", THEMES)
+def test_a_pressed_chip_can_be_read(theme):
+    colors = tokens(THEMES[theme])
+    assert contrast(colors["control-active-text"], colors["control-active-bg"]) >= 4.5
+
+
+def test_every_control_draws_its_edge_with_the_control_token():
+    text = (SITE / "_components.scss").read_text(encoding="utf-8")
+    rules = {}
+    for start in CONTROL_RULES:
+        at = text.find(start)
+        assert at >= 0, f"no rule {start!r} in _components.scss"
+        rules[start] = text[at : text.index("}", at)]
+    wrong = [s for s, body in rules.items() if "var(--control-border)" not in body
+             or re.search(r"var\(--(border|border-strong|rule)\)", body)]  # fmt: skip
+    assert not wrong, f"controls whose edge is not --control-border: {wrong}"
+    pressed = re.findall(r"\.chip[^{]*\[aria-(?:pressed|selected)=\"true\"\]\s*\{([^}]*)\}", text)
+    assert pressed and all("var(--control-active-bg)" in p for p in pressed)

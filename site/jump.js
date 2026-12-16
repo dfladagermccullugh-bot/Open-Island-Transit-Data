@@ -40,7 +40,15 @@ export function matches(items, query, max = MAX_SHOWN) {
 
 // root: the element holding input[role=combobox], the listbox and a status
 // line (.jump-status); items: [{kind, label, sub, href, short, text}].
-export function jumpBox(root, items, {go = href => { location.href = href; }} = {}) {
+// The docs search (docs-search.js) passes its own matching, what an empty box
+// shows, the kind's name and the line said when nothing matches.
+export function jumpBox(root, items, {
+  go = href => { location.href = href; },
+  match = matches,
+  initial = all => all.filter(x => x.kind === "route").slice(0, MAX_SHOWN),
+  kindName = item => (item.kind === "route" ? "Route" : "Stop"),
+  none = "No route or stop matches.",
+} = {}) {
   const input = root.querySelector("[role=combobox]");
   const list = root.querySelector("[role=listbox]");
   const status = root.querySelector(".jump-status");
@@ -67,7 +75,7 @@ export function jumpBox(root, items, {go = href => { location.href = href; }} = 
 
   const open = () => {
     const q = input.value;
-    shown = q.trim() ? matches(items, q) : items.filter(x => x.kind === "route").slice(0, MAX_SHOWN);
+    shown = q.trim() ? match(items, q) : initial(items);
     list.replaceChildren(...shown.map((item, k) => {
       const li = document.createElement("li");
       li.id = `${list.id}-${k}`;
@@ -75,7 +83,7 @@ export function jumpBox(root, items, {go = href => { location.href = href; }} = 
       li.setAttribute("aria-selected", "false");
       const kind = document.createElement("span");
       kind.className = "jump-kind";
-      kind.textContent = item.kind === "route" ? "Route" : "Stop";
+      kind.textContent = kindName(item);
       const label = document.createElement("span");
       label.className = "jump-label";
       label.textContent = item.label;
@@ -96,7 +104,7 @@ export function jumpBox(root, items, {go = href => { location.href = href; }} = 
     input.setAttribute("aria-expanded", String(!empty));
     setActive(-1);
     if (status) {
-      status.textContent = !q.trim() ? "" : empty ? "No route or stop matches." :
+      status.textContent = !q.trim() ? "" : empty ? none :
         `${shown.length} ${shown.length === 1 ? "match" : "matches"}. Use the arrow keys to pick one.`;
     }
   };
@@ -113,7 +121,7 @@ export function jumpBox(root, items, {go = href => { location.href = href; }} = 
       if (!isOpen) open();
       if (shown.length) setActive(active > 0 ? active - 1 : shown.length - 1);
     } else if (e.key === "Enter") {
-      const pick = active >= 0 ? shown[active] : input.value.trim() ? matches(items, input.value, 1)[0] : null;
+      const pick = active >= 0 ? shown[active] : input.value.trim() ? match(items, input.value, 1)[0] : null;
       if (pick) { e.preventDefault(); go(pick.href); }
     } else if (e.key === "Escape") {
       if (isOpen) { e.preventDefault(); close(); }

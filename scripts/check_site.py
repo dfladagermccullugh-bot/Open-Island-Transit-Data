@@ -75,6 +75,9 @@ FILES = (
     "page.js",
     "explore.js",
     "explore-presets.json",
+    "jump.js",
+    "docs-search.js",
+    "docs-search.json",
     "favicon.svg",
     "favicon-32.png",
     "apple-touch-icon.png",
@@ -366,6 +369,33 @@ def llms_problems(site: Path) -> list[str]:
     return out
 
 
+def docs_search_problems(site: Path) -> list[str]:
+    """The docs search index (scripts/docs_search.py): every data and docs
+    page has entries, and every result opens a heading that is there."""
+    path = site / "docs-search.json"
+    if not path.exists():
+        return []
+    try:
+        items = json.loads(path.read_text(encoding="utf-8"))["items"]
+    except (ValueError, KeyError, TypeError):
+        return ["docs-search.json is not an index of items"]
+    out = []
+    pages = {str(i.get("href", "")).split("#")[0] for i in items}
+    missing = [p for p in DOCS_PAGES if f"{p}.html" not in pages]
+    out += [f"docs-search.json: no entry for {p}.html" for p in missing]
+    texts: dict[str, str] = {}
+    for item in items:
+        page, _, anchor = str(item.get("href", "")).partition("#")
+        if not anchor:
+            continue
+        if page not in texts:
+            file = site / page
+            texts[page] = file.read_text(encoding="utf-8") if file.exists() else ""
+        if f'id="{anchor}"' not in texts[page] and f'data-anchor-id="{anchor}"' not in texts[page]:
+            out.append(f"docs-search.json: {page} has no heading #{anchor}")
+    return out
+
+
 def problems(site: Path) -> list[str]:
     out = [f"missing {f}" for f in (*FILES, *VENDORED, *BUILT) if not (site / f).exists()]
     for name, sha in BUILT.items():
@@ -401,6 +431,7 @@ def problems(site: Path) -> list[str]:
         + navbar_problems(site)
         + prerender_problems(site)
         + llms_problems(site)
+        + docs_search_problems(site)
     )
 
 

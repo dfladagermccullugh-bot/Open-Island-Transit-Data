@@ -25,7 +25,7 @@ a whole day, open [Replay a day](replay.qmd).
 ```{ojs}
 //| echo: false
 //| output: false
-import {json, pct, count, band, routeTitle, routeSub, routeOrder, routeSlug, routeFromHash, lateness, plural, longDate, routeMap, withDates, bandIcon, bandTag, bandLegend, emptyNote, guard, stats, h, MIN_OBSERVED, DATA_URL, DATA_RAW_URL, ferryRoutes, ferryTag, ferryWhere, splitBar, fmtShare, hourLabel} from "./lib.js"
+import {json, pct, count, band, routeTitle, routeSub, routeOrder, routeSlug, routeFromHash, isPageAnchor, jumpLink, lateness, plural, longDate, routeMap, withDates, bandIcon, bandTag, bandLegend, emptyNote, guard, stats, h, MIN_OBSERVED, DATA_URL, DATA_RAW_URL, ferryRoutes, ferryTag, ferryWhere, splitBar, fmtShare, hourLabel} from "./lib.js"
 import {drawRouteMap, routeSummary, routeScorecard} from "./map.js"
 import {makeCharts} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
@@ -112,7 +112,13 @@ bandLegend({title: recent == null ? "Departures on time" : `Departures on time${
 // Follow the address: a link to another route on this page (routes.html#60),
 // or the Back button.
 {
-  const follow = () => pick(routeFromHash(routeList));
+  // An address that names a part of this page (#route-detail), not a route,
+  // keeps the route that is picked.
+  const follow = () => {
+    const id = routeFromHash(routeList);
+    if (id == null && isPageAnchor(location.hash)) return;
+    pick(id);
+  };
   addEventListener("hashchange", follow);
   addEventListener("popstate", follow);
   invalidation.then(() => {
@@ -138,7 +144,7 @@ bandLegend({title: recent == null ? "Departures on time" : `Departures on time${
     else caption.replaceChildren(
       bandIcon(band(r.stats?.on_time_share_of_observed, r.stats?.observed)),
       h("strong", {}, routeTitle(r)), `: ${routeSummary(r.stats)}. `,
-      h("a", {href: "#route-detail"}, "Stop-by-stop details"));
+      jumpLink("route-detail", "Stop-by-stop details"));
   }
   const slug = r == null ? "" : `#${routeSlug(r, routeId)}`;
   if (location.hash !== slug) {

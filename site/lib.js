@@ -335,6 +335,33 @@ export function routeFromHash(routes, hash = location.hash) {
   return r ? r.route_id : null;
 }
 
+// True when the address names an element of this page (#route-detail), not a
+// route: following it must not change what the page shows.
+export function isPageAnchor(hash = location.hash) {
+  let id;
+  try {
+    id = decodeURIComponent(hash.replace(/^#/, ""));
+  } catch (e) {
+    return false;
+  }
+  return id !== "" && document.getElementById(id) != null;
+}
+
+// A link to a part of this page. A plain click scrolls there and moves the
+// focus there, and leaves the address alone: it names the route that is picked.
+export function jumpLink(id, text) {
+  const a = h("a", {href: `#${id}`}, text);
+  a.addEventListener("click", e => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const target = document.getElementById(id);
+    if (target == null) return;
+    e.preventDefault();
+    target.scrollIntoView({block: "start"});
+    target.focus({preventScroll: true});
+  });
+  return a;
+}
+
 // --- on-time bands -----------------------------------------------------------
 
 // Bands used on the map, the route pages and the hour chart. A band is never

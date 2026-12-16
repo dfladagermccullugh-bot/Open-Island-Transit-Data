@@ -14,6 +14,7 @@ on:
       - "scripts/site_data.py"
       - "scripts/site_reports.py"
       - "scripts/check_site.py"
+      - "scripts/docs_search.py"
       - "scripts/site_views.py"
       - "scripts/prerender.py"
       - "pipeline/invariants.py"
@@ -73,6 +74,7 @@ jobs:
         run: |
           python scripts/site_reports.py site
           quarto render site
+          python scripts/docs_search.py site/_site
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"

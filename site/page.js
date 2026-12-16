@@ -171,6 +171,16 @@ function setUpCopying() {
 // for both of its pages.
 function markTabs() {
   const here = location.pathname.split("/").pop() || "index.html";
+  // On every data and docs page, the navbar's Data & Docs link is the current
+  // section too (DUE-56), not only on the Data quality page it opens.
+  if (document.querySelector(".docs-nav")) {
+    const top = document.querySelector("#navbarCollapse > ul.navbar-nav");
+    for (const a of top?.querySelectorAll(":scope > li > a.nav-link") ?? []) {
+      if (!(a.getAttribute("href") ?? "").endsWith("quality.html")) continue;
+      a.classList.add("active");
+      if (!a.hasAttribute("aria-current")) a.setAttribute("aria-current", "true");
+    }
+  }
   for (const a of document.querySelectorAll(".docs-nav a, .docs-pair a")) {
     const pages = [a.getAttribute("href"), ...(a.dataset.also ? [a.dataset.also] : [])];
     if (!pages.includes(here)) continue;
@@ -189,8 +199,15 @@ async function startStatusPill() {
   watchStatusPill(pill, build?.data_through);
 }
 
+// The search under the data and docs tabs, loaded only on those pages.
+function startDocsSearch() {
+  if (document.getElementById("docs-search") == null) return;
+  import("./docs-search.js").then(m => m.setUpDocsSearch()).catch(() => {});
+}
+
 function start() {
   markTabs();
+  startDocsSearch();
   startStatusPill();
   showDataThrough();
   setUpTerms();

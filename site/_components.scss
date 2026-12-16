@@ -125,6 +125,17 @@ h1, h2, h3 { letter-spacing: -.015em; }
 // --- data and docs tabs --------------------------------------------------------
 // A row of tabs across the eight data and docs pages (_docs-nav.qmd), and a pair
 // on Methods and Limits (_docs-pair.qmd). They scroll sideways on a phone.
+// The tabs and, beside them (under them on a narrow screen), the docs search
+// (docs-search.js). The search sits outside the tabs' scrolling row, so its
+// list of results is never clipped.
+.docs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-3); margin: 0 0 var(--sp-3); border-bottom: 1px solid var(--border); }
+.docs-bar .docs-nav { flex: 1 1 auto; min-width: 0; margin: 0; border-bottom: 0; }
+.docs-search { flex: 0 1 16rem; min-width: 12rem; margin: var(--sp-1) 0 var(--sp-2); }
+.docs-search input { min-height: 2.5rem; font-size: var(--fs-sm); }
+.docs-search [role=listbox] { left: auto; width: min(28rem, 90vw); }
+.docs-search .jump-kind { min-width: 0; }
+.docs-search .jump-status:not(.visually-hidden) { margin: var(--sp-1) 0 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+@media (max-width: 640px) { .docs-search { flex-basis: 100%; } .docs-search [role=listbox] { left: 0; width: auto; } }
 .docs-nav { margin: 0 0 var(--sp-3); border-bottom: 1px solid var(--border); overflow-x: auto; }
 .docs-nav ul, .docs-pair ul { list-style: none; display: flex; gap: var(--sp-1); margin: 0; padding: var(--sp-2) 0; }
 // Each tab keeps its width; on a phone the row scrolls sideways instead of
@@ -189,11 +200,11 @@ h3 { margin-top: var(--sp-6); }
 .jump label { display: block; font-weight: 600; margin: 0 0 var(--sp-1); }
 .jump-field { position: relative; }
 .jump input { font: inherit; width: 100%; min-height: 2.75rem; padding: var(--sp-2) var(--sp-3);
-  color: var(--text-primary); background: var(--card); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+  color: var(--text-primary); background: var(--card); border: 1px solid var(--control-border); border-radius: var(--radius-md); }
 .jump input::placeholder { color: var(--text-secondary); opacity: 1; }
 .jump input:disabled { cursor: wait; }
 .jump [role=listbox] { position: absolute; z-index: 1100; left: 0; right: 0; top: calc(100% + 2px); margin: 0; padding: var(--sp-1) 0;
-  list-style: none; max-height: 22rem; overflow-y: auto; background: var(--card); border: 1px solid var(--border-strong);
+  list-style: none; max-height: 22rem; overflow-y: auto; background: var(--card); border: 1px solid var(--control-border);
   border-radius: var(--radius-md); box-shadow: var(--shadow-md); }
 .jump [role=listbox][hidden] { display: none; }
 .jump [role=option] { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-2); min-height: 2.75rem;
@@ -323,7 +334,7 @@ h3 { margin-top: var(--sp-6); }
 .replay-bar input[type=range] { flex: 1 1 14rem; min-width: 10rem; accent-color: var(--series-1); }
 .replay-bar label { font-weight: 600; }
 .replay-time { font-variant-numeric: tabular-nums; min-width: 5.5em; font-weight: 600; }
-.replay-bar button, .replay-bar select { font: inherit; color: var(--text-primary); background: var(--card); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: var(--sp-1) var(--sp-3); min-height: 44px; }
+.replay-bar button, .replay-bar select { font: inherit; color: var(--text-primary); background: var(--card); border: 1px solid var(--control-border); border-radius: var(--radius-sm); padding: var(--sp-1) var(--sp-3); min-height: 44px; }
 .replay-bar button:focus-visible, .replay-bar select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 // Leaflet's own stylesheet loads after ours, so these rules name the map to
 // outrank it; otherwise its white controls show up on the dark page.
@@ -358,7 +369,7 @@ h3 { margin-top: var(--sp-6); }
 .route-picker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin: var(--sp-3) 0; }
 .route-picker label { font-weight: 600; margin: 0; }
 .route-picker select { font: inherit; min-height: 2.25rem; max-width: 100%; width: 24rem; padding: var(--sp-1) var(--sp-2);
-  color: var(--text-primary); background: var(--card); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+  color: var(--text-primary); background: var(--card); border: 1px solid var(--control-border); border-radius: var(--radius-md); }
 .route-title .route-sub { font-weight: 400; color: var(--text-secondary); font-size: var(--fs-lg); margin-left: .35rem; }
 
 // --- plain-language hints ---------------------------------------------------
@@ -482,7 +493,7 @@ details.as-table > summary:hover { color: var(--text-primary); }
 .period-switch .period-label { font-size: var(--fs-sm); color: var(--text-secondary); margin-right: var(--sp-2); }
 .period-switch button {
   font: inherit; font-size: var(--fs-sm); min-height: 2.25rem; min-width: 3.5rem; padding: 0 var(--sp-3);
-  border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--surface); color: var(--text-primary); cursor: pointer;
+  border: 1px solid var(--control-border); border-radius: var(--radius-md); background: var(--surface); color: var(--text-primary); cursor: pointer;
 }
 .period-switch button[aria-checked="true"] { background: var(--text-primary); color: var(--surface); border-color: var(--text-primary); font-weight: 600; }
 .period-switch button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -602,8 +613,8 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 .score-count { font-size: var(--fs-sm); color: var(--text-secondary); white-space: nowrap; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-1); padding: var(--sp-3) var(--sp-5); }
 .chip { font: inherit; font-size: var(--fs-sm); font-weight: 600; min-height: 2.25rem; padding: 0 var(--sp-3); border-radius: 999px;
-  border: 1px solid var(--border-strong); background: var(--card); color: var(--text-primary); cursor: pointer; }
-.chip[aria-pressed="true"] { background: var(--chrome); border-color: var(--chrome); color: #ffffff; }
+  border: 1px solid var(--control-border); background: var(--card); color: var(--text-primary); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--control-active-bg); border-color: var(--control-active-bg); color: var(--control-active-text); }
 .chip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .scorecard .route-links ul { display: block; margin: 0; padding: 0; max-height: calc(var(--map-height) - 5rem); overflow-y: auto; }
 .score-row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto;
@@ -639,7 +650,7 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 .topbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
 .topbar-row label { font-weight: 600; margin: 0; }
 .topbar select { font: inherit; min-height: 2.5rem; max-width: 100%; width: 34rem; padding: var(--sp-1) var(--sp-3); color: var(--text-primary);
-  background: var(--card); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+  background: var(--card); border: 1px solid var(--control-border); border-radius: var(--radius-md); }
 .side-pane { min-width: 0; }
 .route-cards { display: grid; gap: var(--sp-3); }
 .route-cards .day-chips { padding: 0; }
@@ -667,7 +678,7 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
   .profile-row .score-bar { grid-column: 2 / 4; }
   .profile-row .profile-late, .profile-row .profile-count { grid-column: 2 / 4; text-align: left; }
 }
-.chip[role="tab"][aria-selected="true"] { background: var(--chrome); border-color: var(--chrome); color: #ffffff; }
+.chip[role="tab"][aria-selected="true"] { background: var(--control-active-bg); border-color: var(--control-active-bg); color: var(--control-active-text); }
 #route-detail .chips[role="tablist"] { padding-left: 0; padding-right: 0; }
 
 // --- stops page (plan of December 2, A4) ----------------------------------------
@@ -679,7 +690,7 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 .dir-tools .sort-row { display: flex; align-items: center; gap: var(--sp-2); }
 .dir-tools .sort-row select { flex: 1; }
 .dir-tools input, .dir-tools select { font: inherit; min-height: 2.5rem; padding: 0 var(--sp-3); color: var(--text-primary); background: var(--card);
-  border: 1px solid var(--border-strong); border-radius: var(--radius-md); min-width: 0; }
+  border: 1px solid var(--control-border); border-radius: var(--radius-md); min-width: 0; }
 .dir-tools .sort-label { font-size: var(--fs-sm); color: var(--text-secondary); margin: 0; }
 .stop-dir { list-style: none; margin: 0; padding: 0; max-height: 40rem; overflow-y: auto; overflow-x: hidden; }
 .dir-row { position: relative; display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) var(--sp-5);
@@ -748,7 +759,7 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 
 // --- compare page (plan of December 2, A6) ---------------------------------------
 .tabbar { padding: 0; margin: var(--sp-3) 0 var(--sp-4); }
-.tabbar .chip[aria-selected="true"] { background: var(--chrome); border-color: var(--chrome); color: #ffffff; }
+.tabbar .chip[aria-selected="true"] { background: var(--control-active-bg); border-color: var(--control-active-bg); color: var(--control-active-text); }
 .tab-panel[hidden] { display: none; }
 .tab-panel > h2:first-child { margin-top: var(--sp-4); }
 // An address that names a tab's heading (compare.html#agencies) stops with
@@ -866,14 +877,24 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 // picker, the query in a monospaced box, Run and Reset, then the answer.
 .explore .explore-picker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-3); }
 .explore .explore-picker label { font-weight: 600; min-width: 5rem; }
+// Every form control's edge keeps 3 to 1 against the page (WCAG 1.4.11):
+// Bootstrap's own selects and inputs use the same token as ours.
+.form-select, .form-control { border-color: var(--control-border); }
 .explore .explore-picker .form-select { width: auto; max-width: 100%; flex: 1 1 18rem; }
 .explore .explore-title { font-size: var(--fs-lg); margin: var(--sp-4) 0 var(--sp-2); }
 .explore .explore-sql { display: block; width: 100%; font-family: var(--bs-font-monospace); font-size: 0.85rem; line-height: 1.45;
-  padding: var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card); color: inherit; resize: vertical; }
+  padding: var(--sp-3); border: 1px solid var(--control-border); border-radius: var(--radius-md); background: var(--card); color: inherit; resize: vertical; }
 .explore .explore-buttons { margin: var(--sp-3) 0; }
 .explore .explore-status { min-height: 1.5em; color: var(--text-secondary); }
 .explore .explore-error { border-left: 3px solid var(--status-critical); padding: var(--sp-2) var(--sp-3); white-space: pre-wrap; overflow-wrap: anywhere; }
 .explore .explore-answer .chart-slot { margin-bottom: var(--sp-4); }
+// An answer for an earlier query: gray and framed, never faded (its text keeps
+// its contrast), with the status line saying why.
+.explore .explore-answer.explore-stale { outline: 2px dashed var(--text-secondary); outline-offset: var(--sp-2); }
+.explore .explore-answer.explore-stale > * { filter: grayscale(1); }
+.explore .explore-notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: var(--sp-2) 0; }
+.explore .explore-error p { margin: 0 0 var(--sp-2); white-space: normal; }
+.explore .explore-error pre { margin: 0; white-space: pre-wrap; }
 
 // "Cite this data" on the Download page (the archive's DOI on Zenodo).
 .cite-box { background: var(--panel); border-left: 4px solid var(--rule);

@@ -39,6 +39,21 @@ test.describe("picking a route", () => {
     await expect(page).toHaveURL(/routes\.html$/);
   });
 
+  test("the stop-by-stop link keeps the picked route (DUE-61)", async ({page, problems}) => {
+    await open(page, "routes", {hash: "#60"});
+    await expect(page.locator("#route-detail h2")).toContainText("Route 60");
+    await page.locator("#map-caption a", {hasText: "Stop-by-stop details"}).click();
+    await expect(page.locator("#route-detail")).toBeFocused();
+    await expect(page).toHaveURL(/routes\.html#60$/);
+    await expect(page.locator("#route-select")).not.toHaveValue("");
+    await expect(page.locator("#route-detail h2")).toContainText("Route 60");
+    // An address typed by hand that names this part of the page keeps the route too.
+    await page.evaluate(() => { location.hash = "#route-detail"; });
+    await page.waitForTimeout(200);
+    await expect(page.locator("#route-detail h2")).toContainText("Route 60");
+    await expectClean(page, problems);
+  });
+
   test("the picked route's stops can be reached and read with the keyboard", async ({page}) => {
     await open(page, "routes", {hash: "#60"});
     const stop = page.locator(".stop-marker").first();
@@ -67,8 +82,11 @@ test.describe("the navbar and the data and docs tabs", () => {
       await expect(tabs).toHaveText(TABS);
       await expect(page.locator("nav.docs-nav a.active")).toHaveText(tab);
       await expect(page.locator("nav.docs-nav a[aria-current]")).toHaveText(tab);
-      // Data & Docs in the navbar stands for all eight pages.
+      // Data & Docs in the navbar stands for all eight pages, and is marked
+      // as the current section on each (DUE-56).
       await expect(page.locator(".navbar a", {hasText: "Data & Docs"})).toHaveCount(1);
+      await expect(page.locator(".navbar a.nav-link", {hasText: "Data & Docs"}), name).toHaveClass(/\bactive\b/);
+      await expect(page.locator(".navbar a.nav-link", {hasText: "Data & Docs"}), name).toHaveAttribute("aria-current", /page|true/);
     }
     await open(page, "limits");
     await expect(page.locator('nav.docs-pair a[aria-current="page"]')).toHaveText("Limits");
@@ -78,6 +96,60 @@ test.describe("the navbar and the data and docs tabs", () => {
     await open(page, "ontime");
     await expect(page.locator("nav.docs-nav")).toHaveCount(0);
     await expect(page.locator('.navbar [aria-current="page"]')).toHaveText("Trends");
+  });
+
+  test("Methods, Limits and Codebook share one layout", async ({page}, info) => {
+    desktopOnly({}, info);
+    const sizes = {};
+    for (const name of ["methods", "limits", "codebook"]) {
+      await open(page, name);
+      sizes[name] = await page.locator("main").evaluate(m => {
+        const r = m.getBoundingClientRect();
+        return {left: Math.round(r.left), width: Math.round(r.width), h1: getComputedStyle(m.querySelector("h1")).fontSize};
+      });
+    }
+    expect(sizes.limits).toEqual(sizes.methods);
+    expect(sizes.codebook).toEqual(sizes.methods);
+  });
+
+  test("the docs search finds a section and opens it", async ({page, problems}) => {
+    const asked = [];
+    page.on("request", r => asked.push(new URL(r.url()).pathname));
+    await open(page, "glossary");
+    // The index loads only when the box is used.
+    expect(asked.filter(p => p.endsWith("docs-search.json"))).toEqual([]);
+    const box = page.getByRole("combobox", {name: "Search the data and docs pages"});
+    await box.fill("timepoints printed");
+    const first = page.locator("#docs-search-list [role=option]").first();
+    await expect(first).toBeVisible();
+    await expect(box).toHaveAttribute("aria-expanded", "true");
+    await box.press("ArrowDown");
+    await expect(box).toHaveAttribute("aria-activedescendant", "docs-search-list-0");
+    await box.press("Enter");
+    await expect(page).toHaveURL(/(methods|limits|codebook|glossary|quality|predictions|explore|data)\.html(#\S+)?$/);
+    // The result opens a heading that is on the page.
+    await page.waitForLoadState("load");
+    expect(await page.evaluate(() => !location.hash || document.getElementById(decodeURIComponent(location.hash.slice(1))) != null)).toBe(true);
+    // Words that are nowhere say so.
+    await open(page, "methods");
+    await page.getByRole("combobox", {name: "Search the data and docs pages"}).fill("zzqx nowhere");
+    await expect(page.locator("#docs-search .jump-status")).toHaveText("No section matches. Try fewer or other words.");
+    await expect(page.locator("#docs-search-list")).toBeHidden();
+    await expectClean(page, problems);
+  });
+
+  test("the docs search ranks a section whose title has the words first", async ({page}) => {
+    await open(page, "methods");
+    const got = await page.evaluate(async () => {
+      const {search, searchItems} = await import("./docs-search.js");
+      const items = searchItems({items: [
+        {page: "Methods", title: "Collection", href: "methods.html#collection", text: "how the on time window is set"},
+        {page: "Limits", title: "On-time window", href: "limits.html#w", text: "one minute early"},
+        {page: "Codebook", title: "Files", href: "codebook.html#f", text: "nothing about it"},
+      ]});
+      return [search(items, "on time window").map(i => i.href), search(items, "").length, search(items, "Collectión").map(i => i.href)];
+    });
+    expect(got).toEqual([["limits.html#w", "methods.html#collection"], 0, ["methods.html#collection"]]);
   });
 
   test("the tabs work from the keyboard", async ({page, problems}, info) => {
@@ -1455,7 +1527,7 @@ test.describe("the Explore page", () => {
     const original = await box.inputValue();
     await box.fill("SELEC hour FROM departures");
     await page.locator(".explore-run").click();
-    await expect(page.locator(".explore-error")).toContainText(/The query did not run\. .*(syntax|Parser)/i, {timeout: 60_000});
+    await expect(page.locator(".explore-error")).toContainText(/The query has an error\. .*(syntax|Parser)/i, {timeout: 60_000});
     await expect(page.locator(".explore-answer table")).toHaveCount(0);
     await page.locator(".explore-reset").click();
     await expect(box).toHaveValue(original);
@@ -1499,6 +1571,61 @@ test.describe("the Explore page", () => {
     await page.locator("#explore-stop").selectOption(stop);
     await expect(page.locator("#explore-sql")).toHaveValue(new RegExp(`stop_id = '${stop}'`));
     await expectClean(page, problems);
+  });
+});
+
+// DUE-64 (December 16, 2026): the Explore page's states.
+test.describe("the Explore page's states", () => {
+  test("a picker never overwrites a query the reader edited", async ({page, problems}) => {
+    await open(page, "explore");
+    await page.locator("#explore-question").selectOption("route-minutes");
+    const box = page.locator("#explore-sql");
+    await box.fill("SELECT count(*) AS n FROM departures");
+    const route = await page.locator("#explore-route option").nth(1).getAttribute("value");
+    await page.locator("#explore-route").selectOption(route);
+    await expect(box).toHaveValue("SELECT count(*) AS n FROM departures");
+    await expect(page.locator(".explore-notice")).toContainText("Your edits to the query were kept.");
+    await page.locator(".explore-notice button", {hasText: "Use the new query"}).click();
+    await expect(box).toHaveValue(new RegExp(`route = '${route}'`));
+    await expect(page.locator(".explore-notice")).toBeHidden();
+    await expectClean(page, problems);
+  });
+
+  test("an answer for an earlier query is marked, and no rows is an answer", async ({page, problems}, info) => {
+    desktopOnly({}, info);
+    test.setTimeout(90_000);
+    await open(page, "explore");
+    await page.locator("#explore-question").selectOption("route-minutes");
+    await page.locator(".explore-run").click();
+    const status = page.locator(".explore-status");
+    await expect(status).toContainText(/\d+ rows? in/, {timeout: 60_000});
+    await expect(page.locator(".explore-answer")).not.toHaveClass(/explore-stale/);
+    await page.locator("#explore-route").selectOption({index: 2});
+    await expect(page.locator(".explore-answer")).toHaveClass(/explore-stale/);
+    await expect(status).toContainText("The answer below is for the earlier query.");
+    await page.locator("#explore-sql").fill("SELECT * FROM departures WHERE false");
+    await page.locator(".explore-run").click();
+    await expect(status).toContainText("0 rows in");
+    await expect(page.locator(".explore-answer")).toContainText("No rows match this query.");
+    await expect(page.locator(".explore-answer")).not.toContainText("can't be shown");
+    await expect(page.locator(".explore-answer")).not.toHaveClass(/explore-stale/);
+    await expect(page.locator(".explore-error")).toHaveCount(0);
+    await expectClean(page, problems);
+  });
+
+  test("a table that fails to load says so, and Try again recovers", async ({page}, info) => {
+    desktopOnly({}, info);
+    test.setTimeout(90_000);
+    await page.route("**/data/explore/departures-*.csv", route => route.abort());
+    await open(page, "explore");
+    await page.locator(".explore-run").click();
+    const error = page.locator(".explore-error");
+    await expect(error).toContainText("The query engine or its tables could not be loaded.", {timeout: 60_000});
+    await expect(error).not.toContainText("The query has an error");
+    await page.unroute("**/data/explore/departures-*.csv");
+    await error.locator("button", {hasText: "Try again"}).click();
+    await expect(page.locator(".explore-status")).toContainText(/\d+ rows? in/, {timeout: 60_000});
+    await expect(page.locator(".explore-error")).toHaveCount(0);
   });
 });
 

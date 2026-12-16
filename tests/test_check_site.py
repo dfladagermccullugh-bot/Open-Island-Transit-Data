@@ -83,6 +83,9 @@ def site(tmp_path, monkeypatch):
             path = tmp_path / copy
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes((ROOT / "site" / name).read_bytes())
+    pages = check_site.DOCS_PAGES
+    index = [{"page": p, "title": p, "href": f"{p}.html", "text": ""} for p in pages]
+    (tmp_path / "docs-search.json").write_text(json.dumps({"items": index}))
     data = tmp_path / "data"
     (data / "ontime" / "recent.json").write_text(json.dumps({"timepoints": "p__t"}))
     (data / "maps").mkdir()
@@ -345,3 +348,14 @@ def test_a_closed_month_needs_its_report_page(site):
     assert "missing report-2026-11.html" in check_site.problems(site)
     (site / "report-2026-11.html").write_text(PAGE.format(name="report-2026-11", extra=""))
     assert check_site.problems(site) == []
+
+
+def test_the_docs_search_must_cover_every_docs_page_and_open_real_headings(site):
+    """DUE-56: a result that opens no heading, or a docs page with no entry."""
+    index = [{"page": "Methods", "title": "Gone", "href": "methods.html#gone", "text": ""}]
+    (site / "docs-search.json").write_text(json.dumps({"items": index}))
+    found = check_site.problems(site)
+    assert "docs-search.json: methods.html has no heading #gone" in found
+    assert "docs-search.json: no entry for glossary.html" in found
+    (site / "docs-search.json").write_text("[]")
+    assert "docs-search.json is not an index of items" in check_site.problems(site)

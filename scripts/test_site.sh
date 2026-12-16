@@ -65,6 +65,8 @@ if [ "$what" != "smoke" ] && [ "$what" != "tests" ]; then
   cp -r tests/site/fixture/data site/data
   python scripts/site_reports.py site
   quarto render site
+  # As the Pages job does: the index of the docs search (scripts/docs_search.py).
+  python scripts/docs_search.py site/_site
   # As the Pages job does: the query engine's worker and WebAssembly file,
   # too large for git, copied from the pinned package (tests/site/copy-duckdb.mjs).
   node tests/site/copy-duckdb.mjs site/_site
