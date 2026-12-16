@@ -12,16 +12,16 @@
  "current": {
   "days": 25,
   "scheduled": 54008,
-  "observed": 50222,
+  "observed": 50225,
   "on_time": 37568,
-  "early": 479,
-  "late": 12175,
-  "observed_share": 0.9299,
+  "early": 478,
+  "late": 12179,
+  "observed_share": 0.93,
   "on_time_share_of_observed": 0.748,
   "early_share_of_observed": 0.0095,
-  "late_share_of_observed": 0.2424,
+  "late_share_of_observed": 0.2425,
   "deviation_s_median": 152.0,
-  "deviations_counted": 50222,
+  "deviations_counted": 50225,
   "on_time_share_interval95": {
    "low": 0.74,
    "high": 0.7565,
@@ -43,7 +43,7 @@
    },
    "bus_day": {
     "low": 0.733,
-    "high": 0.762,
+    "high": 0.7619,
     "blocks": 546,
     "blocks_by_stratum": {
      "weekday": 438,
@@ -54,14 +54,14 @@
    },
    "day": {
     "low": 0.7336,
-    "high": 0.7632,
+    "high": 0.7631,
     "blocks": 25,
     "blocks_by_stratum": {
      "weekday": 17,
      "weekend": 8
     },
     "stratified": true,
-    "design_effect": 3.33
+    "design_effect": 3.34
    },
    "resamples": 2000,
    "min_blocks_per_day_type": 2,
@@ -70,9 +70,9 @@
   "by_day_type": {
    "weekday": {
     "days": 17,
-    "observed": 40850,
+    "observed": 40853,
     "on_time": 29759,
-    "on_time_share_of_observed": 0.7285
+    "on_time_share_of_observed": 0.7284
    },
    "weekend": {
     "days": 8,
@@ -82,10 +82,10 @@
    }
   },
   "untimed": {
-   "departures": 3786,
+   "departures": 3783,
    "by_reason": {
-    "gap": 1314,
-    "skipped": 229,
+    "gap": 1315,
+    "skipped": 225,
     "not_reached": 933,
     "no_reports": 994,
     "past_when_first_seen": 233,
@@ -108,12 +108,12 @@
     },
     "middle": {
      "scheduled": 40512,
-     "observed": 38026,
-     "untimed": 2486,
-     "observed_share": 0.9386,
+     "observed": 38029,
+     "untimed": 2483,
+     "observed_share": 0.9387,
      "by_reason": {
-      "gap": 923,
-      "skipped": 229,
+      "gap": 924,
+      "skipped": 225,
       "not_reached": 528,
       "no_reports": 638,
       "past_when_first_seen": 85,
@@ -147,15 +147,15 @@
   },
   "bounds": {
    "low": 0.6956,
-   "high": 0.7657,
-   "untimed": 3786,
+   "high": 0.7656,
+   "untimed": 3783,
    "method": "no-assumption bounds"
   },
   "adjusted": {
-   "value": 0.7449,
+   "value": 0.7448,
    "interval95": {
-    "low": 0.7369,
-    "high": 0.7527,
+    "low": 0.7368,
+    "high": 0.7525,
     "trips": 6951,
     "resamples": 2000,
     "method": "bootstrap over trips"
@@ -163,7 +163,7 @@
    "interval95_by_cluster": {
     "trip": {
      "low": 0.7363,
-     "high": 0.7531,
+     "high": 0.753,
      "blocks": 6951,
      "blocks_by_stratum": {
       "weekday": 5617,
@@ -173,8 +173,8 @@
      "design_effect": 1.0
     },
     "bus_day": {
-     "low": 0.7296,
-     "high": 0.7593,
+     "low": 0.7294,
+     "high": 0.7592,
      "blocks": 760,
      "blocks_by_stratum": {
       "weekday": 623,
@@ -304,7 +304,7 @@
     {
      "cell": "6737|midday|middle",
      "scheduled": 729,
-     "observed": 503,
+     "observed": 506,
      "on_time": 400,
      "members": [
       "6737|midday|middle"
@@ -2198,8 +2198,8 @@
    "sources": {
     "sampling": {
      "low": 0.733,
-     "high": 0.7632,
-     "design_effect_max": 3.33,
+     "high": 0.7631,
+     "design_effect_max": 3.34,
      "ranges": {
       "trip": {
        "low": 0.7395,
@@ -2208,30 +2208,30 @@
       },
       "bus_day": {
        "low": 0.733,
-       "high": 0.762,
+       "high": 0.7619,
        "design_effect": 3.11
       },
       "day": {
        "low": 0.7336,
-       "high": 0.7632,
-       "design_effect": 3.33
+       "high": 0.7631,
+       "design_effect": 3.34
       }
      }
     },
     "nonresponse": {
      "low": 0.6956,
-     "high": 0.7657,
+     "high": 0.7656,
      "base": "scheduled",
-     "untimed": 3786,
+     "untimed": 3783,
      "by_reason": {
-      "gap": 1314,
-      "skipped": 229,
+      "gap": 1315,
+      "skipped": 225,
       "not_reached": 933,
       "no_reports": 994,
       "past_when_first_seen": 233,
       "not_near": 83
      },
-     "adjusted": 0.7449
+     "adjusted": 0.7448
     },
     "measurement": {
      "low": 0.7319,
@@ -2331,8 +2331,8 @@
   },
   {
    "service_date": "2026-11-25",
-   "on_time_share_of_observed": 0.7174,
-   "observed_share": 0.9453
+   "on_time_share_of_observed": 0.7165,
+   "observed_share": 0.9464
   },
   {
    "service_date": "2026-11-27",
@@ -2431,7 +2431,7 @@
   "days": 26,
   "service_days": 25,
   "departures_scheduled": 54008,
-  "departures_timed": 50222,
+  "departures_timed": 50225,
   "departures_on_time": 37568,
   "feed_responses_archived": 226698
  }
