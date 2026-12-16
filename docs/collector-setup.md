@@ -123,7 +123,14 @@ A second free Supabase project, `open-island-transit-standby` (reference
   `collector_secret`, as described at the top of that file), and two
   functions: `collect` (copied unchanged from `supabase/functions/collect/`)
   and `standby-prune` (`supabase/functions/standby-prune/`), both with JWT
-  verification off.
+  verification off. Later standby migrations (`0002`, `0003`) go in the same
+  folder once applied there.
+- Closing the raw bodies (DUE-43, prepared): `supabase/standby/pending/0004_close_raw_reads.sql`
+  lists its steps. A secret key of the standby project goes into the
+  repository secret `STANDBY_SECRET_KEY`; the nightly job then reads with it
+  (`pipeline/config.py` `STANDBY_READ_KEY`, `scripts/check_read_key.py
+  --standby`), and only then is the migration moved to `migrations/` and
+  applied.
 - Cron jobs there: `standby-realtime` (every minute), `standby-prune` (12:10
   UTC) and `prune-cron-history`.
 - Each night `python -m pipeline.archive.standby` reads the standby's day,

@@ -121,6 +121,56 @@ def test_monthly_checksums_keep_their_plain_name(tmp_path, monkeypatch):
     assert list(fake.store["raw-2026-11"]) == ["SHA256SUMS-raw-2026-11.txt"]
 
 
+def test_confirmed_uploads_are_listed_for_provenance(tmp_path, monkeypatch):
+    """DUE-71: each confirmed file is listed once per upload as
+    "<sha256>  <name in the release>", the plain name for the raw archive and
+    the monthly checksums, the content-addressed name otherwise."""
+    import hashlib
+
+    fake = FakeGh(tmp_path)
+    monkeypatch.setattr(release, "gh", fake)
+    release._listing.clear()
+    listed = tmp_path / "work" / "uploaded.sha256"
+    monkeypatch.setenv(release.UPLOADED_LIST_ENV, str(listed))
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "trips-2026-11-20.parquet").write_bytes(b"trips")
+    f = _entry(out / "trips-2026-11-20.parquet")
+    release.upload("parsed-2026-11", "r", out, [f])
+    (out / "SHA256SUMS-raw-2026-11.txt").write_text("x\n")
+    release.upload("raw-2026-11", "r", out, [{"name": "SHA256SUMS-raw-2026-11.txt", "bytes": 2}],
+                   content_names=False)  # fmt: skip
+    sums = hashlib.sha256(b"x\n").hexdigest()
+    assert listed.read_text().splitlines() == [
+        f"{f['sha256']}  {f['asset']}",
+        f"{sums}  SHA256SUMS-raw-2026-11.txt",
+    ]
+
+
+def test_only_confirmed_uploads_are_listed(tmp_path, monkeypatch):
+    fake = FakeGh(tmp_path)
+    monkeypatch.setattr(release, "gh", fake)
+    release._listing.clear()
+    listed = tmp_path / "uploaded.sha256"
+    monkeypatch.setenv(release.UPLOADED_LIST_ENV, str(listed))
+    (tmp_path / "a.parquet").write_bytes(b"abc")
+    (tmp_path / "b.parquet").write_bytes(b"def")
+    f, g = _entry(tmp_path / "a.parquet"), _entry(tmp_path / "b.parquet")
+    f["bytes"] = 99  # the release will hold 3 bytes
+    with pytest.raises(RuntimeError, match=r"a-[0-9a-f]{8}\.parquet: upload not confirmed"):
+        release.upload("parsed-2026-11", "r", tmp_path, [f, g])
+    assert listed.read_text() == f"{g['sha256']}  {g['asset']}\n"
+
+
+def test_nothing_is_listed_without_the_variable(tmp_path, monkeypatch):
+    monkeypatch.setattr(release, "gh", FakeGh(tmp_path))
+    release._listing.clear()
+    monkeypatch.delenv(release.UPLOADED_LIST_ENV, raising=False)
+    (tmp_path / "a.parquet").write_bytes(b"abc")
+    release.upload("parsed-2026-11", "r", tmp_path, [_entry(tmp_path / "a.parquet")])
+    assert [p.name for p in tmp_path.iterdir()] == ["a.parquet"]
+
+
 def _data(tmp_path, name, files):
     import json
 

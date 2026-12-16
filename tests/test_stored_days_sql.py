@@ -19,6 +19,8 @@ PG = os.environ.get("OITD_PG")
 ROOT = Path(__file__).resolve().parents[1] / "supabase"
 MAIN = ROOT / "migrations" / "0009_prune_stored_days.sql"
 STANDBY = ROOT / "standby" / "migrations" / "0002_standby_stored_days.sql"
+# DUE-45: standby migration 0003 drops the function 0002 replaced.
+DROP_OLDEST = ROOT / "standby" / "migrations" / "0003_drop_standby_oldest_day.sql"
 
 pytestmark = pytest.mark.skipif(not PG, reason="no Postgres (set OITD_PG)")
 
@@ -47,8 +49,16 @@ def schema():
       create table public.fetch_log (fetch_id bigint primary key, logged_at timestamptz not null);
       create table public.raw_response (fetch_id bigint primary key references public.fetch_log);
     """)  # noqa: E501
+    # standby_oldest_day() as standby migration 0001 made it.
+    sql("""
+      create or replace function public.standby_oldest_day() returns date language sql stable
+        set search_path = '' as $f$
+        select (min(logged_at) at time zone 'America/Los_Angeles')::date from public.fetch_log $f$;
+      grant execute on function public.standby_oldest_day() to anon, authenticated, service_role;
+    """)
     apply(MAIN)
     apply(STANDBY)
+    apply(DROP_OLDEST)
 
 
 def test_days_still_stored_are_listed_once_by_pacific_date():
@@ -73,3 +83,13 @@ def test_nothing_stored_gives_an_empty_list():
     sql("truncate public.raw_response, public.fetch_log")
     assert sql("select public.stored_raw_days()") == "{}"
     assert sql("select public.standby_stored_days()") == "{}"
+
+
+def test_the_replaced_standby_oldest_day_is_gone():
+    """DUE-45: no caller is left, and the anon role could run it."""
+    assert sql("select to_regprocedure('public.standby_oldest_day()') is null") == "t"
+    assert sql("select to_regprocedure('public.standby_stored_days()') is not null") == "t"
+
+
+def test_dropping_it_twice_is_harmless():
+    apply(DROP_OLDEST)

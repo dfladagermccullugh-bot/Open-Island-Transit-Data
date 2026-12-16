@@ -62,7 +62,7 @@ from pipeline.common import (
 from pipeline.config import (
     REPO,
     STANDBY_PROJECT,
-    STANDBY_PUBLISHABLE_KEY,
+    STANDBY_READ_KEY,
     STANDBY_URL,
 )
 
@@ -235,7 +235,7 @@ def main() -> int:
         print("nothing to fill")
         return 0
 
-    standby = Collector(STANDBY_URL, STANDBY_PUBLISHABLE_KEY)
+    standby = Collector(STANDBY_URL, STANDBY_READ_KEY)
     failed = False
     budget = Budget(args.budget_min)
     for day in days:

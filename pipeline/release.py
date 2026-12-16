@@ -41,6 +41,10 @@ from pipeline.common import asset_name, load_json, sha256_file
 from pipeline.config import REPO
 
 RETRY_WAITS_S = (5, 20, 60)
+# When set, every file ``upload`` confirms is added to this file as a line
+# "<sha256>  <name in the release>" (the format of sha256sum). The nightly
+# job signs exactly those files with build provenance (DUE-71).
+UPLOADED_LIST_ENV = "RELEASE_UPLOADED_LIST"
 # Release tags whose files are never deleted by ``prune``.
 PROTECTED_TAGS = ("raw-",)
 _CONTENT_SUFFIX = re.compile(r"-[0-9a-f]{8}(?=\.[^.]+$|$)")
@@ -111,10 +115,33 @@ def upload(
             gh("release", "upload", tag, *send, "--repo", repo, "--clobber")
             _listing.pop((tag, repo), None)
     sizes = assets(tag, repo)
+    confirmed, missing = [], []
     for f in files:
         name = f.get("asset", f["name"]) if content_names else f["name"]
         if sizes.get(name) != f["bytes"]:
-            raise RuntimeError(f"{name}: upload not confirmed ({sizes.get(name)} bytes)")
+            missing.append(f"{name}: upload not confirmed ({sizes.get(name)} bytes)")
+        else:
+            confirmed.append((f.get("sha256") or sha256_file(out / f["name"]), name))
+    # The files that are in the release are signed even when another failed.
+    record_uploaded(confirmed)
+    if missing:
+        raise RuntimeError("; ".join(missing))
+
+
+def record_uploaded(confirmed: list[tuple[str, str]]) -> None:
+    """Add ``(sha256, release name)`` pairs to the list named by
+    ``RELEASE_UPLOADED_LIST``, if it is set. Only confirmed files reach it,
+    so a signature never covers a file that is not in the release."""
+    target = os.environ.get(UPLOADED_LIST_ENV)
+    if not target or not confirmed:
+        return
+    path = Path(target)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as fh:
+        for sha, name in confirmed:
+            if not re.fullmatch(r"[0-9a-f]{64}", sha) or "/" in name or "\n" in name:
+                raise RuntimeError(f"{name}: not a release file name with a SHA-256")
+            fh.write(f"{sha}  {name}\n")
 
 
 def set_notes(tag: str, repo: str, notes: str) -> None:

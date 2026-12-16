@@ -29,26 +29,36 @@ describes every file.
 ## What you can find here
 
 The home page gives the share of departures that left on time over the
-last 28 days with service, says how sure we are of it, names the routes and
+last 28 service days (fewer while the archive is younger), says how sure we are of it, names the routes and
 times of day that ran late, and has a box where you can type a route or a
 stop to jump straight to it. Routes shows a map of every route, colored by
 how often its buses left on time, and lets you open any route to see the
 stops where its buses fall behind. Stops shows one stop at a time, with
 every bus that left it. Trends follows the whole system by hour, day, week
 and month. Compare sets Island Transit beside two Washington neighbors,
-Skagit Transit and Intercity Transit, timed with the same method.
+Skagit Transit and Intercity Transit, timed with the same method. Replay
+plays back one service day on the map, each bus colored by how far it ran
+from the timetable.
 
-The "Data & Docs" link opens the rest, seven pages that share a row of tabs.
-Data quality asks whether the
-tracking data can be trusted, showing how often it misses buses, drops out,
-goes stale, puts buses off their route, or predicts arrivals wrongly, and
-why some departures could not be timed. Predictions checks the arrival
-times that trip-planning apps show against when each bus actually left.
-Download holds every saved update and every table we build from them, one
-file per day. Once a month is
-complete, it also gets a report and checksums you can use to check your
-copies. Limits says plainly what the figures can and can't tell you and
-lists every correction we have made.
+The "Data & Docs" link opens the rest: eight pages that share a row of
+seven tabs.
+
+- **Data quality** asks whether the tracking data can be trusted. It shows
+  how often the feed misses buses, drops out, goes stale, puts buses off
+  their route or predicts arrivals wrongly, and why some departures are
+  untimed.
+- **Predictions** checks the arrival times that trip-planning apps show
+  against when each bus actually left.
+- **Explore** answers set questions about every scheduled departure at a
+  timepoint, with SQL you can edit, run in your own browser.
+- **Download data** holds every saved update and every table we build from
+  them, one file per day. Each complete month also gets a report and
+  checksums you can use to check your copies.
+- **Methods & limits** is one tab for two pages. Methods gives the exact
+  definition behind every number. Limits says plainly what the figures can
+  and can't tell you, and lists every correction we have made.
+- **Codebook** describes every file and column, and **Glossary** defines
+  the terms the site uses.
 
 A departure counts as on time when the bus leaves from 1 minute early to
 5 minutes late. We measure it at the stops printed in Island
@@ -68,7 +78,9 @@ flowchart LR
 ```
 
 A small program, the collector, asks the feed for bus locations and arrival
-predictions every 20 seconds, and for service alerts every 5 minutes. It saves exactly what comes back
+predictions every 20 seconds, and for service alerts every 5 minutes. Every
+5 minutes it also saves Island Transit's own rider alerts, the ones on its
+website, from a second feed (Simplify Transit). It saves exactly what comes back
 and keeps a log of every request, and it runs on a free hosted database
 (`supabase/`). A second copy of the collector runs on another free
 database in another part of the country and checks the feed once a minute.
@@ -116,9 +128,9 @@ runs the same check on your own machine.
 
 | Where | What |
 |---|---|
-| Releases `raw-YYYY-MM` | Every response from the feed, exactly as received; the request log; the schedule files |
-| Releases `parsed-YYYY-MM` | Tables of bus locations, arrival predictions, alerts, and inferred stop arrivals and departures (Parquet) |
-| [`data` branch](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/tree/data) | Daily quality and on-time figures (JSON and CSV), route maps, the printed timepoints matched to the schedule's stops, a crosswalk between the two schedule files, monthly reports, the comparisons with Skagit and Intercity, the reports of the official feed validators, the check of the printed timetable against the schedule, `files.csv` listing every Release file with its size, SHA-256 and address, `datapackage.json` describing every table and column for programs, and `checks/gate.json`, the report of the publishing gate every figure on the branch passed, and `checks/reproduce.json`, the latest weekly rebuild |
+| Releases `raw-YYYY-MM` | Every response from the feed, exactly as received; the request log; the schedule files; the standby collector's answers for the minutes the main collector missed, with its request log; Island Transit's rider alerts as received |
+| Releases `parsed-YYYY-MM` | Tables of bus locations, arrival predictions, alerts, Island Transit's rider alerts, and inferred stop arrivals and departures (Parquet); for each complete month, the same departures in the TIDES format (CSV) |
+| [`data` branch](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/tree/data) | Daily quality and on-time figures (JSON and CSV), prediction scores, the rider alerts of each day, route shapes, the printed timepoints matched to the schedule's stops, a crosswalk between the two schedule files, monthly reports, the comparisons with Skagit and Intercity, the reports of the official feed validators, the check of the printed timetable against the schedule, `files.csv` listing every Release file with its size, SHA-256 and address, `datapackage.json` describing every table and column for programs, and `checks/gate.json`, the report of the publishing gate every figure on the branch passed, `checks/reproduce.json`, the latest weekly rebuild, and `checks/sensitivity.json`, how much the timing rules move the figures. [`docs/data-branch-readme.md`](docs/data-branch-readme.md) lists every folder |
 
 The [codebook](docs/codebook.md) describes every file and column, the
 [methods](docs/methods.md) give the exact definition behind every number,
@@ -180,7 +192,8 @@ curl -s "https://ekczqlmunyumtgtthppb.supabase.co/rest/v1/status_now" \
 | `reference/` | Timepoints and times from Island Transit's printed timetables, holidays, the ferry terminal stops, the peer agencies, field observations |
 | `scripts/` | Health check, feed check, a local rehearsal of the nightly run and a comparison of two rehearsals, the site's build checks and browser tests, a check of the examples |
 | `examples/` | Short scripts that read the data in Python, R and DuckDB, a raw-feed decoder and a raw-to-on-time notebook |
-| `.github/workflows/` | The nightly archive, the site build, the watchdog, the comparisons, the official validators, the weekly rebuild and the tests |
+| `.github/workflows/` | The nightly archive, the site build, the watchdog, the comparisons, the official validators, the weekly rebuild, the Zenodo deposit, the weekly run of the examples, the weekly deep tests, a test of the Release uploads, and the tests |
+| `schemas/` | JSON Schemas of the summary files that the publishing gate checks |
 | `constraints.txt` | The exact library versions every workflow installs, so a library update cannot change a figure unnoticed |
 | `tests/` | Tests and fixtures; `tests/site/` holds the browser tests of the site; `tests/golden/` holds what the whole nightly chain writes for a small made-up archive |
 | `docs/` | Methods, codebook, decisions, collector setup, field-check guide, the notes from the first checks of the feed, and the README shown on the `data` branch |
@@ -247,7 +260,7 @@ carries.
 The code is released under the MIT license ([`LICENSE`](LICENSE)). The data
 terms are in [`LICENSE-DATA.md`](LICENSE-DATA.md): Island Transit published
 no license for the source feeds, and the tables we derive from them are
-CC BY 4.0. The map background on the site is © OpenStreetMap contributors.
+CC BY 4.0. The map background on the site is © OpenStreetMap contributors © CARTO.
 The feeds describe vehicles only and contain no information about
 individual riders.
 

@@ -20,7 +20,8 @@ SUPABASE_PUBLISHABLE_KEY = os.environ.get(
 # free plan's monthly transfer. The nightly job reads them with a secret key
 # from the repository secret SUPABASE_SECRET_KEY. Elsewhere (a local
 # rehearsal, the watchdog) the publishable key is used, which still reads
-# fetch_log, status_now and the digests.
+# fetch_log, status_now and collector_health(); the digests (day_digest,
+# agency_alert_day_digest) run as their caller and answer only the secret key.
 SUPABASE_READ_KEY = os.environ.get("SUPABASE_SECRET_KEY") or SUPABASE_PUBLISHABLE_KEY
 
 # The standby collector (plan of 2026-11-28, D3): a second free Supabase
@@ -32,6 +33,13 @@ STANDBY_PUBLISHABLE_KEY = os.environ.get(
     "STANDBY_PUBLISHABLE_KEY", "sb_publishable_EyO0w7zAvdQibzwecPH3XA_b5Uvmpw_"
 )
 STANDBY_PROJECT = "nfcamqcdtblfwsnfzjje"
+# DUE-43: the standby's raw bodies are to be closed to its publishable key,
+# as D2 closed the main collector's. The nightly job then reads them with a
+# secret key of the standby project, repository secret STANDBY_SECRET_KEY.
+# Until that secret exists (Davin makes the key) the publishable key is used,
+# which still reads them: supabase/standby/pending/0004_close_raw_reads.sql
+# is applied only after the nightly job has read with the secret key.
+STANDBY_READ_KEY = os.environ.get("STANDBY_SECRET_KEY") or STANDBY_PUBLISHABLE_KEY
 
 REPO = "dfladagermccullugh-bot/Open-Island-Transit-Data"
 # The archive's concept DOI on Zenodo: it always points to the newest version

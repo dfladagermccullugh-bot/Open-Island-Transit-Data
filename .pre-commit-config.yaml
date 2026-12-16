@@ -19,9 +19,13 @@ repos:
         language: system
         pass_filenames: false
         types: [python]
+      # datapackage.json is written on the data branch by the nightly job
+      # (python -m pipeline.datapackage --data <dir>, dictionary/0.2.0); no
+      # copy is kept here. The hook runs the tests that build it from the
+      # codebook (DUE-74: it used to call a --write flag that no longer exists).
       - id: datapackage
-        name: datapackage.json is current
-        entry: python -m pipeline.datapackage --write datapackage.json
+        name: data dictionary builds from the codebook
+        entry: python -m pytest -q tests/test_datapackage.py
         language: system
         pass_filenames: false
         files: ^(docs/codebook\.md|pipeline/)

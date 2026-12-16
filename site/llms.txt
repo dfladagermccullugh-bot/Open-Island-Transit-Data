@@ -21,6 +21,16 @@ Rules for agents that quote these figures:
 - [Daily quality figures](https://islandtransitdata.org/data/quality/daily.csv): one row per service day
 - [Build stamp](https://islandtransitdata.org/data/build.json): the last service day in the figures
 
+## Pages
+
+- [Home](https://islandtransitdata.org/index.html): the on-time share over the last 28 service days, its 95% range, and the routes that ran worst
+- [Routes](https://islandtransitdata.org/routes.html): every route on a map, colored by on-time share, with the stops where buses fall behind
+- [Stops](https://islandtransitdata.org/stops.html): one stop at a time, with every timed departure
+- [Trends](https://islandtransitdata.org/ontime.html): on-time figures by hour, day, week and month
+- [Compare](https://islandtransitdata.org/compare.html): Island Transit beside Skagit Transit and Intercity Transit, timed with the same method
+- [Replay](https://islandtransitdata.org/replay.html): one service day of buses played back on the map
+- [Explore](https://islandtransitdata.org/explore.html): set questions about every scheduled departure, as SQL run in the browser
+
 ## Docs
 
 - [Methods](https://islandtransitdata.org/methods.html): how the feed is collected and how departures are timed

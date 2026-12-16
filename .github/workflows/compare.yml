@@ -28,9 +28,10 @@ on:
         type: string
         default: ""
 
+# Read-only by default (DUE-77): the sample job runs for up to 150 minutes on
+# outside feeds, so it holds no write token. Only publish writes.
 permissions:
-  contents: write
-  actions: write # redeploy the site after publishing
+  contents: read
 
 concurrency:
   group: compare
@@ -112,6 +113,8 @@ jobs:
     if: ${{ !cancelled() && needs.sample.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 100
+    permissions:
+      actions: read # list the other writers' runs
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -144,6 +147,9 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write # push data-staging and promote data
+      actions: write # redeploy the site after publishing
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
