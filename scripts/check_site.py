@@ -80,6 +80,7 @@ FILES = (
     "docs-search.json",
     "replay-clock.js",
     "atlas/atlas.js",
+    "atlas/host.js",
     "atlas/atlas.css",
     "atlas/scene.js",
     "atlas/labels.js",

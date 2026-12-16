@@ -1107,7 +1107,10 @@ test.describe("the 3D view", () => {
   });
 
   test.describe("R5: after a failed download, the next try asks the server again", () => {
-    for (const [what, pattern, times, wanted] of [
+    const SAME = "The 3D view could not be loaded. Check your connection, then try again. The 2D replay below is at the same day and time: November 20, 2026 at 8:00 AM.";
+    for (const [what, pattern, times, wanted, says = SAME] of [
+      // Without the page's own part of the view, the line says only what is certain: the day the page shows.
+      ["the page's side of the view", "**/atlas/host.js*", 1, 2, "The 3D view could not be loaded. Check your connection, then try again. The 2D replay below shows November 20, 2026."],
       ["the stylesheet", "**/atlas/atlas.css", 1, 2],
       ["the view's code", "**/atlas/atlas.js*", 1, 2],
       ["the drawing library", "**/vendor/three-0.187.0/three.js*", 1, 2],
@@ -1119,14 +1122,14 @@ test.describe("the 3D view", () => {
         await page.route(pattern, r => (++asked <= times ? r.abort() : r.fallback()));
         await open(page, "replay");
         await page.locator("#atlas-open").click();
-        await expect(page.locator("#atlas-help")).toHaveText("The 3D view could not be loaded. Check your connection, then try again. The 2D replay below is at the same day and time: November 20, 2026 at 8:00 AM.", {timeout: 20_000});
+        await expect(page.locator("#atlas-help")).toHaveText(says, {timeout: 20_000});
         await closed(page);
         // The address, the button and the focus are as before the try.
         await expect(page).toHaveURL(/replay\.html(#2026-11-20)?$/);
         await expect(page.locator("#atlas-open")).toBeEnabled();
         await expect(page.locator("#atlas-open")).toBeFocused();
         // A stylesheet that failed leaves no <link> behind; without the view's code none was asked for.
-        expect(await page.evaluate(() => document.querySelectorAll("link[data-atlas]").length)).toBe(/stylesheet|view's code/.test(what) ? 0 : 1);
+        expect(await page.evaluate(() => document.querySelectorAll("link[data-atlas]").length)).toBe(/stylesheet|view's code|page's side/.test(what) ? 0 : 1);
         expect(asked).toBe(times);
         await page.locator("#atlas-open").click();
         await ready(page);

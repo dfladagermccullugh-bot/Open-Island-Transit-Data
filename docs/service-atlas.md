@@ -120,7 +120,8 @@ one).
 | Path | What |
 |---|---|
 | `site/replay-clock.js` | The clock: `locate`, `decodeDay`, `sampleBus`, `lastTimed` |
-| `site/replay.qmd` | The entry block, the switch, and the cell that opens the view |
+| `site/replay.qmd` | The entry block, the switch, and the short cell that starts the view |
+| `site/atlas/host.js` | The page's side of the view, loaded with it: the page's day and clock, the hand-back to the exact second, and what the line under the button says afterwards |
 | `site/atlas/atlas.js` | The view: frame, panel, dock, address, evidence, fleet and story |
 | `site/atlas/scene.js` | The 3D scene (three.js): terrain, water, roads, routes, buses, columns |
 | `site/atlas/timeline.js` | The story chart and the fleet chart (SVG) |
@@ -178,13 +179,13 @@ server sends it with gzip; pictures and typefaces as they are):
 
 | Kind | Size | Limit in the test |
 |---|---:|---:|
-| JavaScript (the view 38 KB, three.js 135 KB) | 173 KB | 200 KB |
+| JavaScript (the view 41 KB, three.js 135 KB) | 176 KB | 200 KB |
 | Styles | 7 KB | 12 KB |
 | Terrain (picture 1,699 KB, height field 880 KB, roads and scenery 471 KB) | 3,051 KB | 3,200 KB |
 | Typefaces (five files) | 70 KB | 150 KB |
 | Data (one replay day, kept test data) | 170 KB | 400 KB |
 | The page's own icon (full Chrome only, see below) | 0 to 1 KB | 4 KB, 2 requests |
-| **All** | **3,471 KB** | |
+| **All** | **3,473 KB** | |
 
 Before the view is opened, the Replay page loads none of this. The replay day
 is asked for a second time when the fleet opens; a browser's cache answers it
@@ -203,6 +204,12 @@ The Replay page itself loads 448 KB of JavaScript against its limit of 450 KB.
 Of that, `replay-clock.js` is 2 KB as sent; the code it replaced was inline in
 the page and did not count. The Routes page is at 446 KB. The next addition to
 either page needs room made first.
+
+Code written into the page itself is not counted by that limit, so it is
+counted here: the page's source is 8.2 KB as sent, 1.6 KB more than before P1
+(the entry block, the short starter of the 3D view, and the clock that holds
+an exact second). The page's own side of the 3D view (`site/atlas/host.js`,
+3 KB as sent) loads with the view, not with the page.
 
 ### Changed from the reference design, on purpose
 
