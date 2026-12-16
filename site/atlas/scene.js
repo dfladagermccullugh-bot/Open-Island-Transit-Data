@@ -100,7 +100,16 @@ export async function createScene(T, canvas, geo, {dark = false, onLost = () => 
   scene.background = new T.Color(LOOKS.light.sky);
   scene.fog = new T.FogExp2("#d2dfde", .0035);
   const loader = new T.TextureLoader();
-  const [tex, dem] = await Promise.all([loader.loadAsync(geo.texture), loader.loadAsync(geo.heights)]);
+  // Both pictures, or neither: when one cannot be loaded, the other and the
+  // graphics context are given back before the failure is reported.
+  const got = await Promise.allSettled([loader.loadAsync(geo.texture), loader.loadAsync(geo.heights)]);
+  if (got.some(r => r.status === "rejected")) {
+    for (const r of got) r.value?.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+    throw new Error("the terrain pictures could not be loaded");
+  }
+  const [tex, dem] = got.map(r => r.value);
   tex.anisotropy = 4;
   tex.colorSpace = T.NoColorSpace;
   // The height field, read once into memory: elev(x, z) is asked for every

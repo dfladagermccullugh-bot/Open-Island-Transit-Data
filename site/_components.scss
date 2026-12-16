@@ -333,7 +333,7 @@ h3 { margin-top: var(--sp-6); }
 .replay-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin: var(--sp-3) 0; }
 .replay-bar input[type=range] { flex: 1 1 14rem; min-width: 10rem; accent-color: var(--series-1); }
 .replay-bar label { font-weight: 600; }
-.replay-time { font-variant-numeric: tabular-nums; min-width: 5.5em; font-weight: 600; }
+.replay-time { font-variant-numeric: tabular-nums; min-width: 7.2em; font-weight: 600; }
 .replay-bar button, .replay-bar select { font: inherit; color: var(--text-primary); background: var(--card); border: 1px solid var(--control-border); border-radius: var(--radius-sm); padding: var(--sp-1) var(--sp-3); min-height: 44px; }
 .replay-bar button:focus-visible, .replay-bar select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 // Replay: the way into the 3D view (site/atlas/). The block is in the page's

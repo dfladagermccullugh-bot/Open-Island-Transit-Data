@@ -84,19 +84,37 @@ const WATERS = [["Penn Cove", 305, 354], ["Admiralty Inlet", 228, 396], ["Holmes
 
 const SPEEDS = [1, 10, 30, 60, 120, 300, 600];
 const CAVEAT = "Times are estimates from GPS reports. The map shows when the delay changed, not why.";
+const EST = "Estimated from GPS";
 const NAV = [["Overview", "index.html"], ["Routes", "routes.html"], ["Stops", "stops.html"], ["Trends", "ontime.html"],
   ["Compare", "compare.html"], ["Replay", "replay.html"], ["Data & docs", "quality.html"]];
 
+// The stylesheet is loaded once. A load that fails is forgotten, with its
+// <link>, so that the next opening asks the server again.
 let cssLoaded = null;
 function loadCss() {
   cssLoaded ??= new Promise((done, fail) => {
     const link = h("link", {rel: "stylesheet", href: CSS, "data-atlas": ""});
     link.addEventListener("load", done);
-    link.addEventListener("error", () => fail(new Error("the Atlas styles could not be loaded")));
+    link.addEventListener("error", () => {
+      link.remove();
+      cssLoaded = null;
+      fail(new Error("the 3D view's styles could not be loaded"));
+    });
     document.head.append(link);
   });
   return cssLoaded;
 }
+// The drawing library. A browser may remember a module that failed to load
+// under its address, so a retry asks under a new one.
+let threeTries = 0;
+function loadThree() {
+  return import(threeTries ? `${THREE}?retry=${threeTries}` : THREE).catch(e => { threeTries += 1; throw e; });
+}
+// The day an address names after "#", or null: "2026-12-14".
+const hashDay = () => {
+  const text = decodeURIComponent(location.hash.slice(1)), d = new Date(`${text}T12:00:00Z`);
+  return /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(+d) && d.toISOString().slice(0, 10) === text ? text : null;
+};
 
 // What the address asks for: {story, view, t, bus, cam, evidence, etrip}.
 export function readAddress(url = location.href) {
@@ -156,7 +174,8 @@ export function alongShape(path, reports) {
 //   ctx.days        the replay days, oldest first
 //   ctx.day()       the day the 2D page shows
 //   ctx.setDay(d)   change the 2D page's day (the fleet's day follows it)
-//   ctx.show(d, s)  put the 2D page at a day and a time, on the way out
+//   ctx.show(d, s)  put the 2D page at a day and an exact second, on the way
+//                   out; resolves to whether the page is now exactly there
 //   ctx.onClose()   called after the Atlas has gone
 export async function openAtlas(ctx) {
   const opener = document.activeElement;
@@ -166,14 +185,18 @@ export async function openAtlas(ctx) {
   const loading = h("div", {class: "atlas-loading", role: "status"}, h("strong", {}, "Island Transit Data"), h("span", {class: "atlas-micro"}, "Loading the 3D view…"));
   root.append(loading);
   const sayLoading = text => { loading.lastChild.textContent = text; };
-  await loadCss();
   // Everything else on the page is out of reach while the Atlas covers it.
-  const hidden = [...document.body.children].filter(n => n !== root && !n.inert && n.tagName !== "SCRIPT");
-  document.body.append(root);
-  for (const n of hidden) n.inert = true;
-  document.documentElement.classList.add("atlas-open");
+  let hidden = [];
+  function mount() {
+    hidden = [...document.body.children].filter(n => n !== root && !n.inert && n.tagName !== "SCRIPT");
+    document.body.append(root);
+    for (const n of hidden) n.inert = true;
+    document.documentElement.classList.add("atlas-open");
+  }
 
-  let closed = false, world = null, raf = 0, timers = [], cleanups = [];
+  let closed = false, opened = false, world = null, raf = 0, timers = [], cleanups = [];
+  // What the address asked for, worked out when the view fails before it has anything to show.
+  let pre = null;
   const on = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); cleanups.push(() => target.removeEventListener(type, fn, opts)); };
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const mobile = () => innerWidth <= 760;
@@ -190,19 +213,26 @@ export async function openAtlas(ctx) {
     root.remove();
     for (const n of hidden) n.inert = false;
     document.documentElement.classList.remove("atlas-open");
-    // The 2D page takes over at the same day and moment, when its replay
+    // The 2D page takes over at the same day and second, when its replay
     // still holds that day. If it does not, the page keeps its own day and
-    // says so (ctx.onClose): no other day is shown as this one.
-    const held = S.day != null && ctx.days.includes(S.day);
+    // says which day and time the view had and which it shows (ctx.onClose):
+    // no other day is shown as this one, and "the same moment" is said only
+    // when the page is in fact there.
+    const day = S.day ?? S.wantedDay ?? pre?.day ?? null;
+    const [lo, hi] = bounds();
+    const t = hi > lo && Number.isFinite(S.t) ? Math.round(S.t) : S.askedT ?? pre?.t ?? null;
+    const held = day != null && ctx.days.includes(day);
     if (!fromHistory) {
       const url = new URL(location.href);
       for (const k of ["view", "story", "t", "bus", "cam", "evidence", "etrip"]) url.searchParams.delete(k);
+      // The address names the day the page shows, not a day it does not have.
+      if (!held && day != null) url.hash = ctx.day() ? `#${ctx.day()}` : "";
       // Leaving is a step of its own, so Back returns to the 3D view. A view
       // that failed leaves no step to come back to.
       if (failure) history.replaceState(null, "", url); else history.pushState(null, "", url);
     }
-    if (held && Number.isFinite(S.t)) ctx.show(S.day, Math.round(S.t / 20) * 20);
-    ctx.onClose?.({failure, day: S.day, t: S.t, held});
+    const restored = held ? await ctx.show(day, t) : false;
+    ctx.onClose?.({failure, opened, day, t, held, restored});
     // The focus goes back to what opened the view, or to its button.
     const back = opener instanceof HTMLElement && opener.isConnected && opener !== document.body && !opener.disabled ? opener : document.getElementById("atlas-open");
     if (back) { back.disabled = false; back.focus({preventScroll: true}); }
@@ -302,6 +332,8 @@ export async function openAtlas(ctx) {
   let model = null, journey = [], hero = null, storyDay = null, stopXZ = {}, tagOrder = [];
   // The fleet day, once loaded.
   let fleet = {day: null, trips: [], buses: [], bounds: [0, 0], failed: false};
+  // S.wantedDay is the day the fleet was asked for, also when the replay
+  // does not have it; S.askedT the time asked for with a day that has no clock.
 
   function say(text, {action = null} = {}) {
     note.hidden = !text;
@@ -310,44 +342,77 @@ export async function openAtlas(ctx) {
 
   // --- data ----------------------------------------------------------------------
 
-  async function loadStory(id) {
-    const story = await json(`${STORIES}${id}.json`);
-    if (!story?.trip?.stops || !story.shape?.lonlat || !story.axis) return null;
-    model = storyModel(story);
-    journey = model.trip.points;
-    stopXZ = Object.fromEntries(Object.entries(story.axis).filter(([, a]) => a.lon != null).map(([id, a]) => [id, projection.project(a.lon, a.lat)]));
-    storyDay = decodeDay(story.replay);
-    const path = story.shape.lonlat.map(p => projection.project(p[0], p[1]));
-    const bus = storyDay.buses.find(b => b.bus === story.bus);
-    const k = storyDay.trips.findIndex(t => t.trip_id === story.trip.trip_id);
-    const reports = [];
-    if (bus) for (let i = 0; i < bus.t.length; i++) {
-      if (bus.tripAt[i] !== k) continue;
-      const [x, z] = projection.project(bus.lon[i], bus.lat[i]);
-      reports.push({t: bus.t[i], x, z});
+  // A view change (a story, a day) may wait for a file. Each change takes a
+  // ticket; when its file arrives, it is shown only if no later change, and
+  // no closing, has come in between. Files are read into values of their
+  // own first, so a late answer changes nothing by arriving.
+  let ticket = 0;
+  const pending = new Set();
+  const loads = {started: 0, shown: 0, dropped: 0};
+  const track = p => { pending.add(p); p.finally(() => pending.delete(p)); return p; };
+  const EMPTY = {day: null, trips: [], buses: [], bounds: [0, 0], failed: false};
+
+  // Everything the view derives from a story file, or null when the file
+  // cannot be read or is not a story.
+  const storyFiles = new Map();
+  function fetchStory(id) {
+    let p = storyFiles.get(id);
+    if (!p) {
+      p = track(json(`${STORIES}${id}.json`).then(story => {
+        if (!story?.trip?.stops || !story.shape?.lonlat || !story.axis) return null;
+        const m = storyModel(story), points = m.trip.points;
+        const places = Object.fromEntries(Object.entries(story.axis).filter(([, a]) => a.lon != null).map(([k, a]) => [k, projection.project(a.lon, a.lat)]));
+        const day = decodeDay(story.replay);
+        const path = story.shape.lonlat.map(q => projection.project(q[0], q[1]));
+        const bus = day.buses.find(v => v.bus === story.bus);
+        const k = day.trips.findIndex(t => t.trip_id === story.trip.trip_id);
+        const reports = [];
+        if (bus) for (let i = 0; i < bus.t.length; i++) {
+          if (bus.tripAt[i] !== k) continue;
+          const [x, z] = projection.project(bus.lon[i], bus.lat[i]);
+          reports.push({t: bus.t[i], x, z});
+        }
+        const along = alongShape(path, reports);
+        along.path = path;
+        // Which stop names get a tag first when they would overlap: the two
+        // ends, the story's shortcut stops, then the rest.
+        const first = new Set([points[0].stop_id, points.at(-1).stop_id]), named = new Set(story.shortcuts.map(c => c.stop_id));
+        const rank = q => (first.has(q.stop_id) ? 0 : named.has(q.stop_id) ? 1 : 2);
+        return {story, model: m, journey: points, stopXZ: places, storyDay: day, hero: along, tagOrder: [...points].sort((x, y) => rank(x) - rank(y))};
+      }));
+      storyFiles.set(id, p);
+      // A read that failed is not kept: the next request asks again.
+      p.then(v => { if (!v) storyFiles.delete(id); });
     }
-    hero = alongShape(path, reports);
-    hero.path = path;
-    // Which stop names get a tag first when they would overlap: the two
-    // ends, the story's shortcut stops, then the rest.
-    const first = new Set([journey[0].stop_id, journey.at(-1).stop_id]), named = new Set(story.shortcuts.map(c => c.stop_id));
-    const rank = q => (first.has(q.stop_id) ? 0 : named.has(q.stop_id) ? 1 : 2);
-    tagOrder = [...journey].sort((a, b) => rank(a) - rank(b));
-    return story;
+    return p;
+  }
+  function useStory(v) {
+    S.story = v.story;
+    ({model, journey, stopXZ, storyDay, hero, tagOrder} = v);
   }
 
-  async function loadFleet(day) {
-    if (fleet.day === day && !fleet.failed) return fleet;
-    fleet = {day, trips: [], buses: [], bounds: [0, 0], failed: false};
-    fleetSeries = null;
-    const raw = await json(`data/views/replay/${day}.json`);
-    const d = decodeDay(raw);
-    if (!raw || !d.buses.length) { fleet.failed = !raw; return fleet; }
-    for (const b of d.buses) {
-      b.xz = b.lat.map((lat, i) => projection.project(b.lon[i], lat));
+  // One replay day, decoded and placed in the scene: {day, trips, buses,
+  // bounds, failed}. `failed` says the file could not be read.
+  const dayFiles = new Map();
+  function fetchFleet(day) {
+    let p = dayFiles.get(day);
+    if (!p) {
+      p = track(json(`data/views/replay/${day}.json`).then(raw => {
+        const d = decodeDay(raw);
+        if (!raw || !d.buses.length) return {...EMPTY, day, failed: !raw};
+        for (const b of d.buses) b.xz = b.lat.map((lat, i) => projection.project(b.lon[i], lat));
+        return {day, ...d, bounds: [Math.min(...d.buses.map(b => b.t[0])), Math.max(...d.buses.map(b => b.t.at(-1)))], failed: false};
+      }));
+      dayFiles.set(day, p);
+      p.then(v => { if (v.failed) dayFiles.delete(day); });
     }
-    fleet = {day, ...d, bounds: [Math.min(...d.buses.map(b => b.t[0])), Math.max(...d.buses.map(b => b.t.at(-1)))], failed: false};
-    return fleet;
+    return p;
+  }
+  // A line that says what is being loaded, while the view waits for it.
+  function busy(text) {
+    sayLoading(text);
+    stage.setAttribute("aria-busy", "true");
+    say(text);
   }
 
   // Every bus of a decoded day at a time, in scene coordinates.
@@ -492,6 +557,18 @@ export async function openAtlas(ctx) {
     b.addEventListener("click", onClick);
     return b;
   };
+  // "Estimated from GPS", beside every estimated time. At a desk it is a
+  // button that shows or hides the full sentence under the time (the sentence
+  // is also on the map there). On a phone it is the words alone: the folded
+  // panel has no room for more, and the open panel always shows the sentence.
+  const roomForChip = matchMedia("(min-width: 1161px) and (min-height: 701px)");
+  const caveatOpen = () => S.caveat ?? !roomForChip.matches;
+  const estimate = plain => {
+    if (plain) return h("span", {class: "atlas-est"}, EST);
+    const b = h("button", {type: "button", class: "atlas-est", "data-key": "estimate", "aria-expanded": caveatOpen() ? "true" : "false", "aria-controls": "atlas-est-full"}, EST, ic(caveatOpen() ? "up" : "down"));
+    b.addEventListener("click", () => { S.caveat = !caveatOpen(); lastPanel = ""; dirty = true; });
+    return b;
+  };
   const fold = () => {
     const b = h("button", {type: "button", class: "atlas-round atlas-fold", "data-key": "fold", "aria-label": panel.classList.contains("atlas-folded") ? "Show details" : "Hide details",
       "aria-expanded": panel.classList.contains("atlas-folded") ? "false" : "true"}, ic(panel.classList.contains("atlas-folded") ? "up" : "down"));
@@ -502,6 +579,7 @@ export async function openAtlas(ctx) {
   // "Left 4.8 min behind schedule", "Arrived 8.8 min behind schedule".
   function storyPanel() {
     const story = S.story, i = current(), p = journey[i], st = STATES[STATE_OF[p.result] ?? 3];
+    const folded = panel.classList.contains("atlas-folded");
     const chapters = story.chapters;
     let c = chapters.findLastIndex(a => a.at_s <= S.t);
     if (c < 0) c = 0;
@@ -514,7 +592,12 @@ export async function openAtlas(ctx) {
       h("div", {class: "atlas-rule"}),
       h("div", {class: "atlas-micro atlas-more"}, p.measure === "arrival" ? "Final arrival" : "Last timed departure"),
       h("div", {class: "atlas-compact atlas-row"}, h("div", {class: "atlas-big"}, signedMinutes(p.deviation), " ", h("i", {}, "min")), statePill(st)),
-      h("div", {class: "atlas-last"}, p.name, " ", h("span", {}, `· ${fmt(p.t, true)}`)),
+      h("div", {class: "atlas-last"}, h("span", {class: "atlas-last-name"}, p.name), " ",
+        h("span", {class: "atlas-last-time"}, h("span", {class: "atlas-dot"}, "· "), fmt(p.t, true), h("span", {class: "atlas-dot"}, " · "), estimate(folded || mobile())),
+      ),
+      // On a phone the open panel always has the sentence under the time, so
+      // the label needs no button there, and both fit above the fold.
+      !folded && (mobile() || caveatOpen()) ? h("p", {class: "atlas-fine atlas-est-full", id: "atlas-est-full"}, CAVEAT) : null,
     ];
     const body = [h("div", {class: "atlas-rule"})];
     if (S.towers) {
@@ -551,7 +634,7 @@ export async function openAtlas(ctx) {
     listBtn.addEventListener("click", () => { S.list = !S.list; lastPanel = ""; dirty = true; });
     const evidenceBtn = h("button", {type: "button", class: "atlas-wide atlas-inline", "data-key": "evidence"}, "Trip evidence");
     evidenceBtn.addEventListener("click", () => openEvidence(p.stop_sequence, {push: true}));
-    body.push(h("div", {class: "atlas-pair"}, listBtn, evidenceBtn), h("p", {class: "atlas-fine atlas-caveat-inline"}, CAVEAT));
+    body.push(h("div", {class: "atlas-pair"}, listBtn, evidenceBtn));
     return [...head, h("div", {class: "atlas-more"}, ...body)];
   }
 
@@ -564,16 +647,21 @@ export async function openAtlas(ctx) {
   }
 
   function fleetPanel() {
-    if (!fleet.day || !fleet.buses.length) {
-      const wanted = S.wantedDay;
-      const newest = ctx.days.at(-1);
-      const why = fleet.failed ? `The buses of ${longDate(fleet.day)} could not be loaded.`
-        : wanted && !ctx.days.includes(wanted) ? `The fleet replay keeps the last ${ctx.days.length === 1 ? "day" : `${ctx.days.length || 14} days`}. ${longDate(wanted)} is no longer among them.`
+    if (!fleet.buses.length) {
+      // No buses to show. The panel names the day that was asked for and says
+      // why it has none; another day comes only when the reader asks for it.
+      const wanted = S.wantedDay ?? fleet.day, newest = ctx.days.at(-1), n = ctx.days.length;
+      const kept = n === 1 ? "only the newest day" : `the last ${n} days`;
+      const why = fleet.failed ? `The buses of ${longDate(fleet.day)} could not be loaded. Check your connection, then try again.`
+        : wanted && !ctx.days.includes(wanted)
+          ? (n && wanted < ctx.days[0] ? `The fleet replay keeps ${kept}. It no longer has ${longDate(wanted)}.` : `The fleet replay does not have ${longDate(wanted)}.`)
         : fleet.day ? `No bus positions were recorded on ${longDate(fleet.day)}.` : "No replay day is available right now.";
-      return [h("div", {class: "atlas-row"}, h("span", {class: "atlas-micro"}, "Fleet"), fold()), h("h1", {}, "No fleet for this day"),
+      return [h("div", {class: "atlas-row"}, h("span", {class: "atlas-micro"}, "Fleet"), fold()),
+        h("h1", {}, wanted ? `No fleet for ${shortDate(wanted)}, ${wanted.slice(0, 4)}` : "No fleet to show"),
         h("p", {class: "atlas-story"}, why),
-        newest && newest !== fleet.day ? wideBtn(`Show the fleet on ${longDate(newest)}`, "fleet-newest", () => setFleetDay(newest, {push: true})) : null,
-        S.story ? wideBtn("Back to the story", "to-story", () => setMode("story", {push: true}), "atlas-inline") : null];
+        fleet.failed ? wideBtn("Try again", "fleet-retry", () => showFleet(fleet.day, {t: S.askedT, focus: S.askedBus ?? ""})) : null,
+        newest && newest !== wanted ? wideBtn(`Show the fleet on ${longDate(newest)}`, "fleet-newest", () => showFleet(newest, {push: true}), fleet.failed ? "atlas-inline" : "atlas-dark") : null,
+        S.story ? wideBtn("Back to the story", "to-story", () => toStory({push: true}), "atlas-inline") : null];
     }
     const b = all.find(x => x.id === S.focus), delta = b?.last ? b.last[1] * 6 : null;
     const stats = [0, 2, 1, 3].map(k => all.filter(v => (v.last?.[2] ?? 3) === k).length);
@@ -686,18 +774,23 @@ export async function openAtlas(ctx) {
     else url.searchParams.set("view", "3d");
     const [lo, hi] = bounds();
     if (hi > lo) url.searchParams.set("t", Math.round(S.t));
-    if (S.mode === "fleet" && S.focus) url.searchParams.set("bus", S.focus);
+    // A day with no clock keeps the time it was asked for, so the address
+    // still says what its reader meant.
+    else if (S.mode === "fleet" && S.askedT != null) url.searchParams.set("t", Math.round(S.askedT));
+    if (S.mode === "fleet" && (S.focus || (!fleet.buses.length && S.askedBus))) url.searchParams.set("bus", S.focus || S.askedBus);
     url.searchParams.set("cam", camName());
     if (S.evidence) {
       url.searchParams.set("evidence", S.evidence.seq);
       if (S.evidence.trip !== S.story?.trip.trip_id) url.searchParams.set("etrip", S.evidence.trip);
     }
-    // The part after # names the replay day of the 2D page and of the fleet.
-    if (S.mode === "fleet" && fleet.day) url.hash = `#${fleet.day}`;
+    // The part after # names the replay day of the 2D page and of the fleet:
+    // the day asked for, also when the replay does not have it.
+    if (S.mode === "fleet" && (S.wantedDay ?? fleet.day)) url.hash = `#${S.wantedDay ?? fleet.day}`;
     return url;
   }
   function saveAddress(push = false) {
-    if (closed || !world) return;
+    // Not while the view is starting: its first address is written once, when it is ready.
+    if (closed || !world || !opened) return;
     const url = address();
     if (push) history.pushState({atlas: true}, "", url);
     else if (url.href !== location.href) history.replaceState(history.state, "", url);
@@ -801,75 +894,112 @@ export async function openAtlas(ctx) {
   function drawModes() {
     const storyBtn = h("button", {type: "button", "aria-pressed": S.mode === "story" ? "true" : "false", class: S.mode === "story" ? "active" : ""},
       S.story ? `Route ${S.story.route.short_name ?? ""} story` : "Trip story");
-    storyBtn.addEventListener("click", () => S.mode !== "story" && setMode("story", {push: true}));
+    storyBtn.addEventListener("click", () => S.mode !== "story" && toStory({push: true}));
     const fleetBtn = h("button", {type: "button", "aria-pressed": S.mode === "fleet" ? "true" : "false", class: S.mode === "fleet" ? "active" : ""}, "Fleet");
-    fleetBtn.addEventListener("click", () => S.mode !== "fleet" && setMode("fleet", {push: true}));
+    fleetBtn.addEventListener("click", () => S.mode !== "fleet" && toFleet({push: true}));
     const days = [...ctx.days].reverse();
+    // The picker always says which day the view is about: the story's day, or
+    // a day that was asked for and is not in the replay.
+    const wanted = S.wantedDay ?? fleet.day;
+    const other = S.mode === "story" ? shortDate(S.story.service_date)
+      : wanted && !days.includes(wanted) ? `${shortDate(wanted)} (not in the replay)` : !days.includes(fleet.day) ? "Pick a day" : null;
     const day = h("select", {"aria-label": "Replay day", class: "atlas-day"},
-      ...(S.mode === "story" || !days.includes(fleet.day) ? [h("option", {value: "", selected: ""}, S.mode === "story" ? shortDate(S.story.service_date) : "Pick a day")] : []),
+      ...(other ? [h("option", {value: "", selected: ""}, other)] : []),
       ...days.map(d => h("option", {value: d, selected: S.mode === "fleet" && d === fleet.day ? "" : null}, `${shortDate(d)}${ctx.noService?.has(d) ? " (no service)" : ""}`)));
-    day.addEventListener("change", () => day.value && setFleetDay(day.value, {push: S.mode !== "fleet"}));
+    day.addEventListener("change", () => day.value && showFleet(day.value, {push: S.mode !== "fleet"}));
     modes.replaceChildren(storyBtn, fleetBtn, day);
   }
 
-  async function setFleetDay(day, {push = false, t = null, keepFocus = false} = {}) {
+  // Show the fleet of a day. A day the replay does not have is shown as
+  // that: no buses, and the day's own name. Returns false when a later
+  // request took its place while its file was on the way.
+  async function showFleet(day, {push = false, t = null, focus = ""} = {}) {
+    const my = ++ticket;
+    loads.started += 1;
     toggle(false);
+    const available = day != null && ctx.days.includes(day);
+    let next = EMPTY;
+    if (available) {
+      if (fleet.day === day && !fleet.failed) next = fleet;
+      else {
+        busy(`Loading the buses of ${longDate(day)}…`);
+        next = await fetchFleet(day);
+        if (closed || my !== ticket) { loads.dropped += 1; return false; }
+      }
+    }
+    loads.shown += 1;
     S.mode = "fleet";
     S.wantedDay = day;
-    if (!keepFocus) S.focus = "";
+    S.focus = focus ?? "";
     S.tracking = S.ride = S.towers = false;
     lastPanel = "";
-    if (day && ctx.days.includes(day)) {
-      sayLoading(`Loading the buses of ${longDate(day)}…`);
-      await loadFleet(day);
-      if (closed) return;
+    if (fleet !== next) fleetSeries = null;
+    fleet = next;
+    if (next.buses.length) {
       S.day = day;
+      S.askedT = S.askedBus = null;
       if (ctx.day() !== day) ctx.setDay(day);
-      const [lo, hi] = fleet.bounds;
+      const [lo, hi] = next.bounds;
       S.t = clamp(t ?? (lo <= 28800 && 28800 <= hi ? 28800 : lo), lo, hi);
     } else {
-      fleet = {day: null, trips: [], buses: [], bounds: [0, 0], failed: false};
-      S.day = null;
+      // No clock to run and no bus to follow: keep what was asked, for the address.
+      S.day = available ? day : null;
+      S.askedT = t;
+      S.askedBus = focus || null;
     }
     applyMode();
     saveAddress(push);
+    return true;
   }
 
-  async function setMode(mode, {push = false, restoring = false} = {}) {
-    if (!restoring) saveAddress();
-    if (mode === "story") {
-      toggle(false);
-      S.mode = "story";
-      S.storyId ??= DEFAULT_STORY;
-      if (!S.story) {
-        S.story = await loadStory(S.storyId);
-        if (closed) return;
-      }
-      if (!S.story) {
+  // Show a trip story. Returns false when it could not be shown, or when a
+  // later request took its place.
+  async function showStory(id, {push = false, t = null, cam: view = null} = {}) {
+    const my = ++ticket;
+    loads.started += 1;
+    toggle(false);
+    if (S.story?.id !== id) {
+      busy("Loading the trip story…");
+      const found = await fetchStory(id);
+      if (closed || my !== ticket) { loads.dropped += 1; return false; }
+      if (!found) {
         // No story to show: the fleet of the page's own day, under its own
         // date, with a line that says what happened.
         S.storyId = null;
-        await setFleetDay(ctx.day() ?? ctx.days.at(-1) ?? null);
-        if (!closed) say("This trip story could not be loaded.");
-        return;
+        const shown = await showFleet(ctx.day() ?? ctx.days.at(-1) ?? null);
+        if (shown && !closed) say("This trip story could not be loaded.");
+        return false;
       }
-      S.day = S.story.service_date;
-      S.t = clamp(S.storyT ?? S.story.chapters[0].at_s, model.start, model.end);
-      S.focus = S.story.bus;
-      S.tracking = S.ride = S.towers = false;
-      applyMode();
-      applyCam(S.storyCam ?? "follow");
-      saveAddress(push);
-    } else {
-      // Keep the story's moment for the way back.
-      const fromStory = S.mode === "story" && S.story != null;
-      if (fromStory) { S.storyT = S.t; S.storyCam = camName(); S.focus = S.story.bus; }
-      // The fleet of the story's own day, at the same moment, when the
-      // replay still holds that day. If not, the panel says so: no other day
-      // is put under the story's date.
-      const wanted = fromStory ? S.story.service_date : ctx.day() ?? ctx.days.at(-1);
-      await setFleetDay(wanted, {push, t: fromStory ? S.t : null, keepFocus: fromStory});
+      useStory(found);
     }
+    loads.shown += 1;
+    S.mode = "story";
+    S.storyId = id;
+    S.day = S.story.service_date;
+    S.wantedDay = null;
+    S.askedT = S.askedBus = null;
+    S.t = clamp(t ?? S.storyT ?? S.story.chapters[0].at_s, model.start, model.end);
+    S.focus = S.story.bus;
+    S.tracking = S.ride = S.towers = false;
+    applyMode();
+    applyCam(view ?? S.storyCam ?? "follow");
+    saveAddress(push);
+    return true;
+  }
+  // The two buttons: to the story (at the moment it was left), and to the
+  // fleet of the story's own day at the same moment. When the replay no
+  // longer holds that day, the panel says so: no other day is put under the
+  // story's date.
+  function toStory(opts = {}) {
+    saveAddress();
+    return showStory(S.storyId ?? S.story?.id ?? DEFAULT_STORY, opts);
+  }
+  function toFleet({push = false} = {}) {
+    saveAddress();
+    const fromStory = S.mode === "story" && S.story != null;
+    if (fromStory) { S.storyT = S.t; S.storyCam = camName(); }
+    return showFleet(fromStory ? S.story.service_date : ctx.day() ?? ctx.days.at(-1) ?? null,
+      {push, t: fromStory ? S.t : null, focus: fromStory ? S.story.bus : ""});
   }
 
   // Put the scene, the panel and the dock in step with the mode.
@@ -877,6 +1007,7 @@ export async function openAtlas(ctx) {
     root.dataset.mode = S.mode;
     panel.classList.toggle("atlas-folded", mobile());
     say("");
+    stage.removeAttribute("aria-busy");
     caveat.hidden = !(S.mode === "story" && S.story);
     if (S.mode === "story" && S.story) {
       world.setFeatured(hero.path);
@@ -903,9 +1034,12 @@ export async function openAtlas(ctx) {
   let pickedRoute = null;
   function render(ms) {
     if (closed) return;
-    // The camera eases in small steps. The clock follows real time, so "60×"
-    // is 60 seconds a second at any frame rate; a stall of more than a second
-    // (a tab that was out of sight) is not played back as a jump.
+    // The camera eases in small steps. The clock follows real time: at "60×"
+    // each frame adds 60 times the real time since the frame before it. The
+    // stall policy: one frame never adds more than 1 second of real time, so
+    // a pause longer than that (a tab out of sight, a blocked main thread) is
+    // not played back as a jump. The clock therefore keeps its labeled rate
+    // down to one frame a second, and runs slow below that.
     const elapsed = last ? (ms - last) * .001 : 0;
     const dt = Math.min(.09, elapsed);
     last = ms;
@@ -931,7 +1065,7 @@ export async function openAtlas(ctx) {
         if (r !== pickedRoute) { pickedRoute = r; world.setPick(r != null ? routePaths[r] : null); }
       } else if (pickedRoute != null) { pickedRoute = null; world.setPick(null); }
       const sig = S.mode === "story"
-        ? `s${current()}${S.story?.chapters.findLastIndex(a => a.at_s <= S.t)}${S.list}${S.towers}${panel.classList.contains("atlas-folded")}`
+        ? `s${current()}${S.story?.chapters.findLastIndex(a => a.at_s <= S.t)}${S.list}${S.towers}${panel.classList.contains("atlas-folded")}${caveatOpen()}`
         : `f${fleet.day}${S.focus}${all.map(v => `${v.id}${v.r}${v.trip}${v.held}${v.last?.[1] ?? ""}`).join("")}${panel.classList.contains("atlas-folded")}`;
       // A choice in progress in the bus list is not drawn over.
       if (sig !== lastPanel && !(document.activeElement?.dataset?.key === "bus-pick" && S.playing)) {
@@ -1085,34 +1219,30 @@ export async function openAtlas(ctx) {
     on(window, "popstate", () => restore(readAddress(), {fromHistory: true}));
   }
 
-  // Show what an address asks for, changing only what differs.
+  // Show what an address asks for, changing only what differs. A day named
+  // after "#" is taken as asked, also when the replay does not have it; only
+  // an address with no day gets the page's own.
   async function restore(a, {fromHistory = false} = {}) {
     if (!a.view && !a.story) return close({fromHistory: true});
     if (a.evidence == null && S.evidence) closeEvidence({fromHistory: true});
     if (a.story) {
-      if (S.mode !== "story" || S.story?.id !== a.story || !world) {
-        S.storyId = a.story;
-        if (S.story && S.story.id !== a.story) S.story = null;
-        S.storyT = a.t;
-        S.storyCam = a.cam;
-        S.mode = "fleet";  // so that setMode loads and frames the story
-        await setMode("story", {restoring: true});
+      if (S.mode !== "story" || S.story?.id !== a.story) {
+        if (!await showStory(a.story, {t: a.t, cam: a.cam})) return;
       } else {
+        ticket += 1;  // a file still on its way for another view is not wanted any more
         if (a.t != null && Math.round(a.t) !== Math.round(S.t)) jump(a.t, {save: false});
         if (a.cam && a.cam !== camName()) applyCam(a.cam);
       }
-      if (closed || !S.story) return;
+      if (closed || S.mode !== "story") return;
       if (a.evidence != null && (!S.evidence || S.evidence.seq !== a.evidence)) openEvidence(a.evidence, {trip: a.etrip});
     } else {
-      const day = decodeURIComponent(location.hash.slice(1));
-      const wanted = ctx.days.includes(day) ? day : fromHistory && S.wantedDay ? S.wantedDay : ctx.day() ?? ctx.days.at(-1);
-      if (S.mode !== "fleet" || fleet.day !== wanted || !fleet.buses.length) {
+      const wanted = hashDay() ?? ctx.day() ?? ctx.days.at(-1) ?? null;
+      if (S.mode !== "fleet" || S.wantedDay !== wanted || fleet.failed) {
         if (S.mode === "story" && S.story) { S.storyT = S.t; S.storyCam = camName(); }
-        S.focus = a.bus;
-        await setFleetDay(wanted, {t: a.t, keepFocus: true});
-        if (closed) return;
+        if (!await showFleet(wanted, {t: a.t, focus: a.bus})) return;
       } else {
-        if (a.t != null && Math.round(a.t) !== Math.round(S.t)) jump(a.t, {frame: false, save: false});
+        ticket += 1;
+        if (a.t != null && fleet.buses.length && Math.round(a.t) !== Math.round(S.t)) jump(a.t, {frame: false, save: false});
         S.focus = a.bus;
         all = busesNow();
       }
@@ -1122,12 +1252,23 @@ export async function openAtlas(ctx) {
     if (!fromHistory) saveAddress();
   }
 
+  // What the address asks for, as a day and a time, for the 2D page to take
+  // over when the view cannot start.
+  async function askedMoment() {
+    if (!want.story) return {day: hashDay() ?? ctx.day() ?? null, t: want.t};
+    const index = await json(`${STORIES}index.json`);
+    return {day: index?.stories?.find(x => x.id === want.story)?.service_date ?? null, t: want.t};
+  }
+
   // --- start -----------------------------------------------------------------------------
 
   try {
     if (!canDraw()) throw new Error("no-webgl");
+    await loadCss();
+    if (closed) return null;
+    mount();
     sayLoading("Loading the islands…");
-    const [three, geoScene] = await Promise.all([import(THREE), json(`${GEO}scene.json`)]);
+    const [three, geoScene] = await Promise.all([loadThree(), json(`${GEO}scene.json`)]);
     if (closed) return null;
     if (!geoScene?.projection) throw new Error("the terrain could not be loaded");
     projection = makeProjection(geoScene.projection);
@@ -1142,24 +1283,31 @@ export async function openAtlas(ctx) {
     wire();
     await restore(want);
     if (closed) return null;
+    opened = true;
     cam = {...goal};
     loading.remove();
     root.classList.remove("atlas-starting");
     raf = requestAnimationFrame(render);
-    history.replaceState({atlas: true}, "", address());
+    if (address().href !== location.href || !history.state?.atlas) history.replaceState({atlas: true}, "", address());
     exitBtn.focus({preventScroll: true});
   } catch (e) {
     const failure = e?.message === "no-webgl" ? "no-webgl" : "failed";
     if (failure === "failed") console.warn("the 3D view could not start:", e);
+    pre = await askedMoment().catch(() => null);
     await close({failure});
     return null;
   }
 
   // What tests and measurements read (also at root.atlas).
   return root.atlas = {
-    close, state: () => ({mode: S.mode, story: S.story?.id ?? null, day: S.day, t: S.t, focus: S.focus, cam: camName(), playing: S.playing,
+    close, state: () => ({mode: S.mode, story: S.story?.id ?? null, day: S.day, wanted: S.wantedDay ?? null, t: S.t, focus: S.focus, cam: camName(), playing: S.playing,
       chapter: S.story ? S.story.chapters.findLastIndex(a => a.at_s <= S.t) : null, buses: all.map(b => b.id), evidence: S.evidence}),
     info: () => world?.info() ?? null,
+    // Files asked for by view changes: how many changes started, were shown,
+    // or were dropped because a later one took their place. idle() resolves
+    // when no file is on its way.
+    loads: () => ({...loads, pending: pending.size}),
+    idle: async () => { while (pending.size) await Promise.allSettled([...pending]); await new Promise(r => setTimeout(r)); },
     loseContext: () => world?.loseContext(),
     camera: () => ({...cam}),
     // The followed bus: its place in the scene and, in a story, how far along the route shape it is.
