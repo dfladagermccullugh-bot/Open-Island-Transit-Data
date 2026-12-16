@@ -228,6 +228,15 @@ test.describe("the 3D view", () => {
     await page.locator(".atlas-play").click();
     await expect(page.locator(".atlas-play")).toHaveAttribute("aria-label", "Pause");
     await page.waitForFunction(t => document.querySelector(".atlas-root").atlas.state().t > t + 60, COUPEVILLE);
+    // "60×" is 60 seconds of the day for each second, whatever the frame rate
+    // (the test browser draws a few frames a second).
+    const rate = await page.evaluate(async () => {
+      const atlas = document.querySelector(".atlas-root").atlas, a = [performance.now(), atlas.state().t];
+      await new Promise(r => setTimeout(r, 3000));
+      return (atlas.state().t - a[1]) / ((performance.now() - a[0]) / 1000);
+    });
+    expect(rate, "seconds of the day per second at 60×").toBeGreaterThan(48);
+    expect(rate).toBeLessThan(72);
     await page.locator(".atlas-play").click();
     const s = await state(page);
     expect(s.playing).toBe(false);

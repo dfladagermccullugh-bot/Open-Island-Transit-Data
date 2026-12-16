@@ -152,11 +152,19 @@ Before the view is opened, the Replay page loads none of this. The replay day
 is asked for a second time when the fleet opens; a browser's cache answers it
 on the published site.
 
+The Replay page itself loads 448 KB of JavaScript against its limit of 450 KB.
+Of that, `replay-clock.js` is 2 KB as sent; the code it replaced was inline in
+the page and did not count. The Routes page is at 446 KB. The next addition to
+either page needs room made first.
+
 ### Changed from the reference design, on purpose
 
 - The published position rule (120 seconds in the same trip, held 300 seconds)
   in place of the prototype's rule (60 seconds, no trip check).
 - Results from the published records, not from rounded minutes.
+- The replay clock follows real time: "60×" is 60 seconds of the day each
+  second at any frame rate. The prototype's clock slows when a frame takes
+  more than 0.09 seconds.
 - Six measured chapters and the three named places of the design frames
   (Clinton, Coupeville, Oak Harbor), with pale nearby trips on the chart.
 - During a story the other buses are pale and have no tag, so the story's bus

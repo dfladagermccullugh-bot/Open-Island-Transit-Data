@@ -903,11 +903,15 @@ export async function openAtlas(ctx) {
   let pickedRoute = null;
   function render(ms) {
     if (closed) return;
-    const dt = Math.min(.09, (ms - last) * .001);
+    // The camera eases in small steps. The clock follows real time, so "60×"
+    // is 60 seconds a second at any frame rate; a stall of more than a second
+    // (a tab that was out of sight) is not played back as a jump.
+    const elapsed = last ? (ms - last) * .001 : 0;
+    const dt = Math.min(.09, elapsed);
     last = ms;
     if (S.playing && !document.hidden) {
       const [, hi] = bounds();
-      S.t += dt * (+speed.value);
+      S.t += Math.min(1, elapsed) * (+speed.value);
       if (S.t >= hi) { S.t = hi; toggle(false); }
       dirty = true;
     }
