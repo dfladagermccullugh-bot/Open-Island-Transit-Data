@@ -78,6 +78,14 @@ FILES = (
     "jump.js",
     "docs-search.js",
     "docs-search.json",
+    "replay-clock.js",
+    "atlas/atlas.js",
+    "atlas/atlas.css",
+    "atlas/scene.js",
+    "atlas/labels.js",
+    "atlas/timeline.js",
+    "atlas/project.js",
+    "atlas/stories/index.json",
     "favicon.svg",
     "favicon-32.png",
     "apple-touch-icon.png",
@@ -136,7 +144,60 @@ VENDORED = {
     "vendor/duckdb-wasm-1.33.1-dev57.0/LICENSE": (
         "12911f677025226e43c5d35162fafcfe65b243923575c8f07a285afa5dfa18cc"
     ),
+    # The 3D view of the Replay page (site/atlas/), loaded only when a reader
+    # opens it. The drawing library: the parts of three.js 0.187.0 the scene
+    # uses, built by tests/site/make-three.mjs (rerun it, then update these).
+    "vendor/three-0.187.0/three.js": (
+        "7bb3ff3ec3cecc06bd970f5fc77c64a0f517bb5775d9dd8008a1df963e07ea28"
+    ),
+    "vendor/three-0.187.0/LICENSE": (
+        "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+    ),
+    # Its ground: the shaded surface, the height field and the roads, trees and
+    # buildings (tests/site/make-atlas-geo.mjs; sources in CREDITS.txt).
+    "vendor/atlas-geo-1/earth.jpg": (
+        "4c5432c00492f1d26e1996fff4c37c75fa1f54abfbb7ef8aa93bcb66a2f63e2d"
+    ),
+    "vendor/atlas-geo-1/earth.png": (
+        "dbf054c4808c00296be27676ac4537d9c0e370cb380da0133eb9ce826136ad3a"
+    ),
+    "vendor/atlas-geo-1/scene.json": (
+        "b7b72e10052950db8d482832c44624357323f706ab2dc842369f0b3fb9d0558d"
+    ),
+    "vendor/atlas-geo-1/CREDITS.txt": (
+        "7559835e99afcbedf63fab6cd32a2563c0ed7eb55634e881da8f400e4389c52e"
+    ),
+    # Its typefaces, the Latin files of @fontsource (SIL Open Font License),
+    # copied by tests/site/make-three.mjs.
+    "vendor/dm-sans-5.3.1/dm-sans-latin-400-normal.woff2": (
+        "4ab51eb2cd7305d177187908d6397474d4520663f6c6e572feb0a64f4fa80006"
+    ),
+    "vendor/dm-sans-5.3.1/dm-sans-latin-500-normal.woff2": (
+        "19bf1984956517c35c2bd35b6cdedac12a21d6fcd3596c614ecdfb88b648909d"
+    ),
+    "vendor/dm-sans-5.3.1/dm-sans-latin-600-normal.woff2": (
+        "6bb2b2645ba5eeaecf56322c543fa3a75b87b927977b9c03b1dabc4205089120"
+    ),
+    "vendor/dm-sans-5.3.1/dm-sans-latin-700-normal.woff2": (
+        "35c5efa0e5daa52ee5c6500f5be354bf751fb65c4e49e1d6806c6eb5883e8fe9"
+    ),
+    "vendor/dm-sans-5.3.1/LICENSE": (
+        "6fbd040a29c2037a765dfb9f2561e9965b5c95c6dcb5dce516089d63d5f17af7"
+    ),
+    "vendor/ibm-plex-mono-5.3.2/ibm-plex-mono-latin-500-normal.woff2": (
+        "6e618344335cc436ffd25deba4f4cb5a60ca6c3a4832e67f236ca43922f74eea"
+    ),
+    "vendor/ibm-plex-mono-5.3.2/LICENSE": (
+        "23b0a9d0c6d3f140a0b77e483c5cfa6bba574325ef5cb189ed9f2fec4884533f"
+    ),
+    "vendor/instrument-serif-5.3.1/instrument-serif-latin-400-italic.woff2": (
+        "5a51946dfffa82972bc98745359c46761515641fda557c25116459a9f83da4a7"
+    ),
+    "vendor/instrument-serif-5.3.1/LICENSE": (
+        "b6106a757902d2d412e09d94dc4a226fe3da80485208a98003969f1b8b6b1d74"
+    ),
 }
+ATLAS_FONTS = ("vendor/dm-sans-", "vendor/ibm-plex-mono-", "vendor/instrument-serif-")
 # The engine's worker and WebAssembly file, about 36 MB, are not kept in git:
 # tests/site/copy-duckdb.mjs copies them from the pinned npm package into the
 # built site, and these are their SHA-256 there.
@@ -405,8 +466,10 @@ def problems(site: Path) -> list[str]:
     for name, sha in VENDORED.items():
         # Quarto also copies the fonts next to the compiled theme, and the
         # pages load that copy, so it is pinned too.
-        copies = [name, f"site_libs/bootstrap/{name}"] if name.endswith(".woff2") else [name]
-        if name.endswith(".woff2") and not (site / copies[1]).exists():
+        # The 3D view's fonts are not in the theme: its own stylesheet loads them.
+        themed = name.endswith(".woff2") and not name.startswith(ATLAS_FONTS)
+        copies = [name, f"site_libs/bootstrap/{name}"] if themed else [name]
+        if themed and not (site / copies[1]).exists():
             out.append(f"missing {copies[1]}")
         for copy in copies:
             path = site / copy

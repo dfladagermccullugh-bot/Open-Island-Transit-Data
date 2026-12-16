@@ -1,0 +1,1164 @@
+// The Service Atlas on the Replay page: a 3D model of the islands with the
+// day's buses on it, and a trip story told along one route.
+//
+// It opens over the Replay page when a reader asks for it (the "3D view"
+// button, a story link, or an address with ?view=3d or ?story=<id>) and
+// loads nothing before that. The 2D replay stays underneath, unchanged, and
+// "2D view" goes back to it at the same moment.
+//
+// Two views share one clock, one scene and one panel:
+//
+//   story   one trip of one day, from a file that does not expire
+//           (site/atlas/stories/<id>.json, scripts/atlas_story.py): its
+//           chapters, its timetable stops, the trips near it, and the
+//           records behind every figure ("Trip evidence")
+//   fleet   every bus of one of the replay days (data/views/replay/)
+//
+// Where a bus is drawn follows the Replay page's rule (replay-clock.js). The
+// story's own bus moves along its route shape between its reports; it never
+// runs past the next report, and stands still across a gap.
+//
+// The address holds the view: ?story=<id> or ?view=3d, t (seconds after
+// midnight, Pacific), bus, cam and evidence. The part after # stays the
+// replay day, as before.
+
+import {HOLD_S, INTERPOLATE_S, decodeDay, indexAt, lastTimed, sampleBus} from "../replay-clock.js";
+import {RESULT_WORDS, h, json, longDate, plotLabel, routeSlug, routeTitle, shortDate, sourceName} from "../lib.js";
+import {fill, icon, makeLabels} from "./labels.js";
+import {makeProjection, simplify} from "./project.js";
+import {canDraw, createScene} from "./scene.js";
+import {drawFleetChart, drawStoryChart, storyModel} from "./timeline.js";
+
+const VENDOR = new URL("../vendor/", import.meta.url);
+const THREE = new URL("three-0.187.0/three.js", VENDOR).href;
+const GEO = new URL("atlas-geo-1/", VENDOR).href;
+const STORIES = new URL("stories/", import.meta.url).href;
+const CSS = new URL("atlas.css", import.meta.url).href;
+export const DEFAULT_STORY = "2026-12-14-1155179";
+
+const clamp = (a, lo, hi) => Math.max(lo, Math.min(a, hi));
+const mix = (a, b, t) => a + (b - a) * t;
+const bearing = (a, b) => Math.atan2(a[1] - b[1], b[0] - a[0]);
+const pad = n => String(Math.floor(n)).padStart(2, "0");
+const time = (t, sec = false) => `${(Math.floor(t / 3600) + 11) % 12 + 1}:${pad(t / 60 % 60)}${sec ? `:${pad(t % 60)}` : ""}`;
+const period = t => (t % 86400 >= 43200 ? "PM" : "AM");
+const fmt = (t, sec = false) => `${time(t, sec)} ${period(t)}`;
+// "7 min 45 sec", "50 seconds".
+const duration = s => (Math.abs(s) < 60 ? `${Math.abs(Math.round(s))} seconds` : `${Math.floor(Math.abs(s) / 60)} min ${Math.round(Math.abs(s)) % 60} sec`);
+const signedMinutes = s => `${s >= 0 ? "+" : "−"}${(Math.abs(s) / 60).toFixed(1)}`;
+
+const ICONS = {
+  info: "M12 10v7m0-11v.5", close: "M6 6l12 12m0-12L6 18", plus: "M4 12h16M12 4v16", minus: "M4 12h16",
+  fit: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6", tilt: "M2 18 8 7l3 4 4-7 7 14ZM8 18l3-7", tree: "M12 2 5 12h3l-5 6h18l-5-6h3ZM12 18v4",
+  expand: "M4 4l6 6M4 10V4h6m4 16h6v-6m-6 0 6 6", chart: "M4 19h16M6 15v-5m6 5V4m6 11V8",
+  follow: "M12 2v4m0 12v4M2 12h4m12 0h4M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+  film: "M2 6h13v12H2z M15 10l7-4v12l-7-4", map: "M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2ZM9 3v15m6-12v15",
+  back: "M5 5v14M19 5 8 12l11 7Z", forward: "M19 5v14M5 5l11 7-11 7Z", play: "M6 4 19 12 6 20Z", pause: "M6 4h4v16H6zm8 0h4v16h-4z",
+  next: "M4 12h16m-7-7 7 7-7 7", down: "M5 9l7 7 7-7", up: "M5 15l7-7 7 7", flat: "M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2Z",
+};
+const FILLED = new Set(["play", "pause", "back", "forward"]);
+const ic = k => icon(ICONS[k], {filled: FILLED.has(k)});
+
+// What a timed stop said, with a shape as well as a color (as the 2D page's
+// bus markers): 0 on time, 1 early, 2 late, 3 not timed.
+const STATES = [
+  {key: "on-time", word: "On time", shape: '<circle cx="8" cy="8" r="6"/>'},
+  {key: "early", word: "Early", shape: '<path d="M8 1.6 14.9 13.6H1.1z"/>'},
+  {key: "late", word: "Late", shape: '<rect x="2.4" y="2.4" width="11.2" height="11.2" rx="1.6"/>'},
+  {key: "untimed", word: "Not timed", shape: '<circle cx="8" cy="8" r="4.75" fill="none" stroke="currentColor" stroke-width="2.5"/>'},
+];
+const STATE_OF = {on_time: 0, early: 1, late: 2};
+function stateMark(s) {
+  const span = h("span", {class: `atlas-mark atlas-${s.key}`, "aria-hidden": "true"});
+  span.innerHTML = `<svg viewBox="0 0 16 16" width="12" height="12" focusable="false">${s.shape}</svg>`;
+  return span;
+}
+const statePill = s => h("span", {class: `atlas-status atlas-${s.key}`}, stateMark(s), s.word);
+
+// Places named on the model, in scene coordinates (the terrain's own, see
+// site/vendor/atlas-geo-1/): towns and waters of the reference design.
+const TOWNS = [["Oak Harbor", 317, 273], ["Coupeville", 286, 360], ["Freeland", 415, 610], ["Clinton", 554, 657], ["Langley", 490, 576],
+  ["Stanwood", 578, 343], ["Everett", 685, 653], ["Mount Vernon", 572, 123], ["Greenbank", 364, 473]];
+const WATERS = [["Penn Cove", 305, 354], ["Admiralty Inlet", 228, 396], ["Holmes Harbor", 416, 552], ["Saratoga Passage", 399, 426],
+  ["Possession Sound", 583, 630], ["Utsalady Bay", 477, 304], ["Skagit Bay", 387, 254], ["Port Townsend Bay", 158, 499]];
+
+const SPEEDS = [1, 10, 30, 60, 120, 300, 600];
+const CAVEAT = "Times are estimates from GPS reports. The map shows when the delay changed, not why.";
+const NAV = [["Overview", "index.html"], ["Routes", "routes.html"], ["Stops", "stops.html"], ["Trends", "ontime.html"],
+  ["Compare", "compare.html"], ["Replay", "replay.html"], ["Data & docs", "quality.html"]];
+
+let cssLoaded = null;
+function loadCss() {
+  cssLoaded ??= new Promise((done, fail) => {
+    const link = h("link", {rel: "stylesheet", href: CSS, "data-atlas": ""});
+    link.addEventListener("load", done);
+    link.addEventListener("error", () => fail(new Error("the Atlas styles could not be loaded")));
+    document.head.append(link);
+  });
+  return cssLoaded;
+}
+
+// What the address asks for: {story, view, t, bus, cam, evidence, etrip}.
+export function readAddress(url = location.href) {
+  const q = new URL(url).searchParams;
+  const num = k => (q.get(k) != null && q.get(k) !== "" && Number.isFinite(+q.get(k)) ? +q.get(k) : null);
+  const story = q.get("story");
+  return {
+    story: story && /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(story) ? story : null,
+    view: q.get("view") === "3d", t: num("t"), bus: q.get("bus") ?? "",
+    cam: ["follow", "ride", "overview", "columns"].includes(q.get("cam")) ? q.get("cam") : null,
+    evidence: num("evidence"), etrip: q.get("etrip"),
+  };
+}
+// True when the address asks for the Atlas.
+export const wantsAtlas = (url = location.href) => { const a = readAddress(url); return a.view || a.story != null; };
+
+// The story's bus along its route shape. `reports` are [{t, x, z}] made under
+// the story's trip; `path` the shape in scene coordinates. Each report is
+// matched to the nearest point of the shape at or after the one before it, so
+// the bus never runs backwards; between two reports at most INTERPOLATE_S
+// apart it moves along the shape, and across a longer gap it stays put.
+export function alongShape(path, reports) {
+  const dist = [0];
+  for (let i = 1; i < path.length; i++) dist.push(dist[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+  let prev = 0;
+  const snap = reports.map(({t, x, z}) => {
+    let best = Infinity, pos = 0;
+    for (let i = 1; i < path.length; i++) {
+      const [a, b] = path[i - 1], dx = path[i][0] - a, dz = path[i][1] - b;
+      const u = clamp(((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+      const d = mix(dist[i - 1], dist[i], u);
+      const err = Math.hypot(a + u * dx - x, b + u * dz - z) + Math.max(0, Math.abs(d - prev) - 8) * .32;
+      if (err < best) { best = err; pos = d; }
+    }
+    prev = Math.max(prev, pos);
+    return [t, prev];
+  });
+  const times = snap.map(s => s[0]);
+  const point = d => {
+    const i = clamp(indexAt(dist, d), 0, path.length - 2), u = clamp((d - dist[i]) / (dist[i + 1] - dist[i] || 1), 0, 1);
+    return [mix(path[i][0], path[i + 1][0], u), mix(path[i][1], path[i + 1][1], u)];
+  };
+  // {p: [x, z], ang, d, held} at a time, or null outside the reports.
+  function at(t) {
+    const i = indexAt(times, t);
+    if (i < 0 || t - times[i] > HOLD_S) return null;
+    const next = snap[i + 1];
+    const moving = next != null && next[0] - snap[i][0] <= INTERPOLATE_S;
+    const d = moving ? mix(snap[i][1], next[1], (t - snap[i][0]) / (next[0] - snap[i][0])) : snap[i][1];
+    return {p: point(d), ang: bearing(point(d - 1.4), point(d + 1.4)), wide: bearing(point(d - 6), point(d + 7)), d, held: !moving};
+  }
+  return {at, length: dist.at(-1), snap};
+}
+
+// openAtlas(ctx): build the Atlas over the page and return its controller.
+//   ctx.mapData     the route map (routes with paths, as the 2D page reads it)
+//   ctx.days        the replay days, oldest first
+//   ctx.day()       the day the 2D page shows
+//   ctx.setDay(d)   change the 2D page's day (the fleet's day follows it)
+//   ctx.show(d, s)  put the 2D page at a day and a time, on the way out
+//   ctx.onClose()   called after the Atlas has gone
+export async function openAtlas(ctx) {
+  const opener = document.activeElement;
+  // "atlas-starting": the frame is laid out out of sight until it is ready,
+  // so that nothing is seen to move while it fills.
+  const root = h("div", {class: "atlas-root atlas-starting", role: "region", "aria-label": "3D replay"});
+  const loading = h("div", {class: "atlas-loading", role: "status"}, h("strong", {}, "Island Transit Data"), h("span", {class: "atlas-micro"}, "Loading the 3D view…"));
+  root.append(loading);
+  const sayLoading = text => { loading.lastChild.textContent = text; };
+  await loadCss();
+  // Everything else on the page is out of reach while the Atlas covers it.
+  const hidden = [...document.body.children].filter(n => n !== root && !n.inert && n.tagName !== "SCRIPT");
+  document.body.append(root);
+  for (const n of hidden) n.inert = true;
+  document.documentElement.classList.add("atlas-open");
+
+  let closed = false, world = null, raf = 0, timers = [], cleanups = [];
+  const on = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); cleanups.push(() => target.removeEventListener(type, fn, opts)); };
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const mobile = () => innerWidth <= 760;
+  const isDark = () => document.body.classList.contains("quarto-dark");
+
+  async function close({failure = null, fromHistory = false} = {}) {
+    if (closed) return;
+    closed = true;
+    cancelAnimationFrame(raf);
+    for (const t of timers) clearInterval(t);
+    for (const undo of cleanups) undo();
+    world?.dispose();
+    world = null;
+    root.remove();
+    for (const n of hidden) n.inert = false;
+    document.documentElement.classList.remove("atlas-open");
+    // The 2D page takes over at the same day and moment, when its replay
+    // still holds that day. If it does not, the page keeps its own day and
+    // says so (ctx.onClose): no other day is shown as this one.
+    const held = S.day != null && ctx.days.includes(S.day);
+    if (!fromHistory) {
+      const url = new URL(location.href);
+      for (const k of ["view", "story", "t", "bus", "cam", "evidence", "etrip"]) url.searchParams.delete(k);
+      // Leaving is a step of its own, so Back returns to the 3D view. A view
+      // that failed leaves no step to come back to.
+      if (failure) history.replaceState(null, "", url); else history.pushState(null, "", url);
+    }
+    if (held && Number.isFinite(S.t)) ctx.show(S.day, Math.round(S.t / 20) * 20);
+    ctx.onClose?.({failure, day: S.day, t: S.t, held});
+    // The focus goes back to what opened the view, or to its button.
+    const back = opener instanceof HTMLElement && opener.isConnected && opener !== document.body && !opener.disabled ? opener : document.getElementById("atlas-open");
+    if (back) { back.disabled = false; back.focus({preventScroll: true}); }
+  }
+
+  // --- the frame ---------------------------------------------------------------
+
+  const mark = (() => {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 44 39");
+    s.setAttribute("aria-hidden", "true");
+    s.setAttribute("class", "atlas-logo");
+    s.innerHTML = '<path d="M3 31 17 7Q20 2 24 7L28 14" class="a"/><path d="M11 35 23 15" class="b"/><path d="M21 35 31 19Q37 12 41 21M31 35 40 22" class="a"/>';
+    return s;
+  })();
+  const navLinks = () => NAV.map(([text, href]) => h("a", {href, "aria-current": href === "replay.html" ? "page" : null}, text));
+  const status = h("span", {class: "atlas-collector"});
+  const aboutBtn = h("button", {type: "button", class: "atlas-circle", "aria-label": "About this map"}, ic("info"));
+  const exitBtn = h("button", {type: "button", class: "atlas-exit", "aria-label": "2D view: back to the flat replay"}, ic("flat"), h("span", {}, "2D", h("span", {class: "atlas-full-word"}, " view")));
+  const header = h("header", {class: "atlas-header"},
+    h("a", {class: "atlas-brand", href: "index.html", "aria-label": "Island Transit Data, home"}, mark, h("span", {}, "Island Transit ", h("em", {}, "Data"))),
+    h("nav", {class: "atlas-nav", "aria-label": "Sections"}, ...navLinks()),
+    h("div", {class: "atlas-actions"},
+      h("details", {class: "atlas-menu"}, h("summary", {}, "Menu"), h("nav", {"aria-label": "Sections"}, ...navLinks())),
+      status, aboutBtn, exitBtn));
+
+  const canvas = h("canvas", {class: "atlas-canvas", role: "img", tabindex: "0",
+    "aria-label": "3D model of Whidbey and Camano Islands with the buses. Drag to turn it and scroll to zoom. The panel and the lists beside it give the same buses and stops as text."});
+  const labelLayer = h("div", {class: "atlas-labels"});
+  const tool = (key, label, extra = {}) => h("button", {type: "button", "aria-label": label, title: label, ...extra}, ic(key));
+  const needle = (() => {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 20 20");
+    s.setAttribute("aria-hidden", "true");
+    s.setAttribute("class", "atlas-needle");
+    s.innerHTML = '<path d="M10 0 17 19 10 14 3 19Z"/>';
+    return s;
+  })();
+  const T = {
+    compass: h("button", {type: "button", class: "atlas-compass atlas-paper", "aria-label": "Point north", title: "Point north"}, "N", needle),
+    zin: tool("plus", "Zoom in"), zout: tool("minus", "Zoom out"), fit: tool("fit", "Frame the whole route", {class: "atlas-desk-only"}),
+    towers: tool("chart", "Show delay columns at stops", {"aria-pressed": "false"}), tilt: tool("tilt", "Toggle overhead view"),
+    detail: tool("tree", "Toggle miniature scenery", {"aria-pressed": "true", class: "active"}), full: tool("expand", "Full screen", {class: "atlas-desk-only"}),
+  };
+  const tools = h("div", {class: "atlas-tools"}, T.compass,
+    h("div", {class: "atlas-tray atlas-paper"}, T.zin, T.zout, T.fit),
+    h("div", {class: "atlas-tray atlas-paper"}, T.towers, T.tilt, T.detail, T.full));
+  const C = {
+    follow: h("button", {type: "button", "aria-pressed": "false"}, ic("follow"), "Follow bus"),
+    ride: h("button", {type: "button", "aria-pressed": "false"}, ic("film"), "Ride along"),
+    overview: h("button", {type: "button", "aria-pressed": "false"}, ic("map"), "Overview"),
+  };
+  const cams = h("div", {class: "atlas-cams atlas-paper", role: "group", "aria-label": "Camera"}, C.follow, C.ride, C.overview);
+  const modes = h("div", {class: "atlas-modes atlas-paper", role: "group", "aria-label": "What to replay"});
+  // A div with a role, not <aside> or <main>: the site's theme places and colors
+  // those tags by name, some of it marked !important.
+  const panel = h("div", {class: "atlas-panel atlas-paper", role: "complementary", "aria-label": "This moment"});
+  const note = h("p", {class: "atlas-note atlas-paper", role: "status", hidden: true});
+  // The limit of what the picture says, always in view in the story.
+  const caveat = h("p", {class: "atlas-caveat atlas-paper", hidden: true}, CAVEAT);
+  const stage = h("div", {class: "atlas-stage", role: "main", "aria-label": "Map"}, canvas, labelLayer, tools, cams, modes, panel, note, caveat);
+
+  const clockEl = h("span", {class: "atlas-clock-time"}), ampm = h("small", {});
+  const B = {
+    back: h("button", {type: "button", "aria-label": "Previous stop", title: "Previous stop"}, ic("back")),
+    play: h("button", {type: "button", class: "atlas-play", "aria-label": "Play", title: "Play"}, ic("play")),
+    forward: h("button", {type: "button", "aria-label": "Next stop", title: "Next stop"}, ic("forward")),
+  };
+  const speed = h("select", {"aria-label": "Playback speed", class: "atlas-speed"}, ...SPEEDS.map(v => h("option", {value: v, selected: v === 60 ? "" : null}, `${v}×`)));
+  const chartTitle = h("div", {class: "atlas-micro", id: "atlas-chart-title"}), key = h("div", {class: "atlas-key"});
+  const graph = h("div", {class: "atlas-graph"}), tip = h("div", {class: "atlas-tip", hidden: true});
+  const spot = h("div", {class: "atlas-spot"}), scrub = h("div", {class: "atlas-scrub"}, spot);
+  const range = h("input", {type: "range", class: "atlas-range", step: "1", "aria-labelledby": "atlas-chart-title"});
+  const plot = h("div", {class: "atlas-plot"}, graph, tip, scrub, range);
+  const dock = h("section", {class: "atlas-dock", "aria-label": "Time"},
+    h("div", {class: "atlas-timebox"},
+      h("div", {class: "atlas-micro"}, "Replay / Pacific time"),
+      h("div", {class: "atlas-clock"}, clockEl, " ", ampm),
+      h("div", {class: "atlas-transport"}, B.back, B.play, B.forward, speed)),
+    h("div", {class: "atlas-chart"}, h("div", {class: "atlas-row"}, chartTitle, key), plot));
+  const about = h("dialog", {class: "atlas-dialog atlas-paper", "aria-labelledby": "atlas-about-title"});
+  const evidence = h("dialog", {class: "atlas-dialog atlas-evidence atlas-paper", "aria-labelledby": "atlas-evidence-title"});
+  root.append(header, stage, dock, about, evidence);
+
+  // --- what is shown -------------------------------------------------------------
+
+  const want = readAddress();
+  const S = {
+    mode: want.story ? "story" : "fleet", storyId: want.story, story: null, day: null, t: want.t ?? 0,
+    playing: false, focus: want.bus, list: false, evidence: null,
+    tracking: false, ride: false, towers: false, zoomed: false,
+  };
+  let cam = {x: 430, z: 400, az: .18, el: 1.13, dist: 925}, goal = {...cam};
+  let dirty = true, all = [], last = 0, lastDraw = 0, lastPanel = "", map = null, fleetSeries = null;
+  let projection = null, routeById = {}, routePaths = {}, labels = null;
+  // The story, once loaded: its chart model, its timed stops, its bus's path.
+  let model = null, journey = [], hero = null, storyDay = null, stopXZ = {}, tagOrder = [];
+  // The fleet day, once loaded.
+  let fleet = {day: null, trips: [], buses: [], bounds: [0, 0], failed: false};
+
+  function say(text, {action = null} = {}) {
+    note.hidden = !text;
+    note.replaceChildren(...(text ? [text, ...(action ? [" ", action] : [])] : []));
+  }
+
+  // --- data ----------------------------------------------------------------------
+
+  async function loadStory(id) {
+    const story = await json(`${STORIES}${id}.json`);
+    if (!story?.trip?.stops || !story.shape?.lonlat || !story.axis) return null;
+    model = storyModel(story);
+    journey = model.trip.points;
+    stopXZ = Object.fromEntries(Object.entries(story.axis).filter(([, a]) => a.lon != null).map(([id, a]) => [id, projection.project(a.lon, a.lat)]));
+    storyDay = decodeDay(story.replay);
+    const path = story.shape.lonlat.map(p => projection.project(p[0], p[1]));
+    const bus = storyDay.buses.find(b => b.bus === story.bus);
+    const k = storyDay.trips.findIndex(t => t.trip_id === story.trip.trip_id);
+    const reports = [];
+    if (bus) for (let i = 0; i < bus.t.length; i++) {
+      if (bus.tripAt[i] !== k) continue;
+      const [x, z] = projection.project(bus.lon[i], bus.lat[i]);
+      reports.push({t: bus.t[i], x, z});
+    }
+    hero = alongShape(path, reports);
+    hero.path = path;
+    // Which stop names get a tag first when they would overlap: the two
+    // ends, the story's shortcut stops, then the rest.
+    const first = new Set([journey[0].stop_id, journey.at(-1).stop_id]), named = new Set(story.shortcuts.map(c => c.stop_id));
+    const rank = q => (first.has(q.stop_id) ? 0 : named.has(q.stop_id) ? 1 : 2);
+    tagOrder = [...journey].sort((a, b) => rank(a) - rank(b));
+    return story;
+  }
+
+  async function loadFleet(day) {
+    if (fleet.day === day && !fleet.failed) return fleet;
+    fleet = {day, trips: [], buses: [], bounds: [0, 0], failed: false};
+    fleetSeries = null;
+    const raw = await json(`data/views/replay/${day}.json`);
+    const d = decodeDay(raw);
+    if (!raw || !d.buses.length) { fleet.failed = !raw; return fleet; }
+    for (const b of d.buses) {
+      b.xz = b.lat.map((lat, i) => projection.project(b.lon[i], lat));
+    }
+    fleet = {day, ...d, bounds: [Math.min(...d.buses.map(b => b.t[0])), Math.max(...d.buses.map(b => b.t.at(-1)))], failed: false};
+    return fleet;
+  }
+
+  // Every bus of a decoded day at a time, in scene coordinates.
+  function busesAt(dayData, t) {
+    const out = [];
+    for (const b of dayData.buses) {
+      const at = sampleBus(b, t);
+      if (!at) continue;
+      const p = projection.project(at.lon, at.lat), i = at.i;
+      const here = b.xz ? b.xz[i] : projection.project(b.lon[i], b.lat[i]);
+      const before = i > 0 ? (b.xz ? b.xz[i - 1] : projection.project(b.lon[i - 1], b.lat[i - 1])) : here;
+      const next = !at.held && i + 1 < b.t.length ? (b.xz ? b.xz[i + 1] : projection.project(b.lon[i + 1], b.lat[i + 1])) : p;
+      const trip = dayData.trips[at.trip] ?? null, lastStop = lastTimed(trip?.timed ?? [], t);
+      const route = trip?.route_id != null ? routeById[trip.route_id] : null;
+      out.push({id: b.bus, p, ang: bearing(before, next), trip: trip?.trip_id ?? null, routeId: trip?.route_id ?? null,
+        r: route ? plotLabel(route) : trip ? String(trip.route_id ?? "–") : "–", last: lastStop, held: at.held, state: STATES[lastStop ? lastStop[2] : 3]});
+    }
+    return out;
+  }
+
+  function busesNow() {
+    if (S.mode === "story") {
+      if (!S.story) return [];
+      const others = busesAt(storyDay, S.t).filter(b => b.id !== S.story.bus).map(b => ({...b, faint: true}));
+      const me = hero?.at(S.t);
+      return me ? [{id: S.story.bus, p: me.p, ang: me.ang, r: S.story.route.short_name ?? "", held: me.held, hero: true}, ...others] : others;
+    }
+    return fleet.day ? busesAt(fleet, S.t) : [];
+  }
+
+  // --- time ------------------------------------------------------------------------
+
+  const bounds = () => (S.mode === "story" ? [model?.start ?? 0, model?.end ?? 0] : fleet.bounds);
+  const current = () => Math.max(0, journey.findLastIndex(q => q.t <= S.t));
+  function toggle(play) {
+    const [lo, hi] = bounds();
+    S.playing = play && hi > lo;
+    if (S.playing && S.t >= hi) S.t = lo;
+    B.play.replaceChildren(ic(S.playing ? "pause" : "play"));
+    B.play.setAttribute("aria-label", S.playing ? "Pause" : "Play");
+    B.play.title = S.playing ? "Pause" : "Play";
+    dirty = true;
+    if (!S.playing) saveAddress();
+  }
+  function jump(t, {frame = true, save = true} = {}) {
+    toggle(false);
+    const [lo, hi] = bounds();
+    S.t = clamp(t, lo, hi);
+    dirty = true;
+    if (frame && S.mode === "story" && !S.towers) { S.tracking = true; S.zoomed = false; if (goal.dist > 165) goal.dist = 85; }
+    cameraUI();
+    if (save) saveAddress();
+  }
+  function step(n) {
+    if (S.mode === "fleet") return jump(S.t + n * 300, {frame: false});
+    const q = n > 0 ? journey.find(r => r.t > S.t + 1) : journey.findLast(r => r.t < S.t - 1);
+    jump(q?.t ?? (n > 0 ? model.end : model.start));
+  }
+
+  // --- camera ----------------------------------------------------------------------
+
+  function cameraUI() {
+    C.ride.hidden = S.mode !== "story";
+    T.towers.hidden = S.mode !== "story";
+    const press = (b, v) => { b.setAttribute("aria-pressed", v ? "true" : "false"); b.classList.toggle("active", !!v); };
+    press(C.ride, S.ride);
+    press(C.follow, S.tracking && !S.ride);
+    press(C.overview, !S.tracking && S.zoomed);
+    press(T.towers, S.towers);
+    C.follow.disabled = S.mode === "fleet" && !all.find(b => b.id === S.focus);
+  }
+  const camName = () => (S.towers ? "columns" : S.ride ? "ride" : S.tracking ? "follow" : "overview");
+  function overview() {
+    S.ride = false;
+    if (S.towers) elevation(false, false);
+    S.tracking = false;
+    S.zoomed = true;
+    const story = S.mode === "story";
+    Object.assign(goal, {x: story ? 406 : 442, z: story ? 476 : 391, el: 1.43, az: 0, dist: Math.min(1850, (story ? 795 : 1095) * (mobile() ? 1.26 : 1))});
+    cameraUI();
+    dirty = true;
+  }
+  function follow() {
+    S.ride = false;
+    if (S.towers) return elevation(false);
+    S.tracking = true;
+    S.zoomed = false;
+    Object.assign(goal, S.mode === "story" ? {dist: mobile() ? 97 : 83, az: .47, el: .59} : {dist: 106, el: .7, az: .18});
+    cameraUI();
+    dirty = true;
+  }
+  function rideAlong() {
+    if (S.ride) return follow();
+    if (S.towers) elevation(false, false);
+    S.ride = S.tracking = true;
+    S.zoomed = false;
+    goal.dist = mobile() ? 44 : 35;
+    goal.el = .405;
+    if (+speed.value > 30) speed.value = "30";
+    cameraUI();
+    dirty = true;
+    // The ride moves the camera on its own: only when motion is welcome.
+    if (!calm.matches) toggle(true);
+  }
+  function elevation(v, thenFollow = true) {
+    S.ride = false;
+    S.towers = v;
+    if (v) {
+      S.tracking = S.zoomed = false;
+      const sz = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+      Object.assign(goal, {x: 409, z: 464, az: mobile() ? .57 : 2.13, el: mobile() ? .88 : .43, dist: mobile() ? 920 : Math.max(325, 1250 / sz)});
+    } else if (S.mode === "story" && thenFollow) follow();
+    cameraUI();
+    lastPanel = "";
+    dirty = true;
+  }
+  function applyCam(name) {
+    if (name === "columns" && S.mode === "story") elevation(true);
+    else if (name === "ride" && S.mode === "story") { S.ride = S.tracking = true; S.zoomed = false; goal.dist = mobile() ? 44 : 35; goal.el = .405; cameraUI(); }
+    else if (name === "overview") overview();
+    else follow();
+  }
+  const zoom = k => { goal.dist = clamp(goal.dist * k, 18, 1700); dirty = true; };
+
+  // --- the panel -------------------------------------------------------------------
+
+  // The panel is drawn again when what it says changes. The control that had
+  // the focus keeps it: each carries a key, and the same key is focused again.
+  function redraw(build) {
+    const active = document.activeElement, keep = panel.contains(active) ? active.dataset.key : null, top = panel.scrollTop;
+    panel.replaceChildren(...build().flat().filter(Boolean));
+    panel.scrollTop = top;
+    if (keep) [...panel.querySelectorAll("[data-key]")].find(n => n.dataset.key === keep)?.focus({preventScroll: true});
+  }
+  const wideBtn = (text, k, onClick, cls = "atlas-dark") => {
+    const b = h("button", {type: "button", class: `atlas-wide ${cls}`, "data-key": k}, text, ic("next"));
+    b.addEventListener("click", onClick);
+    return b;
+  };
+  const textBtn = (text, k, onClick) => {
+    const b = h("button", {type: "button", class: "atlas-text-btn", "data-key": k}, `${text} →`);
+    b.addEventListener("click", onClick);
+    return b;
+  };
+  const fold = () => {
+    const b = h("button", {type: "button", class: "atlas-round atlas-fold", "data-key": "fold", "aria-label": panel.classList.contains("atlas-folded") ? "Show details" : "Hide details",
+      "aria-expanded": panel.classList.contains("atlas-folded") ? "false" : "true"}, ic(panel.classList.contains("atlas-folded") ? "up" : "down"));
+    b.addEventListener("click", () => { panel.classList.toggle("atlas-folded"); lastPanel = ""; dirty = true; });
+    return b;
+  };
+
+  // "Left 4.8 min behind schedule", "Arrived 8.8 min behind schedule".
+  function storyPanel() {
+    const story = S.story, i = current(), p = journey[i], st = STATES[STATE_OF[p.result] ?? 3];
+    const chapters = story.chapters;
+    let c = chapters.findLastIndex(a => a.at_s <= S.t);
+    if (c < 0) c = 0;
+    const ch = chapters[c], lastCh = c === chapters.length - 1;
+    const places = story.places ?? [story.short_names?.[journey[0].stop_id] ?? journey[0].name, story.short_names?.[journey.at(-1).stop_id] ?? journey.at(-1).name];
+    const head = [
+      h("div", {class: "atlas-row"}, h("div", {class: "atlas-route"}, h("span", {class: "atlas-badge"}, story.route.short_name ?? ""),
+        h("span", {class: "atlas-micro"}, `Route ${story.route.short_name ?? ""} / ${shortDate(story.service_date)}, ${story.service_date.slice(0, 4)}`)), fold()),
+      h("div", {class: "atlas-compact"}, h("h1", {}, `${places[0]} → ${places[1]}`), h("small", {class: "atlas-more"}, `${fmt(journey[0].scheduled)} departure · Bus ${story.bus}`)),
+      h("div", {class: "atlas-rule"}),
+      h("div", {class: "atlas-micro atlas-more"}, p.measure === "arrival" ? "Final arrival" : "Last timed departure"),
+      h("div", {class: "atlas-compact atlas-row"}, h("div", {class: "atlas-big"}, signedMinutes(p.deviation), " ", h("i", {}, "min")), statePill(st)),
+      h("div", {class: "atlas-last"}, p.name, " ", h("span", {}, `· ${fmt(p.t, true)}`)),
+    ];
+    const body = [h("div", {class: "atlas-rule"})];
+    if (S.towers) {
+      body.push(h("div", {class: "atlas-chapter-title"}, "Minutes above the map"),
+        h("p", {class: "atlas-story"}, "Each column shows the delay at one stop. ", h("b", {}, "Orange marks the time beyond five minutes."), " Heights are not to scale with the land. Pick a value to go to that stop."),
+        wideBtn("Back to bus", "chapter", () => elevation(false)));
+    } else if (S.list) {
+      body.push(h("div", {class: "atlas-micro"}, `Timetable stops / ${period(journey[0].t)}`),
+        h("div", {class: "atlas-list"}, ...journey.map((q, k) => {
+          const b = h("button", {type: "button", class: `atlas-line${k === i ? " on" : ""}`, "data-key": `stop-${q.stop_sequence}`, "aria-current": k === i ? "true" : null},
+            q.name, h("span", {}, time(q.t)), h("strong", {class: q.result === "late" ? "atlas-red" : ""}, `${signedMinutes(q.deviation)}${q.result === "late" ? " late" : ""}`));
+          b.addEventListener("click", () => jump(q.t));
+          return b;
+        })));
+    } else {
+      const dots = h("div", {class: "atlas-dots", role: "group", "aria-label": "Chapters"}, ...chapters.map((a, j) => {
+        const b = h("button", {type: "button", class: j === c ? "on" : "", "data-key": `chapter-${j}`, "aria-label": `Chapter ${j + 1}: ${a.title}`, "aria-current": j === c ? "true" : null});
+        b.addEventListener("click", () => showChapter(j));
+        return b;
+      }));
+      body.push(h("div", {class: "atlas-row"}, h("span", {class: "atlas-micro"}, `Chapter ${pad(c + 1)} / ${pad(chapters.length)}`), dots),
+        h("div", {class: "atlas-chapter-title"}, ch.title),
+        fill(h("p", {class: "atlas-story"}), ch.text.map(part => (part.b ? {b: part.b} : part.t))),
+        wideBtn(lastCh ? "Start again" : "Next chapter", "chapter", () => showChapter((c + 1) % chapters.length)),
+        h("div", {class: "atlas-shortcuts", role: "group", "aria-label": "Go to"}, ...story.shortcuts.map(s => {
+          const target = journey.find(q => q.stop_id === s.stop_id), here = target && journey[i].stop_id === s.stop_id;
+          const b = h("button", {type: "button", "data-key": `go-${s.stop_id}`, "aria-current": here ? "true" : null}, s.label);
+          b.addEventListener("click", () => { const j = chapters.findIndex(a => a.stop_id === s.stop_id); if (j >= 0) showChapter(j); else if (target) jump(target.t); });
+          return b;
+        })));
+    }
+    const listBtn = h("button", {type: "button", class: "atlas-wide atlas-inline", "data-key": "list", "aria-expanded": S.list ? "true" : "false"},
+      S.list ? "Back to chapters" : `All ${journey.length} stops`, ic(S.list ? "up" : "down"));
+    listBtn.addEventListener("click", () => { S.list = !S.list; lastPanel = ""; dirty = true; });
+    const evidenceBtn = h("button", {type: "button", class: "atlas-wide atlas-inline", "data-key": "evidence"}, "Trip evidence");
+    evidenceBtn.addEventListener("click", () => openEvidence(p.stop_sequence, {push: true}));
+    body.push(h("div", {class: "atlas-pair"}, listBtn, evidenceBtn), h("p", {class: "atlas-fine atlas-caveat-inline"}, CAVEAT));
+    return [...head, h("div", {class: "atlas-more"}, ...body)];
+  }
+
+  function showChapter(j) {
+    const ch = S.story.chapters[j];
+    jump(ch.at_s);
+    if (S.towers || S.ride) return;
+    const view = [[-.8, .57, 63], [.48, .69, 91], [.47, .59, 78], [-.63, .57, 83], [.74, .52, 59], [-.63, .69, 63]][j % 6];
+    Object.assign(goal, {az: view[0], el: view[1], dist: view[2]});
+  }
+
+  function fleetPanel() {
+    if (!fleet.day || !fleet.buses.length) {
+      const wanted = S.wantedDay;
+      const newest = ctx.days.at(-1);
+      const why = fleet.failed ? `The buses of ${longDate(fleet.day)} could not be loaded.`
+        : wanted && !ctx.days.includes(wanted) ? `The fleet replay keeps the last ${ctx.days.length === 1 ? "day" : `${ctx.days.length || 14} days`}. ${longDate(wanted)} is no longer among them.`
+        : fleet.day ? `No bus positions were recorded on ${longDate(fleet.day)}.` : "No replay day is available right now.";
+      return [h("div", {class: "atlas-row"}, h("span", {class: "atlas-micro"}, "Fleet"), fold()), h("h1", {}, "No fleet for this day"),
+        h("p", {class: "atlas-story"}, why),
+        newest && newest !== fleet.day ? wideBtn(`Show the fleet on ${longDate(newest)}`, "fleet-newest", () => setFleetDay(newest, {push: true})) : null,
+        S.story ? wideBtn("Back to the story", "to-story", () => setMode("story", {push: true}), "atlas-inline") : null];
+    }
+    const b = all.find(x => x.id === S.focus), delta = b?.last ? b.last[1] * 6 : null;
+    const stats = [0, 2, 1, 3].map(k => all.filter(v => (v.last?.[2] ?? 3) === k).length);
+    const select = h("select", {"aria-label": "Select a bus", "data-key": "bus-pick"}, h("option", {value: ""}, "Choose a bus"),
+      ...all.map(v => h("option", {value: v.id, selected: v.id === S.focus ? "" : null}, `Bus ${v.id} · ${v.r === "–" ? "no trip" : `Route ${v.r}`}`)));
+    select.addEventListener("change", () => select.value && selectBus(select.value));
+    const route = b?.routeId != null ? routeById[b.routeId] : null;
+    return [
+      h("div", {class: "atlas-row"}, h("span", {class: "atlas-micro"}, `Fleet / ${shortDate(fleet.day)}, ${fleet.day.slice(0, 4)}`), fold()),
+      h("h1", {}, `${all.length} ${all.length === 1 ? "bus" : "buses"} reporting`),
+      h("div", {class: "atlas-summary atlas-more"}, ...stats.map((n, i) => h("div", {}, h("b", {}, String(n)), stateMark(STATES[[0, 2, 1, 3][i]]), ["On time", "Late", "Early", "Not timed"][i]))),
+      b ? h("div", {class: "atlas-row"}, h("b", {}, `Bus ${b.id} · ${b.r === "–" ? "no trip" : `Route ${b.r}`}`), statePill(b.state)) : h("p", {class: "atlas-story"}, "Choose a reporting bus to follow it."),
+      b ? h("p", {class: "atlas-story atlas-mini atlas-more"}, delta == null ? "Not timed yet on this trip" : `${signedMinutes(delta)} min at its last timed stop`, b.held ? " · GPS point held" : "") : null,
+      h("div", {class: "atlas-more"}, select,
+        b ? wideBtn(`Follow bus ${b.id}`, "follow", follow) : null,
+        route ? h("a", {class: "atlas-wide atlas-inline", href: `routes.html#${routeSlug(route, route.route_id)}`, "data-key": "route"}, `Open ${routeTitle(route)}`, ic("next")) : null,
+        b?.trip ? h("p", {class: "atlas-fine"}, `Trip ${b.trip}. Stop-by-stop records of a trip are on the Stops page.`) : null),
+    ];
+  }
+
+  function selectBus(id) {
+    if (S.mode !== "fleet") return;
+    S.focus = id;
+    follow();
+    lastPanel = "";
+    dirty = true;
+    saveAddress();
+  }
+
+  // --- the dock ----------------------------------------------------------------------
+
+  function drawChart() {
+    const width = graph.clientWidth || plot.clientWidth;
+    if (!width) return;
+    const narrow = mobile();
+    if (S.mode === "story" && model) {
+      chartTitle.textContent = narrow ? "Stop times / orange is estimated" : "Time along the route";
+      key.replaceChildren(h("span", {}, h("i", {class: "atlas-key-planned"}), "Scheduled"), h("span", {}, h("i", {}), "Estimated"), h("span", {}, h("i", {class: "atlas-key-nearby"}), "Nearby trips"));
+      map = drawStoryChart(graph, model, {width, narrow, prefer: S.story.shortcuts.map(s => s.stop_id)});
+    } else if (S.mode === "fleet" && fleet.buses.length) {
+      chartTitle.textContent = "Reporting buses / full day";
+      const [lo, hi] = fleet.bounds;
+      fleetSeries ??= Array.from({length: Math.floor((hi - lo) / 120) + 1}, (_, i) => [lo + i * 120, fleet.buses.reduce((n, b) => n + (sampleBus(b, lo + i * 120) ? 1 : 0), 0)]);
+      map = drawFleetChart(graph, fleetSeries, {width, narrow, min: lo, max: hi});
+      key.textContent = `Two-minute samples · peak ${map.peak}`;
+    } else {
+      chartTitle.textContent = "No day to replay";
+      key.textContent = "";
+      graph.replaceChildren();
+      map = null;
+    }
+    const usable = map != null && map.max > map.min;
+    range.disabled = !usable;
+    for (const b of [B.back, B.play, B.forward]) b.disabled = !usable;
+    scrub.hidden = !usable;
+    if (usable) {
+      range.min = map.min;
+      range.max = map.max;
+      range.style.left = `${map.left - 9}px`;
+      range.style.width = `${map.width + 18}px`;
+    }
+  }
+  function updateTime() {
+    const [lo, hi] = bounds();
+    const shown = hi > lo;
+    clockEl.textContent = shown ? time(S.t, true) : "–";
+    ampm.textContent = shown ? period(S.t) : "";
+    if (!map || !shown) return;
+    range.value = Math.round(S.t);
+    const where = S.mode === "story" ? `, after ${journey[current()].name}` : "";
+    range.setAttribute("aria-valuetext", `${fmt(S.t, true)}${where}`);
+    scrub.style.left = `${map.left + map.width * (S.t - map.min) / (map.max - map.min)}px`;
+    spot.hidden = S.mode !== "story";
+    spot.style.top = `${map.y(S.t) - 9}px`;
+  }
+
+  // --- tags over the map ---------------------------------------------------------------
+
+  function drawTags(place) {
+    const story = S.mode === "story";
+    const b = all.find(x => x.id === S.focus);
+    if (S.towers && story) {
+      for (const q of [...journey].sort((a, z) => z.deviation - a.deviation)) {
+        const xz = stopXZ[q.stop_id];
+        if (!xz) continue;
+        const m = Math.max(0, q.deviation / 60);
+        place(`pole-${q.stop_sequence}`, [{mono: signedMinutes(q.deviation)}], world.screen(xz[0], xz[1], m * world.unitPerMinute + 2), `atlas-tag atlas-delay${q.result === "late" ? " hot" : ""}`,
+          {click: () => jump(q.t), width: 58, dy: -4, label: `${signedMinutes(q.deviation)} minutes${q.result === "late" ? ", late" : ""} at ${q.name}. Go to this stop.`});
+      }
+      return;
+    }
+    if (b?.top) place("selected", [{i: b.r}, ` Bus ${b.id}`], b.top, "atlas-tag atlas-pin", {click: follow, width: 106 + String(b.id).length * 2, dy: -18, label: `${b.r} Bus ${b.id}: route ${b.r}. Follow this bus.`});
+    if (!story) for (const q of all) if (q.id !== S.focus && q.top) {
+      place(`b-${q.id}`, [{b: q.r}, ` · ${q.id}`], q.top, "atlas-tag atlas-bus", {click: () => selectBus(q.id), width: 74, dy: -13, label: `${q.r} · ${q.id}: bus ${q.id} on route ${q.r}. Select this bus.`});
+    }
+    if (story) for (const q of tagOrder) {
+      const xz = stopXZ[q.stop_id];
+      if (xz) place(`stop-${q.stop_sequence}`, [q.name], world.screen(xz[0], xz[1], 1.1), "atlas-tag", {click: () => jump(q.t), width: q.name.length * 7 + 20, dy: -7, label: `${q.name}, ${fmt(q.t)}. Go to this stop.`});
+    }
+    for (const [name, x, z] of TOWNS) if (!story || cam.dist < 260) place(`city-${name}`, [name], world.screen(x, z, 1), "atlas-tag atlas-town", {width: name.length * 7 + 22, dy: -6});
+    if (cam.dist < 730) for (const [name, x, z] of WATERS) place(`water-${name}`, [name], world.screen(x, z, 0), "atlas-ocean", {width: name.length * 14, height: 24});
+  }
+
+  // --- the address -----------------------------------------------------------------------
+
+  function address() {
+    const url = new URL(location.href);
+    for (const k of ["view", "story", "t", "bus", "cam", "evidence", "etrip"]) url.searchParams.delete(k);
+    if (S.mode === "story" && S.storyId) url.searchParams.set("story", S.storyId);
+    else url.searchParams.set("view", "3d");
+    const [lo, hi] = bounds();
+    if (hi > lo) url.searchParams.set("t", Math.round(S.t));
+    if (S.mode === "fleet" && S.focus) url.searchParams.set("bus", S.focus);
+    url.searchParams.set("cam", camName());
+    if (S.evidence) {
+      url.searchParams.set("evidence", S.evidence.seq);
+      if (S.evidence.trip !== S.story?.trip.trip_id) url.searchParams.set("etrip", S.evidence.trip);
+    }
+    // The part after # names the replay day of the 2D page and of the fleet.
+    if (S.mode === "fleet" && fleet.day) url.hash = `#${fleet.day}`;
+    return url;
+  }
+  function saveAddress(push = false) {
+    if (closed || !world) return;
+    const url = address();
+    if (push) history.pushState({atlas: true}, "", url);
+    else if (url.href !== location.href) history.replaceState(history.state, "", url);
+  }
+
+  // --- trip evidence ---------------------------------------------------------------------
+
+  // The records behind the story: every timetable stop of the trip, and of
+  // the trips near it, as the published stop events have them.
+  function openEvidence(seq, {push = false, trip = null} = {}) {
+    const story = S.story;
+    if (!story) return;
+    toggle(false);
+    S.evidence = {seq, trip: trip ?? story.trip.trip_id, pushed: push};
+    const trips = [{trip_id: story.trip.trip_id, bus: story.bus, stops: story.trip.stops.filter(s => s.timepoint)}, ...story.nearby.map(n => ({trip_id: n.trip_id, bus: n.bus, stops: n.stops}))];
+    const pick = h("select", {id: "atlas-evidence-trip"}, ...trips.map(t => {
+      const first = t.stops[0];
+      return h("option", {value: t.trip_id, selected: t.trip_id === S.evidence.trip ? "" : null}, `${fmt(first.scheduled_s)} · trip ${t.trip_id}${t.bus ? ` · bus ${t.bus}` : ""}${t.trip_id === story.trip.trip_id ? " (this story)" : ""}`);
+    }));
+    const table = h("div", {class: "atlas-table-wrap"});
+    const live = h("p", {class: "atlas-fine", role: "status"});
+    const draw = () => {
+      const t = trips.find(x => x.trip_id === pick.value) ?? trips[0], mine = t.trip_id === story.trip.trip_id;
+      S.evidence.trip = t.trip_id;
+      const rows = t.stops.map(s => {
+        const timed = s.observed_s != null, branch = story.axis[s.stop_id]?.branch === true;
+        const go = mine && timed ? h("button", {type: "button", class: "atlas-text-btn"}, "Show on the map") : null;
+        go?.addEventListener("click", () => { closeEvidence(); jump(s.observed_s); });
+        const state = STATES[STATE_OF[s.result] ?? 3];
+        return h("tr", {class: mine && s.stop_sequence === S.evidence.seq ? "on" : "", "data-seq": s.stop_sequence},
+          h("th", {scope: "row"}, `${s.stop_sequence}. ${s.name}`, h("small", {}, `Stop ${s.stop_id}${branch ? " · another branch of the route" : ""}`)),
+          h("td", {}, fmt(s.scheduled_s)),
+          h("td", {}, timed ? `${fmt(s.observed_s, true)}${s.measure === "arrival" ? " (arrival)" : ""}` : "–"),
+          h("td", {}, timed ? `${signedMinutes(s.deviation_s)} min` : "–"),
+          h("td", {}, h("span", {class: `atlas-result atlas-${state.key}`}, stateMark(state), RESULT_WORDS[s.result] ?? s.result ?? "–")),
+          h("td", {}, sourceName(s.source)),
+          h("td", {}, go ?? ""));
+      });
+      table.replaceChildren(h("table", {class: "atlas-table"},
+        h("caption", {}, `Trip ${t.trip_id} on ${longDate(story.service_date)}: timetable stops`),
+        h("thead", {}, h("tr", {}, ...["Stop", "Scheduled", "Estimated", "Difference", "Result", "Timed from", ""].map(c => h("th", {scope: "col"}, c || h("span", {class: "atlas-visually-hidden"}, "On the map"))))),
+        h("tbody", {}, ...rows)));
+      table.querySelector("tr.on")?.scrollIntoView?.({block: "nearest"});
+    };
+    pick.addEventListener("change", () => { draw(); saveAddress(); });
+    const closeBtn = h("button", {type: "button", class: "atlas-round", "aria-label": "Close"}, ic("close"));
+    closeBtn.addEventListener("click", () => closeEvidence());
+    const src = story.sources;
+    evidence.replaceChildren(
+      h("div", {class: "atlas-row"}, h("h2", {id: "atlas-evidence-title"}, "Trip evidence"), closeBtn),
+      h("p", {}, `Route ${story.route.short_name ?? ""}, ${longDate(story.service_date)}. Each row is one published stop record. A stop is on time from 1 minute early to 5 minutes late. The last stop is timed by arrival, and an early arrival counts as on time.`),
+      h("div", {class: "atlas-field"}, h("label", {for: "atlas-evidence-trip"}, "Trip"), pick),
+      table,
+      h("p", {class: "atlas-fine"}, `Saved copy of the published records (${src.events_version}, timetable ${src.timepoints}). `,
+        h("a", {href: "methods.html#arrival-and-departure-times"}, "How a stop is timed"), " · ", h("a", {href: "limits.html"}, "Limits")),
+      live);
+    draw();
+    if (!evidence.open) evidence.showModal();
+    if (push) saveAddress(true); else saveAddress();
+    // Whether the live stop tables still hold this day; only then is a link
+    // to them offered.
+    json("data/views/stops/index.json").then(index => {
+      if (S.evidence == null) return;
+      const days = index?.days ?? null, stop = story.trip.stops.find(s => s.stop_sequence === S.evidence.seq) ?? story.trip.stops[0];
+      if (days == null) live.textContent = "The live stop tables could not be read, so no link to them is shown.";
+      else if (days.includes(story.service_date)) live.replaceChildren("This day is still in the live stop tables: ", h("a", {href: `stops.html#${encodeURIComponent(stop.stop_id)}`}, `${stop.name} on the Stops page`), ".");
+      else live.textContent = `${longDate(story.service_date)} is no longer in the live stop tables, which keep the last 28 service days. The table above is the saved copy.`;
+    });
+  }
+  // Closing goes back one step when opening made one, so Back and the Close
+  // button end in the same place: the story at the same moment.
+  function closeEvidence({fromHistory = false} = {}) {
+    if (!S.evidence) return;
+    const pushed = S.evidence.pushed;
+    S.evidence = null;
+    if (evidence.open) evidence.close();
+    if (fromHistory) return;
+    if (pushed) history.back(); else saveAddress();
+  }
+  on(evidence, "close", () => closeEvidence());
+
+  function openAbout() {
+    toggle(false);
+    const closeBtn = h("button", {type: "button", class: "atlas-round", "aria-label": "Close"}, ic("close"));
+    closeBtn.addEventListener("click", () => about.close());
+    about.replaceChildren(
+      h("div", {class: "atlas-row"}, h("h2", {id: "atlas-about-title"}, "About this map"), closeBtn),
+      h("p", {}, "A model of Whidbey and Camano Islands with Island Transit's buses, replayed from their saved GPS reports. These are independent estimates, not Island Transit's records."),
+      h("p", {}, h("b", {}, "Moving around. "), "Drag to turn the model. Drag with Shift, or with the right button, to slide it. Scroll or pinch to zoom. The buttons at the right do the same."),
+      h("p", {}, h("b", {}, "Keys. "), "With the model or the panel in focus: Space plays or pauses, the left and right arrows go to the previous or next stop (5 minutes in Fleet), and F follows the bus. On the time slider, arrows move 20 seconds and Page Up and Page Down 5 minutes."),
+      h("p", {}, h("b", {}, "Where a bus is drawn. "), "A bus is at its last GPS report. Between two reports less than 2 minutes apart on the same trip, it moves between them. After a longer gap it stays put, and after 5 minutes without a report it is not drawn. In a trip story, the story's bus moves along its route between its reports."),
+      h("p", {}, h("b", {}, "On time "), "means 1 minute early to 5 minutes late at a timetable stop. The last stop of a trip is timed by arrival, and an early arrival counts as on time. A late departure shows when a delay was visible. It does not show the cause."),
+      h("p", {}, h("b", {}, "The model is a picture. "), "Heights are exaggerated about 5 times. Buses and road widths change with the zoom. Trees and buildings show scale only. For a street map, use the 2D view."),
+      h("p", {class: "atlas-fine"}, "Elevation: Mapzen terrain tiles. Shoreline and roads: U.S. Census Bureau, 2024. Routes and stops: Island Transit, through Open Island Transit Data. ",
+        h("a", {href: "methods.html"}, "Methods"), " · ", h("a", {href: "limits.html"}, "Limits"), " · three.js"));
+    about.showModal();
+  }
+
+  // --- modes -----------------------------------------------------------------------------
+
+  function drawModes() {
+    const storyBtn = h("button", {type: "button", "aria-pressed": S.mode === "story" ? "true" : "false", class: S.mode === "story" ? "active" : ""},
+      S.story ? `Route ${S.story.route.short_name ?? ""} story` : "Trip story");
+    storyBtn.addEventListener("click", () => S.mode !== "story" && setMode("story", {push: true}));
+    const fleetBtn = h("button", {type: "button", "aria-pressed": S.mode === "fleet" ? "true" : "false", class: S.mode === "fleet" ? "active" : ""}, "Fleet");
+    fleetBtn.addEventListener("click", () => S.mode !== "fleet" && setMode("fleet", {push: true}));
+    const days = [...ctx.days].reverse();
+    const day = h("select", {"aria-label": "Replay day", class: "atlas-day"},
+      ...(S.mode === "story" || !days.includes(fleet.day) ? [h("option", {value: "", selected: ""}, S.mode === "story" ? shortDate(S.story.service_date) : "Pick a day")] : []),
+      ...days.map(d => h("option", {value: d, selected: S.mode === "fleet" && d === fleet.day ? "" : null}, `${shortDate(d)}${ctx.noService?.has(d) ? " (no service)" : ""}`)));
+    day.addEventListener("change", () => day.value && setFleetDay(day.value, {push: S.mode !== "fleet"}));
+    modes.replaceChildren(storyBtn, fleetBtn, day);
+  }
+
+  async function setFleetDay(day, {push = false, t = null, keepFocus = false} = {}) {
+    toggle(false);
+    S.mode = "fleet";
+    S.wantedDay = day;
+    if (!keepFocus) S.focus = "";
+    S.tracking = S.ride = S.towers = false;
+    lastPanel = "";
+    if (day && ctx.days.includes(day)) {
+      sayLoading(`Loading the buses of ${longDate(day)}…`);
+      await loadFleet(day);
+      if (closed) return;
+      S.day = day;
+      if (ctx.day() !== day) ctx.setDay(day);
+      const [lo, hi] = fleet.bounds;
+      S.t = clamp(t ?? (lo <= 28800 && 28800 <= hi ? 28800 : lo), lo, hi);
+    } else {
+      fleet = {day: null, trips: [], buses: [], bounds: [0, 0], failed: false};
+      S.day = null;
+    }
+    applyMode();
+    saveAddress(push);
+  }
+
+  async function setMode(mode, {push = false, restoring = false} = {}) {
+    if (!restoring) saveAddress();
+    if (mode === "story") {
+      toggle(false);
+      S.mode = "story";
+      S.storyId ??= DEFAULT_STORY;
+      if (!S.story) {
+        S.story = await loadStory(S.storyId);
+        if (closed) return;
+      }
+      if (!S.story) {
+        // No story to show: the fleet of the page's own day, under its own
+        // date, with a line that says what happened.
+        S.storyId = null;
+        await setFleetDay(ctx.day() ?? ctx.days.at(-1) ?? null);
+        if (!closed) say("This trip story could not be loaded.");
+        return;
+      }
+      S.day = S.story.service_date;
+      S.t = clamp(S.storyT ?? S.story.chapters[0].at_s, model.start, model.end);
+      S.focus = S.story.bus;
+      S.tracking = S.ride = S.towers = false;
+      applyMode();
+      applyCam(S.storyCam ?? "follow");
+      saveAddress(push);
+    } else {
+      // Keep the story's moment for the way back.
+      const fromStory = S.mode === "story" && S.story != null;
+      if (fromStory) { S.storyT = S.t; S.storyCam = camName(); S.focus = S.story.bus; }
+      // The fleet of the story's own day, at the same moment, when the
+      // replay still holds that day. If not, the panel says so: no other day
+      // is put under the story's date.
+      const wanted = fromStory ? S.story.service_date : ctx.day() ?? ctx.days.at(-1);
+      await setFleetDay(wanted, {push, t: fromStory ? S.t : null, keepFocus: fromStory});
+    }
+  }
+
+  // Put the scene, the panel and the dock in step with the mode.
+  function applyMode() {
+    root.dataset.mode = S.mode;
+    panel.classList.toggle("atlas-folded", mobile());
+    say("");
+    caveat.hidden = !(S.mode === "story" && S.story);
+    if (S.mode === "story" && S.story) {
+      world.setFeatured(hero.path);
+      world.setPick(null);
+      world.setStops(journey.map(q => stopXZ[q.stop_id]).filter(Boolean));
+      world.setPillars(journey.filter(q => stopXZ[q.stop_id]).map(q => ({x: stopXZ[q.stop_id][0], z: stopXZ[q.stop_id][1], minutes: q.deviation / 60})));
+    } else {
+      world.setFeatured(null);
+      world.setStops([]);
+      world.setPillars([]);
+    }
+    all = busesNow();
+    drawModes();
+    drawChart();
+    cameraUI();
+    if (S.mode === "fleet") { if (all.some(b => b.id === S.focus)) follow(); else { S.focus = ""; overview(); } }
+    lastPanel = "";
+    labels.clear();
+    dirty = true;
+  }
+
+  // --- the loop --------------------------------------------------------------------------
+
+  let pickedRoute = null;
+  function render(ms) {
+    if (closed) return;
+    const dt = Math.min(.09, (ms - last) * .001);
+    last = ms;
+    if (S.playing && !document.hidden) {
+      const [, hi] = bounds();
+      S.t += dt * (+speed.value);
+      if (S.t >= hi) { S.t = hi; toggle(false); }
+      dirty = true;
+    }
+    if (dirty) {
+      all = busesNow();
+      const b = all.find(x => x.id === S.focus);
+      if (S.tracking && b) {
+        goal.x = b.p[0];
+        goal.z = b.p[1];
+        if (S.ride && hero) {
+          const me = hero.at(S.t);
+          if (me) { const a = me.wide - Math.PI / 2 + .64; goal.az = cam.az + Math.atan2(Math.sin(a - cam.az), Math.cos(a - cam.az)); }
+        }
+      }
+      if (S.mode === "fleet") {
+        const r = b?.routeId ?? null;
+        if (r !== pickedRoute) { pickedRoute = r; world.setPick(r != null ? routePaths[r] : null); }
+      } else if (pickedRoute != null) { pickedRoute = null; world.setPick(null); }
+      const sig = S.mode === "story"
+        ? `s${current()}${S.story?.chapters.findLastIndex(a => a.at_s <= S.t)}${S.list}${S.towers}${panel.classList.contains("atlas-folded")}`
+        : `f${fleet.day}${S.focus}${all.map(v => `${v.id}${v.r}${v.trip}${v.held}${v.last?.[1] ?? ""}`).join("")}${panel.classList.contains("atlas-folded")}`;
+      // A choice in progress in the bus list is not drawn over.
+      if (sig !== lastPanel && !(document.activeElement?.dataset?.key === "bus-pick" && S.playing)) {
+        lastPanel = sig;
+        redraw(S.mode === "story" && S.story ? storyPanel : fleetPanel);
+        cameraUI();
+      }
+      updateTime();
+    }
+    let moving = false;
+    for (const k in cam) {
+      const delta = goal[k] - cam[k];
+      if (Math.abs(delta) > .0002 && !calm.matches) {
+        moving = true;
+        cam[k] += delta * (1 - Math.exp(-dt * (k === "x" || k === "z" ? (S.ride ? 19 : 9) : k === "az" && S.ride ? 3.5 : 6)));
+      } else cam[k] = goal[k];
+    }
+    if (moving || dirty || ms - lastDraw > 90) {
+      lastDraw = ms;
+      const phone = mobile();
+      const offsetX = phone ? 0 : panel.offsetWidth * .49;
+      // On a phone the controls take the top of the map and the panel the
+      // bottom: the bus is kept in the middle of what is left between them.
+      const above = modes.offsetTop + modes.offsetHeight, below = Math.min(panel.offsetHeight + 10, 180);
+      const offsetY = phone ? clamp((above - below) / 2, -85, 60) : S.ride ? canvas.clientHeight * .105 : 0;
+      world.render({...cam, offsetX, offsetY, network: S.mode === "fleet", bus: S.focus, towers: S.towers, ride: S.ride}, all, calm.matches ? 0 : ms);
+      needle.style.transform = `rotate(${cam.az}rad)`;
+      labels.frame(drawTags);
+      dirty = false;
+    }
+    raf = requestAnimationFrame(render);
+  }
+
+  // --- controls --------------------------------------------------------------------------
+
+  function wire() {
+    on(B.play, "click", () => toggle(!S.playing));
+    on(B.back, "click", () => step(-1));
+    on(B.forward, "click", () => step(1));
+    on(aboutBtn, "click", openAbout);
+    on(exitBtn, "click", () => close());
+    on(C.ride, "click", rideAlong);
+    on(C.follow, "click", () => { follow(); saveAddress(); });
+    on(C.overview, "click", () => { overview(); saveAddress(); });
+    on(T.fit, "click", () => { overview(); saveAddress(); });
+    on(T.zin, "click", () => zoom(.65));
+    on(T.zout, "click", () => zoom(1.55));
+    on(T.compass, "click", () => { goal.az = 0; dirty = true; });
+    on(T.tilt, "click", () => { goal.el = goal.el > 1.2 ? .59 : 1.52; dirty = true; });
+    on(T.towers, "click", () => { elevation(!S.towers); saveAddress(); });
+    on(T.detail, "click", () => {
+      const v = T.detail.getAttribute("aria-pressed") !== "true";
+      T.detail.setAttribute("aria-pressed", v ? "true" : "false");
+      T.detail.classList.toggle("active", v);
+      world.details(v);
+      dirty = true;
+    });
+    on(T.full, "click", () => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.().catch(() => {})));
+    // The time slider: a drag sets the time; the keys move in steps that
+    // suit a day (20 seconds, 5 minutes, the ends).
+    on(range, "input", () => jump(+range.value, {frame: false, save: false}));
+    on(range, "change", () => saveAddress());
+    on(range, "keydown", e => {
+      const move = {ArrowRight: 20, ArrowUp: 20, ArrowLeft: -20, ArrowDown: -20, PageUp: 300, PageDown: -300}[e.key];
+      const [lo, hi] = bounds();
+      if (move != null) { e.preventDefault(); e.stopPropagation(); jump(S.t + move, {frame: false}); }
+      else if (e.key === "Home") { e.preventDefault(); e.stopPropagation(); jump(lo, {frame: false}); }
+      else if (e.key === "End") { e.preventDefault(); e.stopPropagation(); jump(hi, {frame: false}); }
+    });
+    // Pointing at the story chart names the nearest stop.
+    on(plot, "pointermove", e => {
+      if (S.mode !== "story" || e.pointerType === "touch" || !map) { tip.hidden = true; return; }
+      const x = e.clientX - plot.getBoundingClientRect().left;
+      const moment = map.min + (x - map.left) / map.width * (map.max - map.min);
+      const q = journey.reduce((a, v) => (Math.abs(v.t - moment) < Math.abs(a.t - moment) ? v : a), journey[0]);
+      tip.hidden = false;
+      tip.style.left = `${clamp(x - 105, 0, plot.clientWidth - 225)}px`;
+      tip.replaceChildren(h("b", {}, q.name), h("div", {}, "Scheduled ", h("span", {}, time(q.scheduled))), h("div", {}, q.measure === "arrival" ? "Arrival " : "Departure ", h("span", {}, time(q.t, true))));
+    });
+    on(plot, "pointerleave", () => { tip.hidden = true; });
+    let wasMobile = mobile();
+    on(window, "resize", () => {
+      if (wasMobile !== mobile()) { wasMobile = mobile(); panel.classList.toggle("atlas-folded", wasMobile); lastPanel = ""; if (S.towers) elevation(true); }
+      drawChart();
+      dirty = true;
+    });
+    // Keys work inside the Atlas only, and never take a key from a field.
+    on(root, "keydown", e => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || about.open || evidence.open) return;
+      const tag = e.target.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "SUMMARY" || tag === "A") return;
+      if (e.code === "Space" && tag !== "BUTTON") { e.preventDefault(); toggle(!S.playing); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+      else if (e.key === "f" || e.key === "F") follow();
+    });
+    on(canvas, "wheel", e => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -180, 180) * .0016)); }, {passive: false});
+    const pointers = new Map();
+    let gap = null;
+    on(canvas, "contextmenu", e => e.preventDefault());
+    on(canvas, "pointerdown", e => { canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]); gap = null; });
+    const up = e => pointers.delete(e.pointerId);
+    on(canvas, "pointerup", up);
+    on(canvas, "pointercancel", up);
+    on(canvas, "pointermove", e => {
+      const p = pointers.get(e.pointerId);
+      if (!p) return;
+      const dx = e.clientX - p[0], dy = e.clientY - p[1];
+      p[0] += dx;
+      p[1] += dy;
+      if (pointers.size === 2) {
+        const [a, b] = pointers.values(), g = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (gap && g > 5) zoom(gap / g);
+        gap = g;
+        return;
+      }
+      if (e.shiftKey || e.buttons === 2) {
+        const k = goal.dist * .63 / canvas.clientHeight;
+        S.ride = false;
+        goal.x = clamp(goal.x - k * (dx * Math.cos(goal.az) + dy * Math.sin(goal.az)), 90, 810);
+        goal.z = clamp(goal.z - k * (dy * Math.cos(goal.az) - dx * Math.sin(goal.az)), 50, 760);
+        S.tracking = S.zoomed = false;
+        cameraUI();
+      } else {
+        if (S.ride) { S.ride = false; cameraUI(); }
+        goal.az -= dx * .006;
+        goal.el = clamp(goal.el + dy * .006, .24, 1.56);
+      }
+      dirty = true;
+    });
+    // The model can be turned from the keyboard too.
+    on(canvas, "keydown", e => {
+      const turn = {ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, .08], ArrowDown: [0, -.08]}[e.key];
+      if (e.shiftKey && turn) { e.preventDefault(); e.stopPropagation(); goal.az += turn[0]; goal.el = clamp(goal.el + turn[1], .24, 1.56); dirty = true; }
+      else if (e.key === "+" || e.key === "=") { e.preventDefault(); zoom(.65); }
+      else if (e.key === "-") { e.preventDefault(); zoom(1.55); }
+    });
+    // The collector's state, as the page's own navbar says it.
+    const pill = document.getElementById("status-pill");
+    const mirror = () => { status.textContent = pill ? `${pill.querySelector(".status-state")?.textContent ?? ""}${pill.querySelector(".status-date")?.textContent ?? ""}` : ""; };
+    mirror();
+    if (pill) {
+      const watch = new MutationObserver(mirror);
+      watch.observe(pill, {subtree: true, childList: true, characterData: true});
+      cleanups.push(() => watch.disconnect());
+    }
+    const theme = new MutationObserver(() => { world?.setLook(isDark()); dirty = true; });
+    theme.observe(document.body, {attributes: true, attributeFilter: ["class"]});
+    cleanups.push(() => theme.disconnect());
+    // Back and Forward: the address says what to show.
+    on(window, "popstate", () => restore(readAddress(), {fromHistory: true}));
+  }
+
+  // Show what an address asks for, changing only what differs.
+  async function restore(a, {fromHistory = false} = {}) {
+    if (!a.view && !a.story) return close({fromHistory: true});
+    if (a.evidence == null && S.evidence) closeEvidence({fromHistory: true});
+    if (a.story) {
+      if (S.mode !== "story" || S.story?.id !== a.story || !world) {
+        S.storyId = a.story;
+        if (S.story && S.story.id !== a.story) S.story = null;
+        S.storyT = a.t;
+        S.storyCam = a.cam;
+        S.mode = "fleet";  // so that setMode loads and frames the story
+        await setMode("story", {restoring: true});
+      } else {
+        if (a.t != null && Math.round(a.t) !== Math.round(S.t)) jump(a.t, {save: false});
+        if (a.cam && a.cam !== camName()) applyCam(a.cam);
+      }
+      if (closed || !S.story) return;
+      if (a.evidence != null && (!S.evidence || S.evidence.seq !== a.evidence)) openEvidence(a.evidence, {trip: a.etrip});
+    } else {
+      const day = decodeURIComponent(location.hash.slice(1));
+      const wanted = ctx.days.includes(day) ? day : fromHistory && S.wantedDay ? S.wantedDay : ctx.day() ?? ctx.days.at(-1);
+      if (S.mode !== "fleet" || fleet.day !== wanted || !fleet.buses.length) {
+        if (S.mode === "story" && S.story) { S.storyT = S.t; S.storyCam = camName(); }
+        S.focus = a.bus;
+        await setFleetDay(wanted, {t: a.t, keepFocus: true});
+        if (closed) return;
+      } else {
+        if (a.t != null && Math.round(a.t) !== Math.round(S.t)) jump(a.t, {frame: false, save: false});
+        S.focus = a.bus;
+        all = busesNow();
+      }
+      if (a.cam === "overview" || !all.some(b => b.id === S.focus)) overview(); else follow();
+      lastPanel = "";
+    }
+    if (!fromHistory) saveAddress();
+  }
+
+  // --- start -----------------------------------------------------------------------------
+
+  try {
+    if (!canDraw()) throw new Error("no-webgl");
+    sayLoading("Loading the islands…");
+    const [three, geoScene] = await Promise.all([import(THREE), json(`${GEO}scene.json`)]);
+    if (closed) return null;
+    if (!geoScene?.projection) throw new Error("the terrain could not be loaded");
+    projection = makeProjection(geoScene.projection);
+    const routes = ctx.mapData?.routes ?? [];
+    routeById = Object.fromEntries(routes.map(r => [r.route_id, r]));
+    routePaths = Object.fromEntries(routes.map(r => [r.route_id, (r.paths ?? []).map(p => simplify(p.map(q => projection.project(q[0], q[1]))))]));
+    world = await createScene(three, canvas, {scene: geoScene, texture: `${GEO}earth.jpg`, heights: `${GEO}earth.png`},
+      {dark: isDark(), onLost: () => close({failure: "lost"})});
+    if (closed) { world.dispose(); return null; }
+    world.setNetwork(Object.values(routePaths).flat());
+    labels = makeLabels(labelLayer, stage, () => [panel, tools, cams, modes, note, caveat]);
+    wire();
+    await restore(want);
+    if (closed) return null;
+    cam = {...goal};
+    loading.remove();
+    root.classList.remove("atlas-starting");
+    raf = requestAnimationFrame(render);
+    history.replaceState({atlas: true}, "", address());
+    exitBtn.focus({preventScroll: true});
+  } catch (e) {
+    const failure = e?.message === "no-webgl" ? "no-webgl" : "failed";
+    if (failure === "failed") console.warn("the 3D view could not start:", e);
+    await close({failure});
+    return null;
+  }
+
+  // What tests and measurements read (also at root.atlas).
+  return root.atlas = {
+    close, state: () => ({mode: S.mode, story: S.story?.id ?? null, day: S.day, t: S.t, focus: S.focus, cam: camName(), playing: S.playing,
+      chapter: S.story ? S.story.chapters.findLastIndex(a => a.at_s <= S.t) : null, buses: all.map(b => b.id), evidence: S.evidence}),
+    info: () => world?.info() ?? null,
+    loseContext: () => world?.loseContext(),
+    camera: () => ({...cam}),
+    // The followed bus: its place in the scene and, in a story, how far along the route shape it is.
+    bus: () => { const b = all.find(x => x.id === S.focus); return b ? {p: [...b.p], along: S.mode === "story" ? hero?.at(S.t)?.d ?? null : null} : null; },
+  };
+}

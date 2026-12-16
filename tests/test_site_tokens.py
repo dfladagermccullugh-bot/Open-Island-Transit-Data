@@ -165,7 +165,8 @@ def test_every_css_variable_the_site_uses_is_defined():
 CONTROL_RULES = (".jump input {", ".replay-bar button, .replay-bar select {",
                  ".route-picker select {", ".chip {", ".topbar select {",
                  ".dir-tools input, .dir-tools select {", ".explore .explore-sql {",
-                 ".period-switch button {", ".form-select, .form-control {")  # fmt: skip
+                 ".period-switch button {", ".form-select, .form-control {",
+                 ".atlas-entry .atlas-open {")  # fmt: skip
 
 
 @pytest.mark.parametrize("theme", THEMES)

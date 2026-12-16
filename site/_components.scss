@@ -336,6 +336,14 @@ h3 { margin-top: var(--sp-6); }
 .replay-time { font-variant-numeric: tabular-nums; min-width: 5.5em; font-weight: 600; }
 .replay-bar button, .replay-bar select { font: inherit; color: var(--text-primary); background: var(--card); border: 1px solid var(--control-border); border-radius: var(--radius-sm); padding: var(--sp-1) var(--sp-3); min-height: 44px; }
 .replay-bar button:focus-visible, .replay-bar select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+// Replay: the way into the 3D view (site/atlas/). The block is in the page's
+// own markup, so it takes its place before any script runs.
+.atlas-entry { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); margin: var(--sp-3) 0 var(--sp-4); }
+.atlas-entry .atlas-open { font: inherit; font-weight: 600; color: var(--control-active-text); background: var(--control-active-bg); border: 1px solid var(--control-border); border-radius: var(--radius-md); padding: var(--sp-2) var(--sp-4); min-height: 44px; }
+.atlas-entry .atlas-open:disabled { opacity: .6; }
+.atlas-entry .atlas-open:focus-visible, .atlas-entry .atlas-story-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.atlas-entry .atlas-story-link { font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+.atlas-entry .note { flex-basis: 100%; margin: 0; }
 // Leaflet's own stylesheet loads after ours, so these rules name the map to
 // outrank it; otherwise its white controls show up on the dark page.
 .route-map.leaflet-container { font: inherit; background: var(--map-water); }

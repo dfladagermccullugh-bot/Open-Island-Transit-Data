@@ -22,6 +22,20 @@ route and every route it ran that day. Buses often change routes during the
 day. Buses at the same place, such as several at a transfer center, are
 drawn side by side. Times are Pacific.
 
+```{=html}
+<div class="atlas-entry" id="atlas-entry">
+  <button type="button" class="atlas-open" id="atlas-open" disabled>3D view</button>
+  <a class="atlas-story-link" id="atlas-story" href="replay.html?story=2026-12-14-1155179">Trip story: one Route 1 bus on December 14, 2026</a>
+  <p class="note" id="atlas-help" role="status">The 3D view shows the same buses on a model of the islands. It loads about 3.5 MB when you open it.</p>
+</div>
+<script>
+// The one switch for the 3D view (site/atlas/). Off: the block above is taken
+// out before the page is first drawn, and ?view=3d and ?story= are ignored.
+window.OITD_ATLAS = true;
+if (!window.OITD_ATLAS) document.getElementById("atlas-entry").remove();
+</script>
+```
+
 ```{ojs}
 //| echo: false
 //| output: false
@@ -349,6 +363,109 @@ busList = guard(() => {
 //| echo: false
 //| output: false
 busList?.show?.(now, clock)
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// The 3D view (site/atlas/atlas.js), opened over this page on request: by its
+// button, by the story link, or by an address with ?view=3d or ?story=<id>.
+// None of it loads before that. It reads the same days through the same
+// clock (replay-clock.js), and hands the page back at the same moment.
+atlas = {
+  if (!window.OITD_ATLAS) return null;
+  const button = document.getElementById("atlas-open"), story = document.getElementById("atlas-story"), help = document.getElementById("atlas-help");
+  if (!button || !help) return null;
+  const usual = help.textContent;
+  const WHY = {
+    "no-webgl": "This browser cannot draw the 3D view (it needs WebGL 2). The 2D replay below shows the same buses.",
+    lost: "The 3D view stopped: the browser took back its graphics memory. The 2D replay below is at the same moment. You can open the 3D view again.",
+    failed: "The 3D view could not be loaded. Check your connection, then try again. The 2D replay below shows the same buses.",
+  };
+  const pick = () => document.getElementById("day-pick");
+  let open = null, opening = false, waiting = null;
+  const ctx = {
+    mapData, days: replayDays, noService,
+    day: () => pick()?.value ?? null,
+    setDay: d => {
+      const select = pick();
+      if (!select || select.value === d || ![...select.options].some(o => o.value === d)) return;
+      select.value = d;
+      select.dispatchEvent(new Event("change", {bubbles: true}));
+    },
+    setClock: s => {
+      const c = document.getElementById("replay-clock");
+      if (!c || c.disabled) return;
+      c.value = Math.max(+c.min, Math.min(+c.max, s));
+      c.dispatchEvent(new Event("input", {bubbles: true}));
+    },
+    // The page takes over where the 3D view was: the same day and time.
+    // A day that is new to the page has a new slider, so the time is set
+    // once that slider is there.
+    show: (d, s) => {
+      const before = document.getElementById("replay-clock"), changed = pick()?.value !== d;
+      if (changed) ctx.setDay(d);
+      if (pick()?.value !== d) return;
+      if (!changed) return ctx.setClock(s);
+      let tries = 0;
+      clearInterval(waiting);
+      waiting = setInterval(() => {
+        const c = document.getElementById("replay-clock");
+        if (c && c !== before) { clearInterval(waiting); ctx.setClock(s); }
+        else if (++tries > 100) clearInterval(waiting);
+      }, 100);
+    },
+    onClose: info => {
+      open = null;
+      const shown = pick()?.value;
+      help.textContent = WHY[info?.failure]
+        ?? (info?.day && !info.held && shown ? `The 2D replay keeps the last ${replayDays.length === 1 ? "day" : `${replayDays.length} days`}. It no longer has ${longDate(info.day)}, so it shows ${longDate(shown)}.` : usual);
+    },
+  };
+  const wants = () => { const q = new URL(location.href).searchParams; return q.get("view") === "3d" || q.has("story"); };
+  const start = async address => {
+    if (open || opening) return;
+    opening = true;
+    button.disabled = true;
+    if (address) history.pushState({atlas: true}, "", address);
+    try {
+      const {openAtlas} = await import(new URL("atlas/atlas.js", document.baseURI).href);
+      open = await openAtlas(ctx);
+    } catch (e) {
+      console.warn("the 3D view could not be opened:", e);
+      help.textContent = WHY.failed;
+    }
+    opening = false;
+    button.disabled = false;
+  };
+  const onButton = () => {
+    const url = new URL(location.href);
+    url.searchParams.set("view", "3d");
+    const clock = document.getElementById("replay-clock");
+    if (clock && !clock.disabled) url.searchParams.set("t", clock.value);
+    start(url);
+  };
+  const onStory = e => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    start(new URL(story.href));
+  };
+  // Back or Forward to an address that asks for the 3D view opens it again.
+  const onPop = () => { if (!open && !opening && wants()) start(null); };
+  button.addEventListener("click", onButton);
+  story?.addEventListener("click", onStory);
+  addEventListener("popstate", onPop);
+  button.disabled = false;
+  invalidation.then(() => {
+    button.removeEventListener("click", onButton);
+    story?.removeEventListener("click", onStory);
+    removeEventListener("popstate", onPop);
+    clearInterval(waiting);
+    open?.close({fromHistory: true});
+  });
+  if (wants()) start(null);
+  return {isOpen: () => open != null, controller: () => open};
+}
 ```
 
 Bus positions come from the live feed every 20 seconds, with GPS glitches

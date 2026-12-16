@@ -152,7 +152,9 @@ jobs:
   site-tests:
     needs: site
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 25 minutes since the 3D view's tests (tests/site/atlas.spec.mjs): the test
+    # browser draws WebGL in software, and each of those tests waits for it.
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
