@@ -1,9 +1,9 @@
 {
  "report_version": "monthly/0.4.0",
  "month": "2026-11",
- "computed_at": "2026-12-15T08:54:43+00:00",
- "code_sha": "b42286fb7ce3faa6fd137aaefd4711fd36f6708d",
- "inputs_digest": "1e90e3b862fc5437ed566b6d6480cd9aa625a73c45b82b4d60822a9a2b62b47b",
+ "computed_at": "2026-12-16T00:27:12+00:00",
+ "code_sha": "5adf7eb8e01e9295aea5e59cb251df0ee1998a1a",
+ "inputs_digest": "8533fff105cad3db290b15becbb259066d561e43e23595c08de7cb8a06f934e7",
  "period": {
   "days_in_month": 30,
   "first_service_date": "2026-11-19",
@@ -97,14 +97,14 @@
    "timepoints": "stops printed in Island Transit's timetables"
   },
   "scheduled": 22258,
-  "observed": 20707,
+  "observed": 20710,
   "on_time": 15846,
-  "early": 218,
-  "late": 4643,
-  "observed_share": 0.930317,
-  "on_time_share_of_observed": 0.765248,
-  "early_share_of_observed": 0.010528,
-  "late_share_of_observed": 0.224224,
+  "early": 217,
+  "late": 4647,
+  "observed_share": 0.930452,
+  "on_time_share_of_observed": 0.765138,
+  "early_share_of_observed": 0.010478,
+  "late_share_of_observed": 0.224384,
   "on_time_share_by_day": {
    "days": 11,
    "min": 0.6107,
@@ -137,12 +137,12 @@
     "short_name": "1C",
     "long_name": "West Camano Shuttle",
     "scheduled": 1032,
-    "observed": 679,
+    "observed": 682,
     "on_time": 626,
-    "early": 3,
-    "late": 50,
-    "observed_share": 0.657946,
-    "on_time_share_of_observed": 0.921944
+    "early": 2,
+    "late": 54,
+    "observed_share": 0.660853,
+    "on_time_share_of_observed": 0.917889
    },
    "7920": {
     "short_name": "2",
@@ -405,7 +405,7 @@
    "min": 0.910895,
    "min_date": "2026-11-30",
    "median": 0.931062,
-   "max": 0.945298,
+   "max": 0.946422,
    "max_date": "2026-11-25"
   },
   "stop_coverage": {
@@ -413,7 +413,7 @@
    "min": 0.904246,
    "min_date": "2026-11-30",
    "median": 0.922018,
-   "max": 0.930541,
+   "max": 0.933346,
    "max_date": "2026-11-25"
   },
   "off_shape_share": {
@@ -581,7 +581,7 @@
    "min": 0.919242,
    "min_date": "2026-11-30",
    "median": 0.943677,
-   "max": 0.948603,
+   "max": 0.9501,
    "max_date": "2026-11-25"
   },
   "last_stop_timepoint_coverage": {
@@ -612,7 +612,7 @@
    "days": 11,
    "min": 34.0,
    "min_date": "2026-11-29",
-   "median": 57.0,
+   "median": 58.0,
    "max": 74.0,
    "max_date": "2026-11-27"
   },
@@ -660,10 +660,10 @@
  "releases": {
   "parsed-2026-11": {
    "files": 75,
-   "bytes": 34441803,
+   "bytes": 34442458,
    "checksums_file": "SHA256SUMS-parsed-2026-11.txt",
    "checksums_bytes": 7963,
-   "checksums_sha256": "5764890c6f0891cab351052387bb540371204aa96404a8ac1c2024a341459e87"
+   "checksums_sha256": "fdb1bcb388b0b47bee5930fd8644d86d3cce2dad3a0134803011738bb1d67d8c"
   },
   "raw-2026-11": {
    "files": 52,
@@ -681,8 +681,8 @@
    {
     "name": "tides-stop-visits-2026-11-30.csv.gz",
     "rows": 86100,
-    "bytes": 1999297,
-    "sha256": "81bef9f9b893ae62bf3fbe54fa159d63d52c417b74aad8a535e19fcef9b8f979"
+    "bytes": 1999652,
+    "sha256": "8ee436538a30728818f624f4a373354a54bd390559d340429bbfe68bddb145e2"
    },
    {
     "name": "tides-trips-performed-2026-11-30.csv.gz",
@@ -708,7 +708,7 @@
    "tables/0.2.0"
   ],
   "events": [
-   "events/0.16.0"
+   "events/0.17.0"
   ],
   "quality": [
    "quality/0.13.0"
