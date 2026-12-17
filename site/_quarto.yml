@@ -93,5 +93,13 @@ format:
     # No cell shows its code, so Quarto's copy buttons would be empty,
     # nearly invisible buttons a keyboard still stops on.
     code-copy: false
+    # No page has a footnote, a citation or a cross-reference, so Quarto's
+    # hover code for them is left out of each page. (`code-annotations: none`
+    # is not set: with it, Quarto 1.11.9 writes a resize handler that names a
+    # variable it no longer defines, and every page logs an error when its
+    # window changes size.)
+    citations-hover: false
+    footnotes-hover: false
+    crossrefs-hover: false
     include-in-header: _head.html
     include-after-body: _after.html

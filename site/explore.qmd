@@ -25,6 +25,9 @@ Later runs use the copy already loaded.
 ```{ojs}
 //| echo: false
 //| output: false
+// Quarto draws a hidden note for each import with `md`. This plain one needs no
+// Markdown library from another server (tests/test_site_md.py).
+md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
 import {json, count, longDate, emptyNote, guard, routeOrder, routeTitle, plotLabel} from "./lib.js"
 import {explorer} from "./explore.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"

@@ -21,6 +21,9 @@ feed, so we grade the feed every day.
 ```{ojs}
 //| echo: false
 //| output: false
+// Quarto draws a hidden note for each import with `md`. This plain one needs no
+// Markdown library from another server (tests/test_site_md.py).
+md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
 import {csv, json, pct, num, count, unit, routeLabel, longDate, shortDate, pacificClock, plural, isFalse, isoDate, serviceDays, recentDays, withDates, showAllToggle, emptyNote, guard, stats, h, DATA_URL, DATA_RAW_URL, periodInput, periodName, fmtShare, hourLabel, UNTIMED_REASONS, REASON_WORDS, reasonBars} from "./lib.js"
 import {makeCharts} from "./charts.js"
 import {Plot, d3} from "./vendor/plot-0.6.11/plot.js"

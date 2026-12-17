@@ -1,8 +1,13 @@
 // What the pages do when a reader uses them: picking routes, resizing,
 // using only the keyboard, tapping on a phone, and reading days that need
 // special handling.
+import fs from "node:fs";
+import path from "node:path";
+import {fileURLToPath} from "node:url";
 import {PAGES, expect, expectClean, open, settle, test} from "./fixtures.mjs";
 import {useScenario} from "./scenarios.mjs";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
 
 const desktopOnly = ({}, info) => test.skip(!info.project.name.startsWith("desktop"), "a desk-sized window");
 const phoneOnly = ({}, info) => test.skip(!info.project.name.startsWith("phone"), "a touch screen");
@@ -927,10 +932,23 @@ test.describe("weight", () => {
   // within 450 KB (the plan of November 27, 2026; Lighthouse checks the same
   // budget in CI). Quarto's Observable runtime alone is 212 KB, so the pages
   // load a trimmed chart library (site/vendor/plot-0.6.11, about 95 KB)
-  // instead of all of Plot and d3 (154 KB). The Download page needs none.
-  const BUDGET_KB = 450;
-  for (const name of ["index", "routes", "replay", "stops", "ontime", "quality", "compare", "data"]) {
-    test(`${name} loads at most ${BUDGET_KB} KB of JavaScript`, async ({page}) => {
+  // instead of all of Plot and d3 (154 KB). The Download and Replay pages
+  // need none.
+  //
+  // Each page also has a recorded figure (tests/site/budget.json, bytes). A
+  // page that grows more than 4 KiB past its figure fails here until the
+  // figure is changed on purpose: UPDATE_BUDGET=1 writes the measured figures
+  // (run one project with one worker). No page loads a script from another server.
+  const BUDGET_KB = 450, ROOM = 4096;
+  const file = path.resolve(here, "budget.json");
+  const recorded = JSON.parse(fs.readFileSync(file, "utf8"));
+  test.describe.configure({mode: process.env.UPDATE_BUDGET ? "serial" : "parallel"});
+  test("every page has a recorded figure", () => {
+    expect(Object.keys(recorded.pages).sort()).toEqual([...PAGES].sort());
+    expect(recorded.pages.replay, "Replay keeps 360 KiB").toBeLessThanOrEqual(360 * 1024);
+  });
+  for (const name of PAGES) {
+    test(`${name} loads at most ${BUDGET_KB} KB of JavaScript, and no more than its recorded figure`, async ({page, baseURL}) => {
       const {gzipSync} = await import("node:zlib");
       const scripts = [], fonts = [];
       page.on("request", r => { if (r.resourceType() === "font") fonts.push(r.url()); });
@@ -938,21 +956,32 @@ test.describe("weight", () => {
         if (/javascript/.test(r.headers()["content-type"] ?? "") || /\.m?js(\?|$)/.test(r.url())) scripts.push(r);
       });
       await open(page, name);
+      await page.waitForLoadState("networkidle");
       let total = 0;
       const sizes = [];
       for (const r of scripts) {
         const body = await r.body().catch(() => Buffer.alloc(0));
-        const kb = gzipSync(body).length / 1024;
-        total += kb;
-        sizes.push(`${r.url().split("/").slice(-2).join("/")} ${kb.toFixed(0)} KB`);
+        const bytes = gzipSync(body).length;
+        total += bytes;
+        sizes.push(`${r.url().split("/").slice(-2).join("/")} ${(bytes / 1024).toFixed(0)} KB`);
       }
-      console.log(`${name}: ${total.toFixed(0)} KB of JavaScript (gzipped): ${sizes.join(", ")}`);
-      expect(total, sizes.join("\n")).toBeLessThanOrEqual(BUDGET_KB);
-      if (name === "data") expect(scripts.some(r => /plot|\/d3@/.test(r.url()))).toBe(false);
-      // Never the full libraries from the CDN.
+      console.log(`${name}: ${(total / 1024).toFixed(0)} KB of JavaScript (gzipped): ${sizes.join(", ")}`);
+      expect(total / 1024, sizes.join("\n")).toBeLessThanOrEqual(BUDGET_KB);
+      if (name === "data" || name === "replay") expect(scripts.some(r => /plot|\/d3@/.test(r.url())), "no chart library on this page").toBe(false);
+      // Never the full libraries from the CDN, and no script from any other server.
       expect(scripts.filter(r => /\/d3@|plot\.umd/.test(r.url())).map(r => r.url())).toEqual([]);
+      expect(scripts.filter(r => new URL(r.url()).origin !== new URL(baseURL).origin).map(r => r.url()), "scripts from another server").toEqual([]);
       // No icon font: the one icon on the page is drawn inline.
       expect(fonts.filter(u => /bootstrap-icons/.test(u))).toEqual([]);
+      if (process.env.UPDATE_BUDGET) {
+        const now = JSON.parse(fs.readFileSync(file, "utf8"));
+        now.pages[name] = total;
+        now.pages = Object.fromEntries(Object.entries(now.pages).sort());
+        fs.writeFileSync(file, `${JSON.stringify(now, null, 2)}\n`);
+        return;
+      }
+      expect(recorded.pages[name], `no recorded figure for ${name}`).toBeGreaterThan(0);
+      expect(total, `${name} grew past its recorded figure of ${recorded.pages[name]} bytes:\n${sizes.join("\n")}`).toBeLessThanOrEqual(recorded.pages[name] + ROOM);
     });
   }
 });

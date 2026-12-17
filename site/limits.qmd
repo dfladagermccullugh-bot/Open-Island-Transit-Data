@@ -22,6 +22,9 @@ toc-location: left
 ```{ojs}
 //| echo: false
 //| output: false
+// Quarto draws a hidden note for each import with `md`. This plain one needs no
+// Markdown library from another server (tests/test_site_md.py).
+md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
 import {csv, json, pct, num, count, unit, longDate, shortDate, isoDate, plural, h, reasonBars, loadFailed, errorNote} from "./lib.js"
 head = json("data/ontime/headline.json")
 fc = json("data/ontime/field-check.json")
