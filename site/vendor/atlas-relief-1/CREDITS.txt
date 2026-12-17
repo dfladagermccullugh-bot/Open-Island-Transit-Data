@@ -1,0 +1,21 @@
+# Service Atlas flat relief
+
+`relief-1920.webp` and `relief-1280.webp` are smaller copies of the Service
+Atlas's shaded surface, `../atlas-geo-1/earth.jpg`: a shaded relief of
+Whidbey and Camano Islands, north up. `relief.json` holds the numbers that
+place routes, stops and buses on them. All three are written by
+`scripts/atlas_relief.py`. The original picture is not changed.
+
+Sources (as for the original, see `../atlas-geo-1/CREDITS.txt`):
+
+- Elevation: Mapzen terrain tiles (Terrain Tiles on AWS Open Data),
+  <https://registry.opendata.aws/terrain-tiles/>. Attribution:
+  <https://github.com/tilezen/joerd/blob/master/docs/attribution.md>.
+- Shoreline: U.S. Census Bureau cartographic boundary files, 2024 (public
+  domain).
+- Route lines used to keep causeways and ferry approaches as land: Island
+  Transit's schedule, through Open Island Transit Data.
+
+The flat map is to scale: one scene unit is about 92 meters at this
+latitude. The relief shading is exaggerated and shows the shape of the land
+only.

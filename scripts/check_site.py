@@ -168,6 +168,21 @@ VENDORED = {
     "vendor/atlas-geo-1/CREDITS.txt": (
         "7559835e99afcbedf63fab6cd32a2563c0ed7eb55634e881da8f400e4389c52e"
     ),
+    # The flat relief map of the same view (site/atlas/relief.js): two smaller
+    # copies of earth.jpg and the numbers that place things on them, written
+    # by scripts/atlas_relief.py (rerun it, then update these).
+    "vendor/atlas-relief-1/relief-1920.webp": (
+        "9f28c0854c9ebd05e70731462601381995f683c6ade498d8ef087c40de3ad6a4"
+    ),
+    "vendor/atlas-relief-1/relief-1280.webp": (
+        "f6ec34ac6e2a9795b606902bccf54c09610df2e77a1d9a1e564bdfbe6cc59e97"
+    ),
+    "vendor/atlas-relief-1/relief.json": (
+        "aa7350b139a0b33e189f37a58fb692857d3e5743dcec4ba4935ee8152d351ccd"
+    ),
+    "vendor/atlas-relief-1/CREDITS.txt": (
+        "e0465a865e10c2fd5aa928e97e7814c090023272ebc090b5ab04f46f2e79bbf8"
+    ),
     # Its typefaces, the Latin files of @fontsource (SIL Open Font License),
     # copied by tests/site/make-three.mjs.
     "vendor/dm-sans-5.3.1/dm-sans-latin-400-normal.woff2": (
