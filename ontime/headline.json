@@ -2,7 +2,7 @@
  "periods_version": "periods/0.7.0",
  "window_service_days": 28,
  "first_service_date": "2026-11-19",
- "last_service_date": "2026-12-15",
+ "last_service_date": "2026-12-16",
  "days_without_service": [
   "2026-11-26"
  ],
@@ -10,58 +10,58 @@
   "2026-09-27"
  ],
  "current": {
-  "days": 26,
-  "scheduled": 56682,
-  "observed": 52666,
-  "on_time": 39164,
-  "early": 491,
-  "late": 13011,
-  "observed_share": 0.9291,
-  "on_time_share_of_observed": 0.7436,
-  "early_share_of_observed": 0.0093,
-  "late_share_of_observed": 0.247,
+  "days": 27,
+  "scheduled": 59349,
+  "observed": 55179,
+  "on_time": 41035,
+  "early": 502,
+  "late": 13642,
+  "observed_share": 0.9297,
+  "on_time_share_of_observed": 0.7437,
+  "early_share_of_observed": 0.0091,
+  "late_share_of_observed": 0.2472,
   "deviation_s_median": 154.0,
-  "deviations_counted": 52666,
+  "deviations_counted": 55179,
   "on_time_share_interval95": {
-   "low": 0.735,
-   "high": 0.7516,
-   "trips": 7057,
+   "low": 0.7354,
+   "high": 0.7515,
+   "trips": 7390,
    "resamples": 2000,
    "method": "bootstrap over trips"
   },
   "interval_by_cluster": {
    "trip": {
-    "low": 0.7355,
+    "low": 0.736,
     "high": 0.7518,
-    "blocks": 7057,
+    "blocks": 7390,
     "blocks_by_stratum": {
-     "weekday": 5752,
+     "weekday": 6085,
      "weekend": 1305
     },
     "stratified": true,
     "design_effect": 1.0
    },
    "bus_day": {
-    "low": 0.7293,
+    "low": 0.7299,
     "high": 0.757,
-    "blocks": 571,
+    "blocks": 596,
     "blocks_by_stratum": {
-     "weekday": 463,
+     "weekday": 488,
      "weekend": 108
     },
     "stratified": true,
-    "design_effect": 2.99
+    "design_effect": 2.92
    },
    "day": {
-    "low": 0.7276,
-    "high": 0.7597,
-    "blocks": 26,
+    "low": 0.7287,
+    "high": 0.7588,
+    "blocks": 27,
     "blocks_by_stratum": {
-     "weekday": 18,
+     "weekday": 19,
      "weekend": 8
     },
     "stratified": true,
-    "design_effect": 3.87
+    "design_effect": 3.61
    },
    "resamples": 2000,
    "min_blocks_per_day_type": 2,
@@ -69,10 +69,10 @@
   },
   "by_day_type": {
    "weekday": {
-    "days": 18,
-    "observed": 43294,
-    "on_time": 31355,
-    "on_time_share_of_observed": 0.7242
+    "days": 19,
+    "observed": 45807,
+    "on_time": 33226,
+    "on_time_share_of_observed": 0.7253
    },
    "weekend": {
     "days": 8,
@@ -82,54 +82,54 @@
    }
   },
   "untimed": {
-   "departures": 4016,
+   "departures": 4170,
    "by_reason": {
-    "gap": 1370,
-    "skipped": 237,
-    "not_reached": 979,
-    "no_reports": 1092,
-    "past_when_first_seen": 252,
-    "not_near": 86
+    "gap": 1430,
+    "skipped": 249,
+    "not_reached": 1027,
+    "no_reports": 1111,
+    "past_when_first_seen": 264,
+    "not_near": 89
    },
    "by_position": {
     "first": {
-     "scheduled": 6905,
-     "observed": 6172,
-     "untimed": 733,
-     "observed_share": 0.8938,
+     "scheduled": 7231,
+     "observed": 6469,
+     "untimed": 762,
+     "observed_share": 0.8946,
      "by_reason": {
-      "gap": 367,
+      "gap": 384,
       "skipped": 0,
       "not_reached": 21,
-      "no_reports": 189,
-      "past_when_first_seen": 156,
+      "no_reports": 194,
+      "past_when_first_seen": 163,
       "not_near": 0
      }
     },
     "middle": {
-     "scheduled": 42521,
-     "observed": 39890,
-     "untimed": 2631,
-     "observed_share": 0.9381,
+     "scheduled": 44523,
+     "observed": 41791,
+     "untimed": 2732,
+     "observed_share": 0.9386,
      "by_reason": {
-      "gap": 957,
-      "skipped": 237,
-      "not_reached": 556,
-      "no_reports": 702,
-      "past_when_first_seen": 93,
-      "not_near": 86
+      "gap": 999,
+      "skipped": 249,
+      "not_reached": 587,
+      "no_reports": 710,
+      "past_when_first_seen": 98,
+      "not_near": 89
      }
     },
     "last": {
-     "scheduled": 7256,
-     "observed": 6604,
-     "untimed": 652,
-     "observed_share": 0.9101,
+     "scheduled": 7595,
+     "observed": 6919,
+     "untimed": 676,
+     "observed_share": 0.911,
      "by_reason": {
-      "gap": 46,
+      "gap": 47,
       "skipped": 0,
-      "not_reached": 402,
-      "no_reports": 201,
+      "not_reached": 419,
+      "no_reports": 207,
       "past_when_first_seen": 3,
       "not_near": 0
      }
@@ -146,56 +146,56 @@
    }
   },
   "bounds": {
-   "low": 0.6909,
-   "high": 0.7618,
-   "untimed": 4016,
+   "low": 0.6914,
+   "high": 0.7617,
+   "untimed": 4170,
    "method": "no-assumption bounds"
   },
   "adjusted": {
-   "value": 0.7405,
+   "value": 0.7407,
    "interval95": {
-    "low": 0.7322,
-    "high": 0.7486,
-    "trips": 7292,
+    "low": 0.7331,
+    "high": 0.7485,
+    "trips": 7633,
     "resamples": 2000,
     "method": "bootstrap over trips"
    },
    "interval95_by_cluster": {
     "trip": {
-     "low": 0.7326,
+     "low": 0.7328,
      "high": 0.7487,
-     "blocks": 7292,
+     "blocks": 7633,
      "blocks_by_stratum": {
-      "weekday": 5958,
+      "weekday": 6299,
       "weekend": 1334
      },
      "stratified": true,
      "design_effect": 1.0
     },
     "bus_day": {
-     "low": 0.7259,
-     "high": 0.7547,
-     "blocks": 806,
+     "low": 0.7271,
+     "high": 0.7536,
+     "blocks": 839,
      "blocks_by_stratum": {
-      "weekday": 669,
+      "weekday": 702,
       "weekend": 137
      },
      "stratified": true,
-     "design_effect": 3.18
+     "design_effect": 2.84
     },
     "day": {
-     "low": 0.7246,
-     "high": 0.756,
-     "blocks": 26,
+     "low": 0.7262,
+     "high": 0.7552,
+     "blocks": 27,
      "blocks_by_stratum": {
-      "weekday": 18,
+      "weekday": 19,
       "weekend": 8
      },
      "stratified": true,
-     "design_effect": 3.81
+     "design_effect": 3.39
     }
    },
-   "max_weight": 2.8421,
+   "max_weight": 2.85,
    "shown": true,
    "scheduled_left_out": 0,
    "min_timed_per_cell": 10,
@@ -204,152 +204,152 @@
    "cells": [
     {
      "cell": "6737|afternoon|first",
-     "scheduled": 70,
-     "observed": 64,
-     "on_time": 60,
+     "scheduled": 73,
+     "observed": 67,
+     "on_time": 63,
      "members": [
       "6737|afternoon|first"
      ]
     },
     {
      "cell": "6737|afternoon|last",
-     "scheduled": 78,
-     "observed": 51,
-     "on_time": 47,
+     "scheduled": 81,
+     "observed": 54,
+     "on_time": 50,
      "members": [
       "6737|afternoon|last"
      ]
     },
     {
      "cell": "6737|afternoon|middle",
-     "scheduled": 418,
-     "observed": 247,
-     "on_time": 181,
+     "scheduled": 433,
+     "observed": 259,
+     "on_time": 193,
      "members": [
       "6737|afternoon|middle"
      ]
     },
     {
      "cell": "6737|early|first",
-     "scheduled": 51,
-     "observed": 43,
-     "on_time": 42,
+     "scheduled": 54,
+     "observed": 46,
+     "on_time": 45,
      "members": [
       "6737|early|first"
      ]
     },
     {
      "cell": "6737|early|last",
-     "scheduled": 34,
-     "observed": 30,
-     "on_time": 30,
+     "scheduled": 36,
+     "observed": 32,
+     "on_time": 32,
      "members": [
       "6737|early|last"
      ]
     },
     {
      "cell": "6737|early|middle",
-     "scheduled": 191,
-     "observed": 134,
-     "on_time": 129,
+     "scheduled": 202,
+     "observed": 143,
+     "on_time": 138,
      "members": [
       "6737|early|middle"
      ]
     },
     {
      "cell": "6737|evening|first",
-     "scheduled": 36,
-     "observed": 33,
-     "on_time": 32,
+     "scheduled": 38,
+     "observed": 35,
+     "on_time": 34,
      "members": [
       "6737|evening|first"
      ]
     },
     {
      "cell": "6737|evening|last",
-     "scheduled": 54,
-     "observed": 25,
-     "on_time": 24,
+     "scheduled": 57,
+     "observed": 26,
+     "on_time": 25,
      "members": [
       "6737|evening|last"
      ]
     },
     {
      "cell": "6737|evening|middle",
-     "scheduled": 287,
-     "observed": 125,
-     "on_time": 107,
+     "scheduled": 303,
+     "observed": 132,
+     "on_time": 114,
      "members": [
       "6737|evening|middle"
      ]
     },
     {
      "cell": "6737|midday|first",
-     "scheduled": 144,
-     "observed": 133,
-     "on_time": 132,
+     "scheduled": 150,
+     "observed": 138,
+     "on_time": 137,
      "members": [
       "6737|midday|first"
      ]
     },
     {
      "cell": "6737|midday|last",
-     "scheduled": 144,
-     "observed": 105,
-     "on_time": 100,
+     "scheduled": 150,
+     "observed": 111,
+     "on_time": 106,
      "members": [
       "6737|midday|last"
      ]
     },
     {
      "cell": "6737|midday|middle",
-     "scheduled": 759,
-     "observed": 530,
-     "on_time": 415,
+     "scheduled": 788,
+     "observed": 555,
+     "on_time": 434,
      "members": [
       "6737|midday|middle"
      ]
     },
     {
      "cell": "6737|morning|first",
-     "scheduled": 50,
-     "observed": 39,
-     "on_time": 39,
+     "scheduled": 52,
+     "observed": 41,
+     "on_time": 41,
      "members": [
       "6737|morning|first"
      ]
     },
     {
      "cell": "6737|morning|last",
-     "scheduled": 42,
-     "observed": 34,
-     "on_time": 34,
+     "scheduled": 44,
+     "observed": 36,
+     "on_time": 36,
      "members": [
       "6737|morning|last"
      ]
     },
     {
      "cell": "6737|morning|middle",
-     "scheduled": 233,
-     "observed": 143,
-     "on_time": 120,
+     "scheduled": 243,
+     "observed": 151,
+     "on_time": 127,
      "members": [
       "6737|morning|middle"
      ]
     },
     {
      "cell": "6743|afternoon|first",
-     "scheduled": 54,
-     "observed": 40,
-     "on_time": 35,
+     "scheduled": 57,
+     "observed": 42,
+     "on_time": 37,
      "members": [
       "6743|afternoon|first"
      ]
     },
     {
      "cell": "6743|afternoon|last",
-     "scheduled": 54,
-     "observed": 48,
+     "scheduled": 57,
+     "observed": 51,
      "on_time": 22,
      "members": [
       "6743|afternoon|last"
@@ -357,259 +357,259 @@
     },
     {
      "cell": "6743|afternoon|middle",
-     "scheduled": 702,
-     "observed": 628,
-     "on_time": 163,
+     "scheduled": 741,
+     "observed": 667,
+     "on_time": 168,
      "members": [
       "6743|afternoon|middle"
      ]
     },
     {
      "cell": "6743|midday|first",
-     "scheduled": 103,
-     "observed": 80,
-     "on_time": 79,
+     "scheduled": 109,
+     "observed": 83,
+     "on_time": 82,
      "members": [
       "6743|midday|first"
      ]
     },
     {
      "cell": "6743|midday|last",
-     "scheduled": 104,
-     "observed": 102,
-     "on_time": 87,
+     "scheduled": 110,
+     "observed": 108,
+     "on_time": 93,
      "members": [
       "6743|midday|last"
      ]
     },
     {
      "cell": "6743|midday|middle",
-     "scheduled": 1348,
-     "observed": 1259,
-     "on_time": 818,
+     "scheduled": 1426,
+     "observed": 1337,
+     "on_time": 890,
      "members": [
       "6743|midday|middle"
      ]
     },
     {
      "cell": "6743|morning|first",
-     "scheduled": 34,
-     "observed": 26,
-     "on_time": 26,
+     "scheduled": 36,
+     "observed": 27,
+     "on_time": 27,
      "members": [
       "6743|morning|first"
      ]
     },
     {
      "cell": "6743|morning|last",
-     "scheduled": 34,
-     "observed": 34,
-     "on_time": 31,
+     "scheduled": 36,
+     "observed": 35,
+     "on_time": 32,
      "members": [
       "6743|morning|last"
      ]
     },
     {
      "cell": "6743|morning|middle",
-     "scheduled": 442,
-     "observed": 422,
-     "on_time": 324,
+     "scheduled": 468,
+     "observed": 435,
+     "on_time": 327,
      "members": [
       "6743|morning|middle"
      ]
     },
     {
      "cell": "6744|afternoon|first",
-     "scheduled": 156,
-     "observed": 141,
-     "on_time": 135,
+     "scheduled": 162,
+     "observed": 147,
+     "on_time": 141,
      "members": [
       "6744|afternoon|first"
      ]
     },
     {
      "cell": "6744|afternoon|last",
-     "scheduled": 156,
-     "observed": 156,
-     "on_time": 140,
+     "scheduled": 162,
+     "observed": 162,
+     "on_time": 146,
      "members": [
       "6744|afternoon|last"
      ]
     },
     {
      "cell": "6744|afternoon|middle",
-     "scheduled": 1248,
-     "observed": 1248,
-     "on_time": 976,
+     "scheduled": 1296,
+     "observed": 1296,
+     "on_time": 1020,
      "members": [
       "6744|afternoon|middle"
      ]
     },
     {
      "cell": "6744|early|first",
-     "scheduled": 42,
-     "observed": 34,
-     "on_time": 34,
+     "scheduled": 44,
+     "observed": 36,
+     "on_time": 36,
      "members": [
       "6744|early|first"
      ]
     },
     {
      "cell": "6744|early|last",
-     "scheduled": 42,
-     "observed": 37,
-     "on_time": 37,
+     "scheduled": 44,
+     "observed": 39,
+     "on_time": 39,
      "members": [
       "6744|early|last"
      ]
     },
     {
      "cell": "6744|early|middle",
-     "scheduled": 336,
-     "observed": 328,
-     "on_time": 326,
+     "scheduled": 352,
+     "observed": 344,
+     "on_time": 342,
      "members": [
       "6744|early|middle"
      ]
     },
     {
      "cell": "6744|evening|first",
-     "scheduled": 88,
-     "observed": 72,
-     "on_time": 68,
+     "scheduled": 92,
+     "observed": 75,
+     "on_time": 71,
      "members": [
       "6744|evening|first"
      ]
     },
     {
      "cell": "6744|evening|last",
-     "scheduled": 88,
-     "observed": 75,
-     "on_time": 72,
+     "scheduled": 92,
+     "observed": 79,
+     "on_time": 76,
      "members": [
       "6744|evening|last"
      ]
     },
     {
      "cell": "6744|evening|middle",
-     "scheduled": 704,
-     "observed": 696,
-     "on_time": 621,
+     "scheduled": 736,
+     "observed": 728,
+     "on_time": 650,
      "members": [
       "6744|evening|middle"
      ]
     },
     {
      "cell": "6744|midday|first",
-     "scheduled": 303,
-     "observed": 290,
-     "on_time": 263,
+     "scheduled": 315,
+     "observed": 302,
+     "on_time": 274,
      "members": [
       "6744|midday|first"
      ]
     },
     {
      "cell": "6744|midday|last",
-     "scheduled": 304,
-     "observed": 301,
-     "on_time": 284,
+     "scheduled": 316,
+     "observed": 313,
+     "on_time": 294,
      "members": [
       "6744|midday|last"
      ]
     },
     {
      "cell": "6744|midday|middle",
-     "scheduled": 2424,
-     "observed": 2394,
-     "on_time": 1997,
+     "scheduled": 2520,
+     "observed": 2490,
+     "on_time": 2074,
      "members": [
       "6744|midday|middle"
      ]
     },
     {
      "cell": "6744|morning|first",
-     "scheduled": 100,
-     "observed": 93,
-     "on_time": 92,
+     "scheduled": 104,
+     "observed": 97,
+     "on_time": 96,
      "members": [
       "6744|morning|first"
      ]
     },
     {
      "cell": "6744|morning|last",
-     "scheduled": 100,
-     "observed": 100,
-     "on_time": 100,
+     "scheduled": 104,
+     "observed": 104,
+     "on_time": 104,
      "members": [
       "6744|morning|last"
      ]
     },
     {
      "cell": "6744|morning|middle",
-     "scheduled": 800,
-     "observed": 800,
-     "on_time": 760,
+     "scheduled": 832,
+     "observed": 832,
+     "on_time": 792,
      "members": [
       "6744|morning|middle"
      ]
     },
     {
      "cell": "7913|afternoon|first",
-     "scheduled": 56,
-     "observed": 47,
-     "on_time": 47,
+     "scheduled": 59,
+     "observed": 50,
+     "on_time": 50,
      "members": [
       "7913|afternoon|first"
      ]
     },
     {
      "cell": "7913|afternoon|last",
-     "scheduled": 122,
-     "observed": 112,
-     "on_time": 108,
+     "scheduled": 128,
+     "observed": 118,
+     "on_time": 114,
      "members": [
       "7913|afternoon|last"
      ]
     },
     {
      "cell": "7913|afternoon|middle",
-     "scheduled": 234,
-     "observed": 209,
-     "on_time": 171,
+     "scheduled": 246,
+     "observed": 221,
+     "on_time": 180,
      "members": [
       "7913|afternoon|middle"
      ]
     },
     {
      "cell": "7913|early|first",
-     "scheduled": 51,
-     "observed": 46,
-     "on_time": 46,
+     "scheduled": 54,
+     "observed": 49,
+     "on_time": 49,
      "members": [
       "7913|early|first"
      ]
     },
     {
      "cell": "7913|early|last",
-     "scheduled": 68,
-     "observed": 64,
-     "on_time": 64,
+     "scheduled": 72,
+     "observed": 68,
+     "on_time": 68,
      "members": [
       "7913|early|last"
      ]
     },
     {
      "cell": "7913|early|middle",
-     "scheduled": 170,
-     "observed": 162,
-     "on_time": 158,
+     "scheduled": 180,
+     "observed": 172,
+     "on_time": 168,
      "members": [
       "7913|early|middle"
      ]
     },
     {
      "cell": "7913|evening|first",
-     "scheduled": 18,
+     "scheduled": 19,
      "observed": 17,
      "on_time": 16,
      "members": [
@@ -618,413 +618,413 @@
     },
     {
      "cell": "7913|evening|last",
-     "scheduled": 72,
-     "observed": 56,
-     "on_time": 55,
+     "scheduled": 76,
+     "observed": 58,
+     "on_time": 57,
      "members": [
       "7913|evening|last"
      ]
     },
     {
      "cell": "7913|evening|middle",
-     "scheduled": 108,
-     "observed": 99,
-     "on_time": 88,
+     "scheduled": 114,
+     "observed": 101,
+     "on_time": 90,
      "members": [
       "7913|evening|middle"
      ]
     },
     {
      "cell": "7913|midday|first",
-     "scheduled": 142,
-     "observed": 128,
-     "on_time": 127,
+     "scheduled": 148,
+     "observed": 134,
+     "on_time": 133,
      "members": [
       "7913|midday|first"
      ]
     },
     {
      "cell": "7913|midday|last",
-     "scheduled": 263,
-     "observed": 239,
-     "on_time": 232,
+     "scheduled": 275,
+     "observed": 250,
+     "on_time": 242,
      "members": [
       "7913|midday|last"
      ]
     },
     {
      "cell": "7913|midday|middle",
-     "scheduled": 546,
-     "observed": 517,
-     "on_time": 433,
+     "scheduled": 570,
+     "observed": 540,
+     "on_time": 448,
      "members": [
       "7913|midday|middle"
      ]
     },
     {
      "cell": "7913|morning|first",
-     "scheduled": 34,
-     "observed": 32,
-     "on_time": 32,
+     "scheduled": 36,
+     "observed": 34,
+     "on_time": 34,
      "members": [
       "7913|morning|first"
      ]
     },
     {
      "cell": "7913|morning|last",
-     "scheduled": 68,
-     "observed": 64,
-     "on_time": 63,
+     "scheduled": 72,
+     "observed": 68,
+     "on_time": 67,
      "members": [
       "7913|morning|last"
      ]
     },
     {
      "cell": "7913|morning|middle",
-     "scheduled": 136,
-     "observed": 134,
-     "on_time": 121,
+     "scheduled": 144,
+     "observed": 142,
+     "on_time": 129,
      "members": [
       "7913|morning|middle"
      ]
     },
     {
      "cell": "7914|afternoon|first",
-     "scheduled": 62,
-     "observed": 59,
-     "on_time": 57,
+     "scheduled": 65,
+     "observed": 62,
+     "on_time": 60,
      "members": [
       "7914|afternoon|first"
      ]
     },
     {
      "cell": "7914|afternoon|last",
-     "scheduled": 70,
-     "observed": 58,
-     "on_time": 54,
+     "scheduled": 73,
+     "observed": 61,
+     "on_time": 56,
      "members": [
       "7914|afternoon|last"
      ]
     },
     {
      "cell": "7914|afternoon|middle",
-     "scheduled": 486,
-     "observed": 374,
-     "on_time": 206,
+     "scheduled": 507,
+     "observed": 393,
+     "on_time": 213,
      "members": [
       "7914|afternoon|middle"
      ]
     },
     {
      "cell": "7914|early|first",
-     "scheduled": 51,
-     "observed": 48,
-     "on_time": 46,
+     "scheduled": 54,
+     "observed": 51,
+     "on_time": 49,
      "members": [
       "7914|early|first"
      ]
     },
     {
      "cell": "7914|early|last",
-     "scheduled": 34,
-     "observed": 29,
-     "on_time": 27,
+     "scheduled": 36,
+     "observed": 31,
+     "on_time": 29,
      "members": [
       "7914|early|last"
      ]
     },
     {
      "cell": "7914|early|middle",
-     "scheduled": 274,
-     "observed": 215,
-     "on_time": 168,
+     "scheduled": 290,
+     "observed": 229,
+     "on_time": 182,
      "members": [
       "7914|early|middle"
      ]
     },
     {
      "cell": "7914|evening|first",
-     "scheduled": 36,
-     "observed": 32,
-     "on_time": 31,
+     "scheduled": 38,
+     "observed": 34,
+     "on_time": 33,
      "members": [
       "7914|evening|first"
      ]
     },
     {
      "cell": "7914|evening|last",
-     "scheduled": 54,
-     "observed": 19,
-     "on_time": 19,
+     "scheduled": 57,
+     "observed": 20,
+     "on_time": 20,
      "members": [
       "7914|evening|last"
      ]
     },
     {
      "cell": "7914|evening|middle",
-     "scheduled": 373,
-     "observed": 210,
-     "on_time": 129,
+     "scheduled": 394,
+     "observed": 222,
+     "on_time": 135,
      "members": [
       "7914|evening|middle"
      ]
     },
     {
      "cell": "7914|midday|first",
-     "scheduled": 144,
-     "observed": 139,
-     "on_time": 137,
+     "scheduled": 150,
+     "observed": 145,
+     "on_time": 143,
      "members": [
       "7914|midday|first"
      ]
     },
     {
      "cell": "7914|midday|last",
-     "scheduled": 144,
-     "observed": 136,
-     "on_time": 112,
+     "scheduled": 150,
+     "observed": 141,
+     "on_time": 116,
      "members": [
       "7914|midday|last"
      ]
     },
     {
      "cell": "7914|midday|middle",
-     "scheduled": 1008,
-     "observed": 852,
-     "on_time": 527,
+     "scheduled": 1050,
+     "observed": 889,
+     "on_time": 549,
      "members": [
       "7914|midday|middle"
      ]
     },
     {
      "cell": "7914|morning|first",
-     "scheduled": 42,
-     "observed": 40,
-     "on_time": 40,
+     "scheduled": 44,
+     "observed": 42,
+     "on_time": 42,
      "members": [
       "7914|morning|first"
      ]
     },
     {
      "cell": "7914|morning|last",
-     "scheduled": 34,
-     "observed": 34,
-     "on_time": 30,
+     "scheduled": 36,
+     "observed": 36,
+     "on_time": 31,
      "members": [
       "7914|morning|last"
      ]
     },
     {
      "cell": "7914|morning|middle",
-     "scheduled": 254,
-     "observed": 220,
-     "on_time": 144,
+     "scheduled": 268,
+     "observed": 232,
+     "on_time": 148,
      "members": [
       "7914|morning|middle"
      ]
     },
     {
      "cell": "7915|afternoon|first",
-     "scheduled": 70,
-     "observed": 68,
-     "on_time": 61,
+     "scheduled": 73,
+     "observed": 71,
+     "on_time": 63,
      "members": [
       "7915|afternoon|first"
      ]
     },
     {
      "cell": "7915|afternoon|last",
-     "scheduled": 52,
-     "observed": 52,
-     "on_time": 41,
+     "scheduled": 54,
+     "observed": 54,
+     "on_time": 42,
      "members": [
       "7915|afternoon|last"
      ]
     },
     {
      "cell": "7915|afternoon|middle",
-     "scheduled": 286,
-     "observed": 286,
-     "on_time": 236,
+     "scheduled": 297,
+     "observed": 297,
+     "on_time": 243,
      "members": [
       "7915|afternoon|middle"
      ]
     },
     {
      "cell": "7915|early|first",
-     "scheduled": 34,
-     "observed": 32,
-     "on_time": 30,
+     "scheduled": 36,
+     "observed": 33,
+     "on_time": 31,
      "members": [
       "7915|early|first"
      ]
     },
     {
      "cell": "7915|early|last",
-     "scheduled": 34,
-     "observed": 34,
-     "on_time": 34,
+     "scheduled": 36,
+     "observed": 36,
+     "on_time": 36,
      "members": [
       "7915|early|last"
      ]
     },
     {
      "cell": "7915|early|middle",
-     "scheduled": 119,
-     "observed": 119,
-     "on_time": 112,
+     "scheduled": 126,
+     "observed": 126,
+     "on_time": 119,
      "members": [
       "7915|early|middle"
      ]
     },
     {
      "cell": "7915|evening|first",
-     "scheduled": 54,
-     "observed": 49,
-     "on_time": 43,
+     "scheduled": 57,
+     "observed": 52,
+     "on_time": 46,
      "members": [
       "7915|evening|first"
      ]
     },
     {
      "cell": "7915|evening|last",
-     "scheduled": 72,
-     "observed": 65,
-     "on_time": 60,
+     "scheduled": 76,
+     "observed": 69,
+     "on_time": 64,
      "members": [
       "7915|evening|last"
      ]
     },
     {
      "cell": "7915|evening|middle",
-     "scheduled": 180,
-     "observed": 161,
-     "on_time": 155,
+     "scheduled": 190,
+     "observed": 171,
+     "on_time": 165,
      "members": [
       "7915|evening|middle"
      ]
     },
     {
      "cell": "7915|midday|first",
-     "scheduled": 94,
-     "observed": 85,
-     "on_time": 75,
+     "scheduled": 98,
+     "observed": 89,
+     "on_time": 78,
      "members": [
       "7915|midday|first"
      ]
     },
     {
      "cell": "7915|midday|last",
-     "scheduled": 102,
-     "observed": 88,
-     "on_time": 78,
+     "scheduled": 106,
+     "observed": 91,
+     "on_time": 80,
      "members": [
       "7915|midday|last"
      ]
     },
     {
      "cell": "7915|midday|middle",
-     "scheduled": 385,
-     "observed": 377,
-     "on_time": 317,
+     "scheduled": 399,
+     "observed": 391,
+     "on_time": 330,
      "members": [
       "7915|midday|middle"
      ]
     },
     {
      "cell": "7915|morning|first",
-     "scheduled": 42,
-     "observed": 36,
-     "on_time": 35,
+     "scheduled": 44,
+     "observed": 38,
+     "on_time": 37,
      "members": [
       "7915|morning|first"
      ]
     },
     {
      "cell": "7915|morning|last",
-     "scheduled": 34,
-     "observed": 31,
-     "on_time": 29,
+     "scheduled": 36,
+     "observed": 33,
+     "on_time": 31,
      "members": [
       "7915|morning|last"
      ]
     },
     {
      "cell": "7915|morning|middle",
-     "scheduled": 155,
-     "observed": 148,
-     "on_time": 138,
+     "scheduled": 162,
+     "observed": 155,
+     "on_time": 145,
      "members": [
       "7915|morning|middle"
      ]
     },
     {
      "cell": "7916|afternoon|first",
-     "scheduled": 72,
-     "observed": 60,
-     "on_time": 55,
+     "scheduled": 76,
+     "observed": 64,
+     "on_time": 59,
      "members": [
       "7916|afternoon|first"
      ]
     },
     {
      "cell": "7916|afternoon|last",
-     "scheduled": 72,
-     "observed": 61,
-     "on_time": 57,
+     "scheduled": 76,
+     "observed": 65,
+     "on_time": 61,
      "members": [
       "7916|afternoon|last"
      ]
     },
     {
      "cell": "7916|afternoon|middle",
-     "scheduled": 234,
-     "observed": 173,
-     "on_time": 32,
+     "scheduled": 247,
+     "observed": 184,
+     "on_time": 34,
      "members": [
       "7916|afternoon|middle"
      ]
     },
     {
      "cell": "7916|early|first",
-     "scheduled": 51,
-     "observed": 50,
-     "on_time": 40,
+     "scheduled": 54,
+     "observed": 53,
+     "on_time": 43,
      "members": [
       "7916|early|first"
      ]
     },
     {
      "cell": "7916|early|last",
-     "scheduled": 17,
-     "observed": 17,
-     "on_time": 17,
+     "scheduled": 18,
+     "observed": 18,
+     "on_time": 18,
      "members": [
       "7916|early|last"
      ]
     },
     {
      "cell": "7916|early|middle",
-     "scheduled": 136,
-     "observed": 121,
-     "on_time": 44,
+     "scheduled": 144,
+     "observed": 128,
+     "on_time": 47,
      "members": [
       "7916|early|middle"
      ]
     },
     {
      "cell": "7916|evening|last",
-     "scheduled": 18,
-     "observed": 13,
-     "on_time": 12,
+     "scheduled": 19,
+     "observed": 14,
+     "on_time": 13,
      "members": [
       "7916|evening|last"
      ]
     },
     {
      "cell": "7916|evening|middle",
-     "scheduled": 54,
-     "observed": 33,
+     "scheduled": 57,
+     "observed": 36,
      "on_time": 6,
      "members": [
       "7916|evening|middle"
@@ -1032,394 +1032,394 @@
     },
     {
      "cell": "7916|midday|first",
-     "scheduled": 35,
-     "observed": 30,
-     "on_time": 28,
+     "scheduled": 37,
+     "observed": 32,
+     "on_time": 30,
      "members": [
       "7916|midday|first"
      ]
     },
     {
      "cell": "7916|midday|last",
-     "scheduled": 18,
-     "observed": 18,
-     "on_time": 17,
+     "scheduled": 19,
+     "observed": 19,
+     "on_time": 18,
      "members": [
       "7916|midday|last"
      ]
     },
     {
      "cell": "7916|midday|middle",
-     "scheduled": 141,
-     "observed": 106,
-     "on_time": 35,
+     "scheduled": 149,
+     "observed": 113,
+     "on_time": 36,
      "members": [
       "7916|midday|middle"
      ]
     },
     {
      "cell": "7916|morning|first",
-     "scheduled": 17,
-     "observed": 16,
-     "on_time": 12,
+     "scheduled": 18,
+     "observed": 17,
+     "on_time": 13,
      "members": [
       "7916|morning|first"
      ]
     },
     {
      "cell": "7916|morning|last",
-     "scheduled": 51,
-     "observed": 36,
-     "on_time": 29,
+     "scheduled": 54,
+     "observed": 39,
+     "on_time": 32,
      "members": [
       "7916|morning|last"
      ]
     },
     {
      "cell": "7916|morning|middle",
-     "scheduled": 136,
-     "observed": 82,
-     "on_time": 52,
+     "scheduled": 144,
+     "observed": 86,
+     "on_time": 56,
      "members": [
       "7916|morning|middle"
      ]
     },
     {
      "cell": "7918|afternoon|first",
-     "scheduled": 104,
-     "observed": 91,
-     "on_time": 75,
+     "scheduled": 108,
+     "observed": 94,
+     "on_time": 76,
      "members": [
       "7918|afternoon|first"
      ]
     },
     {
      "cell": "7918|afternoon|last",
-     "scheduled": 104,
-     "observed": 101,
-     "on_time": 73,
+     "scheduled": 108,
+     "observed": 105,
+     "on_time": 74,
      "members": [
       "7918|afternoon|last"
      ]
     },
     {
      "cell": "7918|afternoon|middle",
-     "scheduled": 572,
-     "observed": 539,
-     "on_time": 350,
+     "scheduled": 594,
+     "observed": 560,
+     "on_time": 354,
      "members": [
       "7918|afternoon|middle"
      ]
     },
     {
      "cell": "7918|early|first",
-     "scheduled": 33,
-     "observed": 32,
-     "on_time": 31,
+     "scheduled": 34,
+     "observed": 33,
+     "on_time": 32,
      "members": [
       "7918|early|first"
      ]
     },
     {
      "cell": "7918|early|last",
-     "scheduled": 25,
-     "observed": 25,
-     "on_time": 23,
+     "scheduled": 26,
+     "observed": 26,
+     "on_time": 24,
      "members": [
       "7918|early|last"
      ]
     },
     {
      "cell": "7918|early|middle",
-     "scheduled": 100,
-     "observed": 99,
-     "on_time": 86,
+     "scheduled": 104,
+     "observed": 103,
+     "on_time": 90,
      "members": [
       "7918|early|middle"
      ]
     },
     {
      "cell": "7918|evening|first",
-     "scheduled": 124,
-     "observed": 58,
-     "on_time": 56,
+     "scheduled": 130,
+     "observed": 61,
+     "on_time": 58,
      "members": [
       "7918|evening|first"
      ]
     },
     {
      "cell": "7918|evening|last",
-     "scheduled": 150,
-     "observed": 85,
-     "on_time": 82,
+     "scheduled": 157,
+     "observed": 89,
+     "on_time": 86,
      "members": [
       "7918|evening|last"
      ]
     },
     {
      "cell": "7918|evening|middle",
-     "scheduled": 554,
-     "observed": 553,
-     "on_time": 481,
+     "scheduled": 579,
+     "observed": 578,
+     "on_time": 493,
      "members": [
       "7918|evening|middle"
      ]
     },
     {
      "cell": "7918|midday|first",
-     "scheduled": 186,
-     "observed": 178,
-     "on_time": 168,
+     "scheduled": 194,
+     "observed": 186,
+     "on_time": 176,
      "members": [
       "7918|midday|first"
      ]
     },
     {
      "cell": "7918|midday|last",
-     "scheduled": 186,
-     "observed": 183,
-     "on_time": 157,
+     "scheduled": 194,
+     "observed": 191,
+     "on_time": 165,
      "members": [
       "7918|midday|last"
      ]
     },
     {
      "cell": "7918|midday|middle",
-     "scheduled": 1211,
-     "observed": 1193,
-     "on_time": 915,
+     "scheduled": 1263,
+     "observed": 1244,
+     "on_time": 964,
      "members": [
       "7918|midday|middle"
      ]
     },
     {
      "cell": "7918|morning|first",
-     "scheduled": 92,
-     "observed": 88,
-     "on_time": 86,
+     "scheduled": 96,
+     "observed": 91,
+     "on_time": 89,
      "members": [
       "7918|morning|first"
      ]
     },
     {
      "cell": "7918|morning|last",
-     "scheduled": 75,
-     "observed": 73,
-     "on_time": 71,
+     "scheduled": 78,
+     "observed": 76,
+     "on_time": 74,
      "members": [
       "7918|morning|last"
      ]
     },
     {
      "cell": "7918|morning|middle",
-     "scheduled": 527,
-     "observed": 520,
-     "on_time": 472,
+     "scheduled": 550,
+     "observed": 543,
+     "on_time": 494,
      "members": [
       "7918|morning|middle"
      ]
     },
     {
      "cell": "7919|afternoon|first",
-     "scheduled": 124,
-     "observed": 119,
-     "on_time": 107,
+     "scheduled": 130,
+     "observed": 125,
+     "on_time": 113,
      "members": [
       "7919|afternoon|first"
      ]
     },
     {
      "cell": "7919|afternoon|last",
-     "scheduled": 124,
-     "observed": 122,
-     "on_time": 86,
+     "scheduled": 130,
+     "observed": 128,
+     "on_time": 88,
      "members": [
       "7919|afternoon|last"
      ]
     },
     {
      "cell": "7919|afternoon|middle",
-     "scheduled": 514,
-     "observed": 499,
-     "on_time": 188,
+     "scheduled": 538,
+     "observed": 523,
+     "on_time": 197,
      "members": [
       "7919|afternoon|middle"
      ]
     },
     {
      "cell": "7919|early|first",
-     "scheduled": 34,
-     "observed": 33,
-     "on_time": 32,
+     "scheduled": 36,
+     "observed": 34,
+     "on_time": 33,
      "members": [
       "7919|early|first"
      ]
     },
     {
      "cell": "7919|early|last",
-     "scheduled": 17,
-     "observed": 17,
-     "on_time": 17,
+     "scheduled": 18,
+     "observed": 18,
+     "on_time": 18,
      "members": [
       "7919|early|last"
      ]
     },
     {
      "cell": "7919|early|middle",
-     "scheduled": 121,
-     "observed": 119,
-     "on_time": 85,
+     "scheduled": 128,
+     "observed": 126,
+     "on_time": 91,
      "members": [
       "7919|early|middle"
      ]
     },
     {
      "cell": "7919|evening|first",
-     "scheduled": 36,
-     "observed": 29,
-     "on_time": 24,
+     "scheduled": 38,
+     "observed": 31,
+     "on_time": 26,
      "members": [
       "7919|evening|first"
      ]
     },
     {
      "cell": "7919|evening|last",
-     "scheduled": 58,
-     "observed": 53,
-     "on_time": 48,
+     "scheduled": 61,
+     "observed": 56,
+     "on_time": 50,
      "members": [
       "7919|evening|last"
      ]
     },
     {
      "cell": "7919|evening|middle",
-     "scheduled": 170,
-     "observed": 148,
-     "on_time": 83,
+     "scheduled": 179,
+     "observed": 157,
+     "on_time": 87,
      "members": [
       "7919|evening|middle"
      ]
     },
     {
      "cell": "7919|midday|first",
-     "scheduled": 231,
-     "observed": 222,
-     "on_time": 208,
+     "scheduled": 243,
+     "observed": 234,
+     "on_time": 220,
      "members": [
       "7919|midday|first"
      ]
     },
     {
      "cell": "7919|midday|last",
-     "scheduled": 227,
-     "observed": 225,
-     "on_time": 193,
+     "scheduled": 239,
+     "observed": 237,
+     "on_time": 205,
      "members": [
       "7919|midday|last"
      ]
     },
     {
      "cell": "7919|midday|middle",
-     "scheduled": 946,
-     "observed": 930,
-     "on_time": 519,
+     "scheduled": 994,
+     "observed": 978,
+     "on_time": 548,
      "members": [
       "7919|midday|middle"
      ]
     },
     {
      "cell": "7919|morning|first",
-     "scheduled": 68,
-     "observed": 68,
-     "on_time": 67,
+     "scheduled": 72,
+     "observed": 72,
+     "on_time": 71,
      "members": [
       "7919|morning|first"
      ]
     },
     {
      "cell": "7919|morning|last",
-     "scheduled": 68,
-     "observed": 68,
-     "on_time": 62,
+     "scheduled": 72,
+     "observed": 72,
+     "on_time": 66,
      "members": [
       "7919|morning|last"
      ]
     },
     {
      "cell": "7919|morning|middle",
-     "scheduled": 273,
-     "observed": 273,
-     "on_time": 168,
+     "scheduled": 289,
+     "observed": 289,
+     "on_time": 182,
      "members": [
       "7919|morning|middle"
      ]
     },
     {
      "cell": "7920|afternoon|first",
-     "scheduled": 78,
-     "observed": 71,
-     "on_time": 62,
+     "scheduled": 81,
+     "observed": 74,
+     "on_time": 65,
      "members": [
       "7920|afternoon|first"
      ]
     },
     {
      "cell": "7920|afternoon|last",
-     "scheduled": 78,
-     "observed": 76,
-     "on_time": 69,
+     "scheduled": 81,
+     "observed": 79,
+     "on_time": 72,
      "members": [
       "7920|afternoon|last"
      ]
     },
     {
      "cell": "7920|afternoon|middle",
-     "scheduled": 624,
-     "observed": 621,
-     "on_time": 422,
+     "scheduled": 648,
+     "observed": 645,
+     "on_time": 432,
      "members": [
       "7920|afternoon|middle"
      ]
     },
     {
      "cell": "7920|early|first",
-     "scheduled": 25,
-     "observed": 24,
-     "on_time": 22,
+     "scheduled": 26,
+     "observed": 25,
+     "on_time": 23,
      "members": [
       "7920|early|first"
      ]
     },
     {
      "cell": "7920|early|last",
-     "scheduled": 25,
-     "observed": 25,
-     "on_time": 25,
+     "scheduled": 26,
+     "observed": 26,
+     "on_time": 26,
      "members": [
       "7920|early|last"
      ]
     },
     {
      "cell": "7920|early|middle",
-     "scheduled": 200,
-     "observed": 200,
-     "on_time": 177,
+     "scheduled": 208,
+     "observed": 208,
+     "on_time": 185,
      "members": [
       "7920|early|middle"
      ]
     },
     {
      "cell": "7920|evening|first",
-     "scheduled": 26,
-     "observed": 23,
-     "on_time": 23,
+     "scheduled": 27,
+     "observed": 24,
+     "on_time": 24,
      "members": [
       "7920|evening|first"
      ]
     },
     {
      "cell": "7920|evening|last",
-     "scheduled": 26,
+     "scheduled": 27,
      "observed": 23,
      "on_time": 23,
      "members": [
@@ -1428,260 +1428,260 @@
     },
     {
      "cell": "7920|evening|middle",
-     "scheduled": 208,
-     "observed": 208,
-     "on_time": 194,
+     "scheduled": 216,
+     "observed": 216,
+     "on_time": 202,
      "members": [
       "7920|evening|middle"
      ]
     },
     {
      "cell": "7920|midday|first",
-     "scheduled": 152,
-     "observed": 136,
-     "on_time": 127,
+     "scheduled": 158,
+     "observed": 142,
+     "on_time": 132,
      "members": [
       "7920|midday|first"
      ]
     },
     {
      "cell": "7920|midday|last",
-     "scheduled": 152,
-     "observed": 150,
-     "on_time": 142,
+     "scheduled": 158,
+     "observed": 156,
+     "on_time": 148,
      "members": [
       "7920|midday|last"
      ]
     },
     {
      "cell": "7920|midday|middle",
-     "scheduled": 1216,
-     "observed": 1207,
-     "on_time": 950,
+     "scheduled": 1264,
+     "observed": 1255,
+     "on_time": 985,
      "members": [
       "7920|midday|middle"
      ]
     },
     {
      "cell": "7920|morning|first",
-     "scheduled": 50,
-     "observed": 41,
-     "on_time": 41,
+     "scheduled": 52,
+     "observed": 43,
+     "on_time": 43,
      "members": [
       "7920|morning|first"
      ]
     },
     {
      "cell": "7920|morning|last",
-     "scheduled": 50,
-     "observed": 50,
-     "on_time": 50,
+     "scheduled": 52,
+     "observed": 52,
+     "on_time": 52,
      "members": [
       "7920|morning|last"
      ]
     },
     {
      "cell": "7920|morning|middle",
-     "scheduled": 400,
-     "observed": 400,
-     "on_time": 344,
+     "scheduled": 416,
+     "observed": 416,
+     "on_time": 360,
      "members": [
       "7920|morning|middle"
      ]
     },
     {
      "cell": "7922|afternoon|first",
-     "scheduled": 256,
-     "observed": 223,
-     "on_time": 126,
+     "scheduled": 268,
+     "observed": 235,
+     "on_time": 135,
      "members": [
       "7922|afternoon|first"
      ]
     },
     {
      "cell": "7922|afternoon|last",
-     "scheduled": 256,
-     "observed": 232,
-     "on_time": 76,
+     "scheduled": 268,
+     "observed": 244,
+     "on_time": 82,
      "members": [
       "7922|afternoon|last"
      ]
     },
     {
      "cell": "7922|afternoon|middle",
-     "scheduled": 1536,
-     "observed": 1438,
-     "on_time": 521,
+     "scheduled": 1608,
+     "observed": 1507,
+     "on_time": 553,
      "members": [
       "7922|afternoon|middle"
      ]
     },
     {
      "cell": "7922|early|first",
-     "scheduled": 161,
-     "observed": 154,
-     "on_time": 137,
+     "scheduled": 170,
+     "observed": 163,
+     "on_time": 146,
      "members": [
       "7922|early|first"
      ]
     },
     {
      "cell": "7922|early|last",
-     "scheduled": 119,
-     "observed": 118,
-     "on_time": 95,
+     "scheduled": 126,
+     "observed": 125,
+     "on_time": 102,
      "members": [
       "7922|early|last"
      ]
     },
     {
      "cell": "7922|early|middle",
-     "scheduled": 813,
-     "observed": 794,
-     "on_time": 675,
+     "scheduled": 858,
+     "observed": 839,
+     "on_time": 717,
      "members": [
       "7922|early|middle"
      ]
     },
     {
      "cell": "7922|evening|first",
-     "scheduled": 80,
-     "observed": 60,
-     "on_time": 25,
+     "scheduled": 84,
+     "observed": 64,
+     "on_time": 29,
      "members": [
       "7922|evening|first"
      ]
     },
     {
      "cell": "7922|evening|last",
-     "scheduled": 124,
-     "observed": 80,
-     "on_time": 38,
+     "scheduled": 130,
+     "observed": 85,
+     "on_time": 43,
      "members": [
       "7922|evening|last"
      ]
     },
     {
      "cell": "7922|evening|middle",
-     "scheduled": 642,
-     "observed": 565,
-     "on_time": 231,
+     "scheduled": 675,
+     "observed": 598,
+     "on_time": 264,
      "members": [
       "7922|evening|middle"
      ]
     },
     {
      "cell": "7922|midday|first",
-     "scheduled": 494,
-     "observed": 467,
-     "on_time": 362,
+     "scheduled": 518,
+     "observed": 491,
+     "on_time": 384,
      "members": [
       "7922|midday|first"
      ]
     },
     {
      "cell": "7922|midday|last",
-     "scheduled": 494,
-     "observed": 447,
-     "on_time": 245,
+     "scheduled": 518,
+     "observed": 470,
+     "on_time": 261,
      "members": [
       "7922|midday|last"
      ]
     },
     {
      "cell": "7922|midday|middle",
-     "scheduled": 2966,
-     "observed": 2868,
-     "on_time": 1642,
+     "scheduled": 3110,
+     "observed": 3002,
+     "on_time": 1732,
      "members": [
       "7922|midday|middle"
      ]
     },
     {
      "cell": "7922|morning|first",
-     "scheduled": 160,
-     "observed": 150,
-     "on_time": 142,
+     "scheduled": 168,
+     "observed": 158,
+     "on_time": 150,
      "members": [
       "7922|morning|first"
      ]
     },
     {
      "cell": "7922|morning|last",
-     "scheduled": 160,
-     "observed": 156,
-     "on_time": 111,
+     "scheduled": 168,
+     "observed": 164,
+     "on_time": 116,
      "members": [
       "7922|morning|last"
      ]
     },
     {
      "cell": "7922|morning|middle",
-     "scheduled": 960,
-     "observed": 928,
-     "on_time": 705,
+     "scheduled": 1008,
+     "observed": 976,
+     "on_time": 747,
      "members": [
       "7922|morning|middle"
      ]
     },
     {
      "cell": "7923|afternoon|first",
-     "scheduled": 72,
-     "observed": 55,
-     "on_time": 15,
+     "scheduled": 76,
+     "observed": 59,
+     "on_time": 16,
      "members": [
       "7923|afternoon|first"
      ]
     },
     {
      "cell": "7923|afternoon|last",
-     "scheduled": 54,
-     "observed": 37,
-     "on_time": 3,
+     "scheduled": 57,
+     "observed": 40,
+     "on_time": 4,
      "members": [
       "7923|afternoon|last"
      ]
     },
     {
      "cell": "7923|afternoon|middle",
-     "scheduled": 270,
-     "observed": 212,
-     "on_time": 74,
+     "scheduled": 285,
+     "observed": 227,
+     "on_time": 82,
      "members": [
       "7923|afternoon|middle"
      ]
     },
     {
      "cell": "7923|early|first",
-     "scheduled": 68,
-     "observed": 66,
-     "on_time": 54,
+     "scheduled": 72,
+     "observed": 70,
+     "on_time": 58,
      "members": [
       "7923|early|first"
      ]
     },
     {
      "cell": "7923|early|last",
-     "scheduled": 68,
-     "observed": 66,
-     "on_time": 39,
+     "scheduled": 72,
+     "observed": 70,
+     "on_time": 41,
      "members": [
       "7923|early|last"
      ]
     },
     {
      "cell": "7923|early|middle",
-     "scheduled": 272,
-     "observed": 266,
-     "on_time": 219,
+     "scheduled": 288,
+     "observed": 282,
+     "on_time": 235,
      "members": [
       "7923|early|middle"
      ]
     },
     {
      "cell": "7923|evening|first",
-     "scheduled": 72,
-     "observed": 53,
+     "scheduled": 76,
+     "observed": 55,
      "on_time": 19,
      "members": [
       "7923|evening|first"
@@ -1689,72 +1689,72 @@
     },
     {
      "cell": "7923|evening|last",
-     "scheduled": 90,
-     "observed": 66,
-     "on_time": 26,
+     "scheduled": 95,
+     "observed": 68,
+     "on_time": 28,
      "members": [
       "7923|evening|last"
      ]
     },
     {
      "cell": "7923|evening|middle",
-     "scheduled": 306,
-     "observed": 215,
-     "on_time": 104,
+     "scheduled": 323,
+     "observed": 222,
+     "on_time": 106,
      "members": [
       "7923|evening|middle"
      ]
     },
     {
      "cell": "7923|midday|first",
-     "scheduled": 104,
-     "observed": 76,
-     "on_time": 39,
+     "scheduled": 110,
+     "observed": 81,
+     "on_time": 42,
      "members": [
       "7923|midday|first"
      ]
     },
     {
      "cell": "7923|midday|last",
-     "scheduled": 104,
-     "observed": 73,
-     "on_time": 25,
+     "scheduled": 110,
+     "observed": 77,
+     "on_time": 27,
      "members": [
       "7923|midday|last"
      ]
     },
     {
      "cell": "7923|midday|middle",
-     "scheduled": 416,
-     "observed": 311,
-     "on_time": 177,
+     "scheduled": 440,
+     "observed": 330,
+     "on_time": 188,
      "members": [
       "7923|midday|middle"
      ]
     },
     {
      "cell": "7923|morning|first",
-     "scheduled": 34,
-     "observed": 33,
-     "on_time": 30,
+     "scheduled": 36,
+     "observed": 35,
+     "on_time": 32,
      "members": [
       "7923|morning|first"
      ]
     },
     {
      "cell": "7923|morning|last",
-     "scheduled": 34,
-     "observed": 27,
-     "on_time": 19,
+     "scheduled": 36,
+     "observed": 28,
+     "on_time": 20,
      "members": [
       "7923|morning|last"
      ]
     },
     {
      "cell": "7923|morning|middle",
-     "scheduled": 136,
-     "observed": 131,
-     "on_time": 113,
+     "scheduled": 144,
+     "observed": 139,
+     "on_time": 121,
      "members": [
       "7923|morning|middle"
      ]
@@ -1815,135 +1815,135 @@
     },
     {
      "cell": "9404|afternoon|first",
-     "scheduled": 264,
-     "observed": 222,
-     "on_time": 200,
+     "scheduled": 276,
+     "observed": 231,
+     "on_time": 206,
      "members": [
       "9404|afternoon|first"
      ]
     },
     {
      "cell": "9404|afternoon|last",
-     "scheduled": 264,
-     "observed": 258,
-     "on_time": 140,
+     "scheduled": 276,
+     "observed": 270,
+     "on_time": 147,
      "members": [
       "9404|afternoon|last"
      ]
     },
     {
      "cell": "9404|afternoon|middle",
-     "scheduled": 2026,
-     "observed": 1983,
-     "on_time": 1096,
+     "scheduled": 2119,
+     "observed": 2076,
+     "on_time": 1143,
      "members": [
       "9404|afternoon|middle"
      ]
     },
     {
      "cell": "9404|early|first",
-     "scheduled": 228,
-     "observed": 215,
-     "on_time": 212,
+     "scheduled": 240,
+     "observed": 227,
+     "on_time": 224,
      "members": [
       "9404|early|first"
      ]
     },
     {
      "cell": "9404|early|last",
-     "scheduled": 160,
-     "observed": 160,
-     "on_time": 142,
+     "scheduled": 168,
+     "observed": 168,
+     "on_time": 150,
      "members": [
       "9404|early|last"
      ]
     },
     {
      "cell": "9404|early|middle",
-     "scheduled": 1338,
-     "observed": 1334,
-     "on_time": 1249,
+     "scheduled": 1412,
+     "observed": 1408,
+     "on_time": 1321,
      "members": [
       "9404|early|middle"
      ]
     },
     {
      "cell": "9404|evening|first",
-     "scheduled": 150,
-     "observed": 116,
-     "on_time": 109,
+     "scheduled": 157,
+     "observed": 123,
+     "on_time": 113,
      "members": [
       "9404|evening|first"
      ]
     },
     {
      "cell": "9404|evening|last",
-     "scheduled": 202,
-     "observed": 174,
-     "on_time": 144,
+     "scheduled": 211,
+     "observed": 181,
+     "on_time": 148,
      "members": [
       "9404|evening|last"
      ]
     },
     {
      "cell": "9404|evening|middle",
-     "scheduled": 1048,
-     "observed": 1024,
-     "on_time": 784,
+     "scheduled": 1100,
+     "observed": 1076,
+     "on_time": 810,
      "members": [
       "9404|evening|middle"
      ]
     },
     {
      "cell": "9404|midday|first",
-     "scheduled": 611,
-     "observed": 553,
-     "on_time": 489,
+     "scheduled": 640,
+     "observed": 576,
+     "on_time": 507,
      "members": [
       "9404|midday|first"
      ]
     },
     {
      "cell": "9404|midday|last",
-     "scheduled": 612,
-     "observed": 600,
-     "on_time": 388,
+     "scheduled": 641,
+     "observed": 629,
+     "on_time": 400,
      "members": [
       "9404|midday|last"
      ]
     },
     {
      "cell": "9404|midday|middle",
-     "scheduled": 3880,
-     "observed": 3842,
-     "on_time": 2790,
+     "scheduled": 4062,
+     "observed": 4024,
+     "on_time": 2901,
      "members": [
       "9404|midday|middle"
      ]
     },
     {
      "cell": "9404|morning|first",
-     "scheduled": 176,
-     "observed": 156,
-     "on_time": 155,
+     "scheduled": 184,
+     "observed": 162,
+     "on_time": 161,
      "members": [
       "9404|morning|first"
      ]
     },
     {
      "cell": "9404|morning|last",
-     "scheduled": 160,
-     "observed": 159,
-     "on_time": 137,
+     "scheduled": 168,
+     "observed": 167,
+     "on_time": 141,
      "members": [
       "9404|morning|last"
      ]
     },
     {
      "cell": "9404|morning|middle",
-     "scheduled": 1278,
-     "observed": 1274,
-     "on_time": 1132,
+     "scheduled": 1340,
+     "observed": 1334,
+     "on_time": 1175,
      "members": [
       "9404|morning|middle"
      ]
@@ -2031,162 +2031,162 @@
     },
     {
      "cell": "9431|early|first",
-     "scheduled": 51,
-     "observed": 48,
-     "on_time": 48,
+     "scheduled": 54,
+     "observed": 51,
+     "on_time": 51,
      "members": [
       "9431|early|first"
      ]
     },
     {
      "cell": "9431|early|last",
-     "scheduled": 34,
-     "observed": 34,
-     "on_time": 30,
+     "scheduled": 36,
+     "observed": 36,
+     "on_time": 32,
      "members": [
       "9431|early|last"
      ]
     },
     {
      "cell": "9431|early|middle",
-     "scheduled": 408,
-     "observed": 399,
-     "on_time": 349,
+     "scheduled": 432,
+     "observed": 423,
+     "on_time": 373,
      "members": [
       "9431|early|middle"
      ]
     },
     {
      "cell": "9431|midday|first",
-     "scheduled": 17,
-     "observed": 16,
-     "on_time": 16,
+     "scheduled": 18,
+     "observed": 17,
+     "on_time": 17,
      "members": [
       "9431|midday|first"
      ]
     },
     {
      "cell": "9431|midday|last",
-     "scheduled": 17,
-     "observed": 17,
-     "on_time": 17,
+     "scheduled": 18,
+     "observed": 18,
+     "on_time": 18,
      "members": [
       "9431|midday|last"
      ]
     },
     {
      "cell": "9431|midday|middle",
-     "scheduled": 136,
-     "observed": 136,
-     "on_time": 127,
+     "scheduled": 144,
+     "observed": 144,
+     "on_time": 133,
      "members": [
       "9431|midday|middle"
      ]
     },
     {
      "cell": "9431|morning|first",
-     "scheduled": 17,
-     "observed": 16,
-     "on_time": 16,
+     "scheduled": 18,
+     "observed": 17,
+     "on_time": 17,
      "members": [
       "9431|morning|first"
      ]
     },
     {
      "cell": "9431|morning|last",
-     "scheduled": 34,
-     "observed": 34,
-     "on_time": 28,
+     "scheduled": 36,
+     "observed": 36,
+     "on_time": 30,
      "members": [
       "9431|morning|last"
      ]
     },
     {
      "cell": "9431|morning|middle",
-     "scheduled": 136,
-     "observed": 135,
-     "on_time": 109,
+     "scheduled": 144,
+     "observed": 143,
+     "on_time": 117,
      "members": [
       "9431|morning|middle"
      ]
     },
     {
      "cell": "9432|afternoon|first",
-     "scheduled": 36,
-     "observed": 34,
-     "on_time": 29,
+     "scheduled": 38,
+     "observed": 36,
+     "on_time": 30,
      "members": [
       "9432|afternoon|first"
      ]
     },
     {
      "cell": "9432|afternoon|last",
-     "scheduled": 18,
-     "observed": 18,
-     "on_time": 18,
+     "scheduled": 19,
+     "observed": 19,
+     "on_time": 19,
      "members": [
       "9432|afternoon|last"
      ]
     },
     {
      "cell": "9432|afternoon|middle",
-     "scheduled": 288,
-     "observed": 272,
-     "on_time": 205,
+     "scheduled": 304,
+     "observed": 288,
+     "on_time": 220,
      "members": [
       "9432|afternoon|middle"
      ]
     },
     {
      "cell": "9432|evening|first",
-     "scheduled": 18,
-     "observed": 18,
-     "on_time": 15,
+     "scheduled": 19,
+     "observed": 19,
+     "on_time": 16,
      "members": [
       "9432|evening|first"
      ]
     },
     {
      "cell": "9432|evening|last",
-     "scheduled": 36,
-     "observed": 35,
-     "on_time": 33,
+     "scheduled": 38,
+     "observed": 37,
+     "on_time": 35,
      "members": [
       "9432|evening|last"
      ]
     },
     {
      "cell": "9432|evening|middle",
-     "scheduled": 144,
-     "observed": 127,
-     "on_time": 75,
+     "scheduled": 152,
+     "observed": 132,
+     "on_time": 78,
      "members": [
       "9432|evening|middle"
      ]
     },
     {
      "cell": "9432|midday|first",
-     "scheduled": 17,
-     "observed": 17,
-     "on_time": 14,
+     "scheduled": 18,
+     "observed": 18,
+     "on_time": 15,
      "members": [
       "9432|midday|first"
      ]
     },
     {
      "cell": "9432|midday|last",
-     "scheduled": 18,
-     "observed": 17,
-     "on_time": 16,
+     "scheduled": 19,
+     "observed": 18,
+     "on_time": 17,
      "members": [
       "9432|midday|last"
      ]
     },
     {
      "cell": "9432|midday|middle",
-     "scheduled": 138,
-     "observed": 136,
-     "on_time": 97,
+     "scheduled": 146,
+     "observed": 144,
+     "on_time": 105,
      "members": [
       "9432|midday|middle"
      ]
@@ -2194,44 +2194,44 @@
    ]
   },
   "error_budget": {
-   "headline": 0.7436,
+   "headline": 0.7437,
    "sources": {
     "sampling": {
-     "low": 0.7276,
-     "high": 0.7597,
-     "design_effect_max": 3.87,
+     "low": 0.7287,
+     "high": 0.7588,
+     "design_effect_max": 3.61,
      "ranges": {
       "trip": {
-       "low": 0.7355,
+       "low": 0.736,
        "high": 0.7518,
        "design_effect": 1.0
       },
       "bus_day": {
-       "low": 0.7293,
+       "low": 0.7299,
        "high": 0.757,
-       "design_effect": 2.99
+       "design_effect": 2.92
       },
       "day": {
-       "low": 0.7276,
-       "high": 0.7597,
-       "design_effect": 3.87
+       "low": 0.7287,
+       "high": 0.7588,
+       "design_effect": 3.61
       }
      }
     },
     "nonresponse": {
-     "low": 0.6909,
-     "high": 0.7618,
+     "low": 0.6914,
+     "high": 0.7617,
      "base": "scheduled",
-     "untimed": 4016,
+     "untimed": 4170,
      "by_reason": {
-      "gap": 1370,
-      "skipped": 237,
-      "not_reached": 979,
-      "no_reports": 1092,
-      "past_when_first_seen": 252,
-      "not_near": 86
+      "gap": 1430,
+      "skipped": 249,
+      "not_reached": 1027,
+      "no_reports": 1111,
+      "past_when_first_seen": 264,
+      "not_near": 89
      },
-     "adjusted": 0.7405
+     "adjusted": 0.7407
     },
     "measurement": {
      "low": 0.7319,
@@ -2275,15 +2275,15 @@
      }
     },
     "coverage": {
-     "trips_scheduled": 7292,
-     "trips_not_seen": 239,
-     "on_request_excluded": 1067,
+     "trips_scheduled": 7633,
+     "trips_not_seen": 248,
+     "on_request_excluded": 1125,
      "canceled_in_feed": 0,
      "canceled_departures_excluded": 0,
      "window": {
       "first_service_date": "2026-11-19",
-      "last_service_date": "2026-12-15",
-      "service_days": 26
+      "last_service_date": "2026-12-16",
+      "service_days": 27
      }
     },
     "processing": {
@@ -2428,16 +2428,21 @@
    "service_date": "2026-12-15",
    "on_time_share_of_observed": 0.6538,
    "observed_share": 0.9129
+  },
+  {
+   "service_date": "2026-12-16",
+   "on_time_share_of_observed": 0.7445,
+   "observed_share": 0.9423
   }
  ],
  "since": {
   "first_service_date": "2026-11-19",
-  "last_service_date": "2026-12-15",
-  "days": 27,
-  "service_days": 26,
-  "departures_scheduled": 56682,
-  "departures_timed": 52666,
-  "departures_on_time": 39164,
-  "feed_responses_archived": 235604
+  "last_service_date": "2026-12-16",
+  "days": 28,
+  "service_days": 27,
+  "departures_scheduled": 59349,
+  "departures_timed": 55179,
+  "departures_on_time": 41035,
+  "feed_responses_archived": 244510
  }
 }
