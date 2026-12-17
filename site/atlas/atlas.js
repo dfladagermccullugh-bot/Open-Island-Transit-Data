@@ -21,8 +21,22 @@
 // The address holds the view: ?story=<id> or ?view=3d, t (seconds after
 // midnight, Pacific), bus, cam and evidence. The part after # stays the
 // replay day, as before.
+//
+// One whole second. Play moves the clock in fractions of a second, so that
+// the buses move smoothly. Everything that is read off the clock (a stop's
+// result, the chapter, the words for a screen reader, the address, the time
+// handed to the 2D page) is read at its whole second, rounded down
+// (replay-clock.js, wholeSecond): a departure at 9:39:45 is not counted at
+// 9:39:44.96, in either view.
+//
+// The address and the view. A change the reader makes is written to the
+// address after the view has changed, never before, and Back or Forward
+// only reads the address: showing what an entry asks for does not rewrite
+// that entry with what was on screen before. The view takes one history
+// step of its own (closing the evidence it opened is one step back); until
+// the browser has taken it, nothing is written (stepBack below).
 
-import {HOLD_S, INTERPOLATE_S, decodeDay, indexAt, lastTimed, sampleBus} from "../replay-clock.js";
+import {HOLD_S, INTERPOLATE_S, dayFile, decodeDay, indexAt, lastTimed, sampleBus, wholeSecond} from "../replay-clock.js";
 import {RESULT_WORDS, h, json, longDate, plotLabel, routeSlug, routeTitle, shortDate, sourceName} from "../lib.js";
 import {fill, icon, makeLabels} from "./labels.js";
 import {makeProjection, simplify} from "./project.js";
@@ -120,10 +134,11 @@ const hashDay = () => {
 export function readAddress(url = location.href) {
   const q = new URL(url).searchParams;
   const num = k => (q.get(k) != null && q.get(k) !== "" && Number.isFinite(+q.get(k)) ? +q.get(k) : null);
-  const story = q.get("story");
+  const story = q.get("story"), t = num("t");
   return {
     story: story && /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(story) ? story : null,
-    view: q.get("view") === "3d", t: num("t"), bus: q.get("bus") ?? "",
+    // A time is a whole second of the day: "34784.96" asks for 34784.
+    view: q.get("view") === "3d", t: t != null && t >= 0 ? wholeSecond(t) : null, bus: q.get("bus") ?? "",
     cam: ["follow", "ride", "overview", "columns"].includes(q.get("cam")) ? q.get("cam") : null,
     evidence: num("evidence"), etrip: q.get("etrip"),
   };
@@ -174,17 +189,29 @@ export function alongShape(path, reports) {
 //   ctx.days        the replay days, oldest first
 //   ctx.day()       the day the 2D page shows
 //   ctx.setDay(d)   change the 2D page's day (the fleet's day follows it)
-//   ctx.show(d, s)  put the 2D page at a day and an exact second, on the way
-//                   out; resolves to whether the page is now exactly there
-//   ctx.onClose()   called after the Atlas has gone
+//   ctx.signal      aborted when the opening is given up (Back while it
+//                   loads, or Cancel): the view then takes away all it made
+//                   and writes nothing to the address or the page
+//   ctx.cancel()    the loading screen's Cancel button
+//   ctx.onLeave()   called when the Atlas has gone from the screen and the
+//                   address is written; returns a number for handBack
+//   ctx.handBack(n, {failure, opened, day, t, held})
+//                   the 2D page takes over at that day and whole second
+//                   (when its replay holds the day) and says what it shows
 export async function openAtlas(ctx) {
+  if (ctx.signal?.aborted) return null;
   const opener = document.activeElement;
   // "atlas-starting": the frame is laid out out of sight until it is ready,
-  // so that nothing is seen to move while it fills.
+  // so that nothing is seen to move while it fills. The loading screen has
+  // the one control that works meanwhile: Cancel (also the Escape key).
   const root = h("div", {class: "atlas-root atlas-starting", role: "region", "aria-label": "3D replay"});
-  const loading = h("div", {class: "atlas-loading", role: "status"}, h("strong", {}, "Island Transit Data"), h("span", {class: "atlas-micro"}, "Loading the 3D view…"));
+  const loadingText = h("span", {class: "atlas-micro", role: "status"}, "Loading the 3D view…");
+  const cancelBtn = h("button", {type: "button", class: "atlas-cancel"}, "Cancel");
+  const loading = h("div", {class: "atlas-loading"}, h("strong", {}, "Island Transit Data"), loadingText, ctx.cancel ? cancelBtn : null);
+  cancelBtn.addEventListener("click", () => ctx.cancel());
+  loading.addEventListener("keydown", e => { if (e.key === "Escape" && ctx.cancel) { e.preventDefault(); ctx.cancel(); } });
   root.append(loading);
-  const sayLoading = text => { loading.lastChild.textContent = text; };
+  const sayLoading = text => { loadingText.textContent = text; };
   // Everything else on the page is out of reach while the Atlas covers it.
   let hidden = [];
   function mount() {
@@ -192,9 +219,10 @@ export async function openAtlas(ctx) {
     document.body.append(root);
     for (const n of hidden) n.inert = true;
     document.documentElement.classList.add("atlas-open");
+    if (ctx.cancel) cancelBtn.focus({preventScroll: true});
   }
 
-  let closed = false, opened = false, world = null, raf = 0, timers = [], cleanups = [];
+  let closed = false, opened = false, world = null, raf = 0, cleanups = [];
   // What the address asked for, worked out when the view fails before it has anything to show.
   let pre = null;
   const on = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); cleanups.push(() => target.removeEventListener(type, fn, opts)); };
@@ -202,25 +230,34 @@ export async function openAtlas(ctx) {
   const mobile = () => innerWidth <= 760;
   const isDark = () => document.body.classList.contains("quarto-dark");
 
-  async function close({failure = null, fromHistory = false} = {}) {
+  // The Atlas goes: by its "2D view" button, by Back, because it failed, or
+  // (abandoned) because its opening was given up before it showed anything.
+  async function close({failure = null, fromHistory = false, abandoned = false} = {}) {
     if (closed) return;
+    // The entry being left keeps the latest moment, so Back returns to it.
+    if (!fromHistory && !failure && !abandoned) saveAddress();
     closed = true;
     cancelAnimationFrame(raf);
-    for (const t of timers) clearInterval(t);
     for (const undo of cleanups) undo();
     world?.dispose();
     world = null;
     root.remove();
     for (const n of hidden) n.inert = false;
     document.documentElement.classList.remove("atlas-open");
-    // The 2D page takes over at the same day and second, when its replay
-    // still holds that day. If it does not, the page keeps its own day and
-    // says which day and time the view had and which it shows (ctx.onClose):
-    // no other day is shown as this one, and "the same moment" is said only
-    // when the page is in fact there.
+    // An opening that was given up leaves nothing behind: no step in the
+    // history, no change to the 2D page, no line under its button.
+    if (abandoned) return;
+    // A step back of the view's own lands first, so that what is written
+    // next is written to the right entry.
+    if (step) await step.done;
+    // The 2D page takes over at the same day and whole second, when its
+    // replay still holds that day. If it does not, the page keeps its own day
+    // and says which day and time the view had and which it shows
+    // (ctx.handBack): no other day is shown as this one, and "the same day
+    // and time" is said only when the page is in fact there.
     const day = S.day ?? S.wantedDay ?? pre?.day ?? null;
     const [lo, hi] = bounds();
-    const t = hi > lo && Number.isFinite(S.t) ? Math.round(S.t) : S.askedT ?? pre?.t ?? null;
+    const t = hi > lo && Number.isFinite(S.t) ? sec() : S.askedT ?? pre?.t ?? null;
     const held = day != null && ctx.days.includes(day);
     if (!fromHistory) {
       const url = new URL(location.href);
@@ -231,12 +268,14 @@ export async function openAtlas(ctx) {
       // that failed leaves no step to come back to.
       if (failure) history.replaceState(null, "", url); else history.pushState(null, "", url);
     }
-    const restored = held ? await ctx.show(day, t) : false;
-    ctx.onClose?.({failure, opened, day, t, held, restored});
-    // The focus goes back to what opened the view, or to its button.
+    const leave = ctx.onLeave?.();
+    // The focus goes back to what opened the view, or to its button, at once:
+    // the page's clock may still wait for its day's file.
     const back = opener instanceof HTMLElement && opener.isConnected && opener !== document.body && !opener.disabled ? opener : document.getElementById("atlas-open");
     if (back) { back.disabled = false; back.focus({preventScroll: true}); }
+    await ctx.handBack?.(leave, {failure, opened, day, t, held});
   }
+  ctx.signal?.addEventListener("abort", () => close({abandoned: true}), {once: true});
 
   // --- the frame ---------------------------------------------------------------
 
@@ -397,7 +436,8 @@ export async function openAtlas(ctx) {
   function fetchFleet(day) {
     let p = dayFiles.get(day);
     if (!p) {
-      p = track(json(`data/views/replay/${day}.json`).then(raw => {
+      // One read of the day's file for this view and the 2D page (replay-clock.js).
+      p = track(dayFile(day, () => json(`data/views/replay/${day}.json`)).then(raw => {
         const d = decodeDay(raw);
         if (!raw || !d.buses.length) return {...EMPTY, day, failed: !raw};
         for (const b of d.buses) b.xz = b.lat.map((lat, i) => projection.project(b.lon[i], lat));
@@ -405,6 +445,8 @@ export async function openAtlas(ctx) {
       }));
       dayFiles.set(day, p);
       p.then(v => { if (v.failed) dayFiles.delete(day); });
+      // The last three days stay in memory, and the day on screen with them.
+      for (const d of [...dayFiles.keys()]) { if (dayFiles.size <= 3) break; if (d !== day && d !== fleet.day) dayFiles.delete(d); }
     }
     return p;
   }
@@ -425,7 +467,8 @@ export async function openAtlas(ctx) {
       const here = b.xz ? b.xz[i] : projection.project(b.lon[i], b.lat[i]);
       const before = i > 0 ? (b.xz ? b.xz[i - 1] : projection.project(b.lon[i - 1], b.lat[i - 1])) : here;
       const next = !at.held && i + 1 < b.t.length ? (b.xz ? b.xz[i + 1] : projection.project(b.lon[i + 1], b.lat[i + 1])) : p;
-      const trip = dayData.trips[at.trip] ?? null, lastStop = lastTimed(trip?.timed ?? [], t);
+      // The place follows the playback time; the result is read at its whole second.
+      const trip = dayData.trips[at.trip] ?? null, lastStop = lastTimed(trip?.timed ?? [], wholeSecond(t));
       const route = trip?.route_id != null ? routeById[trip.route_id] : null;
       out.push({id: b.bus, p, ang: bearing(before, next), trip: trip?.trip_id ?? null, routeId: trip?.route_id ?? null,
         r: route ? plotLabel(route) : trip ? String(trip.route_id ?? "–") : "–", last: lastStop, held: at.held, state: STATES[lastStop ? lastStop[2] : 3]});
@@ -446,7 +489,12 @@ export async function openAtlas(ctx) {
   // --- time ------------------------------------------------------------------------
 
   const bounds = () => (S.mode === "story" ? [model?.start ?? 0, model?.end ?? 0] : fleet.bounds);
-  const current = () => Math.max(0, journey.findLastIndex(q => q.t <= S.t));
+  // The clock's whole second: what every result, label and address is read at.
+  const sec = () => wholeSecond(S.t);
+  const current = () => Math.max(0, journey.findLastIndex(q => q.t <= sec()));
+  const chapterNow = () => (S.story ? Math.max(0, S.story.chapters.findLastIndex(a => a.at_s <= sec())) : null);
+  // Start or stop the clock. It writes nothing to the address: a caller that
+  // acts for the reader does that itself, after the view has changed.
   function toggle(play) {
     const [lo, hi] = bounds();
     S.playing = play && hi > lo;
@@ -455,6 +503,10 @@ export async function openAtlas(ctx) {
     B.play.setAttribute("aria-label", S.playing ? "Pause" : "Play");
     B.play.title = S.playing ? "Pause" : "Play";
     dirty = true;
+  }
+  // The reader's own Play and Pause: a pause leaves the moment in the address.
+  function playPause(play) {
+    toggle(play);
     if (!S.playing) saveAddress();
   }
   function jump(t, {frame = true, save = true} = {}) {
@@ -466,9 +518,11 @@ export async function openAtlas(ctx) {
     cameraUI();
     if (save) saveAddress();
   }
-  function step(n) {
+  // The next or the previous timed stop, by the whole second: from one second
+  // before a stop, "next" is that stop.
+  function stopStep(n) {
     if (S.mode === "fleet") return jump(S.t + n * 300, {frame: false});
-    const q = n > 0 ? journey.find(r => r.t > S.t + 1) : journey.findLast(r => r.t < S.t - 1);
+    const q = n > 0 ? journey.find(r => r.t > sec()) : journey.findLast(r => r.t < sec());
     jump(q?.t ?? (n > 0 ? model.end : model.start));
   }
 
@@ -580,9 +634,7 @@ export async function openAtlas(ctx) {
   function storyPanel() {
     const story = S.story, i = current(), p = journey[i], st = STATES[STATE_OF[p.result] ?? 3];
     const folded = panel.classList.contains("atlas-folded");
-    const chapters = story.chapters;
-    let c = chapters.findLastIndex(a => a.at_s <= S.t);
-    if (c < 0) c = 0;
+    const chapters = story.chapters, c = chapterNow();
     const ch = chapters[c], lastCh = c === chapters.length - 1;
     const places = story.places ?? [story.short_names?.[journey[0].stop_id] ?? journey[0].name, story.short_names?.[journey.at(-1).stop_id] ?? journey.at(-1).name];
     const head = [
@@ -657,7 +709,7 @@ export async function openAtlas(ctx) {
           ? (n && wanted < ctx.days[0] ? `The fleet replay keeps ${kept}. It no longer has ${longDate(wanted)}.` : `The fleet replay does not have ${longDate(wanted)}.`)
         : fleet.day ? `No bus positions were recorded on ${longDate(fleet.day)}.` : "No replay day is available right now.";
       return [h("div", {class: "atlas-row"}, h("span", {class: "atlas-micro"}, "Fleet"), fold()),
-        h("h1", {}, wanted ? `No fleet for ${shortDate(wanted)}, ${wanted.slice(0, 4)}` : "No fleet to show"),
+        h("h1", {}, wanted ? `No fleet replay for ${longDate(wanted)}` : "No fleet replay to show"),
         h("p", {class: "atlas-story"}, why),
         fleet.failed ? wideBtn("Try again", "fleet-retry", () => showFleet(fleet.day, {t: S.askedT, focus: S.askedBus ?? ""})) : null,
         newest && newest !== wanted ? wideBtn(`Show the fleet on ${longDate(newest)}`, "fleet-newest", () => showFleet(newest, {push: true}), fleet.failed ? "atlas-inline" : "atlas-dark") : null,
@@ -714,7 +766,8 @@ export async function openAtlas(ctx) {
       map = null;
     }
     const usable = map != null && map.max > map.min;
-    range.disabled = !usable;
+    // With no clock to run there is no slider: none is drawn, and none can be reached.
+    range.disabled = range.hidden = !usable;
     for (const b of [B.back, B.play, B.forward]) b.disabled = !usable;
     scrub.hidden = !usable;
     if (usable) {
@@ -730,7 +783,7 @@ export async function openAtlas(ctx) {
     clockEl.textContent = shown ? time(S.t, true) : "–";
     ampm.textContent = shown ? period(S.t) : "";
     if (!map || !shown) return;
-    range.value = Math.round(S.t);
+    range.value = sec();
     const where = S.mode === "story" ? `, after ${journey[current()].name}` : "";
     range.setAttribute("aria-valuetext", `${fmt(S.t, true)}${where}`);
     scrub.style.left = `${map.left + map.width * (S.t - map.min) / (map.max - map.min)}px`;
@@ -773,10 +826,10 @@ export async function openAtlas(ctx) {
     if (S.mode === "story" && S.storyId) url.searchParams.set("story", S.storyId);
     else url.searchParams.set("view", "3d");
     const [lo, hi] = bounds();
-    if (hi > lo) url.searchParams.set("t", Math.round(S.t));
+    if (hi > lo) url.searchParams.set("t", sec());
     // A day with no clock keeps the time it was asked for, so the address
     // still says what its reader meant.
-    else if (S.mode === "fleet" && S.askedT != null) url.searchParams.set("t", Math.round(S.askedT));
+    else if (S.mode === "fleet" && S.askedT != null) url.searchParams.set("t", wholeSecond(S.askedT));
     if (S.mode === "fleet" && (S.focus || (!fleet.buses.length && S.askedBus))) url.searchParams.set("bus", S.focus || S.askedBus);
     url.searchParams.set("cam", camName());
     if (S.evidence) {
@@ -788,23 +841,65 @@ export async function openAtlas(ctx) {
     if (S.mode === "fleet" && (S.wantedDay ?? fleet.day)) url.hash = `#${S.wantedDay ?? fleet.day}`;
     return url;
   }
-  function saveAddress(push = false) {
+  // Write the view to the address: in place, or (push) as a new step.
+  // `state` marks the step: {sheet: true} is the evidence opened over the
+  // story, which Close leaves by one step back.
+  function saveAddress(push = false, state = {atlas: true}) {
     // Not while the view is starting: its first address is written once, when it is ready.
     if (closed || !world || !opened) return;
+    // Not while a step back of the view's own is on its way: it is written when that lands.
+    if (step) { step.owed = {push: push || step.owed?.push === true, state: push ? state : step.owed?.state ?? state}; return; }
     const url = address();
-    if (push) history.pushState({atlas: true}, "", url);
-    else if (url.href !== location.href) history.replaceState(history.state, "", url);
+    if (push) return history.pushState(state, "", url);
+    if (url.href === location.href) return;
+    // In place: the entry keeps its mark only while it still shows the evidence.
+    const kept = {...(history.state ?? {}), atlas: true};
+    if (!S.evidence) delete kept.sheet;
+    history.replaceState(kept, "", url);
+  }
+  // One step back that the view takes itself. The browser makes the step a
+  // moment later. Until then the view may change, but nothing is written to
+  // the address: a write would land on the entry that is being left. When
+  // the step has landed (navigated(), or 1.5 seconds at most), the view as
+  // it then is, is written to the entry it landed on.
+  let step = null;
+  function stepBack() {
+    let finish;
+    const done = new Promise(r => { finish = r; });
+    step = {done, finish, owed: null, timer: setTimeout(landed, 1500)};
+    history.back();
+  }
+  function landed() {
+    const s = step;
+    if (!s) return false;
+    step = null;
+    clearTimeout(s.timer);
+    saveAddress(s.owed?.push ?? false, s.owed?.state);
+    s.finish();
+    return true;
+  }
+  // Back or Forward (the page calls this). A step of the view's own has
+  // landed; any other shows what the address now asks for.
+  function navigated() {
+    if (landed() || closed) return;
+    restore(readAddress(), {fromHistory: true});
   }
 
   // --- trip evidence ---------------------------------------------------------------------
 
   // The records behind the story: every timetable stop of the trip, and of
   // the trips near it, as the published stop events have them.
-  function openEvidence(seq, {push = false, trip = null} = {}) {
+  //   push    opened from the panel: a new step, which Close steps back from
+  //   pushed  shown again from such a step (Back, Forward or a reload)
+  function openEvidence(seq, {push = false, pushed = false, trip = null} = {}) {
     const story = S.story;
     if (!story) return;
     toggle(false);
-    S.evidence = {seq, trip: trip ?? story.trip.trip_id, pushed: push};
+    // The step being left keeps the moment the evidence was opened at.
+    if (push) saveAddress();
+    // An address may name a stop the trip does not have: the stop the clock is at, then.
+    if (!story.trip.stops.some(x => x.stop_sequence === seq)) seq = journey[current()].stop_sequence;
+    S.evidence = {seq, trip: trip ?? story.trip.trip_id, pushed: push || pushed};
     const trips = [{trip_id: story.trip.trip_id, bus: story.bus, stops: story.trip.stops.filter(s => s.timepoint)}, ...story.nearby.map(n => ({trip_id: n.trip_id, bus: n.bus, stops: n.stops}))];
     const pick = h("select", {id: "atlas-evidence-trip"}, ...trips.map(t => {
       const first = t.stops[0];
@@ -818,7 +913,7 @@ export async function openAtlas(ctx) {
       const rows = t.stops.map(s => {
         const timed = s.observed_s != null, branch = story.axis[s.stop_id]?.branch === true;
         const go = mine && timed ? h("button", {type: "button", class: "atlas-text-btn"}, "Show on the map") : null;
-        go?.addEventListener("click", () => { closeEvidence(); jump(s.observed_s); });
+        go?.addEventListener("click", () => showOnMap(s.observed_s));
         const state = STATES[STATE_OF[s.result] ?? 3];
         return h("tr", {class: mine && s.stop_sequence === S.evidence.seq ? "on" : "", "data-seq": s.stop_sequence},
           h("th", {scope: "row"}, `${s.stop_sequence}. ${s.name}`, h("small", {}, `Stop ${s.stop_id}${branch ? " · another branch of the route" : ""}`)),
@@ -849,7 +944,7 @@ export async function openAtlas(ctx) {
       live);
     draw();
     if (!evidence.open) evidence.showModal();
-    if (push) saveAddress(true); else saveAddress();
+    if (push) saveAddress(true, {atlas: true, sheet: true}); else saveAddress();
     // Whether the live stop tables still hold this day; only then is a link
     // to them offered.
     json("data/views/stops/index.json").then(index => {
@@ -860,20 +955,37 @@ export async function openAtlas(ctx) {
       else live.textContent = `${longDate(story.service_date)} is no longer in the live stop tables, which keep the last 28 service days. The table above is the saved copy.`;
     });
   }
-  // Closing goes back one step when opening made one, so Back and the Close
-  // button end in the same place: the story at the same moment.
+  // "Show on the map" is one navigation: the evidence closes, the story goes
+  // to that stop, and the address gets one new step. Nothing waits on the
+  // browser, so nothing can come back later and undo it. Back from there
+  // returns to the evidence.
+  function showOnMap(t) {
+    S.evidence = null;
+    if (evidence.open) evidence.close();
+    jump(t, {save: false});
+    saveAddress(true);
+  }
+  // Close and Escape go back one step when opening made one, so they end
+  // where Back ends: the story at the same moment. An evidence view opened by
+  // its address alone has no such step, and its address is rewritten in place.
   function closeEvidence({fromHistory = false} = {}) {
     if (!S.evidence) return;
     const pushed = S.evidence.pushed;
     S.evidence = null;
     if (evidence.open) evidence.close();
     if (fromHistory) return;
-    if (pushed) history.back(); else saveAddress();
+    if (pushed) stepBack(); else saveAddress();
   }
-  on(evidence, "close", () => closeEvidence());
+  // The browser tells of a closed dialog a moment after it closed. By then
+  // Back may have opened the evidence again: only a dialog that is in fact
+  // closed counts.
+  on(evidence, "close", () => { if (!evidence.open) closeEvidence(); });
+  // Escape: the view closes the evidence itself, in the same turn, so that
+  // what it holds and what is on screen never differ.
+  on(evidence, "cancel", e => { e.preventDefault(); closeEvidence(); });
 
   function openAbout() {
-    toggle(false);
+    playPause(false);
     const closeBtn = h("button", {type: "button", class: "atlas-round", "aria-label": "Close"}, ic("close"));
     closeBtn.addEventListener("click", () => about.close());
     about.replaceChildren(
@@ -917,6 +1029,8 @@ export async function openAtlas(ctx) {
     const my = ++ticket;
     loads.started += 1;
     toggle(false);
+    // A new step: the one being left keeps its latest moment.
+    if (push) saveAddress();
     const available = day != null && ctx.days.includes(day);
     let next = EMPTY;
     if (available) {
@@ -944,7 +1058,7 @@ export async function openAtlas(ctx) {
     } else {
       // No clock to run and no bus to follow: keep what was asked, for the address.
       S.day = available ? day : null;
-      S.askedT = t;
+      S.askedT = t == null ? null : wholeSecond(t);
       S.askedBus = focus || null;
     }
     applyMode();
@@ -958,6 +1072,7 @@ export async function openAtlas(ctx) {
     const my = ++ticket;
     loads.started += 1;
     toggle(false);
+    if (push) saveAddress();
     if (S.story?.id !== id) {
       busy("Loading the trip story…");
       const found = await fetchStory(id);
@@ -1046,7 +1161,7 @@ export async function openAtlas(ctx) {
     if (S.playing && !document.hidden) {
       const [, hi] = bounds();
       S.t += Math.min(1, elapsed) * (+speed.value);
-      if (S.t >= hi) { S.t = hi; toggle(false); }
+      if (S.t >= hi) { S.t = hi; playPause(false); }
       dirty = true;
     }
     if (dirty) {
@@ -1065,7 +1180,7 @@ export async function openAtlas(ctx) {
         if (r !== pickedRoute) { pickedRoute = r; world.setPick(r != null ? routePaths[r] : null); }
       } else if (pickedRoute != null) { pickedRoute = null; world.setPick(null); }
       const sig = S.mode === "story"
-        ? `s${current()}${S.story?.chapters.findLastIndex(a => a.at_s <= S.t)}${S.list}${S.towers}${panel.classList.contains("atlas-folded")}${caveatOpen()}`
+        ? `s${current()}${chapterNow()}${S.list}${S.towers}${panel.classList.contains("atlas-folded")}${caveatOpen()}`
         : `f${fleet.day}${S.focus}${all.map(v => `${v.id}${v.r}${v.trip}${v.held}${v.last?.[1] ?? ""}`).join("")}${panel.classList.contains("atlas-folded")}`;
       // A choice in progress in the bus list is not drawn over.
       if (sig !== lastPanel && !(document.activeElement?.dataset?.key === "bus-pick" && S.playing)) {
@@ -1102,12 +1217,12 @@ export async function openAtlas(ctx) {
   // --- controls --------------------------------------------------------------------------
 
   function wire() {
-    on(B.play, "click", () => toggle(!S.playing));
-    on(B.back, "click", () => step(-1));
-    on(B.forward, "click", () => step(1));
+    on(B.play, "click", () => playPause(!S.playing));
+    on(B.back, "click", () => stopStep(-1));
+    on(B.forward, "click", () => stopStep(1));
     on(aboutBtn, "click", openAbout);
     on(exitBtn, "click", () => close());
-    on(C.ride, "click", rideAlong);
+    on(C.ride, "click", () => { rideAlong(); saveAddress(); });
     on(C.follow, "click", () => { follow(); saveAddress(); });
     on(C.overview, "click", () => { overview(); saveAddress(); });
     on(T.fit, "click", () => { overview(); saveAddress(); });
@@ -1157,10 +1272,10 @@ export async function openAtlas(ctx) {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || about.open || evidence.open) return;
       const tag = e.target.tagName;
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "SUMMARY" || tag === "A") return;
-      if (e.code === "Space" && tag !== "BUTTON") { e.preventDefault(); toggle(!S.playing); }
-      else if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
-      else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
-      else if (e.key === "f" || e.key === "F") follow();
+      if (e.code === "Space" && tag !== "BUTTON") { e.preventDefault(); playPause(!S.playing); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); stopStep(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); stopStep(-1); }
+      else if (e.key === "f" || e.key === "F") { follow(); saveAddress(); }
     });
     on(canvas, "wheel", e => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -180, 180) * .0016)); }, {passive: false});
     const pointers = new Map();
@@ -1215,8 +1330,6 @@ export async function openAtlas(ctx) {
     const theme = new MutationObserver(() => { world?.setLook(isDark()); dirty = true; });
     theme.observe(document.body, {attributes: true, attributeFilter: ["class"]});
     cleanups.push(() => theme.disconnect());
-    // Back and Forward: the address says what to show.
-    on(window, "popstate", () => restore(readAddress(), {fromHistory: true}));
   }
 
   // Show what an address asks for, changing only what differs. A day named
@@ -1224,17 +1337,20 @@ export async function openAtlas(ctx) {
   // an address with no day gets the page's own.
   async function restore(a, {fromHistory = false} = {}) {
     if (!a.view && !a.story) return close({fromHistory: true});
+    if (about.open) about.close();
     if (a.evidence == null && S.evidence) closeEvidence({fromHistory: true});
     if (a.story) {
       if (S.mode !== "story" || S.story?.id !== a.story) {
         if (!await showStory(a.story, {t: a.t, cam: a.cam})) return;
       } else {
         ticket += 1;  // a file still on its way for another view is not wanted any more
-        if (a.t != null && Math.round(a.t) !== Math.round(S.t)) jump(a.t, {save: false});
+        if (a.t != null && a.t !== sec()) jump(a.t, {save: false});
         if (a.cam && a.cam !== camName()) applyCam(a.cam);
       }
       if (closed || S.mode !== "story") return;
-      if (a.evidence != null && (!S.evidence || S.evidence.seq !== a.evidence)) openEvidence(a.evidence, {trip: a.etrip});
+      if (a.evidence != null && (!S.evidence || S.evidence.seq !== a.evidence || (a.etrip ?? S.story.trip.trip_id) !== S.evidence.trip)) {
+        openEvidence(a.evidence, {trip: a.etrip, pushed: history.state?.sheet === true});
+      }
     } else {
       const wanted = hashDay() ?? ctx.day() ?? ctx.days.at(-1) ?? null;
       if (S.mode !== "fleet" || S.wantedDay !== wanted || fleet.failed) {
@@ -1242,7 +1358,7 @@ export async function openAtlas(ctx) {
         if (!await showFleet(wanted, {t: a.t, focus: a.bus})) return;
       } else {
         ticket += 1;
-        if (a.t != null && fleet.buses.length && Math.round(a.t) !== Math.round(S.t)) jump(a.t, {frame: false, save: false});
+        if (a.t != null && fleet.buses.length && a.t !== sec()) jump(a.t, {frame: false, save: false});
         S.focus = a.bus;
         all = busesNow();
       }
@@ -1276,7 +1392,7 @@ export async function openAtlas(ctx) {
     routeById = Object.fromEntries(routes.map(r => [r.route_id, r]));
     routePaths = Object.fromEntries(routes.map(r => [r.route_id, (r.paths ?? []).map(p => simplify(p.map(q => projection.project(q[0], q[1]))))]));
     world = await createScene(three, canvas, {scene: geoScene, texture: `${GEO}earth.jpg`, heights: `${GEO}earth.png`},
-      {dark: isDark(), onLost: () => close({failure: "lost"})});
+      {dark: isDark(), onLost: () => close({failure: "lost"}), signal: ctx.signal});
     if (closed) { world.dispose(); return null; }
     world.setNetwork(Object.values(routePaths).flat());
     labels = makeLabels(labelLayer, stage, () => [panel, tools, cams, modes, note, caveat]);
@@ -1288,20 +1404,27 @@ export async function openAtlas(ctx) {
     loading.remove();
     root.classList.remove("atlas-starting");
     raf = requestAnimationFrame(render);
-    if (address().href !== location.href || !history.state?.atlas) history.replaceState({atlas: true}, "", address());
+    // The view's own address, in place; a mark on the entry (the evidence opened over the story) stays.
+    if (address().href !== location.href || !history.state?.atlas) history.replaceState({...(history.state ?? {}), atlas: true}, "", address());
     exitBtn.focus({preventScroll: true});
   } catch (e) {
+    // An opening that was given up has nothing to report.
+    if (closed) return null;
     const failure = e?.message === "no-webgl" ? "no-webgl" : "failed";
     if (failure === "failed") console.warn("the 3D view could not start:", e);
     pre = await askedMoment().catch(() => null);
+    if (closed) return null;
     await close({failure});
     return null;
   }
 
   // What tests and measurements read (also at root.atlas).
   return root.atlas = {
-    close, state: () => ({mode: S.mode, story: S.story?.id ?? null, day: S.day, wanted: S.wantedDay ?? null, t: S.t, focus: S.focus, cam: camName(), playing: S.playing,
-      chapter: S.story ? S.story.chapters.findLastIndex(a => a.at_s <= S.t) : null, buses: all.map(b => b.id), evidence: S.evidence}),
+    close, navigated,
+    // `t` is the playback time (it has a fraction while Play runs); `second`
+    // is the whole second that results, labels and the address are read at.
+    state: () => ({mode: S.mode, story: S.story?.id ?? null, day: S.day, wanted: S.wantedDay ?? null, t: S.t, second: sec(), focus: S.focus, cam: camName(), playing: S.playing,
+      chapter: S.story ? chapterNow() : null, buses: all.map(b => b.id), evidence: S.evidence, stepping: step != null}),
     info: () => world?.info() ?? null,
     // Files asked for by view changes: how many changes started, were shown,
     // or were dropped because a later one took their place. idle() resolves

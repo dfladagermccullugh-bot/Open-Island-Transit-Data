@@ -5,7 +5,8 @@ import {test, expect} from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-import {HOLD_S, INTERPOLATE_S, decodeDay, indexAt, lastTimed, locate, sample, sampleBus} from "../../site/replay-clock.js";
+import {HOLD_S, INTERPOLATE_S, dayFile, decodeDay, indexAt, lastTimed, locate, sample, sampleBus, wholeSecond} from "../../site/replay-clock.js";
+import {clockExact, report, without} from "../../site/atlas/host.js";
 import {storyModel} from "../../site/atlas/timeline.js";
 import {makeProjection, simplify} from "../../site/atlas/project.js";
 
@@ -231,5 +232,95 @@ test.describe("the scene's map projection", () => {
       const u = (x - a[0]) / ((b[0] - a[0]) || 1);
       expect(Math.abs(a[1] + u * (b[1] - a[1]) - y)).toBeLessThan(0.75);
     }
+  });
+});
+
+// Corrections after the second independent review (handoff, section 10).
+test.describe("one whole second", () => {
+  test("a playback time is read at its whole second, rounded down, and never below zero", () => {
+    expect([34784, 34784.04, 34784.5, 34784.96, 34784.999999, 34785].map(wholeSecond)).toEqual([34784, 34784, 34784, 34784, 34784, 34785]);
+    expect([0, 0.9, -0.5, -3].map(wholeSecond)).toEqual([0, 0, 0, 0]);
+  });
+
+  test("a stop timed at 9:39:45 is not counted at 9:39:44.96", () => {
+    const day = decodeDay(story.replay), k = day.trips.findIndex(t => t.trip_id === story.trip.trip_id);
+    const timed = day.trips[k].timed, arnold = story.trip.stops.find(s => s.timepoint && /Arnold/.test(s.name)).observed_s;
+    expect(arnold).toBe(34785);
+    const before = lastTimed(timed, wholeSecond(arnold - 0.04)), at = lastTimed(timed, wholeSecond(arnold)), after = lastTimed(timed, wholeSecond(arnold + 0.96));
+    expect(before[0]).toBeLessThan(arnold);
+    expect(before[2], "on time one frame before").toBe(0);
+    expect(at[0]).toBe(arnold);
+    expect(at[2], "late at the second").toBe(2);
+    expect(after).toEqual(at);
+  });
+
+  test("the clock's words name the second that has come", () => {
+    expect([34784, 34784.96, 34785, 33769, 28800, 43200, 46800].map(clockExact)).toEqual(["9:39:44 AM", "9:39:44 AM", "9:39:45 AM", "9:22:49 AM", "8:00 AM", "12:00 PM", "1:00 PM"]);
+  });
+});
+
+test.describe("one read of a day's file for both views", () => {
+  test("the second asker gets the first one's answer; a read that gave nothing is asked again", async () => {
+    let calls = 0;
+    const load = v => () => { calls += 1; return Promise.resolve(v); };
+    const a = dayFile("unit-a", load({buses: []})), b = dayFile("unit-a", load("never"));
+    expect(await a).toEqual({buses: []});
+    expect(await b).toEqual({buses: []});
+    expect(calls).toBe(1);
+    // A failed read is not kept.
+    expect(await dayFile("unit-b", load(null))).toBeNull();
+    await new Promise(r => setTimeout(r));
+    expect(await dayFile("unit-b", load("again"))).toBe("again");
+    expect(calls).toBe(3);
+  });
+
+  test("the last three days are kept, the least lately used one goes", async () => {
+    let calls = 0;
+    const load = v => () => { calls += 1; return v; };
+    for (const d of ["k1", "k2", "k3"]) await dayFile(d, load(d));
+    await dayFile("k1", load("k1"));  // used again: k2 is now the oldest
+    await dayFile("k4", load("k4"));
+    expect(calls).toBe(4);
+    expect(await dayFile("k1", load("x"))).toBe("k1");
+    expect(await dayFile("k3", load("x"))).toBe("k3");
+    expect(calls).toBe(4);
+    expect(await dayFile("k2", load("k2 again"))).toBe("k2 again");
+    expect(calls).toBe(5);
+  });
+});
+
+test.describe("the line under the 3D button, after the view has gone", () => {
+  const days = ["2026-11-19", "2026-11-20"], shown = {day: "2026-11-20", t: 28800};
+  const text = r => (r == null ? null : [r.fixed, r.now, r.after].filter(Boolean).join(" "));
+
+  test("closed by its own button at the same day and second: nothing to say", () => {
+    expect(report({day: "2026-11-20", t: 32400, restored: true, opened: true, days, shown})).toBeNull();
+    expect(report({days, shown})).toBeNull();
+  });
+
+  test("a day the replay does not have: both days, with their years and times, and no word of the same moment", () => {
+    const r = report({failure: "lost", opened: true, day: "2026-12-14", t: 33769, days, shown});
+    expect(r.fixed).toBe("The 3D view stopped working. You were viewing December 14, 2026 at 9:22:49 AM. That day is not in the 2D replay.");
+    expect(r.now).toBe("The replay now shows November 20, 2026 at 8:00 AM.");
+    expect(r.after).toBe("You can open the 3D view again.");
+    expect(text(r)).not.toMatch(/same/);
+    // A day older than the days kept says so.
+    expect(report({opened: true, day: "2026-11-01", t: 33769, days, shown}).fixed).toBe("You were viewing November 1, 2026 at 9:22:49 AM. The 2D replay keeps the last 2 days and no longer has that day.");
+    expect(without(["2026-12-16"], "2026-12-14")).toBe("The 2D replay keeps only the newest day and no longer has that day.");
+  });
+
+  test('"the same day and time" only when the page is there, and only after a failure', () => {
+    expect(text(report({failure: "lost", opened: true, day: "2026-11-20", t: 34785, restored: true, days, shown: {day: "2026-11-20", t: 34785}})))
+      .toBe("The 3D view stopped working. The 2D replay below is at the same day and time: November 20, 2026 at 9:39:45 AM. You can open the 3D view again.");
+    // The day is in the replay, but the page is not at that second: both moments, and no "same".
+    const r = report({opened: true, day: "2026-11-20", t: 34785, restored: false, days, shown});
+    expect(text(r)).toBe("You were viewing November 20, 2026 at 9:39:45 AM. The replay now shows November 20, 2026 at 8:00 AM.");
+  });
+
+  test("before the view had opened, the address is what is named; a page with no day says so", () => {
+    expect(report({failure: "no-webgl", day: "2026-12-14", t: 33769, days, shown}).fixed).toContain("The address asks for December 14, 2026 at 9:22:49 AM.");
+    expect(text(report({failure: "failed", days: [], shown: {day: null, t: null}}))).toBe("The 3D view could not be loaded. Check your connection, then try again. The 2D replay has no day to show.");
+    // A day with no clock is named without a time.
+    expect(report({failure: "lost", opened: true, day: "2026-12-14", t: 33769, days, shown: {day: "2026-11-20", t: null}}).now).toBe("The replay now shows November 20, 2026.");
   });
 });

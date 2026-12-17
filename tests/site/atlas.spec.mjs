@@ -12,7 +12,7 @@ import {createRequire} from "node:module";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {gzipSync} from "node:zlib";
-import {expect, expectClean, open, settle, test} from "./fixtures.mjs";
+import {expect, expectClean, guard, open, settle, test} from "./fixtures.mjs";
 import {useScenario} from "./scenarios.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -252,7 +252,9 @@ test.describe("the 3D view", () => {
     expect(Math.hypot(after.p[0] - before.p[0], after.p[1] - before.p[1]), "the bus moved along its route").toBeGreaterThan(1);
     expect(after.along).toBeGreaterThan(before.along);
     // A pause leaves the moment in the address, for a reload or a link.
-    await expect(page).toHaveURL(new RegExp(`t=${Math.round(s.t)}`));
+    // The whole second, rounded down: a second that has not come yet is not written.
+    expect(s.second).toBe(Math.floor(s.t));
+    await expect(page).toHaveURL(new RegExp(`t=${Math.floor(s.t)}&`));
     await expectClean(page, problems);
   });
 
@@ -318,7 +320,7 @@ test.describe("the 3D view", () => {
     await expect(page.locator(".atlas-modes .atlas-day option:checked")).toHaveText("Dec 14");
     // To the fleet: the replay no longer has the day, and the view says so.
     await page.locator(".atlas-modes button", {hasText: "Fleet"}).click();
-    await expect(panel(page)).toContainText("No fleet for Dec 14, 2026");
+    await expect(panel(page)).toContainText("No fleet replay for December 14, 2026");
     await unfold(page);
     await expect(panel(page)).toContainText("The fleet replay does not have December 14, 2026.");
     expect(await state(page)).toMatchObject({mode: "fleet", day: null, wanted: "2026-12-14", buses: []});
@@ -326,6 +328,9 @@ test.describe("the 3D view", () => {
     await expect(page.locator(".atlas-labels .atlas-bus, .atlas-labels .atlas-pin")).toHaveCount(0);
     await expect(panel(page).locator('[data-key="bus-pick"]')).toHaveCount(0);
     await expect(page.locator(".atlas-clock")).toHaveText("–");
+    // With no clock there is no slider and no cursor: nothing is drawn where the chart would be.
+    await expect(page.locator(".atlas-range")).toBeHidden();
+    await expect(page.locator(".atlas-scrub")).toBeHidden();
     await expect(page.locator(".atlas-modes .atlas-day option:checked")).toHaveText("Dec 14 (not in the replay)");
     await expect(root(page)).not.toContainText("Nov 20, 2026");
     // The address keeps the day, the time and the bus that were asked for.
@@ -336,7 +341,7 @@ test.describe("the 3D view", () => {
     expect(await state(page)).toMatchObject(want);
     // Forward, and the way back by the panel's own button.
     await page.goForward();
-    await expect(panel(page)).toContainText("No fleet for Dec 14, 2026");
+    await expect(panel(page)).toContainText("No fleet replay for December 14, 2026");
     await unfold(page);
     await key(page, "to-story").click();
     await expect(panel(page)).toContainText("Clinton → Oak Harbor");
@@ -466,7 +471,7 @@ test.describe("the 3D view", () => {
     await page.locator(".atlas-exit").click();
     await closed(page);
     // The replay no longer has the story's day, and the page says which day it shows.
-    await expect(page.locator("#atlas-help")).toHaveText("The 3D view was showing December 14, 2026 at 8:35:50 AM. The 2D replay has no such day. It shows November 20, 2026 at 8:00 AM.");
+    await expect(page.locator("#atlas-help")).toHaveText("You were viewing December 14, 2026 at 8:35:50 AM. That day is not in the 2D replay. The replay now shows November 20, 2026 at 8:00 AM.");
     await expect(page.locator("#day-pick")).toHaveValue("2026-11-20");
     await expect(page).not.toHaveURL(/story=|view=3d/);
     // Back returns to the 3D view at the same moment.
@@ -622,7 +627,7 @@ test.describe("the 3D view", () => {
     await page.evaluate(() => document.querySelector(".atlas-root").atlas.loseContext());
     await closed(page);
     // The page is at the same day and the same second, and only then says so.
-    await expect(page.locator("#atlas-help")).toHaveText("The 3D view stopped: the browser took back its graphics memory. The 2D replay below is at the same day and time: December 14, 2026 at 9:22:49 AM. You can open the 3D view again.");
+    await expect(page.locator("#atlas-help")).toHaveText("The 3D view stopped working. The 2D replay below is at the same day and time: December 14, 2026 at 9:22:49 AM. You can open the 3D view again.");
     await expect(page.locator("#day-pick")).toHaveValue("2026-12-14");
     await expect(page.locator("#replay-clock")).toHaveValue(String(COUPEVILLE));
     await expect(page.locator(".replay-time")).toHaveText("9:22:49 AM");
@@ -645,7 +650,7 @@ test.describe("the 3D view", () => {
     await open(page, "replay", {query: `?story=${STORY}&t=${COUPEVILLE}`});
     await closed(page);
     // The day the address asks for is not in the replay: both dates are named, and nothing is called "the same".
-    await expect(page.locator("#atlas-help")).toHaveText("This browser cannot draw the 3D view (it needs WebGL 2). The address asks for December 14, 2026 at 9:22:49 AM. The 2D replay has no such day. It shows November 20, 2026 at 8:00 AM.");
+    await expect(page.locator("#atlas-help")).toHaveText("This browser cannot draw the 3D view (it needs WebGL 2). The address asks for December 14, 2026 at 9:22:49 AM. That day is not in the 2D replay. The replay now shows November 20, 2026 at 8:00 AM.");
     await expect(page).not.toHaveURL(/story=/);
     expect(asked, "the drawing library and the terrain are not fetched for a browser that cannot use them").toEqual([]);
     await expect(page.locator("#replay-clock")).toBeEnabled();
@@ -794,7 +799,7 @@ test.describe("the 3D view", () => {
       await page.route(`**/data/views/replay/${d}.json`, r => r.fulfill({body: fixtureDay().replace('"2026-11-20"', `"${d}"`), contentType: "application/json"}));
     }
   }
-  const USUAL = "The 3D view shows the same buses on a model of the islands. It loads about 3.5 MB when you open it.";
+  const USUAL = "The 3D view shows the same buses on a model of the islands. It loads about 3.4 MB when you open it.";
   const idle = page => page.evaluate(() => document.querySelector(".atlas-root").atlas.idle());
   const loads = page => page.evaluate(() => document.querySelector(".atlas-root").atlas.loads());
   // What the 2D page says about one bus: on its marker, and in its row of the table.
@@ -889,7 +894,7 @@ test.describe("the 3D view", () => {
       await page.evaluate(() => document.querySelector(".atlas-root").atlas.loseContext());
       await closed(page);
       await expect(page.locator("#day-pick")).toHaveValue("2026-12-16");
-      await expect(page.locator("#atlas-help")).toHaveText("The 3D view stopped: the browser took back its graphics memory. It was showing December 14, 2026 at 9:22:49 AM. The 2D replay keeps the last 2 days and no longer has that day. It shows December 16, 2026 at 8:00 AM. You can open the 3D view again.");
+      await expect(page.locator("#atlas-help")).toHaveText("The 3D view stopped working. You were viewing December 14, 2026 at 9:22:49 AM. The 2D replay keeps the last 2 days and no longer has that day. The replay now shows December 16, 2026 at 8:00 AM. You can open the 3D view again.");
       expect(await page.locator("#atlas-help").innerText()).not.toMatch(/same moment|same buses|same day/i);
       // The address names the day the page shows.
       await expect(page).toHaveURL(/replay\.html#2026-12-16$/);
@@ -919,7 +924,7 @@ test.describe("the 3D view", () => {
       await laterReplay(page);
       await open(page, "replay", {query: `?view=3d&t=${COUPEVILLE}&bus=127`, hash: "#2026-12-14"});
       await closed(page);
-      await expect(page.locator("#atlas-help")).toHaveText("This browser cannot draw the 3D view (it needs WebGL 2). The address asks for December 14, 2026 at 9:22:49 AM. The 2D replay keeps the last 2 days and no longer has that day. It shows December 16, 2026 at 8:00 AM.");
+      await expect(page.locator("#atlas-help")).toHaveText("This browser cannot draw the 3D view (it needs WebGL 2). The address asks for December 14, 2026 at 9:22:49 AM. The 2D replay keeps the last 2 days and no longer has that day. The replay now shows December 16, 2026 at 8:00 AM.");
       await expect(page).toHaveURL(/replay\.html#2026-12-16$/);
       await expectClean(page, problems);
     });
@@ -930,7 +935,7 @@ test.describe("the 3D view", () => {
       await page.route("**/atlas/atlas.js*", r => (++asked === 1 ? r.abort() : r.fallback()));
       await open(page, "replay", {query: `?story=${STORY}&t=${COUPEVILLE}`});
       await closed(page);
-      await expect(page.locator("#atlas-help")).toHaveText("The 3D view could not be loaded. Check your connection, then try again. The address asks for December 14, 2026 at 9:22:49 AM. The 2D replay keeps the last 2 days and no longer has that day. It shows December 16, 2026 at 8:00 AM.");
+      await expect(page.locator("#atlas-help")).toHaveText("The 3D view could not be loaded. Check your connection, then try again. The address asks for December 14, 2026 at 9:22:49 AM. The 2D replay keeps the last 2 days and no longer has that day. The replay now shows December 16, 2026 at 8:00 AM.");
       await expect(page).toHaveURL(/replay\.html#2026-12-16$/);
       // The story link still works: the second request for the code succeeds.
       await page.locator("#atlas-story").click();
@@ -944,13 +949,13 @@ test.describe("the 3D view", () => {
   test.describe("R3: an address with a day that has left the replay keeps that day", () => {
     const asUnavailable = async page => {
       expect(await state(page)).toMatchObject({mode: "fleet", day: null, wanted: "2026-12-14", buses: []});
-      await expect(panel(page)).toContainText("No fleet for Dec 14, 2026");
+      await expect(panel(page)).toContainText("No fleet replay for December 14, 2026");
       await expect(page.locator(".atlas-labels .atlas-bus, .atlas-labels .atlas-pin")).toHaveCount(0);
       await expect(page.locator(".atlas-modes .atlas-day option:checked")).toHaveText("Dec 14 (not in the replay)");
       await expect(page).toHaveURL(new RegExp(`view=3d&t=${COUPEVILLE}&bus=127&cam=overview#2026-12-14$`));
     };
 
-    test("story to fleet, reload, Back, Forward, and the same address in a new tab", async ({page, context, problems}) => {
+    test("story to fleet, reload, Back, Forward, and the same address in a new tab", async ({page, context, baseURL, problems}) => {
       await laterReplay(page);
       await openStory(page, `&t=${COUPEVILLE}`);
       await page.locator(".atlas-modes button", {hasText: "Fleet"}).click();
@@ -966,7 +971,9 @@ test.describe("the 3D view", () => {
       await page.goForward();
       await asUnavailable(page);
       // Shared: the address alone, in another tab.
+      // The second tab gets the same answers for outside addresses, and its problems count too.
       const other = await context.newPage();
+      await guard(other, {baseURL, problems});
       await laterReplay(other);
       await other.goto(page.url());
       await ready(other);
@@ -1003,7 +1010,7 @@ test.describe("the 3D view", () => {
       await page.locator(".atlas-exit").click();
       await closed(page);
       await expect(page.locator("#day-pick")).toHaveValue("2026-12-16");
-      await expect(page.locator("#atlas-help")).toHaveText("The 3D view was showing December 14, 2026 at 9:22:49 AM. The 2D replay keeps the last 2 days and no longer has that day. It shows December 16, 2026 at 8:00 AM.");
+      await expect(page.locator("#atlas-help")).toHaveText("You were viewing December 14, 2026 at 9:22:49 AM. The 2D replay keeps the last 2 days and no longer has that day. The replay now shows December 16, 2026 at 8:00 AM.");
       await expect(page).toHaveURL(/replay\.html#2026-12-16$/);
       await page.goBack();
       await ready(page);
@@ -1020,6 +1027,19 @@ test.describe("the 3D view", () => {
       await ready(page);
       expect(await state(page)).toMatchObject({mode: "fleet", day: "2026-12-16", wanted: "2026-12-16"});
       await expect(page).toHaveURL(/#2026-12-16$/);
+      await expectClean(page, problems);
+    });
+
+    test("the sentence that names the day on the page stays while the clock moves, and goes when the reader picks another day", async ({page, problems}) => {
+      await laterReplay(page);
+      await open(page, "replay", {hash: "#2026-12-14"});
+      const line = page.locator("#atlas-help");
+      await expect(line).toHaveText("This address asks for the replay of December 14, 2026. The replay keeps the last 2 days and no longer has that day. The page shows December 16, 2026.");
+      await page.locator("#replay-clock").evaluate(c => { c.value = 36000; c.dispatchEvent(new Event("input", {bubbles: true})); });
+      await expect(page.locator(".replay-time")).toHaveText("10:00 AM");
+      await expect(line).toContainText("The page shows December 16, 2026.");
+      await page.locator("#day-pick").selectOption("2026-12-15");
+      await expect(line).toHaveText("This address asks for the replay of December 14, 2026. The replay keeps the last 2 days and no longer has that day.");
       await expectClean(page, problems);
     });
   });
@@ -1073,7 +1093,7 @@ test.describe("the 3D view", () => {
       await expect(panel(page)).toContainText("Clinton → Oak Harbor");
       // Then a second slow day, and the view is closed before it answers.
       await page.locator(".atlas-modes button", {hasText: "Fleet"}).click();
-      await expect(panel(page)).toContainText("No fleet for Dec 14, 2026");
+      await expect(panel(page)).toContainText("No fleet replay for December 14, 2026");
       await page.locator(".atlas-day").selectOption("2026-11-18");
       await page.locator(".atlas-exit").click();
       await closed(page);
@@ -1094,7 +1114,7 @@ test.describe("the 3D view", () => {
       await page.goto("replay.html?view=3d#2026-11-20");
       await ready(page);
       await page.locator(".atlas-day").selectOption("2026-11-19");
-      await expect(panel(page)).toContainText("No fleet for Nov 19, 2026", {timeout: 15_000});
+      await expect(panel(page)).toContainText("No fleet replay for November 19, 2026", {timeout: 15_000});
       await unfold(page);
       await expect(panel(page)).toContainText("The buses of November 19, 2026 could not be loaded. Check your connection, then try again.");
       expect(asked).toBe(3);  // the first request and the loader's two retries
@@ -1177,6 +1197,788 @@ test.describe("the 3D view", () => {
         await page.keyboard.press("Enter");
         expect(await panel(page).evaluate(p => p.scrollHeight - p.clientHeight)).toBeLessThanOrEqual(0);
       }
+      await expectClean(page, problems);
+    });
+  });
+
+  // --- corrections after the second independent review of 1f3bf56 (handoff, section 10) -------
+  //
+  // N1, N3, N4, N5 and N6 are the review's findings; N2 and N7 were its
+  // controls and are kept as tests. Each case waits for a named signal: a
+  // request that was seen, the view gone from the page, a step back that has
+  // landed (state().stepping), the page's clock at a value. None waits a
+  // fixed time for something to happen. The limits of the other tests stand.
+
+  // Two frames of the page: what a late answer would have drawn by then.
+  const frames = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  // Hold every answer to an address until release() is called.
+  async function hold(page, pattern, answer = r => r.fallback()) {
+    let release;
+    const gate = new Promise(done => { release = done; });
+    await page.route(pattern, async r => { await gate; await answer(r).catch(() => {}); });
+    return release;
+  }
+  const landed = page => expect.poll(async () => (await state(page)).stepping, "the view's own step back has landed").toBe(false);
+  const setTime = (page, t) => page.locator(".atlas-range").evaluate((el, t) => {
+    el.value = String(t);
+    for (const type of ["input", "change"]) el.dispatchEvent(new Event(type, {bubbles: true}));
+  }, t);
+  // The story as the view says it at one moment, in every place it says it.
+  const told = page => page.evaluate(() => {
+    const q = sel => document.querySelector(sel);
+    return {
+      clock: q(".atlas-clock").textContent.replace(/\s+/g, " ").trim(),
+      pill: q(".atlas-panel .atlas-status")?.textContent ?? null,
+      last: q(".atlas-panel .atlas-last-name")?.textContent ?? null,
+      slider: q(".atlas-range").value,
+      spoken: q(".atlas-range").getAttribute("aria-valuetext"),
+    };
+  });
+  const STORY_AT = t => new RegExp(`replay\\.html\\?story=${STORY}&t=${t}&cam=follow$`);
+
+  test.describe("N1: an opening that is given up leaves nothing behind", () => {
+    for (const [what, pattern, by] of [
+      ["the page's side of the view", "**/atlas/host.js*", "#atlas-open"],
+      ["the view's code", "**/atlas/atlas.js*", "#atlas-open"],
+      ["the stylesheet", "**/atlas/atlas.css", "#atlas-open"],
+      ["the drawing library", "**/vendor/three-0.187.0/three.js*", "#atlas-open"],
+      ["the terrain's roads and scenery", "**/vendor/atlas-geo-1/scene.json", "#atlas-open"],
+      ["the terrain picture", "**/vendor/atlas-geo-1/earth.jpg", "#atlas-open"],
+      ["the trip story", `**/atlas/stories/${STORY}.json`, "#atlas-story"],
+    ]) {
+      test(`Back while ${what} is still on its way, then Forward`, async ({page, problems}) => {
+        const release = await hold(page, pattern);
+        await open(page, "replay");
+        const before = page.url();
+        const asked = page.waitForRequest(pattern);
+        await page.locator(by).click();
+        await asked;
+        await page.goBack();
+        // At once: the view is gone, the address is the page's, and the page works.
+        await closed(page);
+        await expect(page).toHaveURL(before);
+        await expect(page.locator("#atlas-open")).toBeEnabled();
+        await expect(page.locator(by)).toBeFocused();
+        await expect(page.locator("#atlas-help")).toHaveText(USUAL);
+        await expect(page.locator("#replay-clock")).toBeEnabled();
+        // The file arrives after the reader has gone back: nothing comes of it.
+        const answered = page.waitForResponse(pattern);
+        release();
+        await answered;
+        await frames(page);
+        await closed(page);
+        await expect(page).toHaveURL(before);
+        await expect(page.locator("#atlas-help")).toHaveText(USUAL);
+        // Forward asks for the view again, and gets one view.
+        await page.goForward();
+        await ready(page);
+        expect((await state(page)).mode).toBe(by === "#atlas-story" ? "story" : "fleet");
+        await expect(page).toHaveURL(by === "#atlas-story" ? new RegExp(`story=${STORY}`) : /view=3d/);
+        expect(await page.evaluate(() => [document.querySelectorAll(".atlas-root").length, document.querySelectorAll("canvas.atlas-canvas").length])).toEqual([1, 1]);
+        // And out again by its own button.
+        await page.locator(".atlas-exit").click();
+        await closed(page);
+        await expectClean(page, problems);
+      });
+    }
+
+    test("Back, then Forward before the file arrives: the latest address wins, with one view", async ({page, problems}) => {
+      const release = await hold(page, "**/vendor/atlas-geo-1/scene.json");
+      await open(page, "replay");
+      let asked = page.waitForRequest("**/vendor/atlas-geo-1/scene.json");
+      await page.locator("#atlas-open").click();
+      await asked;
+      await page.goBack();
+      await closed(page);
+      asked = page.waitForRequest("**/vendor/atlas-geo-1/scene.json");
+      await page.goForward();
+      await asked;
+      release();
+      await ready(page);
+      expect(await page.evaluate(() => [document.querySelectorAll(".atlas-root").length, document.querySelectorAll("canvas.atlas-canvas").length])).toEqual([1, 1]);
+      await expect(page).toHaveURL(/view=3d&t=28800&cam=overview#2026-11-20$/);
+      // Back from the open view is the 2D page again.
+      await page.goBack();
+      await closed(page);
+      await expect(page).not.toHaveURL(/view=3d/);
+      await expectClean(page, problems);
+    });
+
+    test("the button again while the first opening's file is still on its way: one view", async ({page, problems}) => {
+      const release = await hold(page, "**/vendor/atlas-geo-1/scene.json");
+      await open(page, "replay");
+      let asked = page.waitForRequest("**/vendor/atlas-geo-1/scene.json");
+      await page.locator("#atlas-open").click();
+      await asked;
+      await page.goBack();
+      await closed(page);
+      asked = page.waitForRequest("**/vendor/atlas-geo-1/scene.json");
+      await page.locator("#atlas-open").click();
+      await asked;
+      release();
+      await ready(page);
+      expect(await page.evaluate(() => [document.querySelectorAll(".atlas-root").length, document.querySelectorAll("canvas.atlas-canvas").length])).toEqual([1, 1]);
+      await page.locator(".atlas-exit").click();
+      await closed(page);
+      await expect(page.locator("#atlas-help")).toHaveText(USUAL);
+      await expectClean(page, problems);
+    });
+
+    test("the loading screen has a Cancel button with the focus; it and Escape go back to the page", async ({page, problems}, info) => {
+      const release = await hold(page, "**/vendor/atlas-geo-1/scene.json");
+      await open(page, "replay");
+      const before = page.url();
+      let asked = page.waitForRequest("**/vendor/atlas-geo-1/scene.json");
+      await page.locator("#atlas-open").click();
+      await asked;
+      const cancel = page.locator(".atlas-loading .atlas-cancel");
+      await expect(cancel).toBeVisible();
+      await expect(cancel).toBeFocused();
+      await expect(page.locator('.atlas-loading [role="status"]')).toHaveText("Loading the islands…");
+      const box = await cancel.boundingBox();
+      expect(Math.min(box.width, box.height), "the Cancel button's smaller side").toBeGreaterThanOrEqual(info.project.name.startsWith("phone") ? 44 : 24);
+      // The loading screen passes the accessibility scan too.
+      await page.addScriptTag({content: axeSource});
+      const found = await page.evaluate(async () => {
+        const r = await window.axe.run(document.querySelector(".atlas-root"), {runOnly: {type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]}});
+        return r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(" ")).join(", ")}`);
+      });
+      expect(found, "accessibility problems on the loading screen").toEqual([]);
+      await cancel.click();
+      await closed(page);
+      await expect(page).toHaveURL(before);
+      await expect(page.locator("#atlas-open")).toBeFocused();
+      await expect(page.locator("#atlas-help")).toHaveText(USUAL);
+      // From an address that asks for the view there is no step to go back
+      // to: Escape puts the page's own address in its place.
+      asked = page.waitForRequest("**/vendor/atlas-geo-1/scene.json");
+      await page.goto("replay.html?view=3d&t=32400#2026-11-20");
+      await asked;
+      await expect(cancel).toBeFocused();
+      await page.keyboard.press("Escape");
+      await closed(page);
+      await expect(page).toHaveURL(/replay\.html#2026-11-20$/);
+      await expect(page.locator("#atlas-open")).toBeEnabled();
+      await expect(page.locator("#atlas-open")).toBeFocused();
+      release();
+      await frames(page);
+      await closed(page);
+      await expectClean(page, problems);
+    });
+
+    test("N2, the review's control: one interrupted request for the scene's code, and the next press opens the view", async ({page, problems}) => {
+      let n = 0;
+      await page.route("**/atlas/scene.js*", r => (++n === 1 ? r.abort() : r.fallback()));
+      await open(page, "replay");
+      await page.locator("#atlas-open").click();
+      await expect(page.locator("#atlas-help")).toContainText("try again");
+      await page.locator("#atlas-open").click();
+      await ready(page);
+      expect(n).toBeGreaterThanOrEqual(2);
+      expect(withoutNetworkNoise(problems)).toEqual([]);
+    });
+  });
+
+  test.describe("N3: the page takes the view's second only for the day it is about, however late that day's file is", () => {
+    test("a change of day in the view reads the day's file once for both views, and the second goes back with it", async ({page, problems}) => {
+      let n = 0;
+      await page.route("**/data/views/replay/index.json", r => r.fulfill({json: {days: ["2026-11-20", "2026-12-14"]}}));
+      await page.route("**/data/views/replay/2026-12-14.json", r => { n += 1; return r.fulfill({json: story.replay}); });
+      await page.goto(`replay.html?view=3d&bus=127&t=${ARNOLD}#2026-11-20`);
+      await ready(page);
+      expect(n, "the other day's file before it is asked for").toBe(0);
+      await page.locator(".atlas-day").selectOption("2026-12-14");
+      await expect.poll(async () => (await state(page)).day).toBe("2026-12-14");
+      await setTime(page, ARNOLD);
+      expect((await state(page)).second).toBe(ARNOLD);
+      await page.locator(".atlas-exit").click();
+      await closed(page);
+      await expect(page.locator("#replay-clock")).toHaveValue(String(ARNOLD));
+      await expect(page.locator('.bus-marker[aria-label^="Bus 127:"]')).toHaveAttribute("aria-label", "Bus 127: Route 1, late at its last timed stop");
+      expect(await flat(page)).toMatchObject({day: "2026-12-14", clock: String(ARNOLD), time: "9:39:45 AM"});
+      await expect(page.locator("#atlas-help")).toHaveText(USUAL);
+      await page.waitForLoadState("networkidle");
+      expect(n, "requests for the day's file: the view and the page share one").toBe(1);
+      await expectClean(page, problems);
+    });
+
+    // The 2D page draws a new day in a later frame. With the page's clock
+    // held, that frame does not come until the test lets it: the view closes
+    // while the 2D page still shows the old day's clock.
+    async function closeBeforeThePageDrawsItsDay(page) {
+      await storyDayLive(page);
+      await page.clock.install({time: new Date("2026-12-14T18:00:00Z")});
+      await page.goto(`replay.html?view=3d&bus=127&t=${ARNOLD}#2026-11-20`);
+      await ready(page);
+      await page.clock.pauseAt(new Date("2026-12-14T18:05:00Z"));
+      await page.locator(".atlas-day").evaluate(el => { el.value = "2026-12-14"; el.dispatchEvent(new Event("change", {bubbles: true})); });
+      await expect.poll(async () => (await state(page)).day).toBe("2026-12-14");
+      await setTime(page, ARNOLD);
+      expect((await state(page)).second).toBe(ARNOLD);
+      await page.locator(".atlas-exit").evaluate(b => b.click());
+      await closed(page);
+      // The picker names the new day; the clock on the page is still the old day's, at its own time.
+      expect(await flat(page)).toMatchObject({day: "2026-12-14", clock: "28800"});
+      expect((await flat(page)).summary).toContain("November 20, 2026");
+    }
+
+    test("the view closes before the page has drawn the day: the day's clock is made at the view's second", async ({page, problems}) => {
+      await closeBeforeThePageDrawsItsDay(page);
+      await page.clock.resume();
+      await expect(page.locator("#replay-clock")).toHaveValue(String(ARNOLD));
+      await expect(page.locator('.bus-marker[aria-label^="Bus 127:"]')).toHaveAttribute("aria-label", "Bus 127: Route 1, late at its last timed stop");
+      const two = await flat(page);
+      expect(two).toMatchObject({day: "2026-12-14", time: "9:39:45 AM", caption: "Buses at 9:39:45 AM"});
+      expect(two.summary).toContain("At 9:39:45 AM on December 14, 2026");
+      await expect(page.locator("#atlas-help")).toHaveText(USUAL);
+      // It stays there: no later answer moves it.
+      await frames(page);
+      await expect(page.locator("#replay-clock")).toHaveValue(String(ARNOLD));
+      await expectClean(page, problems);
+    });
+
+    test("a day the reader picks meanwhile comes first, and the line says what the page then shows", async ({page, problems}) => {
+      await closeBeforeThePageDrawsItsDay(page);
+      await page.locator("#day-pick").selectOption("2026-11-20");
+      await page.clock.resume();
+      await expect(page.locator("#atlas-help")).toHaveText("You were viewing December 14, 2026 at 9:39:45 AM. The replay now shows November 20, 2026 at 8:00 AM.");
+      await expect(page.locator(".replay-summary")).toContainText("At 8:00 AM on November 20, 2026");
+      expect(await flat(page)).toMatchObject({day: "2026-11-20", clock: "28800", time: "8:00 AM"});
+      await expectClean(page, problems);
+    });
+
+    test("Back while the page is still taking the view's second: the view opens again where it was, and no line is written under it", async ({page, problems}) => {
+      await closeBeforeThePageDrawsItsDay(page);
+      // The view is gone and the page has not drawn its day yet. Back asks for the view again.
+      await page.goBack();
+      await expect(page).toHaveURL(new RegExp(`view=3d&t=${ARNOLD}&cam=overview#2026-12-14$`));
+      await page.clock.resume();
+      await ready(page);
+      await expect.poll(() => state(page)).toMatchObject({mode: "fleet", day: "2026-12-14", t: ARNOLD, cam: "overview"});
+      expect(await page.evaluate(() => document.querySelectorAll(".atlas-root").length)).toBe(1);
+      // The first hand-back wrote nothing under the view that opened since.
+      await expect(page.locator("#atlas-help")).toHaveText(USUAL);
+      // Out again: the page is at the view's day and second.
+      await page.locator(".atlas-exit").click();
+      await closed(page);
+      await expect(page.locator("#replay-clock")).toHaveValue(String(ARNOLD));
+      await expect(page.locator("#day-pick")).toHaveValue("2026-12-14");
+      await expect(page.locator("#atlas-help")).toHaveText(USUAL);
+      await expectClean(page, problems);
+    });
+
+    test("the review's case: the second request for the day's file answers late", async ({page, problems}) => {
+      let n = 0;
+      let let2;
+      const second = new Promise(done => { let2 = done; });
+      await page.route("**/data/views/replay/index.json", r => r.fulfill({json: {days: ["2026-11-20", "2026-12-14"]}}));
+      await page.route("**/data/views/replay/2026-12-14.json", async r => { if (++n === 2) await second; await r.fulfill({json: story.replay}); });
+      await page.goto(`replay.html?view=3d&bus=127&t=${ARNOLD}#2026-11-20`);
+      await ready(page);
+      await page.locator(".atlas-day").selectOption("2026-12-14");
+      await expect.poll(async () => (await state(page)).day).toBe("2026-12-14");
+      await setTime(page, ARNOLD);
+      await page.locator(".atlas-exit").click();
+      await closed(page);
+      let2();
+      await page.waitForLoadState("networkidle");
+      await frames(page);
+      await expect(page.locator("#replay-clock")).toHaveValue(String(ARNOLD));
+      await expect(page.locator('.bus-marker[aria-label^="Bus 127:"]')).toHaveAttribute("aria-label", "Bus 127: Route 1, late at its last timed stop");
+      expect(await flat(page)).toMatchObject({day: "2026-12-14", time: "9:39:45 AM"});
+      await expectClean(page, problems);
+    });
+  });
+
+  test.describe("N4: one clock: Play on the 2D page stops when the view is asked for", () => {
+    const play = page => page.locator(".replay-play");
+    const clockValue = async page => Number(await page.locator("#replay-clock").inputValue());
+
+    test("Play, then the 3D view: the page's clock stops at the second the view starts from, and takes the view's second back", async ({page, problems}) => {
+      await open(page, "replay");
+      await play(page).click();
+      await expect(play(page)).toHaveAttribute("aria-pressed", "true");
+      await expect.poll(() => clockValue(page)).toBeGreaterThan(28800);
+      await page.locator("#atlas-open").click();
+      await expect(play(page)).toHaveAttribute("aria-pressed", "false");
+      await ready(page);
+      const handed = await clockValue(page);
+      expect((await state(page)).t, "the view starts at the page's second").toBe(handed);
+      // The view's clock runs on; the page's clock under it does not.
+      await page.locator(".atlas-play").click();
+      await page.waitForFunction(t => document.querySelector(".atlas-root").atlas.state().t > t + 240, handed);
+      expect(await clockValue(page), "the 2D clock while the view plays").toBe(handed);
+      await page.locator(".atlas-play").click();
+      const s = await state(page);
+      await page.locator(".atlas-exit").click();
+      await closed(page);
+      await expect(page.locator("#replay-clock")).toHaveValue(String(s.second));
+      await expect(play(page)).toHaveAttribute("aria-pressed", "false");
+      await expectClean(page, problems);
+    });
+
+    const LOST = at => `The 3D view stopped working. You were viewing December 14, 2026 at 8:35:50 AM. That day is not in the 2D replay. The replay now shows November 20, 2026 at ${at}. You can open the 3D view again.`;
+    const words = s => { const hh = Math.floor(s / 3600), mm = Math.floor(s / 60) % 60, ss = s % 60; return `${(hh + 11) % 12 + 1}:${String(mm).padStart(2, "0")}${ss ? `:${String(ss).padStart(2, "0")}` : ""} ${hh < 12 ? "AM" : "PM"}`; };
+    for (const [how, act] of [
+      ["presses Play again", async page => { await play(page).click(); await expect(play(page)).toHaveAttribute("aria-pressed", "true"); await play(page).click(); }],
+      ["moves the clock", async page => { await page.locator("#replay-clock").evaluate(c => { c.value = 36000; c.dispatchEvent(new Event("input", {bubbles: true})); }); }],
+      ["picks another day", async page => { await page.locator("#day-pick").selectOption("2026-11-19"); }],
+    ]) {
+      test(`Play, the trip story, then the graphics fail: the line names the second the page stands at, until the reader ${how}`, async ({page, problems}) => {
+        // Two days in the replay, so that there is another day to pick.
+        await page.route("**/data/views/replay/index.json", r => r.fulfill({json: {days: ["2026-11-19", "2026-11-20"]}}));
+        await page.route("**/data/views/replay/2026-11-19.json", r => r.fulfill({body: fixtureDay().replace('"2026-11-20"', '"2026-11-19"'), contentType: "application/json"}));
+        await open(page, "replay");
+        await play(page).click();
+        await expect.poll(() => clockValue(page)).toBeGreaterThan(28800);
+        await page.locator("#atlas-story").click();
+        await expect(play(page)).toHaveAttribute("aria-pressed", "false");
+        await ready(page);
+        const stood = await clockValue(page);
+        await page.evaluate(() => document.querySelector(".atlas-root").atlas.loseContext());
+        await closed(page);
+        // The page's clock did not move under the view, and the line says where it stands.
+        await expect(page.locator("#atlas-help")).toHaveText(LOST(words(stood)));
+        expect(await clockValue(page)).toBe(stood);
+        await expect(play(page)).toHaveAttribute("aria-pressed", "false");
+        await expect(page.locator(".replay-time")).toHaveText(words(stood));
+        // What the reader does next makes "now shows" untrue: that sentence goes, the rest stays.
+        await act(page);
+        await expect(page.locator("#atlas-help")).toHaveText("The 3D view stopped working. You were viewing December 14, 2026 at 8:35:50 AM. That day is not in the 2D replay. You can open the 3D view again.");
+        await expect(page.locator("#atlas-help [data-now]")).toHaveCount(0);
+        expect(withoutNetworkNoise(problems).filter(p => !/Context Lost/i.test(p))).toEqual([]);
+      });
+    }
+
+    test("Play, the 3D button, then Back while it loads: the page is paused, as it was handed over, and works", async ({page, problems}) => {
+      const release = await hold(page, "**/vendor/atlas-geo-1/scene.json");
+      await open(page, "replay");
+      await play(page).click();
+      await expect.poll(() => clockValue(page)).toBeGreaterThan(28800);
+      const asked = page.waitForRequest("**/vendor/atlas-geo-1/scene.json");
+      await page.locator("#atlas-open").click();
+      await asked;
+      const stood = await clockValue(page);
+      await page.goBack();
+      await closed(page);
+      await expect(play(page)).toHaveAttribute("aria-pressed", "false");
+      expect(await clockValue(page)).toBe(stood);
+      release();
+      await frames(page);
+      await play(page).click();
+      await expect.poll(() => clockValue(page)).toBeGreaterThan(stood);
+      await play(page).click();
+      await expectClean(page, problems);
+    });
+  });
+
+  test.describe("N5: one navigation at a time in the trip evidence", () => {
+    const dialog = page => page.locator("dialog.atlas-evidence");
+    const arnoldRow = page => dialog(page).locator("tbody tr", {hasText: "Arnold"}).locator("button");
+    // The view draws its words in the frame after its clock moves, so these wait for both.
+    const atArnold = async page => {
+      await expect.poll(() => state(page)).toMatchObject({mode: "story", t: ARNOLD, second: ARNOLD, chapter: 3, cam: "follow", evidence: null, playing: false});
+      await expect.poll(() => told(page)).toMatchObject({clock: "9:39:45 AM", pill: "Late", last: "Arnold Road", slider: String(ARNOLD)});
+      await expect(page).toHaveURL(STORY_AT(ARNOLD));
+    };
+    const evidenceAtCoupeville = async page => {
+      await expect(dialog(page)).toBeVisible();
+      await expect(dialog(page).locator("tr.on")).toHaveAttribute("data-seq", "44");
+      await expect.poll(() => state(page)).toMatchObject({t: COUPEVILLE, chapter: 2, evidence: {seq: 44}});
+      await expect(page).toHaveURL(new RegExp(`story=${STORY}&t=${COUPEVILLE}&cam=follow&evidence=44$`));
+    };
+
+    test("Show on the map from the panel's evidence: the clock, the chapter, the result, the address and a reload agree", async ({page, problems}) => {
+      await openStory(page, `&t=${COUPEVILLE}`);
+      await unfold(page);
+      await key(page, "evidence").click();
+      await evidenceAtCoupeville(page);
+      await arnoldRow(page).click();
+      await expect(dialog(page)).toBeHidden();
+      await atArnold(page);
+      // Nothing is on its way that could change it afterwards.
+      await landed(page);
+      await frames(page);
+      await atArnold(page);
+      await page.reload();
+      await ready(page);
+      await atArnold(page);
+      await expectClean(page, problems);
+    });
+
+    test("Back from the stop returns to the evidence, Back again to the story where it was, and Forward goes the same way", async ({page, problems}) => {
+      await openStory(page, `&t=${COUPEVILLE}`);
+      await unfold(page);
+      await key(page, "evidence").click();
+      await arnoldRow(page).click();
+      await atArnold(page);
+      await page.goBack();
+      await evidenceAtCoupeville(page);
+      await page.goBack();
+      await expect(dialog(page)).toBeHidden();
+      expect(await state(page)).toMatchObject({t: COUPEVILLE, evidence: null});
+      await expect(page).toHaveURL(STORY_AT(COUPEVILLE));
+      await page.goForward();
+      await evidenceAtCoupeville(page);
+      await page.goForward();
+      await expect(dialog(page)).toBeHidden();
+      await atArnold(page);
+      // The evidence shown again by Back closes by one step back, like the first time.
+      await page.goBack();
+      await evidenceAtCoupeville(page);
+      await dialog(page).locator('button[aria-label="Close"]').click();
+      await expect(dialog(page)).toBeHidden();
+      await landed(page);
+      await expect(page).toHaveURL(STORY_AT(COUPEVILLE));
+      await expect.poll(() => state(page)).toMatchObject({t: COUPEVILLE, evidence: null});
+      await expectClean(page, problems);
+    });
+
+    test("an address that opens the evidence takes the same path: Show on the map, and Back to the evidence", async ({page, problems}) => {
+      await openStory(page, `&t=${COUPEVILLE}&evidence=44`);
+      await evidenceAtCoupeville(page);
+      await arnoldRow(page).click();
+      await expect(dialog(page)).toBeHidden();
+      await atArnold(page);
+      await page.goBack();
+      await evidenceAtCoupeville(page);
+      // Opened by its address, it has no step of the view's to go back to: Close rewrites the address in place.
+      await page.keyboard.press("Escape");
+      await expect(dialog(page)).toBeHidden();
+      await expect.poll(async () => (await state(page)).evidence).toBeNull();
+      await landed(page);
+      await expect(page).toHaveURL(STORY_AT(COUPEVILLE));
+      await expect(root(page)).toHaveCount(1);
+      await expectClean(page, problems);
+    });
+
+    for (const [name, close] of [
+      ["Close", page => dialog(page).locator('button[aria-label="Close"]').click()],
+      ["Escape", page => page.keyboard.press("Escape")],
+      ["Back", page => page.goBack()],
+    ]) {
+      test(`${name} leaves the evidence for the story at the same moment, with one step fewer in the history`, async ({page, problems}) => {
+        await open(page, "replay");
+        await page.locator("#atlas-story").click();
+        await ready(page);
+        await unfold(page);
+        await key(page, "go-178316").click();
+        await key(page, "evidence").click();
+        await evidenceAtCoupeville(page);
+        await close(page);
+        await expect(dialog(page)).toBeHidden();
+        await expect.poll(async () => (await state(page)).evidence).toBeNull();
+        await landed(page);
+        expect(await state(page)).toMatchObject({mode: "story", t: COUPEVILLE, evidence: null});
+        await expect(page).toHaveURL(STORY_AT(COUPEVILLE));
+        // One more step back is the 2D page: the evidence left no step behind.
+        await page.goBack();
+        await closed(page);
+        await expect(page).not.toHaveURL(/story=|evidence=/);
+        await expectClean(page, problems);
+      });
+    }
+
+    test("a choice made while Close's step back is still on its way is kept, and the address follows it", async ({page, problems}) => {
+      await openStory(page, `&t=${COUPEVILLE}`);
+      await unfold(page);
+      await key(page, "evidence").click();
+      await evidenceAtCoupeville(page);
+      // In one turn of the page: Close, then "Next chapter", before the browser has stepped back.
+      await page.evaluate(() => {
+        document.querySelector('dialog.atlas-evidence button[aria-label="Close"]').click();
+        document.querySelector('.atlas-panel [data-key="chapter"]').click();
+      });
+      expect((await state(page)).t, "the chapter chosen").toBe(ARNOLD);
+      await landed(page);
+      await frames(page);
+      await atArnold(page);
+      // The step back was taken once: the next one leaves the story's entry.
+      await page.reload();
+      await ready(page);
+      await atArnold(page);
+      await expectClean(page, problems);
+    });
+
+    test("the 2D button while Close's step back is still on its way: the page stays in 2D", async ({page, problems}) => {
+      await storyDayLive(page);
+      await open(page, "replay");
+      await page.locator("#atlas-story").click();
+      await ready(page);
+      await unfold(page);
+      await key(page, "go-178316").click();
+      await key(page, "evidence").click();
+      await evidenceAtCoupeville(page);
+      await page.evaluate(() => {
+        document.querySelector('dialog.atlas-evidence button[aria-label="Close"]').click();
+        document.querySelector(".atlas-exit").click();
+      });
+      await closed(page);
+      await expect(page.locator("#replay-clock")).toHaveValue(String(COUPEVILLE));
+      await frames(page);
+      await closed(page);
+      await expect(page).toHaveURL(/replay\.html(#2026-12-14)?$/);
+      await expect(page.locator("#atlas-help")).toHaveText(USUAL);
+      // Back from there is the story at Coupeville.
+      await page.goBack();
+      await ready(page);
+      expect(await state(page)).toMatchObject({mode: "story", t: COUPEVILLE, evidence: null});
+      await expectClean(page, problems);
+    });
+
+    test("an evidence address for a stop the trip does not have opens at the stop the clock is at", async ({page, problems}) => {
+      await openStory(page, `&t=${COUPEVILLE}&evidence=9999`);
+      await expect(dialog(page)).toBeVisible();
+      await expect(dialog(page).locator("tr.on")).toHaveAttribute("data-seq", "44");
+      await expect(page).toHaveURL(/evidence=44$/);
+      await expectClean(page, problems);
+    });
+
+    test("Forward and Back in one turn of the page: a dialog's late word that it closed does not close the one opened since", async ({page, problems}) => {
+      await openStory(page, `&t=${COUPEVILLE}`);
+      await unfold(page);
+      await key(page, "evidence").click();
+      await arnoldRow(page).click();
+      await atArnold(page);
+      await page.goBack();
+      await evidenceAtCoupeville(page);
+      // From the evidence: forward to the stop and straight back, five times.
+      for (let i = 0; i < 5; i++) {
+        // Back is asked for in the same turn in which Forward lands, so the
+        // browser's word that the dialog closed and the step back are both on
+        // their way at once.
+        await page.evaluate(() => new Promise(done => {
+          addEventListener("popstate", () => {
+            addEventListener("popstate", () => setTimeout(done), {once: true});
+            history.back();
+          }, {once: true});
+          history.forward();
+        }));
+        await frames(page);
+        await evidenceAtCoupeville(page);
+        expect((await state(page)).stepping).toBe(false);
+      }
+      await expectClean(page, problems);
+    });
+
+    test("Back and Forward show what each entry asks for, and do not rewrite it", async ({page, problems}) => {
+      await storyDayLive(page);
+      await openStory(page, `&t=${COUPEVILLE}`);
+      await page.locator(".atlas-modes button", {hasText: "Fleet"}).click();
+      await expect(page).toHaveURL(new RegExp(`view=3d&t=${COUPEVILLE}&bus=127&cam=follow#2026-12-14$`));
+      // In the fleet the reader moves on in time; that is the fleet entry's own.
+      await setTime(page, ARNOLD);
+      await expect(page).toHaveURL(new RegExp(`view=3d&t=${ARNOLD}&bus=127&cam=follow#2026-12-14$`));
+      await page.goBack();
+      await expect(panel(page)).toContainText("Clinton → Oak Harbor");
+      await expect(page).toHaveURL(new RegExp(`story=${STORY}&t=${COUPEVILLE}&cam=follow`));
+      expect(await state(page)).toMatchObject({mode: "story", t: COUPEVILLE});
+      await page.goForward();
+      await expect.poll(async () => (await state(page)).mode).toBe("fleet");
+      expect(await state(page)).toMatchObject({mode: "fleet", day: "2026-12-14", t: ARNOLD, focus: "127"});
+      await expect(page).toHaveURL(new RegExp(`view=3d&t=${ARNOLD}&bus=127&cam=follow#2026-12-14$`));
+      await expectClean(page, problems);
+    });
+
+    test("leaving while Play runs keeps the moment: Back to the view is where it was left", async ({page, problems}) => {
+      await storyDayLive(page);
+      await openStory(page, `&t=${COUPEVILLE}`);
+      await page.locator(".atlas-play").click();
+      await page.waitForFunction(t => document.querySelector(".atlas-root").atlas.state().t > t + 60, COUPEVILLE);
+      const left = await page.evaluate(() => { const a = document.querySelector(".atlas-root").atlas; document.querySelector(".atlas-exit").click(); return a.state().second; });
+      await closed(page);
+      await expect(page.locator("#replay-clock")).toHaveValue(String(left));
+      await page.goBack();
+      await ready(page);
+      expect(await state(page)).toMatchObject({mode: "story", t: left, playing: false});
+      await expectClean(page, problems);
+    });
+  });
+
+  test.describe("N6: one whole second, rounded down, in every place", () => {
+    // Play for one frame of 16 ms at 60×, with the page's clock in the test's
+    // hands: the view's clock then stands at a fraction under one second on.
+    async function oneFrameFrom(page, t, {path = `replay.html?story=${STORY}&t=${t}`} = {}) {
+      await storyDayLive(page);
+      await page.clock.install({time: new Date("2026-12-14T17:30:00Z")});
+      await page.goto(path);
+      await ready(page);
+      await page.clock.pauseAt(new Date("2026-12-14T17:31:00Z"));
+      await page.clock.runFor(32);
+      await page.locator(".atlas-play").evaluate(b => b.click());
+      await page.clock.runFor(16);
+      await page.locator(".atlas-play").evaluate(b => b.click());
+      await page.clock.runFor(100);  // the frames that draw the paused view
+      return state(page);
+    }
+
+    test("at 9:39:44.96 every place says 9:39:44 and on time: the view, the address, the 2D page, a reload", async ({page, problems}) => {
+      const s = await oneFrameFrom(page, ARNOLD - 1);
+      expect(s.t).toBeGreaterThan(ARNOLD - 0.5);
+      expect(s.t).toBeLessThan(ARNOLD);
+      expect(s).toMatchObject({second: ARNOLD - 1, chapter: 2, playing: false});
+      expect(await told(page)).toMatchObject({clock: "9:39:44 AM", pill: "On time", last: "Coupeville P&R", slider: String(ARNOLD - 1)});
+      expect((await told(page)).spoken).toMatch(/^9:39:44 AM, after Coupeville/);
+      await expect(page).toHaveURL(STORY_AT(ARNOLD - 1));
+      // The evidence opens at the stop that has happened, not at the one a moment ahead.
+      await page.locator('.atlas-panel [data-key="fold"]').evaluate(b => { if (b.getAttribute("aria-expanded") === "false") b.click(); });
+      await page.clock.runFor(100);
+      await page.locator('.atlas-panel [data-key="evidence"]').evaluate(b => b.click());
+      await expect(page.locator("dialog.atlas-evidence tr.on")).toHaveAttribute("data-seq", "44");
+      await page.locator('dialog.atlas-evidence button[aria-label="Close"]').evaluate(b => b.click());
+      await landed(page);
+      // Out to the 2D page: the same second, the same result.
+      await page.locator(".atlas-exit").evaluate(b => b.click());
+      await page.clock.resume();
+      await closed(page);
+      await expect(page.locator("#replay-clock")).toHaveValue(String(ARNOLD - 1));
+      await expect(page.locator('.bus-marker[aria-label^="Bus 127:"]')).toHaveAttribute("aria-label", "Bus 127: Route 1, on time at its last timed stop");
+      expect(await flat(page)).toMatchObject({day: "2026-12-14", time: "9:39:44 AM", caption: "Buses at 9:39:44 AM"});
+      await expect(page.locator("#atlas-help")).toHaveText(USUAL);
+      // Back into the view, and a reload of its address: still 9:39:44, on time.
+      await page.goBack();
+      await ready(page);
+      expect(await state(page)).toMatchObject({t: ARNOLD - 1, second: ARNOLD - 1});
+      expect(await told(page)).toMatchObject({clock: "9:39:44 AM", pill: "On time"});
+      await page.reload();
+      await ready(page);
+      expect(await told(page)).toMatchObject({clock: "9:39:44 AM", pill: "On time"});
+      await expectClean(page, problems);
+    });
+
+    test("one frame later the second has come: 9:39:45 and late, in every place", async ({page, problems}) => {
+      const s = await oneFrameFrom(page, ARNOLD);
+      expect(s.t).toBeGreaterThan(ARNOLD + 0.5);
+      expect(s.t).toBeLessThan(ARNOLD + 1);
+      expect(s).toMatchObject({second: ARNOLD, chapter: 3});
+      expect(await told(page)).toMatchObject({clock: "9:39:45 AM", pill: "Late", last: "Arnold Road", slider: String(ARNOLD)});
+      await expect(page).toHaveURL(STORY_AT(ARNOLD));
+      await page.locator(".atlas-exit").evaluate(b => b.click());
+      await page.clock.resume();
+      await closed(page);
+      await expect(page.locator("#replay-clock")).toHaveValue(String(ARNOLD));
+      await expect(page.locator('.bus-marker[aria-label^="Bus 127:"]')).toHaveAttribute("aria-label", "Bus 127: Route 1, late at its last timed stop");
+      expect(await flat(page)).toMatchObject({time: "9:39:45 AM", caption: "Buses at 9:39:45 AM"});
+      await expectClean(page, problems);
+    });
+
+    test("in the fleet too: bus 127 at 9:39:44.96 is on time in the view and on the 2D page", async ({page, problems}) => {
+      const s = await oneFrameFrom(page, ARNOLD - 1, {path: `replay.html?view=3d&bus=127&t=${ARNOLD - 1}#2026-12-14`});
+      expect(s.t).toBeGreaterThan(ARNOLD - 0.5);
+      expect(s.t).toBeLessThan(ARNOLD);
+      expect(s).toMatchObject({mode: "fleet", second: ARNOLD - 1, focus: "127"});
+      await expect(panel(page).locator(".atlas-status")).toHaveText("On time");
+      await expect(page).toHaveURL(new RegExp(`view=3d&t=${ARNOLD - 1}&bus=127&cam=follow#2026-12-14$`));
+      await page.locator(".atlas-exit").evaluate(b => b.click());
+      await page.clock.resume();
+      await closed(page);
+      await expect(page.locator("#replay-clock")).toHaveValue(String(ARNOLD - 1));
+      await expect(page.locator('.bus-marker[aria-label^="Bus 127:"]')).toHaveAttribute("aria-label", "Bus 127: Route 1, on time at its last timed stop");
+      await expectClean(page, problems);
+    });
+
+    test("an address with a fraction of a second is read down to its whole second", async ({page, problems}) => {
+      await storyDayLive(page);
+      await openStory(page, `&t=${ARNOLD - 0.04}`);
+      expect(await state(page)).toMatchObject({t: ARNOLD - 1, second: ARNOLD - 1});
+      expect(await told(page)).toMatchObject({clock: "9:39:44 AM", pill: "On time"});
+      await expect(page).toHaveURL(STORY_AT(ARNOLD - 1));
+      await expectClean(page, problems);
+    });
+
+    test("the stop buttons and the arrow keys from one second on either side of a stop", async ({page, problems}) => {
+      await openStory(page, `&t=${ARNOLD - 1}`);
+      const next = page.locator('.atlas-transport [aria-label="Next stop"]'), prev = page.locator('.atlas-transport [aria-label="Previous stop"]');
+      // One second before Arnold Road, the next stop is Arnold Road.
+      await next.click();
+      expect((await state(page)).t).toBe(ARNOLD);
+      await prev.click();
+      expect((await state(page)).t).toBe(COUPEVILLE);
+      // One second after it, the previous stop is Arnold Road.
+      await setTime(page, ARNOLD + 1);
+      await prev.click();
+      expect((await state(page)).t).toBe(ARNOLD);
+      await setTime(page, ARNOLD - 1);
+      await page.locator(".atlas-canvas").focus();
+      await page.keyboard.press("ArrowRight");
+      expect((await state(page)).t).toBe(ARNOLD);
+      await page.keyboard.press("ArrowRight");
+      expect((await state(page)).t).toBeGreaterThan(ARNOLD);
+      await page.keyboard.press("ArrowLeft");
+      expect((await state(page)).t).toBe(ARNOLD);
+      await expectClean(page, problems);
+    });
+
+    test("N7, the review's control: a stall of 1.3 seconds at 60× moves the clock 60 seconds, not 78", async ({page, problems}) => {
+      await openStory(page, `&t=${COUPEVILLE}`);
+      const d = await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => {
+        const api = document.querySelector(".atlas-root").atlas, p = document.querySelector(".atlas-play");
+        const before = api.state().t, now = performance.now();
+        p.click();
+        while (performance.now() - now < 1300) { /* the page is busy */ }
+        requestAnimationFrame(() => { p.click(); resolve({elapsed: performance.now() - now, advance: api.state().t - before}); });
+      })));
+      expect(d.elapsed).toBeGreaterThan(1290);
+      expect(d.advance).toBeCloseTo(60, 2);
+      await expectClean(page, problems);
+    });
+  });
+
+  test("the day's file is read once for the page and the view: opening the view on the page's day asks for nothing again", async ({page, problems}) => {
+    const asked = [];
+    page.on("request", r => { if (/\/data\/views\/replay\/\d{4}-\d{2}-\d{2}\.json/.test(r.url())) asked.push(new URL(r.url()).pathname.split("/").pop()); });
+    await open(page, "replay");
+    expect(asked).toEqual(["2026-11-20.json"]);
+    await page.locator("#atlas-open").click();
+    await ready(page);
+    expect((await state(page)).buses.length).toBeGreaterThan(5);
+    await page.locator(".atlas-exit").click();
+    await closed(page);
+    await page.waitForLoadState("networkidle");
+    expect(asked, "requests for day files, from the page's load to the view's close").toEqual(["2026-11-20.json"]);
+    await expectClean(page, problems);
+  });
+
+  test.describe("a pressed control is readable in every frame", () => {
+    // What axe measured in the review (3.94 to 1) was a frame in the middle
+    // of a 160 ms fade of the text and the fill through each other. The
+    // fade is gone; this reads every frame for half a second after a press.
+    const watch = (page, sel) => page.evaluate(async sel => {
+      const lum = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(n => n / 255).map(x => (x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4)); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+      const solid = el => { for (let n = el; n; n = n.parentElement) { const b = getComputedStyle(n).backgroundColor, a = b.match(/[\d.]+/g); if (a.length < 4 || +a[3] === 1) return b; } return "rgb(255, 255, 255)"; };
+      const ratio = el => { const a = lum(getComputedStyle(el).color), b = lum(solid(el)); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
+      const el = document.querySelector(sel), seen = [], fades = new Set();
+      const sample = () => { seen.push(ratio(el)); for (const a of el.getAnimations()) if (/color|background/.test(a.transitionProperty ?? "")) fades.add(a.transitionProperty); };
+      el.click();
+      sample();
+      const t0 = performance.now();
+      while (performance.now() - t0 < 500) { await new Promise(r => requestAnimationFrame(r)); sample(); }
+      return {least: Math.min(...seen), frames: seen.length, fades: [...fades], pressed: el.getAttribute("aria-pressed")};
+    }, sel);
+
+    test("the camera, the columns and the scenery buttons, pressed and released, with the pointer on them", async ({page, problems}) => {
+      await openStory(page, `&t=${ARNOLD}`);
+      for (const [sel, name] of [
+        [".atlas-cams button:nth-of-type(3)", "Overview"], [".atlas-cams button:nth-of-type(1)", "Follow bus"],
+        [".atlas-cams button:nth-of-type(3)", "Overview again"], ['.atlas-tools [aria-label="Toggle miniature scenery"]', "scenery off"],
+        ['.atlas-tools [aria-label="Toggle miniature scenery"]', "scenery on"], ['.atlas-tools [aria-label="Show delay columns at stops"]', "columns on"],
+        ['.atlas-tools [aria-label="Show delay columns at stops"]', "columns off"],
+      ]) {
+        await page.locator(sel).hover();
+        const got = await watch(page, sel);
+        expect(got.frames, `frames read after ${name}`).toBeGreaterThan(2);
+        expect(got.fades, `fades of text or fill on ${name}`).toEqual([]);
+        expect(got.least, `least contrast in any frame after ${name}`).toBeGreaterThanOrEqual(4.5);
+      }
+      // The scan that failed in the review, run in the frame after a press and again when settled.
+      await page.addScriptTag({content: axeSource});
+      const contrast = () => page.evaluate(async () => (await window.axe.run(document.querySelector(".atlas-root"), {runOnly: ["color-contrast"]})).violations.flatMap(v => v.nodes.map(n => n.target.join(" "))));
+      await page.locator(".atlas-cams button", {hasText: "Overview"}).click();
+      expect(await contrast(), "contrast right after a press").toEqual([]);
+      await page.locator(".atlas-cams button", {hasText: "Follow bus"}).click();
+      expect(await contrast()).toEqual([]);
+      await frames(page);
+      expect(await contrast(), "contrast when settled").toEqual([]);
       await expectClean(page, problems);
     });
   });

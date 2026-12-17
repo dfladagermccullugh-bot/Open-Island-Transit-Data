@@ -12,6 +12,26 @@
 export const INTERPOLATE_S = 120;
 export const HOLD_S = 300;
 
+// A playback time's whole second, rounded down. Results, labels, addresses
+// and the time handed between the two views are read at it.
+export const wholeSecond = t => Math.floor(Math.max(0, t));
+
+// One read of a day's file for both views. The last `keep` days are kept; a
+// read that gave nothing is not, so the next one asks again.
+const days = new Map();
+export function dayFile(day, load, keep = 3) {
+  let p = days.get(day);
+  days.delete(day);
+  if (!p) {
+    p = Promise.resolve().then(load);
+    const drop = () => { if (days.get(day) === p) days.delete(day); };
+    p.then(v => { if (v == null) drop(); }, drop);
+  }
+  days.set(day, p);
+  for (const d of days.keys()) { if (days.size <= keep) break; days.delete(d); }
+  return p;
+}
+
 // The index of the last time at or before `clock` in a sorted list, or -1.
 export function indexAt(times, clock) {
   let lo = 0, hi = times.length - 1, found = -1;

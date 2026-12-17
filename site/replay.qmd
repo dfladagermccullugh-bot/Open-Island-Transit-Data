@@ -26,13 +26,98 @@ drawn side by side. Times are Pacific.
 <div class="atlas-entry" id="atlas-entry">
   <button type="button" class="atlas-open" id="atlas-open" disabled>3D view</button>
   <a class="atlas-story-link" id="atlas-story" href="replay.html?story=2026-12-14-1155179">Trip story: one Route 1 bus on December 14, 2026</a>
-  <p class="note" id="atlas-help" role="status">The 3D view shows the same buses on a model of the islands. It loads about 3.5 MB when you open it.</p>
+  <p class="note" id="atlas-help" role="status">The 3D view shows the same buses on a model of the islands. It loads about 3.4 MB when you open it.</p>
 </div>
 <script>
 // The one switch for the 3D view (site/atlas/). Off: the block above is taken
 // out before the page is first drawn, and ?view=3d and ?story= are ignored.
 window.OITD_ATLAS = true;
 if (!window.OITD_ATLAS) document.getElementById("atlas-entry").remove();
+// The page's short starter of the 3D view. It is here, not in a cell of the
+// page, because a cell's code is written into the page three times over.
+// The page calls it once its data is there: {mapData, replayDays, noService,
+// handoff, longDate, h, gone} (gone: a promise that ends the page's cells).
+window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h, gone}) => {
+  const button = document.getElementById("atlas-open"), story = document.getElementById("atlas-story"), help = document.getElementById("atlas-help");
+  if (!button || !help) return null;
+  const usual = help.textContent, pick = () => document.getElementById("day-pick");
+  const wants = () => { const q = new URL(location.href).searchParams; return q.get("view") === "3d" || q.has("story"); };
+  // The page's side of the view (atlas/host.js) is loaded with the view. A
+  // retry asks under a new address. Each opening has a number: a later one,
+  // or Back while it loads, takes its place, and it then writes nothing.
+  let host = null, loading = null, tries = 0, run = 0, hand = null;
+  const load = () => loading ??= import(new URL(`atlas/host.js${tries ? `?retry=${tries}` : ""}`, document.baseURI).href)
+    .then(m => (host = m.makeHost({button, help, usual, mapData, days: replayDays, noService, handoff})))
+    .catch(e => { loading = null; tries += 1; throw e; });
+  const start = async (address, from = null) => {
+    if (host?.live()) return;
+    const my = ++run, byHand = from != null;
+    hand = from;
+    button.disabled = true;
+    handoff.pause();
+    if (address) history.pushState({atlas: true}, "", address);
+    try {
+      const made = await load();
+      if (my === run) await made.start({byHand});
+    } catch (e) {
+      if (my !== run) return;
+      // The address goes back to the page's own; the line says what is certain.
+      console.warn("the 3D view could not be opened:", e);
+      const url = new URL(location.href);
+      for (const k of ["view", "story", "t", "bus", "cam", "evidence", "etrip"]) url.searchParams.delete(k);
+      url.hash = pick()?.value ? `#${pick().value}` : "";
+      history.replaceState(null, "", url);
+      help.replaceChildren("The 3D view could not be loaded. Check your connection, then try again.",
+        ...(pick()?.value ? [" ", h("span", {"data-now": "day"}, `The 2D replay below shows ${longDate(pick().value)}.`)] : []));
+      button.disabled = false;
+      if (byHand) button.focus({preventScroll: true});
+    }
+    if (my === run) button.disabled = false;
+  };
+  const onButton = () => {
+    const url = new URL(location.href), clock = document.getElementById("replay-clock");
+    url.searchParams.set("view", "3d");
+    if (clock && !clock.disabled) url.searchParams.set("t", clock.value);
+    // The 3D view of the day this page shows, whatever day the address named.
+    if (pick()?.value) url.hash = `#${pick().value}`;
+    start(url, button);
+  };
+  const onStory = e => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    start(new URL(story.href), story);
+  };
+  // Back or Forward: an open view follows the address; an opening on its way
+  // is given up; then an address that asks for the view opens it.
+  const onPop = () => {
+    run += 1;
+    if (host?.navigate()) return;
+    if (wants()) return start(null);
+    button.disabled = false;
+    if (hand && document.activeElement === document.body) hand.focus({preventScroll: true});
+  };
+  button.addEventListener("click", onButton);
+  story?.addEventListener("click", onStory);
+  addEventListener("popstate", onPop);
+  button.disabled = false;
+  gone.then(() => {
+    button.removeEventListener("click", onButton);
+    story?.removeEventListener("click", onStory);
+    removeEventListener("popstate", onPop);
+    host?.stop();
+  });
+  const asked = decodeURIComponent(location.hash.slice(1));
+  // A real calendar date, written as 2026-12-14.
+  const real = d => { try { return /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(`${d}T12:00:00Z`).toISOString().slice(0, 10) === d; } catch (e) { return false; } };
+  if (wants()) start(null);
+  // An address that names a day the replay does not have: the page shows
+  // its newest day, and says so.
+  else if (real(asked) && replayDays.length && !replayDays.includes(asked) && pick()?.value) {
+    help.replaceChildren(`This address asks for the replay of ${longDate(asked)}. The replay ${asked < replayDays[0] ? `keeps ${replayDays.length === 1 ? "only the newest day" : `the last ${replayDays.length} days`} and no longer has that day` : "has no such day"}.`,
+      " ", h("span", {"data-now": "day"}, `The page shows ${longDate(pick().value)}.`));
+  }
+  return {isOpen: () => host?.isOpen() ?? false, controller: () => host?.controller() ?? null};
+};
 </script>
 ```
 
@@ -41,7 +126,7 @@ if (!window.OITD_ATLAS) document.getElementById("atlas-entry").remove();
 //| output: false
 import {json, routeMap, routeTitle, plotLabel, longDate, lateness, emptyNote, guard, h, BANDS, NO_BAND, bandIconHTML, bandIcon, plural} from "./lib.js"
 import {drawRouteMap} from "./map.js"
-import {decodeDay, sampleBus, lastTimed} from "./replay-clock.js"
+import {decodeDay, sampleBus, lastTimed, dayFile} from "./replay-clock.js"
 import {makeCharts} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -79,6 +164,12 @@ clockExact = s => {
   const hh = Math.floor(s / 3600) % 24, mm = Math.floor(s / 60) % 60, ss = Math.floor(s % 60);
   return `${(hh + 11) % 12 + 1}:${String(mm).padStart(2, "0")}${ss ? `:${String(ss).padStart(2, "0")}` : ""} ${hh < 12 ? "AM" : "PM"}`;
 }
+// The clock's hand-over to the 3D view and back (explained in atlas/host.js).
+handoff = ({seek: null, shown: null, own: false, pause() {}, ready() {},
+  touched(day = false) {
+    this.seek = null;
+    for (const n of document.querySelectorAll(day ? "#atlas-help [data-now]" : '#atlas-help [data-now=""]')) n.remove();
+  }})
 ```
 
 ::: {.slot-picker}
@@ -93,6 +184,7 @@ viewof day = {
   const box = h("div", {class: "picker route-picker"}, h("label", {for: "day-pick"}, "Day"), select);
   box.value = start;
   select.addEventListener("change", () => {
+    if (!handoff.own) handoff.touched(true);
     box.value = select.value;
     history.replaceState(history.state, "", `#${select.value}`);
     box.dispatchEvent(new Event("input", {bubbles: true}));
@@ -105,7 +197,7 @@ viewof day = {
 ```{ojs}
 //| echo: false
 //| output: false
-raw = day ? json(`data/views/replay/${day}.json`) : null
+raw = day ? dayFile(day, () => json(`data/views/replay/${day}.json`)) : null
 // The day, with its delta coding undone (replay-clock.js): each trip's timed
 // stops, and each bus's reports with absolute times and positions.
 decoded = decodeDay(raw)
@@ -141,16 +233,26 @@ viewof clock = {
   // A day with no bus positions (a holiday, or a day the feed was silent)
   // says so, with a button to the nearest day that has them, in place of a
   // slider stuck at midnight (DUE-58).
-  if (!raw) return Object.assign(h("span"), {value: null});
-  if (buses.length === 0) return Object.assign(noBuses(), {value: null});
+  const none = node => {
+    handoff.seek = null;
+    const mine = handoff.shown = {day, input: null};
+    handoff.pause = () => {};
+    handoff.ready();
+    invalidation.then(() => { if (handoff.shown === mine) handoff.shown = null; });
+    return Object.assign(node, {value: null});
+  };
+  if (!raw) return none(h("span"));
+  if (buses.length === 0) return none(noBuses());
   // Whole minutes at both ends. The clock's value is a whole second, so it can
   // stand at the exact second of a stop (the 3D view hands its time over to
   // the second). A drag, a tap, an arrow key and Play move it in steps of 20
   // seconds, to times ending in :00, :20 or :40. It starts at 8 AM, when
-  // most buses are out.
+  // most buses are out, or at the second the 3D view hands over (handoff.seek).
   const STEP = 20;
   const lo = Math.floor(span[0] / 60) * 60, hi = Math.ceil(span[1] / 60) * 60;
-  const first = lo <= 28800 && 28800 <= hi ? 28800 : lo;
+  const asked = handoff.seek?.day === day ? handoff.seek.t : null;
+  handoff.seek = null;
+  const first = asked != null ? Math.max(lo, Math.min(hi, Math.floor(asked))) : lo <= 28800 && 28800 <= hi ? 28800 : lo;
   const input = h("input", {type: "range", id: "replay-clock", min: lo, max: hi, step: 1, value: first, "aria-valuetext": clockExact(first)});
   const shown = h("output", {for: "replay-clock", class: "replay-time"}, clockExact(first));
   const play = h("button", {type: "button", class: "replay-play", "aria-pressed": "false"}, "Play");
@@ -170,7 +272,7 @@ viewof clock = {
   let timer = null;
   const stop = () => { clearInterval(timer); timer = null; play.textContent = "Play"; play.setAttribute("aria-pressed", "false"); };
   // Moving the slider by hand pauses Play (DUE-58), and lands on a 20-second step.
-  input.addEventListener("input", () => { if (timer) stop(); set(Math.round(+input.value / STEP) * STEP); });
+  input.addEventListener("input", () => { if (timer) stop(); set(Math.round(+input.value / STEP) * STEP); handoff.touched(); });
   // The keys move in steps too: an arrow goes to the next or the previous
   // 20-second step, Page Up and Page Down move 5 minutes. Home and End go to
   // the ends, as on any slider.
@@ -180,9 +282,10 @@ viewof clock = {
     e.preventDefault();
     if (timer) stop();
     set(way != null ? (way > 0 ? Math.floor(box.value / STEP) + 1 : Math.ceil(box.value / STEP) - 1) * STEP : box.value + page);
+    handoff.touched();
   });
-  // The 3D view puts the clock at an exact second when it hands the page back.
-  input.addEventListener("replay:seek", e => { if (timer) stop(); if (Number.isFinite(+e.detail)) set(Math.round(+e.detail)); });
+  // The 3D view puts the clock at a whole second, never rounded up.
+  input.addEventListener("replay:seek", e => { if (timer) stop(); if (Number.isFinite(+e.detail)) set(Math.floor(+e.detail)); });
   // Play moves in whole steps of the slider (20 seconds), a few times a
   // second: 20 s every third of a second at 1 minute a second, 40 s at 5
   // minutes, 100 s at 15 minutes. A tab out of sight does not move the clock.
@@ -195,6 +298,7 @@ viewof clock = {
     }, step.ms);
   };
   play.addEventListener("click", () => {
+    handoff.touched();
     if (timer) return stop();
     if (box.value >= hi) set(lo);
     play.textContent = "Pause";
@@ -203,7 +307,10 @@ viewof clock = {
   });
   speed.addEventListener("change", () => { if (timer) { clearInterval(timer); start(); } });
   if (lo === hi) { input.disabled = true; play.disabled = true; }
-  invalidation.then(stop);
+  const mine = handoff.shown = {day, input};
+  handoff.pause = () => { if (timer) stop(); };
+  handoff.ready();
+  invalidation.then(() => { stop(); if (handoff.shown === mine) { handoff.shown = null; handoff.pause = () => {}; } });
   return box;
 }
 ```
@@ -395,78 +502,7 @@ busList?.show?.(now, clock)
 // button, by the story link, or by an address with ?view=3d or ?story=<id>.
 // None of it loads before that. It reads the same days through the same
 // clock (replay-clock.js), and hands the page back at the same moment.
-atlas = {
-  if (!window.OITD_ATLAS) return null;
-  const button = document.getElementById("atlas-open"), story = document.getElementById("atlas-story"), help = document.getElementById("atlas-help");
-  if (!button || !help) return null;
-  const usual = help.textContent, pick = () => document.getElementById("day-pick");
-  const wants = () => { const q = new URL(location.href).searchParams; return q.get("view") === "3d" || q.has("story"); };
-  // The page's side of the view (atlas/host.js: its day, its clock, what the
-  // line under the button says afterwards) is loaded with the view, not
-  // before. A browser may remember a module that failed to load under its
-  // address, so a retry asks under a new one.
-  let host = null, starting = false, tries = 0;
-  const start = async (address, byHand = false) => {
-    if (starting || host?.isOpen()) return;
-    starting = true;
-    button.disabled = true;
-    if (address) history.pushState({atlas: true}, "", address);
-    try {
-      host ??= (await import(new URL(`atlas/host.js${tries ? `?retry=${tries}` : ""}`, document.baseURI).href))
-        .makeHost({button, help, usual, mapData, days: replayDays, noService});
-      await host.start({byHand});
-    } catch (e) {
-      // Not even that module arrived: the address goes back to the page's
-      // own, and the line says only what is certain.
-      tries += 1;
-      console.warn("the 3D view could not be opened:", e);
-      const url = new URL(location.href);
-      for (const k of ["view", "story", "t", "bus", "cam", "evidence", "etrip"]) url.searchParams.delete(k);
-      url.hash = pick()?.value ? `#${pick().value}` : "";
-      history.replaceState(null, "", url);
-      help.textContent = `The 3D view could not be loaded. Check your connection, then try again.${pick()?.value ? ` The 2D replay below shows ${longDate(pick().value)}.` : ""}`;
-      button.disabled = false;
-      if (byHand) button.focus({preventScroll: true});
-    }
-    starting = false;
-    button.disabled = false;
-  };
-  const onButton = () => {
-    const url = new URL(location.href), clock = document.getElementById("replay-clock");
-    url.searchParams.set("view", "3d");
-    if (clock && !clock.disabled) url.searchParams.set("t", clock.value);
-    // The 3D view of the day this page shows, whatever day the address named.
-    if (pick()?.value) url.hash = `#${pick().value}`;
-    start(url, true);
-  };
-  const onStory = e => {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    start(new URL(story.href), true);
-  };
-  // Back or Forward to an address that asks for the 3D view opens it again.
-  const onPop = () => { if (wants()) start(null); };
-  button.addEventListener("click", onButton);
-  story?.addEventListener("click", onStory);
-  addEventListener("popstate", onPop);
-  button.disabled = false;
-  invalidation.then(() => {
-    button.removeEventListener("click", onButton);
-    story?.removeEventListener("click", onStory);
-    removeEventListener("popstate", onPop);
-    host?.stop();
-  });
-  const asked = decodeURIComponent(location.hash.slice(1));
-  // A real calendar date, written as 2026-12-14.
-  const real = d => { try { return /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(`${d}T12:00:00Z`).toISOString().slice(0, 10) === d; } catch (e) { return false; } };
-  if (wants()) start(null);
-  // An address that names a day the replay does not have: the page shows
-  // its newest day, and says so.
-  else if (real(asked) && replayDays.length && !replayDays.includes(asked) && pick()?.value) {
-    help.textContent = `This address asks for the replay of ${longDate(asked)}. The replay ${asked < replayDays[0] ? `keeps ${replayDays.length === 1 ? "only the newest day" : `the last ${replayDays.length} days`} and no longer has that day` : "has no such day"}. The page shows ${longDate(pick().value)}.`;
-  }
-  return {isOpen: () => host?.isOpen() ?? false, controller: () => host?.controller() ?? null};
-}
+atlas = window.OITD_ATLAS ? window.OITD_ATLAS_START({mapData, replayDays, noService, handoff, longDate, h, gone: invalidation}) : null
 ```
 
 Bus positions come from the live feed every 20 seconds, with GPS glitches

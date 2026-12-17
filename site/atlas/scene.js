@@ -88,26 +88,32 @@ const LOOKS = {
   dark: {sky: "#0f2227", fog: [.07, .15, .17], shade: [.5, .58, .62], sun: 1.25, hemi: 1.05},
 };
 
-// createScene(T, canvas, geo, {dark, onLost}) -> the scene's handles.
+// createScene(T, canvas, geo, {dark, onLost, signal}) -> the scene's handles.
 //   T      the three.js names of site/vendor/three-<v>/three.js
 //   geo    {scene, texture, heights}: scene.json and the addresses of the
 //          two terrain images
 //   onLost called when the browser takes the drawing context away
-export async function createScene(T, canvas, geo, {dark = false, onLost = () => {}} = {}) {
+//   signal aborted when the opening is given up: the graphics context is
+//          given back at once, and no scene is built when the pictures arrive
+export async function createScene(T, canvas, geo, {dark = false, onLost = () => {}, signal = null} = {}) {
   const D = geo.scene;
   const renderer = new T.WebGLRenderer({canvas, antialias: true, alpha: false, powerPreference: "high-performance"});
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(35, 1, .12, 2800);
   scene.background = new T.Color(LOOKS.light.sky);
   scene.fog = new T.FogExp2("#d2dfde", .0035);
   const loader = new T.TextureLoader();
-  // Both pictures, or neither: when one cannot be loaded, the other and the
-  // graphics context are given back before the failure is reported.
+  let freed = false;
+  const free = () => { if (freed) return; freed = true; renderer.dispose(); renderer.forceContextLoss(); };
+  signal?.addEventListener("abort", free, {once: true});
+  // Both pictures, or neither: when one cannot be loaded, or the opening was
+  // given up meanwhile, the other and the graphics context are given back
+  // before that is reported.
   const got = await Promise.allSettled([loader.loadAsync(geo.texture), loader.loadAsync(geo.heights)]);
-  if (got.some(r => r.status === "rejected")) {
+  signal?.removeEventListener("abort", free);
+  if (signal?.aborted || got.some(r => r.status === "rejected")) {
     for (const r of got) r.value?.dispose();
-    renderer.dispose();
-    renderer.forceContextLoss();
-    throw new Error("the terrain pictures could not be loaded");
+    free();
+    throw new Error(signal?.aborted ? "the opening was given up" : "the terrain pictures could not be loaded");
   }
   const [tex, dem] = got.map(r => r.value);
   tex.anisotropy = 4;

@@ -51,6 +51,45 @@ function cdnFile(url) {
   return {file};
 }
 
+// Answer a page's requests to outside addresses, and collect its problems.
+// Every test page gets this (the `page` fixture below); a test that opens a
+// second tab calls it for that tab too, so no test reaches a real server.
+export async function guard(page, {baseURL, problems, asked = [], status = STATUS}) {
+  const origin = new URL(baseURL).origin;
+  await page.route(url => url.origin !== origin, async route => {
+    const url = new URL(route.request().url());
+    asked.push(url.href);
+    if (url.hostname === "cdn.jsdelivr.net") {
+      const found = cdnFile(url);
+      if (found.error) {
+        problems.push(found.error);
+        return route.abort();
+      }
+      return route.fulfill({
+        body: fs.readFileSync(found.file),
+        contentType: TYPES[path.extname(found.file)] ?? "application/octet-stream",
+        headers: {"access-control-allow-origin": "*"},
+      });
+    }
+    if (url.hostname === "basemaps.cartocdn.com" || url.hostname === "tile.openstreetmap.org") {
+      return route.fulfill({body: PIXEL, contentType: "image/png"});
+    }
+    if (url.hostname.endsWith(".supabase.co")) {
+      if (status === "down") return route.abort();
+      return route.fulfill({
+        json: status,
+        headers: {"access-control-allow-origin": "*", "access-control-allow-headers": "*"},
+      });
+    }
+    problems.push(`the page asked an unexpected server: ${url.href}`);
+    return route.abort();
+  });
+  page.on("console", msg => {
+    if (msg.type() === "error") problems.push(`console: ${msg.text().slice(0, 400)}`);
+  });
+  page.on("pageerror", err => problems.push(`page error: ${String(err).slice(0, 400)}`));
+}
+
 export const test = base.extend({
   // Problems the page ran into; each test ends by checking the list is empty.
   problems: async ({}, use) => {
@@ -63,39 +102,7 @@ export const test = base.extend({
   status: [STATUS, {option: true}],
 
   page: async ({page, baseURL, problems, asked, status}, use) => {
-    const origin = new URL(baseURL).origin;
-    await page.route(url => url.origin !== origin, async route => {
-      const url = new URL(route.request().url());
-      asked.push(url.href);
-      if (url.hostname === "cdn.jsdelivr.net") {
-        const found = cdnFile(url);
-        if (found.error) {
-          problems.push(found.error);
-          return route.abort();
-        }
-        return route.fulfill({
-          body: fs.readFileSync(found.file),
-          contentType: TYPES[path.extname(found.file)] ?? "application/octet-stream",
-          headers: {"access-control-allow-origin": "*"},
-        });
-      }
-      if (url.hostname === "basemaps.cartocdn.com" || url.hostname === "tile.openstreetmap.org") {
-        return route.fulfill({body: PIXEL, contentType: "image/png"});
-      }
-      if (url.hostname.endsWith(".supabase.co")) {
-        if (status === "down") return route.abort();
-        return route.fulfill({
-          json: status,
-          headers: {"access-control-allow-origin": "*", "access-control-allow-headers": "*"},
-        });
-      }
-      problems.push(`the page asked an unexpected server: ${url.href}`);
-      return route.abort();
-    });
-    page.on("console", msg => {
-      if (msg.type() === "error") problems.push(`console: ${msg.text().slice(0, 400)}`);
-    });
-    page.on("pageerror", err => problems.push(`page error: ${String(err).slice(0, 400)}`));
+    await guard(page, {baseURL, problems, asked, status});
     await use(page);
   },
 });

@@ -57,6 +57,11 @@ body.quarto-dark .atlas-root {
   border: 0; background: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600;
   transition: background .16s, box-shadow .16s, color .16s; margin: 0;
 }
+/* A control that is pressed or not (aria-pressed) swaps its text and its fill
+   together: light on dark, or dark on light. Fading one into the other would
+   pass through text that cannot be read, so these change at once. Only the
+   shadow of the focus ring eases. */
+.atlas-root button[aria-pressed] { transition: box-shadow .16s; }
 .atlas-root button:hover { background: var(--a-hover); }
 .atlas-root button:disabled { opacity: .45; cursor: default; }
 .atlas-root button svg, .atlas-root a svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; fill: none; flex: none; }
@@ -263,6 +268,7 @@ body.quarto-dark .atlas-transport .atlas-play { background: #c43717; }
 .atlas-result { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
 .atlas-loading { position: absolute; inset: 0; z-index: 8; background: var(--a-bg); display: grid; place-content: center; text-align: center; gap: 20px; padding: 20px; }
 .atlas-loading strong { font-size: 37px; letter-spacing: -1.8px; }
+.atlas-root .atlas-cancel { justify-self: center; min-height: 44px; padding: 10px 24px; border: 1px solid var(--a-border); border-radius: 22px; font-size: 14px; }
 
 /* --- a short window --- */
 @media (max-height: 780px) and (min-width: 761px) {
