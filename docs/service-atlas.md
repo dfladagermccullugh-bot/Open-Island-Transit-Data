@@ -1082,3 +1082,9 @@ merge or deploy.
   are the same as on `main`; a render of `main` was not made to compare.
   The reviewer asked for them to be tracked separately.
 
+### Approved
+
+Davin approved P2 commits A to D at `884de7e` on December 18, 2026, after
+Codex's review (handoff section 16), with "Try again", the stopped clock on
+the opening screen, the typography and the opening composition. E and F are
+not started in the repository.
