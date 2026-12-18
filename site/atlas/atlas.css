@@ -137,6 +137,8 @@ body.quarto-dark .atlas-stage { background: #0f2227; }
 .atlas-modes button { padding: 10px; font-size: 13px; border-radius: 6px; white-space: nowrap; }
 .atlas-modes select { width: auto; padding: 8px 4px; font-size: 13px; margin: 0 2px; background: none; border: 0; font-weight: 600; border-radius: 6px; }
 .atlas-note { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); max-width: min(560px, 80%); margin: 0; padding: 10px 14px; font-size: 14px; border-radius: 9px; }
+.atlas-root .atlas-note { display: flex; align-items: center; gap: 4px 14px; width: max-content; }
+.atlas-note .atlas-text-btn { margin-top: 0 !important; white-space: nowrap; flex: none; }
 
 /* --- panel --- */
 .atlas-panel { position: absolute; left: 24px; top: 24px; width: 326px; max-height: calc(100% - 46px); overflow: auto; scrollbar-width: thin; border-radius: 16px; padding: 19px 23px 17px; }
@@ -360,6 +362,7 @@ body.quarto-dark .atlas-transport .atlas-play { background: #c43717; }
   .atlas-modes select { min-height: 44px; }
   .atlas-ocean { font-size: 19px; }
   .atlas-note { bottom: auto; top: 116px; max-width: calc(100% - 20px); }
+  .atlas-note .atlas-text-btn { min-height: 44px; min-width: 44px; padding: 0 8px !important; }
   .atlas-dock { display: flex; flex-direction: column; padding: 6px 13px 8px; gap: 4px; }
   .atlas-timebox { flex-direction: row; justify-content: space-between; align-items: center; border: 0; padding: 0; }
   .atlas-timebox .atlas-micro, .atlas-key { display: none; }
@@ -386,9 +389,15 @@ body.quarto-dark .atlas-transport .atlas-play { background: #c43717; }
   .atlas-panel.atlas-folded .atlas-fold { grid-column: 4; grid-row: 1 / span 2; }
   .atlas-panel.atlas-folded .atlas-last { grid-column: 1 / 4; grid-row: 2; margin: 0; min-width: 0; }
 }
-@media (max-width: 359px) {
+/* The wordmark is shown whole or not at all. Beside "Menu", "About" and
+   "Street map" it needs about 450 pixels; under that the mark stands alone,
+   and the link keeps its full name for a screen reader ("Island Transit
+   Data, home"). */
+@media (max-width: 479px) {
   .atlas-brand > span { display: none; }
   .atlas-brand { min-width: 44px; justify-content: center; }
+}
+@media (max-width: 359px) {
   .atlas-clock { white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -500,6 +509,8 @@ body.quarto-dark .atlas-legend .atlas-key-route, body.quarto-dark .atlas-legend 
 [data-layout="rail-desk"] .atlas-slot-acts { flex-wrap: nowrap; }
 [data-layout="rail-desk"] > .atlas-foot { grid-column: 1 / -1; grid-row: 3; }
 [data-layout="rail-desk"] .atlas-modes { left: 20px; transform: none; }
+/* Beside the rail the foot of the map has the legend, the scale and the camera buttons: what the view says is under the row of controls along the top. */
+[data-layout="rail-desk"] .atlas-note { bottom: auto; top: 80px; max-width: min(520px, calc(100% - 180px)); }
 [data-layout="rail-desk"] .atlas-tools { top: 20px; right: 20px; }
 .atlas-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px 28px; flex-wrap: wrap; padding: 12px clamp(22px, 3.05vw, 44px) 14px; border-top: 1px solid var(--a-line); background: var(--a-bg); }
 .atlas-foot .atlas-fine { margin: 0; font-size: 14px; flex: 1 1 0; min-width: 0; }
@@ -533,7 +544,9 @@ body.quarto-dark .atlas-legend .atlas-key-route, body.quarto-dark .atlas-legend 
   .atlas-scale { left: 10px; bottom: 8px; }
   .atlas-island { font-size: 22px; }
 }
-.atlas-root[data-layout="rail-phone"] { display: block; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: 8px; }
+/* What is scrolled to (the story, the stop list) stops under the bar, which
+   by then is at the top of the screen: its first line is never under it. */
+.atlas-root[data-layout="rail-phone"] { display: block; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: calc(var(--a-bar-h, 120px) + 14px); }
 [data-layout="rail-phone"] > .atlas-header { height: var(--a-header); }
 [data-layout="rail-phone"] > .atlas-panel { position: static; width: auto; max-height: none; box-shadow: none; border-radius: 0; overflow: visible; padding: 14px 20px 12px; }
 [data-layout="rail-phone"] .atlas-panel h1 { font-size: 23px; letter-spacing: -.03em; margin: 8px 0 0; }
@@ -562,13 +575,17 @@ body.quarto-dark .atlas-legend .atlas-key-route, body.quarto-dark .atlas-legend 
 .atlas-bar { position: sticky; top: 0; bottom: 0; z-index: 6; background: var(--a-bg); border-top: 1px solid var(--a-line); border-bottom: 1px solid var(--a-line); padding: 4px 14px calc(8px + env(safe-area-inset-bottom, 0px)); }
 .atlas-bar .atlas-chart { margin-top: 2px; }
 .atlas-bar .atlas-chart > .atlas-row { display: none; }
-.atlas-bar .atlas-plot { height: 58px; }
+.atlas-bar .atlas-plot { height: 44px; }
+.atlas-bar .atlas-scrub { bottom: 20px; }
 .atlas-bar-row { display: flex; align-items: center; gap: 8px; }
 .atlas-bar .atlas-transport { gap: 2px; margin: 0; flex: none; }
 .atlas-bar .atlas-speed { display: none; }
-.atlas-root .atlas-peek { flex: 1; min-width: 0; min-height: 44px; justify-content: flex-start; gap: 8px; padding: 4px 2px 4px 8px; border-radius: 6px; font-size: 14px; text-align: left; border-left: 1px solid var(--a-line); border-radius: 0 6px 6px 0; }
+.atlas-root .atlas-peek { flex: 1; min-width: 0; min-height: 44px; justify-content: flex-start; gap: 8px; padding: 4px 2px 4px 10px; border-radius: 6px; font-size: 14px; text-align: left; border-left: 1px solid var(--a-line); border-radius: 0 6px 6px 0; }
 .atlas-slot-peek { flex: 1; min-width: 0; display: flex; }
-.atlas-peek-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+/* The chapter's number over its title. The title is whole: it takes a second line where one is too short. */
+.atlas-peek-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.atlas-peek-text .atlas-micro { letter-spacing: .6px; }
+.atlas-peek-title { font-weight: 700; line-height: 1.18; overflow-wrap: anywhere; }
 .atlas-strip { stroke: var(--a-border); stroke-width: 2; }
 .atlas-strip-stop { stroke: var(--a-bg); stroke-width: 1.5; }
 .atlas-strip-ok { fill: var(--a-ok); }
@@ -594,12 +611,37 @@ body.quarto-dark .atlas-legend .atlas-key-route, body.quarto-dark .atlas-legend 
 [data-layout="rail-phone"] .atlas-north { margin-right: auto; order: -1; }
 [data-layout="rail-phone"] .atlas-kinds, [data-layout="rail-phone"] .atlas-cams { display: none; }
 [data-layout="rail-phone"] .atlas-modes { position: static; transform: none; display: flex; flex-wrap: wrap; margin-top: 16px; box-shadow: none; border: 1px solid var(--a-line); }
-[data-layout="rail-phone"] .atlas-note { top: 62px; }
+/* What the view says, at the bar that stays in reach: over it while it is at the foot of the screen, under it at the top. */
+.atlas-root .atlas-bar > .atlas-note { left: 10px; right: 10px; top: calc(100% + 8px); bottom: auto; transform: none; width: auto; max-width: none; justify-content: space-between; gap: 6px 12px; padding: 6px 8px 6px 14px; z-index: 7; }
+.atlas-root .atlas-bar[data-note="above"] > .atlas-note { top: auto; bottom: calc(100% + 8px); }
+.atlas-note-text { min-width: 0; }
+/* The 3D model, asked for under the story: while it is on its way the row says so and has Cancel. */
+.atlas-root .atlas-model-wait { cursor: default; gap: 10px; padding: 0 0 0 14px; overflow: hidden; align-items: stretch;
+  background-image: linear-gradient(90deg, transparent, var(--a-on), transparent); background-size: 200% 100%; animation: atlas-busy 1.1s linear infinite; }
+.atlas-model-busy { flex: 1; min-width: 0; align-self: center; padding: 10px 0; font-weight: 600; }
+.atlas-root .atlas-model-stop { flex: none; min-width: 84px; min-height: 44px; padding: 0 16px; border-left: 1px solid var(--a-border); border-radius: 0; font-size: 14px; background: var(--a-bg); color: var(--a-green); }
+.atlas-root .atlas-model-stop:hover { background: var(--a-hover); }
+.atlas-root .atlas-model-error { color: var(--a-fire-text); font-weight: 600; margin-top: 8px; }
+/* The row of controls takes no touch from the map between them. */
+[data-layout="rail-phone"] .atlas-tools { pointer-events: none; }
+[data-layout="rail-phone"] .atlas-tools > * { pointer-events: auto; }
+[data-layout="rail-phone"] .atlas-tools .atlas-fit { display: inline-flex !important; }
+/* North is up, said beside the scale at the foot of the small map; both stand clear of the bar where it lies over the map. */
+[data-layout="rail-phone"] > .atlas-stage > .atlas-north { position: absolute; left: 10px; bottom: calc(6px + var(--a-cover, 0px)); width: auto; height: auto; display: block; background: none; box-shadow: none; border-radius: 0;
+  color: #ffffff; text-shadow: 0 1px 3px #0b1f25, 0 0 6px #0b1f25; pointer-events: none; }
+[data-layout="rail-phone"] .atlas-scale { left: 50px; bottom: calc(8px + var(--a-cover, 0px)); }
+/* A short screen: the controls stand at the two sides of the small map, and the route between them has the map's height. */
+[data-layout="rail-phone"][data-tools="side"] .atlas-tools { top: 6px; left: 6px; right: 6px; justify-content: space-between; }
+[data-layout="rail-phone"][data-tools="side"] .atlas-tray { flex-direction: column; }
 [data-layout="rail-phone"] > .atlas-legend { position: static; max-width: none; border-radius: 0; box-shadow: none; padding: 8px 20px; }
-/* A narrow phone: the clock's line has no room for "Estimated from GPS", which takes a line of its own. */
+/* A narrow phone: a smaller clock, so that "Estimated from GPS" keeps its place at the end of the clock's line and the map under it keeps a line's height more. */
 @media (max-width: 359px) {
-  [data-layout="rail-phone"] .atlas-clock { font-size: 40px; }
-  [data-layout="rail-phone"] .atlas-slot-now > .atlas-last-time { grid-column: 1 / -1; grid-row: auto; text-align: left; margin: 2px 0 0; }
+  [data-layout="rail-phone"] .atlas-clock { font-size: 34px; }
+  [data-layout="rail-phone"] .atlas-slot-now > .atlas-last-time { margin-bottom: 5px; }
+  [data-layout="rail-phone"] > .atlas-panel { padding: 12px 16px 10px; column-gap: 6px; }
 }
-@media (prefers-reduced-motion: reduce) { .atlas-kinds[aria-busy="true"] button[data-kind="3d"] { animation: none; background-image: none; outline: 2px dashed var(--a-border); } }
+@media (prefers-reduced-motion: reduce) {
+  .atlas-kinds[aria-busy="true"] button[data-kind="3d"] { animation: none; background-image: none; outline: 2px dashed var(--a-border); }
+  .atlas-root .atlas-model-wait { animation: none; background-image: none; }
+}
 @media (forced-colors: active) { .atlas-legend, .atlas-handle.moved::before, .atlas-island.atlas-plate { border: 1px solid CanvasText; } }

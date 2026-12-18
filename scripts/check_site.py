@@ -24,6 +24,7 @@ from html import unescape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import atlas_scripts
 import prerender
 
 # Headings of the Methods page that figures link to ("How we measured this").
@@ -512,6 +513,8 @@ def problems(site: Path) -> list[str]:
         + prerender_problems(site)
         + llms_problems(site)
         + docs_search_problems(site)
+        # The Replay view's scripts are served without their comment lines.
+        + atlas_scripts.problems(site)
     )
 
 

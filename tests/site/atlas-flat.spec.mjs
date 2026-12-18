@@ -485,7 +485,10 @@ test.describe("the flat map", () => {
     await page.route("**/atlas/scene.js*", route => { tries += 1; return fail ? route.abort() : route.continue(); });
     await openStory(page, `&t=${COUPEVILLE}`);
     await page.locator('.atlas-kinds [data-kind="3d"]').click();
-    await expect(page.locator(".atlas-note")).toHaveText("The 3D model could not be loaded. Check your connection, then try again.");
+    // The line now ends before its own "Try again" button (after the review of commits A to D): both are checked.
+    await expect(page.locator(".atlas-note .atlas-note-text")).toHaveText("The 3D model could not be loaded. Check your connection.");
+    await expect(page.locator(".atlas-note")).toHaveText("The 3D model could not be loaded. Check your connection. Try again");
+    await expect(page.locator(".atlas-note").getByRole("button", {name: "Try again"})).toBeVisible();
     expect(await state(page)).toMatchObject({kind: "flat", second: COUPEVILLE});
     fail = false;
     await page.locator('.atlas-kinds [data-kind="3d"]').click();
@@ -942,11 +945,16 @@ test.describe("the flat map", () => {
         expect(words.marginRight).toBeLessThanOrEqual(words.width);
         expect(words.placeTop).toBeGreaterThanOrEqual(words.clockBottom - 1);
         // The whole route shows in the part of the map that the bar does not cover: both ends and the bus.
+        // Neither end is under a control, wherever the controls stand: on a screen this short they stand
+        // at the two sides of the map (they were a row along its top before the review of commits A to D).
         const seen = await page.evaluate(() => { const r = document.querySelector(".atlas-root"), a = r.atlas, m = r.querySelector("canvas.atlas-flat").getBoundingClientRect(), bar = r.querySelector(".atlas-bar").getBoundingClientRect();
-          const s = a.stops(); return {top: m.top + 52, bottom: Math.min(m.bottom, bar.top), width: m.width, first: s[0].at, last: s.at(-1).at, mapTop: m.top}; });
+          const controls = [...r.querySelectorAll(".atlas-tools > *")].filter(n => n.getClientRects().length).map(n => { const q = n.getBoundingClientRect(); return [q.left - m.left, q.top, q.right - m.left, q.bottom]; });
+          const s = a.stops(); return {controls, bottom: Math.min(m.bottom, bar.top), width: m.width, first: s[0].at, last: s.at(-1).at, mapTop: m.top}; });
+        expect(seen.controls.length, `the map's controls at ${width}`).toBeGreaterThanOrEqual(2);
         for (const p of [seen.first, seen.last]) {
           expect(p[0]).toBeGreaterThan(8); expect(p[0]).toBeLessThan(seen.width - 8);
-          expect(p[1] + seen.mapTop, `a route end is under the controls at ${width}`).toBeGreaterThan(seen.top);
+          expect(p[1], `a route end is above the map at ${width}`).toBeGreaterThan(8);
+          for (const c of seen.controls) expect(p[0] > c[0] - 4 && p[0] < c[2] + 4 && p[1] + seen.mapTop > c[1] - 4 && p[1] + seen.mapTop < c[3] + 4, `a route end is under the controls at ${width}`).toBe(false);
           expect(p[1] + seen.mapTop, `a route end is under the bar at ${width}`).toBeLessThan(seen.bottom - 8);
         }
       }

@@ -75,7 +75,8 @@ export function report({failure = null, opened = false, day = null, t = null, re
 //   flat           the page's switch for the flat map (window.OITD_ATLAS_FLAT)
 export function makeHost({button, help, usual, mapData, days, noService, handoff, flat = true}) {
   const pick = () => document.getElementById("day-pick");
-  const hashDay = () => isoDay(decodeURIComponent(location.hash.slice(1)));
+  // A part after "#" that cannot be decoded ("#%") names no day.
+  const hashDay = () => { try { return isoDay(decodeURIComponent(location.hash.slice(1))); } catch (e) { return null; } };
   const picked = () => pick()?.value ?? null;
   // The clock on the page, as {day, t}; null while a day's file is on its way.
   const shownNow = () => {
@@ -98,14 +99,21 @@ export function makeHost({button, help, usual, mapData, days, noService, handoff
       waiters.add(check);
     });
   }
-  function setDay(d) {
+  // `quiet`: the page changes its day and writes nothing to the address. The
+  // open view asks so every time: it owns the address while it is open, and
+  // a day written by the page would land on whatever entry is current then
+  // (the story a reader is leaving for the fleet, or the entry that Back
+  // went to). The hand-over when the view has gone is not quiet: the page's
+  // address then names the day it shows.
+  function setDay(d, {quiet = false} = {}) {
     const select = pick();
     if (!select || ![...select.options].some(o => o.value === d)) return false;
     if (select.value === d) return true;
     select.value = d;
     // The view changes the day, not the reader: a time it asked for stays.
     handoff.own = true;
-    try { select.dispatchEvent(new Event("change", {bubbles: true})); } finally { handoff.own = false; }
+    handoff.quiet = quiet;
+    try { select.dispatchEvent(new Event("change", {bubbles: true})); } finally { handoff.own = false; handoff.quiet = false; }
     return true;
   }
   // The page takes over where the 3D view was: the same day and whole

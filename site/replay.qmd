@@ -111,7 +111,8 @@ window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h
     removeEventListener("popstate", onPop);
     host?.stop();
   });
-  const asked = decodeURIComponent(location.hash.slice(1));
+  // A part after "#" that cannot be decoded ("#%") names no day.
+  const asked = (() => { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; } })();
   // A real calendar date, written as 2026-12-14.
   const real = d => { try { return /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(`${d}T12:00:00Z`).toISOString().slice(0, 10) === d; } catch (e) { return false; } };
   if (wants()) start(null);
@@ -173,7 +174,7 @@ clockExact = s => {
   return `${(hh + 11) % 12 + 1}:${String(mm).padStart(2, "0")}${ss ? `:${String(ss).padStart(2, "0")}` : ""} ${hh < 12 ? "AM" : "PM"}`;
 }
 // The clock's hand-over to the 3D view and back (explained in atlas/host.js).
-handoff = ({seek: null, shown: null, own: false, pause() {}, ready() {},
+handoff = ({seek: null, shown: null, own: false, quiet: false, pause() {}, ready() {},
   touched(day = false) {
     this.seek = null;
     for (const n of document.querySelectorAll(day ? "#atlas-help [data-now]" : '#atlas-help [data-now=""]')) n.remove();
@@ -185,7 +186,7 @@ handoff = ({seek: null, shown: null, own: false, pause() {}, ready() {},
 //| echo: false
 viewof day = {
   if (replayDays.length === 0) return Object.assign(emptyNote("unavailable", "The list of days"), {value: null});
-  const wanted = decodeURIComponent(location.hash.slice(1));
+  const wanted = (() => { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; } })();
   const start = replayDays.includes(wanted) ? wanted : replayDays.at(-1);
   const select = h("select", {id: "day-pick"}, ...[...replayDays].reverse().map(d =>
     h("option", {value: d, selected: d === start ? "" : null}, noService.has(d) ? `${longDate(d)} (no service)` : longDate(d))));
@@ -194,7 +195,8 @@ viewof day = {
   select.addEventListener("change", () => {
     if (!handoff.own) handoff.touched(true);
     box.value = select.value;
-    history.replaceState(history.state, "", `#${select.value}`);
+    // Not while the view over this page is open: it owns the address then (atlas/host.js, setDay).
+    if (!handoff.quiet) history.replaceState(history.state, "", `#${select.value}`);
     box.dispatchEvent(new Event("input", {bubbles: true}));
   });
   return box;

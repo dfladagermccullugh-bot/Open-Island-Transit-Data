@@ -575,3 +575,154 @@ tests in `atlas-flat.spec.mjs` that hold each point:
   on change, at no more than twice the screen's own pixels.
 - Firefox. The test browser is Chromium.
 - The new tests on GitHub: the branch is not pushed.
+
+## P2, commits A to D: corrections after the independent review
+
+The independent review of commits A to D (handoff section 13, December 18,
+2026) accepted the flat story, the look, the relief pictures and the budget
+work, and found five faults (A1 to A5) and four things to tighten on a
+phone. This section says what each was, its cause, and what holds it now.
+The tests are in `tests/site/atlas-nav.spec.mjs`. Each one fails on the
+reviewed commit (`aade6a4`) by what a reader can see.
+
+### The address is read, never written, while it is being shown (A1, A2)
+
+**What a reader saw.** After Back and then Forward, the view showed Arnold
+Road while the address still named Coupeville and its evidence. A reload
+went to Coupeville, 16 minutes 56 seconds away. A story opened over
+`#2026-11-20` came back from the fleet with `#2026-12-14`.
+
+**Cause.** Showing what an entry asks for is several steps, and some of them
+wait (the 3D model, a story, a day's file). Parts of the view wrote "what is
+on screen now" to the address in the middle of those steps. The browser had
+already moved to the new entry, so the old state was written into it. The
+day after `#` had a second cause: the 2D page writes its day to the address
+when its day changes, and the view changes the page's day for the fleet,
+before the fleet's own step exists.
+
+**Rule now.** `restore()` reads and never writes. From its start to its end
+no part of the view writes to the address (`reading` in `saveAddress`), and
+the page changes its day without a write (`ctx.setDay(day, {quiet: true})`;
+`handoff.quiet` in `site/replay.qmd`). Each reading has a number (`asked`):
+a later one, or a choice of the reader that shows something else, takes its
+place. One thing is written afterwards: a way to draw that the reader chose
+while the address was being shown (Cancel on the 3D model's loading line).
+
+**The day under a story.** The part after `#` names the 2D page's day. A
+story keeps what its entry has. A new step to the story from the fleet
+names the day that the page then shows. Back or Forward to a story puts the
+page under it on that entry's day (or on the page's newest day when the
+replay does not hold it), as a fresh opening of the address does. "Street
+map" names the day that the page will show.
+
+Also found here: a part after `#` that cannot be decoded (`#%`) threw an
+error in `atlas.js`, `host.js` and twice in `site/replay.qmd`. It now names
+no day. The same pattern is in `compare.qmd`, `predictions.qmd` and
+`stops.qmd`, which this work does not change.
+
+### One way to draw on its way at a time (A3)
+
+**What a reader saw.** The 3D model was asked for and was slow. The reader
+went Back to the flat story. When the model arrived, it replaced the flat
+story and rewrote its address. The "Flat" button did not stop it either.
+
+**Cause.** A change of the way to draw was only given up by another change
+to a *different* way. A request for the way already on screen returned at
+once and left the old request alive.
+
+**Rule now.** `setKind()` gives up the change that is on its way every time
+it is called, also for the way to draw now on screen, and so does every
+reading of an address (`dropSwap`). The change has its own abort signal:
+its hidden canvas goes at once, the terrain is not asked for when nobody
+waits for it, and whatever arrives later is freed where it arrives.
+Whoever asked does not wait for a download that nobody wants.
+
+### Two fingers on a phone's flat map (A4)
+
+**What a reader saw.** Two fingers that moved together did not move the
+map. Only the distance between them did anything.
+
+**Rule now.** Two contacts are one gesture, read from where it began and
+not from the step before, so nothing adds up to a drift. The midpoint moves
+the map: the place under it stays under it. The distance zooms about that
+place once it has changed by more than 12 pixels. Two fingers on the map
+never scroll the page; one finger still does. In the 3D model the midpoint
+slides the model and the distance zooms.
+
+A gesture with two fingers is never the only way. The zoom buttons are
+there. "Show the whole route" is now on a phone too. After a zoom, a tap on
+the map brings that place to the middle. The first time one finger tries
+to drag the map sideways, a line says: "Use two fingers to move the map..."
+
+### Loading, Cancel, a failure and "Try again" are where the reader is (A5)
+
+**What a reader saw.** On a phone the 3D model is asked for under the story.
+"Loading" and Cancel were on the map, 300 to 450 pixels above the screen. A
+failed download said so there too, out of sight.
+
+**Rule now.** On a phone's story the view's line (`.atlas-note`,
+`role="status"`) is at the bar that stays in reach: over the bar while it
+is at the foot of the screen, under it once it is at the top
+(`placeNote`). Nothing on the page moves to make room, and nothing scrolls.
+The button that asked says the same in its own place: a row "Loading the 3D
+model…" with Cancel, at the height of the button it stands in for. After a
+failure the line has "Try again", and the button reads "Try the 3D model
+again" with the reason under it. Cancel gives the focus back to the button
+without a scroll. Every target is at least 44 pixels.
+
+At a desk the same line was under the legend and over the camera buttons.
+Beside the rail it is now under the row of controls along the top.
+
+### The small frame
+
+| What | Before | Now |
+|---|---|---|
+| The brand at 390 pixels | "Island Tra…" | The mark alone under 480 pixels; the link is still named "Island Transit Data, home" |
+| The chapter in the bar | "Just inside the…" | "Chapter 03 / 06" over the whole title, on two lines where one is too short |
+| A count badge | Could lie over the stop the clock is at | Never: it stands over the other stops of its group, clear of that stop's ring |
+| The name of the stop the clock is at | Shown only for a stop with a target of its own | Shown first, also for a stop in a group |
+| A short screen (640 pixels high or less) | A row of controls over the route: at 320 by 568 the route was 45 pixels high | The controls stand at the two sides of the map; the route is about 150 pixels high |
+| The slider's two times | Under the line | At the two ends of the line, as in the Figma phone frame; the bar is 14 pixels lower |
+| North | A round mark in the row of controls | "N ↑" beside the scale at the foot of the map |
+| What the bar's chapter button and "All 10 stops" scroll to | Could start behind the bar | Starts under it (`scroll-padding-top` is the bar's height) |
+| The scale on a short screen | Under the bar | Clear of it (`--a-cover`) |
+
+### The view's files are served without their comments
+
+The corrections added about 3 KB of code and 3 KB of comment to `atlas.js`
+(gzip). The flat story's first opening has 60 KB for script and had 57.
+About a third of the view's code is comment, so the built site now serves
+`site/atlas/*.js` without comment-only lines and `atlas.css` without
+comments (`scripts/atlas_scripts.py`, run after every render by
+`scripts/test_site.sh` and `.github/workflows/pages.yml`). Every other line
+is byte for byte the repository's. `scripts/check_site.py` fails a site
+whose files are not exactly that, and `tests/test_atlas_scripts.py` holds
+the rule. All browser tests run on the files as served.
+
+| First opening | Desk | Phone | Limit |
+|---|---|---|---|
+| Flat story, JavaScript | 45 KB | 45 KB | 60 KB |
+| Flat story, styles | 10 KB | 10 KB | 14 KB |
+| Flat story, all | 462 KB | 310 KB (332 KB with the italic typeface) | 500 KB, 350 KB |
+| 3D model, JavaScript | 182 KB | 182 KB | 200 KB |
+
+### Changed tests of earlier commits
+
+Three expectations in `atlas-flat.spec.mjs` changed, each because the thing
+it measured changed on purpose:
+
+- "the 3D model cannot be loaded": the line now ends before its own "Try
+  again" button. The test checks the sentence, the whole line and the
+  button.
+- "small phones": a route end must not be under a control. The test
+  measured a row 52 pixels high along the top. It now reads the controls'
+  own boxes, wherever they stand.
+- Nothing else. `atlas.spec.mjs` (the approved P1 tests) is unchanged.
+
+### Not verified after the corrections
+
+- A physical phone, Safari, a real graphics card, and GitHub's runners.
+  The touch tests send real touch events through Chromium's own input
+  path, at an iPhone 13's screen size.
+- How two fingers feel on a real screen, and whether iOS Safari lets a
+  page keep a two-finger move for itself in every case.

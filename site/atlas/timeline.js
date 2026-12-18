@@ -124,8 +124,10 @@ export function drawStoryChart(host, model, {width, height = 101, narrow = false
 // The story's time as one line, for a phone: a tick for each timed stop, in
 // the shape of its result (circle on time, triangle early, square late),
 // and the first and last time at the ends. The slider lies across it.
-export function drawStoryStrip(host, model, {width, height = 58} = {}) {
-  const left = 16, right = width - 16, y0 = 22;
+export function drawStoryStrip(host, model, {width, height = 44} = {}) {
+  // The trip's first and last time stand at the two ends of the line itself,
+  // as in the reference design's phone frame ("8:35 ---- 9:53").
+  const left = 52, right = width - 52, y0 = 22;
   const {start, end} = model;
   const x = t => left + (right - left) * (t - start) / ((end - start) || 1);
   const svg = el("svg", {viewBox: `0 0 ${width} ${height}`, height, role: "img",
@@ -138,7 +140,7 @@ export function drawStoryStrip(host, model, {width, height = 58} = {}) {
       : el("circle", {cx, cy: y0, r: 4, class: cls, "data-stop": p.stop_id});
     svg.appendChild(mark).append(el("title", {}, `${p.name}: ${p.measure === "arrival" ? "arrived" : "left"} ${clock(p.t, true)}`));
   }
-  svg.append(el("text", {x: left - 2, y: height - 6, class: "atlas-tick"}, clock(start)), el("text", {x: right + 2, y: height - 6, "text-anchor": "end", class: "atlas-tick"}, clock(end)));
+  svg.append(el("text", {x: 0, y: y0 + 5, class: "atlas-tick"}, clock(start)), el("text", {x: width, y: y0 + 5, "text-anchor": "end", class: "atlas-tick"}, clock(end)));
   host.replaceChildren(svg);
   return {left, width: right - left, y: () => y0, min: start, max: end};
 }

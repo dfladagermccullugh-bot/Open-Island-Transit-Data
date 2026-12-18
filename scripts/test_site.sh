@@ -65,7 +65,10 @@ if [ "$what" != "smoke" ] && [ "$what" != "tests" ]; then
   cp -r tests/site/fixture/data site/data
   python scripts/site_reports.py site
   quarto render site
-  # As the Pages job does: the index of the docs search (scripts/docs_search.py).
+  # As the Pages job does: the Replay view's scripts without their comment
+  # lines (scripts/atlas_scripts.py), then the index of the docs search
+  # (scripts/docs_search.py).
+  python scripts/atlas_scripts.py site/_site
   python scripts/docs_search.py site/_site
   # As the Pages job does: the query engine's worker and WebAssembly file,
   # too large for git, copied from the pinned package (tests/site/copy-duckdb.mjs).
