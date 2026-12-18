@@ -550,6 +550,10 @@ export async function openAtlas(ctx) {
   // at the foot of the screen, under it once it is at the top. Nothing on
   // the page moves to make room for it, and nothing scrolls.
   function placeNote() {
+    // At a desk the 3D model has the caveat at the foot of the map, where the
+    // line also stands: the line stands over the caveat, so that nothing lies
+    // over the line or its button (atlas.css, --a-caveat).
+    if (placed === "float") root.style.setProperty("--a-caveat", `${caveat.hidden ? 0 : caveat.offsetHeight + 10}px`);
     if (placed !== "rail-phone" || note.hidden) return;
     bar.dataset.note = bar.getBoundingClientRect().top >= note.offsetHeight + 12 ? "above" : "below";
   }
@@ -1873,6 +1877,10 @@ export async function openAtlas(ctx) {
   async function setKind(kind, {why = null, read = false, push = false} = {}) {
     if (!world || closed || !flatOn) return false;
     if (kind === "summary" && !summaryOn) return false;
+    // The opening screen has no clock controls, so the clock stops here, at
+    // the second it shows when the reader asks: before the step being left
+    // keeps its moment and before the other way to draw is asked for.
+    if (kind === "summary" && S.playing) toggle(false);
     dropSwap();
     // A choice the reader made while an address was being shown is written when that has ended.
     if (!read && reading) byHand = true;
@@ -1902,9 +1910,15 @@ export async function openAtlas(ctx) {
       if (closed || swap !== mine) return false;
       swap = null;
       if (why === "lost") { modelStatus(null); close({failure: "lost"}); return false; }
-      console.warn(`the ${kind === "3d" ? "3D model" : "flat map"} could not be loaded:`, e);
+      console.warn(`the ${kind === "3d" ? "3D model" : kind === "summary" ? "trip summary" : "flat map"} could not be loaded:`, e);
       if (kind === "3d") modelStatus("failed");
-      else { modelStatus(null); say("The flat map could not be loaded. Check your connection, then try again."); }
+      else if (kind === "summary") {
+        // The expanded view stays, stopped at the second it showed. Try again asks for the short screen once more, as the same kind of step.
+        modelStatus(null);
+        const again = h("button", {type: "button", class: "atlas-text-btn", "data-key": "summary-retry"}, "Try again");
+        again.addEventListener("click", () => setKind("summary", {push}));
+        say("The trip summary couldn't load.", {action: again});
+      } else { modelStatus(null); say("The flat map could not be loaded. Check your connection, then try again."); }
       return false;
     }
     if (closed || swap !== mine) return false;
@@ -1920,6 +1934,10 @@ export async function openAtlas(ctx) {
     wireCanvas(canvas);
     S.flat = kind !== "3d";
     S.summary = kind === "summary";
+    // A Play pressed in the expanded view while the short screen was on its
+    // way stops here: the short screen never shows a clock that runs, and the
+    // address written below has the second it shows.
+    if (S.summary && S.playing) toggle(false);
     world.setNetwork(Object.values(routePaths).flat());
     S.ride = S.towers = false;
     place();
@@ -1927,6 +1945,7 @@ export async function openAtlas(ctx) {
     root.scrollTop = 0;
     panel.classList.toggle("atlas-folded", mobile() && placed === "float");
     caveat.hidden = !(S.mode === "story" && S.story) || placed !== "float";
+    placeNote();
     syncWorld();
     makeHandles();
     drawLegend();
@@ -2135,6 +2154,7 @@ export async function openAtlas(ctx) {
     if (modelLoad === "loading") modelStatus("loading"); else { modelLoad = null; say(""); }
     stage.removeAttribute("aria-busy");
     caveat.hidden = !(S.mode === "story" && S.story) || placed !== "float";
+    placeNote();
     syncWorld();
     makeHandles();
     drawLegend();
@@ -2539,6 +2559,7 @@ export async function openAtlas(ctx) {
     });
     sizes.observe(panel);
     sizes.observe(bar);
+    sizes.observe(caveat);
     // The whole flat map stays whole when its box changes (a rail that
     // gets another width, a typeface that arrives).
     let stageBox = "";

@@ -68,6 +68,12 @@ ignore_missing_imports = true
 module = ["duckdb"]
 ignore_missing_imports = true
 
+# The font tools that only scripts/make_atlas_font.py uses, installed by hand
+# from scripts/font-requirements.txt (not a dependency of the pipeline or of CI).
+[[tool.mypy.overrides]]
+module = ["fontTools", "fontTools.*", "brotli"]
+ignore_missing_imports = true
+
 # The modules everything else stands on are fully typed: every function says
 # what it takes and returns.
 [[tool.mypy.overrides]]

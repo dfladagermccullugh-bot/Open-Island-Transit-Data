@@ -274,6 +274,32 @@ test.describe("a trip story's opening screen", () => {
     await expectClean(page, problems);
   });
 
+  test("the title and the clock are set at their own optical size, as the frames set them; all other text of the view stays at size 14", async ({page, problems}, testInfo) => {
+    await design(page, testInfo);
+    await openSummary(page, `&t=${COUPEVILLE}`);
+    const phone = isPhone(testInfo);
+    const type = await root(page).evaluate(r => {
+      const of = sel => { const n = r.querySelector(sel), cs = getComputedStyle(n), g = document.createRange(); g.selectNodeContents(n);
+        return {width: g.getBoundingClientRect().width, size: parseFloat(cs.fontSize), optical: cs.fontOpticalSizing, settings: cs.fontVariationSettings, family: cs.fontFamily}; };
+      return {title: of(".atlas-sum h1"), clock: of(".atlas-sum-clock"), place: of(".atlas-sum-place"), nav: of(".atlas-nav a"), root: of(".atlas-sum-meta") };
+    });
+    // One variable DM Sans file, and no static one.
+    const fonts = await page.evaluate(() => [...document.fonts].filter(f => f.family === "Atlas Sans").map(f => [f.weight, f.status]));
+    expect(fonts).toEqual([["400 700", "loaded"]]);
+    for (const k of ["title", "clock"]) expect(type[k], k).toMatchObject({optical: "auto", settings: "normal"});
+    for (const k of ["place", "nav", "root"]) expect(type[k], k).toMatchObject({optical: "none", settings: '"opsz" 14'});
+    // At the design's own font sizes (no squeezing, no smaller size), the
+    // widths of the frames. At a desk, the text boxes of Figma 4:5 (title
+    // 358, clock 208). On a phone, the boxes whose ink is as wide as the ink
+    // of Figma 4:19, measured (title 259 px of ink, clock 166). The four
+    // static files gave 399 and 224 at a desk, 267 and 186 on a phone.
+    expect(type.title.size).toBe(phone ? 27 : 42);
+    expect(type.clock.size).toBe(phone ? 53 : 64);
+    near(type.title.width, phone ? 261 : 358, "the title's width", 4);
+    near(type.clock.width, phone ? 168 : 208, "the clock's width", phone ? 4 : 6);
+    await expectClean(page, problems);
+  });
+
   // --- one record ---------------------------------------------------------------------------------
 
   test("at each of the ten timed stops the screen says what the record says, and the chart, the map and the clock agree", async ({page, problems}, testInfo) => {
@@ -743,4 +769,201 @@ test.describe("a trip story's opening screen", () => {
     expect((await shown(page)).second).toBe(COUPEVILLE);
     await expectClean(page, problems);
   });
+});
+
+// The opening screen has no clock controls. A story that is playing in the
+// expanded view stops when the reader goes back to the short screen, at the
+// second it showed when they asked, and the screen, the clock, the stop and
+// the address agree on that second from then on (handoff Section 15).
+test.describe("Play, then the short screen", () => {
+  test.describe.configure({timeout: 150_000});
+
+  const play = page => root(page).locator(".atlas-play");
+  // Nothing lies over the middle of the element or of its button: what is said there can be read and pressed.
+  const uncovered = loc => loc.evaluate(n => [n, n.querySelector("button")].filter(Boolean).every(x => {
+    const r = x.getBoundingClientRect();
+    return x.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+  }));
+  // What the clock says and whether it runs, read twice a little apart: a clock that runs moves in between.
+  async function still(page, what) {
+    const a = await state(page);
+    await page.waitForTimeout(1200);
+    const b = await state(page);
+    expect(a.playing, `${what}: the clock is stopped`).toBe(false);
+    expect(b.second, `${what}: the clock stays at its second`).toBe(a.second);
+    return b.second;
+  }
+  // Start the clock the way a reader would: by mouse, by keys or by a finger.
+  async function start(page, how) {
+    if (how === "touch") await play(page).tap();
+    else if (how === "keys") { await play(page).focus(); await page.keyboard.press("Enter"); }
+    else await play(page).click();
+    await expect.poll(async () => (await state(page)).playing).toBe(true);
+    // Let it run long enough to leave the second it started at.
+    const from = (await state(page)).second;
+    await expect.poll(async () => (await state(page)).second).toBeGreaterThan(from + 20);
+  }
+  // Press "← Summary" the same way. Returns the second the clock stopped at, read right after the press.
+  async function toSummary(page, how) {
+    const back = key(page, "to-summary");
+    await back.scrollIntoViewIfNeeded();
+    if (how === "touch") await back.tap();
+    else if (how === "keys") {
+      await back.focus();
+      // The focus shows on the button before it is pressed.
+      const ring = await back.evaluate(n => { const cs = getComputedStyle(n); return n.matches(":focus-visible") && (cs.outlineStyle !== "none" || cs.boxShadow !== "none"); });
+      expect(ring, "the focus shows on ← Summary").toBe(true);
+      await page.keyboard.press("Enter");
+    } else await back.click();
+    const s = await state(page);
+    expect(s.playing, "the press stops the clock at once").toBe(false);
+    return s.second;
+  }
+  // The short screen at second t, and nothing that runs.
+  async function atSummary(page, t, what) {
+    await kind(page, "summary");
+    await settled(page);
+    expect(await shown(page), what).toMatchObject({kind: "summary", second: t, address: `?story=${STORY}&t=${t}`, clock: `${hm(t)} ${t >= 43200 ? "pm" : "am"}`, canvases: 1});
+    expect(await still(page, what)).toBe(t);
+    await expect(play(page)).toBeHidden();
+  }
+
+  for (const mode of ["flat", "3d"]) {
+    test(`from the expanded ${mode === "3d" ? "3D model" : "flat map"}: the clock stops at the second of the press, and Back, Forward, a reload and a clean tab keep it`, async ({page, context, baseURL, problems}, testInfo) => {
+      const how = isPhone(testInfo) ? "touch" : isDark(testInfo) ? "keys" : "mouse";
+      await design(page, testInfo);
+      await page.goto(`replay.html?story=${STORY}&view=${mode}&t=${COUPEVILLE}`);
+      await ready(page);
+      await kind(page, mode);
+      await start(page, how);
+      const t = await toSummary(page, how);
+      expect(t, "it played").toBeGreaterThan(COUPEVILLE);
+      await atSummary(page, t, "the short screen");
+      await expect(root(page).locator("h1")).toBeFocused();
+      await sameInCleanTab(page, context, baseURL, problems, "the short screen after Play");
+      // Back: the expanded view at the same second, stopped. Its entry was given that second when it was left.
+      await page.goBack();
+      await kind(page, mode);
+      await settled(page);
+      expect(await shown(page)).toMatchObject({kind: mode, second: t});
+      expect((await shown(page)).address).toContain(`view=${mode}&t=${t}&`);
+      expect(await still(page, "Back to the expanded view")).toBe(t);
+      await expect(play(page)).toHaveAttribute("aria-label", "Play");
+      await page.goForward();
+      await atSummary(page, t, "Forward to the short screen");
+      await page.reload();
+      await ready(page);
+      await atSummary(page, t, "a reload");
+      // Back and Forward quickly, three times each way, ending on each kind.
+      for (let i = 0; i < 3; i++) { await page.goBack({waitUntil: "commit"}); await page.goForward({waitUntil: "commit"}); }
+      await atSummary(page, t, "after quick Back and Forward, ending on the short screen");
+      for (let i = 0; i < 3; i++) { await page.goBack({waitUntil: "commit"}); await page.goForward({waitUntil: "commit"}); }
+      await page.goBack();
+      await kind(page, mode);
+      await settled(page);
+      expect((await shown(page)).second).toBe(t);
+      expect(await still(page, "after quick Back and Forward, ending on the expanded view")).toBe(t);
+      if (mode === "3d") expect(problems.filter(p => !/three\.js|Failed to load resource|ERR_|WebGL|GPU stall/i.test(p))).toEqual([]);
+      else await expectClean(page, problems);
+    });
+  }
+
+  test("a press just before a stop: the screen, the stop and the address are those of the second the clock stopped at", async ({page, context, baseURL, problems}, testInfo) => {
+    await design(page, testInfo);
+    // Two seconds before the bus is timed at Arnold Road, played and collapsed in successive frames.
+    await page.goto(`replay.html?story=${STORY}&view=flat&t=${ARNOLD - 2}`);
+    await ready(page);
+    await kind(page, "flat");
+    const t = await page.evaluate(() => new Promise(done => {
+      const r = document.querySelector(".atlas-root");
+      r.querySelector(".atlas-play").click();
+      requestAnimationFrame(() => requestAnimationFrame(() => { r.querySelector('[data-key="to-summary"]').click(); done(r.atlas.state().second); }));
+    }));
+    await atSummary(page, t, "the short screen");
+    // The place it names is the one a fresh opening of its own address names.
+    await sameInCleanTab(page, context, baseURL, problems, "the short screen at a stop");
+    const place = (await shown(page)).place;
+    const passed = t >= ARNOLD;
+    expect(place.startsWith(short(at("178197"))), `at ${t} (Arnold Road at ${ARNOLD}) the place is ${place}`).toBe(passed);
+    await expectClean(page, problems);
+  });
+
+  test("the short screen is slow to come: the clock stays stopped while it loads, and a Play pressed meanwhile stops when it opens", async ({page, problems}, testInfo) => {
+    await design(page, testInfo);
+    let release;
+    const held = new Promise(r => { release = r; });
+    await page.route("**/front-1260.webp*", async r => { await held; await r.continue(); });
+    await page.goto(`replay.html?story=${STORY}&view=flat&t=${COUPEVILLE}`);
+    await ready(page);
+    await start(page, isPhone(testInfo) ? "touch" : "mouse");
+    const t = await toSummary(page, isPhone(testInfo) ? "touch" : "mouse");
+    // Still the expanded view, its picture on its way: the clock does not run.
+    expect(await still(page, "while the short screen loads")).toBe(t);
+    expect((await shown(page)).kind).toBe("flat");
+    // The reader presses Play in the view that is still there; then the short screen arrives.
+    await start(page, isPhone(testInfo) ? "touch" : "mouse");
+    release();
+    await kind(page, "summary");
+    await settled(page);
+    const s = await state(page);
+    expect(s.playing, "the short screen opens with the clock stopped").toBe(false);
+    await atSummary(page, s.second, "the short screen after a Play during its load");
+    await page.goBack();
+    await kind(page, "flat");
+    await settled(page);
+    expect(await still(page, "Back")).toBe((await state(page)).second);
+    await expectClean(page, problems);
+  });
+
+  test("at a desk in the 3D model, a line at the foot of the map stands over the caveat: a failed flat map says so where it can be read", async ({page, problems}, testInfo) => {
+    test.skip(isPhone(testInfo), "the caveat is on the map at a desk only");
+    await design(page, testInfo);
+    await page.route(/relief-(1920|1280)\.webp/, r => r.abort());
+    await page.goto(`replay.html?story=${STORY}&view=3d&t=${COUPEVILLE}`);
+    await ready(page);
+    await kind(page, "3d");
+    await expect(root(page).locator(".atlas-caveat")).toBeVisible();
+    await root(page).getByRole("button", {name: "Flat map"}).click();
+    const note = root(page).locator(".atlas-note");
+    await expect(note).toHaveText("The flat map could not be loaded. Check your connection, then try again.");
+    expect(await uncovered(note), "nothing lies over the line").toBe(true);
+    expect(await uncovered(root(page).locator(".atlas-caveat")), "the caveat is still there to read").toBe(true);
+    expect((await state(page)).kind).toBe("3d");
+    expect(problems.filter(p => !/relief-|three\.js|Failed to load resource|ERR_|could not be loaded|WebGL|GPU stall/i.test(p))).toEqual([]);
+  });
+
+  for (const mode of ["flat", "3d"]) {
+    test(`from the expanded ${mode === "3d" ? "3D model" : "flat map"}, the short screen cannot be loaded: it says so, the clock stays stopped, and Try again opens it at that second`, async ({page, problems}, testInfo) => {
+      await design(page, testInfo);
+      let fail = true;
+      await page.route("**/front-1260.webp*", r => (fail ? r.abort() : r.continue()));
+      await page.goto(`replay.html?story=${STORY}&view=${mode}&t=${COUPEVILLE}`);
+      await ready(page);
+      await kind(page, mode);
+      const how = isPhone(testInfo) ? "touch" : "mouse";
+      await start(page, how);
+      const t = await toSummary(page, how);
+      const note = root(page).locator(".atlas-note");
+      await expect(note).toContainText("The trip summary couldn't load.");
+      await expect(note).not.toContainText("flat map");
+      await expect(note).toBeInViewport({ratio: 1});
+      expect(await uncovered(note), "nothing lies over the line").toBe(true);
+      const again = note.getByRole("button", {name: "Try again"});
+      await expect(again).toBeVisible();
+      await settled(page);
+      // The expanded view stays, stopped at the second of the press, and its address says so.
+      expect(await shown(page)).toMatchObject({kind: mode, second: t, canvases: 1});
+      expect((await shown(page)).address).toContain(`view=${mode}&t=${t}&`);
+      expect(await still(page, "after the failure")).toBe(t);
+      fail = false;
+      if (how === "touch") await again.tap(); else await again.click();
+      await atSummary(page, t, "Try again");
+      await expect(note).toBeHidden();
+      await page.goBack();
+      await kind(page, mode);
+      await settled(page);
+      expect((await state(page)).second).toBe(t);
+      expect(problems.filter(p => !/front-|three\.js|Failed to load resource|ERR_|could not be loaded|couldn't load|WebGL|GPU stall/i.test(p))).toEqual([]);
+    });
+  }
 });

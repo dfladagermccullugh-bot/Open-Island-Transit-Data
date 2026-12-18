@@ -48,6 +48,8 @@ body.quarto-dark .atlas-root[data-layout="summary"] { --s-hot: #ff7a52; --s-late
 .atlas-sum h1 { top: calc(var(--r) * 91); font-size: calc(var(--r) * 42); line-height: 1.22; letter-spacing: -.031em; font-weight: 500; white-space: nowrap; }
 /* The title takes the focus when the screen opens, for a screen reader: it is a place to start reading from, not a control, and shows no ring. */
 .atlas-root .atlas-sum h1:focus, .atlas-root .atlas-sum h1:focus-visible { outline: none; box-shadow: none; }
+/* The title and the clock at the optical size of their own text, as the design frames set them (atlas.css holds the rest at 14). */
+.atlas-root .atlas-sum h1, .atlas-root .atlas-sum-clock { font-optical-sizing: auto; font-variation-settings: normal; }
 .atlas-sum-meta { top: calc(var(--r) * 157); font-size: max(13px, calc(var(--r) * 17)); color: var(--a-muted); white-space: pre; }
 .atlas-root .atlas-sum-clock { left: calc(var(--r) * -4); top: calc(var(--r) * 205); font-size: calc(var(--r) * 64); letter-spacing: calc(var(--r) * -2); line-height: 1.22; font-weight: 500; padding: 0; border-radius: 6px; white-space: nowrap; }
 .atlas-root .atlas-sum-clock:hover, .atlas-root .atlas-sum-foot button:hover, .atlas-root .atlas-sum-places button:hover, .atlas-root .atlas-sum-row:hover { background: none; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }

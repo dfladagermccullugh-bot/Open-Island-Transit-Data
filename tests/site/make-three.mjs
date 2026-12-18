@@ -2,8 +2,10 @@
 //
 //   site/vendor/three-<version>/three.js   three.js, only what
 //                                          build/three-entry.js lists
-//   site/vendor/<font>-<version>/          the Latin files of the three
-//                                          typefaces of the Atlas
+//   site/vendor/<font>-<version>/          the Latin files of two of the
+//                                          Atlas's typefaces (DM Sans, the
+//                                          third, is one variable file made
+//                                          by scripts/make_atlas_font.py)
 //
 // from the pinned packages in package.json. Nothing here loads with a page:
 // site/atlas/atlas.js asks for these files after the 3D switch is used. Run
@@ -37,7 +39,6 @@ console.log(`three.js ${three}: ${fs.statSync(`${out}/three.js`).size.toLocaleSt
 
 // [package, folder, [weight, style] ...]: the files the reference uses.
 const FONTS = [
-  ["@fontsource/dm-sans", "dm-sans", [[400, "normal"], [500, "normal"], [600, "normal"], [700, "normal"]]],
   ["@fontsource/ibm-plex-mono", "ibm-plex-mono", [[500, "normal"]]],
   ["@fontsource/instrument-serif", "instrument-serif", [[400, "italic"]]],
 ];

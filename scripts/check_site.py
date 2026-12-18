@@ -191,21 +191,14 @@ VENDORED = {
     "vendor/atlas-relief-1/CREDITS.txt": (
         "56b8511807d88f54eb5578ab429f6bc4f997af293110b89b4db444f0e418b498"
     ),
-    # Its typefaces, the Latin files of @fontsource (SIL Open Font License),
-    # copied by tests/site/make-three.mjs.
-    "vendor/dm-sans-5.3.1/dm-sans-latin-400-normal.woff2": (
-        "4ab51eb2cd7305d177187908d6397474d4520663f6c6e572feb0a64f4fa80006"
+    # Its typefaces (SIL Open Font License). DM Sans is one variable file,
+    # made from @fontsource-variable/dm-sans by scripts/make_atlas_font.py;
+    # the other two are the Latin files of @fontsource, copied by
+    # tests/site/make-three.mjs.
+    "vendor/dm-sans-variable-5.3.1/dm-sans-latin-opsz-wght400-700-normal.woff2": (
+        "7365f41010646d3bd6a10f964c2a3240285a3a5600630f99fc4d15fb84a87d94"
     ),
-    "vendor/dm-sans-5.3.1/dm-sans-latin-500-normal.woff2": (
-        "19bf1984956517c35c2bd35b6cdedac12a21d6fcd3596c614ecdfb88b648909d"
-    ),
-    "vendor/dm-sans-5.3.1/dm-sans-latin-600-normal.woff2": (
-        "6bb2b2645ba5eeaecf56322c543fa3a75b87b927977b9c03b1dabc4205089120"
-    ),
-    "vendor/dm-sans-5.3.1/dm-sans-latin-700-normal.woff2": (
-        "35c5efa0e5daa52ee5c6500f5be354bf751fb65c4e49e1d6806c6eb5883e8fe9"
-    ),
-    "vendor/dm-sans-5.3.1/LICENSE": (
+    "vendor/dm-sans-variable-5.3.1/LICENSE": (
         "6fbd040a29c2037a765dfb9f2561e9965b5c95c6dcb5dce516089d63d5f17af7"
     ),
     "vendor/ibm-plex-mono-5.3.2/ibm-plex-mono-latin-500-normal.woff2": (
