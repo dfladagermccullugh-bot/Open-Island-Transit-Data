@@ -50,7 +50,6 @@ import {HOLD_S, INTERPOLATE_S, dayFile, decodeDay, indexAt, lastTimed, sampleBus
 import {RESULT_WORDS, h, json, longDate, plotLabel, routeSlug, routeTitle, shortDate, sourceName} from "../lib.js";
 import {fill, icon, makeLabels} from "./labels.js";
 import {makeProjection, simplify} from "./project.js";
-import {MAX_K, createRelief, scaleLength, spread as spreadTargets} from "./relief.js";
 import {drawFleetChart, drawStoryChart, drawStoryStrip, storyModel} from "./timeline.js";
 
 const VENDOR = new URL("../vendor/", import.meta.url);
@@ -142,10 +141,15 @@ const EST = "Estimated from GPS";
 const NAV = [["Overview", "index.html"], ["Routes", "routes.html"], ["Stops", "stops.html"], ["Trends", "ontime.html"],
   ["Compare", "compare.html"], ["Replay", "replay.html"], ["Data & docs", "quality.html"]];
 
-// The 3D scene's code, loaded with the 3D model and never for the flat map.
-let sceneTries = 0;
+// The 3D scene's code, loaded with the 3D model and never for the flat map;
+// and the flat map's code, loaded with the flat map and never for the 3D
+// model. A retry asks under a new address.
+let sceneTries = 0, reliefTries = 0;
 function loadScene() {
   return import(sceneTries ? `./scene.js?retry=${sceneTries}` : "./scene.js").catch(e => { sceneTries += 1; throw e; });
+}
+function loadRelief() {
+  return import(reliefTries ? `./relief.js?retry=${reliefTries}` : "./relief.js").catch(e => { reliefTries += 1; throw e; });
 }
 // The stylesheet is loaded once. A load that fails is forgotten, with its
 // <link>, so that the next opening asks the server again.
@@ -702,7 +706,7 @@ export async function openAtlas(ctx) {
     S.tracking = true;
     S.zoomed = false;
     // On the flat map: a little more than twice as close as the whole map.
-    if (S.flat) goal.dist = world.distOf(Math.min(MAX_K, Math.max(1.9, world.kOf(world.fit().dist) * 2.3)));
+    if (S.flat) goal.dist = world.distOf(Math.min(world.maxK, Math.max(1.9, world.kOf(world.fit().dist) * 2.3)));
     else Object.assign(goal, S.mode === "story" ? {dist: mobile() ? 97 : 83, az: .47, el: .59} : {dist: 106, el: .7, az: .18});
     cameraUI();
     dirty = true;
@@ -753,7 +757,7 @@ export async function openAtlas(ctx) {
   }
   function zoom(k) {
     // The flat map goes from a little wider than the whole map to the closest the picture allows.
-    if (S.flat) goal.dist = clamp(goal.dist * k, world.distOf(MAX_K), world.fit().dist * 1.35);
+    if (S.flat) goal.dist = clamp(goal.dist * k, world.distOf(world.maxK), world.fit().dist * 1.35);
     else goal.dist = clamp(goal.dist * k, 18, 1700);
     S.zoomed = false;
     dirty = true;
@@ -1111,7 +1115,7 @@ export async function openAtlas(ctx) {
   function drawScale() {
     scaleBar.hidden = !S.flat;
     if (!S.flat || !projection) return;
-    const s = scaleLength(projection.metersPerUnit / world.k(), mobile() ? 80 : 120), miles = s.meters / 1609.344;
+    const s = world.scaleLength(projection.metersPerUnit / world.k(), mobile() ? 80 : 120), miles = s.meters / 1609.344;
     const text = `${s.label} (${miles >= 10 ? miles.toFixed(0) : miles.toFixed(1)} mi)`;
     if (scaleKey === `${text}${s.px.toFixed(0)}`) return;
     scaleKey = `${text}${s.px.toFixed(0)}`;
@@ -1173,7 +1177,7 @@ export async function openAtlas(ctx) {
     const anchors = handles.map(({q}) => world.screen(...stopXZ[q.stop_id]));
     if (!phone) {
       if (groups.length) { for (const g of groups) g.b.remove(); groups = []; groupKey = ""; closeChooser(); }
-      const at = spreadTargets(anchors, size);
+      const at = world.spread(anchors, size);
       handles.forEach(({q, b, lead}, k) => {
         const [ax, ay, on] = anchors[k], [x, y] = at[k], moved = Math.hypot(x - ax, y - ay) > 2.5;
         b.hidden = !on;
@@ -1200,7 +1204,7 @@ export async function openAtlas(ctx) {
       if (near) near.items.push(item); else sets.push({items: [item]});
     });
     for (const s of sets) s.at = [s.items.reduce((n, o) => n + o.at[0], 0) / s.items.length, s.items.reduce((n, o) => n + o.at[1], 0) / s.items.length];
-    const at = spreadTargets(sets.map(s => s.at), size);
+    const at = world.spread(sets.map(s => s.at), size);
     const key = sets.map(s => s.items.map(o => o.q.stop_sequence).join("+")).join("|");
     if (key !== groupKey) {
       groupKey = key;
@@ -1574,10 +1578,10 @@ export async function openAtlas(ctx) {
       let made;
       if (kind === "flat") {
         reliefMeta ??= json(`${RELIEF}relief.json`);
-        const meta = await reliefMeta;
+        const [meta, code] = await Promise.all([reliefMeta, loadRelief()]);
         if (!meta?.projection) { reliefMeta = null; throw new Error("the map could not be loaded"); }
         projection ??= makeProjection(meta.projection);
-        made = await createRelief(c, {meta, base: RELIEF}, {dark: isDark(), phone: mobile(), signal: ctx.signal});
+        made = await code.createRelief(c, {meta, base: RELIEF}, {dark: isDark(), phone: mobile(), signal: ctx.signal});
       } else {
         const [three, geoScene, sceneCode] = await Promise.all([loadThree(), json(`${GEO}scene.json`), loadScene()]);
         if (!geoScene?.projection) throw new Error("the terrain could not be loaded");

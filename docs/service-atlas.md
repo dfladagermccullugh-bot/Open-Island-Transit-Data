@@ -405,7 +405,7 @@ same place in both. `scripts/atlas_relief.py` makes them; `--check` compares
 |---|---|
 | `site/atlas/relief.js` | The flat map: the picture, route lines, stops, buses, the two evidence layers; `spread` (targets for stops that are close together) and `scaleLength` |
 | `site/atlas/atlas.js` | One view for both: `makeWorld`, `setKind` (the switch), `place` (where the clock, transport and chart sit), `drawRail` (the story beside the map), the stop targets, the legend and the scale |
-| `site/atlas/scene.js` | Loaded only for the 3D model now (a dynamic import) |
+| `site/atlas/scene.js` | Loaded only for the 3D model now (a dynamic import); `relief.js` only for the flat map |
 | `site/atlas/timeline.js` | The taller chart of the rail, and `drawStoryStrip` (a phone's slider) |
 | `tests/site/atlas-flat.spec.mjs` | The flat map, the story, the phone, and the 3D model beside them |
 
@@ -490,10 +490,12 @@ and fonts as they are).
 | Styles | 11 KB | 11 KB | 14 KB |
 | All | 475 KB | 345 KB | 500 KB, 350 KB |
 
-The 3D model's first opening is unchanged in what it loads (about 3.3 MB),
-plus `relief.js` (6 KB), which the view's code imports. A reader who opens
-the page by a story address also loads the page itself; that is counted in
-`tests/site/budget.json`, not here.
+The 3D model's first opening loads what it loaded before (about 3.3 MB). Its
+JavaScript is 194 KB against a limit of 200 KB: the view's code grew by 12
+KB for the flat map, the rail and the phone, so `relief.js` is a dynamic
+import, as `scene.js` is, and neither way to draw loads the other's code. A
+reader who opens the page by a story address also loads the page itself;
+that is counted in `tests/site/budget.json`, not here.
 
 The phone total is 5 KB under its limit. A change that adds to the view's
 code or styles must take as much away, or the limit fails.

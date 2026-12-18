@@ -408,6 +408,8 @@ export async function createRelief(canvas, geo, {dark = false, phone = false, si
     unitPerMinute: PX_PER_MIN,
     // Pixels for one scene unit in the last frame, and the camera distance for a number of them.
     k: () => V.k, distOf, kOf,
+    // What the view needs of this file's own rules, so that it loads this file only with the flat map.
+    maxK: MAX_K, spread, scaleLength,
     // For tests and measurements: what was drawn in the last frame.
     info: () => ({kind: "flat", picture: pic.file, width: W, height: H, k: V.k, center: [V.x, V.z], frames, ...drawn}),
     loseContext() {},
