@@ -912,6 +912,23 @@ test.describe("the flat map", () => {
         expect(small, `controls under 44 pixels at ${width}`).toEqual([]);
         await expect(page.locator(".atlas-transport .atlas-play")).toBeInViewport();
         expect((await page.locator("canvas.atlas-flat").boundingBox()).height).toBeGreaterThanOrEqual(228);
+        // The clock does not run into the words beside it: "Estimated from GPS" starts after
+        // the clock's last letter, or is on a line of its own; the lines under it are clear of it.
+        const words = await page.evaluate(() => { const q = s => document.querySelector(`.atlas-root ${s}`).getBoundingClientRect();
+          const est = q(".atlas-slot-now .atlas-est"), am = q(".atlas-clock small"), clock = q(".atlas-clock"), place = q(".atlas-slot-now .atlas-place"), pill = q(".atlas-slot-now .atlas-status"), margin = q(".atlas-slot-now .atlas-margin");
+          return {sameLine: est.top < clock.bottom - 4 && est.bottom > clock.top + 4, estLeft: est.left, clockRight: am.right, estRight: est.right, clockBottom: clock.bottom, placeTop: place.top, pillBottom: pill.bottom, marginRight: margin.right, width: innerWidth}; });
+        if (words.sameLine) expect(words.estLeft, `"Estimated from GPS" starts after the clock at ${width}`).toBeGreaterThanOrEqual(words.clockRight + 4);
+        expect(words.estRight).toBeLessThanOrEqual(words.width);
+        expect(words.marginRight).toBeLessThanOrEqual(words.width);
+        expect(words.placeTop).toBeGreaterThanOrEqual(words.clockBottom - 1);
+        // The whole route shows in the part of the map that the bar does not cover: both ends and the bus.
+        const seen = await page.evaluate(() => { const r = document.querySelector(".atlas-root"), a = r.atlas, m = r.querySelector("canvas.atlas-flat").getBoundingClientRect(), bar = r.querySelector(".atlas-bar").getBoundingClientRect();
+          const s = a.stops(); return {top: m.top + 52, bottom: Math.min(m.bottom, bar.top), width: m.width, first: s[0].at, last: s.at(-1).at, mapTop: m.top}; });
+        for (const p of [seen.first, seen.last]) {
+          expect(p[0]).toBeGreaterThan(8); expect(p[0]).toBeLessThan(seen.width - 8);
+          expect(p[1] + seen.mapTop, `a route end is under the controls at ${width}`).toBeGreaterThan(seen.top);
+          expect(p[1] + seen.mapTop, `a route end is under the bar at ${width}`).toBeLessThan(seen.bottom - 8);
+        }
       }
       await page.setViewportSize({width: 844, height: 390});
       await openStory(page, `&t=${COUPEVILLE}`);

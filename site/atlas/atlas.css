@@ -596,5 +596,10 @@ body.quarto-dark .atlas-legend .atlas-key-route, body.quarto-dark .atlas-legend 
 [data-layout="rail-phone"] .atlas-modes { position: static; transform: none; display: flex; flex-wrap: wrap; margin-top: 16px; box-shadow: none; border: 1px solid var(--a-line); }
 [data-layout="rail-phone"] .atlas-note { top: 62px; }
 [data-layout="rail-phone"] > .atlas-legend { position: static; max-width: none; border-radius: 0; box-shadow: none; padding: 8px 20px; }
+/* A narrow phone: the clock's line has no room for "Estimated from GPS", which takes a line of its own. */
+@media (max-width: 359px) {
+  [data-layout="rail-phone"] .atlas-clock { font-size: 40px; }
+  [data-layout="rail-phone"] .atlas-slot-now > .atlas-last-time { grid-column: 1 / -1; grid-row: auto; text-align: left; margin: 2px 0 0; }
+}
 @media (prefers-reduced-motion: reduce) { .atlas-kinds[aria-busy="true"] button[data-kind="3d"] { animation: none; background-image: none; outline: 2px dashed var(--a-border); } }
 @media (forced-colors: active) { .atlas-legend, .atlas-handle.moved::before, .atlas-island.atlas-plate { border: 1px solid CanvasText; } }

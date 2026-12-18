@@ -697,8 +697,11 @@ export async function openAtlas(ctx) {
   function wholeFlat() {
     if (placed !== "rail-phone" || !journey.length) return world.fit({inset: flatInset()});
     const pts = journey.map(q => stopXZ[q.stop_id]).filter(Boolean), xs = pts.map(p => p[0]), zs = pts.map(p => p[1]);
-    // Room above for the row of controls, and for the delay marks when they are on.
-    return world.frame([Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], {inset: [S.towers ? 136 : 58, 0, 14, 0], pad: 26});
+    // Room above for the row of controls, and for the delay marks when they are
+    // on. On a short screen the bar that stays in reach lies over the foot of
+    // the map: the route is framed in the part that shows.
+    const covered = Math.max(0, stage.offsetTop + stage.offsetHeight + bar.offsetHeight - root.clientHeight);
+    return world.frame([Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], {inset: [S.towers ? 136 : 58, 0, 14 + covered, 0], pad: 26});
   }
   function follow() {
     S.ride = false;
@@ -2086,6 +2089,7 @@ export async function openAtlas(ctx) {
     const sizes = new ResizeObserver(() => {
       root.style.setProperty("--a-head", `${panel.offsetHeight}px`);
       root.style.setProperty("--a-bar-h", `${bar.offsetHeight}px`);
+      if (placed === "rail-phone" && S.flat && world?.kind === "flat" && !S.tracking && S.zoomed) { Object.assign(goal, wholeFlat()); cam = {...goal}; }
       dirty = true;
     });
     sizes.observe(panel);
