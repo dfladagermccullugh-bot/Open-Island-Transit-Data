@@ -16,6 +16,13 @@ Sources (as for the original, see `../atlas-geo-1/CREDITS.txt`):
 - Route lines used to keep causeways and ferry approaches as land: Island
   Transit's schedule, through Open Island Transit Data.
 
+`front-1260.webp` is the base map of a trip story's opening screen: the
+reference design's own picture of the same islands (pale relief with contour
+bands), made by the design's generator from the same two sources, Mapzen
+terrain tiles and the U.S. Census Bureau shoreline. It covers the
+projection's window (840 by 760 scene units) and is a WebP copy of
+`tests/site/build/atlas-front-relief.jpg`, written by the same script.
+
 The flat map is to scale: one scene unit is about 92 meters at this
 latitude. The relief shading is exaggerated and shows the shape of the land
 only.

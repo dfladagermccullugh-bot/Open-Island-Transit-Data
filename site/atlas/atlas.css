@@ -358,7 +358,7 @@ body.quarto-dark .atlas-transport .atlas-play { background: #c43717; }
   .atlas-cams button { padding: 0 9px; min-height: 44px; }
   .atlas-cams svg { display: none; }
   .atlas-modes { top: 62px; left: 10px; right: auto; gap: 0; }
-  .atlas-modes button { padding: 0 9px; min-height: 44px; }
+  .atlas-modes button { padding: 0 9px; min-height: 44px; min-width: 44px; }
   .atlas-modes select { min-height: 44px; }
   .atlas-ocean { font-size: 19px; }
   .atlas-note { bottom: auto; top: 116px; max-width: calc(100% - 20px); }
@@ -645,3 +645,5 @@ body.quarto-dark .atlas-legend .atlas-key-route, body.quarto-dark .atlas-legend 
   .atlas-root .atlas-model-wait { animation: none; background-image: none; }
 }
 @media (forced-colors: active) { .atlas-legend, .atlas-handle.moved::before, .atlas-island.atlas-plate { border: 1px solid CanvasText; } }
+/* From the expanded story, the way back to its opening screen (summary.js). */
+.atlas-root .atlas-to-summary { gap: 2px; border-right: 1px solid var(--a-line); border-radius: 6px 0 0 6px; margin-right: 2px; }

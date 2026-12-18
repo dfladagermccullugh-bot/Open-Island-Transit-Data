@@ -79,6 +79,11 @@ if [ "$what" != "smoke" ] && [ "$what" != "tests" ]; then
   python scripts/prerender.py site/_site
 fi
 python scripts/check_site.py site/_site
+# The Replay view's files are served without their comments: a parser reads
+# the repository's file and the served one, and the two must be the same
+# program (tests/site/atlas-equal.mjs). In every mode, so also in the Pages
+# job's smoke step, before a deploy.
+node tests/site/atlas-equal.mjs site/_site
 if [ "$what" = "render" ]; then
   exit
 fi

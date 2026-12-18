@@ -87,6 +87,26 @@ def test_each_picture_has_the_originals_shape_and_its_stated_size() -> None:
     assert (RELIEF / "relief-1280.webp").stat().st_size <= 160_000
 
 
+def test_the_opening_screens_picture_is_the_designs_base_map_over_the_window() -> None:
+    relief = load("atlas_relief")
+    meta = json.loads((RELIEF / "relief.json").read_text())
+    front, (w, h) = meta["front"], meta["projection"]["size"]
+    # The design's picture, kept as a build input, is the pinned one.
+    source = ROOT / front["source"]["file"]
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    assert digest == front["source"]["sha256"] == relief.FRONT_SHA256
+    # It covers the projection's own window and nothing else: a place of the
+    # window is the same place on it as on the flat map and in the 3D model.
+    assert front["extent"] == {"x0": 0, "y0": 0, "width": w, "height": h}
+    [picture] = front["pictures"]
+    data = (RELIEF / picture["file"]).read_bytes()
+    assert webp_size(data) == (picture["width"], picture["height"])
+    assert webp_size(data) == jpeg_size(source.read_bytes())
+    assert picture["width"] * h == picture["height"] * w
+    # What a reader pays for the opening screen's map, at a desk and on a phone.
+    assert len(data) <= 160_000
+
+
 def test_every_file_is_pinned() -> None:
     site = load("check_site")
     for f in sorted(RELIEF.iterdir()):

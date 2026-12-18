@@ -16,6 +16,16 @@
 // asked. With the page's switch window.OITD_ATLAS_FLAT off, there is only
 // the 3D model, as before the flat map was added.
 //
+// A trip story opens on a short screen, the summary (summary.js): which trip
+// this is, the time, where the bus was and how far behind it was, on a quiet
+// map. Everything else here is the expanded view, one press away, at the
+// same second. An address names the expanded view by its way to draw
+// (view=flat, view=3d); a plain story address is the summary. The summary
+// is a third thing a canvas can be made for ("summary" beside "flat" and
+// "3d", setKind below), so expanding, collapsing, Back and Forward go
+// through the one tested change of the way to draw. With the page's switch
+// window.OITD_ATLAS_SUMMARY off, a story opens on the expanded flat map.
+//
 // Two views share one clock, one scene and one panel:
 //
 //   story   one trip of one day, from a file that does not expire
@@ -69,7 +79,7 @@ const THREE = new URL("three-0.187.0/three.js", VENDOR).href;
 const GEO = new URL("atlas-geo-1/", VENDOR).href;
 const RELIEF = new URL("atlas-relief-1/", VENDOR).href;
 const STORIES = new URL("stories/", import.meta.url).href;
-const CSS = new URL("atlas.css", import.meta.url).href;
+const CSS = new URL("atlas.css", import.meta.url).href, SUMMARY_CSS = new URL("summary.css", import.meta.url).href;
 export const DEFAULT_STORY = "2026-12-14-1155179";
 
 const clamp = (a, lo, hi) => Math.max(lo, Math.min(a, hi));
@@ -163,21 +173,27 @@ function loadScene() {
 function loadRelief() {
   return import(reliefTries ? `./relief.js?retry=${reliefTries}` : "./relief.js").catch(e => { reliefTries += 1; throw e; });
 }
-// The stylesheet is loaded once. A load that fails is forgotten, with its
+// A stylesheet is loaded once. A load that fails is forgotten, with its
 // <link>, so that the next opening asks the server again.
-let cssLoaded = null;
-function loadCss() {
-  cssLoaded ??= new Promise((done, fail) => {
-    const link = h("link", {rel: "stylesheet", href: CSS, "data-atlas": ""});
+const sheets = new Map();
+function loadSheet(href) {
+  if (!sheets.has(href)) sheets.set(href, new Promise((done, fail) => {
+    const link = h("link", {rel: "stylesheet", href, "data-atlas": ""});
     link.addEventListener("load", done);
     link.addEventListener("error", () => {
       link.remove();
-      cssLoaded = null;
+      sheets.delete(href);
       fail(new Error("the view's styles could not be loaded"));
     });
     document.head.append(link);
-  });
-  return cssLoaded;
+  }));
+  return sheets.get(href);
+}
+const loadCss = () => loadSheet(CSS);
+// The story's opening screen: its code and its styles, loaded with it only.
+let summaryTries = 0;
+function loadSummary() {
+  return Promise.all([import(summaryTries ? `./summary.js?retry=${summaryTries}` : "./summary.js"), loadSheet(SUMMARY_CSS)]).then(v => v[0], e => { summaryTries += 1; throw e; });
 }
 // The drawing library. A browser may remember a module that failed to load
 // under its address, so a retry asks under a new one.
@@ -195,15 +211,18 @@ const hashDay = () => {
 };
 
 // What the address asks for: {story, view, kind, t, bus, cam, evidence, etrip, gps}.
-//   kind  the way to draw that the address names: "3d", "flat" or null
+//   kind  what the address names: "3d" or "flat" (a way to draw the expanded
+//         view), "summary" (a story's opening screen), or null
 //   view  true when it asks for the view without a story (the fleet)
 //   gps   true when it asks for the GPS reports of the story's bus
 export function readAddress(url = location.href) {
   const q = new URL(url).searchParams;
   const num = k => (q.get(k) != null && q.get(k) !== "" && Number.isFinite(+q.get(k)) ? +q.get(k) : null);
-  const story = q.get("story"), t = num("t"), kind = ["3d", "flat"].includes(q.get("view")) ? q.get("view") : null;
+  const id = q.get("story"), story = id && /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(id) ? id : null, t = num("t");
+  // Only a story has a summary: "view=summary" with no story names nothing.
+  const kind = ["3d", "flat"].includes(q.get("view")) ? q.get("view") : q.get("view") === "summary" && story ? "summary" : null;
   return {
-    story: story && /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(story) ? story : null,
+    story,
     // A time is a whole second of the day: "34784.96" asks for 34784.
     view: kind != null, kind, t: t != null && t >= 0 ? wholeSecond(t) : null, bus: q.get("bus") ?? "",
     cam: ["follow", "ride", "overview", "columns"].includes(q.get("cam")) ? q.get("cam") : null,
@@ -277,6 +296,8 @@ export async function openAtlas(ctx) {
   // so that nothing is seen to move while it fills. The loading screen has
   // the one control that works meanwhile: Cancel (also the Escape key).
   const flatOn = ctx.flat !== false;
+  // The story's opening screen (the summary) is switched on with the flat map, whose canvas it uses.
+  const summaryOn = flatOn && window.OITD_ATLAS_SUMMARY !== false;
   const root = h("div", {class: "atlas-root atlas-starting", role: "region", "aria-label": flatOn ? "Replay on the island map" : "3D replay"});
   const loadingText = h("span", {class: "atlas-micro", role: "status"}, flatOn ? "Loading the map…" : "Loading the 3D view…");
   const cancelBtn = h("button", {type: "button", class: "atlas-cancel"}, "Cancel");
@@ -387,8 +408,10 @@ export async function openAtlas(ctx) {
   const CANVAS_WORDS = {
     "3d": "3D model of Whidbey and Camano Islands with the buses. Drag to turn it and scroll to zoom. The panel and the lists beside it give the same buses and stops as text.",
     flat: "Relief map of Whidbey and Camano Islands with the buses, north up and to scale. Drag to move it and scroll to zoom. The panel and the lists beside it give the same buses and stops as text.",
+    summary: "Relief map of Whidbey and Camano Islands, north up, with the route of this trip and the place of its bus at this time. The trip evidence lists every timed stop as text.",
   };
-  const newCanvas = kind => h("canvas", {class: `atlas-canvas${kind === "flat" ? " atlas-flat" : ""}`, role: "img", tabindex: "0", "aria-label": CANVAS_WORDS[kind]});
+  // The summary's map does not move and takes no keys: it is a picture, not a stop of the Tab key.
+  const newCanvas = kind => h("canvas", {class: `atlas-canvas${kind === "3d" ? "" : " atlas-flat"}`, role: "img", tabindex: kind === "summary" ? "-1" : "0", "aria-label": CANVAS_WORDS[kind]});
   let canvas = null;
   const labelLayer = h("div", {class: "atlas-labels"});
   // The story's stops on the flat map: one target for each, also where two
@@ -492,8 +515,9 @@ export async function openAtlas(ctx) {
     mode: want.story ? "story" : "fleet", storyId: want.story, story: null, day: null, t: want.t ?? 0,
     playing: false, focus: want.bus, list: false, evidence: null,
     tracking: false, ride: false, towers: false, zoomed: false,
-    // flat: the flat map draws (not the 3D model); reports: the GPS layer is on.
-    flat: false, reports: want.gps,
+    // flat: the flat map's canvas draws (not the 3D model); summary: it shows
+    // a story's opening screen; reports: the GPS layer is on.
+    flat: false, summary: false, reports: want.gps,
   };
   let cam = {x: 430, z: 400, az: .18, el: 1.13, dist: 925}, goal = {...cam};
   let dirty = true, all = [], last = 0, lastDraw = 0, lastPanel = "", map = null, fleetSeries = null, nudge = false;
@@ -504,6 +528,8 @@ export async function openAtlas(ctx) {
   // over the map and the dock under it), "rail-desk" or "rail-phone" (a trip
   // story on the flat map). Set by place().
   let placed = "";
+  // The story's opening screen, once its code is there (summary.js).
+  let front = null;
   // The fleet day, once loaded.
   let fleet = {day: null, trips: [], buses: [], bounds: [0, 0], failed: false};
   // S.wantedDay is the day the fleet was asked for, also when the replay
@@ -720,7 +746,7 @@ export async function openAtlas(ctx) {
     K.model.title = !able ? NO_GL : `3D model (${MODEL_SIZE})`;
     K.flat.title = "Flat relief map";
     root.dataset.kind = S.flat ? "flat" : "3d";
-    scaleBar.hidden = !S.flat;
+    scaleBar.hidden = !S.flat || S.summary;
   }
   const camName = () => (S.towers ? "columns" : S.ride ? "ride" : S.tracking ? "follow" : "overview");
   // On the flat map the fleet's panel covers the left of the map at a desk:
@@ -1134,8 +1160,9 @@ export async function openAtlas(ctx) {
   // changes, never while one of them is in use.
   function place() {
     const rail = flatOn && S.flat && S.mode === "story" && S.story != null;
-    const want = !rail ? "float" : !mobile() ? "rail-desk" : PHONE_STORY ? "rail-phone" : "float";
+    const want = !rail ? "float" : S.summary ? "summary" : !mobile() ? "rail-desk" : PHONE_STORY ? "rail-phone" : "float";
     if (want === placed) return false;
+    if (placed === "summary") front.unmount();
     placed = want;
     root.dataset.layout = want;
     root.dataset.tools = sideTools() ? "side" : "row";
@@ -1153,6 +1180,11 @@ export async function openAtlas(ctx) {
       stage.insertBefore(panel, note);
       root.insertBefore(dock, about);
       for (const n of [bar, storyBox, foot]) n.remove();
+    } else if (want === "summary") {
+      // The opening screen has its own column, strip and foot (summary.js); the
+      // expanded view's parts wait, off the page, for the reader to ask.
+      for (const n of [panel, dock, bar, storyBox, foot]) n.remove();
+      front.mount();
     } else if (want === "rail-desk") {
       clockRow.replaceChildren(clockBox, transport);
       panel.replaceChildren(slots.head, clockRow, slots.now, slots.body, chartBox, slots.acts);
@@ -1178,6 +1210,7 @@ export async function openAtlas(ctx) {
     if (want !== "rail-phone" && legend.parentNode !== stage) stage.insertBefore(legend, scaleBar);
     if (want !== "rail-phone" && modes.parentNode !== stage) stage.insertBefore(modes, note);
     panel.setAttribute("aria-label", want === "float" ? "This moment" : "This trip");
+    stage.setAttribute("aria-label", want === "summary" ? "Map of the trip" : "Map");
     closeChooser();
     return true;
   }
@@ -1185,7 +1218,7 @@ export async function openAtlas(ctx) {
   // What the flat map's line and marks mean, and its scale.
   function drawLegend() {
     const story = S.mode === "story" && S.story != null;
-    legend.hidden = !(S.flat && story) || (placed === "rail-phone" && !S.reports && !S.towers);
+    legend.hidden = !(S.flat && story) || S.summary || (placed === "rail-phone" && !S.reports && !S.towers);
     if (legend.hidden) return;
     const places = S.story.places ?? [];
     const rows = placed === "rail-phone" ? [] : [h("div", {class: "atlas-legend-row"}, h("i", {class: "atlas-key-route"}), h("b", {}, `Route ${S.story.route.short_name ?? ""}`), ` ${places[0] ?? ""} to ${places[1] ?? ""}`),
@@ -1199,8 +1232,8 @@ export async function openAtlas(ctx) {
   }
   let scaleKey = "";
   function drawScale() {
-    scaleBar.hidden = !S.flat;
-    if (!S.flat || !projection) return;
+    scaleBar.hidden = !S.flat || S.summary;
+    if (scaleBar.hidden || !projection) return;
     const s = world.scaleLength(projection.metersPerUnit / world.k(), mobile() ? 80 : 120), miles = s.meters / 1609.344;
     const text = `${s.label} (${miles >= 10 ? miles.toFixed(0) : miles.toFixed(1)} mi)`;
     if (scaleKey === `${text}${s.px.toFixed(0)}`) return;
@@ -1216,7 +1249,7 @@ export async function openAtlas(ctx) {
   // stop's own mark is never moved.
   let handles = [], groups = [], groupKey = "", chosen = null;
   function makeHandles() {
-    const wanted = S.flat && S.mode === "story" && S.story ? journey.filter(q => stopXZ[q.stop_id]) : [];
+    const wanted = S.flat && !S.summary && S.mode === "story" && S.story ? journey.filter(q => stopXZ[q.stop_id]) : [];
     handles = wanted.map(q => {
       const lead = h("i", {"aria-hidden": "true"});
       const b = h("button", {type: "button", class: "atlas-handle", "data-stop": q.stop_sequence}, lead);
@@ -1477,26 +1510,32 @@ export async function openAtlas(ctx) {
 
   // --- the address -----------------------------------------------------------------------
 
-  function address() {
+  // The view's address. `as`: the same moment in another way to draw (what
+  // "Full replay", "3D model" and "Open full replay" link to).
+  function address(as = null) {
     const url = new URL(location.href);
     for (const k of ["view", "story", "t", "bus", "cam", "evidence", "etrip", "gps"]) url.searchParams.delete(k);
-    // The way to draw is named when a plain address would not give it: a
-    // story in the 3D model, or a story on the flat map on a device that
-    // starts stories in 3D. The fleet always names it.
-    const kind = S.flat ? "flat" : "3d";
+    // A plain story address is the story's opening screen. The expanded view
+    // is named by its way to draw. The opening screen is named too
+    // ("summary") on a device that starts stories in 3D, where a plain
+    // address would not give it. The fleet always names its way to draw.
+    // (With the summary switched off a plain story address is the flat map,
+    // as before it.)
+    const kind = as ?? (S.summary ? "summary" : S.flat ? "flat" : "3d");
     if (S.mode === "story" && S.storyId) {
       url.searchParams.set("story", S.storyId);
-      if (flatOn && (kind === "3d" || pref() === "3d")) url.searchParams.set("view", kind);
-    } else url.searchParams.set("view", flatOn ? kind : "3d");
+      if (flatOn && (kind === "3d" || pref() === "3d" || (kind === "flat" && summaryOn))) url.searchParams.set("view", kind);
+    } else url.searchParams.set("view", flatOn ? (S.flat ? "flat" : "3d") : "3d");
     const [lo, hi] = bounds();
     if (hi > lo) url.searchParams.set("t", sec());
     // A day with no clock keeps the time it was asked for, so the address
     // still says what its reader meant.
     else if (S.mode === "fleet" && S.askedT != null) url.searchParams.set("t", wholeSecond(S.askedT));
     if (S.mode === "fleet" && (S.focus || (!fleet.buses.length && S.askedBus))) url.searchParams.set("bus", S.focus || S.askedBus);
-    url.searchParams.set("cam", camName());
-    if (S.reports && S.flat && S.mode === "story") url.searchParams.set("gps", "1");
-    if (S.evidence) {
+    // The opening screen has one framing and no layers. From it, the flat map opens on the whole route and the 3D model on the bus.
+    if (kind !== "summary") url.searchParams.set("cam", S.summary ? (kind === "3d" ? "follow" : "overview") : camName());
+    if (S.reports && S.flat && !S.summary && S.mode === "story") url.searchParams.set("gps", "1");
+    if (S.evidence && !as) {
       url.searchParams.set("evidence", S.evidence.seq);
       if (S.evidence.trip !== S.story?.trip.trip_id) url.searchParams.set("etrip", S.evidence.trip);
     }
@@ -1604,8 +1643,27 @@ export async function openAtlas(ctx) {
     const closeBtn = h("button", {type: "button", class: "atlas-round", "aria-label": "Close"}, ic("close"));
     closeBtn.addEventListener("click", () => closeEvidence());
     const src = story.sources;
+    // From the opening screen: the stop the clock is at in exact words, and the two ways to the expanded view.
+    let opening = [];
+    if (S.summary) {
+      const q = journey[current()], st = STATES[STATE_OF[q.result] ?? 3], able = canDraw();
+      const way = (kind, text, small) => {
+        const a = h("a", {href: hrefFor(kind), "data-key": `expand-${kind}`, "aria-disabled": kind === "3d" && !able ? "true" : null}, `${text} →`, small ? h("small", {}, small) : null);
+        a.addEventListener("click", e => {
+          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          expand(kind);
+        });
+        return a;
+      };
+      opening = [
+        h("p", {class: "atlas-evidence-now"}, h("b", {}, `${q.name} · ${fmt(q.t, true)}`), `. Scheduled ${fmt(q.scheduled)}. ${st.word}`, limitNote(q) ? `, ${limitNote(q)}` : "", `. ${EST}.`),
+        h("div", {class: "atlas-expand"}, way("flat", "Full replay"), way("3d", "3D model", able ? MODEL_SIZE : "not in this browser")),
+      ];
+    }
     evidence.replaceChildren(
       h("div", {class: "atlas-row"}, h("h2", {id: "atlas-evidence-title"}, "Trip evidence"), closeBtn),
+      ...opening,
       h("p", {}, `Route ${story.route.short_name ?? ""}, ${longDate(story.service_date)}. Each row is one published stop record. A stop is on time from 1 minute early to 5 minutes late. The last stop is timed by arrival, and an early arrival counts as on time.`),
       h("div", {class: "atlas-field"}, h("label", {for: "atlas-evidence-trip"}, "Trip"), pick),
       table,
@@ -1694,9 +1752,15 @@ export async function openAtlas(ctx) {
 
   // --- the way to draw: flat map or 3D model ----------------------------------------------
 
-  // Which one an address gets. One it names comes first. A plain story
-  // address gets the flat map, unless the reader chose 3D for this device.
-  const kindFor = a => (!flatOn ? "3d" : a.kind ?? (a.story && pref() !== "3d" ? "flat" : "3d"));
+  // What an address gets: "summary" (a story's opening screen), or a way to
+  // draw the expanded view. One it names comes first. A plain story address
+  // gets the opening screen, unless the reader chose 3D for this device.
+  const kindFor = a => {
+    if (!flatOn) return "3d";
+    const opening = summaryOn ? "summary" : "flat";
+    if (a.kind === "summary") return opening;
+    return a.kind ?? (a.story && pref() !== "3d" ? opening : "3d");
+  };
   let reliefMeta = null;
   // Make the scene of one kind on a canvas of its own: {made, c}. The 3D
   // model's library, code and terrain are asked for here and nowhere else.
@@ -1715,13 +1779,15 @@ export async function openAtlas(ctx) {
     const givenUp = () => { if (signal.aborted) throw new Error("the way to draw was given up"); };
     try {
       let made;
-      if (kind === "flat") {
+      if (kind !== "3d") {
         reliefMeta ??= json(`${RELIEF}relief.json`);
-        const [meta, code] = await Promise.all([reliefMeta, loadRelief()]);
+        // The opening screen's own code and styles come with its map, and with nothing else.
+        const [meta, code, opening] = await Promise.all([reliefMeta, loadRelief(), kind === "summary" ? loadSummary() : null]);
         if (!meta?.projection) { reliefMeta = null; throw new Error("the map could not be loaded"); }
         givenUp();
         projection ??= makeProjection(meta.projection);
-        made = await code.createRelief(c, {meta, base: RELIEF}, {dark: isDark(), phone: mobile(), signal});
+        if (opening) front ??= opening.createSummary(summaryApi);
+        made = await code.createRelief(c, {meta, base: RELIEF}, {dark: isDark(), phone: mobile(), signal, front: kind === "summary"});
       } else {
         const [three, geoScene, sceneCode] = await Promise.all([loadThree(), json(`${GEO}scene.json`), loadScene()]);
         if (!geoScene?.projection) throw new Error("the terrain could not be loaded");
@@ -1791,16 +1857,22 @@ export async function openAtlas(ctx) {
     // A choice the reader made while an address was being shown is written when that has ended.
     if (reading) byHand = true;
     spoken.textContent = "The 3D model was not opened. The flat map stays.";
-    (placed === "rail-phone" ? root.querySelector('[data-key="to-3d"]') : K.flat)?.focus({preventScroll: true});
+    if (placed === "summary") front.focus();
+    else (placed === "rail-phone" ? root.querySelector('[data-key="to-3d"]') : K.flat)?.focus({preventScroll: true});
   }
-  // Change the way to draw. Everything else stays: the mode, the second,
-  // the chapter, the evidence, the bus, the layers. Returns whether the view
-  // then draws that way. Every call takes the place of a change still on
-  // its way, also a call for the way to draw that is already on screen.
+  // Change the way to draw: "flat", "3d", or "summary" (a story's opening
+  // screen, on the flat map's canvas with its own picture). Everything else
+  // stays: the mode, the second, the chapter, the evidence, the bus, the
+  // layers. Returns whether the view then draws that way. Every call takes
+  // the place of a change still on its way, also a call for the way to draw
+  // that is already on screen.
   //   why   "lost": the 3D model's graphics went away
   //   read  the call shows an address (restore); any other is the reader's own
-  async function setKind(kind, {why = null, read = false} = {}) {
+  //   push  the change is a new step of the browser's history (expanding the
+  //         summary, and going back to it): Back undoes it
+  async function setKind(kind, {why = null, read = false, push = false} = {}) {
     if (!world || closed || !flatOn) return false;
+    if (kind === "summary" && !summaryOn) return false;
     dropSwap();
     // A choice the reader made while an address was being shown is written when that has ended.
     if (!read && reading) byHand = true;
@@ -1809,7 +1881,9 @@ export async function openAtlas(ctx) {
       return true;
     }
     if (kind === "3d" && !canDraw()) { say(NO_GL); kindUI(); return false; }
-    const mine = swap = {kind, ctl: new AbortController()}, was = camName();
+    // The step being left keeps its latest moment, so Back returns to it.
+    if (push) saveAddress();
+    const mine = swap = {kind, ctl: new AbortController()}, was = S.summary ? (kind === "3d" ? "follow" : "overview") : camName();
     if (kind === "3d") modelStatus("loading");
     else if (modelLoad) modelStatus(null);
     // The wait ends when the scene is made, or at once when this change is
@@ -1844,7 +1918,8 @@ export async function openAtlas(ctx) {
     canvas = next.c;
     showCanvas(canvas);
     wireCanvas(canvas);
-    S.flat = kind === "flat";
+    S.flat = kind !== "3d";
+    S.summary = kind === "summary";
     world.setNetwork(Object.values(routePaths).flat());
     S.ride = S.towers = false;
     place();
@@ -1857,9 +1932,10 @@ export async function openAtlas(ctx) {
     drawLegend();
     kindUI();
     labels.clear();
+    drawModes();
     drawChart();
     // The same camera by name; the two do not share distances, so it is set, not eased.
-    if (S.mode === "fleet") { if (was === "follow" && all.some(b => b.id === S.focus)) follow(); else overview(); } else applyCam(was);
+    if (S.mode === "fleet") { if (was === "follow" && all.some(b => b.id === S.focus)) follow(); else overview(); } else if (!S.summary) applyCam(was);
     cam = {...goal};
     lastPanel = "";
     railSig = {};
@@ -1868,10 +1944,32 @@ export async function openAtlas(ctx) {
     // The focus was on something this change took away (the map itself, the
     // loading line, a button of the other layout): it goes to the new map.
     const now = document.activeElement;
-    if (within && (!root.contains(now) || now === document.body || now.getClientRects().length === 0)) canvas.focus({preventScroll: true});
-    saveAddress();
+    if (within && (!root.contains(now) || now === document.body || now.getClientRects().length === 0)) { if (S.summary) front.focus(); else canvas.focus({preventScroll: true}); }
+    saveAddress(push);
     return true;
   }
+  // From the opening screen to the expanded view, at the same second and
+  // stop: one new step, which Back undoes. Evidence that is open closes
+  // first, by its own step back, so that Back from the expanded view ends on
+  // the opening screen. And the way back, from the expanded story.
+  function expand(kind) {
+    if (S.evidence) closeEvidence();
+    if (kind === "3d" && !canDraw()) { say(NO_GL); return Promise.resolve(false); }
+    return setKind(kind, {push: true});
+  }
+  const collapse = () => (S.mode === "story" && S.story ? setKind("summary", {push: true}) : Promise.resolve(false));
+  const hrefFor = kind => address(kind).href;
+  // What the opening screen may read and ask of the view (summary.js).
+  const summaryApi = {
+    root, stage, header, time, fmt,
+    story: () => S.story, journey: () => journey, model: () => model, second: () => sec(), current: () => current(),
+    jump: (t, opts) => jump(t, opts), save: () => saveAddress(),
+    evidence: () => openEvidence(journey[current()].stop_sequence, {push: true}),
+    expand, href: hrefFor,
+    screen: q => world.screen(...stopXZ[q.stop_id]), box: () => [canvas.clientWidth, canvas.clientHeight],
+    words: q => stopWords(q, Infinity),
+    routeHref: () => { const r = routeById[S.story?.route.route_id]; return r ? `routes.html#${routeSlug(r, r.route_id)}` : null; },
+  };
 
   // --- modes -----------------------------------------------------------------------------
 
@@ -1891,7 +1989,11 @@ export async function openAtlas(ctx) {
       ...(other ? [h("option", {value: "", selected: ""}, other)] : []),
       ...days.map(d => h("option", {value: d, selected: S.mode === "fleet" && d === fleet.day ? "" : null}, `${shortDate(d)}${ctx.noService?.has(d) ? " (no service)" : ""}`)));
     day.addEventListener("change", () => day.value && showFleet(day.value, {push: S.mode !== "fleet"}));
-    modes.replaceChildren(storyBtn, fleetBtn, day);
+    // From the expanded story, the way back to its opening screen.
+    const back = summaryOn && S.mode === "story" && S.story && !S.summary
+      ? h("button", {type: "button", class: "atlas-to-summary", "data-key": "to-summary", "aria-label": "Summary: back to the short view of this trip"}, h("span", {"aria-hidden": "true"}, "←"), h("span", {class: "atlas-full-word"}, " Summary")) : null;
+    back?.addEventListener("click", collapse);
+    modes.replaceChildren(...[back, storyBtn, fleetBtn, day].filter(Boolean));
   }
 
   // Show the fleet of a day. A day the replay does not have is shown as
@@ -1964,6 +2066,8 @@ export async function openAtlas(ctx) {
         // No story to show: the fleet of the page's own day, under its own
         // date, with a line that says what happened.
         S.storyId = null;
+        // The opening screen is a story's: the fleet needs the whole flat map.
+        if (S.summary && (!await setKind("flat", {read}) || closed || my !== ticket)) return false;
         const shown = await showFleet(ctx.day() ?? ctx.days.at(-1) ?? null, {read: read && turn === asked});
         if (shown && !closed) say("This trip story could not be loaded.");
         return false;
@@ -1977,12 +2081,13 @@ export async function openAtlas(ctx) {
     S.day = S.story.service_date;
     S.wantedDay = null;
     S.askedT = S.askedBus = null;
-    S.t = clamp(t ?? S.storyT ?? S.story.chapters[0].at_s, model.start, model.end);
+    // With no time asked for: where the story was left, else the opening screen's own first moment, else the first chapter.
+    S.t = clamp(t ?? S.storyT ?? (S.summary ? front.opening(S.story, journey) : null) ?? S.story.chapters[0].at_s, model.start, model.end);
     S.focus = S.story.bus;
     S.tracking = S.ride = S.towers = false;
     applyMode();
-    // The flat map opens on the whole route, as the reference design does.
-    applyCam(view ?? S.storyCam ?? (S.flat ? "overview" : "follow"));
+    // The flat map opens on the whole route, as the reference design does. (The opening screen has one framing, set as it is drawn.)
+    if (!S.summary) applyCam(view ?? S.storyCam ?? (S.flat ? "overview" : "follow"));
     saveAddress(push);
     return true;
   }
@@ -2067,7 +2172,8 @@ export async function openAtlas(ctx) {
     if (dirty) {
       all = busesNow();
       const b = all.find(x => x.id === S.focus);
-      if (S.flat && b) {
+      if (S.summary) nudge = false;
+      else if (S.flat && b) {
         // The flat map keeps the place a panel leaves free around the bus (the
         // 3D model shifts its picture instead), and brings a bus that left
         // the frame back in: while Play runs, and after a jump.
@@ -2096,8 +2202,9 @@ export async function openAtlas(ctx) {
       const sig = S.mode === "story"
         ? `s${current()}${chapterNow()}${S.list}${S.towers}${panel.classList.contains("atlas-folded")}${caveatOpen()}`
         : `f${fleet.day}${S.focus}${all.map(v => `${v.id}${v.r}${v.trip}${v.held}${v.last?.[1] ?? ""}`).join("")}${panel.classList.contains("atlas-folded")}`;
-      // The rail of a story on the flat map draws its own parts.
-      if (placed !== "float" && S.story) drawRail();
+      // The opening screen draws its own parts, and so does the rail of a story on the flat map.
+      if (placed === "summary") front.draw();
+      else if (placed !== "float" && S.story) drawRail();
       // A choice in progress in the bus list is not drawn over.
       else if (sig !== lastPanel && !(document.activeElement?.dataset?.key === "bus-pick" && S.playing)) {
         lastPanel = sig;
@@ -2124,7 +2231,13 @@ export async function openAtlas(ctx) {
     if (moving || dirty || (!S.flat && ms - lastDraw > 90)) {
       lastDraw = ms;
       const phone = mobile();
-      if (S.flat) {
+      if (S.summary) {
+        // One framing: the design's window, where the map's box now is. Nothing eases.
+        Object.assign(goal, front.camera(canvas.clientWidth, canvas.clientHeight, world.distOf));
+        cam = {...goal};
+        world.render({...cam, quiet: front.quiet()}, all);
+        front.frame();
+      } else if (S.flat) {
         const story = S.mode === "story" && S.story != null;
         world.render({...cam, network: S.mode === "fleet", bus: S.focus, towers: S.towers && story, now: sec(), current: story ? current() : -1, reports: S.reports && story}, all);
         placeHandles();
@@ -2138,7 +2251,8 @@ export async function openAtlas(ctx) {
         world.render({...cam, offsetX, offsetY, network: S.mode === "fleet", bus: S.focus, towers: S.towers, ride: S.ride}, all, calm.matches ? 0 : ms);
         needle.style.transform = `rotate(${cam.az}rad)`;
       }
-      labels.frame(drawTags);
+      // (The opening screen names its own places: summary.js.)
+      labels.frame(S.summary ? () => {} : drawTags);
       dirty = false;
     }
     raf = requestAnimationFrame(render);
@@ -2164,6 +2278,9 @@ export async function openAtlas(ctx) {
   // finger tries to drag the map sideways, a line says so (twoFingerHint).
   const PINCH_SLOP = 12, TAP_SLOP = 8;
   function wireCanvas(canvas) {
+    // The opening screen's map is a picture: it does not move, zoom or take keys, and the page scrolls over it.
+    const still = c => c.tabIndex < 0;
+    if (still(canvas)) return;
     on(canvas, "wheel", e => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -180, 180) * .0016)); }, {passive: false});
     const pointers = new Map();
     let two = null, one = null;
@@ -2289,7 +2406,24 @@ export async function openAtlas(ctx) {
     if (hinted || !note.hidden) return;
     hinted = true;
     const ok = h("button", {type: "button", class: "atlas-text-btn", "data-key": "hint-ok"}, "OK");
-    ok.addEventListener("click", () => { say(""); canvas.focus({preventScroll: true}); });
+    const done = () => { say(""); canvas.focus({preventScroll: true}); };
+    // By keyboard and by mouse: the button's click.
+    ok.addEventListener("click", done);
+    // By touch: the finger's lift on the button itself. This line appears
+    // because of a sideways drag, and a drag that lifts while it still moves
+    // leaves the browser counting the page as coasting for a moment (it
+    // moves nothing: the map takes no sideways scroll). A tap in that moment
+    // stops the coasting and is, by the browser's own rule, not made into a
+    // click, so a quick tap on OK did nothing. The lift is a touch that did
+    // not become a scroll (it can still be cancelled) and ends on the
+    // button. The click that may follow is not made (preventDefault), so
+    // nothing under the line is pressed in its place.
+    ok.addEventListener("touchend", e => {
+      const t = e.changedTouches[0];
+      if (!e.cancelable || !t || !ok.contains(document.elementFromPoint(t.clientX, t.clientY))) return;
+      e.preventDefault();
+      done();
+    });
     say(S.zoomed ? "Use two fingers to move the map. One finger scrolls the page." : "Use two fingers to move the map, or tap a place to bring it to the middle. One finger scrolls the page.", {action: ok});
   }
   // Move the flat map by a number of scene units, inside the picture.
@@ -2375,10 +2509,11 @@ export async function openAtlas(ctx) {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || about.open || evidence.open) return;
       const tag = e.target.tagName;
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "SUMMARY" || tag === "A") return;
-      if (e.code === "Space" && tag !== "BUTTON") { e.preventDefault(); playPause(!S.playing); }
+      // The opening screen has no Play and no camera: the arrows still step from stop to stop.
+      if (e.code === "Space" && tag !== "BUTTON" && !S.summary) { e.preventDefault(); playPause(!S.playing); }
       else if (e.key === "ArrowRight") { e.preventDefault(); stopStep(1); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); stopStep(-1); }
-      else if (e.key === "f" || e.key === "F") { follow(); saveAddress(); }
+      else if ((e.key === "f" || e.key === "F") && !S.summary) { follow(); saveAddress(); }
     });
     wireCanvas(canvas);
     // The collector's state, as the page's own navbar says it.
@@ -2461,7 +2596,9 @@ export async function openAtlas(ctx) {
       // Asked for also when it is the one on screen: that ends a change to
       // the other one that is still on its way.
       const kind = kindFor(a);
-      if (kind === "flat" || canDraw()) { await setKind(kind, {read: true}); if (stale()) return; }
+      // A story's opening screen is made for a story that is there: its file comes first, so that no frame shows anything else on that screen's map.
+      if (kind === "summary" && S.story?.id !== a.story) { await fetchStory(a.story); if (stale()) return; }
+      if (kind !== "3d" || canDraw()) { await setKind(kind, {read: true}); if (stale()) return; }
       else dropSwap();
       if (a.gps !== S.reports && a.story) { S.reports = a.gps; railSig = {}; }
       if (a.story) {
@@ -2472,7 +2609,7 @@ export async function openAtlas(ctx) {
         } else {
           ticket += 1;  // a file still on its way for another view is not wanted any more
           if (a.t != null && a.t !== sec()) jump(a.t, {save: false});
-          if (a.cam && a.cam !== camName()) applyCam(a.cam);
+          if (a.cam && !S.summary && a.cam !== camName()) applyCam(a.cam);
         }
         if (closed || S.mode !== "story") return;
         // The 2D page under the story is on the day that the entry names, as
@@ -2526,13 +2663,14 @@ export async function openAtlas(ctx) {
     await loadCss();
     if (closed) return null;
     mount();
-    sayLoading(kind === "flat" ? "Loading the map…" : "Loading the islands…");
+    sayLoading(kind !== "3d" ? "Loading the map…" : "Loading the islands…");
     const first = await makeWorld(kind);
     if (closed) { first.made.dispose(); return null; }
     world = first.made;
     canvas = first.c;
     showCanvas(canvas);
-    S.flat = kind === "flat";
+    S.flat = kind !== "3d";
+    S.summary = kind === "summary";
     const routes = ctx.mapData?.routes ?? [];
     routeById = Object.fromEntries(routes.map(r => [r.route_id, r]));
     routePaths = Object.fromEntries(routes.map(r => [r.route_id, (r.paths ?? []).map(p => simplify(p.map(q => projection.project(q[0], q[1]))))]));
@@ -2554,7 +2692,7 @@ export async function openAtlas(ctx) {
     raf = requestAnimationFrame(render);
     // The view's own address, in place; a mark on the entry (the evidence opened over the story) stays.
     if (address().href !== location.href || !history.state?.atlas) history.replaceState({...(history.state ?? {}), atlas: true}, "", address());
-    exitBtn.focus({preventScroll: true});
+    if (S.summary) front.focus(); else exitBtn.focus({preventScroll: true});
   } catch (e) {
     // An opening that was given up has nothing to report.
     if (closed) return null;
@@ -2576,6 +2714,8 @@ export async function openAtlas(ctx) {
     state: () => ({mode: S.mode, story: S.story?.id ?? null, day: S.day, wanted: S.wantedDay ?? null, t: S.t, second: sec(), focus: S.focus, cam: camName(), playing: S.playing,
       chapter: S.story ? chapterNow() : null, buses: all.map(b => b.id), evidence: S.evidence, stepping: step != null,
       kind: world?.kind ?? null, layout: placed, reports: S.reports, towers: S.towers}),
+    // The opening screen's map: where the design's window lies in its box ({k, x, y}), for tests.
+    window: () => (S.summary ? {k: world.k(), at: world.screen(0, 0).slice(0, 2)} : null),
     // Where a place of the scene falls on the canvas, and the story's stop targets with the stops they stand for.
     screen: (x, z) => world?.screen(x, z) ?? null,
     stops: () => handles.map(({q, b}) => ({seq: q.stop_sequence, at: world.screen(...stopXZ[q.stop_id]).slice(0, 2), target: [parseFloat(b.style.left), parseFloat(b.style.top)], hidden: b.hidden,

@@ -55,8 +55,10 @@ async function ready(page) {
   await expect(page.locator(".atlas-loading")).toHaveCount(0);
   await page.evaluate(() => document.querySelector(".atlas-root").atlas.idle());
 }
+// The expanded story on the flat map, by its own address. (A plain story
+// address opens the story's short opening screen: atlas-summary.spec.mjs.)
 async function openStory(page, extra = "") {
-  await page.goto(`replay.html?story=${STORY}${extra}`);
+  await page.goto(`replay.html?story=${STORY}${/&view=/.test(extra) ? "" : "&view=flat"}${extra}`);
   await ready(page);
 }
 const noWebGL = page => page.addInitScript(() => {
@@ -94,15 +96,15 @@ test.describe("the flat map", () => {
 
   // --- what it loads ---------------------------------------------------------------------
 
-  test("a plain story link opens the flat map, and nothing of the 3D model is asked for", async ({page, problems}, testInfo) => {
+  test("the story's address for the flat map opens the flat map, and nothing of the 3D model is asked for", async ({page, problems}, testInfo) => {
     const asked = [];
     page.on("request", r => { if (MODEL.test(r.url())) asked.push(r.url()); });
     await openStory(page, `&t=${COUPEVILLE}`);
     expect(await state(page)).toMatchObject({mode: "story", kind: "flat", second: COUPEVILLE, layout: isPhone(testInfo) ? "rail-phone" : "rail-desk", cam: "overview", chapter: 2});
     await expect(page.locator("canvas.atlas-canvas.atlas-flat")).toHaveCount(1);
     expect((await info(page)).picture).toBe(isPhone(testInfo) ? "relief-1280.webp" : "relief-1920.webp");
-    // The address stays the plain one: it names no way to draw.
-    await expect(page).toHaveURL(new RegExp(`story=${STORY}&t=${COUPEVILLE}&cam=overview$`));
+    // The address names the way to draw: a plain story address is the story's opening screen (atlas-summary.spec.mjs).
+    await expect(page).toHaveURL(new RegExp(`story=${STORY}&view=flat&t=${COUPEVILLE}&cam=overview$`));
     await expect(page.locator(".atlas-exit")).toHaveText("Street map");
     expect(asked, "the 3D model's library, code and terrain").toEqual([]);
     await expectClean(page, problems);
@@ -112,8 +114,10 @@ test.describe("the flat map", () => {
     await open(page, "replay");
     const seen = [];
     page.on("response", r => seen.push(r));
-    await page.locator("#atlas-story").click();
+    // By the expanded story's own address, as a link to it does (the page's own handler for an address that asks for the view).
+    await page.evaluate(id => { history.pushState(null, "", `replay.html?story=${id}&view=flat`); dispatchEvent(new PopStateEvent("popstate")); }, STORY);
     await ready(page);
+    expect((await state(page)).kind).toBe("flat");
     await page.waitForLoadState("networkidle");
     const kinds = {script: [], style: [], picture: [], data: [], font: [], icon: [], other: []};
     for (const r of seen) {
@@ -138,6 +142,32 @@ test.describe("the flat map", () => {
     expect(total("style") / 1024, "styles").toBeLessThanOrEqual(14);
     expect(kinds.other.map(r => r[0]), "anything else").toEqual([]);
     expect([...kinds.script, ...kinds.data, ...kinds.picture].some(r => /three-|atlas-geo-|scene\.js/.test(r[0])), "nothing of the 3D model").toBe(false);
+    expect([...kinds.script, ...kinds.style, ...kinds.picture].some(r => /summary\.|front-/.test(r[0])), "nothing of the story's opening screen").toBe(false);
+    await expectClean(page, problems);
+  });
+
+  test("from the opening screen to the full replay: what the step adds", async ({page, problems}, testInfo) => {
+    await open(page, "replay");
+    await page.locator("#atlas-story").click();
+    await ready(page);
+    await page.waitForLoadState("networkidle");
+    const seen = [];
+    page.on("response", r => seen.push(r));
+    await page.evaluate(() => document.querySelector(".atlas-root [data-key='sum-clock']").click());
+    const phone = isPhone(testInfo);
+    if (phone) { await page.locator('dialog.atlas-evidence button[aria-label="Close"]').click(); await key(page, "sum-full").click(); } else await key(page, "expand-flat").click();
+    await kind(page, "flat");
+    await page.waitForLoadState("networkidle");
+    const files = [];
+    for (const r of seen) { const file = new URL(r.url()).pathname, body = await r.body().catch(() => Buffer.alloc(0)); files.push([file.split("/").slice(-2).join("/"), /\.(webp|woff2)$/.test(file) ? body.length : gzipSync(body).length]); }
+    const total = files.reduce((n, r) => n + r[1], 0);
+    console.log(`from the opening screen to the full replay, ${testInfo.project.name}: ${files.map(r => `${r[0]} ${(r[1] / 1024).toFixed(0)} KB`).join(", ")}; all ${(total / 1024).toFixed(0)} KB`);
+    testInfo.annotations.push({type: "bytes", description: files.map(r => `${r[0]} ${(r[1] / 1024).toFixed(0)} KB`).join(", ")});
+    // The expanded map's picture, the typefaces it adds, the live stop tables' index, and no code: the view's code is there already.
+    expect(files.filter(r => /\.m?js$/.test(r[0])).map(r => r[0]), "no more code").toEqual([]);
+    expect(files.filter(r => /\.webp$/.test(r[0])).map(r => r[0])).toEqual([`atlas-relief-1/${phone ? "relief-1280.webp" : "relief-1920.webp"}`]);
+    expect(total / 1024, "everything the step adds").toBeLessThanOrEqual(phone ? 230 : 370);
+    expect(files.some(r => /three-|atlas-geo-|scene\.js/.test(r[0])), "nothing of the 3D model").toBe(false);
     await expectClean(page, problems);
   });
 
@@ -231,7 +261,7 @@ test.describe("the flat map", () => {
     await second(page, COUPEVILLE);
     await expect(key(page, `go-${at("178316").stop_id}`)).toHaveAttribute("aria-current", "true");
     // The address follows; a reload shows the same moment.
-    await expect(page).toHaveURL(new RegExp(`story=${STORY}&t=${COUPEVILLE}&cam=overview$`));
+    await expect(page).toHaveURL(new RegExp(`story=${STORY}&view=flat&t=${COUPEVILLE}&cam=overview$`));
     await page.reload();
     await ready(page);
     expect(await state(page)).toMatchObject({kind: "flat", second: COUPEVILLE, chapter: 2});
@@ -298,7 +328,7 @@ test.describe("the flat map", () => {
     await expectClean(page, problems);
   });
 
-  test("Cancel while the relief picture is on its way leaves nothing behind", async ({page, problems}) => {
+  test("Cancel while the map's picture is on its way leaves nothing behind", async ({page, problems}) => {
     let release;
     const held = new Promise(r => { release = r; });
     await page.route("**/atlas-relief-1/*.webp", async route => { await held; await route.continue(); });
@@ -316,10 +346,10 @@ test.describe("the flat map", () => {
     await page.waitForTimeout(400);
     await closed(page);
     await expect(page).toHaveURL(before);
-    // And it opens the next time.
+    // And it opens the next time (the story's link opens its opening screen).
     await page.locator("#atlas-story").click();
     await ready(page);
-    expect((await state(page)).kind).toBe("flat");
+    expect((await state(page)).kind).toBe("summary");
     await expectClean(page, problems);
   });
 
@@ -399,7 +429,7 @@ test.describe("the flat map", () => {
     await page.locator('.atlas-kinds [data-kind="flat"]').click();
     await kind(page, "flat");
     expect(await state(page)).toMatchObject({mode: "story", second: ARNOLD, chapter: 3, layout: isPhone(testInfo) ? "rail-phone" : "rail-desk"});
-    await expect(page).toHaveURL(new RegExp(`story=${STORY}&t=${ARNOLD}&cam=overview$`));
+    await expect(page).toHaveURL(new RegExp(`story=${STORY}&view=flat&t=${ARNOLD}&cam=overview$`));
     await expect(page.locator(".atlas-slot-now .atlas-place")).toHaveText("Arnold Road");
     await expect(page.locator("canvas.atlas-canvas")).toHaveCount(1);
     // A reload of the 3D address opens the 3D model (the address names it).
@@ -447,7 +477,7 @@ test.describe("the flat map", () => {
     expect(await state(page)).toMatchObject({mode: "story", second: ARNOLD, chapter: 3});
     await expect(page.locator(".atlas-note")).toHaveText("The 3D model stopped working. The view goes on with the flat map, at the same moment.");
     await expect(page.locator(".atlas-slot-now .atlas-place")).toHaveText("Arnold Road");
-    await expect(page).toHaveURL(new RegExp(`story=${STORY}&t=${ARNOLD}&cam=`));
+    await expect(page).toHaveURL(new RegExp(`story=${STORY}&view=flat&t=${ARNOLD}&cam=`));
     await expect(root(page)).toHaveCount(1);
     // The story goes on: the next chapter works.
     await key(page, "chapter").click();
@@ -505,19 +535,21 @@ test.describe("the flat map", () => {
     await expect(page.locator('label[for="atlas-start-3d"]')).toContainText("Start trip stories in the 3D model on this device (it loads about 3.3 MB each time)");
     await box.check();
     await page.locator('.atlas-dialog[open] button[aria-label="Close"]').click();
-    // This story, on the flat map, now says so in its address.
+    // This story, on the flat map, says so in its address.
     await expect(page).toHaveURL(new RegExp(`story=${STORY}&view=flat&t=${COUPEVILLE}`));
-    await openStory(page, `&t=${COUPEVILLE}`);
+    // A plain link (it names no way to draw) now opens the 3D model.
+    const plain = async () => { await page.goto(`replay.html?story=${STORY}&t=${COUPEVILLE}`); await ready(page); };
+    await plain();
     expect(await state(page)).toMatchObject({kind: "3d", second: COUPEVILLE});
     await expect(page).toHaveURL(new RegExp(`story=${STORY}&view=3d&t=${COUPEVILLE}`));
     await openStory(page, `&view=flat&t=${COUPEVILLE}`);
     expect((await state(page)).kind).toBe("flat");
-    // Taking the choice back: plain links open the flat map again.
+    // Taking the choice back: a plain link opens the story's opening screen again.
     await page.locator('.atlas-header button[aria-label="About this map"]').click();
     await page.locator("#atlas-start-3d").uncheck();
     await page.locator('.atlas-dialog[open] button[aria-label="Close"]').click();
-    await openStory(page, `&t=${COUPEVILLE}`);
-    expect((await state(page)).kind).toBe("flat");
+    await plain();
+    expect((await state(page)).kind).toBe("summary");
     await expectClean(page, problems);
   });
 

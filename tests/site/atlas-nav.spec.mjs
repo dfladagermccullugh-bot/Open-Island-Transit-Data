@@ -56,8 +56,10 @@ async function settled(page) {
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   });
 }
+// The expanded story on the flat map, by its own address. (A plain story
+// address opens the story's short opening screen: atlas-summary.spec.mjs.)
 async function openStory(page, extra = "") {
-  await page.goto(`replay.html?story=${STORY}${extra}`);
+  await page.goto(`replay.html?story=${STORY}${/&view=/.test(extra) ? "" : "&view=flat"}${extra}`);
   await ready(page);
 }
 // The camera has come to rest: two frames a moment apart show the same middle and scale.
@@ -199,7 +201,7 @@ test.describe("the address, the 3D model and touch", () => {
       test.skip(isPhone(testInfo), "the fleet's 3D model is the desk's path here; the phone runs the same code in the test with the story's day held");
       await openStory(page, `&t=${COUPEVILLE}${hash}`);
       const first = await shown(page);
-      expect(first.address).toBe(`?story=${STORY}&t=${COUPEVILLE}&cam=overview${hash}`);
+      expect(first.address).toBe(`?story=${STORY}&view=flat&t=${COUPEVILLE}&cam=overview${hash}`);
       expect(first.under, "the 2D page under the story").toBe(FIXTURE_DAY);
       // The fleet of the story's day (the fixture's replay does not hold December 14), then its 3D model.
       await page.locator(".atlas-modes button", {hasText: "Fleet"}).click();
@@ -246,7 +248,7 @@ test.describe("the address, the 3D model and touch", () => {
     await holdStoryDay(context, [OTHER_DAY, FIXTURE_DAY, STORY_DAY]);
     await openStory(page, `&t=${COUPEVILLE}#${OTHER_DAY}`);
     const first = await shown(page);
-    expect(first).toMatchObject({address: `?story=${STORY}&t=${COUPEVILLE}&cam=overview#${OTHER_DAY}`, under: OTHER_DAY, kind: "flat"});
+    expect(first).toMatchObject({address: `?story=${STORY}&view=flat&t=${COUPEVILLE}&cam=overview#${OTHER_DAY}`, under: OTHER_DAY, kind: "flat"});
     // To the fleet of the story's own day: a new step, and the page under the view follows the fleet.
     if (isPhone(testInfo)) await page.locator(".atlas-modes").scrollIntoViewIfNeeded();
     await page.locator(".atlas-modes button", {hasText: "Fleet"}).click();
@@ -269,7 +271,7 @@ test.describe("the address, the 3D model and touch", () => {
     await mode(page, "story");
     await settled(page);
     const again = await shown(page);
-    expect(again).toMatchObject({address: `?story=${STORY}&t=${COUPEVILLE}&cam=overview#${STORY_DAY}`, under: STORY_DAY});
+    expect(again).toMatchObject({address: `?story=${STORY}&view=flat&t=${COUPEVILLE}&cam=overview#${STORY_DAY}`, under: STORY_DAY});
     await sameInCleanTab(page, context, baseURL, problems, "the story reached from the fleet");
     // Back twice: the fleet, then the first story entry, each as it was.
     await page.goBack();
@@ -438,7 +440,7 @@ test.describe("the address, the 3D model and touch", () => {
     await second(page, ARNOLD);
     await settled(page);
     const flat = await shown(page);
-    expect(flat).toMatchObject({address: `?story=${STORY}&t=${ARNOLD}&cam=overview`, second: ARNOLD, place: "Arnold Road", kind: "flat", evidence: null});
+    expect(flat).toMatchObject({address: `?story=${STORY}&view=flat&t=${ARNOLD}&cam=overview`, second: ARNOLD, place: "Arnold Road", kind: "flat", evidence: null});
     terrain.release();
     await settled(page);
     await page.waitForTimeout(400);
@@ -601,6 +603,65 @@ test.describe("the address, the 3D model and touch", () => {
       await expect(note).toBeHidden();
       await t.drag([[again.xs[0], again.y]], [[again.xs[0] + 90, again.y + 4]]);
       await expect(note).toBeHidden();
+      await expectClean(page, problems);
+    });
+
+    // The independent review of the corrections (handoff section 14) saw the hint stay after a tap on OK, some
+    // of the time. Cause: the hint comes from a sideways drag, and a drag that lifts while the finger still
+    // moves leaves the browser counting the page as coasting for a moment (it moves nothing: the map takes no
+    // sideways scroll). A tap that lands in that moment stops the coasting and is, by the browser's own rule,
+    // not made into a click: pointerdown and pointerup reach OK, and no click follows. How long the moment
+    // lasts depends on the speed of the lift, so the tap is tried at several gaps after it. (The gap is what
+    // the test varies, not a wait for a result. Before the correction at least one of these taps did nothing.)
+    test("OK on the two-finger hint takes a finger at once, also right after the drag that brought the hint, and presses nothing under it", async ({page, context, problems}) => {
+      await openStory(page, `&t=${COUPEVILLE}`);
+      const cdp = await context.newCDPSession(page);
+      const send = (type, pts) => cdp.send("Input.dispatchTouchEvent", {type, touchPoints: pts.map(([x, y]) => ({x: Math.round(x), y: Math.round(y), id: 1}))});
+      const note = page.locator(".atlas-note"), ok = key(page, "hint-ok");
+      for (const gap of [0, 20, 40, 60, 90, 120, 160, 220]) {
+        // The hint is said once in a view: each try starts from a fresh one.
+        await page.reload();
+        await ready(page);
+        const {y, xs} = await bare(page);
+        const before = {...await state(page), top: await page.evaluate(() => document.querySelector(".atlas-root").scrollTop), center: (await info(page)).center};
+        const clicks = await page.evaluateHandle(() => { const seen = []; document.addEventListener("click", e => seen.push(e.target.dataset.key ?? e.target.className), true); return seen; });
+        // A quick sideways drag: the finger lifts while it still moves.
+        await send("touchStart", [[xs[0], y]]);
+        for (let k = 1; k <= 8; k++) await send("touchMove", [[xs[0] + k * 11, y]]);
+        await send("touchEnd", []);
+        await expect(note, `gap ${gap}`).toContainText("Use two fingers to move the map");
+        const b = await ok.boundingBox();
+        await page.waitForTimeout(gap);
+        await send("touchStart", [[b.x + b.width / 2, b.y + b.height / 2]]);
+        await send("touchEnd", []);
+        // Gone in the same turn as the finger's lift: no wait for a click that may not come.
+        await expect(note, `a tap ${gap} ms after the drag`).toBeHidden({timeout: 1000});
+        await settled(page);
+        // Nothing under the line was pressed in its place.
+        const after = {...await state(page), top: await page.evaluate(() => document.querySelector(".atlas-root").scrollTop), center: (await info(page)).center};
+        expect(after, `a tap ${gap} ms after the drag presses nothing else`).toEqual(before);
+        expect(await clicks.jsonValue(), `a tap ${gap} ms after the drag makes no click on something else`).toEqual([]);
+      }
+      await expectClean(page, problems);
+    });
+
+    test("OK on the two-finger hint by keyboard: Enter and Space dismiss it, and the focus goes to the map", async ({page, context, problems}) => {
+      const t = await touch(page, context);
+      for (const press of ["Enter", "Space"]) {
+        await openStory(page, `&t=${COUPEVILLE}`);
+        const {y, xs} = await bare(page);
+        await t.drag([[xs[0], y]], [[xs[0] + 90, y + 4]]);
+        const note = page.locator(".atlas-note"), ok = key(page, "hint-ok");
+        await expect(note).toContainText("Use two fingers to move the map");
+        await expect(ok).toHaveAccessibleName("OK");
+        await ok.focus();
+        await page.keyboard.press(press);
+        await expect(note, press).toBeHidden();
+        await expect(page.locator("canvas.atlas-flat"), `${press}: the focus goes to the map`).toBeFocused();
+        // It is said once in a view: a second sideways try says nothing.
+        await t.drag([[xs[0], y]], [[xs[0] + 90, y + 4]]);
+        await expect(note).toBeHidden();
+      }
       await expectClean(page, problems);
     });
 

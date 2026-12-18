@@ -18,14 +18,19 @@ what this makes of the repository's, so a site built without this step, or
 with a file edited after it, is not deployed.
 
 What counts as a comment line: a line whose first characters, after spaces,
-are "//", outside a template literal. A line inside a template literal (the
-3D scene's shader text spans lines) is never touched. Whether a line is
-inside one is told by counting backticks, which is right as long as no
-backtick stands in a plain string, a regular expression or a comment on a
-line of code; `served` refuses a file that ends inside a template literal,
-and tests/test_atlas_scripts.py holds the files to that. Block comments and
-comments at the end of a line of code stay: there are few, and taking them
-out safely needs a parser.
+are "//", in code. A line inside a template literal (the 3D scene's shader
+text spans lines) is never touched. `served` reads each line as a scanner
+does: it knows a quoted string, a template literal with its ${...} parts, a
+line comment and a block comment, so a backtick inside a quoted string or a
+comment does not count. It does not know a regular expression from a
+division. That is why it is not the judge of its own work: after every build
+tests/site/atlas-equal.mjs reads the repository's file and the served file
+with a real parser (esbuild, the pinned version) and fails the build unless
+the two are the same program (scripts/test_site.sh runs it in every mode,
+so the site tests and the Pages job both have it). `served` also refuses a
+file that ends inside a template literal. Block comments and comments at
+the end of a line of code stay. A comment line that carries a notice
+(a license, a copyright) stays too.
 
 The stylesheet (site/atlas/atlas.css) has its own budget (12 KB, tests/site/
 atlas.spec.mjs). It is served without its comments, which in a stylesheet
@@ -36,6 +41,7 @@ a quoted string is not a comment and is kept (`served_css` reads strings).
 from __future__ import annotations
 
 import gzip
+import re
 import sys
 from pathlib import Path
 
@@ -48,25 +54,81 @@ FILES = (
     "atlas/labels.js",
     "atlas/project.js",
     "atlas/timeline.js",
+    "atlas/summary.js",
 )
+
+
+# A comment that must reach the reader's browser with the code.
+NOTICE = re.compile(r"@license|@preserve|copyright|\(c\)|spdx-license", re.IGNORECASE)
+
+
+def scan(line: str, stack: list[str]) -> None:
+    """Read one line of JavaScript and update `stack`: what the next line
+    starts inside. "`" is the text of a template literal, "{" an expression
+    inside its ${...} (or a brace inside that expression), "*" a block
+    comment. A quoted string ends with its line."""
+    i, n, quote = 0, len(line), ""
+    while i < n:
+        c, two = line[i], line[i : i + 2]
+        top = stack[-1] if stack else ""
+        if top == "*":
+            end = line.find("*/", i)
+            if end < 0:
+                return
+            stack.pop()
+            i = end + 2
+        elif top == "`":
+            if c == "\\":
+                i += 2
+            elif c == "`":
+                stack.pop()
+                i += 1
+            elif two == "${":
+                stack.append("{")
+                i += 2
+            else:
+                i += 1
+        elif quote:
+            if c == "\\":
+                i += 2
+            else:
+                quote = "" if c == quote else quote
+                i += 1
+        elif two == "//":
+            return
+        elif two == "/*":
+            stack.append("*")
+            i += 2
+        else:
+            if c in "'\"":
+                quote = c
+            elif c == "`":
+                stack.append("`")
+            elif c == "{" and top == "{":
+                stack.append("{")
+            elif c == "}" and top == "{":
+                stack.pop()
+            i += 1
 
 
 def served(text: str) -> str:
     """`text` without its comment-only lines. Idempotent."""
     out: list[str] = []
-    inside = False
+    stack: list[str] = []
     for line in text.split("\n"):
-        if not inside and line.lstrip().startswith("//"):
+        # In code (not in a template's text, not in a block comment): a line
+        # that is only a comment goes, unless it carries a notice.
+        code = not stack or stack[-1] == "{"
+        if code and line.lstrip().startswith("//") and not NOTICE.search(line):
             continue
         out.append(line)
-        if line.count("`") % 2:
-            inside = not inside
-    if inside:
-        raise ValueError("the file ends inside a template literal: its backticks do not pair")
+        scan(line, stack)
+    if stack:
+        raise ValueError("the file ends inside a template literal or a block comment")
     return "\n".join(out)
 
 
-STYLES = ("atlas/atlas.css",)
+STYLES = ("atlas/atlas.css", "atlas/summary.css")
 HOW = "run scripts/atlas_scripts.py after the render"
 
 

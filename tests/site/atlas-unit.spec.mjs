@@ -10,6 +10,7 @@ import {clockExact, report, without} from "../../site/atlas/host.js";
 import {storyModel} from "../../site/atlas/timeline.js";
 import {makeProjection, simplify} from "../../site/atlas/project.js";
 import {MAX_K, PX_PER_MIN, SPAN, scaleLength, spread} from "../../site/atlas/relief.js";
+import {chartSpan, heading, nextPlace, windowIn} from "../../site/atlas/summary.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = rel => JSON.parse(fs.readFileSync(path.resolve(here, "../../site", rel), "utf8"));
@@ -410,5 +411,59 @@ test.describe("the line under the button, with the flat map on", () => {
   test("a browser without WebGL is told so in the same words, with or without the flat map", () => {
     const a = {failure: "no-webgl", day: "2026-11-20", t: 28800, restored: true, days, shown: {day: "2026-11-20", t: 28800}};
     expect(report({...a, flat: true})).toEqual(report(a));
+  });
+});
+
+// A trip story's opening screen (site/atlas/summary.js): the rules that need no page.
+test.describe("the story's opening screen: its pure parts", () => {
+  const story = read("atlas/stories/2026-12-14-1155179.json");
+  const timed = story.trip.stops.filter(s => s.timepoint && s.observed_s != null);
+  test("the way a trip runs is the compass from its first timed stop to its last, and nothing the feed sends", () => {
+    const a = story.axis[timed[0].stop_id], b = story.axis[timed.at(-1).stop_id];
+    expect(heading(a, b)).toBe("Northbound");
+    expect(heading(b, a)).toBe("Southbound");
+    expect(heading({lat: 48, lon: -122.7}, {lat: 48.01, lon: -122.3})).toBe("Eastbound");
+    expect(heading({lat: 48, lon: -122.3}, {lat: 47.99, lon: -122.7})).toBe("Westbound");
+    // No place, no word.
+    expect(heading(null, b)).toBe("");
+    // One degree of longitude is shorter than one of latitude this far north: 0.31 north is more than 0.30 west.
+    expect(heading({lat: 48, lon: -122}, {lat: 48.31, lon: -122.4})).toBe("Northbound");
+  });
+  test("the chart shows whole hours around the trip, with five times to name", () => {
+    const first = timed[0].observed_s, last = timed.at(-1).observed_s;
+    expect(chartSpan(first, last)).toEqual({lo: 8 * 3600, hi: 10 * 3600, ticks: [28800, 30600, 32400, 34200, 36000]});
+    // A trip that ends on the hour does not get an empty hour after it; one inside a single hour still gets that hour.
+    expect(chartSpan(8 * 3600 + 5, 9 * 3600)).toMatchObject({lo: 28800, hi: 32400});
+    expect(chartSpan(8 * 3600 + 5, 8 * 3600 + 50)).toMatchObject({lo: 28800, hi: 32400});
+  });
+  test("Next chapter: the next of the story's named places after a second, and none after the last", () => {
+    const marks = story.shortcuts.map(c => ({t: timed.find(s => s.stop_id === c.stop_id).observed_s, id: c.stop_id}));
+    expect(marks.map(m => m.id)).toEqual(["178409", "178316", "178398"]);
+    expect(nextPlace(marks, marks[0].t).id).toBe("178316");
+    expect(nextPlace(marks, marks[1].t - 1).id).toBe("178316");
+    expect(nextPlace(marks, marks[1].t).id).toBe("178398");
+    expect(nextPlace(marks, marks[2].t)).toBeNull();
+  });
+  test("the design's window in the map's box: where the frames have it at the two design sizes, and always over the whole box", () => {
+    // Figma 4:5: the window is the map's box.
+    expect(windowIn(840, 760, false)).toEqual({k: 1, x: 0, y: 0});
+    // A wider window at a desk keeps the proportion.
+    const big = windowIn(840 * 1.22, 760 * 1.22, false);
+    expect(big.k).toBeCloseTo(1.22, 9);
+    // Figma 4:19: the picture is 571.2 by 516.8 at left -90.6, top 155.8, under a map from 302 to 673.
+    const phone = windowIn(390, 371, true);
+    expect(phone.k).toBeCloseTo(.68, 9);
+    expect(phone.x).toBeCloseTo(-90.6, 6);
+    expect(Math.abs(phone.y + 302 - 155.8)).toBeLessThan(.5);
+    // In a small box the picture covers the box, and the route's two ends (z 281 and 658) are inside it with room for a name.
+    for (const [w, h] of [[320, 206], [390, 268], [390, 371], [360, 244], [384, 486.4], [512, 608], [720, 417], [760, 438]]) {
+      const v = windowIn(w, h, true);
+      expect(v.x, `${w} by ${h}: left`).toBeLessThanOrEqual(1e-9);
+      expect(v.y, `${w} by ${h}: top`).toBeLessThanOrEqual(1e-9);
+      expect(v.x + 840 * v.k, `${w} by ${h}: right`).toBeGreaterThanOrEqual(w - 1e-9);
+      expect(v.y + 760 * v.k, `${w} by ${h}: foot`).toBeGreaterThanOrEqual(h - 1e-9);
+      expect(v.y + 281.4 * v.k, `${w} by ${h}: Harbor Station`).toBeGreaterThanOrEqual(15);
+      expect(v.y + 658.3 * v.k, `${w} by ${h}: Clinton`).toBeLessThanOrEqual(h - 15);
+    }
   });
 });

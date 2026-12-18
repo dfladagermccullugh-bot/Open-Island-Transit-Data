@@ -35,6 +35,9 @@ window.OITD_ATLAS = true;
 // The switch for the flat relief map of the same view. Off: a trip story
 // opens in the 3D model, as it did before the flat map, and ?view=flat is ignored.
 window.OITD_ATLAS_FLAT = true;
+// The switch for a trip story's opening screen (site/atlas/summary.js). Off:
+// a story opens on the expanded flat map, as it did before that screen.
+window.OITD_ATLAS_SUMMARY = true;
 if (!window.OITD_ATLAS) document.getElementById("atlas-entry").remove();
 else if (!window.OITD_ATLAS_FLAT) document.getElementById("atlas-help").textContent = "The 3D view shows the same buses on a model of the islands. It loads about 3.4 MB when you open it.";
 // The page's short starter of the 3D view. It is here, not in a cell of the

@@ -21,6 +21,11 @@
 //   towers    a delay mark at each timed stop: its length is the minutes
 //             behind schedule, with a tick at the 5-minute limit
 //   held      a dashed ring around a bus that stands at an old report
+//
+// A trip story's opening screen (summary.js) uses the same canvas with its
+// own picture (`front`: the reference design's base map, which covers the
+// projection's window and nothing more) and a quiet way to draw (render's
+// `state.quiet`): one route line, plain stop marks, a plain bus mark.
 
 const clamp = (a, lo, hi) => Math.max(lo, Math.min(a, hi));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -37,9 +42,12 @@ export const PX_PER_MIN = 9;
 // night palette once, when it is first needed (shade below).
 const LOOKS = {
   light: {water: "#1c4854", paper: "#fffcf0", ink: "#142f35", route: "#e2441b", casing: "#fffcf0", net: "#1d6a6e", ok: "#00695c", late: "#b43517", early: "#3a5e98",
-    none: "#4d6161", faint: "#35555b", limit: "#fff5d9", grain: .05},
+    none: "#4d6161", faint: "#35555b", limit: "#fff5d9", grain: .05,
+    // The opening screen, as the reference design draws it.
+    front: {water: "#254856", casing: "#ffffff", route: "#fa532d", ring: "#132d34", dot: "#ffffff", bus: "#db4827"}},
   dark: {water: "#071920", paper: "#0c1d21", ink: "#f3f6f1", route: "#ff6f43", casing: "#0b1b1f", net: "#7fd0ca", ok: "#63d8c2", late: "#ffb199", early: "#b3caf7",
-    none: "#c4d1cf", faint: "#a9bebc", limit: "#0b1b1f", grain: .04},
+    none: "#c4d1cf", faint: "#a9bebc", limit: "#0b1b1f", grain: .04,
+    front: {water: "#071920", casing: "#0b1b1f", route: "#ff6f43", ring: "#f3f6f1", dot: "#0b1b1f", bus: "#ff6f43"}},
 };
 const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -115,13 +123,14 @@ export function scaleLength(metersPerPx, max = 120) {
   return {meters, px: meters / metersPerPx, label: meters >= 1000 ? `${meters / 1000} km` : `${meters} m`};
 }
 
-// createRelief(canvas, geo, {dark, phone, signal}) -> the map's handles.
+// createRelief(canvas, geo, {dark, phone, signal, front}) -> the map's handles.
 //   geo     {meta, base}: relief.json and the address of its folder
 //   phone   take the smaller picture
 //   signal  aborted when the opening is given up: nothing is kept
-export async function createRelief(canvas, geo, {dark = false, phone = false, signal = null} = {}) {
-  const {meta} = geo, E = meta.extent, [winW, winH] = meta.projection.size;
-  const pic = meta.pictures.find(p => (phone ? p.width <= 1280 : p.width > 1280)) ?? meta.pictures[0];
+//   front   the opening screen's picture and extent (relief.json, `front`)
+export async function createRelief(canvas, geo, {dark = false, phone = false, signal = null, front = false} = {}) {
+  const {meta} = geo, part = front ? meta.front : meta, E = part.extent, [winW, winH] = meta.projection.size;
+  const pic = part.pictures.find(p => (phone ? p.width <= 1280 : p.width > 1280)) ?? part.pictures[0];
   const image = new Image();
   image.decoding = "async";
   image.src = new URL(pic.file, geo.base).href;
@@ -216,12 +225,13 @@ export async function createRelief(canvas, geo, {dark = false, phone = false, si
     V = {x: state.x, z: state.z, k: kOf(state.dist), ox: state.offsetX ?? 0, oy: state.offsetY ?? 0};
     const now = state.now ?? Infinity;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = look.water;
+    ctx.fillStyle = state.quiet ? look.front.water : look.water;
     ctx.fillRect(0, 0, W, H);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     const [ix, iy] = screen(E.x0, E.y0);
     ctx.drawImage(base, ix, iy, E.width * V.k, E.height * V.k);
+    if (state.quiet) return quiet(state.quiet, all);
     // Grain at the screen's own grain, so an enlarged picture still has a surface.
     ctx.globalAlpha = look.grain;
     ctx.fillStyle = grain;
@@ -385,6 +395,35 @@ export async function createRelief(canvas, geo, {dark = false, phone = false, si
     frames += 1;
   }
 
+  // The opening screen: the route, plain stop marks and the story's bus, at
+  // the sizes of the reference design. `q.small`: a phone's sizes;
+  // `q.only`: the stops to mark (indexes), or null for every stop.
+  function quiet(q, all) {
+    const c = look.front, dot = (x, y, r, color) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill(); };
+    ctx.lineJoin = ctx.lineCap = "round";
+    line(featured, q.small ? 5 : 8, c.casing);
+    line(featured, q.small ? 3 : 4.8, c.route);
+    drawn = {buses: 0, stops: 0, reports: 0, marks: 0};
+    stops.forEach((s, i) => {
+      if (q.only && !q.only.includes(i)) return;
+      const [sx, sy] = screen(s.x, s.z);
+      dot(sx, sy, q.small ? 5 : 6, c.ring);
+      dot(sx, sy, q.small ? 3 : 3.5, c.dot);
+      drawn.stops += 1;
+    });
+    for (const b of all) {
+      b.screen = b.top = null;
+      if (!b.hero) continue;
+      const [sx, sy] = screen(b.p[0], b.p[1]);
+      dot(sx, sy, q.small ? 10 : 14, c.casing);
+      dot(sx, sy, q.small ? 8 : 10, c.bus);
+      dot(sx, sy, q.small ? 2 : 4, c.casing);
+      b.screen = b.top = [sx, sy, true];
+      drawn.buses += 1;
+    }
+    frames += 1;
+  }
+
   function dispose() {
     if (disposed) return;
     disposed = true;
@@ -394,7 +433,7 @@ export async function createRelief(canvas, geo, {dark = false, phone = false, si
   }
 
   return {
-    kind: "flat", render, screen, resize, setLook, dispose, frame, fit,
+    kind: front ? "summary" : "flat", render, screen, resize, setLook, dispose, frame, fit,
     setNetwork(paths) { network = paths ?? []; },
     setFeatured(path) { featured = path; },
     setPick(paths) { pick = paths?.length ? paths : null; },
@@ -411,7 +450,7 @@ export async function createRelief(canvas, geo, {dark = false, phone = false, si
     // What the view needs of this file's own rules, so that it loads this file only with the flat map.
     maxK: MAX_K, spread, scaleLength,
     // For tests and measurements: what was drawn in the last frame.
-    info: () => ({kind: "flat", picture: pic.file, width: W, height: H, k: V.k, center: [V.x, V.z], frames, ...drawn}),
+    info: () => ({kind: front ? "summary" : "flat", picture: pic.file, width: W, height: H, k: V.k, center: [V.x, V.z], frames, ...drawn}),
     loseContext() {},
   };
 }

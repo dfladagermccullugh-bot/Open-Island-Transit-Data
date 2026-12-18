@@ -83,6 +83,8 @@ FILES = (
     "atlas/atlas.js",
     "atlas/host.js",
     "atlas/atlas.css",
+    "atlas/summary.js",
+    "atlas/summary.css",
     "atlas/scene.js",
     "atlas/relief.js",
     "atlas/labels.js",
@@ -179,11 +181,15 @@ VENDORED = {
     "vendor/atlas-relief-1/relief-1280.webp": (
         "f6ec34ac6e2a9795b606902bccf54c09610df2e77a1d9a1e564bdfbe6cc59e97"
     ),
+    # The base map of a trip story's opening screen (site/atlas/summary.js).
+    "vendor/atlas-relief-1/front-1260.webp": (
+        "aa9c8ee312091005f8b49bf5215799f90ade8806e7d3a7ba9b6494d61bf15b4e"
+    ),
     "vendor/atlas-relief-1/relief.json": (
-        "aa7350b139a0b33e189f37a58fb692857d3e5743dcec4ba4935ee8152d351ccd"
+        "b981d047c4d81a37431a4764fc399fec4f49c5d92541a15cf07c6fb49bc4a5ab"
     ),
     "vendor/atlas-relief-1/CREDITS.txt": (
-        "e0465a865e10c2fd5aa928e97e7814c090023272ebc090b5ab04f46f2e79bbf8"
+        "56b8511807d88f54eb5578ab429f6bc4f997af293110b89b4db444f0e418b498"
     ),
     # Its typefaces, the Latin files of @fontsource (SIL Open Font License),
     # copied by tests/site/make-three.mjs.

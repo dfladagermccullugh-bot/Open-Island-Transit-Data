@@ -16,7 +16,17 @@ coast, the same projection. The original is 1.7 MB and is not changed.
                        holds 1.4 MB of roads, trees and buildings that the
                        flat map does not need)
 
-The three files are kept in git and pinned in scripts/check_site.py
+A trip story opens on a quieter map: the reference design's own base map
+(pale relief with contour bands, slate-blue water), which the design's
+generator made from the same sources (Mapzen terrain, U.S. Census
+shoreline). The design's picture is kept as a build input,
+tests/site/build/atlas-front-relief.jpg, and is served as one WebP copy:
+
+    front-1260.webp    the story's opening screen, for a desk and a phone:
+                       the projection's own window (840 by 760 scene units)
+                       at one and a half pixels a unit
+
+The files are kept in git and pinned in scripts/check_site.py
 (VENDORED): a build of the site does not run this script. WebP bytes depend
 on the encoder's version, so `--check` compares the pictures by their pixels
 and the JSON by its bytes, and names the library versions it ran with.
@@ -38,6 +48,10 @@ OUT = ROOT / "site" / "vendor" / "atlas-relief-1"
 EARTH_SHA256 = "4c5432c00492f1d26e1996fff4c37c75fa1f54abfbb7ef8aa93bcb66a2f63e2d"
 WIDTHS = (1920, 1280)
 QUALITY = 82
+# The base map of the story's opening screen, as the reference design has it.
+FRONT = ROOT / "tests" / "site" / "build" / "atlas-front-relief.jpg"
+FRONT_SHA256 = "151fecd92548cf189bfd97f49face8cacee5bcc07506701823d2ebd78908a9a5"
+FRONT_QUALITY = 86
 
 
 def sha256(data: bytes) -> str:
@@ -45,7 +59,7 @@ def sha256(data: bytes) -> str:
 
 
 def build() -> dict[str, bytes]:
-    """The three files, by name."""
+    """The files, by name."""
     from PIL import Image
 
     earth = (SOURCE / "earth.jpg").read_bytes()
@@ -77,6 +91,25 @@ def build() -> dict[str, bytes]:
             "height": picture.height / scene["scale"],
         },
         "pictures": pictures,
+    }
+    # The opening screen's picture covers the projection's window exactly:
+    # scene x from 0 to its width and z from 0 to its height.
+    design = FRONT.read_bytes()
+    if sha256(design) != FRONT_SHA256:
+        raise SystemExit(f"{FRONT.relative_to(ROOT)} is not the pinned base map of the design")
+    front = Image.open(io.BytesIO(design)).convert("RGB")
+    window = scene["projection"]["size"]
+    if abs(front.width / front.height - window[0] / window[1]) > 1e-9:
+        raise SystemExit("the design's base map does not have the shape of the projection's window")
+    packed = io.BytesIO()
+    front.save(packed, "WEBP", quality=FRONT_QUALITY, method=6)
+    name = f"front-{front.width}.webp"
+    out[name] = packed.getvalue()
+    meta["front"] = {
+        "about": "The base map of a trip story's opening screen: the design's own picture.",
+        "source": {"file": "tests/site/build/atlas-front-relief.jpg", "sha256": FRONT_SHA256},
+        "extent": {"x0": 0, "y0": 0, "width": window[0], "height": window[1]},
+        "pictures": [{"file": name, "width": front.width, "height": front.height}],
     }
     out["relief.json"] = (json.dumps(meta, indent=2) + "\n").encode()
     return out
