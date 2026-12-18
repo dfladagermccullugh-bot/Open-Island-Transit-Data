@@ -9,11 +9,15 @@ in the project's private handoff.
 **State on December 18, 2026:** P0 is accepted. P1 (the 3D view) was approved
 at commit `11b90ad` after three independent reviews. P2 is under way: its
 commits A to D are built on the working branch (budget room, the flat relief
-pictures, the flat map with the whole trip story, the story on a phone) and
-wait for an independent review. Commits E and F of P2 (a stop-record file
-beside each replay day, and links from a stop record to its bus) are not
-started: their data contract is a proposal in the handoff, and the views
-schema is unchanged (`views/0.2.2`). Nothing is pushed, merged or deployed.
+pictures, the flat map with the whole trip story, the story on a phone), and
+were corrected after an independent review. After the second review (handoff
+section 14) a trip story now opens on a short opening screen, built after the
+design frames; the detailed view of A to D is the expanded view behind it.
+That work waits for an independent review and for Davin's decision on the
+look. Commits E and F of P2 (a stop-record file beside each replay day, and
+links from a stop record to its bus) are not started: their data contract is
+a proposal in the handoff, and the views schema is unchanged (`views/0.2.2`).
+Nothing is pushed, merged or deployed.
 
 ## P1: the 3D view of the Replay page
 
@@ -726,3 +730,234 @@ it measured changed on purpose:
   path, at an iPhone 13's screen size.
 - How two fingers feel on a real screen, and whether iOS Safari lets a
   page keep a two-finger move for itself in every case.
+
+## P2: a trip story's opening screen
+
+The second independent review of commits A to D (handoff section 14,
+December 18, 2026) changed the design priority. Davin rejected the density
+of the story's first screen, which had drifted from the design frames. The
+front-end design direction is now Codex's: the Figma frames and Codex's
+working sample (`Replay.html` of the review package) are the visual
+authority. This section says what was built from them and where the build
+differs.
+
+### What a reader sees first
+
+A plain story address opens a short screen: which trip this is, the time,
+where the bus was and how far behind it was.
+
+| | Desk (design frame 4:5, 1440 by 960) | Phone (design frame 4:19, 390 by 844) |
+|---|---|---|
+| Header | The wordmark, the seven sections, "WA / USA" | The wordmark and "Overview" |
+| Story | "The 8:35 from Clinton", the trip line, "9:22 am", the stop, one delay line | The title, "9:22 am", the stop with its delay |
+| Chart | Six named stops, scheduled and estimated lines, pale nearby trips, a cursor | None |
+| Map | The design's base map, one orange route, plain stop marks, four names, the bus | The same map, three names |
+| Controls | Next chapter, three places, Trip evidence | One slider, "Open full replay" |
+
+Everything else is on request, in the expanded view: the exact second
+beside the time, the distance to the limit, all six chapters, Play, the map
+tools, the layers, the fleet, the 3D model and the caveats. Nothing of it
+was removed.
+
+### One view, three things a canvas can show
+
+The opening screen is not a second view. It is a third thing the one view
+can show, beside the flat map and the 3D model (`setKind` in
+`site/atlas/atlas.js`: `"summary"`, `"flat"`, `"3d"`). It has no clock, no
+address and no record of its own. Expanding, collapsing, Back, Forward and
+Cancel therefore go through the same tested change of the way to draw.
+
+| Address | Opens |
+|---|---|
+| `replay.html?story=<id>` | The opening screen, at the design's own first moment (Coupeville) |
+| `replay.html?story=<id>&t=<second>` | The opening screen at that second |
+| `...&view=flat` | The expanded view on the flat map |
+| `...&view=3d` | The expanded view in the 3D model |
+| `...&view=summary` | The opening screen. Written only on a device that starts stories in 3D |
+
+- **The same second everywhere.** The second and the stop stay the same
+  through expanding, collapsing, Back, Forward, a reload and a copy of the
+  address in a clean tab. A second between two stops is kept as it is.
+- **Expanding is one step** of the browser's history, and so is going back
+  to the opening screen. A change of time is not a step, as before.
+- **The screen shows hours and minutes.** The exact second is in the
+  clock's own name for a screen reader ("9:22:49 AM, estimated from GPS"),
+  in the trip evidence, in the address and in the expanded view.
+- **The delay is said once.** No badge, headline, chapter or paragraph
+  repeats it on this screen.
+- **A switch.** `window.OITD_ATLAS_SUMMARY = false` in `site/replay.qmd`:
+  a story opens on the expanded flat map, as before this screen.
+
+### What each control does
+
+The design frames link some places to other pages. Codex's sample replaced
+those links with changes in place. The build follows the sample, except
+where noted.
+
+| Control | Design frame | This build |
+|---|---|---|
+| Next chapter | Goes to the Oak Harbor frame, then "Start again" | Goes to the next of the story's three named places, then "Start again" at the first |
+| Clinton, Coupeville, Oak Harbor | Go to that frame | Go to that stop, in place |
+| A row of the chart | No link | Goes to that stop (as the sample) |
+| A name on the map | Goes to Routes or Stops | Goes to that stop, in place (as the sample) |
+| The route's number on the map | Goes to Routes | A link to Route 1 on the Routes page (the sample goes to Coupeville) |
+| The time | No link | Opens the trip evidence (as the sample) |
+| Trip evidence | Goes to Stops | Opens the trip evidence, which has "Full replay" and "3D model" |
+| Slider (phone) | Illustrative | The view's own time, to the second; keys as in the expanded view |
+| Open full replay (phone) | Goes to the desk frame | The expanded flat map at the same second |
+
+The six chapters of the story are in the expanded view. "Next chapter" on
+the opening screen moves between the design's three places only.
+
+### One new control in the expanded view, for review
+
+The expanded story has one new button, "← Summary", at the start of the
+group "What to replay" (on a phone: "←" alone, named "Summary: back to the
+short view of this trip"). It goes back to the opening screen at the second
+the reader is at. Without it a reader who came by a direct link to the
+expanded view could reach the opening screen only by editing the address.
+It is the only control added outside the design, and it can be taken out
+without any other change.
+
+### Differences from the design frames, on purpose
+
+Each was measured at the design's own size. The tests hold every other
+anchor within 2 pixels.
+
+| Difference | Reason |
+|---|---|
+| The 12 pixel labels are 13 pixels, and the 10 pixel credit line is 13 pixels | The site's rule: no text under 13 pixels |
+| The title is 40 pixels wider and the time 16 pixels wider than in the frame | The frame sets DM Sans at the optical size of the text. The vendored font files are fixed at optical size 14, as in Codex's sample. See "Open choices" |
+| The chart shows six pale nearby trips, the frame three | The build draws every nearby trip that the story file holds (the sample's instruction) |
+| "Northbound" is worked out, not read | The feed sends no direction. The word is the compass from the first timed stop to the last |
+| The phone's slider stands at the elapsed time, and the bus mark has a light center | As the sample: "intentional differences for data fidelity" |
+| A late delay line is darker red than in the frame | Contrast (the sample's color) |
+| Between 761 and 1,065 pixels the eyebrow is the short one, and the chart's times stand 7 units lower | The long line and the times do not fit at 13 pixels |
+| In a window that is wide and low (for example 720 by 480) the phone's map is taller than the sample's | With the sample's rule the route's south end and "Clinton" fell outside the map |
+
+### Files
+
+| Path | What |
+|---|---|
+| `site/atlas/summary.js` | The opening screen: its parts, the chart, the names on the map, and its pure rules (`heading`, `chartSpan`, `nextPlace`, `windowIn`) |
+| `site/atlas/summary.css` | Its styles, in units of the design frame (`--r`) |
+| `site/atlas/relief.js` | `front`: the opening screen's picture; `state.quiet`: the quiet way to draw |
+| `site/atlas/atlas.js` | `"summary"` in `setKind`, `expand`, `collapse`, `address(as)`, `summaryApi` |
+| `site/vendor/atlas-relief-1/front-1260.webp` | The design's own base map, 146 KB (`scripts/atlas_relief.py`, from `tests/site/build/atlas-front-relief.jpg`) |
+| `tests/site/atlas-summary.spec.mjs` | The opening screen in a browser: 20 tests, with two kept pictures of the first screen |
+| `tests/site/atlas-unit.spec.mjs` | Its pure rules |
+
+Nothing of the sample itself is in the site: no example data, no picture of
+an interface, no second store of the time, no font inside a page.
+
+### What the first opening loads
+
+Measured by "the first opening of a story: what it loads, by kind" in
+`atlas-summary.spec.mjs`. The limits are the flat story's, unchanged.
+
+| | Desk | Phone | Limit |
+|---|---|---|---|
+| JavaScript | 52 KB | 52 KB | 60 KB |
+| The map's picture | 146 KB | 146 KB | 300 KB, 160 KB |
+| Story file and `relief.json` | 31 KB | 31 KB | — |
+| Fonts | 92 KB | 70 KB | 100 KB |
+| Styles | 13 KB | 13 KB | 14 KB |
+| All | 335 KB | 313 KB | 500 KB, 350 KB |
+
+Before this screen a story's first opening loaded 464 KB at a desk and 312
+KB on a phone. The step from the opening screen to the full replay adds 288
+KB at a desk and 158 KB on a phone (the expanded map's picture and the
+index of the live stop tables), and no code. The expanded view opened by
+its own address loads what it did before (464 KB, 312 KB). The 3D model's
+first opening is unchanged: it loads neither `summary.js` nor `summary.css`.
+
+### The hint's OK button (handoff section 14, "one unresolved touch interaction")
+
+**What was seen.** On a phone, a tap on "OK" sometimes left the two-finger
+hint on the screen.
+
+**Cause.** The hint appears because of a sideways drag with one finger. A
+drag that lifts while the finger still moves leaves the browser counting
+the page as coasting for a moment. The coasting moves nothing, because the
+map takes no sideways scroll. A tap that lands in that moment stops the
+coasting and is, by the browser's own rule, not made into a click:
+`pointerdown` and `pointerup` reach the button, and no `click` follows. The
+moment is longer after a faster lift (about 40 to 170 ms here). A finger
+that stands still before it lifts leaves no such moment. So this was a
+fault of the page that an automated tap met often and a person seldom.
+
+**Rule now.** By touch, the hint goes when the finger lifts on the button
+(`touchend`), and the click that might follow is not made, so nothing under
+the line is pressed in its place. By keyboard and by mouse it is the
+button's click, as before.
+
+**Tests** (`atlas-nav.spec.mjs`): a tap at eight gaps from 0 to 220 ms after
+a quick drag, each of which must dismiss the hint and press nothing else;
+Enter and Space. The first test fails on the earlier code.
+
+### The build step has a parser as its judge
+
+The view's files are served without their comments
+(`scripts/atlas_scripts.py`). The step counted backticks to know a template
+literal. A quoted backtick before a multiline string made it take a line of
+the string for a comment and drop it without a word (the review's case).
+
+- `served()` now reads each line as a scanner does: a quoted string, a
+  template literal with its `${...}` parts, a line comment and a block
+  comment. The review's case comes out unchanged. So does a line that ends
+  a block comment, which the earlier code took out.
+- **The guard.** `tests/site/atlas-equal.mjs` reads the repository's file
+  and the served file with esbuild (the pinned version). Both are printed
+  again without comments and white space, and the two must be equal. It
+  fails on a lost line of a string, a lost line of code, a lost style rule
+  and a file that does not parse. A notice (a license, a copyright) must
+  be in the served file word for word.
+- `scripts/test_site.sh` runs the guard after `check_site.py` in every
+  mode. The Pages job runs that script's `smoke` mode before a deploy, so
+  both paths have it. No workflow file changed.
+- The byte limits and the comments in the repository are kept.
+
+### Changed tests of earlier commits
+
+The expanded view's tests open it by its own address now. Their
+assertions on behavior are unchanged.
+
+- `atlas-flat.spec.mjs` and `atlas-nav.spec.mjs`: `openStory` adds
+  `view=flat`, and the expected addresses of the flat story have it.
+- "a plain story link opens the flat map" is now "the story's address for
+  the flat map opens the flat map". The plain link has its own test in
+  `atlas-summary.spec.mjs`.
+- "the first opening of a story on the flat map" opens the expanded story
+  by its address, with the same limits. A new test measures the step from
+  the opening screen.
+- "Cancel while the map's picture is on its way" ends on the opening
+  screen. "start in 3D on this device" ends on the opening screen when the
+  choice is taken back.
+- `tests/test_atlas_scripts.py`: one expectation changed. A line that ends
+  a block comment now stays. The check "no backtick inside a plain string"
+  is gone: the scanner reads such a string, and the parser guard judges
+  the result.
+- `atlas.spec.mjs` (the approved P1 tests) is unchanged.
+
+### Open choices
+
+| Choice made | Other way |
+|---|---|
+| The opening screen's map is the design's own picture, kept as a build input | Draw it from the 3D view's terrain in the design's colors (not the same picture) |
+| A plain story address with no time opens at Coupeville, as the sample and frame 4:5 | Open at the first chapter, Clinton |
+| "← Summary" in the expanded view | No control: Back and the address only |
+| The route's number links to the Routes page | A label only, or the sample's jump to Coupeville |
+| Text of 12 and 10 pixels in the frame is 13 pixels | The frame's sizes, against the site's rule |
+| The vendored DM Sans stays (fixed optical size) | One variable DM Sans file (63 KB in place of four files of 14 KB). Measured: the title is then 356 pixels wide (frame 358) and the time 203 (frame 208). It would also change large text in the expanded view, and it would bring the fonts of the first opening to about 99 KB of 100 |
+| A device that starts stories in 3D keeps that choice for a plain address | The opening screen always comes first |
+
+### Not verified
+
+- A physical phone, Safari, Firefox, a real graphics card, GitHub's runners.
+- The kept pictures of the first screen were made here, on Linux, with the
+  test browser. They have not run on GitHub.
+- How the opening screen reads at a browser's text-only zoom. Sizes are in
+  units of the design frame; the tests cover the window at half its size
+  (720 by 480), which is what 200 percent page zoom gives.
+- The dark theme has no design frame. It uses the view's dark colors and
+  passes the contrast scan.
