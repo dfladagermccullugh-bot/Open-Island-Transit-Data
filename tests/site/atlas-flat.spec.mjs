@@ -561,6 +561,15 @@ test.describe("the flat map", () => {
     const bar = await page.locator(".atlas-scale i").boundingBox();
     expect(Math.abs(bar.width - 10_000 / mpu)).toBeLessThanOrEqual(1.5);
     await expect(page.locator(".atlas-north")).toBeVisible();
+    // Both ends of the trip are named, the stop the clock is at is named and marked, and the two islands.
+    const names = await page.locator(".atlas-labels > *").allTextContents();
+    for (const name of ["Clinton Ferry", "Harbor Station", "Coupeville P&R", "Whidbey", "Camano"]) expect(names, name).toContain(name);
+    await expect(page.locator(".atlas-tag.atlas-here")).toHaveText("Coupeville P&R");
+    // The chart is drawn at the size of its box: its first stop name starts at the rail's edge.
+    const chart = await page.locator(".atlas-graph svg").evaluate(s => ({box: s.getBoundingClientRect().width, view: s.viewBox.baseVal.width, h: s.getBoundingClientRect().height, vh: s.viewBox.baseVal.height}));
+    expect(Math.abs(chart.box - chart.view)).toBeLessThanOrEqual(1);
+    expect(Math.abs(chart.h - chart.vh)).toBeLessThanOrEqual(1);
+    expect(chart.h).toBeGreaterThanOrEqual(120);
     await expectClean(page, problems);
   });
 
@@ -793,6 +802,13 @@ test.describe("the flat map", () => {
       await expect(page.locator(".atlas-slot-now")).toContainText("Coupeville P&R");
       await expect(page.locator(".atlas-sentence")).toContainText("4.8 min behind");
       await expect(page.locator(".atlas-est").first()).toHaveText("Estimated from GPS");
+      // The map names the story's three places, as the reference design's phone frame does; the one the clock is at is marked.
+      expect((await page.locator(".atlas-labels .atlas-tag").allTextContents()).sort()).toEqual(["Clinton", "Coupeville", "Oak Harbor"]);
+      await expect(page.locator(".atlas-tag.atlas-here")).toHaveText("Coupeville");
+      await page.locator(".atlas-tag", {hasText: "Oak Harbor"}).tap();
+      await second(page, HARBOR);
+      await page.locator(".atlas-tag", {hasText: "Coupeville"}).tap();
+      await second(page, COUPEVILLE);
       // The map has room: at least 250 pixels high, and the bus is on it.
       const map = boxes[4];
       expect(map.height).toBeGreaterThanOrEqual(250);

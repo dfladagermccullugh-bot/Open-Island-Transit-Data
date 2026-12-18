@@ -540,8 +540,11 @@ tests in `atlas-flat.spec.mjs` that hold each point:
   Overview. "Ride along" stays as a button that says it needs the 3D model.
 - Stops the bus has passed show their result. The frame draws every stop the
   same.
-- Stop names are the stops' own short names ("Coupeville P&R", "Harbor
-  Station"), not town names, and as many as fit without covering a target.
+- At a desk, stop names are the stops' own short names ("Coupeville P&R",
+  "Harbor Station"), not town names: both ends of the trip always, the stop
+  the clock is at always, and the others where they cover no target. On a
+  phone, where close stops share a target, the map names the story's three
+  places as the frame does ("Clinton", "Coupeville", "Oak Harbor").
 - The header is the view's own (74 pixels), not the frame's 88, and the
   strip under the map is one line. The map is therefore taller than 760
   pixels, with the projection's window centered in it.

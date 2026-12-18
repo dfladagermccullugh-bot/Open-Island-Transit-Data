@@ -463,17 +463,17 @@ body.quarto-dark .atlas-legend .atlas-key-route, body.quarto-dark .atlas-legend 
 [data-layout="rail-desk"] > .atlas-stage { grid-column: 2; grid-row: 2; }
 [data-layout="rail-desk"] > .atlas-panel {
   grid-column: 1; grid-row: 2; position: static; width: auto; max-height: none; box-shadow: none; border-radius: 0; overflow: auto;
-  display: flex; flex-direction: column; padding: clamp(16px, 3.6vh, 46px) clamp(22px, 3.05vw, 44px) clamp(10px, 1.6vh, 20px);
+  display: flex; flex-direction: column; padding: clamp(16px, 2.8vh, 46px) clamp(22px, 3.05vw, 44px) clamp(10px, 1.6vh, 20px);
 }
 [data-layout^="rail"] .atlas-eyebrow { display: flex; align-items: center; flex-wrap: wrap; color: var(--a-text); letter-spacing: 1.3px; }
 .atlas-live { width: 9px; height: 9px; border-radius: 50%; background: var(--a-fire); margin-right: 11px; flex: none; }
 .atlas-sep { color: var(--a-muted); margin: 0 .55em; }
-[data-layout^="rail"] .atlas-panel h1 { font-size: clamp(30px, 3.05vw, 44px); line-height: 1.08; letter-spacing: -.045em; font-weight: 500; margin: clamp(12px, 2.6vh, 30px) 0 0; }
+[data-layout^="rail"] .atlas-panel h1 { font-size: clamp(30px, 3.05vw, 44px); line-height: 1.08; letter-spacing: -.045em; font-weight: 500; margin: clamp(10px, 1.7vh, 30px) 0 0; }
 .atlas-deck { font: italic 400 clamp(19px, 1.6vw, 23px)/1.2 "Atlas Display", Georgia, serif; color: var(--a-fire-text); margin: 6px 0 0; letter-spacing: .1px; }
 .atlas-meta { font-size: clamp(15px, 1.25vw, 18px); color: var(--a-muted); margin: clamp(6px, 1.2vh, 12px) 0 0; }
-[data-layout="rail-desk"] .atlas-clock { font-size: clamp(44px, 4.45vw, 64px); letter-spacing: -.05em; font-weight: 500; line-height: 1; margin-top: clamp(12px, 2.8vh, 34px); }
+[data-layout="rail-desk"] .atlas-clock { font-size: clamp(44px, 4.45vw, 64px); letter-spacing: -.05em; font-weight: 500; line-height: 1; margin-top: clamp(10px, 1.9vh, 34px); }
 [data-layout^="rail"] .atlas-clock small { font-size: .56em; letter-spacing: -.02em; text-transform: lowercase; font-weight: 500; margin-left: .1em; }
-.atlas-slot-now { margin-top: clamp(8px, 1.6vh, 18px); }
+.atlas-slot-now { margin-top: clamp(8px, 1.3vh, 18px); }
 .atlas-now-label { display: none; }
 .atlas-place { font-size: clamp(19px, 1.67vw, 24px); font-weight: 600; letter-spacing: -.02em; margin: 0; line-height: 1.2; }
 [data-layout^="rail"] .atlas-sentence { font-size: clamp(15px, 1.25vw, 18px); font-weight: 500; margin: 4px 0 0; color: var(--a-green); }
@@ -484,11 +484,11 @@ body.quarto-dark .atlas-legend .atlas-key-route, body.quarto-dark .atlas-legend 
 [data-layout^="rail"] .atlas-last-time > .atlas-dot:first-child { display: inline; }
 .atlas-root .atlas-next-stop { margin-top: 2px !important; font-size: 13px; text-align: left; justify-content: flex-start; }
 .atlas-root .atlas-next-stop[aria-disabled="true"] { color: var(--a-muted) !important; cursor: default; text-decoration: none; }
-[data-layout="rail-desk"] .atlas-slot-body { margin-top: clamp(8px, 1.6vh, 18px); padding-top: clamp(8px, 1.6vh, 16px); border-top: 1px solid var(--a-line); }
+[data-layout="rail-desk"] .atlas-slot-body { margin-top: clamp(8px, 1.3vh, 18px); padding-top: clamp(8px, 1.2vh, 16px); border-top: 1px solid var(--a-line); }
 [data-layout^="rail"] .atlas-chapter-title { font-size: 18px; margin-top: 2px; }
 [data-layout^="rail"] .atlas-story { margin-top: 5px; max-width: 34em; }
 [data-layout="rail-desk"] .atlas-list { max-height: clamp(120px, 24vh, 300px); }
-[data-layout="rail-desk"] .atlas-chart { flex: 1 1 128px; min-height: 128px; max-height: 290px; margin-top: clamp(8px, 1.6vh, 18px); padding-top: clamp(8px, 1.4vh, 14px); border-top: 1px solid var(--a-line); }
+[data-layout="rail-desk"] .atlas-chart { flex: 1 1 128px; min-height: 128px; max-height: 290px; margin-top: clamp(8px, 1.3vh, 18px); padding-top: clamp(8px, 1.2vh, 14px); border-top: 1px solid var(--a-line); }
 [data-layout="rail-desk"] .atlas-plot { flex: 1 1 auto; height: auto; min-height: 100px; margin-top: 6px; }
 [data-layout="rail-desk"] .atlas-chart .atlas-micro { letter-spacing: 1.3px; }
 .atlas-stop-name { font-family: "Atlas Sans", system-ui, sans-serif; font-size: 13px; font-weight: 500; }

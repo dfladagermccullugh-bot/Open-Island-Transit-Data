@@ -877,8 +877,10 @@ export async function openAtlas(ctx) {
     jump(ch.at_s);
     if (S.towers || S.ride) return;
     if (S.flat) {
-      // A camera that follows the bus keeps following; any other frames the chapter's stretch.
-      if (!S.tracking) { frameChapter(j); cameraUI(); }
+      // A camera that follows the bus keeps following; any other frames the chapter's
+      // stretch. On a phone the small map keeps the whole route, with its three named
+      // places where they are (the bus is brought into view when it leaves it).
+      if (!S.tracking && placed !== "rail-phone") { frameChapter(j); cameraUI(); }
       return;
     }
     const view = [[-.8, .57, 63], [.48, .69, 91], [.47, .59, 78], [-.63, .57, 83], [.74, .52, 59], [-.63, .69, 63]][j % 6];
@@ -1258,7 +1260,7 @@ export async function openAtlas(ctx) {
       const rail = placed === "rail-desk";
       chartTitle.textContent = rail ? "Stop / time" : narrow ? "Stop times / orange is estimated" : "Time along the route";
       key.replaceChildren(h("span", {}, h("i", {class: "atlas-key-planned"}), "Scheduled"), h("span", {}, h("i", {}), "Estimated"), h("span", {}, h("i", {class: "atlas-key-nearby"}), "Nearby trips"));
-      map = drawStoryChart(graph, model, {width, narrow, prefer: S.story.shortcuts.map(s => s.stop_id), ...(rail ? {rail: true, height: Math.max(150, graph.clientHeight || 0)} : {})});
+      map = drawStoryChart(graph, model, {width, narrow, prefer: S.story.shortcuts.map(s => s.stop_id), ...(rail ? {rail: true, height: Math.max(96, graph.clientHeight || 0)} : {})});
     } else if (S.mode === "fleet" && fleet.buses.length) {
       chartTitle.textContent = "Reporting buses / full day";
       const [lo, hi] = fleet.bounds;
@@ -1317,25 +1319,39 @@ export async function openAtlas(ctx) {
     }
     // On the flat map the stop the clock is at is named first: the place comes before the bus.
     const here = S.flat && story ? journey[current()] : null;
-    if (here && stopXZ[here.stop_id] && !groups.some(g => g.items.some(o => o.q === here))) {
-      // Above the stop where there is room; else under it, or beside it: the stop the clock is at is always named.
-      const [x, y, on] = world.screen(...stopXZ[here.stop_id]), w = here.name.length * 7 + 20;
-      for (const [dx, dy] of [[0, -17], [0, 47], [-(w / 2 + 20), 15], [w / 2 + 20, 15], [0, -52], [0, 82]]) {
-        if (place(`stop-${here.stop_sequence}`, [here.name], [x + dx, y + dy, on], "atlas-tag atlas-here", {click: () => jump(here.t), width: w, label: `${here.name}, ${fmt(here.t)}. Go to this stop.`})) break;
-      }
-    }
+    // A name that must show: above its stop where there is room, else under it, beside it, or one step farther out.
+    const around = (id, text, xz, cls, click, label) => {
+      const [x, y, on] = world.screen(xz[0], xz[1]), w = text.length * 7 + 20;
+      return [[0, -17], [0, 47], [-(w / 2 + 20), 15], [w / 2 + 20, 15], [0, -52], [0, 82], [-(w / 2 + 44), 15], [w / 2 + 44, 15]]
+        .some(([dx, dy]) => place(id, [text], [x + dx, y + dy, on], cls, {click, width: w, label}));
+    };
+    const grouped = q => groups.some(g => g.items.some(o => o.q === q));
+    // The stop the clock is at is always named.
+    if (here && stopXZ[here.stop_id] && !grouped(here)) around(`stop-${here.stop_sequence}`, here.name, stopXZ[here.stop_id], "atlas-tag atlas-here", () => jump(here.t), `${here.name}, ${fmt(here.t)}. Go to this stop.`);
     // On the flat map the story's bus mark is a place on the route line, worked out from its reports.
     const where = S.flat && story ? " Its mark is placed on the route line between its GPS reports." : "";
     if (b?.top) place("selected", [{i: b.r}, ` Bus ${b.id}`], b.top, "atlas-tag atlas-pin", {click: () => { follow(); saveAddress(); }, width: 106 + String(b.id).length * 2, dy: S.flat ? -8 : -18, label: `${b.r} Bus ${b.id}: route ${b.r}.${where} Follow this bus.`});
     if (!story) for (const q of all) if (q.id !== S.focus && q.top) {
       place(`b-${q.id}`, [{b: q.r}, ` · ${q.id}`], q.top, "atlas-tag atlas-bus", {click: () => selectBus(q.id), width: 74, dy: -13, label: `${q.r} · ${q.id}: bus ${q.id} on route ${q.r}. Select this bus.`});
     }
-    const grouped = q => groups.some(g => g.items.some(o => o.q === q));
-    if (story) for (const q of tagOrder) {
-      if (q === here || grouped(q)) continue;
+    if (story && S.flat) {
+      // The flat map names the story's places as the reference design does: the two
+      // ends of the trip always, then the others where there is room. A name sits
+      // clear of every stop's target. On a phone, where close stops share a target,
+      // the story's three named places stand beside theirs ("Clinton", "Oak Harbor").
+      const ends = new Set([journey[0], journey.at(-1)]);
+      const go = q => () => { const j = S.story.chapters.findIndex(a => a.stop_id === q.stop_id); if (j >= 0 && grouped(q)) showChapter(j); else jump(q.t); };
+      for (const q of tagOrder) {
+        const xz = stopXZ[q.stop_id], short = S.story.shortcuts.find(s => s.stop_id === q.stop_id)?.label;
+        if (!xz || q === here && !grouped(q)) continue;
+        if (grouped(q)) { if (short) around(`place-${q.stop_sequence}`, short, xz, `atlas-tag${q === here ? " atlas-here" : ""}`, go(q), `${short}: ${q.name}, ${fmt(q.t)}. Go to this stop.`); continue; }
+        const label = `${q.name}, ${fmt(q.t)}. Go to this stop.`;
+        if (ends.has(q)) around(`stop-${q.stop_sequence}`, q.name, xz, "atlas-tag", () => jump(q.t), label);
+        else place(`stop-${q.stop_sequence}`, [q.name], world.screen(xz[0], xz[1]), "atlas-tag", {click: () => jump(q.t), width: q.name.length * 7 + 20, dy: -17, label});
+      }
+    } else if (story) for (const q of tagOrder) {
       const xz = stopXZ[q.stop_id];
-      // On the flat map a name sits clear of the stop's own target.
-      if (xz) place(`stop-${q.stop_sequence}`, [q.name], world.screen(xz[0], xz[1], 1.1), `atlas-tag${S.flat && q === journey[current()] ? " atlas-here" : ""}`, {click: () => jump(q.t), width: q.name.length * 7 + 20, dy: S.flat ? -17 : -7, label: `${q.name}, ${fmt(q.t)}. Go to this stop.`});
+      if (xz) place(`stop-${q.stop_sequence}`, [q.name], world.screen(xz[0], xz[1], 1.1), "atlas-tag", {click: () => jump(q.t), width: q.name.length * 7 + 20, dy: -7, label: `${q.name}, ${fmt(q.t)}. Go to this stop.`});
     }
     if (S.flat) {
       // The flat map names the two islands first, then towns and waters as it gets closer.
