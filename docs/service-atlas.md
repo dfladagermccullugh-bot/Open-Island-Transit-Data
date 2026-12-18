@@ -6,11 +6,14 @@ The work is split into phases P0 to P10. This file records what is built and
 how to check it. The plan, the design review matrix and the review notes are
 in the project's private handoff.
 
-**State on December 17, 2026:** P0 is accepted. P1 is built on the working
-branch and was corrected after two independent reviews. The first found five
-defects (R1 to R5 below). The second accepted those corrections and found
-five more (N1, N3, N4, N5 and N6 below). P1 is not pushed, merged or
-deployed, and it waits for a third independent review.
+**State on December 18, 2026:** P0 is accepted. P1 (the 3D view) was approved
+at commit `11b90ad` after three independent reviews. P2 is under way: its
+commits A to D are built on the working branch (budget room, the flat relief
+pictures, the flat map with the whole trip story, the story on a phone) and
+wait for an independent review. Commits E and F of P2 (a stop-record file
+beside each replay day, and links from a stop record to its bus) are not
+started: their data contract is a proposal in the handoff, and the views
+schema is unchanged (`views/0.2.2`). Nothing is pushed, merged or deployed.
 
 ## P1: the 3D view of the Replay page
 
@@ -350,3 +353,220 @@ of the page's source file, not of the built page, and understated the cost.
 - How long the browser takes over the view's own step back on a slow phone.
   The view allows 1.5 seconds before it writes its address without it; the
   tests cover a step that lands, not one that never does.
+
+## P2, commits A to D: the flat relief map
+
+P2 adds a second way to draw the same view. The 3D model stays. A trip story
+now opens on a flat relief map that needs no WebGL and loads about a seventh
+of what the model loads.
+
+### The switches
+
+| Switch (in `site/replay.qmd`) | Off means |
+|---|---|
+| `window.OITD_ATLAS` | No view at all: the page of before P1 |
+| `window.OITD_ATLAS_FLAT` | The view of P1: a story opens in the 3D model, `view=flat` asks for nothing, and none of the flat map's pictures is fetched |
+| `PHONE_STORY` (a constant in `site/atlas/atlas.js`, commit D) | On a phone the story on the flat map keeps the panel over the map |
+
+`tests/site/atlas.spec.mjs` holds the approved tests of P1. They run with
+`OITD_ATLAS_FLAT` off, unchanged, and fail if a file of the flat map is
+asked for. That is the rehearsal of the rollback.
+
+### A. Room in the page budget
+
+- Replay draws no chart, so it loads no chart library: 459,181 to 351,396
+  bytes of initial script (gzip).
+- Each page with cells defines a plain `md`. Quarto's runtime draws a hidden
+  note for every import with `md`, and the built-in one loads two libraries
+  from another server. No page asks another server for a script now.
+  `tests/test_site_md.py` fails if a cell ever writes real Markdown.
+- Quarto's hover code for footnotes, citations and cross-references is off.
+  `code-annotations: none` is not set: Quarto 1.11.9 then writes a resize
+  handler that fails on every page.
+- `tests/site/budget.json` records the initial script of each of the 15
+  pages. A page that grows more than 4 KiB past its figure fails until the
+  figure is changed on purpose (`UPDATE_BUDGET=1`). Replay must stay under
+  360 KiB. The 450 KB cap stays.
+- The two tooltip scripts that Quarto adds are still loaded (decision 5 is
+  deferred).
+
+### B. The flat pictures
+
+`site/vendor/atlas-relief-1/` holds two smaller copies of the 3D view's own
+shaded surface (`earth.jpg`, unchanged): 1,920 pixels wide for a desk (291
+KB) and 1,280 for a phone (158 KB), WebP at quality 82. `relief.json` holds
+the projection and the extent, copied from the 3D scene, so a place is the
+same place in both. `scripts/atlas_relief.py` makes them; `--check` compares
+(pictures by their pixels). All are pinned in `check_site.VENDORED`.
+
+### C. The flat map and the story beside it
+
+| Path | What |
+|---|---|
+| `site/atlas/relief.js` | The flat map: the picture, route lines, stops, buses, the two evidence layers; `spread` (targets for stops that are close together) and `scaleLength` |
+| `site/atlas/atlas.js` | One view for both: `makeWorld`, `setKind` (the switch), `place` (where the clock, transport and chart sit), `drawRail` (the story beside the map), the stop targets, the legend and the scale |
+| `site/atlas/scene.js` | Loaded only for the 3D model now (a dynamic import) |
+| `site/atlas/timeline.js` | The taller chart of the rail, and `drawStoryStrip` (a phone's slider) |
+| `tests/site/atlas-flat.spec.mjs` | The flat map, the story, the phone, and the 3D model beside them |
+
+**Which way to draw.** An address that names one (`view=3d`, `view=flat`) is
+taken as asked. A plain story address opens the flat map. A reader may ask,
+in "About this map", that stories start in the 3D model on that device; the
+choice stays on the device, and the address then names the way to draw. Back
+and Forward take it from each address. The 3D model's button says that it
+loads about 3.3 MB, shows that it is loading, and can be canceled; the flat
+map stays in use meanwhile.
+
+**Without WebGL 2.** A story opens on the flat map, also from an address
+that names the 3D model, and a line says why. The 3D button stays, marked as
+not available, and says why when pressed. For the fleet's 3D address the
+street map is shown, as in P1. When the browser takes the 3D model's
+graphics away, the view goes on with the flat map at the same second.
+
+**The story's layout** follows the reference design's Replay frame: a rail
+at the left (title, the clock to the second, the stop and what happened
+there, the chapter, the stop and time chart, Next chapter and the three
+places) and the map at the right. At 1440 by 960 the map is 840 pixels wide
+from x = 600, one pixel for one unit of the projection's window, and each
+stop is within 2 pixels of where the projection puts it.
+
+**What the rail says** comes from the story file's records. The status has
+its distance from the limit beside it ("11 seconds inside the 5-minute
+limit", "2 min 45 sec past the 5-minute limit"). The story file holds whole
+seconds, so a stop less than a second over a limit reads "just past": the
+published result is never worked out again. The next timed stop is named
+with its scheduled time and without its result.
+
+**On the map.**
+
+- Every timed stop has a target of its own (28 pixels at a desk). Where two
+  stops are a few pixels apart (7.8 at Clinton, 11.3 at Oak Harbor), their
+  targets move apart along the line between them, and a line leads back to
+  each stop. The stop's own mark is never moved. A name is never drawn over
+  a target or a control, and the stop the clock is at is always named.
+- A stop that the bus has passed shows its result (circle, square). The stop
+  the clock is at has a second ring. The chart's cursor, this ring and the
+  status change in the same frame.
+- Two layers are on request. **GPS reports:** each dot is one report of the
+  story's bus, where the bus said it was; the bus mark is a place on the
+  route line worked out from them, and the legend says so; a dashed ring
+  means no new report for 2 minutes. **Delay marks:** one for each stop, its
+  length by the minutes behind schedule, orange past 5.
+- A scale bar (true: the map is to scale) and a north mark.
+- The flat map is drawn again only when something changed. While the clock
+  stands still, nothing moves.
+- The picture is enlarged to at most 3.2 pixels a unit: beyond that it is
+  too soft to help.
+
+### D. The story on a phone
+
+One page, in the order of the reference design's phone frame: title, clock,
+the stop with its delay and status, the map, then one slider with a tick for
+each timed stop in the shape of its result.
+
+- A bar with the slider, Play, the two stop steps and the chapter's name
+  stays in reach while the story under the map is read.
+- The small map shows the story's route from end to end. One finger scrolls
+  the page; two fingers move the map.
+- Stops that a finger cannot tell apart share one target, which says how
+  many they are and lists them when pressed (also by keyboard).
+- Under the map: the chapter, Next chapter, the three places, all ten stops,
+  the trip evidence, and "Open the 3D model · about 3.3 MB".
+- Back from the evidence, the map and the stop are in view again.
+- Once open, the story needs no network.
+
+### What the first opening of the flat story loads
+
+Measured by "the first opening of a story on the flat map: what it loads, by
+kind" in `atlas-flat.spec.mjs` (text as a server sends it, gzip; pictures
+and fonts as they are).
+
+| | Desk | Phone | Limit |
+|---|---|---|---|
+| JavaScript | 57 KB | 57 KB | 60 KB |
+| Relief picture | 284 KB | 154 KB | 300 KB, 160 KB |
+| Story file and `relief.json` | 31 KB | 31 KB | — |
+| Fonts | 92 KB | 92 KB | 100 KB |
+| Styles | 11 KB | 11 KB | 14 KB |
+| All | 475 KB | 345 KB | 500 KB, 350 KB |
+
+The 3D model's first opening is unchanged in what it loads (about 3.3 MB),
+plus `relief.js` (6 KB), which the view's code imports. A reader who opens
+the page by a story address also loads the page itself; that is counted in
+`tests/site/budget.json`, not here.
+
+The phone total is 5 KB under its limit. A change that adds to the view's
+code or styles must take as much away, or the limit fails.
+
+### Checks
+
+```bash
+cd tests/site && npx playwright test atlas-flat.spec.mjs atlas-unit.spec.mjs   # the flat map
+cd tests/site && npx playwright test atlas.spec.mjs                            # P1's tests, with the flat switch off
+pytest -q tests/test_site_md.py tests/test_atlas_relief.py
+python scripts/atlas_relief.py --check
+UPDATE_BUDGET=1 npx playwright test behavior.spec.mjs -g "loads at most" --project=desktop-light --workers=1   # record new page figures, on purpose
+```
+
+Section 12 of the handoff (the independent review of the P2 plan), and the
+tests in `atlas-flat.spec.mjs` that hold each point:
+
+| Point | Tests |
+|---|---|
+| Flat by default; an explicit link wins over a stored preference; a plain story link incurs no 3D download; explicit 3D links work | "a plain story link opens the flat map, and nothing of the 3D model is asked for"; "start in 3D on this device"; "to the 3D model and back"; "Back and Forward take the way to draw from each address" |
+| The whole site after the budget change; no silent empty Markdown | `behavior.spec.mjs` "weight" (15 pages, no script from another server); `tests/test_site_md.py`; the smoke tests of every page |
+| Stops 7.81 and 11.25 pixels apart keep their place and each has a target, by keyboard and by touch | "stops that are a few pixels apart each have a target"; on a phone "stops too close for a finger share one target that lists them"; `atlas-unit.spec.mjs` "the flat map's pure parts" |
+| A quiet opening; "11 seconds inside the limit" beside the status; the next stop as the next discovery | "Coupeville: the status says how close it was, and the next stop is named without its result" |
+| The cursor, the map highlight and the status move together | "picking Arnold Road on the map moves the chart's cursor, the map's mark and the status in one step" |
+| GPS dots and delay marks are deliberate layers; a dot is a report; the bus mark is labeled as placed on the route; held positions are distinct | "the GPS reports are a layer"; "Follow, Overview and the delay marks work" |
+| On a phone the stop and the map are in view after the evidence | "trip evidence from the story" (phone part) |
+| Separate pictures for a desk and a phone; a cold story measured with all assets; no eager 3D | "the first opening of a story on the flat map: what it loads, by kind" |
+| Fallback, Cancel, history, contrast and data tests of both earlier reviews stay | `atlas.spec.mjs` unchanged, with the switch off; in the flat map: "Cancel while the relief picture is on its way", "a browser without WebGL 2 gets the whole story", "the 3D model's graphics fail", "while the 3D model loads", "the route line stands out", "the rail says what the records say at each of the ten timed stops" |
+| Switches in supported combinations | "with the flat map switched off, a story opens in the 3D model and the page is the page of before"; `atlas.spec.mjs` "with its switch off, the page is the page of before" |
+
+### Changed from the reference design in P2, on purpose
+
+- The clock shows the second ("9:22:49 am"), small beside the minutes. The
+  frame shows "9:22 am". A result can turn on one second.
+- "Route 1 story" and the date where the frame says "Northbound" (as in P1).
+- The rail has the chapter's title and text, Play with the two stop steps
+  and a speed, and the next timed stop. The frame has only "Next chapter".
+- The story's short title ("Eleven seconds to spare.") stands under the
+  heading in the display typeface, where the window is tall enough.
+- The map has controls that the frame does not draw: the choice of story,
+  fleet and day; flat map or 3D model; zoom; the two layers; Follow and
+  Overview. "Ride along" stays as a button that says it needs the 3D model.
+- Stops the bus has passed show their result. The frame draws every stop the
+  same.
+- Stop names are the stops' own short names ("Coupeville P&R", "Harbor
+  Station"), not town names, and as many as fit without covering a target.
+- The header is the view's own (74 pixels), not the frame's 88, and the
+  strip under the map is one line. The map is therefore taller than 760
+  pixels, with the projection's window centered in it.
+- The flat map has no ride camera, no heights, and no trees or buildings.
+- On a phone: the whole story, not only a slider and "Open full replay". The
+  3D model is one labeled press under the story. The plan's sheet with three
+  heights became one page that scrolls, with a bar that stays in reach: it
+  needs no drag and no sheet states.
+- Direction arrows along the line, which the plan named, are not drawn: the
+  bus mark has a nose that points the way it goes, and the legend names both
+  ends. Arrows on a 4-pixel line cluttered the quiet opening.
+- The dark theme maps the same picture to a night palette on the canvas.
+
+### Not in A to D
+
+- The stop-record file, record links from the Stops page, the record card
+  and stop lists for fleet trips: commits E and F, after the data contract's
+  review.
+- The site-wide look and search: phase P3.
+
+### Not verified in A to D
+
+- A physical phone, and Safari on iPhone or Mac. The phone tests use
+  Chromium with an iPhone 13's screen and touch settings.
+- How the flat map feels under a real finger: the two-finger move, and the
+  scroll of the page past the map.
+- Frame time and memory on a phone. The flat map is a 2D canvas, drawn only
+  on change, at no more than twice the screen's own pixels.
+- Firefox. The test browser is Chromium.
+- The new tests on GitHub: the branch is not pushed.
