@@ -1,0 +1,38 @@
+{
+ "service_date": "2026-12-17",
+ "agency_alerts_version": "agency-alerts/0.1.0",
+ "source": "Island Transit rider alerts (Simplify Transit, GTFS-Realtime)",
+ "fetches": {
+  "attempted": 288,
+  "parsed": 288,
+  "failed": 0,
+  "decode_errors": 0
+ },
+ "alerts_seen": 1,
+ "alerts_active": 1,
+ "alerts": [
+  {
+   "entity_id": "2c024d85-98c1-4342-b136-096ecc38a438",
+   "header": "Happy Holidays from Island Transit-please check the details for our holiday hours.",
+   "description": "Thank you for riding with us this holiday season! \n\nWe’re grateful to be part of your daily trips, holiday errands, and visits with loved ones. Wishing you a safe, bright Happy Holidays!\nAs a reminder, there will be no Island Transit bus service, and our offices will be closed on Christmas Day, Friday, December 25. \n\nIf you have questions or need assistance planning your travels, please contact dispatch at 360-678-7771 before 8 pm for Whidbey Island and 7:30 pm for Camano Island on Thursday, December 24. \n\nRegular bus service and office hours will resume Saturday, December 26. Remember that our new bus schedule goes into effect on Sunday, December 27! ",
+   "cause": "HOLIDAY",
+   "effect": "NO_SERVICE",
+   "route_ids": [],
+   "passio_route_ids": [],
+   "routes": [],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-18T00:36:00Z",
+     "end": "2026-12-18T04:00:05Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-18T00:45:00.704000Z",
+   "last_seen": "2026-12-18T04:00:00.126000Z",
+   "times_seen": 40,
+   "runs": 1
+  }
+ ]
+}
