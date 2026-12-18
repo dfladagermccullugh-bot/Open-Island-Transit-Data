@@ -186,7 +186,7 @@ one).
 | `site/atlas/stories/` | The story file and its index |
 | `site/vendor/three-0.187.0/` | The parts of three.js the scene uses (`node tests/site/make-three.mjs`) |
 | `site/vendor/atlas-geo-1/` | Terrain picture, height field, roads, trees, buildings (`node tests/site/make-atlas-geo.mjs <reference source folder>`; sources in `CREDITS.txt`) |
-| `site/vendor/dm-sans-5.3.1/`, `ibm-plex-mono-5.3.2/`, `instrument-serif-5.3.1/` | The three typefaces (copied by `make-three.mjs`) |
+| `site/vendor/dm-sans-variable-5.3.1/`, `ibm-plex-mono-5.3.2/`, `instrument-serif-5.3.1/` | The three typefaces: DM Sans is one variable file (`scripts/make_atlas_font.py`, since the opening screen's third review); the other two are copied by `make-three.mjs` |
 | `scripts/atlas_story.py`, `tests/test_atlas_story.py` | The story builder and its tests |
 | `tests/site/atlas-unit.spec.mjs` | The clock, the whole second, the shared day file, the line under the button, the story chart's model and the projection, with no browser |
 | `tests/site/atlas.spec.mjs` | The view in a browser, on all four test projects |
@@ -809,15 +809,17 @@ where noted.
 The six chapters of the story are in the expanded view. "Next chapter" on
 the opening screen moves between the design's three places only.
 
-### One new control in the expanded view, for review
+### One new control in the expanded view (approved)
 
-The expanded story has one new button, "← Summary", at the start of the
+Davin approved this control on December 18, 2026, with the opening screen's
+composition. The expanded story has one new button, "← Summary", at the start of the
 group "What to replay" (on a phone: "←" alone, named "Summary: back to the
 short view of this trip"). It goes back to the opening screen at the second
 the reader is at. Without it a reader who came by a direct link to the
 expanded view could reach the opening screen only by editing the address.
 It is the only control added outside the design, and it can be taken out
-without any other change.
+without any other change. Since the third review it stops the clock first
+("After the third review", below).
 
 ### Differences from the design frames, on purpose
 
@@ -827,7 +829,6 @@ anchor within 2 pixels.
 | Difference | Reason |
 |---|---|
 | The 12 pixel labels are 13 pixels, and the 10 pixel credit line is 13 pixels | The site's rule: no text under 13 pixels |
-| The title is 40 pixels wider and the time 16 pixels wider than in the frame | The frame sets DM Sans at the optical size of the text. The vendored font files are fixed at optical size 14, as in Codex's sample. See "Open choices" |
 | The chart shows six pale nearby trips, the frame three | The build draws every nearby trip that the story file holds (the sample's instruction) |
 | "Northbound" is worked out, not read | The feed sends no direction. The word is the compass from the first timed stop to the last |
 | The phone's slider stands at the elapsed time, and the bus mark has a light center | As the sample: "intentional differences for data fidelity" |
@@ -860,9 +861,12 @@ Measured by "the first opening of a story: what it loads, by kind" in
 | JavaScript | 52 KB | 52 KB | 60 KB |
 | The map's picture | 146 KB | 146 KB | 300 KB, 160 KB |
 | Story file and `relief.json` | 31 KB | 31 KB | — |
-| Fonts | 92 KB | 70 KB | 100 KB |
+| Fonts | 71 KB | 50 KB | 100 KB |
 | Styles | 13 KB | 13 KB | 14 KB |
-| All | 335 KB | 313 KB | 500 KB, 350 KB |
+| All | 314 KB | 293 KB | 500 KB, 350 KB |
+
+(With the four static DM Sans files, before the third review: fonts 92 and
+70 KB, all 335 and 313 KB.)
 
 Before this screen a story's first opening loaded 464 KB at a desk and 312
 KB on a phone. The step from the opening screen to the full replay adds 288
@@ -945,10 +949,10 @@ assertions on behavior are unchanged.
 |---|---|
 | The opening screen's map is the design's own picture, kept as a build input | Draw it from the 3D view's terrain in the design's colors (not the same picture) |
 | A plain story address with no time opens at Coupeville, as the sample and frame 4:5 | Open at the first chapter, Clinton |
-| "← Summary" in the expanded view | No control: Back and the address only |
+| "← Summary" in the expanded view (approved by Davin, December 18) | No control: Back and the address only |
 | The route's number links to the Routes page | A label only, or the sample's jump to Coupeville |
 | Text of 12 and 10 pixels in the frame is 13 pixels | The frame's sizes, against the site's rule |
-| The vendored DM Sans stays (fixed optical size) | One variable DM Sans file (63 KB in place of four files of 14 KB). Measured: the title is then 356 pixels wide (frame 358) and the time 203 (frame 208). It would also change large text in the expanded view, and it would bring the fonts of the first opening to about 99 KB of 100 |
+| One variable DM Sans file, narrowed to weights 400 to 700 (approved by Davin, December 18, as Codex supplied it) | The four static files (fixed optical size 14): the title 40 pixels and the time 16 pixels wider than in the frame |
 | A device that starts stories in 3D keeps that choice for a plain address | The opening screen always comes first |
 
 ### Not verified
@@ -961,3 +965,120 @@ assertions on behavior are unchanged.
   (720 by 480), which is what 200 percent page zoom gives.
 - The dark theme has no design frame. It uses the view's dark colors and
   passes the contrast scan.
+
+## P2: the opening screen after its third review
+
+The third independent review (handoff section 15, December 18, 2026)
+accepted the opening screen's composition and held commits A to D for one
+playback fault. Davin approved the composition, the "← Summary" control and
+Codex's variable font the same day, and asked for the fault to be
+reproduced and corrected, the type refined with Codex's files, and the
+remaining corrections finished. No E or F, no schema change, no push,
+merge or deploy.
+
+### Play, then "← Summary": the clock ran on (the blocking fault)
+
+- **Reproduced first.** The reviewer's probe (`c3focus.spec.mjs`), run on a
+  clean render of `dbe6fb3`: the four "Play, then Summary" cases failed
+  (flat and 3D, desk and phone); the opening screen kept playing at 60
+  times with no Pause, while its address kept the second of the press.
+  Back and the failed-picture case passed, as the reviewer found.
+- **Cause 1.** The opening screen has no clock controls, but changing to it
+  never stopped the clock. `setKind("summary")` now stops it first, before
+  the step being left keeps its moment and before the screen is asked for
+  (the reviewer's line).
+- **Cause 2, found by a new test.** The expanded view stays on screen while
+  the opening screen's picture loads. A Play pressed in that time started
+  the clock again, and the opening screen then opened with it running. The
+  reviewer's line alone fails this case on all four window types. The
+  clock now also stops where the opening screen is put on screen, before
+  its address is written. So the opening screen never shows a running
+  clock, whichever way it is reached (the button, Back, Forward, a retry).
+- **A failed opening screen** said "The flat map could not be loaded". It
+  now says "The trip summary couldn't load." with a "Try again" button in
+  the same line, as the 3D model's failure has. The expanded view stays,
+  stopped at the second of the press, and its address says so. "Try again"
+  asks again as the same kind of step. The flat map's own failure line is
+  unchanged. The button is new and is written down here for review; it
+  appears only in that failure line, never on the opening screen.
+- **Found on the way.** At a desk in the 3D model the line at the foot of
+  the map lay under the caveat chip ("Times are estimates…"), which took
+  its clicks. That was also true of the older "The flat map could not be
+  loaded" line. The line now stands over the caveat (`placeNote`,
+  `--a-caveat` in `atlas.css`, only where the caveat shows). The caveat
+  stays.
+- **Tests** (`atlas-summary.spec.mjs`, "Play, then the short screen"; 28
+  runs on four window types, 26 passed, 2 skipped where there is no caveat):
+  Play then "← Summary" from the flat map and from the 3D model, by mouse,
+  keys (with the focus ring shown) and touch; the second of the press is
+  then the screen's, the clock's, the address's and a clean tab's; Back,
+  Forward, a reload and three quick Back and Forward each way keep it, and
+  the clock never runs; a press two seconds before a timed stop; a slow
+  picture with a Play pressed while it loads; a failed picture, its line,
+  "Try again" and Back, from both ways to draw; the line over the caveat.
+  On `dbe6fb3` all 24 of the playback runs fail and the caveat test fails;
+  with the reviewer's line alone, 12 fail.
+
+### The type: one variable DM Sans file
+
+- **The file.** `site/vendor/dm-sans-variable-5.3.1/dm-sans-latin-opsz-wght400-700-normal.woff2`,
+  36,004 bytes, made by `scripts/make_atlas_font.py` from
+  `@fontsource-variable/dm-sans` 5.3.1 (pinned in `tests/site/package.json`;
+  source SHA-256 `ca72d2bc…f890`, the reviewer's). The weight axis is cut to
+  400–700, the weights the Atlas uses; the 222 characters and the optical
+  size axis 9–40 are the source's. Pinned with its license in
+  `check_site.VENDORED`. `pip install -r scripts/font-requirements.txt`
+  (fontTools 4.63.0, Brotli 1.2.1), then `--check`, rebuilds it byte for
+  byte.
+- **Reproducible bytes.** The file keeps the source's own date. The
+  reviewer's file (36,052 bytes) carries the date it was made; every table
+  of the two files is the same except that date and its checksum (compared
+  table by table with fontTools).
+- **The four static files are gone** (`site/vendor/dm-sans-5.3.1/`, the
+  `@fontsource/dm-sans` package, their pins). Nothing else used them.
+- **Optical size.** The whole view is held at optical size 14, as the
+  static files were (`.atlas-root`). Only the opening screen's title and
+  clock use the optical size of their own text (`summary.css`), as the
+  frames do. No word is squeezed and no size is smaller.
+- **Found on the way.** The CSS `font` shorthand resets the optical size.
+  Three rules of `atlas.css` set DM Sans with it (the bus badge, the pins,
+  a group's count). In the reviewer's trial they therefore took the
+  optical size of their own text. They are now written as single
+  properties, so they keep size 14 and draw as before.
+- **Measured** (Chromium, the design's sizes, the reviewer's threshold of
+  48 grey levels):
+
+| | Before | After | Frame |
+|---|---|---|---|
+| Desk title, text box | 399 px | 356 px | 358 |
+| Desk clock, text box | 224 px | 203 px | 208 |
+| Ink of title and clock, desk | — | 356 and 200 px | 356 and 200 |
+| Ink of title and clock, phone | 265 and 181 px | 259 and 166 px | 259 and 166 |
+| Pixels unlike Figma 4:5, whole frame | 1.84% | 1.25% | |
+| The same, title and clock | 8.98% | 1.32% | |
+| Pixels unlike Figma 4:19, whole frame | 3.01% | 1.79% | |
+| The same, title and clock | 10.73% | 2.17% | |
+| Clinton (4:20), Oak Harbor (4:21) | 1.85%, 1.89% | 1.26%, 1.29% | |
+
+- **Nothing else moved.** Before and after, at a desk and on a phone, light
+  and dark: the expanded flat map and 3D model differ in 0.01% to 0.02% of
+  their pixels (edges of glyphs); the opening screen outside its title and
+  clock in 0.007%.
+- **Kept pictures.** The two kept pictures of the first screen were made
+  again, on purpose, after they were looked at against the frame. (The
+  1% allowance of that test let the old pictures pass.) A new test holds
+  the type itself: the one variable file, the optical size rules, and the
+  title and clock widths within 4 to 6 pixels of the frame's. On `dbe6fb3`
+  it fails.
+- **First opening:** fonts 92 to 71 KB at a desk and 70 to 50 KB on a
+  phone; the whole opening 335 to 314 KB and 313 to 293 KB. No limit
+  changed.
+
+### Tracked, not changed
+
+- The render warns that three links of the fixture's November report
+  (`data/reports/limits.qmd`, `glossary.qmd`, `codebook.qmd`) do not
+  resolve. Their inputs (`scripts/site_reports.py`, the fixture's report)
+  are the same as on `main`; a render of `main` was not made to compare.
+  The reviewer asked for them to be tracked separately.
+
