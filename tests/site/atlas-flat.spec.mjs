@@ -820,6 +820,26 @@ test.describe("the flat map", () => {
       await expectClean(page, problems);
     });
 
+    test("while the story plays, the whole route stays in view: the map does not move to follow a bus that is inside it", async ({page, problems}) => {
+      await openStory(page, `&t=${CLINTON}`);
+      const before = await info(page);
+      await page.locator(".atlas-transport .atlas-play").click();
+      await expect.poll(async () => (await state(page)).second, {timeout: 30_000}).toBeGreaterThan(CLINTON + 240);
+      await page.locator(".atlas-transport .atlas-play").click();
+      const after = await info(page), s = await state(page);
+      expect(s.cam).toBe("overview");
+      expect(after.k).toBeCloseTo(before.k, 6);
+      expect(after.center[0]).toBeCloseTo(before.center[0], 6);
+      expect(after.center[1]).toBeCloseTo(before.center[1], 6);
+      // The same from the last stop, at the other end of the frame.
+      await openStory(page, `&t=${HARBOR - 200}`);
+      const b2 = await info(page);
+      await page.locator(".atlas-transport .atlas-play").click();
+      await expect.poll(async () => (await state(page)).playing, {timeout: 30_000}).toBe(false);
+      expect((await info(page)).center).toEqual(b2.center);
+      await expectClean(page, problems);
+    });
+
     test("Play, the stop steps, the slider and the way to the story are in the lower half, in reach of a thumb, and at least 44 pixels", async ({page, problems}) => {
       await openStory(page, `&t=${COUPEVILLE}`);
       const view = page.viewportSize();

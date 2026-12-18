@@ -700,9 +700,10 @@ export async function openAtlas(ctx) {
     // Room above for the row of controls, and for the delay marks when they are
     // on. On a short screen the bar that stays in reach lies over the foot of
     // the map: the route is framed in the part that shows.
-    const covered = Math.max(0, stage.offsetTop + stage.offsetHeight + bar.offsetHeight - root.clientHeight);
-    return world.frame([Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], {inset: [S.towers ? 136 : 58, 0, 14 + covered, 0], pad: 26});
+    return world.frame([Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], {inset: [S.towers ? 136 : 58, 0, 14 + barCover(), 0], pad: 26});
   }
+  // How much of the foot of a phone's map the bar that stays in reach lies over.
+  const barCover = () => (placed === "rail-phone" ? Math.max(0, stage.offsetTop + stage.offsetHeight + bar.offsetHeight - root.clientHeight) : 0);
   function follow() {
     S.ride = false;
     if (S.towers && !S.flat) return elevation(false);
@@ -1869,8 +1870,9 @@ export async function openAtlas(ctx) {
           goal.x = b.p[0] - (placed === "float" && !mobile() ? panel.offsetWidth * .49 / world.k() : 0);
           goal.z = b.p[1];
         } else if (S.playing || nudge) {
-          const [sx, sy] = world.screen(b.p[0], b.p[1]), m = mobile() ? 44 : 72, left = placed === "float" && !mobile() ? panel.offsetWidth + 40 : m;
-          if (sx < left || sx > canvas.clientWidth - m || sy < m + 20 || sy > canvas.clientHeight - m) { goal.x = b.p[0] - (left - m) / 2 / world.k(); goal.z = b.p[1]; S.zoomed = false; cameraUI(); }
+          // Only a bus that is leaving what shows of the map: one that is inside it, however near the edge, moves nothing.
+          const [sx, sy] = world.screen(b.p[0], b.p[1]), m = 12, left = placed === "float" && !mobile() ? panel.offsetWidth + 40 : m, top = placed === "rail-phone" ? 54 : m;
+          if (sx < left || sx > canvas.clientWidth - m || sy < top || sy > canvas.clientHeight - m - barCover()) { goal.x = b.p[0] - (left - m) / 2 / world.k(); goal.z = b.p[1]; S.zoomed = false; cameraUI(); }
         }
         nudge = false;
       } else if (S.tracking && b) {
