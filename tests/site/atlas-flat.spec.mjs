@@ -91,8 +91,6 @@ async function pickOnMap(page, seq, phone) {
 
 test.describe("the flat map", () => {
   test.describe.configure({timeout: 120_000});
-  // The phone layout of the story is the next step: until then these tests are the desk's.
-  test.beforeEach(({}, testInfo) => { test.skip(isPhone(testInfo), "the story's phone layout is not on yet"); });
 
   // --- what it loads ---------------------------------------------------------------------
 
@@ -778,22 +776,133 @@ test.describe("the flat map", () => {
     }
     await expectClean(page, problems);
   });
-});
 
-test.describe("the flat map on a phone, before its own layout", () => {
-  test.describe.configure({timeout: 120_000});
-  test("the story opens on the flat map with the panel over it, and the 3D model is one press away", async ({page, problems}, testInfo) => {
-    test.skip(!isPhone(testInfo), "phone");
-    const asked = [];
-    page.on("request", r => { if (MODEL.test(r.url())) asked.push(r.url()); });
-    await openStory(page, `&t=${COUPEVILLE}`);
-    expect(await state(page)).toMatchObject({mode: "story", kind: "flat", layout: "float", second: COUPEVILLE});
-    expect((await info(page)).picture).toBe("relief-1280.webp");
-    await expect(page.locator(".atlas-panel .atlas-status")).toHaveText("On time");
-    expect(asked).toEqual([]);
-    await page.locator('.atlas-kinds [data-kind="3d"]').click();
-    await kind(page, "3d");
-    expect((await state(page)).second).toBe(COUPEVILLE);
-    await expectClean(page, problems);
+  // --- a phone ---------------------------------------------------------------------------------
+
+  test.describe("on a phone", () => {
+    test.beforeEach(({}, testInfo) => { test.skip(!isPhone(testInfo), "phone layout"); });
+
+    test("the first screen: title, clock, place and delay, the map with the bus, the slider and Play, in that order", async ({page, problems}) => {
+      await openStory(page, `&t=${COUPEVILLE}`);
+      const view = page.viewportSize();
+      const order = [".atlas-slot-head h1", ".atlas-clock", ".atlas-place", ".atlas-status", "canvas.atlas-flat", ".atlas-range", ".atlas-transport .atlas-play"];
+      const boxes = [];
+      for (const sel of order) { const b = await page.locator(sel).first().boundingBox(); expect(b, sel).not.toBeNull(); boxes.push(b); }
+      for (let i = 1; i < boxes.length; i++) expect(boxes[i].y, `${order[i]} is under ${order[i - 1]}`).toBeGreaterThanOrEqual(boxes[i - 1].y);
+      for (const [i, b] of boxes.entries()) expect(b.y + b.height, `${order[i]} is on the first screen`).toBeLessThanOrEqual(view.height + 1);
+      await expect(page.locator(".atlas-slot-now")).toContainText("Coupeville P&R");
+      await expect(page.locator(".atlas-sentence")).toContainText("4.8 min behind");
+      await expect(page.locator(".atlas-est").first()).toHaveText("Estimated from GPS");
+      // The map has room: at least 250 pixels high, and the bus is on it.
+      const map = boxes[4];
+      expect(map.height).toBeGreaterThanOrEqual(250);
+      const bus = await page.evaluate(() => { const a = document.querySelector(".atlas-root").atlas, p = a.bus().p; return a.screen(p[0], p[1]); });
+      expect(bus[0]).toBeGreaterThan(20); expect(bus[0]).toBeLessThan(map.width - 20);
+      expect(bus[1]).toBeGreaterThan(50); expect(bus[1]).toBeLessThan(map.height - 10);
+      // No sideways scroll.
+      expect(await page.evaluate(() => { const r = document.querySelector(".atlas-root"); return r.scrollWidth - r.clientWidth; })).toBeLessThanOrEqual(0);
+      await expectClean(page, problems);
+    });
+
+    test("Play, the stop steps, the slider and the way to the story are in the lower half, in reach of a thumb, and at least 44 pixels", async ({page, problems}) => {
+      await openStory(page, `&t=${COUPEVILLE}`);
+      const view = page.viewportSize();
+      for (const sel of [".atlas-transport .atlas-play", ".atlas-transport button[aria-label='Previous stop']", ".atlas-transport button[aria-label='Next stop']", '[data-key="peek"]', ".atlas-range"]) {
+        const b = await page.locator(sel).boundingBox();
+        expect(b.y, `${sel} is in the lower half`).toBeGreaterThan(view.height / 2);
+        expect(b.height, `${sel} height`).toBeGreaterThanOrEqual(44);
+        if (!/range|peek/.test(sel)) expect(b.width, `${sel} width`).toBeGreaterThanOrEqual(44);
+      }
+      // The chapter's name leads to the story; the bar with Play stays in reach while the story is read.
+      await key(page, "peek").click();
+      await expect(page.locator(".atlas-storybox .atlas-chapter-title")).toBeInViewport();
+      await expect(page.locator(".atlas-transport .atlas-play")).toBeInViewport();
+      await page.locator(".atlas-transport button[aria-label='Next stop']").click();
+      await second(page, ARNOLD);
+      // The 3D model: one labeled press, with its size, 44 pixels high.
+      await key(page, "to-3d").scrollIntoViewIfNeeded();
+      await expect(key(page, "to-3d")).toHaveText(/Open the 3D model · about 3\.3 MB/);
+      expect((await key(page, "to-3d").boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await key(page, "to-map").click();
+      await expect.poll(() => page.evaluate(() => document.querySelector(".atlas-root").scrollTop)).toBe(0);
+      await expectClean(page, problems);
+    });
+
+    test("stops too close for a finger share one target that lists them, by touch and by keyboard", async ({page, problems}) => {
+      await openStory(page, `&t=${COUPEVILLE}`);
+      const stops = await page.evaluate(() => document.querySelector(".atlas-root").atlas.stops());
+      // Every stop is reachable: by its own target or through a group.
+      for (const s of stops) expect(s.hidden ? s.group != null : true, `stop ${s.seq}`).toBe(true);
+      const group = page.locator(".atlas-handle.atlas-group").filter({has: page.locator('xpath=self::*[contains(@aria-label, "Clinton Ferry")]')});
+      await expect(group).toHaveAttribute("aria-label", /^\d+ stops here: .*Clinton Ferry.*Clinton Park & Ride.*\. Show them\.$/);
+      const box = await group.boundingBox();
+      expect(Math.min(box.width, box.height) + 12, "with the room around it").toBeGreaterThanOrEqual(44);
+      await group.tap();
+      const chooser = page.locator(".atlas-chooser");
+      await expect(chooser).toBeVisible();
+      await expect(group).toHaveAttribute("aria-expanded", "true");
+      const stage = await page.locator(".atlas-stage").boundingBox(), cb = await chooser.boundingBox();
+      expect(cb.y).toBeGreaterThanOrEqual(stage.y);
+      expect(cb.y + cb.height).toBeLessThanOrEqual(stage.y + stage.height + 1);
+      for (const b of await chooser.locator("button").all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await chooser.locator("button", {hasText: "Clinton Park & Ride"}).tap();
+      await second(page, at("197242").observed_s);
+      await expect(chooser).toBeHidden();
+      // By keyboard: Enter opens the list with the focus in it; Escape closes it and gives the focus back.
+      const again = page.locator(".atlas-handle.atlas-group").first();
+      await again.focus();
+      await page.keyboard.press("Enter");
+      await expect(chooser.locator("button").first()).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(chooser).toBeHidden();
+      await expect(again).toBeFocused();
+      await again.press("Enter");
+      await chooser.locator("button").first().press("Enter");
+      await expect(chooser).toBeHidden();
+      await expectClean(page, problems);
+    });
+
+    test("with the network gone after it has opened, the chapters, the stops and the evidence still work", async ({page, context, problems}) => {
+      await openStory(page);
+      await page.waitForLoadState("networkidle");
+      await context.setOffline(true);
+      for (let j = 1; j < story.chapters.length; j++) {
+        await key(page, "chapter").click();
+        await second(page, story.chapters[j].at_s);
+      }
+      await key(page, "list").click();
+      await expect(page.locator(".atlas-list .atlas-line")).toHaveCount(STOPS.length);
+      await page.locator('.atlas-list [data-key="stop-20"]').click();
+      await second(page, at("178249").observed_s);
+      await key(page, "evidence").click();
+      const sheet = page.locator("dialog.atlas-evidence");
+      await expect(sheet.locator("tbody tr")).toHaveCount(story.trip.stops.filter(s => s.timepoint).length);
+      await expect(sheet.locator('p[role="status"]')).toHaveText("The live stop tables could not be read, so no link to them is shown.");
+      await sheet.locator('button[aria-label="Close"]').click();
+      await context.setOffline(false);
+      expect(problems.filter(p => !/ERR_INTERNET_DISCONNECTED|Failed to load resource|could not be read|Failed to fetch/i.test(p))).toEqual([]);
+    });
+
+    test("small phones: at 360 by 640 and 320 by 568 nothing is cut, covered or under 44 pixels; a phone on its side uses the rail", async ({page, problems}) => {
+      for (const [width, height] of [[360, 640], [320, 568]]) {
+        await page.setViewportSize({width, height});
+        await openStory(page, `&t=${COUPEVILLE}`);
+        expect((await state(page)).layout).toBe("rail-phone");
+        expect(await page.evaluate(() => { const r = document.querySelector(".atlas-root"); return r.scrollWidth - r.clientWidth; }), `sideways scroll at ${width}`).toBeLessThanOrEqual(0);
+        const small = await page.evaluate(() => [...document.querySelectorAll(".atlas-root button, .atlas-root select, .atlas-root a[href], .atlas-root input")]
+          .filter(n => n.offsetParent !== null && !n.closest(".atlas-labels") && !n.closest("nav.atlas-nav") && !n.closest("details:not([open]) nav"))
+          .map(n => ({n: n.getAttribute("aria-label") ?? n.textContent.trim().slice(0, 30), r: n.getBoundingClientRect()}))
+          .filter(x => x.r.width > 0 && (x.r.height < 43.5 || x.r.width < 43.5)).map(x => `${x.n} ${x.r.width.toFixed(0)}x${x.r.height.toFixed(0)}`));
+        expect(small, `controls under 44 pixels at ${width}`).toEqual([]);
+        await expect(page.locator(".atlas-transport .atlas-play")).toBeInViewport();
+        expect((await page.locator("canvas.atlas-flat").boundingBox()).height).toBeGreaterThanOrEqual(228);
+      }
+      await page.setViewportSize({width: 844, height: 390});
+      await openStory(page, `&t=${COUPEVILLE}`);
+      expect((await state(page)).layout).toBe("rail-desk");
+      await page.locator(".atlas-transport .atlas-play").scrollIntoViewIfNeeded();
+      await expect(page.locator(".atlas-transport .atlas-play")).toBeInViewport();
+      await expectClean(page, problems);
+    });
   });
 });

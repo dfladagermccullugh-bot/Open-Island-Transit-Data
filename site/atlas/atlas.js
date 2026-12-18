@@ -135,7 +135,7 @@ const MODEL_SIZE = "about 3.3 MB";
 // The phone layout of a trip story on the flat map: one page, with the map
 // under the title and a bar with the slider and Play that stays in reach.
 // Off: on a phone the story keeps the panel over the map, as in the 3D model.
-const PHONE_STORY = false;
+const PHONE_STORY = true;
 const NO_GL = "This browser cannot draw the 3D model (it needs WebGL 2).";
 const ISLANDS = [["Whidbey", 150, 258, false], ["Camano", 462, 318, true]];
 const EST = "Estimated from GPS";
