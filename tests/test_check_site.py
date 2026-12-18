@@ -77,6 +77,12 @@ def site(tmp_path, monkeypatch):
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("x")
+    # As the build does after the render: the Replay view's own files without
+    # their comments (scripts/atlas_scripts.py).
+    served = check_site.atlas_scripts
+    for name in (*served.FILES, *served.STYLES):
+        source = (ROOT / "site" / name).read_text(encoding="utf-8")
+        (tmp_path / name).write_text(served.as_served(name, source), encoding="utf-8")
     for name in check_site.VENDORED:
         copies = [name, f"site_libs/bootstrap/{name}"] if name.endswith(".woff2") else [name]
         for copy in copies:
@@ -101,6 +107,15 @@ def site(tmp_path, monkeypatch):
 
 def test_a_complete_site_passes(site):
     assert check_site.problems(site) == []
+
+
+def test_a_site_built_without_the_step_that_serves_the_view_without_comments_fails(site):
+    """A deploy that skipped scripts/atlas_scripts.py, or changed a file after
+    it, is caught: the built file must be the repository's without comments."""
+    source = (ROOT / "site" / "atlas" / "atlas.js").read_text(encoding="utf-8")
+    (site / "atlas" / "atlas.js").write_text(source, encoding="utf-8")
+    found = check_site.problems(site)
+    assert len(found) == 1 and found[0].startswith("atlas/atlas.js is not the repository's file")
 
 
 def test_the_real_copies_of_the_map_library_are_the_published_files():
