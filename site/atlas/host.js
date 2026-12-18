@@ -16,7 +16,7 @@
 
 import {json, h, longDate} from "../lib.js";
 
-const PARAMS = ["view", "story", "t", "bus", "cam", "evidence", "etrip"];
+const PARAMS = ["view", "story", "t", "bus", "cam", "evidence", "etrip", "gps"];
 const WHAT = {
   "no-webgl": "This browser cannot draw the 3D view (it needs WebGL 2).",
   lost: "The 3D view stopped working.",
@@ -46,10 +46,12 @@ export function without(days, d) {
 // moment; the page takes it away when the reader moves the clock or the day.
 // "The same day and time" is said only when the page is in fact there.
 //   shown  {day, t} of the clock on the page (t null: no clock), or null
-export function report({failure = null, opened = false, day = null, t = null, restored = false, days = [], shown = null} = {}) {
+//   flat   the flat map is switched on: a view that failed to load is then
+//          not called "the 3D view", because it may have been the flat map
+export function report({failure = null, opened = false, day = null, t = null, restored = false, days = [], shown = null, flat = false} = {}) {
   const moment = (d, s) => `${longDate(d)}${s != null ? ` at ${clockExact(s)}` : ""}`;
   const here = shown?.day ? `The replay now shows ${moment(shown.day, shown.t)}.` : "The 2D replay has no day to show.";
-  const fixed = failure ? [WHAT[failure]] : [];
+  const fixed = failure ? [flat && failure === "failed" ? "The map view could not be loaded. Check your connection, then try again." : WHAT[failure]] : [];
   let now = null;
   if (day == null || (restored && t == null)) {
     if (!failure) return null;
@@ -65,12 +67,13 @@ export function report({failure = null, opened = false, day = null, t = null, re
   return {fixed: fixed.join(" "), now, after: failure === "lost" ? "You can open the 3D view again." : ""};
 }
 
-// makeHost({button, help, usual, mapData, days, noService, handoff}) -> the page's handle on the view
+// makeHost({button, help, usual, mapData, days, noService, handoff, flat}) -> the page's handle on the view
 //   button, help   the "3D view" button and the line under it
 //   usual          what that line says when nothing happened
 //   days           the replay days, oldest first
 //   handoff        the page's clock hand-over (site/replay.qmd)
-export function makeHost({button, help, usual, mapData, days, noService, handoff}) {
+//   flat           the page's switch for the flat map (window.OITD_ATLAS_FLAT)
+export function makeHost({button, help, usual, mapData, days, noService, handoff, flat = true}) {
   const pick = () => document.getElementById("day-pick");
   const hashDay = () => isoDay(decodeURIComponent(location.hash.slice(1)));
   const picked = () => pick()?.value ?? null;
@@ -138,7 +141,7 @@ export function makeHost({button, help, usual, mapData, days, noService, handoff
 
   function contextFor(s) {
     return {
-      mapData, days, noService, signal: s.ctl.signal,
+      mapData, days, noService, flat, signal: s.ctl.signal,
       day: picked, setDay,
       // The loading screen's Cancel button: one step back when the opening
       // made a step, else the page's own address in place of the view's.
@@ -158,7 +161,7 @@ export function makeHost({button, help, usual, mapData, days, noService, handoff
       handBack: async (leave, {failure = null, opened = false, day = null, t = null, held = false} = {}) => {
         const restored = held ? await show(day, t) : (await settled(), false);
         if (leave !== leaves || session) return;
-        say(report({failure, opened, day, t, restored, days, shown: shownNow()}));
+        say(report({failure, opened, day, t, restored, days, shown: shownNow(), flat}));
       },
     };
   }
@@ -212,7 +215,7 @@ export function makeHost({button, help, usual, mapData, days, noService, handoff
       if (byHand) button.focus({preventScroll: true});
       const restored = held ? await show(asked.day, asked.t) : (await settled(), false);
       if (leave !== leaves || session) return;
-      say(report({failure: "failed", ...asked, restored, days, shown: shownNow()}));
+      say(report({failure: "failed", ...asked, restored, days, shown: shownNow(), flat}));
     }
   }
 

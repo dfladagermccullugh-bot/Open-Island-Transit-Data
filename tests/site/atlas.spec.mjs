@@ -26,8 +26,31 @@ const CLINTON = 30950, COUPEVILLE = 33769, ARNOLD = 34785, HARBOR = 35627;
 // What the 3D view loads, by kind.
 const IS_3D = /\/atlas\/|\/vendor\/(three-|atlas-geo-|dm-sans-|ibm-plex-mono-|instrument-serif-)/;
 
+// These are the tests of the 3D view as it was approved before the flat map
+// was added (Service Atlas P1). They run with the flat map's switch off
+// (window.OITD_ATLAS_FLAT = false, one line of site/replay.qmd), which must
+// give that page back exactly: a trip story opens in the 3D model, a lost
+// graphics context or a browser without WebGL goes back to the 2D page, and
+// no part of the flat map is asked for. The flat map, and the 3D model
+// beside it, are tested in atlas-flat.spec.mjs.
+export async function flatOff(context) {
+  await context.route("**/replay.html*", async route => {
+    const response = await route.fetch();
+    const html = await response.text();
+    if (!html.includes("window.OITD_ATLAS_FLAT = true;")) throw new Error("the page has no flat-map switch to turn off");
+    await route.fulfill({response, body: html.replace("window.OITD_ATLAS_FLAT = true;", "window.OITD_ATLAS_FLAT = false;")});
+  });
+}
+
 test.describe("the 3D view", () => {
   test.describe.configure({timeout: 120_000});
+  const reliefAsked = [];
+  test.beforeEach(async ({context, page}) => {
+    reliefAsked.length = 0;
+    await flatOff(context);
+    page.on("request", r => { if (/\/vendor\/atlas-relief-/.test(r.url())) reliefAsked.push(r.url()); });
+  });
+  test.afterEach(() => { expect(reliefAsked, "the flat map's files, asked for with its switch off").toEqual([]); });
 
   const root = page => page.locator(".atlas-root");
   const panel = page => page.locator(".atlas-panel");

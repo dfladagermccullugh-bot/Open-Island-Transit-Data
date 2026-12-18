@@ -63,22 +63,25 @@ function axisLabels(model, y, prefer, gap = 13) {
 }
 
 // Draw the story chart into `host` (an element); returns how time maps to
-// pixels, for the cursor: {left, width, y(t)}.
-export function drawStoryChart(host, model, {width, height = 101, narrow = false, prefer = []} = {}) {
-  const left = narrow ? 48 : 118, right = width - 14, top = 12, bottom = 78;
+// pixels, for the cursor: {left, width, y(t)}. `rail`: the taller chart of
+// the story on the flat map, with a line across for each named stop.
+export function drawStoryChart(host, model, {width, height = 101, narrow = false, prefer = [], rail = false} = {}) {
+  const left = narrow ? 48 : rail ? 124 : 118, right = width - 14, top = 12, bottom = height - 23;
   const {start, end, length} = model;
   const x = t => left + (right - left) * (t - start) / (end - start);
   const y = m => bottom - (bottom - top) * m / length;
   const svg = el("svg", {viewBox: `0 0 ${width} ${height}`, height, role: "img",
     "aria-label": `Time along the route for trip ${model.trip.trip_id}: scheduled and estimated times at ${model.trip.all.length} timetable stops, with ${model.nearby.length} nearby trips`});
   const line = (pts, cls, extra = {}) => el("polyline", {points: pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" "), class: cls, fill: "none", ...extra});
-  for (let i = 0; i < 4; i++) svg.append(el("line", {x1: left, x2: right, y1: 12 + i * 22, y2: 12 + i * 22, class: "atlas-grid"}));
-  const step = narrow ? 1200 : 600;
-  for (let u = Math.ceil(start / step) * step; u < end; u += step) svg.append(el("text", {x: x(u), y: 96, "text-anchor": "middle", class: "atlas-tick"}, clock(u)));
+  const named = narrow ? [] : axisLabels(model, y, prefer, rail ? 21 : 13);
+  if (rail) for (const r of named) svg.append(el("line", {x1: left, x2: right, y1: y(r.axis), y2: y(r.axis), class: "atlas-grid"}));
+  else for (let i = 0; i < 4; i++) svg.append(el("line", {x1: left, x2: right, y1: top + i * (bottom - top) / 3, y2: top + i * (bottom - top) / 3, class: "atlas-grid"}));
+  const step = narrow ? 1200 : rail && right - left < 430 ? 900 : 600;
+  for (let u = Math.ceil(start / step) * step; u < end; u += step) svg.append(el("text", {x: x(u), y: height - 5, "text-anchor": "middle", class: "atlas-tick"}, clock(u)));
   if (narrow) {
-    svg.append(el("text", {x: 0, y: 15, class: "atlas-tick"}, "End"), el("text", {x: 0, y: 80, class: "atlas-tick"}, "Start"));
+    svg.append(el("text", {x: 0, y: 15, class: "atlas-tick"}, "End"), el("text", {x: 0, y: bottom + 2, class: "atlas-tick"}, "Start"));
   } else {
-    for (const r of axisLabels(model, y, prefer)) svg.append(el("text", {x: 0, y: y(r.axis) + 4, class: "atlas-tick"}, r.name));
+    for (const r of named) svg.append(el("text", {x: 0, y: y(r.axis) + 4, class: `atlas-tick${rail ? " atlas-stop-name" : ""}`}, r.name));
   }
   // Nearby trips: pale, behind the story's own lines. Each is clipped to the
   // chart, and each point sits at its own stop.
@@ -116,6 +119,28 @@ export function drawStoryChart(host, model, {width, height = 101, narrow = false
     return y(a.axis + (b.axis - a.axis) * u);
   };
   return {left, width: right - left, y: at, min: start, max: end};
+}
+
+// The story's time as one line, for a phone: a tick for each timed stop, in
+// the shape of its result (circle on time, triangle early, square late),
+// and the first and last time at the ends. The slider lies across it.
+export function drawStoryStrip(host, model, {width, height = 58} = {}) {
+  const left = 16, right = width - 16, y0 = 22;
+  const {start, end} = model;
+  const x = t => left + (right - left) * (t - start) / ((end - start) || 1);
+  const svg = el("svg", {viewBox: `0 0 ${width} ${height}`, height, role: "img",
+    "aria-label": `Time of trip ${model.trip.trip_id}, from ${clock(start)} to ${clock(end)}, with a tick at each of its ${model.trip.points.length} timed stops`});
+  svg.append(el("line", {x1: left, x2: right, y1: y0, y2: y0, class: "atlas-strip"}));
+  for (const p of model.trip.points) {
+    const cx = x(p.t), cls = `atlas-strip-stop atlas-strip-${p.result === "late" ? "late" : p.result === "early" ? "early" : "ok"}`;
+    const mark = p.result === "late" ? el("rect", {x: cx - 4, y: y0 - 4, width: 8, height: 8, class: cls, "data-stop": p.stop_id})
+      : p.result === "early" ? el("path", {d: `M${cx} ${y0 - 5}L${cx + 5} ${y0 + 4}L${cx - 5} ${y0 + 4}Z`, class: cls, "data-stop": p.stop_id})
+      : el("circle", {cx, cy: y0, r: 4, class: cls, "data-stop": p.stop_id});
+    svg.appendChild(mark).append(el("title", {}, `${p.name}: ${p.measure === "arrival" ? "arrived" : "left"} ${clock(p.t, true)}`));
+  }
+  svg.append(el("text", {x: left - 2, y: height - 6, class: "atlas-tick"}, clock(start)), el("text", {x: right + 2, y: height - 6, "text-anchor": "end", class: "atlas-tick"}, clock(end)));
+  host.replaceChildren(svg);
+  return {left, width: right - left, y: () => y0, min: start, max: end};
 }
 
 // The fleet chart: how many buses were reporting through the day.

@@ -26,13 +26,17 @@ drawn side by side. Times are Pacific.
 <div class="atlas-entry" id="atlas-entry">
   <button type="button" class="atlas-open" id="atlas-open" disabled>3D view</button>
   <a class="atlas-story-link" id="atlas-story" href="replay.html?story=2026-12-14-1155179">Trip story: one Route 1 bus on December 14, 2026</a>
-  <p class="note" id="atlas-help" role="status">The 3D view shows the same buses on a model of the islands. It loads about 3.4 MB when you open it.</p>
+  <p class="note" id="atlas-help" role="status">The trip story opens on a relief map of the islands. The 3D view shows the same buses on a model of the islands. It loads about 3.4 MB when you open it.</p>
 </div>
 <script>
 // The one switch for the 3D view (site/atlas/). Off: the block above is taken
 // out before the page is first drawn, and ?view=3d and ?story= are ignored.
 window.OITD_ATLAS = true;
+// The switch for the flat relief map of the same view. Off: a trip story
+// opens in the 3D model, as it did before the flat map, and ?view=flat is ignored.
+window.OITD_ATLAS_FLAT = true;
 if (!window.OITD_ATLAS) document.getElementById("atlas-entry").remove();
+else if (!window.OITD_ATLAS_FLAT) document.getElementById("atlas-help").textContent = "The 3D view shows the same buses on a model of the islands. It loads about 3.4 MB when you open it.";
 // The page's short starter of the 3D view. It is here, not in a cell of the
 // page, because a cell's code is written into the page three times over.
 // The page calls it once its data is there: {mapData, replayDays, noService,
@@ -41,13 +45,14 @@ window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h
   const button = document.getElementById("atlas-open"), story = document.getElementById("atlas-story"), help = document.getElementById("atlas-help");
   if (!button || !help) return null;
   const usual = help.textContent, pick = () => document.getElementById("day-pick");
-  const wants = () => { const q = new URL(location.href).searchParams; return q.get("view") === "3d" || q.has("story"); };
+  const flat = window.OITD_ATLAS_FLAT !== false;
+  const wants = () => { const q = new URL(location.href).searchParams; return q.get("view") === "3d" || (flat && q.get("view") === "flat") || q.has("story"); };
   // The page's side of the view (atlas/host.js) is loaded with the view. A
   // retry asks under a new address. Each opening has a number: a later one,
   // or Back while it loads, takes its place, and it then writes nothing.
   let host = null, loading = null, tries = 0, run = 0, hand = null;
   const load = () => loading ??= import(new URL(`atlas/host.js${tries ? `?retry=${tries}` : ""}`, document.baseURI).href)
-    .then(m => (host = m.makeHost({button, help, usual, mapData, days: replayDays, noService, handoff})))
+    .then(m => (host = m.makeHost({button, help, usual, mapData, days: replayDays, noService, handoff, flat})))
     .catch(e => { loading = null; tries += 1; throw e; });
   const start = async (address, from = null) => {
     if (host?.live()) return;
@@ -64,10 +69,10 @@ window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h
       // The address goes back to the page's own; the line says what is certain.
       console.warn("the 3D view could not be opened:", e);
       const url = new URL(location.href);
-      for (const k of ["view", "story", "t", "bus", "cam", "evidence", "etrip"]) url.searchParams.delete(k);
+      for (const k of ["view", "story", "t", "bus", "cam", "evidence", "etrip", "gps"]) url.searchParams.delete(k);
       url.hash = pick()?.value ? `#${pick().value}` : "";
       history.replaceState(null, "", url);
-      help.replaceChildren("The 3D view could not be loaded. Check your connection, then try again.",
+      help.replaceChildren(`The ${flat ? "map" : "3D"} view could not be loaded. Check your connection, then try again.`,
         ...(pick()?.value ? [" ", h("span", {"data-now": "day"}, `The 2D replay below shows ${longDate(pick().value)}.`)] : []));
       button.disabled = false;
       if (byHand) button.focus({preventScroll: true});
@@ -509,7 +514,7 @@ atlas = window.OITD_ATLAS ? window.OITD_ATLAS_START({mapData, replayDays, noServ
 ```
 
 Bus positions come from the live feed every 20 seconds, with GPS glitches
-removed as they are for the on-time results. Between two reports less than 2
-minutes apart, a bus moves along a straight line, so it can cut a corner.
-Scheduled times come from Island Transit's printed timetables, as on the
-rest of the site.
+removed as they are for the on-time results. Between GPS reports on the same
+trip, the map moves the bus in a straight line if the reports are no more
+than two minutes apart. That line can cut across a corner. Scheduled times
+come from Island Transit's printed timetables, as on the rest of the site.

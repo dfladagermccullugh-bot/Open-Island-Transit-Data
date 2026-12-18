@@ -83,6 +83,7 @@ FILES = (
     "atlas/host.js",
     "atlas/atlas.css",
     "atlas/scene.js",
+    "atlas/relief.js",
     "atlas/labels.js",
     "atlas/timeline.js",
     "atlas/project.js",

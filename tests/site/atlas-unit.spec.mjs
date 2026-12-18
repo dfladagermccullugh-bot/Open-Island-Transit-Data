@@ -9,6 +9,7 @@ import {HOLD_S, INTERPOLATE_S, dayFile, decodeDay, indexAt, lastTimed, locate, s
 import {clockExact, report, without} from "../../site/atlas/host.js";
 import {storyModel} from "../../site/atlas/timeline.js";
 import {makeProjection, simplify} from "../../site/atlas/project.js";
+import {MAX_K, PX_PER_MIN, SPAN, scaleLength, spread} from "../../site/atlas/relief.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = rel => JSON.parse(fs.readFileSync(path.resolve(here, "../../site", rel), "utf8"));
@@ -322,5 +323,92 @@ test.describe("the line under the 3D button, after the view has gone", () => {
     expect(text(report({failure: "failed", days: [], shown: {day: null, t: null}}))).toBe("The 3D view could not be loaded. Check your connection, then try again. The 2D replay has no day to show.");
     // A day with no clock is named without a time.
     expect(report({failure: "lost", opened: true, day: "2026-12-14", t: 33769, days, shown: {day: "2026-11-20", t: null}}).now).toBe("The replay now shows November 20, 2026.");
+  });
+});
+
+test.describe("the flat map's pure parts", () => {
+  const relief = read("vendor/atlas-relief-1/relief.json");
+
+  test("its numbers are the 3D scene's own, so a place is the same place in both", () => {
+    const scene = read("vendor/atlas-geo-1/scene.json");
+    expect(relief.projection).toEqual(scene.projection);
+    const a = makeProjection(relief.projection), b = makeProjection(scene.projection);
+    for (const [lon, lat] of [[-122.68599, 48.20994], [-122.3513, 47.9748], [-122.6431, 48.2893]]) expect(a.project(lon, lat)).toEqual(b.project(lon, lat));
+    // The same measure of distance as the 3D camera, and the published sizes.
+    expect(SPAN).toBeCloseTo(2 * Math.tan(17.5 * Math.PI / 180), 12);
+    expect([MAX_K, PX_PER_MIN]).toEqual([3.2, 9]);
+  });
+
+  const clear = (at, size) => at.every((a, i) => at.every((b, j) => i >= j || Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) >= size - 1e-9));
+  test("targets with room stay on their points", () => {
+    const points = [[10, 10], [60, 10], [10, 70], [200, 200]];
+    expect(spread(points, 28)).toEqual(points);
+  });
+
+  test("two stops 7.8 pixels apart get targets that do not overlap, along the line between them, and the points are not changed", () => {
+    const points = [[560, 660], [554.2, 654.8]], before = JSON.stringify(points);
+    const at = spread(points, 28);
+    expect(JSON.stringify(points)).toBe(before);
+    expect(clear(at, 28)).toBe(true);
+    // Each moved the same way from the middle, on the line through the two stops.
+    const mid = [(at[0][0] + at[1][0]) / 2, (at[0][1] + at[1][1]) / 2];
+    expect(mid[0]).toBeCloseTo((points[0][0] + points[1][0]) / 2, 6);
+    expect(mid[1]).toBeCloseTo((points[0][1] + points[1][1]) / 2, 6);
+    const cross = (at[0][0] - at[1][0]) * (points[0][1] - points[1][1]) - (at[0][1] - at[1][1]) * (points[0][0] - points[1][0]);
+    expect(Math.abs(cross)).toBeLessThan(1e-6);
+    // No farther than needed: within a pixel of touching.
+    expect(Math.max(Math.abs(at[0][0] - at[1][0]), Math.abs(at[0][1] - at[1][1]))).toBeLessThan(29);
+  });
+
+  test("a chain of close stops, two at one place, and a phone's larger targets all come clear", () => {
+    const chain = [[100, 100], [104, 103], [109, 105], [109, 105], [140, 120], [143, 160]];
+    for (const size of [28, 46]) {
+      const at = spread(chain, size);
+      expect(at).toHaveLength(chain.length);
+      expect(clear(at, size), `size ${size}`).toBe(true);
+      for (const p of at) expect(p.every(Number.isFinite)).toBe(true);
+    }
+  });
+
+  test("the story's own ten stops at the reference size: every target clear, none more than 30 pixels from its stop", () => {
+    const {project} = makeProjection(relief.projection);
+    const stops = story.trip.stops.filter(s => s.timepoint && s.observed_s != null).map(s => project(story.axis[s.stop_id].lon, story.axis[s.stop_id].lat));
+    const at = spread(stops, 28);
+    expect(clear(at, 28)).toBe(true);
+    const moved = at.map((p, i) => Math.hypot(p[0] - stops[i][0], p[1] - stops[i][1]));
+    expect(Math.max(...moved)).toBeLessThan(30);
+    expect(moved.filter(d => d > 2.5).length, "only the crowded ones move").toBeLessThanOrEqual(6);
+    // The two pairs that are closer than a pointer can tell apart.
+    expect(Math.hypot(stops[0][0] - stops[1][0], stops[0][1] - stops[1][1])).toBeCloseTo(7.81, 1);
+    expect(Math.hypot(stops[8][0] - stops[9][0], stops[8][1] - stops[9][1])).toBeCloseTo(11.25, 1);
+  });
+
+  test("the scale bar has a round length that fits, in kilometers or meters", () => {
+    const {metersPerUnit} = makeProjection(relief.projection);
+    expect(metersPerUnit).toBeGreaterThan(90);
+    expect(metersPerUnit).toBeLessThan(95);
+    const whole = scaleLength(metersPerUnit, 120);
+    expect(whole.label).toBe("10 km");
+    expect(whole.px).toBeCloseTo(10_000 / metersPerUnit, 9);
+    expect(whole.px).toBeLessThanOrEqual(120);
+    expect(scaleLength(metersPerUnit / MAX_K, 120).label).toBe("2 km");
+    expect(scaleLength(1.7, 120)).toMatchObject({meters: 200, label: "200 m"});
+    expect(scaleLength(0.9, 80)).toMatchObject({meters: 50, label: "50 m"});
+    for (const m of [0.3, 1, 7.5, 29, 92, 310]) { const s = scaleLength(m, 100); expect(s.px).toBeLessThanOrEqual(100); expect(s.px).toBeGreaterThan(19); expect([1, 2, 5]).toContain(+String(s.meters)[0]); }
+  });
+});
+
+test.describe("the line under the button, with the flat map on", () => {
+  const days = ["2026-11-19", "2026-11-20"];
+  test("a view that could not be loaded is not called the 3D view: it may have been the flat map", () => {
+    const off = report({failure: "failed", day: "2026-11-20", t: 28800, restored: true, days, shown: {day: "2026-11-20", t: 28800}});
+    const on = report({failure: "failed", day: "2026-11-20", t: 28800, restored: true, days, shown: {day: "2026-11-20", t: 28800}, flat: true});
+    expect(off.fixed).toBe("The 3D view could not be loaded. Check your connection, then try again.");
+    expect(on.fixed).toBe("The map view could not be loaded. Check your connection, then try again.");
+    expect(on.now).toBe(off.now);
+  });
+  test("a browser without WebGL is told so in the same words, with or without the flat map", () => {
+    const a = {failure: "no-webgl", day: "2026-11-20", t: 28800, restored: true, days, shown: {day: "2026-11-20", t: 28800}};
+    expect(report({...a, flat: true})).toEqual(report(a));
   });
 });
