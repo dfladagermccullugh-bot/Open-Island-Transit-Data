@@ -9,7 +9,6 @@
 //   node --test tests/reader/*.test.mjs
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
-import {fileURLToPath} from "node:url";
 import {test} from "node:test";
 import {clockExact, clockFace, clockShort, elapsedAt, isPM, localHMS, wallSeconds, wallTicks, zoneMark} from "../../site/pacific.js";
 import {SHOWN, recordNav} from "../../site/atlas/record-nav.js";
@@ -61,7 +60,9 @@ test("F2 labels: chart ticks stand where the wall clock reads a whole step", () 
 });
 
 test("F2 labels: the viewer's own time zone changes nothing", () => {
-  const file = fileURLToPath(new URL("../../site/pacific.js", import.meta.url));
+  // import() takes a URL: a file URL works on every system, where a path
+  // ("C:\\...") is refused on Windows (handoff section 21, finding 6).
+  const file = new URL("../../site/pacific.js", import.meta.url).href;
   const code = `import(${JSON.stringify(file)}).then(p => console.log(JSON.stringify([p.clockExact("2026-11-01", 5400), p.clockExact("2026-11-01", 9000), p.elapsedAt("2027-03-14", 28800), p.clockExact("2026-12-10", 86400)])))`;
   for (const tz of ["UTC", "Asia/Tokyo", "Australia/Lord_Howe", "Pacific/Kiritimati", "America/Los_Angeles"]) {
     const out = execFileSync(process.execPath, ["--input-type=module", "-e", code], {env: {...process.env, TZ: tz}}).toString().trim();
@@ -93,6 +94,30 @@ test("F2 navigation: no_service shows a record; the latest time and way to draw 
   // A day without service, on the page's list: the record is shown, with its own reason kept.
   const ns = await nav.open(link({date: "2026-11-26", trip: "T1", seq: 3}));
   assert.deepEqual([ns.state, nav.state().shown.result.reason, nav.state().shown.result.selected.result], ["shown", "no_service", "no_reports"]);
+});
+
+test("F2 correction (section 21, finding 2): the record on screen named again with no second opens at its own second, and with no view on the plain way to draw", async () => {
+  const c = counted(B), nav = recordNav({io: c.io, clock, base: BASE});
+  await nav.open(link(T1, {clock: 25551, kind: "3d"}));
+  const own = nav.state().shown.result.selected.timed_s;
+  assert.ok(Number.isInteger(own) && own !== 25551);
+  c.log.length = 0;
+  // The same link without `t` and without `view`: the record's own second, the plain way to draw, and nothing read.
+  assert.equal((await nav.open(link(T1))).state, "same");
+  assert.deepEqual([nav.state().view, c.log], [{t: own, kind: null}, []]);
+  // A fresh owner opening the same plain link gives the same second: an address means the same in a tab and in a new one.
+  const fresh = recordNav({io: counted(B).io, clock, base: BASE});
+  await fresh.open(link(T1));
+  assert.deepEqual(fresh.state().view, {t: own, kind: null});
+  // An explicit second still wins, on the record on screen.
+  await nav.open(link(T1, {clock: 25600}));
+  assert.equal(nav.state().view.t, 25600);
+  // An untimed record with no second opens at its scheduled second.
+  await nav.open(link({date: "2026-11-26", trip: "T1", seq: 3}, {clock: 22000}));
+  const untimed = nav.state().shown.result.selected;
+  assert.equal(untimed.timed_s, null);
+  await nav.open(link({date: "2026-11-26", trip: "T1", seq: 3}));
+  assert.equal(nav.state().view.t, untimed.scheduled_s);
 });
 
 test("F2 navigation: a failure of a record asked twice keeps the newest address (N4); leaving gives a pending read up (N2)", async () => {

@@ -13,7 +13,9 @@
 //       It confirms the replay index (record-reader.js, F1).
 //   V2  An address that names the record already on screen (another `t`,
 //       another way to draw) is not a new record navigation: it reads
-//       nothing. Only its clock and its way to draw are taken.
+//       nothing. Only its clock and its way to draw are taken, as the
+//       address names them: no `t` is the record's own second, no `view`
+//       the plain way to draw (section 21).
 //   V3  One navigation at a time. A new one gives up the one before it (its
 //       requests are cancelled), and a result that comes back after it was
 //       given up is never drawn and never changes memory. Leaving the record
@@ -37,6 +39,9 @@ export const shows = r => r?.selected != null && SHOWN.has(r.reason ?? null);
 // The record that a link names: the same date, trip, stop position, stop and
 // mark. The clock and the way to draw are not part of it.
 export const identity = k => (k ? [k.date, k.trip, k.seq, k.stop ?? "", k.fp ?? ""].join("~") : null);
+// The second a record opens at when its address names none: its time, or its
+// scheduled time when it has no time.
+export const ownSecond = r => r?.selected?.timed_s ?? r?.selected?.scheduled_s ?? null;
 
 // recordNav({io, clock, base, noService}) -> the navigation owner
 //   io          the reader's requests (record-io.js, browserIO)
@@ -60,10 +65,13 @@ export function recordNav({io, clock, base, noService = null}) {
     }
     const id = identity(link.record);
     // V2: the record on screen, named again. Only its clock and its way to draw may change.
+    // The address is the whole request: an address with no second means the
+    // record's own second, as a fresh opening of it does (handoff section 21,
+    // finding 2), and one with no way to draw means the plain one.
     if (!fresh && shown && shown.id === id) {
       pending?.controller.abort(); pending = null; card = null;
-      if (link.clock != null) view.t = link.clock;
-      if (link.kind) view.kind = link.kind;
+      view.t = link.clock ?? ownSecond(shown.result);
+      view.kind = link.kind ?? null;
       shown = Object.freeze({...shown, href});
       return {state: "same"};
     }
@@ -88,7 +96,7 @@ export function recordNav({io, clock, base, noService = null}) {
         shown = Object.freeze({id, href: mine.href, key: latest.record, result: r, version: ++version});
         card = null;
         view.kind = latest.kind ?? null;
-        view.t = latest.clock ?? r.selected.timed_s ?? r.selected.scheduled_s ?? null;
+        view.t = latest.clock ?? ownSecond(r);
         return {state: "shown"};
       }
       card = {...unavailable(r, base, latest.record), requested: mine.href, reason: r.reason};

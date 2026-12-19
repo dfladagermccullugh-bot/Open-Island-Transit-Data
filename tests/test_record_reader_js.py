@@ -15,7 +15,8 @@ def test_the_record_reader_tests_pass():
     node = shutil.which("node")
     assert node, "Node is needed for tests/reader/ (CI's Python job sets it up)"
     tests = sorted(str(p) for p in (ROOT / "tests" / "reader").glob("*.test.mjs"))
-    assert len(tests) == 6, tests
+    # Eight files since the F2 correction round (view.test.mjs, portable.test.mjs).
+    assert len(tests) == 8, tests
     run = subprocess.run(
         [node, "--test", *tests], cwd=ROOT, capture_output=True, text=True, timeout=900
     )

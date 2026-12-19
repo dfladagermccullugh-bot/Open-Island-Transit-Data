@@ -89,6 +89,12 @@ def site(tmp_path, monkeypatch):
             path = tmp_path / copy
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes((ROOT / "site" / name).read_bytes())
+    # The record's detail tiles, which the pinned detail.json lists (check_site.detail_problems).
+    listing = ROOT / "site" / check_site.DETAIL
+    for tile in json.loads(listing.read_text())["tiles"]:
+        path = tmp_path / check_site.DETAIL.rsplit("/", 1)[0] / tile["file"]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes((listing.parent / tile["file"]).read_bytes())
     pages = check_site.DOCS_PAGES
     index = [{"page": p, "title": p, "href": f"{p}.html", "text": ""} for p in pages]
     (tmp_path / "docs-search.json").write_text(json.dumps({"items": index}))

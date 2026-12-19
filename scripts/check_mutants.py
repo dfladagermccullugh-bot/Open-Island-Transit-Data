@@ -380,6 +380,38 @@ MUTANTS = (
            "      leave();\n      return {state: \"not_a_record\"};",
            "      return {state: \"not_a_record\"};",
            READER),
+    # The F2 corrections (handoff section 21): the record's own second for an address with no
+    # second, no "Timed from" for a record with no time, the published result at the two
+    # limits, the words anchored to the record's second, and no "old report" for a fix made
+    # that second. (Finding 1, the evidence closed on every navigation, and the tablet header,
+    # the detail tiles and the legend are held by the browser tests of
+    # tests/site/atlas-record.spec.mjs, which this runner does not start.)
+    Mutant("F2C-own-second", "site/atlas/record-nav.js",
+           "      view.t = link.clock ?? ownSecond(shown.result);",
+           "      if (link.clock != null) view.t = link.clock;",
+           READER),
+    Mutant("F2C-plain-kind", "site/atlas/record-nav.js",
+           "      view.kind = link.kind ?? null;\n      shown = Object.freeze",
+           "      if (link.kind) view.kind = link.kind;\n      shown = Object.freeze",
+           READER),
+    Mutant("F2C-untimed-source", "site/atlas/record-view.js",
+           '    ...(sel.timed_s == null ? [] : '
+           '[["Timed from", sel.timed_from ?? "–", sel.source]]),',
+           '    ["Timed from", sel.timed_from ?? '
+           '(sel.timed_s == null ? "No time, so no source" : "–"), sel.source],',
+           READER),
+    Mutant("F2C-limit", "site/atlas/record-view.js",
+           '  if (sel.result === "late" && d <= 300) return "just over 5 min behind schedule";\n',
+           "\n",
+           READER),
+    Mutant("F2C-anchored", "site/atlas/record-view.js",
+           "when = at && ref != null ? ` at ${at(ref)}` : \" at the record's time\";",
+           "when = \" at this time\";",
+           READER),
+    Mutant("F2C-fresh-fix", "site/atlas/record-view.js",
+           "  if (bus.held && bus.age >= 1) return",
+           "  if (bus.held) return",
+           READER),
     Mutant("F1-G1", "site/atlas/record-reader.js",
            "const alive = () => (!mem || mem.navigation === me) && !opts.signal?.aborted;",
            "const alive = () => true;",

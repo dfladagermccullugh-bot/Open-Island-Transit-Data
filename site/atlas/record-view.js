@@ -11,6 +11,14 @@
 // bus was reporting another trip, or sent no report near that time) is one
 // short line under the status, so it is seen at first glance.
 //
+// Two times, kept apart (handoff section 21, finding 4). The column is the
+// record: its own time, to the second, stands still under a small label that
+// says what it is (left, arrived, or scheduled when the stop has no time),
+// and every line under it is about that second. The map has its own time:
+// the slider's readout ("Map 7:15:00 am"), with "Back to record" beside Play
+// and one line under the slider that says, for the map's time, when the
+// record's bus is drawn at a held GPS report or is not on the map (finding 5).
+//
 // It is a part of the one view (atlas.js), not a second one. It has no clock,
 // no address and no record of its own: it reads the view's record, second
 // and state, and asks the view to change them (`api`). Loaded with a record
@@ -38,32 +46,79 @@ const upper = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
 // "Bus 265": a bus's label as the feed has it, with "Bus" in front unless it is there already.
 export const busName = id => (/^bus\b/i.test(String(id)) ? String(id) : `Bus ${id}`);
 
+// A length of time in words: "5 min 51 sec", "51 sec", "12 min".
+export function spanWords(seconds) {
+  const s = Math.round(Math.abs(seconds)), m = Math.floor(s / 60), r = s % 60;
+  return m && r ? `${m} min ${r} sec` : m ? `${m} min` : `${r} sec`;
+}
+// The difference of a timed record in words, from its two times as the page
+// shows them (whole seconds): "5 min 51 sec behind schedule". The published
+// result decides the words, never the other way round. Published times are
+// whole seconds and the result was worked out before they were rounded, so
+// at the two limits the whole seconds can say less than the result does
+// (11 of 29,568 timed records of December 4 to 17, 2026: late at exactly
+// 5 min 0 sec, early at exactly 1 min 0 sec). Those say "just over", as the
+// reader's own words do (record-reader.js, differenceWords). The difference
+// to two decimals, as published, is in the record evidence.
+export function deltaWords(sel) {
+  if (sel.timed_s == null || sel.scheduled_s == null) return "";
+  const d = sel.timed_s - sel.scheduled_s;
+  if (sel.result === "late" && d <= 300) return "just over 5 min behind schedule";
+  if (sel.result === "early" && d >= -60) return "just over 1 min ahead of schedule";
+  if (d === 0) return "on schedule to the second";
+  const words = `${spanWords(d)} ${d > 0 ? "behind" : "ahead of"} schedule`;
+  // An early arrival at the last stop counts as on time: said, so that "on time" and "ahead" do not seem to disagree.
+  return sel.result === "on_time" && sel.measure === "arrival" && d < -60 ? `${words} · an early arrival counts as on time` : words;
+}
 // The status line of a record, as words: {key, word, rest}.
 //   key   the shape of its result: on-time, early, late, untimed
 //   word  "Late", "On time", "Untimed", "No service"
-//   rest  "left 5.85 min behind schedule", or why it has no time
+//   rest  "5 min 51 sec behind schedule", or why it has no time
 export function statusOf(sel) {
   if (sel.timed_s == null) {
     // The record's own reason for having no time, without its first word ("untimed: …").
     const why = sel.status === "No service" ? "this day is on the list of days without service" : (sel.words ?? "").replace(/^untimed: /, "");
     return {key: "untimed", word: sel.status, rest: why};
   }
-  return {key: STATE_KEY[sel.result] ?? "untimed", word: sel.status, rest: differenceWords(sel) ?? ""};
+  return {key: STATE_KEY[sel.result] ?? "untimed", word: sel.status, rest: deltaWords(sel) || (differenceWords(sel) ?? "")};
 }
+// What the record's own time is, in the small label over it.
+export const whenOf = sel => (sel.timed_s == null ? "Scheduled  ·  not timed" : `${sel.measure === "arrival" ? "Arrived" : "Left"}  ·  GPS estimate`);
 
 // The lines under the status that tell of a difference, in order: [{kind, text}].
-//   other    the bus was reporting another trip (or none) at that second
-//   off      the bus is not on the map at that second
+// Each is about the record's own second, and says so: the column does not
+// follow the slider (finding 4).
+//   other    the bus was reporting another trip (or none) at the record's second
+//   off      the record's bus can never be on the map (none named, or two alike)
 //   unsure   the record is shown from this tab's copy: the replay could not be reached
-export function cuesOf(result, fmtAt) {
-  const out = [], sel = result.selected;
-  if (result.reporting) out.push({kind: "other", text: result.reporting.trip_id ? `${busName(sel.bus)} was reporting trip ${result.reporting.trip_id} at this time` : `${busName(sel.bus)} was not reporting a trip at this time`});
-  if (sel.timed_s != null && ["bus_not_drawn", "bus_missing", "bus_ambiguous"].includes(result.reason)) {
-    out.push({kind: "off", text: result.reason === "bus_not_drawn" ? `${busName(sel.bus)} sent no GPS report in the 5 minutes before, so it is not on the map`
-      : result.reason === "bus_ambiguous" ? "The record's bus cannot be told apart from another bus that day, so no bus is on the map" : "The record names no bus that reported that day, so no bus is on the map"});
+// Whether the bus is drawn at the map's own time, and how old its GPS report
+// is there, is the map line's (mapLineOf), which follows the slider.
+//   at(t)   the record's date's clock words, "7:00:51 am"
+export function cuesOf(result, fmtAt, at = null) {
+  const out = [], sel = result.selected, ref = sel.timed_s ?? sel.scheduled_s, when = at && ref != null ? ` at ${at(ref)}` : " at the record's time";
+  if (result.reporting) out.push({kind: "other", text: result.reporting.trip_id ? `${busName(sel.bus)} reported trip ${result.reporting.trip_id}${when}` : `${busName(sel.bus)} reported no trip${when}`});
+  if (sel.timed_s != null && ["bus_missing", "bus_ambiguous"].includes(result.reason)) {
+    out.push({kind: "off", text: result.reason === "bus_ambiguous" ? "The record's bus cannot be told apart from another bus that day, so no bus is on the map" : "The record names no bus that reported that day, so no bus is on the map"});
   }
   if (result.unconfirmed) out.push({kind: "unsure", text: `Not checked just now: the replay could not be reached. This is this tab's copy${Number.isFinite(result.valid_until) ? `, kept until ${fmtAt(result.valid_until)}` : ""}`});
   return out;
+}
+
+// The map line: what the map shows of the record's bus at the map's own
+// second `t`, or null when there is nothing to say (the bus is drawn where
+// its reports place it, between two reports or at a report made that
+// second). `bus` is api.busAt(t): null when the record has no bus that can
+// be drawn; {drawn: false}; or {drawn: true, held, age} where `held` is the
+// sampler's word for a place it did not interpolate (replay-clock.js) and
+// `age` the seconds since that report. A report made at that very second is
+// a fresh fix, never called old (finding 5).
+//   {kind: "held", text: "Bus 267: last GPS report 4 min 19 sec earlier"}
+//   {kind: "off",  text: "Bus 433: no GPS report in the 5 minutes before"}
+export function mapLineOf(sel, bus) {
+  if (!bus || !sel.bus) return null;
+  if (!bus.drawn) return {kind: "off", text: `${busName(sel.bus)}: no GPS report in the 5 minutes before`};
+  if (bus.held && bus.age >= 1) return {kind: "held", text: `${busName(sel.bus)}: last GPS report ${spanWords(bus.age)} earlier`};
+  return null;
 }
 
 // createRecordView(api) -> {mount, unmount, draw, evidence, focus}
@@ -76,6 +131,7 @@ export function cuesOf(result, fmtAt) {
 //   api.act(a)      a card's action
 //   api.openEvidence()  the record evidence over the view
 //   api.wallClock(ms)   "7:12 PM", a time of the reader's own day (when a copy expires)
+//   api.busAt(t)    the record's bus at the map's second t, for the map line (mapLineOf)
 export function createRecordView(api) {
   const {root, stage, header} = api;
   const region = h("span", {class: "atlas-rec-region atlas-micro"}, "WA  /  USA");
@@ -83,21 +139,29 @@ export function createRecordView(api) {
   const eyebrow = h("div", {class: "atlas-rec-eyebrow atlas-micro"});
   const title = h("h1", {tabindex: "-1"});
   const meta = h("p", {class: "atlas-rec-meta"});
+  const when = h("p", {class: "atlas-rec-when atlas-micro"});
   const clock = h("button", {type: "button", class: "atlas-rec-clock", "data-key": "rec-clock", "aria-haspopup": "dialog", title: "Open the record evidence"});
   const status = h("p", {class: "atlas-rec-status"});
   const cues = h("ul", {class: "atlas-rec-cues", role: "list"});
-  const toRecord = h("button", {type: "button", class: "atlas-rec-to", "data-key": "rec-to"});
+  // The way back to the record's own second: beside Play, always in its place, shown only away from that second,
+  // so that nothing moves under a finger on the slider (finding 4).
+  const toRecord = h("button", {type: "button", class: "atlas-rec-to", "data-key": "rec-to"}, "Back to record");
   // The two times a record is made of, as the Stops page's columns name them.
   const facts = h("dl", {class: "atlas-rec-facts"});
   const range = h("input", {type: "range", step: "1", class: "atlas-rec-range", "aria-label": "Time"});
   const play = h("button", {type: "button", class: "atlas-rec-play", "data-key": "rec-play", "aria-label": "Play", "aria-pressed": "false"});
   const first = h("span", {}), last = h("span", {});
-  const strip = h("div", {class: "atlas-rec-strip"}, h("div", {class: "atlas-rec-strip-head atlas-micro"}, h("span", {}, "TIME  /  PACIFIC"), play), h("div", {class: "atlas-rec-scrub"}, first, range, last));
+  // The map's own time, to the second, over the slider that moves it.
+  const mapTime = h("b", {class: "atlas-rec-maptime"});
+  const mapLine = h("p", {class: "atlas-rec-mapline"});
+  const strip = h("div", {class: "atlas-rec-strip"},
+    h("div", {class: "atlas-rec-strip-head"}, h("span", {class: "atlas-rec-mapclock"}, h("span", {class: "atlas-micro"}, "MAP"), mapTime), h("span", {class: "atlas-rec-strip-acts"}, toRecord, play)),
+    h("div", {class: "atlas-rec-scrub"}, first, range, last), mapLine);
   const evidenceBtn = h("button", {type: "button", class: "atlas-rec-primary", "data-key": "rec-evidence", "aria-haspopup": "dialog"}, "Record evidence");
   const dayBtn = h("button", {type: "button", class: "atlas-rec-second", "data-key": "rec-day"}, "Whole day");
   const acts = h("div", {class: "atlas-rec-acts"}, evidenceBtn, dayBtn);
   const card = h("div", {class: "atlas-rec-card", role: "status"});
-  const body = h("div", {class: "atlas-rec-body"}, meta, clock, status, cues, toRecord, facts);
+  const body = h("div", {class: "atlas-rec-body"}, meta, when, clock, status, cues, facts);
   const group = h("div", {class: "atlas-rec-foot-group"}, strip, acts);
   const column = h("div", {class: "atlas-rec", role: "region", "aria-label": "Stop record"}, eyebrow, title, card, body, group);
   const over = h("div", {class: "atlas-rec-over"});
@@ -115,7 +179,8 @@ export function createRecordView(api) {
   clock.addEventListener("click", () => api.openEvidence());
   evidenceBtn.addEventListener("click", () => api.openEvidence());
   dayBtn.addEventListener("click", () => api.wholeDay());
-  toRecord.addEventListener("click", () => { const r = api.state().result; if (r) api.jump(r.selected.timed_s ?? r.selected.scheduled_s); });
+  // At the record's second the button stands aside (disabled), so the focus goes on to the slider it moved.
+  toRecord.addEventListener("click", () => { const r = api.state().result; if (r) { api.jump(r.selected.timed_s ?? r.selected.scheduled_s); range.focus({preventScroll: true}); } });
   play.addEventListener("click", () => api.play(!api.playing()));
   // The slider is the view's own time, to the second; its keys move as the
   // expanded view's slider does: 20 seconds, 5 minutes, the two ends.
@@ -161,17 +226,24 @@ export function createRecordView(api) {
       card.querySelector(".atlas-rec-card-title")?.setAttribute("hidden", "");
       return;
     }
+    const lower = text => text.replace(/ (AM|PM)/, m => m.toLowerCase());
     title.textContent = sel.stop_name;
     meta.textContent = [`Route ${sel.route_name ?? sel.route_id ?? "–"}`, `Trip ${sel.trip}`, sel.bus ? busName(sel.bus) : null].filter(Boolean).join("     /     ");
     const st = statusOf(sel);
     status.className = `atlas-rec-status atlas-${st.key}`;
     status.replaceChildren(mark(st.key), h("b", {}, st.word), st.rest ? h("span", {}, ` · ${upper(st.rest)}`) : null);
-    const lines = cuesOf(result, api.wallClock);
+    const ref = sel.timed_s ?? sel.scheduled_s, at = t => lower(api.fmt(t, true));
+    when.textContent = whenOf(sel).toUpperCase();
+    // The record's own time stands still: the slider moves the map, not the record (finding 4).
+    clock.textContent = at(ref);
+    clock.setAttribute("aria-label", `${sel.timed_s == null ? "Scheduled for" : sel.measure === "arrival" ? "Arrived at" : "Left at"} ${api.fmt(ref, true)}${sel.timed_s == null ? ", not timed" : ", estimated from GPS"}. Open the record evidence.`);
+    toRecord.setAttribute("aria-label", `Back to the record's time, ${api.fmt(ref, true)}`);
+    const lines = cuesOf(result, api.wallClock, at);
     cues.hidden = !lines.length;
     cues.replaceChildren(...lines.map(c => h("li", {class: `atlas-rec-cue atlas-rec-cue-${c.kind}`}, h("i", {"aria-hidden": "true"}), c.text)));
-    const lower = text => text.replace(/ (AM|PM)/, m => m.toLowerCase());
-    facts.replaceChildren(h("div", {}, h("dt", {class: "atlas-micro"}, "SCHEDULED"), h("dd", {}, lower(api.fmt(sel.scheduled_s)))),
-      h("div", {}, h("dt", {class: "atlas-micro"}, sel.measure === "arrival" ? "ARRIVED" : "LEFT"), h("dd", {}, sel.timed_s == null ? "Untimed" : lower(api.fmt(sel.timed_s, true)))),
+    // The record's numbers as published, where the story frame has its chart (a desk): the scheduled time and the
+    // difference to two decimals. Its own time is the large one above.
+    facts.replaceChildren(h("div", {}, h("dt", {class: "atlas-micro"}, "SCHEDULED"), h("dd", {}, at(sel.scheduled_s))),
       h("div", {}, h("dt", {class: "atlas-micro"}, "DIFFERENCE"), h("dd", {}, sel.minutes_late == null ? "–" : `${sel.minutes_late >= 0 ? "+" : "−"}${Math.abs(sel.minutes_late).toFixed(2)} min`)));
     const [lo, hi] = api.bounds();
     first.textContent = api.time(lo);
@@ -190,15 +262,17 @@ export function createRecordView(api) {
     const now = `${t}|${api.playing()}|${lo}|${hi}`;
     if (now === sig) return;
     sig = now;
-    clock.textContent = `${api.time(t)} ${api.half(t)}`;
-    clock.setAttribute("aria-label", `${api.fmt(t, true)}${t === ref ? `, the time of this ${sel.timed_s != null ? "record" : "scheduled stop"}` : ""}. Open the record evidence.`);
-    // Away from the record's own second: the way back, in words.
-    toRecord.hidden = t === ref;
-    toRecord.textContent = `Back to ${sel.timed_s != null ? "the record's time" : "the scheduled time"}, ${api.fmt(ref, true).replace(/ (AM|PM)/, m => m.toLowerCase())}`;
+    const exact = api.fmt(t, true), line = mapLineOf(sel, api.busAt?.(t) ?? null);
+    mapTime.textContent = exact.replace(/ (AM|PM)/, m => m.toLowerCase());
+    // Away from the record's own second: the way back. It keeps its place when hidden.
+    toRecord.dataset.away = t === ref ? "false" : "true";
+    toRecord.disabled = t === ref;
+    mapLine.className = `atlas-rec-mapline${line ? ` atlas-rec-mapline-${line.kind}` : ""}`;
+    mapLine.replaceChildren(...(line ? [h("i", {"aria-hidden": "true"}), line.text] : []));
     range.value = t;
     range.style.setProperty("--p", `${(((t - lo) / ((hi - lo) || 1)) * 100).toFixed(2)}%`);
     range.style.setProperty("--ref", `${(((ref - lo) / ((hi - lo) || 1)) * 100).toFixed(2)}%`);
-    range.setAttribute("aria-valuetext", api.fmt(t, true));
+    range.setAttribute("aria-valuetext", `Map ${exact}${t === ref ? ", the record's time" : ""}${line ? `. ${line.text}` : ""}`);
     play.setAttribute("aria-pressed", api.playing() ? "true" : "false");
     play.setAttribute("aria-label", api.playing() ? "Pause" : "Play");
     play.textContent = api.playing() ? "Pause" : "Play";
@@ -214,7 +288,7 @@ export function createRecordView(api) {
       h("div", {class: "atlas-rec-north"}, h("span", {"aria-hidden": "true"}, "N ↑"), h("span", {class: "atlas-visually-hidden"}, "North is up")),
       h("div", {class: "atlas-rec-legend"}, h("i", {class: "atlas-rec-key-route", "aria-hidden": "true"}), h("b", {}, `Route ${sel.route_name ?? sel.route_id ?? ""}`),
         h("i", {class: "atlas-rec-key-stop", "aria-hidden": "true"}), h("span", {}, "This stop"),
-        sel.bus ? [h("i", {class: "atlas-rec-key-bus", "aria-hidden": "true"}), h("span", {}, busName(sel.bus))] : null));
+        sel.bus ? [h("i", {class: "atlas-rec-key-bus", "aria-hidden": "true"}), busFigure(), h("span", {}, busName(sel.bus))] : null));
   }
 
   return {
@@ -230,7 +304,20 @@ export function createRecordView(api) {
     unmount() { phone.removeEventListener("change", placeTools); for (const n of [region, home, column, over, phoneTools, credits, foot]) n.remove(); },
     draw() { const k = built; draw(); if (k !== built) overlay(); },
     focus() { title.focus({preventScroll: true}); },
+    // The plates on the map, [chip, legend]: no tag lies over them, and the record is framed clear of them.
+    plates: () => [...over.children].filter(n => n.matches(".atlas-rec-chip, .atlas-rec-legend")),
   };
+}
+
+// The legend's bus in the 3D model: the model itself, small and side on, in
+// its own colors (scene.js: ivory body, orange-red band and roof, dark
+// glass). The flat map draws a bus as a dot in a ring, which the dot stands
+// for. record.css shows the one that matches the way the map draws.
+function busFigure() {
+  const span = h("i", {class: "atlas-rec-key-model", "aria-hidden": "true"});
+  span.innerHTML = '<svg viewBox="0 0 22 10" width="22" height="10" focusable="false"><rect x=".5" y=".5" width="21" height="9" rx="2.2" fill="#fff7df"/>'
+    + '<rect x=".5" y="5.6" width="21" height="2.6" fill="#ff5422"/><rect x="2" y="2.4" width="18" height="2.4" rx=".8" fill="#142e3d"/><rect x="1.2" y=".5" width="19.6" height="1.4" rx=".7" fill="#ff5422"/></svg>';
+  return span;
 }
 
 // The record evidence: what a record is made of, as published, and how this
@@ -248,7 +335,10 @@ export function evidenceRows(result, fmt) {
     ["Timed at", sel.measure === "arrival" ? "Arrival (the last stop of a trip)" : "Departure"],
     ["Difference", minutes],
     ["Result", sel.status],
-    ["Timed from", sel.timed_from ?? (sel.timed_s == null ? "No time, so no source" : "–"), sel.source],
+    // A record with no time has no "Timed from": nothing timed it. Its source
+    // code stays in the record (`sel.source`), as published, and is not shown
+    // as if it explained a time (handoff section 21, finding 3).
+    ...(sel.timed_s == null ? [] : [["Timed from", sel.timed_from ?? "–", sel.source]]),
     ["Bus", sel.bus ?? "None named"],
     ["Record mark", sel.mark ? `s1.${sel.mark}` : "–"],
   ];

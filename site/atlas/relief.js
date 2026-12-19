@@ -22,6 +22,15 @@
 //             behind schedule, with a tick at the 5-minute limit
 //   held      a dashed ring around a bus that stands at an old report
 //
+// A stop record (F2) frames its stop and bus closely, where the one picture
+// is enlarged several times. Its map also draws the detail layer (render's
+// `state.detail`): the source surface at its own resolution, in tiles of
+// 256 pixels (site/vendor/atlas-relief-1/detail/, scripts/atlas_relief.py),
+// over the picture, where the picture is enlarged. Only the tiles that the
+// map shows are asked for, at most DETAIL_MOST, each once, after the first
+// frame; until one has come, and if it fails, the picture shows there. The
+// story, the fleet and the opening screen never ask for a tile.
+//
 // A trip story's opening screen (summary.js) uses the same canvas with its
 // own picture (`front`: the reference design's base map, which covers the
 // projection's window and nothing more) and a quiet way to draw (render's
@@ -35,6 +44,11 @@ export const SPAN = 2 * Math.tan(35 * Math.PI / 360);
 // The most the map is enlarged: beyond about 3 pixels a scene unit the
 // relief picture is too soft to help.
 export const MAX_K = 3.2;
+// The detail layer: drawn where the picture would be enlarged more than this
+// (pixels of screen for one of the picture's), and only when the map shows at
+// most this many tiles (about 100 KB).
+export const DETAIL_FROM = 1.15;
+export const DETAIL_MOST = 12;
 // Pixels of a delay mark for one minute behind schedule.
 export const PX_PER_MIN = 9;
 
@@ -128,7 +142,8 @@ export function scaleLength(metersPerPx, max = 120) {
 //   phone   take the smaller picture
 //   signal  aborted when the opening is given up: nothing is kept
 //   front   the opening screen's picture and extent (relief.json, `front`)
-export async function createRelief(canvas, geo, {dark = false, phone = false, signal = null, front = false} = {}) {
+//   onDetail  called when a detail tile has come (the map is then drawn again)
+export async function createRelief(canvas, geo, {dark = false, phone = false, signal = null, front = false, onDetail = null} = {}) {
   const {meta} = geo, part = front ? meta.front : meta, E = part.extent, [winW, winH] = meta.projection.size;
   const pic = part.pictures.find(p => (phone ? p.width <= 1280 : p.width > 1280)) ?? part.pictures[0];
   const image = new Image();
@@ -232,6 +247,7 @@ export async function createRelief(canvas, geo, {dark = false, phone = false, si
     const [ix, iy] = screen(E.x0, E.y0);
     ctx.drawImage(base, ix, iy, E.width * V.k, E.height * V.k);
     if (state.quiet) return quiet(state.quiet, all);
+    const detail = state.detail ? drawDetail() : 0;
     // Grain at the screen's own grain, so an enlarged picture still has a surface.
     ctx.globalAlpha = look.grain;
     ctx.fillStyle = grain;
@@ -245,7 +261,7 @@ export async function createRelief(canvas, geo, {dark = false, phone = false, si
       line(featured, 7.2, look.casing);
       line(featured, 4, look.route);
     }
-    drawn = {buses: 0, stops: 0, reports: 0, marks: 0, record: 0};
+    drawn = {buses: 0, stops: 0, reports: 0, marks: 0, record: 0, detail};
 
     // A stop record's stop (record-view.js, F2): a ring around the place of
     // the stop on that day, with the record's result in its shape when it has
@@ -386,14 +402,15 @@ export async function createRelief(canvas, geo, {dark = false, phone = false, si
         ctx.strokeStyle = look.casing;
         ctx.stroke();
       } else if (b.plain) {
-        // A stop record's bus (F2): plain ink in a ring, no status color. A dashed ring: it stands at an old report.
+        // A stop record's bus (F2): plain ink in a ring, no status color. A dashed ring: it stands at a report
+        // at least a second old (a report made that very second is a fresh fix, handoff section 21, finding 5).
         ctx.beginPath();
         ctx.arc(sx, sy, 12, 0, Math.PI * 2);
         ctx.lineWidth = 4;
         ctx.strokeStyle = look.casing;
         ctx.stroke();
         ctx.lineWidth = 1.8;
-        if (b.held) ctx.setLineDash([3, 3]);
+        if (b.held && (b.age ?? 1) >= 1) ctx.setLineDash([3, 3]);
         ctx.strokeStyle = look.ink;
         ctx.stroke();
         ctx.setLineDash([]);
@@ -470,9 +487,61 @@ export async function createRelief(canvas, geo, {dark = false, phone = false, si
     frames += 1;
   }
 
+  // --- the detail layer (a stop record) ---
+  // detail.json once, then each tile once: {img, night} when it has come, null on its way, false when it failed.
+  let detailList = null, detailAsked = false;
+  const detailTiles = new Map();
+  function detailTile(t) {
+    const have = detailTiles.get(t.file);
+    if (have !== undefined) return have || null;
+    detailTiles.set(t.file, null);
+    const img = new Image();
+    img.decoding = "async";
+    img.src = new URL(t.file, geo.base).href;
+    img.decode().then(() => {
+      if (disposed) return;
+      detailTiles.set(t.file, {img, night: null});
+      onDetail?.();
+    }, () => { if (!disposed) detailTiles.set(t.file, false); });
+    return null;
+  }
+  // Draw the tiles that the map shows, over the picture: how many were drawn.
+  function drawDetail() {
+    if (!detailAsked) {
+      detailAsked = true;
+      fetch(new URL("detail.json", geo.base).href).then(r => (r.ok ? r.json() : null)).then(d => {
+        if (disposed || !Array.isArray(d?.tiles) || !(d.scale > 0)) return;
+        detailList = d;
+        onDetail?.();
+      }, () => {});
+    }
+    if (!detailList) return 0;
+    // The picture's own pixels for a screen pixel: below DETAIL_FROM the picture is sharp enough.
+    if (V.k * dpr <= (pic.width / E.width) * DETAIL_FROM) return 0;
+    const u = detailList.scale, x0 = V.x - (W / 2 + V.ox) / V.k, z0 = V.z - (H / 2 + V.oy) / V.k, x1 = x0 + W / V.k, z1 = z0 + H / V.k;
+    const seen = detailList.tiles.filter(t => {
+      const tx = E.x0 + t.x / u, tz = E.y0 + t.y / u;
+      return tx < x1 && tx + t.width / u > x0 && tz < z1 && tz + t.height / u > z0;
+    });
+    if (seen.length > DETAIL_MOST) return 0;
+    let n = 0;
+    for (const t of seen) {
+      const got = detailTile(t);
+      if (!got) continue;
+      const src = look === LOOKS.dark ? (got.night ??= shade(got.img)) : got.img;
+      const [sx, sy] = screen(E.x0 + t.x / u, E.y0 + t.y / u);
+      // A third of a pixel more on each side, so that two tiles meet without a hairline.
+      const pad = .35;
+      ctx.drawImage(src, sx - pad, sy - pad, (t.width / u) * V.k + pad * 2, (t.height / u) * V.k + pad * 2);
+      n += 1;
+    }
+    return n;
+  }
+
   function dispose() {
     if (disposed) return;
     disposed = true;
+    detailTiles.clear();
     watcher.disconnect();
     night = null;
     canvas.width = canvas.height = 0;
@@ -496,7 +565,8 @@ export async function createRelief(canvas, geo, {dark = false, phone = false, si
     // What the view needs of this file's own rules, so that it loads this file only with the flat map.
     maxK: MAX_K, spread, scaleLength,
     // For tests and measurements: what was drawn in the last frame.
-    info: () => ({kind: front ? "summary" : "flat", picture: pic.file, width: W, height: H, k: V.k, center: [V.x, V.z], frames, ...drawn}),
+    info: () => ({kind: front ? "summary" : "flat", picture: pic.file, width: W, height: H, k: V.k, center: [V.x, V.z], frames, ...drawn,
+      detailTiles: [...detailTiles].filter(([, v]) => v).map(([f]) => f)}),
     loseContext() {},
   };
 }

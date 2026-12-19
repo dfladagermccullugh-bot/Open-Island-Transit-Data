@@ -194,6 +194,12 @@ VENDORED = {
     "vendor/atlas-relief-1/relief.json": (
         "b981d047c4d81a37431a4764fc399fec4f49c5d92541a15cf07c6fb49bc4a5ab"
     ),
+    # The detail tiles of a stop record's close framing, and their list with
+    # each tile's SHA-256 (also written by scripts/atlas_relief.py). The list
+    # is pinned here; `detail_problems` holds every tile to it.
+    "vendor/atlas-relief-1/detail.json": (
+        "9b9398f055de97821c2b9899402d9e586e9dbeaef7e76bf253b10aa0f0819af2"
+    ),
     "vendor/atlas-relief-1/CREDITS.txt": (
         "56b8511807d88f54eb5578ab429f6bc4f997af293110b89b4db444f0e418b498"
     ),
@@ -480,8 +486,39 @@ def docs_search_problems(site: Path) -> list[str]:
     return out
 
 
+DETAIL = "vendor/atlas-relief-1/detail.json"
+
+
+def detail_problems(site: Path) -> list[str]:
+    """Every detail tile that detail.json (pinned in VENDORED) lists is there
+    with its SHA-256, and the folder holds no other file."""
+    listing = site / DETAIL
+    if not listing.exists():
+        return []
+    folder = listing.parent
+    tiles = json.loads(listing.read_text()).get("tiles", [])
+    out = []
+    for t in tiles:
+        path = folder / t["file"]
+        if not path.exists():
+            out.append(f"missing {path.relative_to(site)}")
+        elif hashlib.sha256(path.read_bytes()).hexdigest() != t["sha256"]:
+            out.append(
+                f"{path.relative_to(site)} is not the tile that detail.json lists "
+                "(its SHA-256 differs)"
+            )
+    listed = {t["file"] for t in tiles}
+    out += [
+        f"{p.relative_to(site)} is not listed in detail.json"
+        for p in sorted((folder / "detail").glob("*"))
+        if f"detail/{p.name}" not in listed
+    ]
+    return out
+
+
 def problems(site: Path) -> list[str]:
     out = [f"missing {f}" for f in (*FILES, *VENDORED, *BUILT) if not (site / f).exists()]
+    out += detail_problems(site)
     for name, sha in BUILT.items():
         path = site / name
         if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() != sha:

@@ -701,7 +701,7 @@ export async function openAtlas(ctx) {
       const trip = dayData.trips[at.trip] ?? null, lastStop = lastTimed(trip?.timed ?? [], wholeSecond(t));
       const route = trip?.route_id != null ? routeById[trip.route_id] : null;
       out.push({id: b.bus, p, ang: bearing(before, next), trip: trip?.trip_id ?? null, routeId: trip?.route_id ?? null,
-        r: route ? plotLabel(route) : trip ? String(trip.route_id ?? "–") : "–", last: lastStop, held: at.held, state: STATES[lastStop ? lastStop[2] : 3]});
+        r: route ? plotLabel(route) : trip ? String(trip.route_id ?? "–") : "–", last: lastStop, held: at.held, age: Math.max(0, t - b.t[i]), state: STATES[lastStop ? lastStop[2] : 3]});
     }
     return out;
   }
@@ -1534,7 +1534,15 @@ export async function openAtlas(ctx) {
       const r = S.record?.result, xz = recordXZ();
       if (!r) return;
       const sel = r.selected, ref = recordRef();
-      if (xz) around("rec-stop", sel.stop_name, xz, "atlas-tag atlas-here", () => jump(ref), `${sel.stop_name}, stop ${sel.seq} of trip ${sel.trip}. Go to the time of this record.`);
+      // The stop's name never covers the record's bus: a place whose tag would lie over the bus mark is passed over
+      // (the bus stays seen at its stop, handoff section 21).
+      if (xz) {
+        const [x, y, on] = world.screen(xz[0], xz[1]), w = sel.stop_name.length * 7 + 20, at = b?.screen;
+        const clear = (dx, dy) => !at || !(Math.abs(at[0] - (x + dx)) < w / 2 + 16 && at[1] > y + dy - 30 - 16 && at[1] < y + dy + 16);
+        [[0, -17], [0, 47], [-(w / 2 + 20), 15], [w / 2 + 20, 15], ...(mobile() ? [] : [[0, -52], [0, 82]]), [-(w / 2 + 44), 15], [w / 2 + 44, 15]]
+          .some(([dx, dy]) => clear(dx, dy) && place("rec-stop", [sel.stop_name], [x + dx, y + dy, on], "atlas-tag atlas-here", {click: () => jump(ref), width: w,
+            label: `${sel.stop_name}, stop ${sel.seq} of trip ${sel.trip}. Go to the time of this record.`}));
+      }
       // The bus by its number only: a route beside it would be the route of whatever trip it was reporting.
       if (b?.top) place("selected", [recCode.view.busName(b.id)], b.top, "atlas-tag atlas-pin", {click: () => jump(ref), width: 106 + String(b.id).length * 2, dy: S.flat ? -8 : -18,
         label: `Bus ${b.id}, the bus of this record${r.reporting ? `, here reporting ${r.reporting.trip_id ? `trip ${r.reporting.trip_id}` : "no trip"}` : ""}. Go to the time of this record.`});
@@ -1882,7 +1890,7 @@ export async function openAtlas(ctx) {
         givenUp();
         projection ??= makeProjection(meta.projection);
         if (opening) front ??= opening.createSummary(summaryApi);
-        made = await code.createRelief(c, {meta, base: RELIEF}, {dark: isDark(), phone: mobile(), signal, front: kind === "summary"});
+        made = await code.createRelief(c, {meta, base: RELIEF}, {dark: isDark(), phone: mobile(), signal, front: kind === "summary", onDetail: () => { dirty = true; }});
       } else {
         const [three, geoScene, sceneCode] = await Promise.all([loadThree(), json(`${GEO}scene.json`), loadScene()]);
         if (!geoScene?.projection) throw new Error("the terrain could not be loaded");
@@ -2294,7 +2302,14 @@ export async function openAtlas(ctx) {
     if (!pts.length) { if (S.flat) Object.assign(goal, world.fit()); cameraUI(); dirty = true; return; }
     const xs = pts.map(q => q[0]), zs = pts.map(q => q[1]), span = 26;
     if (S.flat) {
-      Object.assign(goal, world.frame([Math.min(...xs) - span, Math.min(...zs) - span, Math.max(...xs) + span, Math.max(...zs) + span], {pad: mobile() ? 36 : 90}));
+      // Framed in the room that the map's plates and controls leave (the way to draw and the zoom at the top right,
+      // the record's chip at the top left, its legend at the bottom left), so neither the stop nor the bus starts under one.
+      const box = stage.getBoundingClientRect(), edge = el => (el && !el.hidden && el.offsetParent !== null ? el.getBoundingClientRect() : null);
+      const top = Math.max(0, ...[tools.querySelector(".atlas-kinds"), ...(recView?.plates().slice(0, 1) ?? [])].map(edge).filter(Boolean).map(r => r.bottom - box.top + 8));
+      const right = Math.max(0, ...[...tools.children].map(edge).filter(r => r && r.top - box.top > top - 8).map(r => box.right - r.left + 8));
+      const bottom = Math.max(0, ...(recView?.plates().slice(1) ?? []).map(edge).filter(Boolean).map(r => box.bottom - r.top + 8));
+      Object.assign(goal, world.frame([Math.min(...xs) - span, Math.min(...zs) - span, Math.max(...xs) + span, Math.max(...zs) + span],
+        {pad: mobile() ? 28 : 72, inset: [top, right, bottom, 0]}));
     } else {
       Object.assign(goal, {x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2, az: .18, el: .72, dist: mobile() ? 150 : 125});
     }
@@ -2303,6 +2318,7 @@ export async function openAtlas(ctx) {
   }
   // Leave records: the read on its way is given up (V3), and the record is not on screen any more.
   function leaveRecord() {
+    closeRecordEvidence();
     recNav?.leave();
     recBusy = false;
     S.record = null;
@@ -2326,6 +2342,8 @@ export async function openAtlas(ctx) {
     S.wantedDay = null;
     S.askedT = S.askedBus = null;
     if (changed) {
+      // Evidence of another record never stays open over this one.
+      closeRecordEvidence();
       // The day's buses come from the record's own pair: the files that the reader checked, read once.
       const placed_ = placeDay(sel.date, shown.result.day);
       dayFiles.set(sel.date, Promise.resolve(placed_));
@@ -2345,6 +2363,7 @@ export async function openAtlas(ctx) {
   //   fresh   past memory and every cache (Try again, "as it is now")
   async function showRecord(href, {read = false, fresh = false} = {}) {
     const my = ++ticket;
+    closeRecordEvidence();
     if (!read) asked += 1;
     toggle(false);
     try { await recordCode(); } catch (e) {
@@ -2388,6 +2407,15 @@ export async function openAtlas(ctx) {
   }
   // The record evidence: what the record is made of, as published, and how this page checked it. Not a step of
   // the history: Close and Escape close it, and the focus goes back where it was.
+  // It is the evidence of one record: `evidence.dataset.record` names it, and
+  // any navigation closes it (closeRecordEvidence). The dialog gives the focus
+  // back to what had it; when that is gone (the view closed), the view or the
+  // page under it takes the focus as it does after any close.
+  function closeRecordEvidence() {
+    if (S.evidence || !evidence.open) return;
+    evidence.close();
+    delete evidence.dataset.record;
+  }
   function openRecordEvidence() {
     const r = S.record?.result;
     if (!r) return;
@@ -2410,6 +2438,7 @@ export async function openAtlas(ctx) {
         files ? ["Files: ", h("code", {}, files), ". "] : null,
         r.tripInReplay === false ? `No bus reported trip ${sel.trip} under its own ID that day. ` : ""),
       h("p", {class: "atlas-fine"}, h("a", {href: "methods.html#arrival-and-departure-times"}, "How a stop is timed"), " · ", h("a", {href: "codebook.html"}, "Codebook"), " · ", h("a", {href: "limits.html"}, "Limits"))].flat().filter(Boolean));
+    evidence.dataset.record = `${sel.date}~${sel.trip}~${sel.seq}`;
     if (!evidence.open) evidence.showModal();
   }
   // What the record's column may read and ask of the view (record-view.js).
@@ -2421,6 +2450,16 @@ export async function openAtlas(ctx) {
     time: t => time(t), fmt: (t, s_) => fmt(t, s_), half: t => period(t).toLowerCase(),
     wholeDay: () => wholeDay(), act: a => recordAct(a), openEvidence: () => openRecordEvidence(),
     wallClock: ms => new Date(ms).toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit"}),
+    // The record's bus at the map's second, as the map draws it (replay-clock.js, sampleBus): null when the record
+    // names no bus that can be drawn (none, or two alike), else whether it is drawn, held at a report, and how old that report is.
+    busAt: t => {
+      const r = S.record?.result, id = r?.selected.bus;
+      if (!id || r.reason === "bus_missing" || r.reason === "bus_ambiguous") return null;
+      const mine = fleet.buses?.filter(b => b.bus === id) ?? [];
+      if (mine.length !== 1) return null;
+      const s_ = wholeSecond(t), at = sampleBus(mine[0], s_);
+      return at ? {drawn: true, held: at.held, age: s_ - mine[0].t[at.i]} : {drawn: false};
+    },
   };
 
   // --- the loop --------------------------------------------------------------------------
@@ -2518,7 +2557,8 @@ export async function openAtlas(ctx) {
         front.frame();
       } else if (S.flat) {
         const story = S.mode === "story" && S.story != null;
-        world.render({...cam, network: S.mode === "fleet", bus: S.focus, towers: S.towers && story, now: sec(), current: story ? current() : -1, reports: S.reports && story, mark: recordMark()}, all);
+        world.render({...cam, network: S.mode === "fleet", bus: S.focus, towers: S.towers && story, now: sec(), current: story ? current() : -1, reports: S.reports && story, mark: recordMark(),
+          detail: S.mode === "record"}, all);
         placeHandles();
         drawScale();
       } else {
@@ -2864,6 +2904,12 @@ export async function openAtlas(ctx) {
   // way to draw that the reader chose while the address was being shown
   // (Cancel on the 3D model's loading line, or the other button).
   async function restore(a, {fromHistory = false} = {}) {
+    // The record evidence is about the record that was on screen. Every
+    // address shown here (Back, Forward, another link) closes it first, so it
+    // never lies over another record, a card, or the ordinary page (handoff
+    // section 21, finding 1). The trip story's evidence is a step of its own
+    // history and is handled below.
+    closeRecordEvidence();
     if (!(a.kind === "3d" || (flatOn && a.kind === "flat")) && !a.story && !a.rec) return close({fromHistory: true});
     const my = ++asked, stale = () => closed || my !== asked;
     reading += 1;
@@ -2965,7 +3011,8 @@ export async function openAtlas(ctx) {
     // target that shows can always be pressed. (A target counts at its own
     // size; the room that labels.js keeps around a control is taken off.)
     const target = b => ({hidden: b.hidden, offsetParent: b.offsetParent, getBoundingClientRect: () => { const r = b.getBoundingClientRect(); return {left: r.left + 6, top: r.top + 6, right: r.right - 6, bottom: r.bottom - 6}; }});
-    labels = makeLabels(labelLayer, stage, () => [placed === "float" ? panel : null, ...(sideTools() ? tools.children : [tools]), cams, modes, note, caveat, legend, scaleBar, north, chooser, ...handles.map(x => target(x.b)), ...groups.map(g => target(g.b))]);
+    labels = makeLabels(labelLayer, stage, () => [placed === "float" ? panel : null, ...(sideTools() ? tools.children : [tools]), cams, modes, note, caveat, legend, scaleBar, north, chooser, ...handles.map(x => target(x.b)), ...groups.map(g => target(g.b)),
+      ...(placed === "record" && recView ? recView.plates() : [])]);
     wire();
     // An address of this story that cannot have the 3D model it names shows the flat map.
     await restore(noGl ? {...want, kind: "flat"} : want);
@@ -3003,7 +3050,9 @@ export async function openAtlas(ctx) {
       kind: world?.kind ?? null, layout: placed, reports: S.reports, towers: S.towers,
       // A stop record (F2): what is on screen, the card, and whether a read is on its way.
       record: S.mode === "record" ? {shown: S.record ? {date: S.record.result.selected.date, trip: S.record.result.selected.trip, seq: S.record.result.selected.seq, stop: S.record.result.selected.stop_id,
-        bus: S.record.result.selected.bus, reason: S.record.result.reason ?? null, version: S.record.version} : null, card: recNav?.state().card?.reason ?? null, busy: recBusy} : null}),
+        bus: S.record.result.selected.bus, reason: S.record.result.reason ?? null, version: S.record.version,
+        timed: S.record.result.selected.timed_s ?? null, own: S.record.result.selected.timed_s ?? S.record.result.selected.scheduled_s ?? null,
+        source: S.record.result.selected.source ?? null} : null, card: recNav?.state().card?.reason ?? null, busy: recBusy} : null}),
     // The record's navigation owner (F2), for tests: what memory holds.
     recordMemory: () => recNav?.memory() ?? null,
     // The opening screen's map: where the design's window lies in its box ({k, x, y}), for tests.
