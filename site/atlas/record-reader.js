@@ -151,7 +151,28 @@ const UNTIMED_WORDS = new Map([
 const EXCLUDED_WORDS = new Map([
   ["on_request", "left out of the counts: an on-request stop that nobody asked for"], ["canceled_trip", "left out of the counts: the feed marked this trip as canceled"],
 ]);
-const SOURCE_WORDS = new Map([["own", "the trip's own reports"]]);
+// What timed a stop (the stop event's `report_source`), in the Codebook's words. A source is
+// one of six bases, alone or after one of two method prefixes: `terminal_` (the end-stop
+// circle) and `nearest_` (the bus's nearest pass). The prefix says how the time was found;
+// the base says whose reports found it, so `terminal_own` is still the trip's own reports.
+// The raw code stays in `source`. An unknown code, a record without a time and a missing
+// source get no words: the reader never makes up where a time came from.
+const SOURCE_WORDS = new Map([
+  ["own", "the trip's own reports"],
+  ["borrowed_before", "the same bus before it first reported this trip"],
+  ["borrowed_after", "the same bus after it last reported this trip"],
+  ["borrowed_within", "the same bus between its reports under this trip ID"],
+  ["relay", "a relay bus that took over or handed over this trip"],
+  ["stale_trip_id", "the bus assigned to this trip, while it showed another trip ID"],
+]);
+const METHOD_WORDS = new Map([["terminal", "end-stop circle"], ["nearest", "nearest pass"]]);
+export function timingSource(r) {
+  if (r?.timed_s == null || typeof r.source !== "string") return null;
+  const [, method, base] = /^(?:(terminal|nearest)_)?(.*)$/s.exec(r.source);
+  const words = SOURCE_WORDS.get(base);
+  if (words == null) return null;
+  return method ? `${words} (${METHOD_WORDS.get(method)})` : words;
+}
 // F1 (C2): said only of a record without a time on a day that the page's list names as a day without service.
 // The record's own reason for having no time follows, unchanged.
 const NO_SERVICE_WORDS = "no service: this day is on the list of days without service";
@@ -541,7 +562,7 @@ export async function resolveRecord(key, io, clock, opts = {}) {
     ...r, service, status: noService ? "No service" : RESULT_WORDS.get(r.result) ?? "Untimed", reference_s: r.timed_s,
     words: noService ? `${NO_SERVICE_WORDS} (${UNTIMED_WORDS.get(r.result) ?? `untimed (${r.result})`})`
       : r.timed_s == null ? UNTIMED_WORDS.get(r.result) ?? `untimed (${r.result})` : `${RESULT_WORDS.get(r.result)}: ${differenceWords(r)} at ${clockWords(r.date, r.timed_s)}`,
-    timed_from: r.source ? SOURCE_WORDS.get(r.source) ?? `reports made under a neighboring trip ID (${r.source})` : null,
+    timed_from: timingSource(r),
   };
   // `bound` says whether the link was checked against this record (a whole Stops link) or asked for the current copy (`rec` alone).
   // Revision 2's `staleRow` is gone: a link with only the row mark is refused, so no record is ever shown beside "the row was older".

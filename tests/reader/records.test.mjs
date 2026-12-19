@@ -286,6 +286,88 @@ test("C2 (F1): a day without service is said only from the explicit list; a miss
   assert.equal(odd.selected.service, null);
 });
 
+// F1 correction (handoff section 20): what timed a stop, in the Codebook's words. The method prefix
+// says how the time was found and never changes whose reports found it.
+const SOURCE_BASES = {
+  own: "the trip's own reports",
+  borrowed_before: "the same bus before it first reported this trip",
+  borrowed_after: "the same bus after it last reported this trip",
+  borrowed_within: "the same bus between its reports under this trip ID",
+  relay: "a relay bus that took over or handed over this trip",
+  stale_trip_id: "the bus assigned to this trip, while it showed another trip ID",
+};
+const METHODS = {"": "", terminal_: " (end-stop circle)", nearest_: " (nearest pass)"};
+// The record of `rep` built again with another report source (and, if asked, without a time), read as the current copy.
+async function withSource(source, {timed = true} = {}) {
+  const state = rebuilt(B, (recs, row) => {
+    row[8] = source == null ? -1 : recs.report_sources.push(source) - 1;
+    if (!timed) { row[4] = null; row[5] = recs.results.indexOf("no_reports"); row[7] = null; row[9] = -1; }
+  });
+  return resolveRecord(CURRENT, filesIO(state), clock);
+}
+
+test("F1 source words: each of the six bases, alone and after each method prefix, says whose reports timed the stop; the record, its bus and its second are unchanged", async () => {
+  const base = await resolveRecord(CURRENT, filesIO(B), clock);
+  assert.ok(base.ok, base.reason);
+  let n = 0;
+  for (const [code, words] of Object.entries(SOURCE_BASES)) {
+    for (const [prefix, method] of Object.entries(METHODS)) {
+      const source = prefix + code, r = await withSource(source);
+      assert.equal(r.ok, true, `${source}: ${r.reason}`);
+      assert.equal(r.selected.timed_from, words + method, source);
+      assert.equal(reader.timingSource(r.selected), words + method);
+      assert.doesNotMatch(r.selected.timed_from, /neighboring/i, source);
+      // The raw code, the record and the bus stay as the file has them.
+      assert.equal(r.selected.source, source);
+      assert.deepEqual(
+        [r.selected.date, r.selected.trip, r.selected.seq, r.selected.stop_id, r.selected.bus, r.selected.timed_s, r.selected.scheduled_s, r.selected.result, r.selected.status, r.selected.words, r.bus.id, r.bus.report_age_s],
+        [base.selected.date, base.selected.trip, base.selected.seq, base.selected.stop_id, base.selected.bus, base.selected.timed_s, base.selected.scheduled_s, base.selected.result, base.selected.status, base.selected.words, base.bus.id, base.bus.report_age_s], source);
+      n++;
+    }
+  }
+  assert.equal(n, 18);
+  // `terminal_own` and `nearest_own` are the trip's own reports (1,101 and 227 records of December 4–17 were called a neighboring trip's).
+  assert.equal((await withSource("terminal_own")).selected.timed_from, "the trip's own reports (end-stop circle)");
+});
+
+test("F1 source words: no time, no source, an unknown or a malformed code: no words, and the raw code is kept", async () => {
+  for (const source of ["own", "terminal_own", "nearest_borrowed_after", "relay", "future_code"]) {
+    const r = await withSource(source, {timed: false});
+    assert.equal(r.reason, "untimed", source);
+    assert.deepEqual([r.selected.timed_from, r.selected.source, r.selected.timed_s], [null, source, null], source);
+  }
+  for (const source of [null, "future_code", "terminal_", "nearest_", "terminal_terminal_own", "nearest_terminal_own", "terminal_future", "Own", " own", "own ", "own\n", "constructor", "__proto__", "toString", "hasOwnProperty", ""]) {
+    const r = await withSource(source);
+    assert.equal(r.ok, true, `${JSON.stringify(source)}: ${r.reason}`);
+    assert.equal(r.selected.timed_from, null, `an unknown code is never explained: ${JSON.stringify(source)}`);
+    assert.equal(r.selected.source, source === "" ? "" : source);
+  }
+  for (const odd of [{timed_s: 1, source: 3}, {timed_s: 1, source: ["own"]}, {timed_s: 1}, {timed_s: null, source: "own"}, {source: "own"}, null, undefined]) {
+    assert.equal(reader.timingSource(odd), null, JSON.stringify(odd));
+  }
+});
+
+test("F1 source words, on the fixture: every timed record with a known source has words, every untimed record has none", async () => {
+  let timed = 0, untimed = 0;
+  for (const state of [A, B, REPLACED, SIBLING]) {
+    for (const d of state.index.days) {
+      const recs = state.recordsOf(d);
+      for (const [trip, rows] of Object.entries(recs.by_trip)) {
+        for (const row of rows) {
+          const r = await resolveRecord({date: d, trip, seq: row[0]}, filesIO(state), clock);
+          const source = row[8] >= 0 ? recs.report_sources[row[8]] : null;
+          assert.equal(r.selected.source, source);
+          if (r.selected.timed_s == null) { assert.equal(r.selected.timed_from, null); untimed++; continue; }
+          const m = /^(terminal_|nearest_)?(.*)$/.exec(source ?? "");
+          assert.equal(r.selected.timed_from, source == null ? null : SOURCE_BASES[m[2]] + METHODS[m[1] ?? ""], `${state.name} ${d} ${trip} ${row[0]}`);
+          timed++;
+        }
+      }
+    }
+  }
+  assert.ok(timed > 0 && untimed > 0, `${timed} ${untimed}`);
+});
+
 test("A1 (F1): the reader computes no fingerprint and imports only the Pacific clock; the clock module hashes nothing", () => {
   const source = fs.readFileSync(`${REPO}/site/atlas/record-reader.js`, "utf8");
   assert.equal("fingerprint" in reader, false);

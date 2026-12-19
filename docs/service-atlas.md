@@ -1186,13 +1186,37 @@ The three are served without their comments like the view's other files
 
 | Where | What |
 |---|---|
-| `tests/reader/*.test.mjs` (Node's test runner, run by `tests/test_record_reader_js.py`) | 56 tests: links and bindings, records and pairs, memory G1 to G4 and Codex's M1 to M8, the HTTP model H1 to H9, the clock (C1) and no service (C2) |
+| `tests/reader/*.test.mjs` (Node's test runner, run by `tests/test_record_reader_js.py`) | 59 tests (56 in F1, 3 in its correction): links and bindings, records and pairs, memory G1 to G4 and Codex's M1 to M8, the HTTP model H1 to H9, the clock (C1) and no service (C2) |
 | `tests/site/record-cache.spec.mjs` | Codex's 14 cases of section 17 in Chromium's own HTTP cache, with a loopback server that sets the headers; the clock in three viewer time zones |
 | `tests/site/fixture-records/` | Four states written by E's build from the golden world (`tests/record_fixture.py`); `tests/test_record_fixture.py` builds them again and wants every byte |
-| `scripts/check_mutants.py` | 21 faults `F1-*`, each caught |
+| `scripts/check_mutants.py` | 25 faults `F1-*` (21 in F1, 4 in its correction), each caught |
 
 On revision 5's reader the 56 tests give 50 passes and 6 failures: the three
 clock cases of section 19, and the three tests of F1's other changes.
+
+### The correction after review: what timed a stop
+
+Codex's review of F1 (handoff section 20) found that the reader knew only the
+source `own`. Every other `report_source` read "reports made under a
+neighboring trip ID", and a record without a time still got a source line. On
+the December 4 to 17 build, 1,328 records of the trip's own reports
+(`terminal_own` 1,101, `nearest_own` 227) were called a neighboring trip's,
+3,436 records had the general words, and 44 untimed records had a source line.
+
+| | Before | After |
+|---|---|---|
+| A base source (`own`, `borrowed_before`, `borrowed_after`, `borrowed_within`, `relay`, `stale_trip_id`) | Only `own` had words | Each has the Codebook's meaning |
+| A method prefix (`terminal_`, `nearest_`) | Read as another trip | Says how the time was found ("end-stop circle", "nearest pass") after the base's words; whose reports found it does not change |
+| An untimed record, a missing source, an unknown or malformed code | General words, or a source line with no time | No words (`timed_from` is null). The raw code stays in `source` |
+
+`timingSource` in `record-reader.js` holds the rule. The record, its mark,
+its bus, its elapsed seconds and its result do not change. On the real build
+Codex's `sources.mjs` now finds 0 problems in 31,750 records, with the same
+outcomes (29,562 drawn, 2,182 untimed, 6 not drawn). Three tests in
+`tests/reader/records.test.mjs` hold the six bases with both prefixes, the
+untimed, absent, unknown and malformed cases, and every record of the four
+fixture states; they fail on the reader before the correction. Four faults
+(`F1-source-*`) are each caught.
 
 ### Found on the way, not changed
 
