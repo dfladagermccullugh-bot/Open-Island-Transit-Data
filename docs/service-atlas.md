@@ -1279,7 +1279,7 @@ is asked for (a test holds it).
 | The chart of the story frame is the record's two times and their difference | A record has one stop; a stop-and-time chart would have one point |
 | "Street map" stands where the frame has "WA / USA" | It is the way back to the ordinary Replay page, which a record view needs and the story screen does not |
 | On a phone, the legend and the scale bar are not on the small map | The status line above the map names what they would; the map keeps its height |
-| In the 3D model the legend's white dot stands for a bus model | One legend for both ways to draw |
+| ~~In the 3D model the legend's white dot stands for a bus model~~ (changed in the correction round: the 3D legend shows a small bus model) | One legend for both ways to draw |
 
 ### Tests
 
@@ -1296,4 +1296,93 @@ is asked for (a test holds it).
 - While the view is still starting, a second address restarts the opening (as Back does then). The latest second and way to draw still win; the first read is cancelled, so there are two index requests, not one.
 - The record evidence is not a step of the browser's history: Close and Escape close it, and its address does not name it.
 - Safari, Firefox, a physical phone, GitHub's runners and a deployment of the switch on are not verified.
+
+## P2 F2: the correction round after the independent review (handoff section 21)
+
+Davin approved the F1 correction at `36e2532` on December 19, 2026, and
+authorized one focused F2 correction round on `9ea8694`, then a stop for
+independent review. No F3 or F4, switch activation, schema change,
+production data change, push, merge or deployment. The approved story's
+composition, the Pacific clock, the data contract and the data checks are
+unchanged.
+
+### Reproduced first
+
+On the submitted preview, rebuilt here from `9ea8694` byte for byte: Codex's
+gate (`run.cjs gate`) failed the same 8 of 9 checks in Chromium, with the
+same values as Codex's log. Firefox is not installed here, and its download
+host is refused by this environment's network. Codex's GPS audit gave the
+same counts: 1,356 held samples, 106 of them at age zero, one older than
+120 seconds. The Windows failure was reproduced as Node's own error for a
+drive-letter path given to `import()` (`ERR_UNSUPPORTED_ESM_URL_SCHEME`).
+
+### The six findings
+
+| Finding | Cause | Correction | Held by |
+|---|---|---|---|
+| 1. Back left the evidence of the other record open | The record evidence is not a step of the history, and nothing closed it when the address changed | `closeRecordEvidence()` at the start of every reading of an address, every record navigation, a changed record, and leaving records; the dialog gives the focus back where it was. The story's evidence keeps its own history | browser test "finding 1": Back and Forward across two days, a slow next record, a failed one, the ordinary page |
+| 2. A plain link kept another second | The navigation owner kept the previous `t` and `view` for the record on screen | An address with no second is the record's own second (`ownSecond`: its time, or its scheduled time), and one with no view is the plain way to draw, in a tab as in a fresh one | Node test; browser test "finding 2" (no request on the way); faults `F2C-own-second`, `F2C-plain-kind` |
+| 3. "No time, so no source" beside `own` | The evidence row was written for every record | No "Timed from" row for a record with no time; its source stays in the record as published | Node test; browser test "finding 3" (an untimed record given the source `own`); fault `F2C-untimed-source` |
+| 4. "7:00 am" for 7:00:51, and the column followed the slider | The large time was the map's, rounded to the minute | The large time is the record's own, to the second, under a small label ("LEFT · GPS ESTIMATE"; "ARRIVED"; "SCHEDULED · NOT TIMED"), and stands still. The slider has its own readout ("MAP 7:15:51 am"), with "Back to record" beside Play, kept in its place so the slider never moves under a finger. The status reads "Late · 5 min 51 sec behind schedule"; the published difference (+5.85 min) stays in the facts at a desk and in the evidence. The line about another trip names the record's second | Node tests; browser test "finding 4" on four window types; faults `F2C-limit`, `F2C-anchored` |
+| 5. A held position had no explanation | No line said it | One line under the slider, for the map's time: "Bus 267: last GPS report 4 min 19 sec earlier", or "Bus 433: no GPS report in the 5 minutes before". Nothing for a report made that second (a fresh fix), nor between two reports. The flat map's dashed ring follows the same rule. It is also in the slider's spoken value | Node test; browser test "finding 5" (a held report 244 s old, then a fresh fix); fault `F2C-fresh-fix` |
+| 6. One Node test failed on Windows | `import()` was given a path | A file URL (`new URL(..., import.meta.url).href`) | `tests/reader/portable.test.mjs` scans every computed `import()` of the reader tests; it fails on the old file |
+
+**The minutes and seconds.** Published times are whole seconds, and the
+result was worked out before they were rounded. So in 11 of 29,568 timed
+records of December 4 to 17 the whole seconds would say less than the
+result: late at exactly 5 min 0 sec (10), early at exactly 1 min 0 sec (1).
+Those say "just over 5 min" and "just over 1 min", as the reader's words do.
+The status is never in conflict with the published result (`deltaWords`).
+
+### Design
+
+| Point of the review | Done |
+|---|---|
+| Tablet, 768 × 1024: Overview touched the wordmark; the map was 486 px high | From 761 to 1,065 px every section link stays in the header, at least 12 px apart at 761 px and 18 px from the wordmark and "Street map" (a plain word there, as on a phone). The map takes the window's height: 887 px at 768 × 1024, 1,041 px at 820 × 1180, 622 px at 1024 × 768, with nothing below the fold. Under 761 px the phone header is unchanged |
+| Play 36 px | 44 px |
+| Flat relief softer than the approved story | Every record opens at the map's largest scale (3.2 px a scene unit), where the 1,920 px picture is enlarged 2.4 times (4.7 at twice the density; the phone's 1,280 px picture about 10 times on a 3× phone). The record's map now draws the source relief (`earth.jpg`, 2,560 px) at its own resolution, in 256 px tiles near the record, over the picture. Its coast is drawn again along a smooth edge from the height field's land mask, so the enlarged tile shows no pixel steps and no outline. Measured in Chromium at twice the density, on land away from the route at Bayview: the brightness gradient's 99th percentile 16.4 before, 19.2 after; its mean 2.24 and 2.54 (+13%). What shows is the contour lines and ridges that the 1,920 px picture had lost, and a coast that is sharp without steps. It stays softer than the story's opening screen, whose own picture is drawn near its native scale |
+| 3D legend: a white dot for a bus model | In the 3D model the legend shows a small bus in the model's colors (ivory, orange-red, dark glass); the flat map keeps the dot |
+| Keep the bus clear of the stop label and the Flat/3D switch | The record is framed in the room that the switch, the zoom, the chip and the legend leave; the stop's name passes over a place that would cover the bus; the chip and legend are obstacles for every tag |
+
+What was tried and not kept, for the relief: a relief shaded again from the
+height field (`earth.png` clips 36% of the land at its top value, which would
+flatten the high ground); a crisp coast drawn toward one water color (a dark
+outline); and only a wider first framing (sharper, but the stop and its bus
+lose the close view that Section 20 asked for; the reader can still zoom out).
+
+### What it costs
+
+| | Before | After |
+|---|---|---|
+| Story, fleet, opening screen | — | Unchanged: they never ask for a tile, and `relief.json` is byte for byte the same (the tile list is its own file) |
+| A record's map, desk | relief-1920 (290 KB) | The same, then `detail.json` (4 KB gzip) and the tiles the map shows: at most 12, measured 6 at Bayview |
+| A record's map, phone | relief-1280 (157 KB) | The same, then at most 4 tiles at the record's framing |
+| The repository | — | 84 tiles, 900 KB, from `scripts/atlas_relief.py` (about 7 seconds, `--check` byte for byte) |
+
+### Tests
+
+| Where | What |
+|---|---|
+| `tests/reader/view.test.mjs` (5, new) | The status and its limits, the label over the time, the evidence of a record with no time, the map line, the column's lines anchored to the record's second |
+| `tests/reader/labels.test.mjs` (+1) | Finding 2 on the navigation owner |
+| `tests/reader/portable.test.mjs` (2, new) | Finding 6 |
+| `tests/site/atlas-record.spec.mjs` (+9) | Findings 1 to 5, the detail tiles (at most 12, never while scrubbing or playing), the 3D legend, the stop's name clear of the bus and plates, the tablet header from 761 to 1,065 px |
+| `tests/test_atlas_relief.py` (+3) | The tiles are the source where there is land; pixels away from the coast are the source's; the site check holds each tile to `detail.json` |
+| `scripts/check_mutants.py` (+6) | `F2C-*`, each caught |
+
+Earlier expectations changed in `atlas-record.spec.mjs`, each for a change of
+wording or place made on purpose: the status ("On time · 1 sec behind
+schedule"), the line about another trip (names the record's second), the
+bus with no recent report (now the map line), and the untimed evidence (no
+row, where the old assertion required the misleading phrase).
+
+On the reviewed code (`9ea8694`, its served files written with
+`atlas_scripts.as_served`), the new browser tests fail 20 times; two pass
+there too (the stop's name in the fixture did not cover its bus before).
+
+### Not verified
+
+Firefox and Safari, a physical phone, a real graphics card, GitHub's runners
+and a deployment with the switch on. The detail tiles were looked at in
+Chromium at 1× and 2× density only.
 
