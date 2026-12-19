@@ -1951,62 +1951,88 @@ comparison only. The true timepoints are in `timepoints/`.
 
 ## Replay records and stop-row marks (site views)
 
-The site build writes these files from the Release files
-(`scripts/site_views.py`, `views/0.3.0`). They are part of the built site,
-under `data/views/`, not the data branch. The JSON Schemas are in
-`schemas/views/`.
+To find a record, use the service date, trip ID and stop sequence. The
+sequence tells you which visit to use if a bus stops at the same place twice
+on one trip.
 
-`replay/index.json` lists the replay's days (`days`, the last 14 dates with
-stop events and bus positions). Since `views/0.3.0` it also has `records`.
-For each day, `records.days.<date>` names two files by SHA-256 and size:
+The site builds these files from the release files with
+`scripts/site_views.py` (`views/0.3.0`). You’ll find them under
+`data/views/` on the website. The JSON Schemas are in `schemas/views/` in
+the repository.
 
-| Key | Meaning |
+### Which days are available?
+
+The build starts with the 14 most recent dates that have a stop-event file.
+It keeps a date only if it also has a vehicle file. If a file is missing,
+Replay may have fewer than 14 days.
+
+`replay/index.json` lists the available dates in `days`. For each date,
+`records.days.<date>` gives the SHA-256 fingerprint and size in bytes of
+each file.
+
+| Key | What it tells you |
 |---|---|
-| `replay` | The replay day, `replay/<date>.json` (unchanged since `views/0.2.2`, byte for byte) |
-| `records` | The day's stop records: `file` (always `<date>.records.json`), `sha256`, `bytes` |
-| `counted`, `timed`, `untimed`, `excluded` | The record file's counts |
+| `replay` | Fingerprint and size of `replay/<date>.json`, the bus positions for the day |
+| `records` | Filename (`<date>.records.json`), fingerprint and size of the day’s stop records in `replay/` |
+| `counted`, `timed`, `untimed`, `excluded` | How many timepoints the day’s figures include, how many of those have a time, how many lack one and how many were left out |
 
-`replay/<date>.records.json` (format `replay-records/1`) has one row for each
-timepoint departure that the on-time day file counts, timed or untimed. Its
-counts equal the day file's `scheduled` and `observed`. Departures that the
-day file leaves out (an on-request stop that nobody asked for, a canceled
-trip) are listed apart in `excluded`, with the reason. `pair` holds the
-SHA-256 and size of the replay day the file was made with.
+### How to read a trip
 
-| `by_trip` column | Meaning |
+In `replay/<date>.records.json` (format `replay-records/1`), look up the
+trip ID in `by_trip`. Each row represents one scheduled timepoint included
+in that day’s figures, even if we couldn’t tell when the bus was there. The
+day’s `counted` and `timed` totals match `scheduled` and `observed` in the
+on-time data. The file lists canceled trips and unrequested stops separately
+in `excluded.rows`, with the reason for each exclusion.
+
+| Column, in order | Meaning |
 |---|---|
-| `stop_sequence` | The stop position in the trip |
-| `stop_id` | The stop that day |
-| `route` | Index into `routes`: the route that day, with that day's names |
-| `scheduled_s` | Seconds after Pacific midnight of the scheduled time (real seconds, as in the replay day) |
-| `timed_s` | Seconds after Pacific midnight of the timed departure, or of the arrival at a trip's last stop; empty when untimed |
-| `result` | Index into `results`: `on_time`, `early`, `late`, or the reason there is no time |
-| `measure` | `d` for a departure, `a` for the arrival at a trip's last stop |
-| `minutes_late` | Minutes from the schedule, as the Stops and Explore pages show it |
-| `source` | Index into `report_sources`, or −1 |
-| `bus` | Index into `buses`, or −1. A bus label is given only when exactly one bus of that day carried it; otherwise `bus_problems` says `missing` or `ambiguous` |
-| `mark` | The record's mark (below) |
+| `stop_sequence` | Position of this visit in the trip |
+| `stop_id` | Stop ID for that service date |
+| `route` | Index into `routes` for that day |
+| `scheduled_s` | Scheduled time in seconds from Pacific midnight at the start of the service date |
+| `timed_s` | Estimated departure time, or arrival time at the last stop, on the same clock. A value of `null` means we couldn’t determine the time. |
+| `result` | Index into `results` for `on_time`, `early`, `late` or the reason we have no time |
+| `measure` | `d` for departure or `a` for arrival at the last stop |
+| `minutes_late` | Difference from the schedule in minutes, as shown in Stops and Explore. Negative values mean early. |
+| `source` | Index into `report_sources`, or `-1` if unavailable |
+| `bus` | Index into `buses`, or `-1` if no single bus could be identified or the stop was untimed |
+| `mark` | Short fingerprint of this record |
 
-`stops` gives each stop's name that day and, from the route map of the
-timetable version the day was counted under, its place (`geometry` is
-`dated`). A stop with no place on that map has `geometry` empty and no place.
+The clock counts real elapsed seconds. To display a time, start at Pacific
+midnight on the service date, add the seconds to that instant, then convert
+back to Pacific time. On a day when the clocks change, 7,200 seconds after
+midnight can be 1 a.m. or 3 a.m.
 
-**The mark.** The first 8 hex digits of the SHA-256 of the record's fields,
-written as one line of JSON without spaces (version `s1`; the fields are
-listed in `mark.sha256_of`). It shows that a record changed. It is not proof
-of identity: a record is named by its date, trip and stop position.
+Use the published `result` for the on-time classification. The calculation
+uses the original timing data, which can be more precise than the times and
+minutes shown here. An early arrival at the last stop counts as on time.
 
-**Stop rows.** In `stops/<stop id>.json` each row keeps its eight values
-(`service_date`, `route_id`, `trip_id`, `scheduled`, `minutes_late`,
-`result`, `report_source`, `stop_sequence`). A row of a day in both the
-replay and the stop tables has a ninth value, `mark`: its record's mark.
-`stops/index.json` lists `mark` as the ninth column and names those days in
-`mark.days`. Rows of other days keep eight values.
+For a timed stop without a unique bus label, `bus_problems` gives `missing`
+or `ambiguous` under `<trip_id>~<stop_sequence>`. Look up the stop ID in
+`stops` for its name. If `geometry` is `dated`, the coordinates come from
+that day’s timetable map. If it is `null`, the file provides no coordinates.
 
-The build stops when the two files of a day are not the pair the index
-names, when a record file holds a trip and stop position twice, when a mark
-is not its record's, or when a stop row shows a value (clock time, route,
-minutes, result, source) that its record does not hold.
+### How the files fit together
+
+`pair.replay_sha256` and `pair.replay_bytes` identify the bus position file
+used to build the records. The build checks both files against the index. It
+also checks for duplicate trip and stop sequences, incorrect marks and
+differences between stop rows and trip records.
+
+In `stops/<stop id>.json`, the first eight values of each row are
+`service_date`, `route_id`, `trip_id`, `scheduled`, `minutes_late`,
+`result`, `report_source` and `stop_sequence`. A row has a ninth value,
+`mark`, only if its date appears in both Stops and Replay. Those dates are
+listed in `stops/index.json` under `mark.days`.
+
+A mark helps detect a change to a record. Different records can have the
+same mark, so use the date, trip ID and stop sequence to identify the
+record. To reproduce a version `s1` mark, put the values in the order listed
+in `mark.sha256_of`. Use the actual values for indexed fields and express
+minutes late in hundredths of a minute. Encode the array as compact UTF-8
+JSON with no extra spaces or trailing newline. Take the first eight
+hexadecimal digits of its SHA-256 fingerprint.
 
 ## The collector's live tables
 

@@ -1255,11 +1255,11 @@ Once a week, a fresh computer rebuilds three past days from their raw files.
 It checks that every file it makes is the same, byte for byte, as the
 published one. Anyone can run the same check on any day with one command.
 
-The site build has its own check. For each day of the replay, the build
-writes a file of stop records beside the day's bus positions. An index names
-both files by a fingerprint (SHA-256) and size. Each stop row of those days
-carries a short fingerprint of its record. The build reads what it wrote and
-stops if any row, record or file disagrees with another.
+For each day in Replay, we publish two files together. One shows where the
+buses were. The other lists the stops on each trip and whether we could tell
+when the bus got there or left. Before we publish, we check that the files
+belong together and that the times and results on the Stops page agree with
+the trip records. If the checks fail, we stop the build.
 
 These checks test our arithmetic, not the buses. They catch a number that
 was added up or copied wrong, but not a stop time that was inferred wrong.
