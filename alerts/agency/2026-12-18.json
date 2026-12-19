@@ -1,0 +1,67 @@
+{
+ "service_date": "2026-12-18",
+ "agency_alerts_version": "agency-alerts/0.1.0",
+ "source": "Island Transit rider alerts (Simplify Transit, GTFS-Realtime)",
+ "fetches": {
+  "attempted": 288,
+  "parsed": 288,
+  "failed": 0,
+  "decode_errors": 0
+ },
+ "alerts_seen": 2,
+ "alerts_active": 2,
+ "alerts": [
+  {
+   "entity_id": "e2199c4c-6a54-46fc-8f3d-2e5568516c42",
+   "header": "Island Transit Reminder: Sunday, December 27, 2026 Service Changes!",
+   "description": "Don’t forget! We have service changes for Whidbey Island that go into effect on Sunday, December 27, 2026. Click on \"More Info\" to review our changes. You can also download the December Service Guide from our website to find all of our updated routes and times.\n\nIf you need assistance, please call our dispatch at 360-678-7771.",
+   "cause": "OTHER_CAUSE",
+   "effect": "OTHER_EFFECT",
+   "route_ids": [],
+   "passio_route_ids": [],
+   "routes": [],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-18T16:40:53Z",
+     "end": "2026-12-19T04:00:04Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-18T17:00:00.239000Z",
+   "last_seen": "2026-12-19T04:00:00.326000Z",
+   "times_seen": 133,
+   "runs": 1
+  },
+  {
+   "entity_id": "874abe9b-235f-4269-a37a-8b502de69c27",
+   "header": "Whidbey Alert: Route 60 Northbound's 4:20 pm run has been canceled; Route 60 Southbound is expected leave Freeland at regular time.",
+   "description": "The Route 60 Northbound that is scheduled to leave the Clinton Ferry Terminal at 4:20 pm on Friday has been canceled. The Route 60 Southbound is expected to start on time at 4:50 pm departing from Freeland and arriving at the Clinton Ferry Terminal around 5:20 pm. \n\nFriendly reminder, ferry commuters traveling to the Clinton Park & Ride can take any Island Transit bus at the Clinton Ferry Terminal to the park and ride. \n\nIf you need assistance, please call our dispatch at 360-678-7771.",
+   "cause": "OTHER_CAUSE",
+   "effect": "REDUCED_SERVICE",
+   "route_ids": [
+    "32479"
+   ],
+   "passio_route_ids": [
+    "7922"
+   ],
+   "routes": [
+    "60"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-19T00:13:10Z",
+     "end": "2026-12-19T01:13:13Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-19T00:25:01.913000Z",
+   "last_seen": "2026-12-19T01:10:00.212000Z",
+   "times_seen": 10,
+   "runs": 1
+  }
+ ]
+}
