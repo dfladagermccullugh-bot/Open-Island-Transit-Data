@@ -1350,6 +1350,14 @@ flatten the high ground); a crisp coast drawn toward one water color (a dark
 outline); and only a wider first framing (sharper, but the stop and its bus
 lose the close view that Section 20 asked for; the reader can still zoom out).
 
+### Found on the way
+
+The new accessibility scan of the record view (`atlas-record.spec.mjs`, every
+state above and a card, four window types) found the record evidence's two
+small headings at 4.39 to 1 in the light theme: the site's theme draws
+headings at 90% opacity. They are now drawn whole (`record.css`). This was
+already so in `9ea8694`.
+
 ### What it costs
 
 | | Before | After |
@@ -1366,7 +1374,7 @@ lose the close view that Section 20 asked for; the reader can still zoom out).
 | `tests/reader/view.test.mjs` (5, new) | The status and its limits, the label over the time, the evidence of a record with no time, the map line, the column's lines anchored to the record's second |
 | `tests/reader/labels.test.mjs` (+1) | Finding 2 on the navigation owner |
 | `tests/reader/portable.test.mjs` (2, new) | Finding 6 |
-| `tests/site/atlas-record.spec.mjs` (+9) | Findings 1 to 5, the detail tiles (at most 12, never while scrubbing or playing), the 3D legend, the stop's name clear of the bus and plates, the tablet header from 761 to 1,065 px |
+| `tests/site/atlas-record.spec.mjs` (+10) | Findings 1 to 5, the detail tiles (at most 12, never while scrubbing or playing), the 3D legend, the stop's name clear of the bus and plates, the tablet header from 761 to 1,065 px, and an accessibility scan of the record view with the Tab order around "Back to record" |
 | `tests/test_atlas_relief.py` (+3) | The tiles are the source where there is land; pixels away from the coast are the source's; the site check holds each tile to `detail.json` |
 | `scripts/check_mutants.py` (+6) | `F2C-*`, each caught |
 

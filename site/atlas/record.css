@@ -162,7 +162,9 @@ body.quarto-dark [data-layout="record"] > .atlas-stage { background: #071920; }
 .atlas-rec-dl dd code { margin-left: 8px; }
 .atlas-rec-other { margin: 14px 0 0; padding: 10px 12px; border-left: 3px solid var(--s-cue-line, #d9cfb4); background: var(--s-cue, #f1ede1); font-size: 14px; line-height: 1.45; }
 .atlas-rec-check { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--a-muted); }
-.atlas-evidence h3 { margin: 18px 0 0; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; font-family: "Atlas Mono", ui-monospace, monospace; color: var(--a-muted); font-weight: 500; }
+.atlas-evidence h3 { margin: 18px 0 0; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; font-family: "Atlas Mono", ui-monospace, monospace; color: var(--a-muted); font-weight: 500;
+  /* The site's theme draws headings at 90% opacity; at 13 px that falls under 4.5 to 1 here. */
+  opacity: 1; }
 
 /* --- 761 to 1065 pixels: the same column; the map takes the rest --- */
 @media (min-width: 761px) and (max-width: 1065px) {

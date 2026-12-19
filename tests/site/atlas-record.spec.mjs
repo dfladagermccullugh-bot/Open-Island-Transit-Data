@@ -28,12 +28,14 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import {createRequire} from "node:module";
 import {expect, expectClean, test} from "./fixtures.mjs";
 import {stopsLink, recordAddress} from "../../site/atlas/record-reader.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const STATES = path.join(here, "fixture-records");
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
+const axeSource = fs.readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
 // A state's files by name: replay/<file> and stops/<file>, as bytes. `edit(files)` may change them.
 function state(name, edit = null) {
@@ -787,6 +789,46 @@ test.describe("a stop record in Replay (F2)", () => {
     await page.waitForTimeout(250);
     await expect(page.locator(".atlas-root .atlas-nav")).toBeHidden();
     await expect(page.locator(".atlas-exit")).toBeVisible();
+    await expectClean(page, problems);
+  });
+
+  test("the record view passes the accessibility scan: the record, the map moved away, a held report, the evidence, a card; Tab skips the hidden Back to record", async ({page, problems}, info) => {
+    test.setTimeout(150_000);
+    const held = state("B", f => rebuildDay(f, "2026-11-25", d => editReports(d, "Bus B2", pts => pts.filter(p => p.t <= 23037 || p.t >= 23297))));
+    const io = {state: held};
+    await serve(page, io);
+    await switchOn(page);
+    const scan = async what => {
+      await page.addScriptTag({content: axeSource});
+      const found = await page.evaluate(async () => (await window.axe.run(document.querySelector(".atlas-root"), {runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]})).violations
+        .map(v => `${v.id}: ${v.nodes.slice(0, 3).map(n => n.target.join(" ")).join(" | ")}`));
+      expect(found, what).toEqual([]);
+    };
+    await page.goto(rowLink(io.state, "S2", REP));
+    await ready(page);
+    await settled(page);
+    await expect(page.locator(".atlas-rec-mapline:visible")).toHaveText(/last GPS report/);
+    await scan("the record at its own second, with the map line");
+    // Tab from the slider: the hidden "Back to record" is passed over, Play comes next.
+    const range = page.locator(".atlas-rec-range:visible");
+    await range.focus();
+    await page.keyboard.press("Shift+Tab");
+    expect(await page.evaluate(() => document.activeElement?.dataset.key)).toBe("rec-play");
+    await range.focus();
+    await page.keyboard.press("PageUp");
+    await scan("the map moved away, Back to record shown");
+    await page.keyboard.press("Shift+Tab");
+    expect(await page.evaluate(() => document.activeElement?.dataset.key)).toBe("rec-play");
+    await page.keyboard.press("Shift+Tab");
+    expect(await page.evaluate(() => document.activeElement?.dataset.key)).toBe("rec-to");
+    await page.locator('[data-key="rec-evidence"]:visible').click();
+    await scan("the record evidence");
+    await page.keyboard.press("Escape");
+    // A card over the ordinary page: an expired day.
+    await go(page, rowLink(state("A"), "S2", r => r[0] === "2026-11-24" && r[2] === "T1"));
+    await settled(page);
+    expect((await rec(page)).card).toBe("day_not_in_replay");
+    await scan("a card");
     await expectClean(page, problems);
   });
 
