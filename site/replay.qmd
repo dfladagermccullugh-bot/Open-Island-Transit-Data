@@ -38,6 +38,10 @@ window.OITD_ATLAS_FLAT = true;
 // The switch for a trip story's opening screen (site/atlas/summary.js). Off:
 // a story opens on the expanded flat map, as it did before that screen.
 window.OITD_ATLAS_SUMMARY = true;
+// The switch for stop records in the view (site/atlas/record-view.js, Service
+// Atlas P2, F2). Off: an address with ?rec= (or stop, fp, rv) is the ordinary
+// Replay page, as before. On: it opens that one record, checked.
+window.OITD_ATLAS_LINKS = false;
 if (!window.OITD_ATLAS) document.getElementById("atlas-entry").remove();
 else if (!window.OITD_ATLAS_FLAT) document.getElementById("atlas-help").textContent = "The 3D view shows the same buses on a model of the islands. It loads about 3.4 MB when you open it.";
 // The page's short starter of the 3D view. It is here, not in a cell of the
@@ -49,7 +53,9 @@ window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h
   if (!button || !help) return null;
   const usual = help.textContent, pick = () => document.getElementById("day-pick");
   const flat = window.OITD_ATLAS_FLAT !== false;
-  const wants = () => { const q = new URL(location.href).searchParams; return q.get("view") === "3d" || (flat && q.get("view") === "flat") || q.has("story"); };
+  // With stop records switched on, an address with any of their four keys (in any letters) asks for the view.
+  const record = q => window.OITD_ATLAS_LINKS === true && [...q.keys()].some(k => ["rec", "stop", "fp", "rv"].includes(k.toLowerCase()));
+  const wants = () => { const q = new URL(location.href).searchParams; return q.get("view") === "3d" || (flat && q.get("view") === "flat") || q.has("story") || record(q); };
   // The page's side of the view (atlas/host.js) is loaded with the view. A
   // retry asks under a new address. Each opening has a number: a later one,
   // or Back while it loads, takes its place, and it then writes nothing.
@@ -73,6 +79,7 @@ window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h
       console.warn("the 3D view could not be opened:", e);
       const url = new URL(location.href);
       for (const k of ["view", "story", "t", "bus", "cam", "evidence", "etrip", "gps"]) url.searchParams.delete(k);
+      if (record(url.searchParams)) for (const k of [...url.searchParams.keys()]) if (["rec", "stop", "fp", "rv"].includes(k.toLowerCase())) url.searchParams.delete(k);
       url.hash = pick()?.value ? `#${pick().value}` : "";
       history.replaceState(null, "", url);
       help.replaceChildren(`The ${flat ? "map" : "3D"} view could not be loaded. Check your connection, then try again.`,
@@ -139,6 +146,8 @@ md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: St
 import {json, routeMap, routeTitle, plotLabel, longDate, lateness, emptyNote, guard, h, BANDS, NO_BAND, bandIconHTML, bandIcon, plural} from "./lib.js"
 import {drawRouteMap} from "./map.js"
 import {decodeDay, sampleBus, lastTimed, dayFile} from "./replay-clock.js"
+// Clock labels are the Pacific wall clock of the day picked (pacific.js).
+import {clockShort, clockExact as pacificExact, elapsedAt} from "./pacific.js"
 // Tables only: this page draws no chart, so it loads no chart library.
 import {table} from "./charts.js"
 ch = ({table})
@@ -165,17 +174,15 @@ playStep = speed => {
   const seconds = 20 * Math.max(1, Math.ceil(speed / 200));
   return {seconds, ms: Math.round(1000 * seconds / speed)};
 }
-clockOf = s => {
-  const hh = Math.floor(s / 3600) % 24, mm = Math.floor(s / 60) % 60;
-  return `${(hh + 11) % 12 + 1}:${String(mm).padStart(2, "0")} ${hh < 12 ? "AM" : "PM"}`;
-}
+// A replay day counts real seconds from Pacific midnight. A label is the
+// Pacific wall clock of that day: on the days the clocks change, 28,800
+// seconds is 7 AM (November 1, 2026) or 9 AM (March 14, 2027), not 8 AM.
+clockOf = s => clockShort(day, s)
 // The clock's own time, to the second when it is not on a whole minute:
 // "9:39 AM", "9:39:45 AM". A stop's result can turn on one second, so the
-// page says exactly which second it shows.
-clockExact = s => {
-  const hh = Math.floor(s / 3600) % 24, mm = Math.floor(s / 60) % 60, ss = Math.floor(s % 60);
-  return `${(hh + 11) % 12 + 1}:${String(mm).padStart(2, "0")}${ss ? `:${String(ss).padStart(2, "0")}` : ""} ${hh < 12 ? "AM" : "PM"}`;
-}
+// page says exactly which second it shows. In the hour that happens twice
+// it adds the zone: "1:30 AM PDT", "1:30 AM PST".
+clockExact = s => pacificExact(day, s)
 // The clock's hand-over to the 3D view and back (explained in atlas/host.js).
 handoff = ({seek: null, shown: null, own: false, quiet: false, pause() {}, ready() {},
   touched(day = false) {
@@ -265,7 +272,10 @@ viewof clock = {
   const lo = Math.floor(span[0] / 60) * 60, hi = Math.ceil(span[1] / 60) * 60;
   const asked = handoff.seek?.day === day ? handoff.seek.t : null;
   handoff.seek = null;
-  const first = asked != null ? Math.max(lo, Math.min(hi, Math.floor(asked))) : lo <= 28800 && 28800 <= hi ? 28800 : lo;
+  // 8 AM is 8 AM on the Pacific clock of this day (elapsedAt): 32,400 seconds on
+  // November 1, 2026, 25,200 on March 14, 2027, 28,800 on any other day.
+  const eight = elapsedAt(day, 8 * 3600);
+  const first = asked != null ? Math.max(lo, Math.min(hi, Math.floor(asked))) : eight != null && lo <= eight && eight <= hi ? eight : lo;
   const input = h("input", {type: "range", id: "replay-clock", min: lo, max: hi, step: 1, value: first, "aria-valuetext": clockExact(first)});
   const shown = h("output", {for: "replay-clock", class: "replay-time"}, clockExact(first));
   const play = h("button", {type: "button", class: "replay-play", "aria-pressed": "false"}, "Play");

@@ -1170,7 +1170,7 @@ schema, page, switch or published file changed.
 |---|---|
 | `site/atlas/record-reader.js` | Revision 5's reader: the address of a record, its binding to a Stops row, the pair of files checked by SHA-256, the memory of pairs (G1 to G4), the record, its bus and the two labels, and the card when nothing can be shown |
 | `site/atlas/record-io.js` | Revision 5's browser adapter, unchanged: the requests, their cache modes, and the lifetime of an index after RFC 9111 |
-| `site/atlas/pacific.js` | New: the Pacific wall clock of a replay second |
+| `site/atlas/pacific.js` | New: the Pacific wall clock of a replay second (moved to `site/pacific.js` in F2, beside `replay-clock.js`: the 2D page reads it too) |
 
 The three are served without their comments like the view's other files
 (`scripts/atlas_scripts.py`, `scripts/check_site.py`).
@@ -1224,4 +1224,76 @@ The live Replay page and the approved Atlas view write clock labels from
 elapsed seconds too (`site/replay.qmd`, `site/atlas/atlas.js`, `host.js`,
 `timeline.js`). On March 14, 2027 their labels after 2 AM would be an hour off.
 That code is A to D and live, so F1 leaves it; F2 can use `pacific.js` there.
+
+## P2 F2: the Pacific clock everywhere, and stop records in Replay
+
+Davin authorized F2 on December 19, 2026 (handoff section 20), after the F1
+correction passed its checks: the shared Pacific clock throughout Replay and
+the Atlas, the 3D model included, with the 8 AM start corrected; and stop
+records in the Replay view behind a switch that stays off. No schema, data,
+switch or Stops page changed.
+
+### The clock
+
+| | Before F2 | F2 |
+|---|---|---|
+| A label | Elapsed seconds read as hours | The Pacific wall clock of the label's own service date (`pacific.js`: `clockFace`, `clockShort`, `clockExact`, `isPM`, `zoneMark`) |
+| The hour that happens twice (November 1, 2026) | Both 1:30 AMs read "1:30 AM" | A precise label adds its zone: "1:30 AM PDT", "1:30 AM PST" |
+| The 8 AM start (2D page, fleet) | 28,800 elapsed seconds | 8 AM on the wall clock (`elapsedAt`): 32,400 on November 1, 25,200 on March 14, 28,800 on any other day; an address's own second and a hand-over come first; a day that starts after 8 AM starts at its first second, as before |
+| Chart ticks | Every 600, 1,200, 7,200 or 14,400 elapsed seconds | Where the wall clock reads a whole step (`wallTicks`) |
+| A message with two moments | One clock for both | Each moment on its own date (`host.js`, `report`) |
+
+Where: `site/pacific.js` (moved from `site/atlas/` in F2: the 2D page reads it, and the approved P1 test holds that the plain Replay page asks for nothing under `atlas/`; the reader's import is the only change in F1's files), `site/replay.qmd` (the slider's words, its value text, the list of
+buses and its caption, the tooltips), `site/atlas/atlas.js` (`time`, `period`,
+`fmt` read `S.day`), `host.js`, `timeline.js` (story chart, phone strip, fleet
+chart), `summary.js` ("am" and "pm"). Seconds in the address, the slider, the
+sampling of a bus and every duration are unchanged. The labels use one change
+of offset per date, found once (`shiftOf`), so a label costs no call to Intl;
+a test holds every minute of five clock-change days to F1's `localHMS`.
+
+### Stop records in Replay (switch `window.OITD_ATLAS_LINKS`, off)
+
+| Part | What it is |
+|---|---|
+| `site/atlas/record-nav.js` | The navigation owner: revision 5's navigator with Codex's section 18 corrections. One read for a pending record, whose latest time and way to draw win (N1, N3); a failed read keeps the newest address for Try again (N4); leaving gives a pending read up (N2, `leave`); the record on screen stays while another is read (V4); `no_service` is among the results that show a record |
+| `site/atlas/record-view.js`, `record.css` | The record's column, after Figma 4:5 and 4:19: the stop, the selected time, one status line, and the map beside it. Under them, one quiet line for each difference between the record and its bus (another trip, no recent report, a copy shown offline), and the record's two times and their difference. At the foot, the time and two actions: Record evidence and Whole day |
+| `atlas.js` | A third mode beside story and fleet (`S.mode = "record"`, layout `record`); `showRecord`, `useRecord`, `frameRecord`, `wholeDay`, `openRecordEvidence`; the day's buses come from the pair that the reader checked, so a record costs no second read of its replay day |
+| `relief.js`, `scene.js` | The record's stop on the map: a wide ring that a bus can stand on, with the record's result on it; the record's bus in plain ink (`plain`), never in the color of the trip it was reporting |
+
+| Address | Opens |
+|---|---|
+| `replay.html?rec=<date>~<trip>~<stop position>&stop=…&fp=…&rv=…` (a Stops link) | The record, checked against the row it came from, on the flat map |
+| `…&view=3d` | The same in the 3D model; without WebGL, the flat map and a line that says why |
+| `replay.html?rec=<date>~<trip>~<stop position>` | The record as it is now |
+| A damaged or partial link | A card that says what is wrong, and the ordinary Replay page; never another record |
+
+Off (the state of this commit), an address with any of the four record keys is
+the ordinary Replay page, as before: nothing of the record view
+is asked for (a test holds it).
+
+### Changes from the design frames, on purpose
+
+| Change | Reason |
+|---|---|
+| No frame exists for a record. The column is the Replay frame's, with the stop as the title (as the Stops frame has it) | Section 20: the stop, the time, one status line, the map first |
+| The chart of the story frame is the record's two times and their difference | A record has one stop; a stop-and-time chart would have one point |
+| "Street map" stands where the frame has "WA / USA" | It is the way back to the ordinary Replay page, which a record view needs and the story screen does not |
+| On a phone, the legend and the scale bar are not on the small map | The status line above the map names what they would; the map keeps its height |
+| In the 3D model the legend's white dot stands for a bus model | One legend for both ways to draw |
+
+### Tests
+
+| Where | What |
+|---|---|
+| `tests/reader/labels.test.mjs` (7) | Every minute of five clock-change days against F1's clock; the 8 AM instants; both 1:30 AMs; ticks; five viewer time zones; the navigation owner's N1 to N5 and `no_service` |
+| `tests/site/atlas-pacific.spec.mjs` (5) | The 2D page and the view on made-up replay days of November 1, March 14 and an ordinary day: the 8 AM start, both 1:30 AMs, noon, midnight, keys, Back, a change of drawing, lost graphics, Street map; chart ticks and two-date messages; the frozen story at 9:22:49 |
+| `tests/site/atlas-record.spec.mjs` (13) | The switch off; the first screen; view=3d and its fallback; a bus reporting another trip; untimed, no service, no recent report; offline; changed; expired; damaged; section 18's navigation cases on the page; Back, Forward, Whole day, Street map; Cancel; nothing of it on a plain Replay page or a story |
+| `scripts/check_mutants.py` | 7 faults `F2-*`, each caught |
+| `tests/site/atlas-unit.spec.mjs` | Two expectations changed: `clockExact` takes the date first; and November 1, 2026 at 33,769 seconds is 8:22:49 AM, not 9:22:49 (the defect F2 fixes) |
+
+### Known limits
+
+- While the view is still starting, a second address restarts the opening (as Back does then). The latest second and way to draw still win; the first read is cancelled, so there are two index requests, not one.
+- The record evidence is not a step of the browser's history: Close and Escape close it, and its address does not name it.
+- Safari, Firefox, a physical phone, GitHub's runners and a deployment of the switch on are not verified.
 

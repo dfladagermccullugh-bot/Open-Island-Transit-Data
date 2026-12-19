@@ -436,7 +436,8 @@ export async function createScene(T, canvas, geo, {dark = false, onLost = () => 
     if (other) other.visible = !!network;
     pillars.forEach(g => (g.visible = !!state.towers));
     lines.forEach((pair, i) => pair.forEach(l => (l.visible = !pick && i === (dist > 360 ? 2 : dist > 125 ? 1 : 0))));
-    stops.forEach(s => { s.scale.setScalar(clamp(dist / 79, .32, 5)); s.visible = !network && !pick; });
+    // A stop record's one stop (F2, `state.mark`) shows over its picked route; a story's stops do not.
+    stops.forEach(s => { s.scale.setScalar(clamp(dist / 79, .32, 5)); s.visible = !network && (!pick || !!state.mark); });
     for (const g of buses.values()) g.visible = false;
     const unit = span / canvas.clientHeight;
     for (const b of all) {

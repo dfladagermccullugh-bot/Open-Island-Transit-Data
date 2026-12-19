@@ -1,0 +1,203 @@
+/* One stop record (site/atlas/record-view.js), in the composition of the
+   reference design's Replay frames: 1440 by 960 at a desk (Figma 4:5), 390
+   by 844 on a phone (Figma 4:19). Loaded with a record only, after atlas.css.
+
+   One length, --r, is one pixel of the desk frame, as in summary.css: the
+   frame keeps its proportions between 1066 and 1757 pixels of window; from
+   761 to 1065 the column is 600 units of a 1200-unit frame and the map takes
+   the rest; on a phone it is one pixel. No text under 13 pixels, a two-tone
+   focus ring, 44 pixel targets on a phone. */
+
+.atlas-root[data-layout="record"] {
+  --r: clamp(.74px, .06944444vw, 1.22px);
+  --a-bg: #f8f7f1; --a-text: #132d34; --a-muted: #53696b; --a-line: #ced4cf; --a-teal: #006c67; --a-teal-hover: #005954;
+  --s-hot: #db4827; --s-late: #b63a20; --s-early: #8a5a00; --s-plate: #132d34; --s-plate-text: #ffffff; --s-cue: #f1ede1; --s-cue-line: #d9cfb4;
+  display: grid; grid-template-columns: calc(var(--r) * 600) calc(var(--r) * 840);
+  grid-template-rows: calc(var(--r) * 88) calc(var(--r) * 760) calc(var(--r) * 41) minmax(55px, calc(var(--r) * 71));
+  justify-content: center; align-content: start; overflow: auto; font-weight: 500; line-height: 1.22;
+}
+body.quarto-dark .atlas-root[data-layout="record"] { --s-hot: #ff7a52; --s-late: #ff9f7f; --s-early: #f2c46b; --s-plate: #f3f6f1; --s-plate-text: #142f35; --s-cue: #1c3238; --s-cue-line: #3c5559; }
+[data-layout="record"] .atlas-rec-phone { display: none; }
+[data-layout="record"] .atlas-micro { font-size: max(13px, calc(var(--r) * 12)); letter-spacing: calc(var(--r) * .65); line-height: 1.22; white-space: pre; }
+
+/* --- header: as the trip story's opening screen --- */
+[data-layout="record"] > .atlas-header { grid-column: 1 / -1; padding: 0 calc(var(--r) * 44); gap: 0; justify-content: flex-start; }
+/* The region gives way to "Street map", the way back to the ordinary Replay page. */
+[data-layout="record"] .atlas-logo, [data-layout="record"] .atlas-actions > :not(.atlas-exit), [data-layout="record"] .atlas-rec-home { display: none; }
+[data-layout="record"] .atlas-brand { font-size: calc(var(--r) * 24); letter-spacing: -.026em; gap: 0; min-height: 44px; flex: none; width: calc(var(--r) * 221); }
+[data-layout="record"] .atlas-brand em { color: var(--s-hot); }
+[data-layout="record"] .atlas-nav { display: block; position: relative; flex: none; width: calc(var(--r) * 821); margin-left: calc(var(--r) * 127); }
+[data-layout="record"] .atlas-nav a { position: absolute; top: 0; bottom: 0; left: calc(var(--r) * var(--at, 0)); padding: 0; font-size: max(14px, calc(var(--r) * 16)); }
+[data-layout="record"] .atlas-nav a:nth-child(2) { --at: 137; }
+[data-layout="record"] .atlas-nav a:nth-child(3) { --at: 251; }
+[data-layout="record"] .atlas-nav a:nth-child(4) { --at: 357; }
+[data-layout="record"] .atlas-nav a:nth-child(5) { --at: 469; }
+[data-layout="record"] .atlas-nav a:nth-child(6) { --at: 606; }
+[data-layout="record"] .atlas-nav a:nth-child(7) { --at: 728; }
+[data-layout="record"] .atlas-nav a[aria-current]::after { inset: auto 0 0; height: calc(var(--r) * 4); background: var(--s-hot); }
+[data-layout="record"] .atlas-actions { margin-left: auto; font-weight: 500; gap: calc(var(--r) * 20); }
+/* "Street map" stays: the way back to the ordinary Replay page at the same day and second. */
+[data-layout="record"] .atlas-exit { min-height: 44px; }
+
+/* --- the record column: the stop, the time, one status line --- */
+.atlas-rec { grid-column: 1; grid-row: 2 / 4; position: relative; margin: 0 calc(var(--r) * 44); min-width: 0; display: flex; flex-direction: column; padding-top: calc(var(--r) * 47); }
+.atlas-rec > *, .atlas-rec-body > * { margin: 0; }
+.atlas-rec-eyebrow { display: flex; align-items: center; gap: calc(var(--r) * 10); color: var(--a-text); }
+.atlas-rec-eyebrow i { width: calc(var(--r) * 10); height: calc(var(--r) * 10); border-radius: 50%; background: var(--s-hot); flex: none; }
+.atlas-rec h1 { margin-top: calc(var(--r) * 22); font-size: calc(var(--r) * 42); line-height: 1.14; letter-spacing: -.031em; font-weight: 500; font-optical-sizing: auto; font-variation-settings: normal; overflow-wrap: anywhere; }
+.atlas-root .atlas-rec h1:focus, .atlas-root .atlas-rec h1:focus-visible { outline: none; box-shadow: none; }
+.atlas-rec-meta { margin-top: calc(var(--r) * 12) !important; font-size: max(13px, calc(var(--r) * 17)); color: var(--a-muted); white-space: pre-wrap; }
+.atlas-root .atlas-rec-clock { align-self: flex-start; margin: calc(var(--r) * 24) 0 0 calc(var(--r) * -4); padding: 0; font-size: calc(var(--r) * 64); letter-spacing: calc(var(--r) * -2); line-height: 1.22; font-weight: 500;
+  font-optical-sizing: auto; font-variation-settings: normal; border-radius: 6px; white-space: nowrap; }
+.atlas-root .atlas-rec-clock:hover, .atlas-root .atlas-rec-second:hover, .atlas-root .atlas-rec-to:hover, .atlas-root .atlas-rec-foot a:hover { background: none; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+/* The one status line: the result in its shape and color, then the difference in words. */
+/* One flow of text, so a long reason wraps as a sentence does. */
+.atlas-rec-status { margin-top: calc(var(--r) * 10) !important; display: block; font-size: max(15px, calc(var(--r) * 22)); line-height: 1.3; color: var(--a-text); }
+.atlas-rec-status b { margin-left: calc(var(--r) * 8); }
+.atlas-rec-status b { font-weight: 700; }
+.atlas-rec-status span { color: var(--a-muted); font-weight: 500; }
+.atlas-rec-status .atlas-mark { display: inline-flex; vertical-align: -.08em; }
+.atlas-rec-status.atlas-on-time b, .atlas-rec-status.atlas-on-time .atlas-mark { color: var(--a-teal); }
+.atlas-rec-status.atlas-late b, .atlas-rec-status.atlas-late .atlas-mark { color: var(--s-late); }
+.atlas-rec-status.atlas-early b, .atlas-rec-status.atlas-early .atlas-mark { color: var(--s-early); }
+.atlas-rec-status.atlas-untimed b, .atlas-rec-status.atlas-untimed .atlas-mark { color: var(--a-muted); }
+/* A difference between the record and its bus, seen at first glance: one quiet line each. */
+.atlas-rec-cues { list-style: none; padding: 0; margin-top: calc(var(--r) * 14) !important; display: grid; gap: calc(var(--r) * 6); }
+.atlas-rec-cue { display: flex; align-items: baseline; gap: calc(var(--r) * 9); padding: calc(var(--r) * 7) calc(var(--r) * 11); border-left: 3px solid var(--s-cue-line); background: var(--s-cue);
+  font-size: max(13px, calc(var(--r) * 15)); line-height: 1.35; color: var(--a-text); border-radius: 0 3px 3px 0; }
+.atlas-rec-cue i { flex: none; width: 7px; height: 7px; transform: translateY(-1px) rotate(45deg); border: 1.6px solid var(--a-text); }
+.atlas-rec-cue-off i { border-radius: 50%; transform: translateY(-1px); border-style: dashed; }
+.atlas-rec-cue-unsure { border-left-color: var(--s-hot); }
+.atlas-rec-cue-unsure i { border-radius: 50%; background: var(--s-hot); border-color: var(--s-hot); transform: translateY(-1px); }
+.atlas-root .atlas-rec-to { align-self: flex-start; margin-top: calc(var(--r) * 8) !important; padding: 0; min-height: 44px; font-size: max(13px, calc(var(--r) * 15)); font-weight: 700; color: var(--a-teal); }
+.atlas-root .atlas-rec-to[hidden] { display: none; }
+.atlas-rec-body { display: flex; flex-direction: column; }
+/* The record's two times and their difference, as the Stops frame's columns: a mono name over the value. */
+.atlas-rec-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 calc(var(--r) * 48); margin-top: calc(var(--r) * 34) !important; }
+.atlas-rec-facts dt { color: var(--a-muted); font-weight: 500; }
+.atlas-rec-facts dd { margin: calc(var(--r) * 8) 0 0; font-size: max(15px, calc(var(--r) * 19)); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--a-text); white-space: nowrap; }
+.atlas-rec-body[hidden], .atlas-rec-acts[hidden], .atlas-rec-foot-group[hidden], .atlas-rec-card[hidden], .atlas-rec-cues[hidden] { display: none !important; }
+
+/* --- the time strip: quiet, under a rule --- */
+.atlas-rec-strip { padding-top: calc(var(--r) * 14); border-top: 1px solid var(--a-line); }
+/* The time and the two actions stand together at the foot of the column, as the chapter row of the story does. */
+.atlas-rec-foot-group { margin-top: auto !important; padding-top: calc(var(--r) * 26); display: grid; gap: calc(var(--r) * 26); }
+.atlas-rec-strip-head { display: flex; align-items: center; justify-content: space-between; color: var(--a-muted); }
+.atlas-root .atlas-rec-play { min-height: 36px; padding: 0 calc(var(--r) * 12); border: 1px solid var(--control-border, var(--a-line)); border-radius: 4px; font: inherit; font-size: max(13px, calc(var(--r) * 13)); letter-spacing: .04em; color: var(--a-text); }
+.atlas-rec-scrub { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: calc(var(--r) * 12); margin-top: calc(var(--r) * 6); font: 500 max(13px, calc(var(--r) * 13)) "Atlas Mono", ui-monospace, monospace; color: var(--a-muted); }
+/* The slider's line: what is past in teal, a short tick where the record's own second is. */
+.atlas-root .atlas-rec-range { margin: 0; width: 100%; height: 44px; -webkit-appearance: none; appearance: none; cursor: pointer; border-radius: 3px;
+  background: linear-gradient(var(--a-text), var(--a-text)) var(--ref, 50%) center / 2px 14px no-repeat,
+    linear-gradient(to right, var(--a-teal) 0 var(--p, 0%), var(--a-line) var(--p, 0%) 100%) center / 100% 3px no-repeat; }
+.atlas-rec-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--s-hot); border: 2px solid var(--a-bg); }
+.atlas-rec-range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--s-hot); border: 2px solid var(--a-bg); }
+
+/* --- the evidence and the whole day --- */
+.atlas-rec-acts { margin-bottom: calc(var(--r) * 10) !important; display: flex; align-items: center; gap: calc(var(--r) * 28); }
+.atlas-root .atlas-rec-primary { display: inline-flex; align-items: center; justify-content: space-between; gap: calc(var(--r) * 24); flex: none; min-width: calc(var(--r) * 210); height: calc(var(--r) * 50); min-height: 44px;
+  padding: 0 calc(var(--r) * 17); background: var(--a-teal); color: var(--a-teal-text, #fff); font-size: max(13px, calc(var(--r) * 16)); font-weight: 700; border-radius: calc(var(--r) * 5); text-decoration: none; white-space: nowrap; transition: background .18s; }
+.atlas-root .atlas-rec-primary:hover { background: var(--a-teal-hover); text-decoration: none; }
+.atlas-rec-primary::after { content: "→"; font-size: calc(var(--r) * 21); font-weight: 500; }
+.atlas-root .atlas-rec-second { display: inline-flex; align-items: center; min-height: 44px; padding: 0; font-size: max(13px, calc(var(--r) * 16)); font-weight: 700; color: var(--a-text); text-decoration: none; white-space: nowrap; }
+
+/* --- a record that cannot be shown: one card, in the column's own type --- */
+.atlas-rec-card { margin-top: calc(var(--r) * 18) !important; display: grid; gap: calc(var(--r) * 12); }
+.atlas-rec-card-title { font-size: max(15px, calc(var(--r) * 22)); font-weight: 700; }
+.atlas-rec-card-text { font-size: max(14px, calc(var(--r) * 17)); line-height: 1.45; color: var(--a-text); max-width: 34em; }
+.atlas-rec-card-acts { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--r) * 12) calc(var(--r) * 24); margin-top: calc(var(--r) * 6); }
+/* Over a record that stays on screen (V4): the card is set off by a rule. */
+[data-rec-state="record-card"] .atlas-rec-card { padding: calc(var(--r) * 14) calc(var(--r) * 16); border-left: 3px solid var(--s-hot); background: var(--s-cue); border-radius: 0 4px 4px 0; }
+[data-rec-state="record-card"] .atlas-rec-card .atlas-rec-primary { height: 44px; min-width: 0; }
+
+/* --- the map, and what stands on it --- */
+[data-layout="record"] > .atlas-stage { grid-column: 2; grid-row: 2; background: #254856; }
+body.quarto-dark [data-layout="record"] > .atlas-stage { background: #071920; }
+/* On the map: the way to draw, the zoom, the names and the note. Nothing else of the expanded view. */
+[data-layout="record"] .atlas-stage > :not(.atlas-canvas, .atlas-labels, .atlas-tools, .atlas-rec-over, .atlas-note, .atlas-scale) { display: none; }
+/* The way to draw, and the tray with the zoom and the frame of the record. */
+[data-layout="record"] .atlas-tools > :not(.atlas-kinds, .atlas-tray:has(.atlas-fit)) { display: none; }
+[data-layout="record"] .atlas-tools .atlas-fit { display: inline-flex !important; }
+[data-layout="record"] .atlas-tools { top: calc(var(--r) * 18); right: calc(var(--r) * 18); }
+[data-layout="record"] .atlas-note { bottom: auto; top: calc(var(--r) * 66); z-index: 3; }
+[data-layout="record"] .atlas-scale { bottom: calc(var(--r) * 76); }
+.atlas-rec-over { position: absolute; inset: 0; pointer-events: none; }
+.atlas-rec-over > * { position: absolute; margin: 0; white-space: nowrap; }
+.atlas-rec-chip { left: calc(var(--r) * 19); top: calc(var(--r) * 18); display: flex; align-items: center; height: calc(var(--r) * 37); min-height: 30px; padding: 0 calc(var(--r) * 14) 0 calc(var(--r) * 9); border-radius: 3px; background: var(--s-plate); color: var(--s-plate-text) !important; }
+.atlas-rec-north { display: none; }
+.atlas-rec-legend { left: calc(var(--r) * 21); bottom: calc(var(--r) * 20); display: flex; align-items: center; gap: calc(var(--r) * 9); height: calc(var(--r) * 38); min-height: 34px; padding: 0 calc(var(--r) * 16) 0 calc(var(--r) * 14);
+  border-radius: 4px; background: var(--s-plate); color: var(--s-plate-text); font-size: max(13px, calc(var(--r) * 14)); }
+.atlas-rec-legend b { font-weight: 700; margin-right: calc(var(--r) * 14); }
+.atlas-rec-legend i { flex: none; }
+.atlas-rec-key-route { width: calc(var(--r) * 22); border-top: 3px solid #fa532d; }
+.atlas-rec-key-stop { width: 11px; height: 11px; border-radius: 50%; box-shadow: 0 0 0 2px var(--s-plate), 0 0 0 4px var(--s-plate-text); margin-left: 4px; }
+.atlas-rec-key-bus { width: 10px; height: 10px; border-radius: 50%; background: var(--s-plate-text); margin-left: calc(var(--r) * 14); }
+.atlas-rec-credits { grid-column: 2; grid-row: 3; margin: calc(var(--r) * 10) calc(var(--r) * 44) 0 0; text-align: right; }
+
+/* --- the foot: one sentence and how a stop is timed --- */
+.atlas-rec-foot { grid-column: 1 / -1; grid-row: 4; margin: 0 calc(var(--r) * 44); border-top: 1px solid var(--a-line); display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--a-muted); font-size: max(13px, calc(var(--r) * 15)); }
+.atlas-root .atlas-rec-foot a { color: var(--a-text); font-size: max(14px, calc(var(--r) * 16)); font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; white-space: pre; flex: none; }
+
+/* --- the record evidence: a definition list, and how this page checked it --- */
+.atlas-rec-dl { display: grid; grid-template-columns: minmax(8em, max-content) 1fr; gap: 0; margin: 12px 0 0; border-top: 1px solid var(--a-line); }
+.atlas-rec-dl dt, .atlas-rec-dl dd { margin: 0; padding: 7px 0; border-bottom: 1px solid var(--a-line); font-size: 14px; line-height: 1.4; }
+.atlas-rec-dl dt { padding-right: 18px; color: var(--a-muted); font-weight: 500; }
+.atlas-rec-dl dd { color: var(--a-text); font-weight: 500; overflow-wrap: anywhere; }
+.atlas-rec-dl code, .atlas-rec-check code { font-family: "Atlas Mono", ui-monospace, monospace; font-size: 13px; padding: 1px 5px; border-radius: 3px; background: var(--s-cue, #f1ede1); }
+.atlas-rec-dl dd code { margin-left: 8px; }
+.atlas-rec-other { margin: 14px 0 0; padding: 10px 12px; border-left: 3px solid var(--s-cue-line, #d9cfb4); background: var(--s-cue, #f1ede1); font-size: 14px; line-height: 1.45; }
+.atlas-rec-check { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--a-muted); }
+.atlas-evidence h3 { margin: 18px 0 0; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; font-family: "Atlas Mono", ui-monospace, monospace; color: var(--a-muted); font-weight: 500; }
+
+/* --- 761 to 1065 pixels: the same column; the map takes the rest --- */
+@media (min-width: 761px) and (max-width: 1065px) {
+  .atlas-root[data-layout="record"] { --r: .08333333vw; grid-template-columns: calc(var(--r) * 600) minmax(0, 1fr); justify-content: stretch; }
+  [data-layout="record"] > .atlas-header { justify-content: space-between; }
+  [data-layout="record"] .atlas-brand { width: auto; }
+  [data-layout="record"] .atlas-nav { display: flex; width: calc(var(--r) * 700); margin: 0; justify-content: space-between; }
+  [data-layout="record"] .atlas-nav a:nth-child(n) { position: relative; left: 0; font-size: max(13px, calc(var(--r) * 18)); }
+  [data-layout="record"] .atlas-rec-region { display: none; }
+}
+@media (max-width: 1065px) {
+  [data-layout="record"] .atlas-rec-eyebrow .atlas-rec-desk { display: none; }
+  [data-layout="record"] .atlas-rec-eyebrow .atlas-rec-phone { display: inline; }
+}
+
+/* --- a phone: the stop and time, the map, the slider, one button --- */
+@media (max-width: 760px) {
+  .atlas-root[data-layout="record"] { --r: 1px; display: block; }
+  [data-layout="record"] .atlas-rec-phone { display: inline; }
+  [data-layout="record"] .atlas-rec-desk, [data-layout="record"] .atlas-nav, [data-layout="record"] .atlas-rec-region, [data-layout="record"] .atlas-rec-credits, [data-layout="record"] .atlas-rec-foot { display: none; }
+  [data-layout="record"] > .atlas-header { height: 63px; padding: 0 16px 0 21px; justify-content: space-between; }
+  [data-layout="record"] .atlas-brand { font-size: 19px; letter-spacing: -.012em; width: auto; }
+  [data-layout="record"] .atlas-brand > span { display: inline; overflow: visible; }
+  [data-layout="record"] .atlas-actions { margin-left: 0; gap: 4px; }
+  /* "Street map" is a plain link-like word on a phone, as "Overview" is in the design frame. */
+  .atlas-root[data-layout="record"] .atlas-exit { border: 0 !important; background: none; padding: 0 4px; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--a-teal); gap: 6px; }
+  [data-layout="record"] .atlas-exit svg { width: 16px; height: 16px; }
+  .atlas-rec { margin: 0 20px; padding-top: 18px; }
+  /* The record's two times are in its evidence on a phone: the map keeps the room. */
+  .atlas-rec-facts { display: none !important; }
+  /* A phone zooms the small map with two fingers; the tray would cover a third of it. */
+  [data-layout="record"] .atlas-tools > .atlas-tray { display: none !important; }
+  .atlas-rec-phone-tools[hidden] { display: none !important; }
+  .atlas-rec h1 { margin-top: 14px; font-size: min(27px, 7.6vw); letter-spacing: -.012em; }
+  .atlas-rec-meta { font-size: 14px; margin-top: 6px !important; }
+  .atlas-root .atlas-rec-clock { margin-top: 8px; margin-left: -1px; font-size: 53px; letter-spacing: -.031em; }
+  .atlas-rec-status { font-size: 16px; margin-top: 4px !important; }
+  .atlas-rec-cue { font-size: 14px; }
+  /* The slider and the actions come after the map, in reach of a thumb. */
+  .atlas-rec-strip, .atlas-rec-acts { display: none !important; }
+  [data-layout="record"] > .atlas-stage { height: clamp(240px, calc(100svh - 520px), 480px); margin-top: 14px; }
+  [data-layout="record"] .atlas-tools { top: 10px; right: 10px; }
+  [data-layout="record"] .atlas-note { top: 8px; }
+  .atlas-rec-phone-tools { display: block; padding: 4px 20px 28px; }
+  .atlas-rec-phone-tools .atlas-rec-strip { display: block !important; margin-top: 0 !important; border-top: 0; padding-top: 0; }
+  .atlas-rec-phone-tools .atlas-rec-acts { display: flex !important; flex-direction: column; align-items: stretch; gap: 4px; margin: 10px 0 0 !important; }
+  .atlas-root .atlas-rec-phone-tools .atlas-rec-primary { width: 100%; height: 50px; font-size: 16px; border-radius: 5px; }
+  .atlas-rec-phone-tools .atlas-rec-second { justify-content: center; }
+}
+@media (min-width: 761px) { .atlas-rec-phone-tools { display: none; } }
+@media (prefers-reduced-motion: reduce) { .atlas-root .atlas-rec-primary { transition: none; } }
+@media (forced-colors: active) { .atlas-rec-chip, .atlas-rec-legend, .atlas-rec-primary, .atlas-rec-cue { border: 1px solid CanvasText; } }
+/* On a phone the small map keeps its plates to one: the legend's words are in the status above it. */
+@media (max-width: 760px) { [data-layout="record"] .atlas-rec-legend, [data-layout="record"] .atlas-scale { display: none; } }

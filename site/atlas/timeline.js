@@ -20,7 +20,12 @@ const el = (tag, attrs = {}, text = null) => {
   return node;
 };
 
-const clock = (s, seconds = false) => `${(Math.floor(s / 3600) + 11) % 12 + 1}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}${seconds ? `:${String(Math.floor(s % 60)).padStart(2, "0")}` : ""}`;
+import {clockFace, isPM, wallTicks} from "../pacific.js";
+
+// Labels are the Pacific wall clock of the chart's service date (`date`;
+// pacific.js): on the two days a year that the clocks change, a tick is put
+// where the wall clock reads a whole step, and named by that wall time. The
+// seconds that place a point stay the real seconds of the replay.
 
 // The story's trips as the chart draws them. Pure: tests/site/atlas-story.test.mjs
 // checks it against the story file.
@@ -65,7 +70,8 @@ function axisLabels(model, y, prefer, gap = 13) {
 // Draw the story chart into `host` (an element); returns how time maps to
 // pixels, for the cursor: {left, width, y(t)}. `rail`: the taller chart of
 // the story on the flat map, with a line across for each named stop.
-export function drawStoryChart(host, model, {width, height = 101, narrow = false, prefer = [], rail = false} = {}) {
+export function drawStoryChart(host, model, {width, height = 101, narrow = false, prefer = [], rail = false, date = null} = {}) {
+  const clock = (s, seconds = false) => clockFace(date, s, seconds);
   const left = narrow ? 48 : rail ? 124 : 118, right = width - 14, top = 12, bottom = height - 23;
   const {start, end, length} = model;
   const x = t => left + (right - left) * (t - start) / (end - start);
@@ -77,7 +83,7 @@ export function drawStoryChart(host, model, {width, height = 101, narrow = false
   if (rail) for (const r of named) svg.append(el("line", {x1: left, x2: right, y1: y(r.axis), y2: y(r.axis), class: "atlas-grid"}));
   else for (let i = 0; i < 4; i++) svg.append(el("line", {x1: left, x2: right, y1: top + i * (bottom - top) / 3, y2: top + i * (bottom - top) / 3, class: "atlas-grid"}));
   const step = narrow ? 1200 : rail && right - left < 430 ? 900 : 600;
-  for (let u = Math.ceil(start / step) * step; u < end; u += step) svg.append(el("text", {x: x(u), y: height - 5, "text-anchor": "middle", class: "atlas-tick"}, clock(u)));
+  for (const u of wallTicks(date, start, end, step)) if (u < end) svg.append(el("text", {x: x(u), y: height - 5, "text-anchor": "middle", class: "atlas-tick"}, clock(u)));
   if (narrow) {
     svg.append(el("text", {x: 0, y: 15, class: "atlas-tick"}, "End"), el("text", {x: 0, y: bottom + 2, class: "atlas-tick"}, "Start"));
   } else {
@@ -124,7 +130,8 @@ export function drawStoryChart(host, model, {width, height = 101, narrow = false
 // The story's time as one line, for a phone: a tick for each timed stop, in
 // the shape of its result (circle on time, triangle early, square late),
 // and the first and last time at the ends. The slider lies across it.
-export function drawStoryStrip(host, model, {width, height = 44} = {}) {
+export function drawStoryStrip(host, model, {width, height = 44, date = null} = {}) {
+  const clock = (s, seconds = false) => clockFace(date, s, seconds);
   // The trip's first and last time stand at the two ends of the line itself,
   // as in the reference design's phone frame ("8:35 ---- 9:53").
   const left = 52, right = width - 52, y0 = 22;
@@ -147,7 +154,7 @@ export function drawStoryStrip(host, model, {width, height = 44} = {}) {
 
 // The fleet chart: how many buses were reporting through the day.
 // `series` is [[seconds, buses], ...].
-export function drawFleetChart(host, series, {width, height = 101, narrow = false, min, max} = {}) {
+export function drawFleetChart(host, series, {width, height = 101, narrow = false, min, max, date = null} = {}) {
   const left = 10, right = width - 14;
   const x = t => left + (right - left) * (t - min) / ((max - min) || 1);
   const peak = Math.max(1, ...series.map(r => r[1]));
@@ -155,8 +162,8 @@ export function drawFleetChart(host, series, {width, height = 101, narrow = fals
     "aria-label": `Buses reporting through the day, at most ${peak} at once`});
   for (let i = 0; i < 4; i++) svg.append(el("line", {x1: left, x2: right, y1: 12 + i * 22, y2: 12 + i * 22, class: "atlas-grid"}));
   const step = narrow ? 14400 : 7200;
-  for (let u = Math.ceil(min / step) * step; u < max; u += step) {
-    svg.append(el("text", {x: x(u), y: 96, "text-anchor": "middle", class: "atlas-tick"}, `${clock(u)}${u >= 43200 ? "pm" : "am"}`));
+  for (const u of wallTicks(date, min, max, step)) {
+    if (u < max) svg.append(el("text", {x: x(u), y: 96, "text-anchor": "middle", class: "atlas-tick"}, `${clockFace(date, u)}${isPM(date, u) ? "pm" : "am"}`));
   }
   const pts = series.map(([u, n]) => [x(u), 78 - 63 * n / peak]);
   svg.append(el("polygon", {points: `${left},78 ${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")} ${right},78`, class: "atlas-area"}));

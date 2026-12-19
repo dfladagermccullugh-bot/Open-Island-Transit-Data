@@ -372,10 +372,10 @@ test("A1 (F1): the reader computes no fingerprint and imports only the Pacific c
   const source = fs.readFileSync(`${REPO}/site/atlas/record-reader.js`, "utf8");
   assert.equal("fingerprint" in reader, false);
   assert.doesNotMatch(source, /builder-mark|canonical\(|createHash|subtle/);
-  assert.deepEqual(source.match(/^import .*$/gm), ['import {clockWords, stopsClock} from "./pacific.js";']);
+  assert.deepEqual(source.match(/^import .*$/gm), ['import {clockWords, stopsClock} from "../pacific.js";']);
   const code = source.split("\n").filter(line => !line.trim().startsWith("//")).join("\n");
   assert.deepEqual(code.match(/sha256\(/g), ["sha256(", "sha256("]);
-  assert.doesNotMatch(fs.readFileSync(`${REPO}/site/atlas/pacific.js`, "utf8"), /createHash|subtle|sha256|canonical/);
+  assert.doesNotMatch(fs.readFileSync(`${REPO}/site/pacific.js`, "utf8"), /createHash|subtle|sha256|canonical/);
   assert.deepEqual([FP_VERSION, reader.FP_HEX], ["s1", 8]);
   // The Stops page's address carries the row's own mark, and the reader compares it.
   assert.equal(parseRecordLink(stopsLink(BASE, rep.stop, repRow)).record.fp, `s1.${repRow[8]}`);

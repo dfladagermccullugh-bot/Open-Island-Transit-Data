@@ -245,7 +245,34 @@ export async function createRelief(canvas, geo, {dark = false, phone = false, si
       line(featured, 7.2, look.casing);
       line(featured, 4, look.route);
     }
-    drawn = {buses: 0, stops: 0, reports: 0, marks: 0};
+    drawn = {buses: 0, stops: 0, reports: 0, marks: 0, record: 0};
+
+    // A stop record's stop (record-view.js, F2): a ring around the place of
+    // the stop on that day, with the record's result in its shape when it has
+    // a time, a plain ring when it has none.
+    if (state.mark) {
+      const m = state.mark, [sx, sy, on] = screen(m.x, m.z);
+      if (on) {
+        // The ring is wider than any bus mark, so the record's bus can stand
+        // on its stop and both stay legible; the result sits on the ring.
+        ctx.beginPath();
+        ctx.arc(sx, sy, 19, 0, Math.PI * 2);
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = look.casing;
+        ctx.stroke();
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = look.ink;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = look.ink;
+        ctx.fill();
+        const bx = sx + 13.4, by = sy - 13.4;
+        if (KEY[m.result] && m.timed) shape(KEY[m.result], bx, by, 6.4, look[m.result === "on_time" ? "ok" : m.result], look.casing);
+        else shape("untimed", bx, by, 5.4, look.ink, look.casing);
+        drawn.record = 1;
+      }
+    }
 
     // The story bus's own GPS reports: where it said it was. Those still to
     // come are pale.
@@ -356,6 +383,25 @@ export async function createRelief(canvas, geo, {dark = false, phone = false, si
         ctx.fillStyle = look.route;
         ctx.fill();
         ctx.lineWidth = 3;
+        ctx.strokeStyle = look.casing;
+        ctx.stroke();
+      } else if (b.plain) {
+        // A stop record's bus (F2): plain ink in a ring, no status color. A dashed ring: it stands at an old report.
+        ctx.beginPath();
+        ctx.arc(sx, sy, 12, 0, Math.PI * 2);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = look.casing;
+        ctx.stroke();
+        ctx.lineWidth = 1.8;
+        if (b.held) ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = look.ink;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(sx, sy, 6.2, 0, Math.PI * 2);
+        ctx.fillStyle = look.ink;
+        ctx.fill();
+        ctx.lineWidth = 2;
         ctx.strokeStyle = look.casing;
         ctx.stroke();
       } else if (b.faint) {

@@ -30,7 +30,7 @@
 // The rules of each revision follow. "Scratch only" in them means where the
 // revision was first written, before F1 moved it here.
 //
-import {clockWords, stopsClock} from "./pacific.js";
+import {clockWords, stopsClock} from "../pacific.js";
 
 // Revision 5 (after the independent review, handoff section 17; scratch only):
 //   G1  One owner of the memory at a time: the newest record navigation on a

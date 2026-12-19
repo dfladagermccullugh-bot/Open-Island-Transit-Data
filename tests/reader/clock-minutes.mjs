@@ -3,7 +3,7 @@
 // ordinary day, the next midnight and the second before the day, against an
 // independent count of the Pacific wall clock. Prints "ok <zone>".
 import assert from "node:assert/strict";
-import {clockWords, localHMS, stopsClock} from "../../site/atlas/pacific.js";
+import {clockWords, localHMS, stopsClock} from "../../site/pacific.js";
 
 const two = n => String(n).padStart(2, "0");
 for (const [day, minutes, change] of [["2026-11-01", 1500, -60], ["2027-03-14", 1380, 60], ["2026-12-10", 1440, 0]]) {

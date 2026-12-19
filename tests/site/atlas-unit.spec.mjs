@@ -257,7 +257,8 @@ test.describe("one whole second", () => {
   });
 
   test("the clock's words name the second that has come", () => {
-    expect([34784, 34784.96, 34785, 33769, 28800, 43200, 46800].map(clockExact)).toEqual(["9:39:44 AM", "9:39:44 AM", "9:39:45 AM", "9:22:49 AM", "8:00 AM", "12:00 PM", "1:00 PM"]);
+    // (F2: the words are the Pacific wall clock of a date. On an ordinary day, as before.)
+    expect([34784, 34784.96, 34785, 33769, 28800, 43200, 46800].map(s => clockExact("2026-12-14", s))).toEqual(["9:39:44 AM", "9:39:44 AM", "9:39:45 AM", "9:22:49 AM", "8:00 AM", "12:00 PM", "1:00 PM"]);
   });
 });
 
@@ -307,7 +308,8 @@ test.describe("the line under the 3D button, after the view has gone", () => {
     expect(r.after).toBe("You can open the 3D view again.");
     expect(text(r)).not.toMatch(/same/);
     // A day older than the days kept says so.
-    expect(report({opened: true, day: "2026-11-01", t: 33769, days, shown}).fixed).toBe("You were viewing November 1, 2026 at 9:22:49 AM. The 2D replay keeps the last 2 days and no longer has that day.");
+    // (F2: November 1, 2026 is the day the clocks go back, so 33,769 seconds after midnight is 8:22:49 AM. Before F2 this read 9:22:49.)
+    expect(report({opened: true, day: "2026-11-01", t: 33769, days, shown}).fixed).toBe("You were viewing November 1, 2026 at 8:22:49 AM. The 2D replay keeps the last 2 days and no longer has that day.");
     expect(without(["2026-12-16"], "2026-12-14")).toBe("The 2D replay keeps only the newest day and no longer has that day.");
   });
 

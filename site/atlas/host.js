@@ -15,8 +15,16 @@
 // that second. A day or a time the reader then picks by hand comes first.
 
 import {json, h, longDate} from "../lib.js";
+import {clockExact as pacificExact} from "../pacific.js";
 
 const PARAMS = ["view", "story", "t", "bus", "cam", "evidence", "etrip", "gps"];
+// A stop record's keys (F2): taken out with the view's own when the page's
+// switch for records is on, in any letters. Off, the address keeps them, as before.
+const RECORD = ["rec", "stop", "fp", "rv"];
+const dropParams = url => {
+  for (const k of PARAMS) url.searchParams.delete(k);
+  if (window.OITD_ATLAS_LINKS === true) for (const k of [...url.searchParams.keys()]) if (RECORD.includes(k.toLowerCase())) url.searchParams.delete(k);
+};
 const WHAT = {
   "no-webgl": "This browser cannot draw the 3D view (it needs WebGL 2).",
   lost: "The 3D view stopped working.",
@@ -28,11 +36,11 @@ export function isoDay(text) {
   const d = new Date(`${text}T12:00:00Z`);
   return /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(+d) && d.toISOString().slice(0, 10) === text ? text : null;
 }
-// "9:39 AM", "9:39:45 AM": to the second when the time is not on a whole minute.
-export function clockExact(s) {
-  const hh = Math.floor(s / 3600) % 24, mm = Math.floor(s / 60) % 60, ss = Math.floor(s % 60);
-  return `${(hh + 11) % 12 + 1}:${String(mm).padStart(2, "0")}${ss ? `:${String(ss).padStart(2, "0")}` : ""} ${hh < 12 ? "AM" : "PM"}`;
-}
+// "9:39 AM", "9:39:45 AM": to the second when the time is not on a whole
+// minute, on the Pacific clock of `date` (pacific.js; F2). Each moment of a
+// message has its own date, so a message that names two days reads each time
+// on its own day.
+export const clockExact = (date, s) => pacificExact(date, s);
 // Why a replay does not have a day: it is older than the days kept, or it never was one.
 export function without(days, d) {
   return days.length && d < days[0]
@@ -49,7 +57,7 @@ export function without(days, d) {
 //   flat   the flat map is switched on: a view that failed to load is then
 //          not called "the 3D view", because it may have been the flat map
 export function report({failure = null, opened = false, day = null, t = null, restored = false, days = [], shown = null, flat = false} = {}) {
-  const moment = (d, s) => `${longDate(d)}${s != null ? ` at ${clockExact(s)}` : ""}`;
+  const moment = (d, s) => `${longDate(d)}${s != null ? ` at ${clockExact(d, s)}` : ""}`;
   const here = shown?.day ? `The replay now shows ${moment(shown.day, shown.t)}.` : "The 2D replay has no day to show.";
   const fixed = failure ? [flat && failure === "failed" ? "The map view could not be loaded. Check your connection, then try again." : WHAT[failure]] : [];
   let now = null;
@@ -157,7 +165,7 @@ export function makeHost({button, help, usual, mapData, days, noService, handoff
         if (session !== s) return;
         if (s.pushed) return history.back();
         const url = new URL(location.href);
-        for (const k of PARAMS) url.searchParams.delete(k);
+        dropParams(url);
         history.replaceState(null, "", url);
         giveUp(s);
         button.focus({preventScroll: true});
@@ -186,6 +194,9 @@ export function makeHost({button, help, usual, mapData, days, noService, handoff
   async function askedMoment() {
     const q = new URL(location.href).searchParams, n = q.get("t");
     const t = n != null && n !== "" && Number.isFinite(+n) && +n >= 0 ? Math.floor(+n) : null;
+    // A stop record names its day first in its `rec` (date~trip~stop position).
+    const rec = window.OITD_ATLAS_LINKS === true ? isoDay((q.get("rec") ?? "").split("~")[0]) : null;
+    if (rec) return {day: rec, t};
     if (!q.has("story")) return {day: hashDay() ?? picked(), t};
     const index = await json("atlas/stories/index.json");
     return {day: index?.stories?.find(x => x.id === q.get("story"))?.service_date ?? null, t};
@@ -216,7 +227,7 @@ export function makeHost({button, help, usual, mapData, days, noService, handoff
       if (leave !== leaves || session) return;
       const held = asked.day != null && days.includes(asked.day);
       const url = new URL(location.href);
-      for (const k of PARAMS) url.searchParams.delete(k);
+      dropParams(url);
       if (!held && asked.day != null) url.hash = picked() ? `#${picked()}` : "";
       history.replaceState(null, "", url);
       button.disabled = false;

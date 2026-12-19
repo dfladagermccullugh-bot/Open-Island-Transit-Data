@@ -38,9 +38,11 @@
 // story's own bus moves along its route shape between its reports; it never
 // runs past the next report, and stands still across a gap.
 //
-// The address holds the view: ?story=<id> or ?view=3d, t (seconds after
-// midnight, Pacific), bus, cam and evidence. The part after # stays the
-// replay day, as before.
+// The address holds the view: ?story=<id> or ?view=3d, t (real seconds since
+// Pacific midnight of the day: a label is the wall clock of that day, see
+// pacific.js), bus, cam and evidence; or, with the page's switch
+// window.OITD_ATLAS_LINKS on, a stop record (?rec=, record-view.js), which
+// comes before a story or a bus. The part after # stays the replay day.
 //
 // One whole second. Play moves the clock in fractions of a second, so that
 // the buses move smoothly. Everything that is read off the clock (a stop's
@@ -73,22 +75,29 @@ import {RESULT_WORDS, h, json, longDate, plotLabel, routeSlug, routeTitle, short
 import {fill, icon, makeLabels} from "./labels.js";
 import {makeProjection, simplify} from "./project.js";
 import {drawFleetChart, drawStoryChart, drawStoryStrip, storyModel} from "./timeline.js";
+import {clockFace, elapsedAt, isPM, zoneMark} from "../pacific.js";
 
 const VENDOR = new URL("../vendor/", import.meta.url);
 const THREE = new URL("three-0.187.0/three.js", VENDOR).href;
 const GEO = new URL("atlas-geo-1/", VENDOR).href;
 const RELIEF = new URL("atlas-relief-1/", VENDOR).href;
 const STORIES = new URL("stories/", import.meta.url).href;
-const CSS = new URL("atlas.css", import.meta.url).href, SUMMARY_CSS = new URL("summary.css", import.meta.url).href;
+const CSS = new URL("atlas.css", import.meta.url).href, SUMMARY_CSS = new URL("summary.css", import.meta.url).href, RECORD_CSS = new URL("record.css", import.meta.url).href;
 export const DEFAULT_STORY = "2026-12-14-1155179";
 
 const clamp = (a, lo, hi) => Math.max(lo, Math.min(a, hi));
 const mix = (a, b, t) => a + (b - a) * t;
 const bearing = (a, b) => Math.atan2(a[1] - b[1], b[0] - a[0]);
 const pad = n => String(Math.floor(n)).padStart(2, "0");
-const time = (t, sec = false) => `${(Math.floor(t / 3600) + 11) % 12 + 1}:${pad(t / 60 % 60)}${sec ? `:${pad(t % 60)}` : ""}`;
-const period = t => (t % 86400 >= 43200 ? "PM" : "AM");
-const fmt = (t, sec = false) => `${time(t, sec)} ${period(t)}`;
+// Clock labels are the Pacific wall clock of a service date (pacific.js, F2):
+// "9:22", "9:22:49", "AM". The seconds of the view are real seconds from
+// Pacific midnight, so on the two days a year that the clocks change, a label
+// is not the elapsed seconds read as hours. `date` null: no day is known, and
+// the seconds are read as hours, as before F2. A precise label (with its
+// seconds) in the hour that happens twice adds its zone: "1:30:00 AM PDT".
+const timeOn = (date, t, sec = false) => clockFace(date, t, sec);
+const periodOn = (date, t) => (isPM(date, t) ? "PM" : "AM");
+const fmtOn = (date, t, sec = false) => `${timeOn(date, t, sec)} ${periodOn(date, t)}${sec ? zoneMark(date, t) : ""}`;
 // "7 min 45 sec", "50 seconds".
 const duration = s => (Math.abs(s) < 60 ? `${Math.abs(Math.round(s))} seconds` : `${Math.floor(Math.abs(s) / 60)} min ${Math.round(Math.abs(s)) % 60} sec`);
 const signedMinutes = s => `${s >= 0 ? "+" : "−"}${(Math.abs(s) / 60).toFixed(1)}`;
@@ -195,6 +204,20 @@ let summaryTries = 0;
 function loadSummary() {
   return Promise.all([import(summaryTries ? `./summary.js?retry=${summaryTries}` : "./summary.js"), loadSheet(SUMMARY_CSS)]).then(v => v[0], e => { summaryTries += 1; throw e; });
 }
+// A stop record (F2, behind window.OITD_ATLAS_LINKS): the reader, its
+// requests, the navigation owner, the record's own column and its styles,
+// loaded with a record only. The reader is one module for the view and the
+// navigator (no retry address for it: a second copy would keep a second memory).
+let recordTries = 0;
+function loadRecordCode() {
+  const q = recordTries ? `?retry=${recordTries}` : "";
+  return Promise.all([import(`./record-view.js${q}`), import(`./record-nav.js${q}`), import("./record-io.js"), import("./record-reader.js"), loadSheet(RECORD_CSS)])
+    .then(([view, nav, io, reader]) => ({view, nav, io, reader}), e => { recordTries += 1; throw e; });
+}
+// The four keys of a stop record's address (record-reader.js), in any letters:
+// an address with one of them asks for a record, also when it is damaged.
+const RECORD_KEYS = ["rec", "stop", "fp", "rv"];
+const linksOn = () => window.OITD_ATLAS_LINKS === true;
 // The drawing library. A browser may remember a module that failed to load
 // under its address, so a retry asks under a new one.
 let threeTries = 0;
@@ -215,8 +238,15 @@ const hashDay = () => {
 //         view), "summary" (a story's opening screen), or null
 //   view  true when it asks for the view without a story (the fleet)
 //   gps   true when it asks for the GPS reports of the story's bus
+//   rec   true when the address asks for a stop record (F2, with the page's
+//         switch window.OITD_ATLAS_LINKS on): a record beats a story and a
+//         bus, which are then not read; `kind` is its way to draw when it names one
 export function readAddress(url = location.href) {
   const q = new URL(url).searchParams;
+  if (linksOn() && [...q.keys()].some(k => RECORD_KEYS.includes(k.toLowerCase()))) {
+    const view = q.get("view"), t = q.get("t") != null && /^\d+(\.\d+)?$/.test(q.get("t")) ? wholeSecond(+q.get("t")) : null;
+    return {story: null, view: false, kind: ["3d", "flat"].includes(view) ? view : null, t, bus: "", cam: null, evidence: null, etrip: null, gps: false, rec: true};
+  }
   const num = k => (q.get(k) != null && q.get(k) !== "" && Number.isFinite(+q.get(k)) ? +q.get(k) : null);
   const id = q.get("story"), story = id && /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(id) ? id : null, t = num("t");
   // Only a story has a summary: "view=summary" with no story names nothing.
@@ -231,7 +261,7 @@ export function readAddress(url = location.href) {
 }
 // True when the address asks for the Atlas. `flat` says whether the flat
 // map is switched on: without it, view=flat asks for nothing.
-export const wantsAtlas = (url = location.href, flat = true) => { const a = readAddress(url); return a.kind === "3d" || (flat && a.kind === "flat") || a.story != null; };
+export const wantsAtlas = (url = location.href, flat = true) => { const a = readAddress(url); return a.kind === "3d" || (flat && a.kind === "flat") || a.story != null || a.rec === true; };
 
 // The story's bus along its route shape. `reports` are [{t, x, z}] made under
 // the story's trip; `path` the shape in scene coordinates. Each report is
@@ -338,6 +368,8 @@ export async function openAtlas(ctx) {
     closed = true;
     swap?.ctl.abort();
     swap = null;
+    // A stop record still being read is given up (V3).
+    recNav?.leave();
     cancelAnimationFrame(raf);
     for (const undo of cleanups) undo();
     world?.dispose();
@@ -363,6 +395,8 @@ export async function openAtlas(ctx) {
     if (!fromHistory) {
       const url = new URL(location.href);
       for (const k of ["view", "story", "t", "bus", "cam", "evidence", "etrip", "gps"]) url.searchParams.delete(k);
+      // The parts of a stop record's address go too, in any letters (F2, with the switch on).
+      if (linksOn()) for (const k of [...url.searchParams.keys()]) if (RECORD_KEYS.includes(k.toLowerCase())) url.searchParams.delete(k);
       // The address names the day the page shows: the view's day when the
       // replay holds it (the page takes it over, ctx.handBack), else the
       // page's own, not a day it does not have.
@@ -511,6 +545,11 @@ export async function openAtlas(ctx) {
   // --- what is shown -------------------------------------------------------------
 
   const want = readAddress();
+  // The service date that every clock label of the view is read on: the story's, the fleet's or the record's day.
+  const today = () => S.day ?? S.wantedDay ?? null;
+  const time = (t, sec = false) => timeOn(today(), t, sec);
+  const period = t => periodOn(today(), t);
+  const fmt = (t, sec = false) => fmtOn(today(), t, sec);
   const S = {
     mode: want.story ? "story" : "fleet", storyId: want.story, story: null, day: null, t: want.t ?? 0,
     playing: false, focus: want.bus, list: false, evidence: null,
@@ -530,6 +569,11 @@ export async function openAtlas(ctx) {
   let placed = "";
   // The story's opening screen, once its code is there (summary.js).
   let front = null;
+  // A stop record (F2): its code once loaded (loadRecordCode), the navigation
+  // owner (record-nav.js), the record's column (record-view.js), and whether
+  // a read is on its way. S.record is the record on screen:
+  // {id, href, key, result, version}, as the navigation owner gave it.
+  let recCode = null, recNav = null, recView = null, recBusy = false;
   // The fleet day, once loaded.
   let fleet = {day: null, trips: [], buses: [], bounds: [0, 0], failed: false};
   // S.wantedDay is the day the fleet was asked for, also when the replay
@@ -618,16 +662,17 @@ export async function openAtlas(ctx) {
   // One replay day, decoded and placed in the scene: {day, trips, buses,
   // bounds, failed}. `failed` says the file could not be read.
   const dayFiles = new Map();
+  function placeDay(day, raw) {
+    const d = decodeDay(raw);
+    if (!raw || !d.buses.length) return {...EMPTY, day, failed: !raw};
+    for (const b of d.buses) b.xz = b.lat.map((lat, i) => projection.project(b.lon[i], lat));
+    return {day, ...d, bounds: [Math.min(...d.buses.map(b => b.t[0])), Math.max(...d.buses.map(b => b.t.at(-1)))], failed: false};
+  }
   function fetchFleet(day) {
     let p = dayFiles.get(day);
     if (!p) {
       // One read of the day's file for this view and the 2D page (replay-clock.js).
-      p = track(dayFile(day, () => json(`data/views/replay/${day}.json`)).then(raw => {
-        const d = decodeDay(raw);
-        if (!raw || !d.buses.length) return {...EMPTY, day, failed: !raw};
-        for (const b of d.buses) b.xz = b.lat.map((lat, i) => projection.project(b.lon[i], lat));
-        return {day, ...d, bounds: [Math.min(...d.buses.map(b => b.t[0])), Math.max(...d.buses.map(b => b.t.at(-1)))], failed: false};
-      }));
+      p = track(dayFile(day, () => json(`data/views/replay/${day}.json`)).then(raw => placeDay(day, raw)));
       dayFiles.set(day, p);
       p.then(v => { if (v.failed) dayFiles.delete(day); });
       // The last three days stay in memory, and the day on screen with them.
@@ -668,12 +713,20 @@ export async function openAtlas(ctx) {
       const me = hero?.at(S.t);
       return me ? [{id: S.story.bus, p: me.p, ang: me.ang, r: S.story.route.short_name ?? "", held: me.held, hero: true, state: STATES[STATE_OF[journey[current()]?.result] ?? 3]}, ...others] : others;
     }
+    // A stop record: every bus of its day, faint; the record's bus in plain ink, with no status of its own: its color
+    // would be the result of whatever trip it was reporting, which may not be the record's (handoff section 12).
+    if (S.mode === "record") return fleet.day ? busesAt(fleet, S.t).map(b => (b.id === S.focus ? {...b, plain: true} : {...b, faint: true})) : [];
     return fleet.day ? busesAt(fleet, S.t) : [];
   }
 
   // --- time ------------------------------------------------------------------------
 
-  const bounds = () => (S.mode === "story" ? [model?.start ?? 0, model?.end ?? 0] : fleet.bounds);
+  // A stop record: half an hour either side of its own second (its time, or
+  // its scheduled time when it has none), so that the slider reads to the second.
+  const recordRef = () => (S.record ? S.record.result.selected.timed_s ?? S.record.result.selected.scheduled_s : null);
+  const RECORD_SPAN = 1800;
+  const bounds = () => (S.mode === "story" ? [model?.start ?? 0, model?.end ?? 0]
+    : S.mode === "record" ? (S.record ? [Math.max(0, recordRef() - RECORD_SPAN), recordRef() + RECORD_SPAN] : [0, 0]) : fleet.bounds);
   // The clock's whole second: what every result, label and address is read at.
   const sec = () => wholeSecond(S.t);
   const current = () => Math.max(0, journey.findLastIndex(q => q.t <= sec()));
@@ -711,6 +764,8 @@ export async function openAtlas(ctx) {
   // before a stop, "next" is that stop.
   function stopStep(n) {
     if (S.mode === "fleet") return jump(S.t + n * 300, {frame: false});
+    // A stop record: a minute at a time.
+    if (S.mode === "record") return jump(S.t + n * 60, {frame: false});
     const q = n > 0 ? journey.find(r => r.t > sec()) : journey.findLast(r => r.t < sec());
     jump(q?.t ?? (n > 0 ? model.end : model.start));
   }
@@ -738,7 +793,7 @@ export async function openAtlas(ctx) {
     C.ride.setAttribute("aria-disabled", S.flat ? "true" : "false");
     C.ride.classList.toggle("atlas-off", S.flat);
     label(T.towers, S.flat ? "Show delay marks at stops" : "Show delay columns at stops");
-    label(T.fit, !S.flat ? "Frame the whole route" : placed === "rail-phone" ? "Show the whole route" : "Show the whole map");
+    label(T.fit, S.mode === "record" ? "Frame the record" : !S.flat ? "Frame the whole route" : placed === "rail-phone" ? "Show the whole route" : "Show the whole map");
   }
   function kindUI() {
     const able = canDraw();
@@ -757,6 +812,7 @@ export async function openAtlas(ctx) {
   // the whole map is framed in what is left.
   const flatInset = () => (placed === "float" && !mobile() ? [0, 0, 0, panel.offsetWidth + 40] : [0, 0, 0, 0]);
   function overview() {
+    if (S.mode === "record") return frameRecord();
     S.ride = false;
     if (S.towers && !S.flat) elevation(false, false);
     S.tracking = false;
@@ -1164,9 +1220,10 @@ export async function openAtlas(ctx) {
   // changes, never while one of them is in use.
   function place() {
     const rail = flatOn && S.flat && S.mode === "story" && S.story != null;
-    const want = !rail ? "float" : S.summary ? "summary" : !mobile() ? "rail-desk" : PHONE_STORY ? "rail-phone" : "float";
+    const want = S.mode === "record" ? "record" : !rail ? "float" : S.summary ? "summary" : !mobile() ? "rail-desk" : PHONE_STORY ? "rail-phone" : "float";
     if (want === placed) return false;
     if (placed === "summary") front.unmount();
+    if (placed === "record") recView.unmount();
     placed = want;
     root.dataset.layout = want;
     root.dataset.tools = sideTools() ? "side" : "row";
@@ -1184,6 +1241,10 @@ export async function openAtlas(ctx) {
       stage.insertBefore(panel, note);
       root.insertBefore(dock, about);
       for (const n of [bar, storyBox, foot]) n.remove();
+    } else if (want === "record") {
+      // A stop record has its own column and foot (record-view.js), in either way to draw.
+      for (const n of [panel, dock, bar, storyBox, foot]) n.remove();
+      recView.mount();
     } else if (want === "summary") {
       // The opening screen has its own column, strip and foot (summary.js); the
       // expanded view's parts wait, off the page, for the reader to ask.
@@ -1214,7 +1275,7 @@ export async function openAtlas(ctx) {
     if (want !== "rail-phone" && legend.parentNode !== stage) stage.insertBefore(legend, scaleBar);
     if (want !== "rail-phone" && modes.parentNode !== stage) stage.insertBefore(modes, note);
     panel.setAttribute("aria-label", want === "float" ? "This moment" : "This trip");
-    stage.setAttribute("aria-label", want === "summary" ? "Map of the trip" : "Map");
+    stage.setAttribute("aria-label", want === "summary" ? "Map of the trip" : want === "record" ? "Map of the stop record" : "Map");
     closeChooser();
     return true;
   }
@@ -1394,17 +1455,17 @@ export async function openAtlas(ctx) {
       // On a phone the story's time is one slider, with a tick for each timed stop.
       chartTitle.textContent = "Time / a tick for each timed stop";
       key.replaceChildren();
-      map = drawStoryStrip(graph, model, {width});
+      map = drawStoryStrip(graph, model, {width, date: today()});
     } else if (S.mode === "story" && model) {
       const rail = placed === "rail-desk";
       chartTitle.textContent = rail ? "Stop / time" : narrow ? "Stop times / orange is estimated" : "Time along the route";
       key.replaceChildren(h("span", {}, h("i", {class: "atlas-key-planned"}), "Scheduled"), h("span", {}, h("i", {}), "Estimated"), h("span", {}, h("i", {class: "atlas-key-nearby"}), "Nearby trips"));
-      map = drawStoryChart(graph, model, {width, narrow, prefer: S.story.shortcuts.map(s => s.stop_id), ...(rail ? {rail: true, height: Math.max(96, graph.clientHeight || 0)} : {})});
+      map = drawStoryChart(graph, model, {width, narrow, date: today(), prefer: S.story.shortcuts.map(s => s.stop_id), ...(rail ? {rail: true, height: Math.max(96, graph.clientHeight || 0)} : {})});
     } else if (S.mode === "fleet" && fleet.buses.length) {
       chartTitle.textContent = "Reporting buses / full day";
       const [lo, hi] = fleet.bounds;
       fleetSeries ??= Array.from({length: Math.floor((hi - lo) / 120) + 1}, (_, i) => [lo + i * 120, fleet.buses.reduce((n, b) => n + (sampleBus(b, lo + i * 120) ? 1 : 0), 0)]);
-      map = drawFleetChart(graph, fleetSeries, {width, narrow, min: lo, max: hi});
+      map = drawFleetChart(graph, fleetSeries, {width, narrow, min: lo, max: hi, date: today()});
       key.textContent = `Two-minute samples · peak ${map.peak}`;
     } else {
       chartTitle.textContent = "No day to replay";
@@ -1430,7 +1491,9 @@ export async function openAtlas(ctx) {
     const hm = shown ? time(S.t) : "–", ss = shown ? `:${pad(S.t % 60)}` : "";
     if (clockMain.data !== hm) clockMain.data = hm;
     if (clockSec.textContent !== ss) clockSec.textContent = ss;
-    ampm.textContent = shown ? period(S.t) : "";
+    // In the hour that happens twice, the zone tells the two apart ("AM PDT", "AM PST").
+    const half = shown ? `${period(S.t)}${zoneMark(today(), S.t)}` : "";
+    if (ampm.textContent !== half) ampm.textContent = half;
     if (!map || !shown) return;
     range.value = sec();
     const where = S.mode === "story" ? `, after ${journey[current()].name}` : "";
@@ -1466,6 +1529,17 @@ export async function openAtlas(ctx) {
       return [[0, -17], [0, 47], [-(w / 2 + 20), 15], [w / 2 + 20, 15], ...(placed !== "rail-phone" ? [[0, -52], [0, 82]] : sideTools() ? [] : [[0, -52]]), [-(w / 2 + 44), 15], [w / 2 + 44, 15]]
         .some(([dx, dy]) => place(id, [text], [x + dx, y + dy, on], cls, {click, width: w, label}));
     };
+    // A stop record: its stop named first, then its bus. No other bus is named: the record is the subject.
+    if (S.mode === "record") {
+      const r = S.record?.result, xz = recordXZ();
+      if (!r) return;
+      const sel = r.selected, ref = recordRef();
+      if (xz) around("rec-stop", sel.stop_name, xz, "atlas-tag atlas-here", () => jump(ref), `${sel.stop_name}, stop ${sel.seq} of trip ${sel.trip}. Go to the time of this record.`);
+      // The bus by its number only: a route beside it would be the route of whatever trip it was reporting.
+      if (b?.top) place("selected", [recCode.view.busName(b.id)], b.top, "atlas-tag atlas-pin", {click: () => jump(ref), width: 106 + String(b.id).length * 2, dy: S.flat ? -8 : -18,
+        label: `Bus ${b.id}, the bus of this record${r.reporting ? `, here reporting ${r.reporting.trip_id ? `trip ${r.reporting.trip_id}` : "no trip"}` : ""}. Go to the time of this record.`});
+      return;
+    }
     const grouped = q => groups.some(g => g.items.some(o => o.q === q));
     const shortOf = q => S.story.shortcuts.find(s => s.stop_id === q.stop_id)?.label;
     // The stop the clock is at is named first, so that it has the room: by its own name, or, where
@@ -1517,6 +1591,19 @@ export async function openAtlas(ctx) {
   // The view's address. `as`: the same moment in another way to draw (what
   // "Full replay", "3D model" and "Open full replay" link to).
   function address(as = null) {
+    // A stop record keeps its link as it came (its record and its binding, in
+    // its own order); only its second and its way to draw are written. With
+    // no record on screen (a card, or a read on its way) the address stays as it is.
+    if (S.mode === "record") {
+      const url = new URL(location.href);
+      if (!S.record) return url;
+      url.searchParams.set("t", sec());
+      const kind = as ?? (S.flat ? "flat" : "3d");
+      if (kind === "3d") url.searchParams.set("view", "3d");
+      else if (url.searchParams.get("view") !== "flat") url.searchParams.delete("view");
+      // Written again, the query keeps "~" as the Stops page writes it (record-reader.js, recordAddress).
+      return new URL(url.href.replace(/%7E/gi, "~"));
+    }
     const url = new URL(location.href);
     for (const k of ["view", "story", "t", "bus", "cam", "evidence", "etrip", "gps"]) url.searchParams.delete(k);
     // A plain story address is the story's opening screen. The expanded view
@@ -1707,7 +1794,8 @@ export async function openAtlas(ctx) {
   // where Back ends: the story at the same moment. An evidence view opened by
   // its address alone has no such step, and its address is rewritten in place.
   function closeEvidence({fromHistory = false} = {}) {
-    if (!S.evidence) return;
+    // The record evidence (F2) is not a step of the history: it only closes.
+    if (!S.evidence) { if (S.mode === "record" && evidence.open) evidence.close(); return; }
     const pushed = S.evidence.pushed;
     S.evidence = null;
     if (evidence.open) evidence.close();
@@ -1763,6 +1851,9 @@ export async function openAtlas(ctx) {
     if (!flatOn) return "3d";
     const opening = summaryOn ? "summary" : "flat";
     if (a.kind === "summary") return opening;
+    // A stop record: the flat map, unless the address names a way to draw. A
+    // reader's wish to start stories in 3D is a story's, not a record's.
+    if (a.rec) return a.kind ?? "flat";
     return a.kind ?? (a.story && pref() !== "3d" ? opening : "3d");
   };
   let reliefMeta = null;
@@ -1980,7 +2071,7 @@ export async function openAtlas(ctx) {
   const hrefFor = kind => address(kind).href;
   // What the opening screen may read and ask of the view (summary.js).
   const summaryApi = {
-    root, stage, header, time, fmt,
+    root, stage, header, time, fmt, half: t => period(t).toLowerCase(),
     story: () => S.story, journey: () => journey, model: () => model, second: () => sec(), current: () => current(),
     jump: (t, opts) => jump(t, opts), save: () => saveAddress(),
     evidence: () => openEvidence(journey[current()].stop_sequence, {push: true}),
@@ -2039,6 +2130,7 @@ export async function openAtlas(ctx) {
     }
     loads.shown += 1;
     S.mode = "fleet";
+    leaveRecord();
     S.wantedDay = day;
     S.focus = focus ?? "";
     S.tracking = S.ride = S.towers = false;
@@ -2051,8 +2143,10 @@ export async function openAtlas(ctx) {
       // The 2D page under the view follows the fleet's day. The view owns the
       // address while it is open: the page changes its day without a write.
       if (ctx.day() !== day) ctx.setDay(day, {quiet: true});
-      const [lo, hi] = next.bounds;
-      S.t = clamp(t ?? (lo <= 28800 && 28800 <= hi ? 28800 : lo), lo, hi);
+      // With no time asked for: 8 AM Pacific, when most buses are out (on the day the clocks
+      // change, not 28,800 elapsed seconds), else the day's first second.
+      const [lo, hi] = next.bounds, eight = elapsedAt(day, 8 * 3600);
+      S.t = clamp(t ?? (eight != null && lo <= eight && eight <= hi ? eight : lo), lo, hi);
     } else {
       // No clock to run and no bus to follow: keep what was asked, for the address.
       S.day = available ? day : null;
@@ -2096,6 +2190,7 @@ export async function openAtlas(ctx) {
     loads.shown += 1;
     if (!read && fromFleet) S.under = ctx.day() ? `#${ctx.day()}` : "";
     S.mode = "story";
+    leaveRecord();
     S.storyId = id;
     S.day = S.story.service_date;
     S.wantedDay = null;
@@ -2136,6 +2231,13 @@ export async function openAtlas(ctx) {
       world.setStops(S.flat ? placed.map(q => ({x: stopXZ[q.stop_id][0], z: stopXZ[q.stop_id][1], t: q.t, result: q.result})) : placed.map(q => stopXZ[q.stop_id]));
       world.setPillars(placed.map(q => ({x: stopXZ[q.stop_id][0], z: stopXZ[q.stop_id][1], minutes: q.deviation / 60})));
       world.setReports?.(storyReports);
+    } else if (S.mode === "record") {
+      // A stop record: its route is picked by the loop; the 3D model marks its stop with one disk (the flat map draws its own mark).
+      const xz = recordXZ();
+      world.setFeatured(null);
+      world.setStops(!S.flat && xz ? [xz] : []);
+      world.setPillars([]);
+      world.setReports?.([]);
     } else {
       world.setFeatured(null);
       world.setStops([]);
@@ -2164,10 +2266,162 @@ export async function openAtlas(ctx) {
     drawChart();
     cameraUI();
     if (S.mode === "fleet") { if (all.some(b => b.id === S.focus)) follow(); else { S.focus = ""; overview(); } }
+    else if (S.mode === "record") frameRecord();
     lastPanel = "";
     labels.clear();
     dirty = true;
   }
+
+  // --- a stop record (F2) ------------------------------------------------------------------
+
+  // The record's stop on the map: its place on that day, or null (a place from another day's map is never used).
+  const recordXZ = () => {
+    const at = S.record?.result.selected.stop_place;
+    return at && projection ? projection.project(at.lon, at.lat) : null;
+  };
+  const recordMark = () => {
+    if (S.mode !== "record" || !S.record) return null;
+    const xz = recordXZ(), sel = S.record.result.selected;
+    return xz ? {x: xz[0], z: xz[1], result: sel.result, timed: sel.timed_s != null} : null;
+  };
+  // The record and its bus in one frame, with room around them; the stop alone when the bus is not drawn.
+  function frameRecord() {
+    S.ride = S.towers = false;
+    S.tracking = false;
+    S.zoomed = true;
+    const xz = recordXZ(), bus = all.find(b => b.id === S.focus) ?? busesNow().find(b => b.id === S.focus);
+    const pts = [xz, bus?.p].filter(Boolean);
+    if (!pts.length) { if (S.flat) Object.assign(goal, world.fit()); cameraUI(); dirty = true; return; }
+    const xs = pts.map(q => q[0]), zs = pts.map(q => q[1]), span = 26;
+    if (S.flat) {
+      Object.assign(goal, world.frame([Math.min(...xs) - span, Math.min(...zs) - span, Math.max(...xs) + span, Math.max(...zs) + span], {pad: mobile() ? 36 : 90}));
+    } else {
+      Object.assign(goal, {x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2, az: .18, el: .72, dist: mobile() ? 150 : 125});
+    }
+    cameraUI();
+    dirty = true;
+  }
+  // Leave records: the read on its way is given up (V3), and the record is not on screen any more.
+  function leaveRecord() {
+    recNav?.leave();
+    recBusy = false;
+    S.record = null;
+  }
+  async function recordCode() {
+    if (recCode) return recCode;
+    recCode = await loadRecordCode();
+    recNav ??= recCode.nav.recordNav({io: recCode.io.browserIO(fetch.bind(window), document.baseURI), clock: {decodeDay, sampleBus, lastTimed},
+      base: location.href, noService: ctx.noService instanceof Set ? ctx.noService : null});
+    recView ??= recCode.view.createRecordView(recordApi);
+    return recCode;
+  }
+  // Show what the navigation owner holds: the record on screen, the time and
+  // the way to draw that the latest address asked for. `fresh`: the record is
+  // another one than before (its map and its frame are made again).
+  function useRecord(st) {
+    const shown = st.shown, sel = shown.result.selected, changed = S.record?.version !== shown.version || S.mode !== "record";
+    S.mode = "record";
+    S.record = shown;
+    S.day = sel.date;
+    S.wantedDay = null;
+    S.askedT = S.askedBus = null;
+    if (changed) {
+      // The day's buses come from the record's own pair: the files that the reader checked, read once.
+      const placed_ = placeDay(sel.date, shown.result.day);
+      dayFiles.set(sel.date, Promise.resolve(placed_));
+      if (fleet !== placed_) fleetSeries = null;
+      fleet = placed_;
+      S.focus = sel.bus ?? "";
+    }
+    const [lo, hi] = bounds(), ref = recordRef();
+    S.t = clamp(st.view.t ?? ref, lo, hi);
+    if (changed) { applyMode(); cam = {...goal}; }
+    else dirty = true;
+  }
+  // A stop record by its address (`href`): read by the navigation owner, at
+  // most once for the same record, and shown when it is still the latest
+  // request. Returns false when a later request took its place.
+  //   read    the call shows an address (restore); any other is the reader's own
+  //   fresh   past memory and every cache (Try again, "as it is now")
+  async function showRecord(href, {read = false, fresh = false} = {}) {
+    const my = ++ticket;
+    if (!read) asked += 1;
+    toggle(false);
+    try { await recordCode(); } catch (e) {
+      if (closed || my !== ticket) return false;
+      console.warn("the stop record's code could not be loaded:", e);
+      say("The stop record could not be loaded. Check your connection, then try again.");
+      return false;
+    }
+    if (closed || my !== ticket) return false;
+    // Into record mode at once: the column says that the record is being checked, and nothing else stands in for it.
+    if (S.mode !== "record") { S.mode = "record"; S.record = null; S.focus = ""; fleet = EMPTY; fleetSeries = null; applyMode(); }
+    const going = recNav.open(href, {fresh});
+    recBusy = recNav.busy();
+    dirty = true;
+    const out = await going;
+    if (closed) return false;
+    if (my !== ticket) { recBusy = recNav.busy(); return false; }
+    recBusy = recNav.busy();
+    const st = recNav.state();
+    if (out.state === "superseded") return false;
+    if (st.shown && (out.state === "shown" || out.state === "same")) useRecord(st);
+    else if (st.shown && S.record !== st.shown) useRecord(st);
+    // A way to draw named by the address of the same record (N3); a choice the reader made on the way stays theirs.
+    if (st.view.kind && !byHand && flatOn && st.view.kind !== (S.flat ? "flat" : "3d") && (st.view.kind !== "3d" || canDraw())) await setKind(st.view.kind, {read: true});
+    if (out.state === "card" && st.card?.reason === "day_not_in_replay" && !S.record) say("");
+    railSig = {};
+    dirty = true;
+    return true;
+  }
+  // The fleet of the record's day at the same second, with the record's bus followed: a new step, which Back undoes.
+  function wholeDay() {
+    const r = S.record;
+    if (!r) return;
+    // showFleet keeps this entry's moment first (its address is still the record's), then makes the new step.
+    return showFleet(r.result.selected.date, {push: true, t: sec(), focus: r.result.selected.bus ?? ""});
+  }
+  // A card's action: Try again and "as it is now" read past every cache, from this view; any other is a link.
+  async function recordAct(a) {
+    if (a?.act === "retry") { const href = recNav.state().card?.requested; if (href) await showRecord(href, {fresh: true}); return; }
+    if (a?.fresh && a.href) { saveAddress(); history.pushState({atlas: true}, "", a.href); await showRecord(a.href, {fresh: true}); }
+  }
+  // The record evidence: what the record is made of, as published, and how this page checked it. Not a step of
+  // the history: Close and Escape close it, and the focus goes back where it was.
+  function openRecordEvidence() {
+    const r = S.record?.result;
+    if (!r) return;
+    toggle(false);
+    const sel = r.selected, closeBtn = h("button", {type: "button", class: "atlas-round", "aria-label": "Close"}, ic("close"));
+    closeBtn.addEventListener("click", () => evidence.close());
+    const rows = recCode.view.evidenceRows(r, (t, sec_) => fmtOn(sel.date, t, sec_));
+    const dl = h("dl", {class: "atlas-rec-dl"}, ...rows.flatMap(([k, v, code]) => [h("dt", {}, k), h("dd", {}, v, code ? h("code", {}, code) : null)]));
+    const at = ms => new Date(ms).toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit"});
+    const files = r.records?.pair ? `replay day ${r.records.pair.replay_sha256.slice(0, 12)}…, ${sel.date}.records.json` : "";
+    evidence.replaceChildren(...[
+      h("div", {class: "atlas-row"}, h("h2", {id: "atlas-evidence-title"}, "Record evidence"), closeBtn),
+      h("p", {}, `One published stop record: stop ${sel.seq} of trip ${sel.trip}, route ${sel.route_name ?? sel.route_id ?? "–"}, ${longDate(sel.date)}. A stop is on time from 1 minute early to 5 minutes late. The last stop of a trip is timed by arrival, and an early arrival counts as on time.`),
+      dl,
+      r.reporting ? [h("h3", {}, `What ${recCode.view.busName(sel.bus)} was reporting`), h("p", {class: "atlas-rec-other"}, r.reporting.words, " The record above is the stop's own result; the bus's other trip has its own.")] : null,
+      h("h3", {}, "How this page checked it"),
+      h("p", {class: "atlas-rec-check"},
+        r.bound ? "This link was made from a row of the Stops page. Its stop and its record mark were compared with the record as it is published now, and they agree. " : "This address asks for the record as it is published now. ",
+        r.unconfirmed ? `The replay could not be reached just now, so this is this tab's copy, checked earlier and kept until ${at(r.valid_until)}. ` : "The replay's index was confirmed with the server when the record was opened. ",
+        files ? ["Files: ", h("code", {}, files), ". "] : null,
+        r.tripInReplay === false ? `No bus reported trip ${sel.trip} under its own ID that day. ` : ""),
+      h("p", {class: "atlas-fine"}, h("a", {href: "methods.html#arrival-and-departure-times"}, "How a stop is timed"), " · ", h("a", {href: "codebook.html"}, "Codebook"), " · ", h("a", {href: "limits.html"}, "Limits"))].flat().filter(Boolean));
+    if (!evidence.open) evidence.showModal();
+  }
+  // What the record's column may read and ask of the view (record-view.js).
+  const recordApi = {
+    root, stage, header,
+    state: () => ({result: S.record?.result ?? null, card: recNav?.state().card ?? null, busy: recBusy}),
+    second: () => sec(), bounds: () => bounds(), playing: () => S.playing,
+    jump: (t, opts) => jump(t, {frame: false, ...opts}), save: () => saveAddress(), play: on => playPause(on),
+    time: t => time(t), fmt: (t, s_) => fmt(t, s_), half: t => period(t).toLowerCase(),
+    wholeDay: () => wholeDay(), act: a => recordAct(a), openEvidence: () => openRecordEvidence(),
+    wallClock: ms => new Date(ms).toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit"}),
+  };
 
   // --- the loop --------------------------------------------------------------------------
 
@@ -2218,12 +2472,17 @@ export async function openAtlas(ctx) {
       if (S.mode === "fleet") {
         const r = b?.routeId ?? null;
         if (r !== pickedRoute) { pickedRoute = r; world.setPick(r != null ? routePaths[r] : null); }
+      } else if (S.mode === "record") {
+        // A stop record: the record's own route, whatever its bus was reporting.
+        const r = S.record?.result.selected.route_id ?? null;
+        if (r !== pickedRoute) { pickedRoute = r; world.setPick(r != null ? routePaths[r] ?? null : null); }
       } else if (pickedRoute != null) { pickedRoute = null; world.setPick(null); }
       const sig = S.mode === "story"
         ? `s${current()}${chapterNow()}${S.list}${S.towers}${panel.classList.contains("atlas-folded")}${caveatOpen()}`
         : `f${fleet.day}${S.focus}${all.map(v => `${v.id}${v.r}${v.trip}${v.held}${v.last?.[1] ?? ""}`).join("")}${panel.classList.contains("atlas-folded")}`;
       // The opening screen draws its own parts, and so does the rail of a story on the flat map.
       if (placed === "summary") front.draw();
+      else if (placed === "record") recView.draw();
       else if (placed !== "float" && S.story) drawRail();
       // A choice in progress in the bus list is not drawn over.
       else if (sig !== lastPanel && !(document.activeElement?.dataset?.key === "bus-pick" && S.playing)) {
@@ -2259,7 +2518,7 @@ export async function openAtlas(ctx) {
         front.frame();
       } else if (S.flat) {
         const story = S.mode === "story" && S.story != null;
-        world.render({...cam, network: S.mode === "fleet", bus: S.focus, towers: S.towers && story, now: sec(), current: story ? current() : -1, reports: S.reports && story}, all);
+        world.render({...cam, network: S.mode === "fleet", bus: S.focus, towers: S.towers && story, now: sec(), current: story ? current() : -1, reports: S.reports && story, mark: recordMark()}, all);
         placeHandles();
         drawScale();
       } else {
@@ -2268,7 +2527,7 @@ export async function openAtlas(ctx) {
         // bottom: the bus is kept in the middle of what is left between them.
         const above = modes.offsetTop + modes.offsetHeight, below = Math.min(panel.offsetHeight + 10, 180);
         const offsetY = phone ? clamp((above - below) / 2, -85, 60) : S.ride ? canvas.clientHeight * .105 : 0;
-        world.render({...cam, offsetX, offsetY, network: S.mode === "fleet", bus: S.focus, towers: S.towers, ride: S.ride}, all, calm.matches ? 0 : ms);
+        world.render({...cam, offsetX, offsetY, network: S.mode === "fleet", bus: S.focus, towers: S.towers, ride: S.ride, mark: S.mode === "record"}, all, calm.matches ? 0 : ms);
         needle.style.transform = `rotate(${cam.az}rad)`;
       }
       // (The opening screen names its own places: summary.js.)
@@ -2605,7 +2864,7 @@ export async function openAtlas(ctx) {
   // way to draw that the reader chose while the address was being shown
   // (Cancel on the 3D model's loading line, or the other button).
   async function restore(a, {fromHistory = false} = {}) {
-    if (!(a.kind === "3d" || (flatOn && a.kind === "flat")) && !a.story) return close({fromHistory: true});
+    if (!(a.kind === "3d" || (flatOn && a.kind === "flat")) && !a.story && !a.rec) return close({fromHistory: true});
     const my = ++asked, stale = () => closed || my !== asked;
     reading += 1;
     try {
@@ -2620,7 +2879,13 @@ export async function openAtlas(ctx) {
       // A story's opening screen is made for a story that is there: its file comes first, so that no frame shows anything else on that screen's map.
       if (kind === "summary" && S.story?.id !== a.story) { await fetchStory(a.story); if (stale()) return; }
       if (kind !== "3d" || canDraw()) { await setKind(kind, {read: true}); if (stale()) return; }
+      // A stop record that names the 3D model, in a browser that cannot draw it: the flat map, and a line that says why.
+      else if (a.rec && flatOn) { await setKind("flat", {read: true}); if (stale()) return; say(`${NO_GL} The record is on the flat map.`); }
       else dropSwap();
+      // A stop record: the navigation owner reads it (record-nav.js), at most once for the same record.
+      if (a.rec) { await showRecord(location.href, {read: true}); return; }
+      // Any other address leaves the record, and gives up a read on its way (V3).
+      leaveRecord();
       if (a.gps !== S.reports && a.story) { S.reports = a.gps; railSig = {}; }
       if (a.story) {
         // The day under the story: what its entry names after "#".
@@ -2677,7 +2942,7 @@ export async function openAtlas(ctx) {
     // flat map, and is told why; for the fleet it gets the street map, as before.
     let kind = kindFor(want), noGl = false;
     if (kind === "3d" && !canDraw()) {
-      if (!(flatOn && want.story)) throw new Error("no-webgl");
+      if (!(flatOn && (want.story || want.rec))) throw new Error("no-webgl");
       kind = "flat";
       noGl = true;
     }
@@ -2706,14 +2971,15 @@ export async function openAtlas(ctx) {
     await restore(noGl ? {...want, kind: "flat"} : want);
     if (closed) return null;
     opened = true;
+    if (noGl && want.rec) say(`${NO_GL} The record is on the flat map.`);
     cam = {...goal};
     loading.remove();
     root.classList.remove("atlas-starting");
-    if (noGl) say(`${NO_GL} The story is on the flat map.`);
+    if (noGl && !want.rec) say(`${NO_GL} The story is on the flat map.`);
     raf = requestAnimationFrame(render);
     // The view's own address, in place; a mark on the entry (the evidence opened over the story) stays.
     if (address().href !== location.href || !history.state?.atlas) history.replaceState({...(history.state ?? {}), atlas: true}, "", address());
-    if (S.summary) front.focus(); else exitBtn.focus({preventScroll: true});
+    if (S.summary) front.focus(); else if (placed === "record") recView.focus(); else exitBtn.focus({preventScroll: true});
   } catch (e) {
     // An opening that was given up has nothing to report.
     if (closed) return null;
@@ -2734,7 +3000,12 @@ export async function openAtlas(ctx) {
     // clock and the chart sit ("float", "rail-desk", "rail-phone").
     state: () => ({mode: S.mode, story: S.story?.id ?? null, day: S.day, wanted: S.wantedDay ?? null, t: S.t, second: sec(), focus: S.focus, cam: camName(), playing: S.playing,
       chapter: S.story ? chapterNow() : null, buses: all.map(b => b.id), evidence: S.evidence, stepping: step != null,
-      kind: world?.kind ?? null, layout: placed, reports: S.reports, towers: S.towers}),
+      kind: world?.kind ?? null, layout: placed, reports: S.reports, towers: S.towers,
+      // A stop record (F2): what is on screen, the card, and whether a read is on its way.
+      record: S.mode === "record" ? {shown: S.record ? {date: S.record.result.selected.date, trip: S.record.result.selected.trip, seq: S.record.result.selected.seq, stop: S.record.result.selected.stop_id,
+        bus: S.record.result.selected.bus, reason: S.record.result.reason ?? null, version: S.record.version} : null, card: recNav?.state().card?.reason ?? null, busy: recBusy} : null}),
+    // The record's navigation owner (F2), for tests: what memory holds.
+    recordMemory: () => recNav?.memory() ?? null,
     // The opening screen's map: where the design's window lies in its box ({k, x, y}), for tests.
     window: () => (S.summary ? {k: world.k(), at: world.screen(0, 0).slice(0, 2)} : null),
     // Where a place of the scene falls on the canvas, and the story's stop targets with the stops they stand for.

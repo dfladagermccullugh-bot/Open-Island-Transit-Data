@@ -9,7 +9,7 @@ import {execFileSync} from "node:child_process";
 import {createHash} from "node:crypto";
 import {fileURLToPath} from "node:url";
 import {test} from "node:test";
-import {midnight} from "../../site/atlas/pacific.js";
+import {midnight} from "../../site/pacific.js";
 import {resolveRecord, rowMark, stopsRow} from "../../site/atlas/record-reader.js";
 import {B, rep} from "./support.mjs";
 

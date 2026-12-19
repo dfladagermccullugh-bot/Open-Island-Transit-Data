@@ -55,10 +55,12 @@ FILES = (
     "atlas/project.js",
     "atlas/timeline.js",
     "atlas/summary.js",
-    # The stop-record reader (Service Atlas P2, F1); no page loads it yet.
-    "atlas/pacific.js",
+    # The stop-record reader (Service Atlas P2, F1), the Pacific clock of the
+    # page's labels, and the record view behind the page's switch (F2).
     "atlas/record-reader.js",
     "atlas/record-io.js",
+    "atlas/record-nav.js",
+    "atlas/record-view.js",
 )
 
 
@@ -132,7 +134,7 @@ def served(text: str) -> str:
     return "\n".join(out)
 
 
-STYLES = ("atlas/atlas.css", "atlas/summary.css")
+STYLES = ("atlas/atlas.css", "atlas/summary.css", "atlas/record.css")
 HOW = "run scripts/atlas_scripts.py after the render"
 
 

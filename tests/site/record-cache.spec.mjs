@@ -19,7 +19,7 @@ import {fileURLToPath} from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SITE = path.resolve(here, "../../site/_site");
 const STATES = path.resolve(here, "fixture-records");
-const MODULES = {"/replay-clock.js": "replay-clock.js", "/atlas/record-reader.js": "atlas/record-reader.js", "/atlas/record-io.js": "atlas/record-io.js", "/atlas/pacific.js": "atlas/pacific.js"};
+const MODULES = {"/replay-clock.js": "replay-clock.js", "/atlas/record-reader.js": "atlas/record-reader.js", "/atlas/record-io.js": "atlas/record-io.js", "/pacific.js": "pacific.js"};
 const rowsOf = (state, stop) => JSON.parse(fs.readFileSync(path.join(STATES, state, "views/stops", `${stop}.json`), "utf8")).rows;
 const pick = (state, stop, f) => rowsOf(state, stop).find(f);
 // The record that B-replace changed (tests/record_fixture.py): trip T2's stop 3 at S2 on November 25, bus B2 then B3.
@@ -175,7 +175,7 @@ test.describe("the record reader in a browser's HTTP cache (F1)", () => {
       page = await context.newPage();
       await page.goto(base);
       const bad = await page.evaluate(async () => {
-        const {localHMS, stopsClock, clockWords} = await import("/atlas/pacific.js");
+        const {localHMS, stopsClock, clockWords} = await import("/pacific.js");
         const two = n => String(n).padStart(2, "0"), out = [];
         for (const [day, minutes, change] of [["2026-11-01", 1500, -60], ["2027-03-14", 1380, 60], ["2026-12-10", 1440, 0]]) {
           for (let i = 0; i < minutes; i++) {

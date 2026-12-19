@@ -87,6 +87,7 @@ export function windowIn(w, h, compact, [winW, winH] = [840, 760]) {
 //   api.expand(kind), api.href(kind)  the expanded view ("flat"), and its address
 //   api.screen(x, z), api.box()       where a place of the map falls; the map's box
 //   api.words(q), api.fmt, api.time   the view's own words for a stop and a time
+//   api.half(t)                       "am" or "pm" at a second, on the Pacific clock of the story's date
 //   api.routeHref()                   the route's page, or null
 export function createSummary(api) {
   const {root, stage, header} = api;
@@ -248,7 +249,7 @@ export function createSummary(api) {
     if (now === sig) return;
     sig = now;
     const behind = `${(Math.abs(p.deviation) / 60).toFixed(1)} min ${p.deviation >= 0 ? "behind" : "ahead"}`;
-    clock.textContent = `${api.time(t)} ${t % 86400 >= 43200 ? "pm" : "am"}`;
+    clock.textContent = `${api.time(t)} ${api.half(t)}`;
     clock.setAttribute("aria-label", `${api.fmt(t, true)}, estimated from GPS. Open the trip evidence.`);
     place.replaceChildren(p.name, h("span", {class: "atlas-sum-phone"}, `   /   ${behind}`));
     delay.textContent = `${p.measure === "arrival" ? "Arrived" : "Left"} about ${behind}${p.deviation >= 0 ? " schedule" : " of schedule"}`;
