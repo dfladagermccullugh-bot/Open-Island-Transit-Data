@@ -55,6 +55,10 @@ FILES = (
     "atlas/project.js",
     "atlas/timeline.js",
     "atlas/summary.js",
+    # The stop-record reader (Service Atlas P2, F1); no page loads it yet.
+    "atlas/pacific.js",
+    "atlas/record-reader.js",
+    "atlas/record-io.js",
 )
 
 

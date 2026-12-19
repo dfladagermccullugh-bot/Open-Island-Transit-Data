@@ -1156,3 +1156,48 @@ at the SHA-256 of `files.csv`.
 - No live deployment, no push. Safari, a physical phone and GitHub Pages
   serving these files are not verified.
 
+## P2 F1: the stop-record reader
+
+Davin approved E at `a65c386` and F1 alone on December 19, 2026, after
+Codex's review of E (handoff section 19). F1 moves the record reader that the
+reviews of sections 13 to 18 settled (revision 5) into the site. No page
+loads it: the Replay view uses it from F2 and the Stops page from F3. No
+schema, page, switch or published file changed.
+
+### Files
+
+| File | What it is |
+|---|---|
+| `site/atlas/record-reader.js` | Revision 5's reader: the address of a record, its binding to a Stops row, the pair of files checked by SHA-256, the memory of pairs (G1 to G4), the record, its bus and the two labels, and the card when nothing can be shown |
+| `site/atlas/record-io.js` | Revision 5's browser adapter, unchanged: the requests, their cache modes, and the lifetime of an index after RFC 9111 |
+| `site/atlas/pacific.js` | New: the Pacific wall clock of a replay second |
+
+The three are served without their comments like the view's other files
+(`scripts/atlas_scripts.py`, `scripts/check_site.py`).
+
+### Two changes from revision 5
+
+| | Revision 5 | F1 |
+|---|---|---|
+| C1. Clock labels | Elapsed seconds read as hours. On November 1, 2026 and March 14, 2027 every label after 2 AM was an hour off; the next midnight read 24:00; a wrong row time made a changed record say that its Stops row changed | The scheduled time of the Stops row a record makes, the record's time and the other trip's last timed stop are Pacific clock times of the service date (`pacific.js`). Elapsed seconds stay the axis for sampling, playback and identity. In the hour that happens twice in the fall, a label adds PDT or PST; a Stops row stays HH:MM |
+| C2. No service | An untimed record on Thanksgiving read like any untimed record; nothing told the reader that the day had no service | A day without service is said only from the explicit list that the Replay page already reads (`days_without_service` of the headline and the route tables), passed as `noService`. A missing time alone never says it, and a timed record is never hidden by it (result `no_service`, status "No service", the record's own reason kept) |
+
+### Tests
+
+| Where | What |
+|---|---|
+| `tests/reader/*.test.mjs` (Node's test runner, run by `tests/test_record_reader_js.py`) | 56 tests: links and bindings, records and pairs, memory G1 to G4 and Codex's M1 to M8, the HTTP model H1 to H9, the clock (C1) and no service (C2) |
+| `tests/site/record-cache.spec.mjs` | Codex's 14 cases of section 17 in Chromium's own HTTP cache, with a loopback server that sets the headers; the clock in three viewer time zones |
+| `tests/site/fixture-records/` | Four states written by E's build from the golden world (`tests/record_fixture.py`); `tests/test_record_fixture.py` builds them again and wants every byte |
+| `scripts/check_mutants.py` | 21 faults `F1-*`, each caught |
+
+On revision 5's reader the 56 tests give 50 passes and 6 failures: the three
+clock cases of section 19, and the three tests of F1's other changes.
+
+### Found on the way, not changed
+
+The live Replay page and the approved Atlas view write clock labels from
+elapsed seconds too (`site/replay.qmd`, `site/atlas/atlas.js`, `host.js`,
+`timeline.js`). On March 14, 2027 their labels after 2 AM would be an hour off.
+That code is A to D and live, so F1 leaves it; F2 can use `pacific.js` there.
+

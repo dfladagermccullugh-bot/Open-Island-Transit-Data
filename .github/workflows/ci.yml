@@ -29,6 +29,10 @@ jobs:
             pyproject.toml
             constraints.txt
       - run: pip install -e ".[dev]" -c constraints.txt
+      # The stop-record reader's tests (tests/reader/) run in Node from pytest.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy
