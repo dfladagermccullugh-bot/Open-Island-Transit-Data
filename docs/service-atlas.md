@@ -1362,10 +1362,15 @@ already so in `9ea8694`.
 
 | | Before | After |
 |---|---|---|
-| Story, fleet, opening screen | — | Unchanged: they never ask for a tile, and `relief.json` is byte for byte the same (the tile list is its own file) |
-| A record's map, desk | relief-1920 (290 KB) | The same, then `detail.json` (4 KB gzip) and the tiles the map shows: at most 12, measured 6 at Bayview |
-| A record's map, phone | relief-1280 (157 KB) | The same, then at most 4 tiles at the record's framing |
+| Story, fleet, opening screen | — | No tile, and `relief.json` byte for byte the same (the tile list is its own file). The story's opening screen: 1,168 to 1,169 KB at a desk, 1,146 to 1,148 KB on a phone (the view's script, +1 KB) |
+| The plain Replay page | 850 KB | 850 KB |
+| A record's flat map, 1440 × 960 | 1,491 KB in all (pictures 284 KB) | 1,577 KB (pictures 364 KB): `detail.json` and 9 tiles, 84 KB together |
+| A record's flat map, 390 × 844 | 1,361 KB (pictures 154 KB) | 1,403 KB (pictures 189 KB): 4 tiles and the list, 40 KB |
+| A record in the 3D model | 4,395 KB | 4,397 KB (no tile) |
 | The repository | — | 84 tiles, 900 KB, from `scripts/atlas_relief.py` (about 7 seconds, `--check` byte for byte) |
+
+Measured on the preview of the real December 4 to 17 data, as sent (text gzip
+level 5, pictures and fonts as they are), at Bayview, December 10.
 
 ### Tests
 
