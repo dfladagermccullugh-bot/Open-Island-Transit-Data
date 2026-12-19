@@ -12,6 +12,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The data have their own version: the last archived day, as in
 `datapackage.json` (`2026.12.12`).
 
+## 2026-12-19
+
+### Added
+
+- `views/0.3.0`: Beside each replay day, a file of its stop records (`replay/<date>.records.json`), named with the replay day by SHA-256 and size in `replay/index.json`. Each stop row of a replay day gets a ninth value, its record's mark. Every other row keeps its eight values, and the replay days are byte for byte as before. The site build checks the records and marks as written (JSON Schemas in `schemas/views/`). No page reads the new files yet. No figure changed.
+
 ## 2026-12-16
 
 ### Fixed

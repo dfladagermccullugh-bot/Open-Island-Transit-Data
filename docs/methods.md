@@ -1255,6 +1255,12 @@ Once a week, a fresh computer rebuilds three past days from their raw files.
 It checks that every file it makes is the same, byte for byte, as the
 published one. Anyone can run the same check on any day with one command.
 
+The site build has its own check. For each day of the replay, the build
+writes a file of stop records beside the day's bus positions. An index names
+both files by a fingerprint (SHA-256) and size. Each stop row of those days
+carries a short fingerprint of its record. The build reads what it wrote and
+stops if any row, record or file disagrees with another.
+
 These checks test our arithmetic, not the buses. They catch a number that
 was added up or copied wrong, but not a stop time that was inferred wrong.
 Checks 1, 2 and 3 are there for that.
@@ -1278,7 +1284,9 @@ as `asset` in the manifests; raw files keep plain names), and
 The weekly rebuild is `scripts/reproduce.py`, run by
 `.github/workflows/reproduce.yml`, with its result in `checks/reproduce.json`.
 `scripts/check_versions.py` makes sure a change to the code behind a number
-comes with a new version, so every day is rebuilt with it.)
+comes with a new version, so every day is rebuilt with it. The replay
+records and their check are `replay_records` and `check_publication` in
+`scripts/site_views.py`, with the JSON Schemas in `schemas/views/`.)
 
 ## 6. Comparisons
 

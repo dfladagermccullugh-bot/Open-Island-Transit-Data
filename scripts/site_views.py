@@ -11,7 +11,9 @@ writes, under ``<site data folder>/views/``:
 - ``stops/<stop id>.json``: that stop's departures, one row each: service
   date, route, trip, scheduled clock time, minutes from the schedule (empty
   when we could not time it), what happened (``observed`` or the reason
-  there is no time) and which reports timed it (``report_source``);
+  there is no time), which reports timed it (``report_source``) and the
+  stop position; since ``views/0.3.0`` a row of a replay day has a ninth
+  value, the mark of its record (below);
 - ``trips/<date>.json``: for the last 7 service days, every trip's stops
   with their scheduled and inferred times, for the trip view;
 - ``routes/<route id>.json``: for each route, the same departures counted by
@@ -19,6 +21,10 @@ writes, under ``<site data folder>/views/``:
   direction (the trip's first and last timed stops), for the route page;
 - ``trends/hour-weekday.json``: all departures by day of the week and hour,
   for the heatmap on the Trends page;
+- ``replay/<date>.json``: the last 14 days' bus positions and timed stops,
+  for the Replay page; since ``views/0.3.0`` with ``replay/<date>.records.json``
+  beside each, the day's stop records (``replay_records``), and
+  ``replay/index.json`` naming both files of each day by SHA-256 and size;
 
 and, under ``<site data folder>/explore/``, the table the Explore page
 queries in the reader's browser (since ``views/0.2.0``):
@@ -36,7 +42,9 @@ These files are part of the built site only, not the data branch, so the
 branch does not grow with them. The counts are checked against
 ``by_route_stop`` and ``by_route`` in the on-time day files; a difference
 stops the build. The departures table is checked against ``by_route_stop``
-of every service day, result by result.
+of every service day, result by result. The record files and the marks are
+checked as written (``check_publication``, with the JSON Schemas in
+``schemas/views/``); a problem stops the build.
 """
 
 from __future__ import annotations
@@ -61,8 +69,12 @@ from pipeline.events.ontime import EARLY_S, LATE_S, classify, not_requested, pos
 # The views are built with the site and not kept on the data branch, so this
 # version is stamped nowhere; it is in pipeline/versions.lock.json so that a
 # change to how the views count is a deliberate one.
-# 0.2.2: minutes_late never contradicts result (sprint 8)
-VIEWS_VERSION = "views/0.2.2"  # 0.2.1: NAS shuttles by name in the table; 0.2.0: departures table
+# 0.3.0: a record file beside each replay day, bound to it by SHA-256 in the
+# replay index, and the record's mark as a ninth value of the stop rows of the
+# replay's days (Service Atlas P2, commit E). 0.2.2: minutes_late never
+# contradicts result (sprint 8). 0.2.1: NAS shuttles by name in the table;
+# 0.2.0: departures table.
+VIEWS_VERSION = "views/0.3.0"
 DAYS = 28
 TRIP_DAYS = 7
 
@@ -609,11 +621,645 @@ def replay_day(day: str, vehicles: bytes, events: bytes) -> dict[str, Any]:
     }
 
 
-def replay_views(data: Path, releases: Path | None, days: int = REPLAY_DAYS) -> dict[str, Any]:
-    """Service date -> its replay, for the last ``days`` days with stop events."""
+def replay_inputs(
+    data: Path, releases: Path | None, days: int = REPLAY_DAYS
+) -> tuple[dict[str, bytes], dict[str, bytes]]:
+    """The replay's days and their stop-event and vehicle files: the last
+    ``days`` dates with a stop-event file, kept when they have a vehicle file
+    too. This is the one rule for which days the replay holds; the record
+    files and the record marks in the stop views follow it (views/0.3.0)."""
     events = release_files(data, releases, "stop-events", days)
     vehicles = release_files(data, releases, "vehicles", days, set(events))
-    return {d: replay_day(d, vehicles[d], events[d]) for d in sorted(events) if d in vehicles}
+    keep = sorted(d for d in events if d in vehicles)
+    return {d: events[d] for d in keep}, {d: vehicles[d] for d in keep}
+
+
+def replay_views(data: Path, releases: Path | None, days: int = REPLAY_DAYS) -> dict[str, Any]:
+    """Service date -> its replay, for the last ``days`` days with stop events."""
+    events, vehicles = replay_inputs(data, releases, days)
+    return {d: replay_day(d, vehicles[d], events[d]) for d in events}
+
+
+# --- The stop records of each replay day (views/0.3.0) ----------------------
+#
+# Beside each replay day ``<day>.json`` the views hold ``<day>.records.json``:
+# one row for every timepoint departure that the on-time day file counts
+# (timed and untimed), and a separate list of those it leaves out. The replay
+# index names both files of a day by SHA-256 and size, so a reader uses them
+# only as that pair. Each record has a mark: the first 8 hex digits of the
+# SHA-256 of its canonical fields. The same mark is the ninth value of that
+# departure's row in the stop views, on the replay's days only. A link from a
+# stop row to its record carries the mark; the reader compares it with the
+# record file and never computes one. A mark detects a change. It is not proof
+# of identity: a record is named by its date, trip and stop position.
+# Nothing here is a new definition: every figure is ``departure``'s.
+
+RECORDS_FORMAT = "replay-records/1"
+RECORD_COLUMNS = (
+    "stop_sequence",
+    "stop_id",
+    "route",
+    "scheduled_s",
+    "timed_s",
+    "result",
+    "measure",
+    "minutes_late",
+    "source",
+    "bus",
+    "mark",
+)
+# ``MARK_VERSION`` names the canonical fields, their order, how each value is
+# written and the mark's length. A change of any of them needs a new version.
+MARK_VERSION = "s1"
+MARK_HEX = 8
+MARK_FIELDS = (
+    "version",
+    "service_date",
+    "stop_id",
+    "trip_id",
+    "stop_sequence",
+    "route_id",
+    "measure",
+    "scheduled_s",
+    "timed_s",
+    "minutes_late_hundredths",
+    "result",
+    "report_source",
+    "bus",
+    "bus_problem",
+)
+MARK = re.compile(rf"[0-9a-f]{{{MARK_HEX}}}")
+# The eight values of a stop row before views/0.3.0, in order, then the mark.
+STOP_COLUMNS = (
+    "service_date",
+    "route_id",
+    "trip_id",
+    "scheduled",
+    "minutes_late",
+    "result",
+    "report_source",
+    "stop_sequence",
+)
+MARK_COLUMN = "mark"
+EXCLUDED_COLUMNS = ("trip_id", "stop_sequence", "stop_id", "route", "reason")
+
+
+class RecordError(ValueError):
+    """A replay day's records cannot be built as the day file counts them."""
+
+
+def canonical(
+    day: str,
+    stop_id: str,
+    trip_id: str,
+    seq: int,
+    route_id: str,
+    measure: str,
+    scheduled_s: int,
+    timed_s: int | None,
+    minutes_late_value: float | None,
+    result: str,
+    source: str | None,
+    bus: str | None,
+    bus_problem: str | None,
+) -> bytes:
+    """The canonical fields of one record (``MARK_FIELDS``), as one line of
+    JSON without spaces, in UTF-8: text, whole numbers and null only. The
+    difference from the schedule is written in hundredths of a minute, so no
+    decimal fraction is ever formatted."""
+    late = None if minutes_late_value is None else round(minutes_late_value * 100)
+    fields = [
+        MARK_VERSION,
+        day,
+        stop_id,
+        trip_id,
+        int(seq),
+        route_id,
+        measure,
+        int(scheduled_s),
+        None if timed_s is None else int(timed_s),
+        late,
+        result,
+        source,
+        bus,
+        bus_problem,
+    ]
+    return json.dumps(fields, separators=(",", ":"), ensure_ascii=False).encode()
+
+
+def mark_of(fields: bytes) -> str:
+    """The first ``MARK_HEX`` hex digits of the SHA-256 of canonical fields."""
+    return _sha(fields)[:MARK_HEX]
+
+
+def compact(obj: Any) -> bytes:
+    """A view file's bytes: JSON without spaces, UTF-8, one closing newline."""
+    return (json.dumps(obj, separators=(",", ":"), ensure_ascii=False) + "\n").encode()
+
+
+def local_clock(day: str, seconds: int) -> str:
+    """The Pacific clock time ``seconds`` after the start of ``day``, as a stop
+    row shows it (``HH:MM``). Seconds are real elapsed seconds, as in the
+    replay day, so a day when the clocks change and a time after midnight are
+    shown as the clock on the wall shows them."""
+    from datetime import UTC, date, datetime, time, timedelta
+
+    origin = datetime.combine(date.fromisoformat(day), time(0), PACIFIC).astimezone(UTC)
+    return (origin + timedelta(seconds=seconds)).astimezone(PACIFIC).strftime("%H:%M")
+
+
+def replay_records(
+    data: Path,
+    day: str,
+    vehicles: bytes,
+    events: bytes,
+    replay: dict[str, Any],
+    replay_bytes: bytes,
+) -> tuple[dict[str, Any], dict[tuple[str, int], tuple[str, str]]]:
+    """One replay day's record file and its marks, ``(trip, stop position) ->
+    (stop id, mark)``. ``RecordError`` when a record would be written twice,
+    when the bus labels are not the replay day's own, or when the counts are
+    not the on-time day file's."""
+    import io
+    from datetime import date, datetime, time
+
+    import pyarrow.parquet as pq
+
+    from pipeline import glitch
+
+    path = data / "ontime" / "days" / f"{day}.json"
+    if not path.exists():
+        raise RecordError(f"{day}: no on-time day file for this replay day")
+    ontime = json.loads(path.read_text())
+    canceled = set((ontime.get("canceled") or {}).get("trip_ids") or [])
+    origin = datetime.combine(date.fromisoformat(day), time(0), PACIFIC)
+
+    # A stop event names its bus by ``vehicle_key``; the replay day names a
+    # bus by its label, as ``replay_day`` does. A label is used only when
+    # exactly one bus of the day carries it.
+    rows = [
+        v
+        for v in pq.read_table(io.BytesIO(vehicles)).to_pylist()
+        if v["vehicle_ts"] is not None and v["lat"] is not None and v["lon"] is not None
+    ]
+    removed = glitch.flag(rows).removed
+    label_of: dict[str, str] = {}
+    for v in rows:
+        if (v["vehicle_key"], v["vehicle_ts"]) not in removed:
+            label_of[v["vehicle_key"]] = v["vehicle_label"] or v["vehicle_id"] or v["vehicle_key"]
+    carried: dict[str, int] = defaultdict(int)
+    for label in label_of.values():
+        carried[label] += 1
+    if sorted(b["bus"] for b in replay["buses"]) != sorted(label_of.values()):
+        raise RecordError(f"{day}: the bus labels are not the replay day's own")
+    buses = sorted(label for label, n in carried.items() if n == 1)
+    bus_index = {label: i for i, label in enumerate(buses)}
+
+    # That day's stop names, and places from the route map of the timetable
+    # version the day was counted under; a place from another day is never used.
+    names: dict[str, str] = {}
+    for route_stops in ontime.get("by_route_stop", {}).values():
+        for sid, b in route_stops.items():
+            names[sid] = b.get("name") or sid
+    where: dict[str, dict[str, float]] = {}
+    map_file = data / "maps" / f"{ontime.get('timepoints')}.json"
+    if ontime.get("timepoints") and map_file.exists():
+        for s in json.loads(map_file.read_text()).get("timepoint_stops", []):
+            where[s["stop_id"]] = {"lat": s["lat"], "lon": s["lon"]}
+    route_ids = sorted(ontime.get("routes") or {})
+    route_index = {r: i for i, r in enumerate(route_ids)}
+
+    def route_of(route_id: str) -> int:
+        if route_id not in route_index:
+            route_index[route_id] = len(route_ids)
+            route_ids.append(route_id)
+        return route_index[route_id]
+
+    results = list(RESULTS)
+    sources: list[str] = []
+    trips: dict[str, list[list[Any]]] = defaultdict(list)
+    excluded: list[list[Any]] = []
+    stops: dict[str, dict[str, Any]] = {}
+    bus_problems: dict[str, str] = {}
+    marks: dict[tuple[str, int], tuple[str, str]] = {}
+    counts = {"counted": 0, "timed": 0, "untimed": 0, "excluded": 0}
+
+    def stop(sid: str) -> None:
+        if sid not in stops:
+            place = where.get(sid)
+            stops[sid] = {
+                "name": names.get(sid, sid),
+                **(place or {}),
+                "geometry": "dated" if place else None,
+            }
+
+    for e in pq.read_table(io.BytesIO(events)).to_pylist():
+        if not e["is_timepoint"]:
+            continue
+        seq = e["stop_sequence"]
+        dep = departure(e, canceled)
+        if dep is None:
+            # Left out of the day file's counts: said so, with the reason.
+            _, _, scheduled = classify(e)
+            reason = (
+                "canceled_trip"
+                if e["trip_id"] in canceled
+                else "on_request"
+                if not_requested(e)
+                else None
+            )
+            if reason is not None and scheduled is not None and scheduled >= COLLECTION_START:
+                excluded.append([e["trip_id"], seq, e["stop_id"], route_of(e["route_id"]), reason])
+                stop(e["stop_id"])
+                counts["excluded"] += 1
+            continue
+        key = (e["trip_id"], seq)
+        # A duplicate would overwrite a mark below; it stops the build first.
+        if key in marks:
+            raise RecordError(f"{day} trip {key[0]} stop position {key[1]}: two records")
+        _, dev, scheduled = classify(e)
+        if scheduled is None:  # departure() counts no event without one
+            raise RecordError(f"{day} trip {key[0]} stop position {key[1]}: no scheduled time")
+        scheduled_s = round((scheduled - origin).total_seconds())
+        timed_s = scheduled_s + round(dev) if dev is not None else None
+        result = dep["result"]
+        if result not in results:
+            results.append(result)
+        source = e.get("report_source")
+        if source is not None and source not in sources:
+            sources.append(source)
+        bus, bus_problem = -1, None
+        if timed_s is not None:
+            seen = label_of.get(e["vehicle_key"])
+            if seen is None or seen not in bus_index:
+                bus_problem = "missing" if seen is None else "ambiguous"
+                bus_problems[f"{e['trip_id']}~{seq}"] = bus_problem
+            else:
+                bus = bus_index[seen]
+        measure = "a" if e["is_last_stop"] else "d"
+        mark = mark_of(
+            canonical(
+                day,
+                e["stop_id"],
+                e["trip_id"],
+                seq,
+                e["route_id"],
+                measure,
+                scheduled_s,
+                timed_s,
+                dep["minutes_late"],
+                result,
+                source,
+                buses[bus] if bus >= 0 else None,
+                bus_problem,
+            )
+        )
+        marks[key] = (e["stop_id"], mark)
+        trips[e["trip_id"]].append(
+            [
+                seq,
+                e["stop_id"],
+                route_of(e["route_id"]),
+                scheduled_s,
+                timed_s,
+                results.index(result),
+                measure,
+                dep["minutes_late"],
+                sources.index(source) if source is not None else -1,
+                bus,
+                mark,
+            ]
+        )
+        stop(e["stop_id"])
+        counts["counted"] += 1
+        counts["timed" if timed_s is not None else "untimed"] += 1
+    for rows_ in trips.values():
+        rows_.sort(key=lambda r: r[0])
+    left_out = sum(
+        ((ontime.get(k) or {}).get("timepoint_events_left_out", 0))
+        for k in ("on_request", "canceled")
+    )
+    want = {
+        "counted": ontime.get("scheduled"),
+        "timed": ontime.get("observed"),
+        "excluded": left_out,
+    }
+    for k, v in want.items():
+        if counts[k] != v:
+            raise RecordError(f"{day}: {counts[k]} {k} records, the on-time day file has {v}")
+    routes_meta = ontime.get("routes") or {}
+    records = {
+        "format": RECORDS_FORMAT,
+        "service_date": day,
+        "pair": {"replay_sha256": _sha(replay_bytes), "replay_bytes": len(replay_bytes)},
+        "sources": {
+            "events_sha256": _sha(events),
+            "vehicles_sha256": _sha(vehicles),
+            "events_version": ontime.get("events_version"),
+            "ontime_version": ontime.get("ontime_version"),
+            "timepoints": ontime.get("timepoints"),
+        },
+        "rule": {
+            "early_s": EARLY_S,
+            "late_s": LATE_S,
+            "last_stop": "timed by arrival; an early arrival counts as on time",
+        },
+        "columns": list(RECORD_COLUMNS),
+        "mark": {
+            "version": MARK_VERSION,
+            "hex": MARK_HEX,
+            "sha256_of": list(MARK_FIELDS),
+            "use": "detects a change; not proof of identity",
+        },
+        "results": results,
+        "report_sources": sources,
+        "routes": [
+            {
+                "route_id": r,
+                **{
+                    k: v
+                    for k, v in (routes_meta.get(r) or {}).items()
+                    if k in ("short_name", "long_name")
+                },
+            }
+            for r in route_ids
+        ],
+        "stops": dict(sorted(stops.items())),
+        "buses": buses,
+        "bus_proof": {
+            "vehicle_keys": len(label_of),
+            "labels": len(carried),
+            "ambiguous_labels": sorted(k for k, n in carried.items() if n > 1),
+        },
+        # Keyed by trip; not named "trips", which the replay day uses, so a
+        # reader handed this file by mistake shows no bus and does not fail.
+        "by_trip": dict(sorted(trips.items())),
+        "bus_problems": bus_problems,
+        "excluded": {"columns": list(EXCLUDED_COLUMNS), "rows": sorted(excluded)},
+        "counts": counts,
+    }
+    return records, marks
+
+
+def add_marks(
+    stops: dict[str, list[list[Any]]], marks: dict[str, dict[tuple[str, int], tuple[str, str]]]
+) -> list[str]:
+    """Append the record's mark to every stop row of a replay day, in place.
+    Rows of other days keep their eight values. A row with no record, or
+    whose record is at another stop, is a problem."""
+    problems = []
+    for sid, rows in stops.items():
+        for r in rows:
+            day_marks = marks.get(r[0])
+            if day_marks is None:
+                continue
+            got = day_marks.get((r[2], r[7]))
+            if got is None or got[0] != sid:
+                problems.append(f"stop {sid}, {r[0]} trip {r[2]} stop position {r[7]}: no record")
+                continue
+            r.append(got[1])
+    return problems
+
+
+def _schema_problems(name: str, body: Any, where: str) -> list[str]:
+    import jsonschema
+
+    schema = json.loads(
+        (Path(__file__).resolve().parents[1] / "schemas" / "views" / name).read_text()
+    )
+    validator = jsonschema.Draft202012Validator(schema)
+    return [
+        f"{where}: {'/'.join(map(str, e.absolute_path)) or '(top)'}: {e.message}"
+        for e in sorted(validator.iter_errors(body), key=lambda e: list(e.absolute_path))[:5]
+    ]
+
+
+def check_publication(views: Path) -> list[str]:
+    """The replay records and the stop rows' marks, as written (the bytes on
+    disk). Every problem stops the build:
+
+    - a file is not as its JSON Schema (``schemas/views/``);
+    - the replay index's record days are not its days, or a day's record file
+      is not named ``<day>.records.json``, or a file in the replay folder is
+      not one the index names;
+    - a day's two files do not have the SHA-256 and size that the index
+      names, or the record file was not made for this replay day (its date,
+      the replay day's SHA-256 and size);
+    - a record file holds one trip and stop position twice, a record's mark
+      is not the SHA-256 prefix of its canonical fields, or its counts are not
+      its rows;
+    - the stop index's columns are not the eight of ``STOP_COLUMNS`` and the
+      mark, or its marked days are not the replay days it counts;
+    - a stop file is not named by the index, or the stop id inside it is not
+      its file's;
+    - a stop row of a marked day has no mark, or one that is not its
+      record's, or shows a value (scheduled clock time, route, minutes from
+      the schedule, result, source) that its record does not hold, or its
+      record is at another stop; a row of any other day has a ninth value;
+    - a record of a marked day has no stop row, or more than one.
+    """
+    found: list[str] = []
+    replay_dir, stops_dir = views / "replay", views / "stops"
+    index = json.loads((replay_dir / "index.json").read_bytes())
+    found += _schema_problems("replay-index.schema.json", index, "replay index")
+    days = list(index.get("days") or [])
+    block = index.get("records") or {}
+    entries = block.get("days") or {}
+    if days != sorted(set(days)):
+        found.append(f"replay index: days {days} are not sorted and distinct")
+    if sorted(entries) != sorted(days):
+        found.append(f"replay index: record days {sorted(entries)} are not the days {days}")
+    if block.get("views_version") != VIEWS_VERSION or block.get("format") != RECORDS_FORMAT:
+        found.append(
+            f"replay index: records are {block.get('format')}, {block.get('views_version')}"
+        )
+    named = {"index.json"} | {f"{d}.json" for d in days}
+    named |= {str((e.get("records") or {}).get("file")) for e in entries.values()}
+    for p in sorted(replay_dir.iterdir()):
+        if p.name not in named:
+            found.append(f"replay folder: {p.name} is not a file the index names")
+    records: dict[tuple[str, str, int], dict[str, Any]] = {}
+    for day in days:
+        if not SAFE_DATE.fullmatch(str(day)):
+            found.append(f"replay index: {day!r} is not a date")
+            continue
+        entry = entries.get(day) or {}
+        ref = entry.get("records") or {}
+        if ref.get("file") != f"{day}.records.json":
+            found.append(
+                f"{day}: the record file is named {ref.get('file')!r}, not {day}.records.json"
+            )
+        try:
+            replay = (replay_dir / f"{day}.json").read_bytes()
+            rec_bytes = (replay_dir / f"{day}.records.json").read_bytes()
+        except OSError as err:
+            found.append(f"{day}: {err}")
+            continue
+        for what, body, want in (
+            ("replay day", replay, entry.get("replay") or {}),
+            ("record file", rec_bytes, ref),
+        ):
+            if _sha(body) != want.get("sha256"):
+                found.append(f"{day}: the {what} is not the one the index names (SHA-256)")
+            if len(body) != want.get("bytes"):
+                found.append(
+                    f"{day}: the {what} has {len(body)} bytes, the index says {want.get('bytes')}"
+                )
+        try:
+            p = json.loads(rec_bytes)
+            if json.loads(replay).get("service_date") != day:
+                found.append(f"{day}: the replay day is for another date")
+        except ValueError as err:
+            found.append(f"{day}: {err}")
+            continue
+        found += _schema_problems("replay-records.schema.json", p, f"{day} record file")
+        pair = p.get("pair") or {}
+        if p.get("service_date") != day:
+            found.append(f"{day}: the record file is for {p.get('service_date')}")
+        if pair.get("replay_sha256") != _sha(replay) or pair.get("replay_bytes") != len(replay):
+            found.append(
+                f"{day}: the record file was not made for this replay day (SHA-256 or size)"
+            )
+        if (p.get("mark") or {}).get("version") != MARK_VERSION or (p.get("mark") or {}).get(
+            "hex"
+        ) != MARK_HEX:
+            found.append(f"{day}: the record file's marks are not {MARK_VERSION}, {MARK_HEX} hex")
+        if p.get("columns") != list(RECORD_COLUMNS):
+            found.append(f"{day}: the record file's columns are {p.get('columns')}")
+            continue
+        col = {c: i for i, c in enumerate(RECORD_COLUMNS)}
+        n = {
+            "counted": 0,
+            "timed": 0,
+            "untimed": 0,
+            "excluded": len((p.get("excluded") or {}).get("rows") or []),
+        }
+        try:
+            for trip, rows in p["by_trip"].items():
+                for r in rows:
+                    seq = r[col["stop_sequence"]]
+                    key = (day, trip, seq)
+                    # Checked before the record is kept: a second row with the
+                    # same trip and stop position would replace the first.
+                    if key in records:
+                        found.append(f"{day} trip {trip} stop position {seq}: two records")
+                        continue
+                    src, bus, sched = r[col["source"]], r[col["bus"]], r[col["scheduled_s"]]
+                    rec = {
+                        "stop": r[col["stop_id"]],
+                        "mark": r[col["mark"]],
+                        "route": p["routes"][r[col["route"]]]["route_id"],
+                        "minutes_late": r[col["minutes_late"]],
+                        "result": p["results"][r[col["result"]]],
+                        "source": p["report_sources"][src] if src >= 0 else None,
+                        "scheduled": local_clock(day, sched),
+                        "seen": 0,
+                    }
+                    fields = canonical(
+                        day,
+                        rec["stop"],
+                        trip,
+                        seq,
+                        rec["route"],
+                        r[col["measure"]],
+                        sched,
+                        r[col["timed_s"]],
+                        rec["minutes_late"],
+                        rec["result"],
+                        rec["source"],
+                        p["buses"][bus] if bus >= 0 else None,
+                        p["bus_problems"].get(f"{trip}~{seq}"),
+                    )
+                    if mark_of(fields) != rec["mark"]:
+                        found.append(
+                            f"{day} trip {trip} stop position {seq}: the mark is not its fields'"
+                        )
+                    records[key] = rec
+                    n["counted"] += 1
+                    n["timed" if r[col["timed_s"]] is not None else "untimed"] += 1
+        except (KeyError, IndexError, TypeError) as err:
+            found.append(f"{day}: a record row cannot be read ({err!r})")
+            continue
+        for k, v in n.items():
+            if (p.get("counts") or {}).get(k) != v or entry.get(k) != v:
+                found.append(
+                    f"{day}: {v} {k} records, the file says {(p.get('counts') or {}).get(k)}, "
+                    f"the index {entry.get(k)}"
+                )
+
+    sindex = json.loads((stops_dir / "index.json").read_bytes())
+    found += _schema_problems("stops-index.schema.json", sindex, "stop index")
+    if sindex.get("columns") != [*STOP_COLUMNS, MARK_COLUMN]:
+        found.append(
+            f"stop index: columns are {sindex.get('columns')}, not the eight and {MARK_COLUMN}"
+        )
+    marked = set(days) & set(sindex.get("days") or [])
+    if (sindex.get("mark") or {}).get("days") != sorted(marked):
+        found.append(
+            f"stop index: marked days {(sindex.get('mark') or {}).get('days')}, "
+            f"the replay days it counts are {sorted(marked)}"
+        )
+    if {k: v for k, v in (sindex.get("mark") or {}).items() if k != "days"} != {
+        "version": MARK_VERSION,
+        "hex": MARK_HEX,
+    }:
+        found.append(f"stop index: the marks are not {MARK_VERSION}, {MARK_HEX} hex")
+    listed = [s.get("stop_id") for s in sindex.get("stops") or []]
+    on_disk = sorted(p.stem for p in stops_dir.glob("*.json") if p.name != "index.json")
+    if sorted(listed) != on_disk:
+        found.append(
+            f"stop folder: files {sorted(set(on_disk) ^ set(listed))} are not the index's stops"
+        )
+    for sid in listed:
+        try:
+            body = json.loads(view_path(stops_dir, sid).read_bytes())
+        except (OSError, ValueError) as err:
+            found.append(f"stop {sid}: {err}")
+            continue
+        if body.get("stop_id") != sid:
+            found.append(f"stop {sid}: the file says stop {body.get('stop_id')!r}")
+        for r in body.get("rows") or []:
+            where = f"stop {sid}, {r[0]} trip {r[2]} stop position {r[7] if len(r) > 7 else None}"
+            if r[0] not in marked:
+                if len(r) != len(STOP_COLUMNS):
+                    found.append(f"{where}: a row of an unmarked day has {len(r)} values")
+                continue
+            if (
+                len(r) != len(STOP_COLUMNS) + 1
+                or not isinstance(r[8], str)
+                or not MARK.fullmatch(r[8])
+            ):
+                found.append(
+                    f"{where}: a row of a marked day has no mark, or a malformed one ({r[8:]!r})"
+                )
+                continue
+            held = records.get((r[0], r[2], r[7]))
+            if held is None:
+                found.append(f"{where}: no such record")
+                continue
+            held["seen"] += 1
+            if held["stop"] != sid:
+                found.append(f"{where}: the record is at stop {held['stop']}")
+            if held["mark"] != r[8]:
+                found.append(f"{where}: the mark {r[8]} is not the record's ({held['mark']})")
+            shown = {
+                "scheduled": r[3],
+                "route": r[1],
+                "minutes_late": r[4],
+                "result": r[5],
+                "source": r[6],
+            }
+            if any(shown[k] != held[k] for k in shown):
+                found.append(
+                    f"{where}: the row shows {shown}, the record { ({k: held[k] for k in shown}) }"
+                )
+    for key, rec in records.items():
+        if key[0] in marked and rec["seen"] != 1:
+            found.append(
+                f"{key[0]} trip {key[1]} stop position {key[2]}: "
+                f"{rec['seen']} stop rows (one wanted)"
+            )
+    return found
 
 
 def check(data: Path, days: Any, stops: dict[str, list[list[Any]]]) -> list[str]:
@@ -715,6 +1361,40 @@ def main(argv: list[str] | None = None) -> int:
         + check_trend(args.data, window, trend)
         + check_departures(args.data, sorted(files), table)
     )
+    # The replay days, their record files and the marks (views/0.3.0).
+    replay_events, replay_vehicles = (
+        replay_inputs(args.data, args.releases, args.replay_days) if args.replay_days else ({}, {})
+    )
+    replays: dict[str, bytes] = {}
+    record_files: dict[str, bytes] = {}
+    marks: dict[str, dict[tuple[str, int], tuple[str, str]]] = {}
+    entries: dict[str, Any] = {}
+    for d in replay_events:
+        view = replay_day(d, replay_vehicles[d], replay_events[d])
+        # The replay day's bytes are as before views/0.3.0.
+        replays[d] = (json.dumps(view, separators=(",", ":")) + "\n").encode()
+        try:
+            records, marks[d] = replay_records(
+                args.data, d, replay_vehicles[d], replay_events[d], view, replays[d]
+            )
+        except RecordError as err:
+            problems.append(str(err))
+            continue
+        record_files[d] = compact(records)
+        entries[d] = {
+            "replay": {"sha256": _sha(replays[d]), "bytes": len(replays[d])},
+            "records": {
+                "file": f"{d}.records.json",
+                "sha256": _sha(record_files[d]),
+                "bytes": len(record_files[d]),
+            },
+            **records["counts"],
+        }
+    # Only the replay's days that the stop views count get a mark.
+    marked = {d: m for d, m in marks.items() if d in window}
+    problems += add_marks(stops, marked)
+    index["columns"] = [*index["columns"], MARK_COLUMN]
+    index["mark"] = {"version": MARK_VERSION, "hex": MARK_HEX, "days": sorted(marked)}
     for p in problems:
         print(f"PROBLEM {p}", file=sys.stderr)
     if problems:
@@ -744,15 +1424,24 @@ def main(argv: list[str] | None = None) -> int:
         view_path(views / "routes", route).write_text(
             json.dumps({"days": window, **view}, separators=(",", ":")) + "\n"
         )
-    replays = replay_views(args.data, args.releases, args.replay_days) if args.replay_days else {}
     (views / "replay").mkdir(parents=True, exist_ok=True)
-    for d, day_view in replays.items():
-        view_path(views / "replay", d, date=True).write_text(
-            json.dumps(day_view, separators=(",", ":")) + "\n"
-        )
-    (views / "replay" / "index.json").write_text(json.dumps({"days": sorted(replays)}) + "\n")
+    for d, body in replays.items():
+        view_path(views / "replay", d, date=True).write_bytes(body)
+        view_path(views / "replay", f"{d}.records", date=False).write_bytes(record_files[d])
+    (views / "replay" / "index.json").write_bytes(compact({
+        "days": sorted(replays),
+        "records": {"format": RECORDS_FORMAT, "views_version": VIEWS_VERSION,
+                    "mark": {"version": MARK_VERSION, "hex": MARK_HEX}, "days": entries},
+    }))  # fmt: skip
+    # The check reads what was written, so sizes and digests are the files'.
+    problems = check_publication(views)
+    for p in problems[:50]:
+        print(f"PROBLEM {p}", file=sys.stderr)
+    if problems:
+        print(f"PROBLEM ... {len(problems)} in all", file=sys.stderr)
+        return 1
     size = sum(p.stat().st_size for p in views.rglob("*.json"))
-    days = f"{len(trips)} trip days, {len(replays)} replays"
+    days = f"{len(trips)} trip days, {len(replays)} replays with {len(marked)} marked days"
     print(f"views: {len(stops)} stops, {len(routes)} routes, {days}, {size / 1e6:.2f} MB")
     explore = write_departures(args.out / "explore", sorted(files), table)
     print(

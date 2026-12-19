@@ -1,0 +1,458 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/main/schemas/views/replay-records.schema.json",
+ "title": "views/replay/<day>.records.json: one replay day's stop records (replay-records/1, views/0.3.0)",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "format",
+  "service_date",
+  "pair",
+  "sources",
+  "rule",
+  "columns",
+  "mark",
+  "results",
+  "report_sources",
+  "routes",
+  "stops",
+  "buses",
+  "bus_proof",
+  "by_trip",
+  "bus_problems",
+  "excluded",
+  "counts"
+ ],
+ "properties": {
+  "format": {
+   "const": "replay-records/1"
+  },
+  "service_date": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+  },
+  "pair": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "replay_sha256",
+    "replay_bytes"
+   ],
+   "properties": {
+    "replay_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "replay_bytes": {
+     "type": "integer",
+     "minimum": 1
+    }
+   }
+  },
+  "sources": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "events_sha256",
+    "vehicles_sha256",
+    "events_version",
+    "ontime_version",
+    "timepoints"
+   ],
+   "properties": {
+    "events_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "vehicles_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "events_version": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "ontime_version": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "timepoints": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  },
+  "rule": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "early_s",
+    "late_s",
+    "last_stop"
+   ],
+   "properties": {
+    "early_s": {
+     "const": -60
+    },
+    "late_s": {
+     "const": 300
+    },
+    "last_stop": {
+     "type": "string"
+    }
+   }
+  },
+  "columns": {
+   "const": [
+    "stop_sequence",
+    "stop_id",
+    "route",
+    "scheduled_s",
+    "timed_s",
+    "result",
+    "measure",
+    "minutes_late",
+    "source",
+    "bus",
+    "mark"
+   ]
+  },
+  "mark": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "version",
+    "hex",
+    "sha256_of",
+    "use"
+   ],
+   "properties": {
+    "version": {
+     "const": "s1"
+    },
+    "hex": {
+     "const": 8
+    },
+    "sha256_of": {
+     "const": [
+      "version",
+      "service_date",
+      "stop_id",
+      "trip_id",
+      "stop_sequence",
+      "route_id",
+      "measure",
+      "scheduled_s",
+      "timed_s",
+      "minutes_late_hundredths",
+      "result",
+      "report_source",
+      "bus",
+      "bus_problem"
+     ]
+    },
+    "use": {
+     "type": "string"
+    }
+   }
+  },
+  "results": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "prefixItems": [
+    {
+     "const": "on_time"
+    },
+    {
+     "const": "early"
+    },
+    {
+     "const": "late"
+    }
+   ],
+   "minItems": 3,
+   "uniqueItems": true
+  },
+  "report_sources": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "uniqueItems": true
+  },
+  "routes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "route_id"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "route_id": {
+      "type": "string"
+     },
+     "short_name": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "long_name": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "stops": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "name",
+     "geometry"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "lat": {
+      "type": "number"
+     },
+     "lon": {
+      "type": "number"
+     },
+     "geometry": {
+      "enum": [
+       "dated",
+       null
+      ]
+     }
+    },
+    "if": {
+     "properties": {
+      "geometry": {
+       "const": "dated"
+      }
+     }
+    },
+    "then": {
+     "required": [
+      "lat",
+      "lon"
+     ]
+    },
+    "else": {
+     "not": {
+      "anyOf": [
+       {
+        "required": [
+         "lat"
+        ]
+       },
+       {
+        "required": [
+         "lon"
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  "buses": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "uniqueItems": true
+  },
+  "bus_proof": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "vehicle_keys",
+    "labels",
+    "ambiguous_labels"
+   ],
+   "properties": {
+    "vehicle_keys": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "labels": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "ambiguous_labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "by_trip": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "$ref": "#/$defs/row"
+    }
+   }
+  },
+  "bus_problems": {
+   "type": "object",
+   "additionalProperties": {
+    "enum": [
+     "missing",
+     "ambiguous"
+    ]
+   }
+  },
+  "excluded": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "columns",
+    "rows"
+   ],
+   "properties": {
+    "columns": {
+     "const": [
+      "trip_id",
+      "stop_sequence",
+      "stop_id",
+      "route",
+      "reason"
+     ]
+    },
+    "rows": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "prefixItems": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer",
+        "minimum": 0
+       },
+       {
+        "enum": [
+         "canceled_trip",
+         "on_request"
+        ]
+       }
+      ],
+      "items": false,
+      "minItems": 5
+     }
+    }
+   }
+  },
+  "counts": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "counted",
+    "timed",
+    "untimed",
+    "excluded"
+   ],
+   "properties": {
+    "counted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "timed": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "untimed": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "excluded": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  }
+ },
+ "$defs": {
+  "row": {
+   "type": "array",
+   "minItems": 11,
+   "items": false,
+   "prefixItems": [
+    {
+     "type": "integer"
+    },
+    {
+     "type": "string"
+    },
+    {
+     "type": "integer",
+     "minimum": 0
+    },
+    {
+     "type": "integer"
+    },
+    {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    {
+     "type": "integer",
+     "minimum": 0
+    },
+    {
+     "enum": [
+      "d",
+      "a"
+     ]
+    },
+    {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    {
+     "type": "integer",
+     "minimum": -1
+    },
+    {
+     "type": "integer",
+     "minimum": -1
+    },
+    {
+     "type": "string",
+     "pattern": "^[0-9a-f]{8}$"
+    }
+   ]
+  }
+ }
+}

@@ -286,6 +286,12 @@ def test_a_hostile_stop_id_stops_the_build_and_writes_nothing_outside(
     monkeypatch.setattr(site_views, "build", hostile)
     monkeypatch.setattr(site_views, "check", lambda *a: [])
     monkeypatch.setattr(site_views, "check_routes", lambda *a: [])
+    # Since views/0.3.0 the marks find no record at the renamed stop, so the
+    # build stops before it writes anything.
+    assert site_views.main([str(data), str(out), "--releases", str(releases)]) == 1
+    assert not list(tmp_path.rglob("canary.json")) and not out.exists()
+    # With that check silenced too, the path guard still refuses the id.
+    monkeypatch.setattr(site_views, "add_marks", lambda *a: [])
     with pytest.raises(ValueError, match="unsafe id"):
         site_views.main([str(data), str(out), "--releases", str(releases)])
     assert not list(tmp_path.rglob("canary.json"))

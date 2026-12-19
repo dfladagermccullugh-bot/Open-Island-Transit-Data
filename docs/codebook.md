@@ -1949,6 +1949,65 @@ comparison only. The true timepoints are in `timepoints/`.
 | `passio_time` | The scheduled time as written in the schedule file: a local Pacific clock time (`HH:MM:SS`), not a UTC timestamp |
 | `nearest_trillium_minus_passio_s` | Seconds from the Passio time to the nearest Trillium timepoint time at that stop and route, on a day of the week that both serve. Empty if Trillium has none |
 
+## Replay records and stop-row marks (site views)
+
+The site build writes these files from the Release files
+(`scripts/site_views.py`, `views/0.3.0`). They are part of the built site,
+under `data/views/`, not the data branch. The JSON Schemas are in
+`schemas/views/`.
+
+`replay/index.json` lists the replay's days (`days`, the last 14 dates with
+stop events and bus positions). Since `views/0.3.0` it also has `records`.
+For each day, `records.days.<date>` names two files by SHA-256 and size:
+
+| Key | Meaning |
+|---|---|
+| `replay` | The replay day, `replay/<date>.json` (unchanged since `views/0.2.2`, byte for byte) |
+| `records` | The day's stop records: `file` (always `<date>.records.json`), `sha256`, `bytes` |
+| `counted`, `timed`, `untimed`, `excluded` | The record file's counts |
+
+`replay/<date>.records.json` (format `replay-records/1`) has one row for each
+timepoint departure that the on-time day file counts, timed or untimed. Its
+counts equal the day file's `scheduled` and `observed`. Departures that the
+day file leaves out (an on-request stop that nobody asked for, a canceled
+trip) are listed apart in `excluded`, with the reason. `pair` holds the
+SHA-256 and size of the replay day the file was made with.
+
+| `by_trip` column | Meaning |
+|---|---|
+| `stop_sequence` | The stop position in the trip |
+| `stop_id` | The stop that day |
+| `route` | Index into `routes`: the route that day, with that day's names |
+| `scheduled_s` | Seconds after Pacific midnight of the scheduled time (real seconds, as in the replay day) |
+| `timed_s` | Seconds after Pacific midnight of the timed departure, or of the arrival at a trip's last stop; empty when untimed |
+| `result` | Index into `results`: `on_time`, `early`, `late`, or the reason there is no time |
+| `measure` | `d` for a departure, `a` for the arrival at a trip's last stop |
+| `minutes_late` | Minutes from the schedule, as the Stops and Explore pages show it |
+| `source` | Index into `report_sources`, or −1 |
+| `bus` | Index into `buses`, or −1. A bus label is given only when exactly one bus of that day carried it; otherwise `bus_problems` says `missing` or `ambiguous` |
+| `mark` | The record's mark (below) |
+
+`stops` gives each stop's name that day and, from the route map of the
+timetable version the day was counted under, its place (`geometry` is
+`dated`). A stop with no place on that map has `geometry` empty and no place.
+
+**The mark.** The first 8 hex digits of the SHA-256 of the record's fields,
+written as one line of JSON without spaces (version `s1`; the fields are
+listed in `mark.sha256_of`). It shows that a record changed. It is not proof
+of identity: a record is named by its date, trip and stop position.
+
+**Stop rows.** In `stops/<stop id>.json` each row keeps its eight values
+(`service_date`, `route_id`, `trip_id`, `scheduled`, `minutes_late`,
+`result`, `report_source`, `stop_sequence`). A row of a day in both the
+replay and the stop tables has a ninth value, `mark`: its record's mark.
+`stops/index.json` lists `mark` as the ninth column and names those days in
+`mark.days`. Rows of other days keep eight values.
+
+The build stops when the two files of a day are not the pair the index
+names, when a record file holds a trip and stop position twice, when a mark
+is not its record's, or when a stop row shows a value (clock time, route,
+minutes, result, source) that its record does not hold.
+
 ## The collector's live tables
 
 Anyone can read part of the collector's live tables with the public key in

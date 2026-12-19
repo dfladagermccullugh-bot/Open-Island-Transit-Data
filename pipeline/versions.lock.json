@@ -329,17 +329,20 @@
    "hash": "4381ebaf5f1a2d544c5dafad9e992a49c02f16262bf9e10c59c463bc82c85b3b"
   },
   "views": {
-   "version": "views/0.2.2",
+   "version": "views/0.3.0",
    "constant": "scripts/site_views.py::VIEWS_VERSION",
    "sources": [
     "scripts/site_views.py",
+    "schemas/views/stops-index.schema.json",
+    "schemas/views/replay-records.schema.json",
+    "schemas/views/replay-index.schema.json",
     "pipeline/events/ontime.py::classify",
     "pipeline/events/ontime.py::not_requested",
     "pipeline/common.py::schedule_day",
     "pipeline/common.py::_date",
     "constraints.txt"
    ],
-   "hash": "d51296fd90c8637f8371d202bee0f035f2d3c97604d598f4c353e75b6301d16e"
+   "hash": "d0ddb934beed30094cf42465a92296cdac0b9429cc7ad66f4a2a1d40b24ce0d3"
   }
  }
 }

@@ -1088,3 +1088,71 @@ Davin approved P2 commits A to D at `884de7e` on December 18, 2026, after
 Codex's review (handoff section 16), with "Try again", the stopped clock on
 the opening screen, the typography and the opening composition. E and F are
 not started in the repository.
+
+## P2 commit E: the replay's stop records (`views/0.3.0`)
+
+Davin approved E on December 19, 2026, after Codex's review of the record
+reader's revision 5 (handoff Section 18), as one local commit on the work
+branch. E changes the published files only. No page reads them yet, and no
+page, switch or test of A to D changed. F1 (the reader), F2 (the Replay
+view, with Section 18's navigation corrections) and F3 (Stops) come later,
+each after its own review.
+
+### What E publishes
+
+| File | Change |
+|---|---|
+| `data/views/replay/<day>.json` | None. Byte for byte as `views/0.2.2` writes it |
+| `data/views/replay/<day>.records.json` | New. The day's stop records (`replay-records/1`): one row for each departure the on-time day file counts, the excluded ones apart, a mark for each record |
+| `data/views/replay/index.json` | `days` unchanged; `records` names both files of each day by SHA-256 and size, with the day's counts |
+| `data/views/stops/<stop>.json` | Rows of a day in both the replay and the stop tables get a ninth value, the record's mark. Every row keeps its eight values in order |
+| `data/views/stops/index.json` | `columns` ends with `mark`; `mark` gives the version (`s1`), the length (8) and the marked days |
+
+The codebook describes each field ("Replay records and stop-row marks").
+The JSON Schemas are `schemas/views/*.schema.json`, and the version lock
+hashes them with `scripts/site_views.py`.
+
+### The build check
+
+`check_publication` reads the files as written and stops the build on any
+problem. Beside Revision 5's checks, it has Codex's five of Section 18:
+
+| # | Codex's finding | The check | Test | Mutant |
+|---|---|---|---|---|
+| 1 | A stop row's clock time could change with the same mark | The row's `scheduled` against its record's, as a Pacific clock | `E1 scheduled minute` | `E-minute`, `E-clock` |
+| 2 | The stop id inside a stop file was not compared | Against its file name and the index | `E2 stop id inside the file` | `E-stop-id` |
+| 3 | A duplicate trip and stop position, with a valid file digest | Refused by the builder before a mark can be overwritten, and by the check before a record is kept | `E3 …`, `the builder refuses a duplicate…` | `E-duplicate`, `E-duplicate-build` |
+| 4 | Sizes were not read from the files | Both files' sizes, and the replay size in the record file's pair | `E4a`, `E4b`, `E4c` | `E-bytes`, `E-pair-bytes` |
+| 5 | The record file's name was not tied to its date | `<day>.records.json` only; a file the index does not name is refused | `E5 …` | `E-filename` |
+
+One change from Codex's scratch fix: the clock time is worked out from the
+real seconds after Pacific midnight, as the replay day counts them. The
+scratch fix took `(scheduled_s // 60) % 1440`, which is an hour off after
+2 AM on the two days a year when the clocks change, so it would refuse every
+such row. The test checks every minute of November 1, 2026 and March 14,
+2027, and a time after midnight.
+
+### Measured on published data
+
+Two data branch states, as in Section 16: `4525d5c` (replay December 3 to 16)
+and `db3a95a` (December 4 to 17), with the 58 Release files they name, each
+at the SHA-256 of `files.csv`.
+
+| Check | `4525d5c` | `db3a95a` |
+|---|---|---|
+| Replay days byte-identical to `views/0.2.2` | 14 of 14 | 14 of 14, and to the live site |
+| Stop rows with their eight values unchanged | 59,349 of 59,349 | 60,837 of 60,837 |
+| Stop rows with a mark | 31,752 | 31,750 |
+| Record files byte-identical to the scratch build Codex reviewed | 14 of 14 | 14 of 14 |
+| Stop files byte-identical to that build | 119 of 119 | 119 of 119 |
+| Routes, trends, trips, Explore CSV files | identical | identical |
+| Build check | 0 problems | 0 problems |
+
+### Not done in E
+
+- No page reads the record files or the marks. `site/stops.qmd` names each
+  value by the index's columns, so the ninth value is read only when a page
+  asks for `mark`; a test reads every row both ways.
+- No live deployment, no push. Safari, a physical phone and GitHub Pages
+  serving these files are not verified.
+

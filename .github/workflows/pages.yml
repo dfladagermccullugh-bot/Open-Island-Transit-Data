@@ -63,10 +63,12 @@ jobs:
       # The stop, trip and replay views (scripts/site_views.py): built from
       # the Release files of the last 28 service days (14 for the replay),
       # checked by SHA-256, and kept in the site only, so the data branch
-      # does not grow with them.
+      # does not grow with them. Since views/0.3.0 the build checks the
+      # replay records and marks as written, with the JSON Schemas in
+      # schemas/views/ (jsonschema).
       - name: Build the stop, trip and replay views
         run: |
-          pip install pyarrow -c constraints.txt
+          pip install pyarrow jsonschema -c constraints.txt
           python scripts/site_views.py data-branch site/data
       - name: Install Quarto
         run: pip install quarto-cli==1.11.9

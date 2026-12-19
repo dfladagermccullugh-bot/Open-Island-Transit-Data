@@ -21,6 +21,8 @@ def tree(tmp_path):
     shutil.copytree(ROOT / "pipeline", tmp_path / "pipeline",
                     ignore=shutil.ignore_patterns("__pycache__"))  # fmt: skip
     shutil.copytree(ROOT / "reference", tmp_path / "reference")
+    # The views' JSON Schemas are sources of the views stage (views/0.3.0).
+    shutil.copytree(ROOT / "schemas", tmp_path / "schemas")
     (tmp_path / "scripts").mkdir()
     shutil.copy(ROOT / "scripts" / "site_views.py", tmp_path / "scripts")
     shutil.copy(ROOT / "constraints.txt", tmp_path)

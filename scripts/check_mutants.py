@@ -33,6 +33,8 @@ class Mutant:
     tests: str  # a pytest node id or -k expression, run from the repo root
 
 
+E_CHECK = "tests/test_replay_records.py::test_the_build_check_refuses"
+
 MUTANTS = (
     Mutant("19", "pipeline/stats.py",
            "    return v[lo] + (v[hi] - v[lo]) * (pos - lo)",
@@ -262,6 +264,43 @@ MUTANTS = (
            "edges[0 if i == 0 else 1]",
            "edges[1 if i == 0 else 0]",
            "tests/test_terminals.py"),
+    # The replay records' build check (views/0.3.0): Codex's five findings of
+    # December 18, 2026 (Section 18), each with the check taken out again.
+    Mutant("E-minute", "scripts/site_views.py",
+           '                "scheduled": r[3],\n',
+           "",
+           E_CHECK + "[E1 scheduled minute]"),
+    Mutant("E-clock", "scripts/site_views.py",
+           "    return (origin + timedelta(seconds=seconds))"
+           '.astimezone(PACIFIC).strftime("%H:%M")',
+           '    return f"{seconds // 3600 % 24:02d}:{seconds // 60 % 60:02d}"',
+           "tests/test_replay_records.py"
+           "::test_the_checks_clock_is_the_stop_rows_on_days_the_clocks_change"),
+    Mutant("E-stop-id", "scripts/site_views.py",
+           '        if body.get("stop_id") != sid:',
+           "        if False:",
+           E_CHECK + "[E2 stop id inside the file]"),
+    Mutant("E-duplicate", "scripts/site_views.py",
+           "                    if key in records:",
+           "                    if False:",
+           E_CHECK + "[E3 duplicate trip and position, digest updated]"),
+    Mutant("E-duplicate-build", "scripts/site_views.py",
+           "        if key in marks:",
+           "        if False:",
+           "tests/test_replay_records.py"
+           "::test_the_builder_refuses_a_duplicate_before_it_can_overwrite"),
+    Mutant("E-bytes", "scripts/site_views.py",
+           '            if len(body) != want.get("bytes"):',
+           "            if False:",
+           E_CHECK),
+    Mutant("E-pair-bytes", "scripts/site_views.py",
+           ' or pair.get("replay_bytes") != len(replay):',
+           ":",
+           E_CHECK + "[E4c paired replay size, digest updated]"),
+    Mutant("E-filename", "scripts/site_views.py",
+           '        if ref.get("file") != f"{day}.records.json":',
+           "        if False:",
+           E_CHECK + "[E5 record file named for another date]"),
 )  # fmt: skip
 
 

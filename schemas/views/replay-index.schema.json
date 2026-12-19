@@ -1,0 +1,145 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://raw.githubusercontent.com/dfladagermccullugh-bot/Open-Island-Transit-Data/main/schemas/views/replay-index.schema.json",
+ "title": "views/replay/index.json: the replay's days, and the two files of each day bound by SHA-256 (views/0.3.0)",
+ "type": "object",
+ "required": [
+  "days",
+  "records"
+ ],
+ "properties": {
+  "days": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/date"
+   },
+   "uniqueItems": true
+  },
+  "records": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "format",
+    "views_version",
+    "mark",
+    "days"
+   ],
+   "properties": {
+    "format": {
+     "const": "replay-records/1"
+    },
+    "views_version": {
+     "type": "string",
+     "pattern": "^views/\\d+\\.\\d+\\.\\d+$"
+    },
+    "mark": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "version",
+      "hex"
+     ],
+     "properties": {
+      "version": {
+       "const": "s1"
+      },
+      "hex": {
+       "const": 8
+      }
+     }
+    },
+    "days": {
+     "type": "object",
+     "propertyNames": {
+      "$ref": "#/$defs/date"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/entry"
+     }
+    }
+   }
+  }
+ },
+ "$defs": {
+  "date": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "file": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "sha256",
+    "bytes"
+   ],
+   "properties": {
+    "sha256": {
+     "$ref": "#/$defs/sha256"
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 1
+    }
+   }
+  },
+  "entry": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "replay",
+    "records",
+    "counted",
+    "timed",
+    "untimed",
+    "excluded"
+   ],
+   "properties": {
+    "replay": {
+     "$ref": "#/$defs/file"
+    },
+    "records": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "file",
+      "sha256",
+      "bytes"
+     ],
+     "properties": {
+      "file": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}\\.records\\.json$"
+      },
+      "sha256": {
+       "$ref": "#/$defs/sha256"
+      },
+      "bytes": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    },
+    "counted": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "timed": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "untimed": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "excluded": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  }
+ }
+}
