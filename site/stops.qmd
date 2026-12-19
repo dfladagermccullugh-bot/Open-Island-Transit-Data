@@ -16,6 +16,17 @@ which reports timed it. Pick one of its trips to follow that bus stop by
 stop. Times are Pacific, and a dash marks an untimed departure. To watch
 every bus over a whole day, open [Replay a day](replay.qmd).
 
+```{=html}
+<script>
+// The switch for links from a departure to its stop record in Replay
+// (Service Atlas P2, F3; the same switch as on the Replay page). Off: the
+// page is as it was, and nothing of the record reader is asked for. On: the
+// departure picked under "Follow a trip" has one link to its record, and the
+// address keeps the stop, the route and the departure.
+window.OITD_ATLAS_LINKS = false;
+</script>
+```
+
 ```{ojs}
 //| echo: false
 //| output: false
@@ -29,7 +40,8 @@ ch = makeCharts({Plot})
 index = json("data/views/stops/index.json")
 high = json("data/ontime/highlights.json")
 stopList = (index?.stops ?? []).filter(s => s && s.stop_id)
-fromHash = () => decodeURIComponent(location.hash.slice(1))
+// A part after "#" that cannot be decoded ("#%") names no stop: the first stop is shown.
+fromHash = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; } }
 // Short labels for the "Timed from" and "Result" cells (lib.js, shared with
 // the 3D replay's trip evidence); sourceKey explains them once, under the
 // tables (the review of December 3).
@@ -141,7 +153,7 @@ viewof stopId = {
     box.dispatchEvent(new Event("input", {bubbles: true}));
   };
   select.addEventListener("change", () => {
-    history.replaceState(history.state, "", `#${encodeURIComponent(select.value)}`);
+    history.replaceState(history.state, "", `${linksOn ? otherStop() : ""}#${encodeURIComponent(select.value)}`);
     show(select.value);
   });
   // Follow the address: the jump box on the home page, a link from another
@@ -149,12 +161,19 @@ viewof stopId = {
   const follow = () => {
     const id = fromHash();
     if (id && id !== box.value && stopList.some(s => s.stop_id === id)) {
+      // With record links on: a new step to another stop leaves the route and
+      // the departure of the stop before it; Back to a step this page wrote
+      // keeps its own.
+      if (linksOn && history.state?.oitdStops?.hash !== location.hash) history.replaceState(history.state, "", `${otherStop()}${location.hash}`);
       select.value = id;
       show(id);
     }
   };
   addEventListener("hashchange", follow);
-  invalidation.then(() => removeEventListener("hashchange", follow));
+  // With record links on, two steps of this page can differ in their query as
+  // well (?dep=, ?route=): Back between them is a popstate with no hashchange.
+  if (linksOn) addEventListener("popstate", follow);
+  invalidation.then(() => { removeEventListener("hashchange", follow); removeEventListener("popstate", follow); });
   return box;
 }
 ```
@@ -279,21 +298,72 @@ stop = stopId ? json(`data/views/stops/${encodeURIComponent(stopId)}.json`) : nu
 info = stopList.find(s => s.stop_id === stopId) ?? null
 cols = index?.columns ?? []
 rows = (stop?.rows ?? []).map(r => Object.fromEntries(cols.map((c, i) => [c, r[i]])))
-  .map(r => ({...r, date: new Date(`${r.service_date}T12:00:00Z`), route: routeNames[r.route_id] ?? `Route ${r.route_id}`}))
+  .map((r, i) => ({...r, date: new Date(`${r.service_date}T12:00:00Z`), route: routeNames[r.route_id] ?? `Route ${r.route_id}`, raw: stop.rows[i]}))
 // The days whose trips can be followed stop by stop (views/trips/).
 tripDays = new Set(index?.days?.slice(-7) ?? [])
 canFollow = r => tripDays.has(r.service_date)
+// What "Follow a trip" names: with record links on, one departure (its day,
+// trip and stop position: a loop can pass a stop twice); off, a trip, as before.
+// Files from before the stop position (an older stop file) name a trip, as before.
+depKey = r => linksOn && Number.isInteger(r.stop_sequence) ? `${r.service_date}|${r.trip_id}|${r.stop_sequence}` : `${r.service_date}|${r.trip_id}`
 // Open one trip in "Follow a trip" below: from a dot on the chart or a row
 // of the table (DUE-55). The picker lists the trips of the route chosen.
 followTrip = r => {
   const select = document.getElementById("trip-pick");
-  const key = `${r.service_date}|${r.trip_id}`;
-  if (!select || !canFollow(r) || ![...select.options].some(o => o.value === key)) return false;
+  const key = depKey(r);
+  if (!select || (!linksOn && !canFollow(r)) || ![...select.options].some(o => o.value === key)) return false;
   select.value = key;
   select.dispatchEvent(new Event("change", {bubbles: true}));
   select.closest(".slot-picker")?.scrollIntoView({block: "start"});
   select.focus({preventScroll: true});
   return true;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// Links to a departure's stop record in Replay (Service Atlas P2, F3), behind
+// the switch window.OITD_ATLAS_LINKS (off). The record reader
+// (atlas/record-reader.js) makes the link from the row as published, and
+// reads it back: a link that does not name this row's day, trip, stop
+// position and stop is not offered. Nothing of the replay is read here: the
+// Replay page checks the record against its own files when it opens it.
+linksOn = window.OITD_ATLAS_LINKS === true
+reader = linksOn ? import(new URL("atlas/record-reader.js", document.baseURI).href).catch(() => null) : null
+// The columns and the mark of views/0.3.0 (schemas/views/stops-index.schema.json).
+// Files of another shape, or of another version of the mark, give no links.
+MARK_COLUMNS = ["service_date", "route_id", "trip_id", "scheduled", "minutes_late", "result", "report_source", "stop_sequence", "mark"]
+markDays = linksOn && cols.length === MARK_COLUMNS.length && cols.every((c, i) => c === MARK_COLUMNS[i])
+  && index?.mark?.version === "s1" && index?.mark?.hex === 8 && Array.isArray(index?.mark?.days) ? new Set(index.mark.days) : new Set()
+// A row that may have a record: a day the index marks, a ninth value that is
+// a mark, and a stop file that is this stop's. A row without a mark (a day
+// outside the replay, or a file from before the marks) has none.
+marked = r => linksOn && stop?.stop_id === stopId && markDays.has(r.service_date) && r.raw?.length === 9 && /^[0-9a-f]{8}$/.test(r.mark ?? "")
+// The address of a row's record, as a path from this page, or null.
+recordHref = r => {
+  if (!reader || !marked(r)) return null;
+  try {
+    const href = reader.stopsLink(new URL("replay.html", document.baseURI).href, stopId, r.raw);
+    const k = reader.parseRecordLink(href).record;
+    if (!k || k.date !== r.service_date || k.trip !== r.trip_id || k.seq !== r.stop_sequence || k.stop !== stopId) return null;
+    const u = new URL(href);
+    return `replay.html${u.search}${u.hash}`.replace(/%7E/gi, "~");
+  } catch (e) { return null; }
+}
+// The departure that the address names (?dep=day~trip~stop position), as a picker value, or null.
+depFromAddress = () => {
+  const d = new URL(location.href).searchParams.get("dep");
+  const p = (d ?? "").split("~");
+  return p.length === 3 && /^\d{4}-\d{2}-\d{2}$/.test(p[0]) && p[1] && /^\d{1,4}$/.test(p[2]) ? `${p[0]}|${p[1]}|${+p[2]}` : null;
+}
+// The page's address without the route and the departure: another stop.
+otherStop = () => { const u = new URL(location.href); u.searchParams.delete("dep"); u.searchParams.delete("route"); return `${u.pathname}${u.search}`; }
+// Coming back (Back or Forward) to this page after its record link was
+// followed: the departure it was, and where the page stood.
+returning = {
+  const st = history.state?.oitdStopsReturn, nav = performance.getEntriesByType("navigation")[0];
+  return linksOn && st && nav?.type === "back_forward" ? {...st, done: false} : null;
 }
 ```
 
@@ -307,7 +377,9 @@ viewof routePick = {
   for (const r of rows) n.set(r.route_id, (n.get(r.route_id) ?? 0) + 1);
   const ids = [...n.keys()].sort((a, b) => n.get(b) - n.get(a));
   if (ids.length < 2) return Object.assign(h("span"), {value: "all"});
-  const group = chipGroup([["all", "All routes"], ...ids.map(id => [id, routeNames[id] ?? `Route ${id}`])], {label: "Show the departures of"});
+  // With record links on, the route that the address names, when this stop has it.
+  const asked = linksOn ? new URL(location.href).searchParams.get("route") : null;
+  const group = chipGroup([["all", "All routes"], ...ids.map(id => [id, routeNames[id] ?? `Route ${id}`])], {label: "Show the departures of", ...(ids.some(id => String(id) === asked) ? {value: ids.find(id => String(id) === asked)} : {})});
   const box = h("div", {class: "route-chips"}, h("span", {class: "chips-label", "aria-hidden": "true"}, "Show"), group);
   Object.defineProperty(box, "value", {get: () => group.value});
   return box;
@@ -375,20 +447,95 @@ guard(() => {
 ```{ojs}
 //| echo: false
 viewof tripKey = {
-  const options = [...shown].reverse().filter(canFollow);
+  // With record links on, a departure of a day the replay holds can be picked
+  // too: its record opens in Replay, though its trip table is kept for the last
+  // 7 days only. The reader is loaded first, so the link line is drawn with
+  // the picker and nothing under it moves.
+  const records = linksOn ? reader : null;
+  const options = [...shown].reverse().filter(r => canFollow(r) || (records != null && marked(r)));
   if (options.length === 0) return Object.assign(h("p", {class: "empty"}, "No trip from the last 7 days to follow."), {value: null});
   // One group of options per service day, newest first (DUE-55).
   const days = [...new Set(options.map(r => r.service_date))];
   const select = h("select", {id: "trip-pick"}, ...days.map(day => h("optgroup", {label: longDate(day)},
     ...options.filter(r => r.service_date === day).map(r =>
-      h("option", {value: `${r.service_date}|${r.trip_id}`}, `${clock12(r.scheduled)} · ${r.route} (trip ${r.trip_id})`)))));
+      h("option", {value: depKey(r)}, `${clock12(r.scheduled)} · ${r.route} (trip ${r.trip_id})`)))));
   const box = h("div", {class: "picker route-picker"}, h("label", {for: "trip-pick", class: "picker-label"}, "Follow a trip"), select);
+  if (!linksOn) {
+    box.value = select.value;
+    select.addEventListener("change", () => { box.value = select.value; box.dispatchEvent(new Event("input", {bubbles: true})); });
+    return box;
+  }
+  // The departure that the address names, when this stop and route have it.
+  const asked = depFromAddress();
+  if (asked && options.some(r => depKey(r) === asked)) select.value = asked;
+  // One line under the picker: the picked departure's link to its record, or
+  // nothing when it has none. It keeps its height either way.
+  const line = h("p", {class: "record-line"});
+  box.append(line);
+  const paint = () => {
+    const r = options.find(x => depKey(x) === select.value) ?? null, href = r ? recordHref(r) : null;
+    if (!href) { line.replaceChildren(); return; }
+    const untimed = r.minutes_late == null;
+    const a = h("a", {href, id: "record-link", class: "record-link",
+      "aria-label": `View record in Replay: the ${clock12(r.scheduled)} departure on ${longDate(r.service_date)}, ${r.route}, trip ${r.trip_id}${untimed ? ", untimed" : ""}`},
+      "View record in Replay", h("span", {class: "record-arrow", "aria-hidden": "true"}, " →"));
+    // Followed in this tab (not a new tab or a copy): remember the departure
+    // and where the page stood, so that Back comes to the same place.
+    a.addEventListener("click", e => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      history.replaceState({...(history.state ?? {}), oitdStopsReturn: {dep: select.value, y: Math.round(window.scrollY)}}, "");
+    });
+    line.replaceChildren(a);
+    // Back from Replay: the same departure, the page where it stood, and the keyboard on the link.
+    if (returning && !returning.done && returning.dep === select.value) {
+      returning.done = true;
+      // The place: once the page is tall enough to stand there again (cells
+      // above may still be drawing), for at most about two seconds; then the
+      // link is brought into view if it is not.
+      const place = (tries = 0) => {
+        if (!a.isConnected) { if (tries < 120) requestAnimationFrame(() => place(tries + 1)); return; }
+        if (document.activeElement !== a) a.focus({preventScroll: true});
+        const y = Number.isFinite(returning.y) ? returning.y : null;
+        if (y != null && document.documentElement.scrollHeight - window.innerHeight < y && tries < 120) { requestAnimationFrame(() => place(tries + 1)); return; }
+        if (y != null) window.scrollTo(0, y);
+        const box_ = a.getBoundingClientRect();
+        if (box_.top < 0 || box_.bottom > window.innerHeight) a.scrollIntoView({block: "center"});
+      };
+      requestAnimationFrame(() => place());
+    }
+  };
+  paint();
   box.value = select.value;
-  select.addEventListener("change", () => { box.value = select.value; box.dispatchEvent(new Event("input", {bubbles: true})); });
+  select.addEventListener("change", () => { box.value = select.value; paint(); box.dispatchEvent(new Event("input", {bubbles: true})); });
+  // A page kept whole by the browser (back-forward cache): the keyboard back on the link.
+  const shown_ = e => {
+    if (!e.persisted || !history.state?.oitdStopsReturn) return;
+    const a = document.getElementById("record-link");
+    if (a && document.activeElement !== a) a.focus({preventScroll: true});
+  };
+  addEventListener("pageshow", shown_);
+  invalidation.then(() => removeEventListener("pageshow", shown_));
   return box;
 }
 ```
 :::
+
+```{ojs}
+//| echo: false
+//| output: false
+// With record links on, the address keeps what the reader picked, so a link,
+// a reload, Back and Forward come to the same place: the stop after "#", the
+// route (?route=) and the departure (?dep=day~trip~stop position). Each pick
+// replaces the step it is on; only a new stop is a new step. The step is
+// marked as written here, so that Back to it keeps its route and departure.
+{
+  if (!linksOn) return;
+  const u = new URL(location.href), [d, t, s] = (tripKey ?? "").split("|");
+  if (s != null && t) u.searchParams.set("dep", `${d}~${t}~${s}`); else u.searchParams.delete("dep");
+  if (routePick != null && routePick !== "all") u.searchParams.set("route", String(routePick)); else u.searchParams.delete("route");
+  history.replaceState({...(history.state ?? {}), oitdStops: {hash: location.hash, stop: stopId}}, "", u.href.replace(/%7E/gi, "~"));
+}
+```
 
 ::: {.slot-trip}
 ```{ojs}
@@ -396,6 +543,8 @@ viewof tripKey = {
 guard(() => {
   if (!tripKey) return html``;
   const [date, trip] = tripKey.split("|");
+  // A departure picked for its record (links on) from a day before the last 7: no trip table is published for it.
+  if (!tripDays.has(date)) return html`<p class="note trip-window">Stop-by-stop trip tables cover the last 7 days.</p>`;
   return (async () => {
     const day = await json(`data/views/trips/${date}.json`);
     const stops = day?.trips?.[trip];

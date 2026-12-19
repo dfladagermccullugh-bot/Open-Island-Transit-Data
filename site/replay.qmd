@@ -42,6 +42,17 @@ window.OITD_ATLAS_SUMMARY = true;
 // Atlas P2, F2). Off: an address with ?rec= (or stop, fp, rv) is the ordinary
 // Replay page, as before. On: it opens that one record, checked.
 window.OITD_ATLAS_LINKS = false;
+// A stop record's address (switch on; F3): the page under the view is kept
+// out of sight from the first paint until the view covers it, or says that it
+// cannot open, so that a link from Stops lands on the record and not on a page
+// that changes under it. Ten seconds at most, if the page's data never comes.
+window.OITD_RECORD_PENDING = (on => {
+  if (!on) return () => {};
+  document.documentElement.classList.add("atlas-record-pending");
+  const done = () => { clearTimeout(timer); document.documentElement.classList.remove("atlas-record-pending"); };
+  const timer = setTimeout(done, 10000);
+  return done;
+})(window.OITD_ATLAS_LINKS === true && window.OITD_ATLAS === true && [...new URL(location.href).searchParams.keys()].some(k => ["rec", "stop", "fp", "rv"].includes(k.toLowerCase())));
 if (!window.OITD_ATLAS) document.getElementById("atlas-entry").remove();
 else if (!window.OITD_ATLAS_FLAT) document.getElementById("atlas-help").textContent = "The 3D view shows the same buses on a model of the islands. It loads about 3.4 MB when you open it.";
 // The page's short starter of the 3D view. It is here, not in a cell of the
@@ -50,7 +61,7 @@ else if (!window.OITD_ATLAS_FLAT) document.getElementById("atlas-help").textCont
 // handoff, longDate, h, gone} (gone: a promise that ends the page's cells).
 window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h, gone}) => {
   const button = document.getElementById("atlas-open"), story = document.getElementById("atlas-story"), help = document.getElementById("atlas-help");
-  if (!button || !help) return null;
+  if (!button || !help) { window.OITD_RECORD_PENDING(); return null; }
   const usual = help.textContent, pick = () => document.getElementById("day-pick");
   const flat = window.OITD_ATLAS_FLAT !== false;
   // With stop records switched on, an address with any of their four keys (in any letters) asks for the view.
@@ -74,6 +85,7 @@ window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h
       const made = await load();
       if (my === run) await made.start({byHand});
     } catch (e) {
+      window.OITD_RECORD_PENDING();
       if (my !== run) return;
       // The address goes back to the page's own; the line says what is certain.
       console.warn("the 3D view could not be opened:", e);
@@ -108,6 +120,7 @@ window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h
     run += 1;
     if (host?.navigate()) return;
     if (wants()) return start(null);
+    window.OITD_RECORD_PENDING();
     button.disabled = false;
     if (hand && document.activeElement === document.body) hand.focus({preventScroll: true});
   };
@@ -125,7 +138,8 @@ window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h
   const asked = (() => { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; } })();
   // A real calendar date, written as 2026-12-14.
   const real = d => { try { return /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(`${d}T12:00:00Z`).toISOString().slice(0, 10) === d; } catch (e) { return false; } };
-  if (wants()) start(null);
+  if (!wants()) window.OITD_RECORD_PENDING();
+  if (wants()) start(null).finally(() => window.OITD_RECORD_PENDING());
   // An address that names a day the replay does not have: the page shows
   // its newest day, and says so.
   else if (real(asked) && replayDays.length && !replayDays.includes(asked) && pick()?.value) {

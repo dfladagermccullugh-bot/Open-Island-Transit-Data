@@ -253,7 +253,7 @@ h3 { margin-top: var(--sp-6); }
 // The error budget on Limits (plan of December 10, session 3).
 .slot-budget:not(:has(table, .empty)) { min-height: 30rem; }
 // One trip stop by stop on Stops: a long table, read after its day's file.
-.slot-trip:not(:has(table, .empty)) { min-height: 24rem; }
+.slot-trip:not(:has(table, .empty, .trip-window)) { min-height: 24rem; }
 .slot-one-rule:not(:has(.one-rule, .empty)) { min-height: 18rem; }
 // The Download page's five blocks, measured on the published data at a desk
 // and on a phone (tables stack their cells there, so they are much taller).
@@ -937,6 +937,18 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 .follow-dots { cursor: pointer; }
 .follow-trip { font: inherit; color: var(--link); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .follow-trip:hover { text-decoration-thickness: 2px; }
+// Stops, with record links on (Service Atlas P2, F3): one line under "Follow
+// a trip" with the picked departure's link to its record. It keeps its height
+// when there is no link, so the trip table never moves; the link is a plain
+// link (the reference design's "See the route →"), at least 44 px high to touch.
+.route-picker .record-line { flex: 1 0 100%; margin: 0; min-height: 2.75rem; display: flex; align-items: center; }
+.record-link { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; color: var(--link); text-underline-offset: .2em; }
+.record-link:hover { text-decoration-thickness: 2px; }
+.record-link .record-arrow { white-space: pre; }
+.trip-window { margin: var(--sp-2) 0 var(--sp-4); }
+// Replay, a stop record's address (switch on): the page under the view is out
+// of sight until the view covers it (site/replay.qmd, OITD_RECORD_PENDING).
+html.atlas-record-pending #quarto-content { visibility: hidden; }
 
 // Replay (DUE-58): a day without bus positions says so in place of the slider.
 .replay-none { border: 1px solid var(--control-border); border-left: 4px solid var(--status-none); border-radius: var(--radius-sm);

@@ -1399,3 +1399,124 @@ Firefox and Safari, a physical phone, a real graphics card, GitHub's runners
 and a deployment with the switch on. The detail tiles were looked at in
 Chromium at 1× and 2× density only.
 
+
+## P2 F3: a departure's record, from the Stops page (handoff section 22)
+
+Davin approved F2 at `79ea717` on December 19, 2026, with Codex's six layout
+choices of handoff section 22, and authorized F3 only: one local commit on that
+tip, then a stop for independent review. No F4, switch activation, schema
+change, production data change, push, merge or deployment.
+
+### What a reader sees (switch on)
+
+The Stops page keeps its layout. Under "Follow a trip", the departure that is
+picked has one link: **View record in Replay →**. It is an ordinary link: it
+can be copied, and opened in a new tab. The departures table gets no new
+column and no new button. The record opens on the flat map at its own second;
+the 3D model is one press away there, as for any record. Back returns to the
+same departure, at the same place on the page, with the keyboard on the link.
+
+This follows the Stops frame (Figma 4:6): one selected departure, one action
+for it, no control on every row. The page itself is still the site's current
+Stops page; its redesign after 4:6 is a later phase.
+
+| Address | Opens |
+|---|---|
+| `stops.html#<stop>` (every old link) | The stop, as before; the newest departure is picked |
+| `stops.html?dep=<day>~<trip>~<stop position>#<stop>` | That departure, when the stop has it |
+| `…&route=<route ID>` | The route chip, when the stop has that route |
+| A departure or route that the stop does not have, or a damaged value | The page's own choice, and the address says it |
+| `#%` or another part after `#` that cannot be decoded | The first stop (before F3 the page failed to run) |
+
+### What decides a link
+
+- The switch `window.OITD_ATLAS_LINKS` in `site/stops.qmd`, the same switch as
+  on the Replay page, off. Off, the page is as it was: the picker names a trip
+  (`day|trip`), the address keeps only the stop, and nothing under `atlas/`
+  is asked for.
+- On, the picker names one departure (`day|trip|stop position`): a loop can
+  pass a stop twice (2,919 such day-and-trip pairs in the stop files
+  published through December 17, which cover November 20 to December 17). It lists the departures of the trip window (the last 7 days, as
+  before) and those of the days that have records (the replay's 14 days).
+- A row has a link only when the index has the columns and the mark of
+  `views/0.3.0` (`s1`, 8 hex digits), the index marks its day, the row has its
+  ninth value as 8 hex digits, and the stop file is this stop's. The link is
+  made by the reader's own `stopsLink` from the row as published and the
+  stop's ID, then read back with `parseRecordLink`: a link that does not name
+  this row's day, trip, stop position and stop is not offered. A legacy row
+  (no stop position, no mark) never gets a link.
+- Nothing of the replay is read to draw the Stops page: no replay index or day
+  file, no record file, no terrain, no 3D model. The Replay page checks the
+  record against its own files when it opens it (F1, F2): an expired day or a
+  changed record is said there, and Back comes to the departure again.
+- The trip action keeps its own window. A departure older than the trip
+  tables can be picked for its record; its trip table is not published, and
+  the page says "Stop-by-stop trip tables cover the last 7 days." in its
+  place. The table's trip buttons are unchanged (the last 7 days).
+- An untimed departure has its link. Its name says "untimed", and Replay shows
+  the record as scheduled, not timed.
+
+### One change to the Replay page, behind the same switch
+
+Measured on the preview: after a Stops link, the ordinary Replay page showed
+for 12 to 14 frames (200 to 440 ms on a local server; longer on a phone
+network) before the record view covered it. For a record's address with the
+switch on, `site/replay.qmd` now keeps the page body out of sight
+(`html.atlas-record-pending`; the navbar stays) from the first paint until
+the view is open, or has said that it cannot open; ten seconds at most, so
+that a page whose data never comes is not left blank. Nothing changes with
+the switch off, or for a trip story's address or the fleet: those are
+approved and live as they are, and their own short wait is not changed
+here. A test holds that no frame of the ordinary page is drawn before the
+view, and that a view whose code cannot load shows the page again with its
+line.
+
+### The address and the return
+
+Each pick replaces the step it is on, so the departures picked are not steps
+of Back. A new stop is a new step (as before), and it leaves the route and the
+departure of the stop before it. The page marks each step it writes
+(`history.state.oitdStops`), so Back to such a step keeps its route and
+departure. A followed link (not a new tab) records the departure and the
+page's place (`history.state.oitdStopsReturn`). Back or Forward to that step
+(`back_forward`) picks the departure again, puts the keyboard on the link,
+and scrolls to the same place once the page is tall enough (at most about two
+seconds), or brings the link into view. A page that the browser kept whole
+(back-forward cache) gets the keyboard back on the link. A reload is not a
+return: it keeps the departure, not the focus.
+
+### Changes from the design frame, on purpose
+
+| Change | Reason, or the other way |
+|---|---|
+| The link is under the picker, not an arrow in a table row | The page's selected departure is the picker's; a row's arrow would be a column of controls (section 22: "avoid a column of repeated buttons"). The other way: mark the picked row in the departures table too |
+| The link keeps the site's link style (teal, underlined), not the frame's "See the route →" ink | The page is not yet on the Atlas look; one link style on the page |
+| "Follow a trip" keeps its label, though with the switch on it also lists departures that only have a record | No new wording without Davin. The other way: "Pick a departure" |
+| The address names the page's own departure even before the reader picks one | Simple and exact: a copied address shows what the copier saw. The other way: write `dep` only after a pick |
+| No "back to Stops" control in Replay | Back is the way home; a new control in the approved Replay view needs a review of its own |
+| The trip story's and the fleet's own short wait before the view is not changed | They are approved and live; the same rule could cover them in a later step |
+
+### Found on the way
+
+- In an Observable cell, a bare global such as `scrollY` or `innerHeight` is
+  read once, when the cell is defined. The first build saved the page's place
+  as 0 every time. The code uses `window.scrollY` and `window.innerHeight`.
+- Back between two steps of the page whose query strings differ is a
+  `popstate` with no `hashchange` in Chromium. With the switch on, the stop
+  picker follows `popstate` too.
+- `#%` made the stop picker throw, and every cell under it failed. Fixed in
+  both paths (the only change to the page with the switch off).
+
+### Tests
+
+| Where | What |
+|---|---|
+| `tests/site/atlas-stops.spec.mjs` (14 tests; 40 runs on four window types, each test where it applies) | The switch off; legacy files; one ordinary link from `stopsLink`, 44 px, a new tab, nothing of the replay read; no link for a missing mark, an unmarked day, a mark that is not 8 hex, another version, another stop's file, another column shape; the trip window (a bad mark on an older day is not offered); the address through a deep link, a reload, Back and Forward, and a new stop (its route filter not carried over); damaged addresses; the round trip by keyboard and touch (place, focus, Forward, reload); untimed; an expired day and a changed record; a stop passed twice; the keyboard path, the focus ring and the accessibility scan; Replay: no frame of the ordinary page before a record's view, the switch off and a story unchanged, a view whose code cannot load |
+| Fault runs (scratch, `faults.py` in the evidence) | 14 faults in `site/stops.qmd`, each put back the wrong way, rendered, and caught by these tests |
+
+### Not verified
+
+Firefox, Safari, a physical phone, GitHub's runners, and a deployment with the
+switch on. The tests serve the fixture states that E's build wrote; the real
+December 4 to 17 data was checked in the preview (every link of 1,858
+departures at all 119 stops, and the round trip at four window types).
