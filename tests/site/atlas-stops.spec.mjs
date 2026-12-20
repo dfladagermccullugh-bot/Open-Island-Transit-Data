@@ -573,7 +573,9 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     // copy or open in a new tab), the departure picker disabled, and a line.
     await expect(page.locator('a[href*="stop=S2"]')).toHaveCount(0);
     await expect(pick(page)).toBeDisabled();
-    await expect(page.locator(".record-line")).toHaveText("Loading departures…");
+    // A1: the one loading line is by the stop control; the departure line is empty.
+    await expect(page.locator("#stop-status")).toHaveText("Loading departures…");
+    await expect(page.locator(".record-line")).toHaveText("");
     // A press where the link stood opens nothing.
     const line = page.locator(".record-line");
     if (phone(info)) await line.tap({position: {x: 12, y: 20}}); else await line.click({position: {x: 12, y: 20}});
@@ -872,6 +874,60 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     await settle(page);
     await expect(page.locator("#stop-pick")).toHaveValue("S0");
     await expect(page.locator("[data-stop-wait]")).toHaveCount(0);
+    await expect(page.locator(".slot-stop-summary")).toContainText("Harbor Station");
+    problems.length = 0;
+    await expectClean(page, problems);
+  });
+
+  // --- A1 (handoff sections 25 and 26): one status by the stop control ---
+
+  test("A1: while a stop loads, the departure picker shows no departure and one status by the stop control says so; on failure Try again is there, in reach; focus and address kept", async ({page, problems}, info) => {
+    test.skip(phone(info) && info.project.name.endsWith("dark"), "one phone theme is enough");
+    const io = {stops: state("A", twoRoutes), replay: state("A")};
+    await serve(page, io);
+    await switchOn(page);
+    await stops(page, "stops.html?route=R1&dep=2026-11-24~T3~3#S2");
+    await expect(page.locator("#stop-status")).toHaveText("");
+    // S3 held; picked as a reader picks it (the stop picker on a phone, the directory on a desk).
+    const s3 = await hold(page, "S3");
+    const control = phone(info) ? page.locator("#stop-pick") : page.locator('.dir-link[href="#S3"]');
+    // A reader's pick leaves the keyboard on the stop picker (Playwright's selectOption does not focus it, so the test does).
+    if (phone(info)) { await control.focus(); await control.selectOption("S3"); } else await control.click();
+    // The disabled picker names no departure of the stop before, and no link stands under it.
+    await expect(pick(page)).toBeDisabled();
+    await expect(pick(page)).toHaveValue("");
+    expect(await pick(page).evaluate(s => s.selectedIndex)).toBe(-1);
+    await expect(page.locator(".record-line")).toHaveText("");
+    // One status, in the stop card, between the stop control and the hidden summary; nothing moves.
+    await expect(page.locator(".record-wait:visible")).toHaveCount(1);
+    await expect(page.locator(".stop-card #stop-status")).toHaveText("Loading departures…");
+    const statusBox = await page.locator("#stop-status > p").boundingBox(), summaryBox = await page.locator(".slot-stop-summary").boundingBox();
+    expect(statusBox.y).toBeGreaterThanOrEqual(summaryBox.y - 1);
+    expect(statusBox.y + statusBox.height).toBeLessThanOrEqual(summaryBox.y + summaryBox.height + 1);
+    if (phone(info)) await expect(page.locator("#stop-pick")).toBeFocused();
+    s3.release();
+    await settle(page);
+    await expect(page.locator("#stop-status")).toHaveText("");
+    await expect(pick(page)).toBeEnabled();
+    if (phone(info)) await expect(page.locator("#stop-pick")).toBeFocused();
+    // A stop whose file cannot be read: one failure, with Try again by the stop control, reachable; the address keeps the stop.
+    const gone = /\/data\/views\/stops\/S0\.json(\?.*)?$/;
+    await page.route(gone, route => route.abort("internetdisconnected"));
+    if (phone(info)) await page.locator("#stop-pick").selectOption("S0"); else await page.locator('.dir-link[href="#S0"]').click();
+    const again = page.locator(".stop-card #stop-status .try-again");
+    await expect(again).toBeVisible();
+    await expect(page.locator(".load-failed:visible")).toHaveCount(1);
+    await expect(page.locator("#stop-status")).toHaveText("This stop's departures could not be loaded. Check your connection, then Try again.");
+    expect(await again.evaluate(b => b.closest("[inert]") == null)).toBe(true);
+    const box = await again.boundingBox(), card = await page.locator(".stop-card").boundingBox();
+    expect(box.y).toBeGreaterThanOrEqual(card.y);
+    expect(box.y + box.height).toBeLessThanOrEqual(card.y + card.height);
+    expect(new URL(page.url()).hash).toBe("#S0");
+    // Try again (the network back) comes to that stop, with its figures.
+    await page.unroute(gone);
+    await Promise.all([page.waitForEvent("load"), again.click()]);
+    await settle(page);
+    await expect(page.locator("#stop-status")).toHaveText("");
     await expect(page.locator(".slot-stop-summary")).toContainText("Harbor Station");
     problems.length = 0;
     await expectClean(page, problems);

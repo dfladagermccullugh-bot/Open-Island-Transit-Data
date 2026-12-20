@@ -952,7 +952,13 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 // their place but are not shown, so none reads as the new stop's (handoff
 // section 24). Hidden, not dimmed; inert in the page script.
 [data-stop-wait] { visibility: hidden; }
-.stop-wait-line { margin: .5rem 0 0; min-height: 2.75rem; display: flex; align-items: center; }
+// The stop's one status line (A1): over the hidden summary while it loads,
+// so nothing moves; in its place, with Try again, when it could not be read.
+.stop-status { position: relative; }
+.stop-status > p { margin: .5rem 0 0; min-height: 2.75rem; display: flex; align-items: center; flex-wrap: wrap; }
+.stop-status.over { height: 0; z-index: 1; }
+.stop-status.over > p { position: absolute; top: 0; left: 0; right: 0; }
+.stop-status .try-again { margin: 0 .25em; }
 .record-line .load-failed .try-again { margin: 0 .25em; }
 // Replay, a stop record's address (switch on): the page under the view is out
 // of sight until the view covers it (site/replay.qmd, OITD_RECORD_PENDING).

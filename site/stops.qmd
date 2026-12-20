@@ -234,6 +234,13 @@ guard(() => {
 }
 ```
 
+```{=html}
+<!-- With record links on: the one status line of the picked stop, by the stop
+control in the summary's place, while its departures load or after they could
+not be read, with Try again (A1, handoff sections 25 and 26). Empty otherwise. -->
+<div id="stop-status" class="stop-status" role="status" aria-live="polite"></div>
+```
+
 ::: {.slot-stop-summary}
 ```{ojs}
 //| echo: false
@@ -390,8 +397,7 @@ depFromAddress = () => {
 // takes their place once its file has arrived, or says that it could not be
 // read (handoff section 23, failure 1).
 retireDeparture = () => {
-  const select = document.getElementById("trip-pick");
-  if (select) select.disabled = true;
+  clearDeparture();
   // The stop before's figures, route chips and tables are hidden in their
   // places (the layout keeps its height) and cannot be reached, so that none
   // of them reads as the new stop's (handoff section 24). One line says that
@@ -402,10 +408,31 @@ retireDeparture = () => {
     region.setAttribute("aria-busy", "true");
     region.inert = true;
   }
-  const status = h("span", {class: "note record-wait", role: "status"}, "Loading departures…");
-  const line = document.querySelector(".record-line");
-  if (line) line.replaceChildren(status);
-  else if (!document.querySelector(".stop-wait-line")) document.querySelector(".slot-picker:not(:has(#stop-pick))")?.append(h("p", {class: "record-line stop-wait-line"}, status));
+  stopStatus("loading");
+}
+// The departure picker of the stop shown until now: disabled and showing no
+// departure, and no link under it (A1: nothing of the stop before stays readable).
+clearDeparture = () => {
+  const select = document.getElementById("trip-pick");
+  if (select) { select.disabled = true; select.selectedIndex = -1; }
+  document.querySelector(".record-line")?.replaceChildren();
+}
+// The one status line by the stop control: "loading" (over the hidden summary,
+// so nothing moves), "failed" (with Try again, in the summary's place, which
+// is empty), or nothing. The line is kept in the page, so a screen reader
+// hears each change.
+stopStatus = kind => {
+  const box = document.getElementById("stop-status");
+  if (!box) return;
+  box.classList.toggle("over", kind === "loading");
+  if (kind === "loading") {
+    if (!box.querySelector(".record-wait")) box.replaceChildren(h("p", {class: "note record-wait"}, "Loading departures…"));
+  } else if (kind === "failed") {
+    const again = h("button", {type: "button", class: "btn btn-sm btn-outline-secondary btn-quarto try-again"}, "Try again");
+    // A reload: the address keeps the stop, the route and the departure.
+    again.addEventListener("click", () => location.reload());
+    box.replaceChildren(h("p", {class: "load-failed"}, "This stop's departures could not be loaded. Check your connection, then ", again, "."));
+  } else box.replaceChildren();
 }
 // The parts of the page that show the picked stop's departures.
 STOP_WAIT = ".slot-stop-summary, .slot-chart, .slot-trip, details.more"
@@ -416,7 +443,7 @@ releaseStop = () => {
     region.removeAttribute("aria-busy");
     region.inert = false;
   }
-  for (const line of document.querySelectorAll(".stop-wait-line")) line.remove();
+  stopStatus(null);
 }
 // Whether the stop that the stop picker names is still `id`.
 stopStill = id => (document.getElementById("stop-pick")?.value ?? id) === id
@@ -520,8 +547,8 @@ viewof tripKey = {
   const records = linksOn ? reader : null;
   const options = [...shown].reverse().filter(r => canFollow(r) || marked(r));
   if (options.length === 0) {
-    // With record links on, a stop file that could not be read says so, with Try again; the address keeps its departure.
-    if (stopFailed) return Object.assign(errorNote("This stop's departures"), {value: null});
+    // With record links on, a stop file that could not be read: said once, by the stop control (A1); the address keeps its departure.
+    if (stopFailed) return Object.assign(h("span", {class: "trip-failed"}), {value: null});
     return Object.assign(h("p", {class: "empty"}, "No trip from the last 7 days to follow."), {value: null});
   }
   // One group of options per service day, newest first (DUE-55).
@@ -556,8 +583,8 @@ viewof tripKey = {
     // A stop picked since this picker was made: it is drawn retired, as
     // retireDeparture() leaves it, until the picked stop's own picker comes.
     if (!stopStill(stopId)) {
-      select.disabled = true;
-      line.replaceChildren(h("span", {class: "note record-wait"}, "Loading departures…"));
+      clearDeparture();
+      stopStatus("loading");
       return;
     }
     const href = recordHref(r);
@@ -639,8 +666,9 @@ viewof tripKey = {
   releaseStop();
   // A stop file that could not be read gives no rows, so no route and no
   // departure can be checked: the address keeps all it asked for until a
-  // reading of the file can (handoff section 24).
-  if (stopFailed) return;
+  // reading of the file can (handoff section 24). The status by the stop
+  // control says so, with Try again (A1).
+  if (stopFailed) { stopStatus("failed"); return; }
   const u = new URL(location.href), [d, t, s] = (tripKey ?? "").split("|");
   if (s != null && t) u.searchParams.set("dep", `${d}~${t}~${s}`);
   // A trip of a file from before the stop position names no departure.

@@ -1643,3 +1643,15 @@ Tests: two in `tests/site/atlas-stops.spec.mjs` ("a stop file that cannot be
 read keeps the route…", "a new stop on its way: the stop before's figures…"),
 each failing on `cf4deba`. Codex's probe on the preview: A to D pass.
 
+## P2 A1: one status by the stop control (handoff sections 25 and 26)
+
+With record links on, a stop change leaves nothing of the stop before
+readable: the departure picker is disabled and names no departure
+(`clearDeparture` in `site/stops.qmd`), and its link line is empty. One
+status line, `#stop-status` (`role="status"`), sits by the stop control: over
+the hidden summary while the stop loads ("Loading departures…"), and in the
+summary's empty place, with Try again, when the stop's file cannot be read
+(`stopStatus`). It is the only loading or failure message for the stop. Focus
+stays on the stop control; the address keeps the stop, the route and the
+departure. Test: "A1: while a stop loads…" in `tests/site/atlas-stops.spec.mjs`.
+
