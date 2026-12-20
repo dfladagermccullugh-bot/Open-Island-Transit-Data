@@ -11,9 +11,21 @@ const phone = {...devices["iPhone 13"], browserName: "chromium", defaultBrowserT
 // site/_site themselves.
 const live = process.env.SITE_URL ? new URL("./", process.env.SITE_URL).href : null;
 
+const GROUPS = {
+  all: {testMatch: "*.spec.mjs"},
+  "3d": {testMatch: /(^|\/)atlas\.spec\.mjs$/},
+  views: {testMatch: /(^|\/)atlas-[^/]*\.spec\.mjs$/},
+  ordinary: {testMatch: "*.spec.mjs", testIgnore: /(^|\/)atlas(-[^/]*)?\.spec\.mjs$/},
+};
+
 export default defineConfig({
   testDir: ".",
-  testMatch: "*.spec.mjs",
+  // OITD_TEST_GROUP (CI) runs one group of files, so that the cases that draw
+  // the 3D view in software get runners of their own (handoff section 26):
+  // "3d" is atlas.spec.mjs, "views" the other atlas-*.spec.mjs, "ordinary"
+  // the rest. Unset: every file. tests/site/shard-inventory.mjs checks that
+  // the groups and their shards together hold every case once.
+  ...GROUPS[process.env.OITD_TEST_GROUP ?? "all"] ?? (() => { throw new Error(`OITD_TEST_GROUP: no group ${process.env.OITD_TEST_GROUP}`); })(),
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
