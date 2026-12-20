@@ -21,9 +21,10 @@ every bus over a whole day, open [Replay a day](replay.qmd).
 // The switch for links from a departure to its stop record in Replay
 // (Service Atlas P2, F3; the same switch as on the Replay page). Off: the
 // page is as it was, and nothing of the record reader is asked for. On: the
-// departure picked under "Follow a trip" has one link to its record, and the
-// address keeps the stop, the route and the departure.
-window.OITD_ATLAS_LINKS = false;
+// departure picked under "Pick a departure" has one link to its record, and
+// the address keeps the stop, the route and the departure. On since F4 (on
+// the development branch); setting it to false is the links-only rollback.
+window.OITD_ATLAS_LINKS = true;
 </script>
 ```
 

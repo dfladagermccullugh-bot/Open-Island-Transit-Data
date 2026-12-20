@@ -40,8 +40,9 @@ window.OITD_ATLAS_FLAT = true;
 window.OITD_ATLAS_SUMMARY = true;
 // The switch for stop records in the view (site/atlas/record-view.js, Service
 // Atlas P2, F2). Off: an address with ?rec= (or stop, fp, rv) is the ordinary
-// Replay page, as before. On: it opens that one record, checked.
-window.OITD_ATLAS_LINKS = false;
+// Replay page, as before. On: it opens that one record, checked. On since F4
+// (on the development branch); false on both pages is the links-only rollback.
+window.OITD_ATLAS_LINKS = true;
 // A stop record's address (switch on; F3): the page under the view is kept
 // out of sight from the first paint until the view covers it, or says that it
 // cannot open, so that a link from Stops lands on the record and not on a page
