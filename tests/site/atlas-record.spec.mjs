@@ -647,7 +647,8 @@ test.describe("a stop record in Replay (F2)", () => {
     if (phone(info)) await back.tap(); else await back.click();
     await expect.poll(async () => (await st(page)).second).toBe(T2_OWN);
     await expect(range).toBeFocused();
-    expect(await back.evaluate(b => getComputedStyle(b).visibility)).toBe("hidden");
+    // The view hides the button when it draws that second, which may be a frame after its clock reached it.
+    await expect.poll(() => back.evaluate(b => getComputedStyle(b).visibility)).toBe("hidden");
     expect(await where()).toEqual(before);
     await expectClean(page, problems);
   });
