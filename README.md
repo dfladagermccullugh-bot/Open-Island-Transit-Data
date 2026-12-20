@@ -28,7 +28,7 @@ describes every file.
 
 ## What you can find here
 
-The home page gives the share of departures that left on time over the
+The Overview (home) page gives the share of departures that left on time over the
 last 28 service days (fewer while the archive is younger), says how sure we are of it, names the routes and
 times of day that ran late, and has a box where you can type a route or a
 stop to jump straight to it. Routes shows a map of every route, colored by
@@ -40,7 +40,7 @@ Skagit Transit and Intercity Transit, timed with the same method. Replay
 plays back one service day on the map, each bus colored by how far it ran
 from the timetable.
 
-The "Data & Docs" link opens the rest: eight pages that share a row of
+The "Data & docs" link opens the rest: eight pages that share a row of
 seven tabs.
 
 - **Data quality** asks whether the tracking data can be trusted. It shows

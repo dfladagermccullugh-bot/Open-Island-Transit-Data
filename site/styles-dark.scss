@@ -1,39 +1,41 @@
 /*-- scss:defaults --*/
-// Plus Jakarta Sans for text and JetBrains Mono for code, both served from
+// DM Sans for text and IBM Plex Mono for code (the Service Atlas type, P3), served from
 // the site (site/vendor, SIL Open Font License), so no font host is asked.
 // Until they arrive the system font is used, scaled to the same width so the
 // swap does not move the page (_fonts.scss).
 $web-font-path: false;
-$font-family-sans-serif: "Plus Jakarta Sans", "Jakarta Fallback", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-$font-family-monospace: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-$headings-font-weight: 700;
+$font-family-sans-serif: "DM Sans", "DM Sans Fallback", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-family-monospace: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+$headings-font-weight: 500;
 $border-radius: .5rem;
-$body-bg: #0f172a;
-$body-color: #f1f5f9;
-$primary: #67cfe0;
-$link-color: #67cfe0;
-$navbar-bg: #0b3440;
-$navbar-fg: #f1f5f9;
-$navbar-hl: #ffffff;
+$body-bg: #0f2428;
+$body-color: #eaf2ef;
+$primary: #5ad3bc;
+$link-color: #5ad3bc;
+$navbar-bg: #0f2428;
+$navbar-fg: #a6bab8;
+$navbar-hl: #eaf2ef;
 
 /*-- scss:rules --*/
 // The same names as the light theme, with the same contrast rules
 // (tests/test_site_tokens.py).
 :root {
-  --surface: #0f172a;
-  --panel: #16202f;
-  --panel-accent: #123a44;
-  --card: #1a2436;
-  --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --text-muted: #a4b0c0;
-  --border: rgba(241, 245, 249, .12);
-  --border-strong: rgba(241, 245, 249, .32);
-  --control-border: #8391a5;
-  --control-active-bg: #5fc3d4;
-  --control-active-text: #0f172a;
-  --link: #67cfe0;
-  --focus: #8fdcea;
+  --surface: #0f2428;
+  --panel: #132c31;
+  --panel-accent: #18333a;
+  --card: #18333a;
+  --text-primary: #eaf2ef;
+  --text-secondary: #a6bab8;
+  --text-muted: #a6bab8;
+  --border: rgba(234, 242, 239, .12);
+  --border-strong: rgba(234, 242, 239, .3);
+  --control-border: #6f8a8b;
+  --control-active-bg: #eaf2ef;
+  --control-active-text: #0f2428;
+  --accent: #f2582c;
+  --accent-text: #ff9f7f;
+  --link: #5ad3bc;
+  --focus: #5ad3bc;
   --series-1: #5fc3d4;
   --rule: #8391a5;
   --range: #8391a5;
@@ -41,9 +43,9 @@ $navbar-hl: #ffffff;
   --status-warning: #f2b544;
   --status-critical: #f4736a;
   --status-none: #77849a;
-  --chrome: #0b3440;
-  --chrome-text: #f1f5f9;
-  --chrome-active: #165061;
+  --chrome: #eaf2ef;
+  --chrome-text: #0f2428;
+  --chrome-active: #cfdcd8;
   --map-casing: #0b0b0b;
   --map-water: #1b2633;
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, .45);
@@ -52,3 +54,5 @@ $navbar-hl: #ffffff;
 @import "fonts";
 @import "tokens";
 @import "components";
+// The toggler's three lines are light already on the dark bar.
+.navbar .navbar-toggler-icon { filter: none; }

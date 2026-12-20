@@ -163,7 +163,7 @@ function setUpCopying() {
 // for both of its pages.
 function markTabs() {
   const here = location.pathname.split("/").pop() || "index.html";
-  // On every data and docs page, the navbar's Data & Docs link is the current
+  // On every data and docs page, the navbar's Data & docs link is the current
   // section too (DUE-56), not only on the Data quality page it opens.
   if (document.querySelector(".docs-nav")) {
     const top = document.querySelector("#navbarCollapse > ul.navbar-nav");
@@ -197,7 +197,21 @@ function startDocsSearch() {
   import("./docs-search.js").then(m => m.setUpDocsSearch()).catch(() => {});
 }
 
+// The wordmark of the Service Atlas frames: "Island Transit Data", the last
+// word in the accent. The words stay one text for screen readers.
+function markWordmark() {
+  const title = document.querySelector(".navbar .navbar-title");
+  const text = title?.firstChild;
+  if (!title || title.querySelector(".brand-accent") || text?.nodeType !== Node.TEXT_NODE || !/ Data$/.test(text.data)) return;
+  text.data = text.data.replace(/Data$/, "");
+  const accent = document.createElement("span");
+  accent.className = "brand-accent";
+  accent.textContent = "Data";
+  title.append(accent);
+}
+
 function start() {
+  markWordmark();
   markTabs();
   startDocsSearch();
   startStatusPill();

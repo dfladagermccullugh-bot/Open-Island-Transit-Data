@@ -792,7 +792,7 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 .catalog-mini { list-style: none; padding: 0; margin: 0 0 var(--sp-3); }
 .catalog-mini li { display: flex; flex-direction: column; padding: var(--sp-3) 0; border-top: 1px solid var(--border); max-width: none; }
 .btn-link { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 var(--sp-4); border-radius: var(--radius-md);
-  background: var(--chrome); color: #ffffff !important; font-weight: 600; text-decoration: none; }
+  background: var(--chrome); color: var(--chrome-text) !important; font-weight: 600; text-decoration: none; }
 .btn-link:hover { filter: brightness(1.12); }
 .slot-health:not(:has(.health-banner, .empty)) { min-height: 34rem; }
 .catalog-band { align-items: start; }
@@ -986,3 +986,40 @@ html.atlas-record-pending #quarto-content { visibility: hidden; }
 .jump .jump-empty p { margin: 0; }
 .jump .jump-empty p + p { margin-top: var(--sp-1); font-size: var(--fs-sm); }
 .jump .jump-help.load-failed { color: var(--text-primary); }
+
+// --- Service Atlas shell (P3, Figma 4:3, 4:10 and 4:18) ----------------------
+// One header for every page: the paper of the frames with a rule under it, the
+// wordmark with "Data" in the accent, the sections in the muted ink, and the
+// open section in ink over a 3-pixel accent line. Dark mode, which the frames
+// do not draw, uses the same parts with the approved dark Atlas palette.
+.navbar { background-color: var(--surface) !important; border-bottom: 1px solid var(--border-strong); }
+.navbar .navbar-title::before { content: none; }
+.navbar .navbar-brand, .navbar .navbar-title { color: var(--text-primary) !important; font-weight: 600; letter-spacing: -.015em; }
+.navbar .navbar-title { gap: .3em; }
+.navbar .brand-accent { color: var(--accent-text); }
+.navbar .nav-link { color: var(--text-secondary) !important; font-weight: 500; border-radius: 0; }
+.navbar .nav-link:hover, .navbar .nav-link:focus { color: var(--text-primary) !important; background: none; }
+.navbar .nav-link.active, .navbar .nav-link[aria-current="page"], .navbar .nav-link[aria-current="true"] {
+  color: var(--text-primary) !important; background: none; font-weight: 600; box-shadow: inset 0 -3px 0 var(--accent);
+}
+.navbar :focus-visible { outline-color: var(--focus); }
+.navbar .navbar-toggler { border-color: var(--control-border); }
+// The toggler's three lines are drawn in the bar's ink.
+.navbar .navbar-toggler-icon { filter: invert(1) brightness(.25); }
+// The collector's status, on the paper bar: an outlined pill in the ink.
+.navbar .status-pill { color: var(--text-primary); background: var(--panel); border: 1px solid var(--border-strong); box-shadow: none; }
+.navbar .status-pill .dot { background: var(--text-secondary); }
+.navbar .status-pill.ok .dot { background: var(--status-good); }
+.navbar .status-pill.down .dot { background: var(--accent); }
+// Small labels in the frames' mono: the eyebrow over a page's title.
+.eyebrow { font-family: var(--bs-font-monospace); font-weight: 500; letter-spacing: .08em; }
+.page-head h1 { font-weight: 500; letter-spacing: -.03em; }
+// The footer: a rule, then left-aligned rows, as the frames end every page.
+.nav-footer { border-top: 1px solid var(--border-strong); }
+.nav-footer-center { text-align: left; }
+.nav-footer-center p { margin-left: 0; max-width: none; }
+.nav-footer-center p:nth-of-type(3) { justify-content: flex-start; }
+// Captions in the site's own inks: Quarto derives a lighter teal from the
+// body color for figcaption, which is under 4.5:1 on the paper.
+figcaption { color: var(--text-secondary); }
+figcaption.chart-title { color: var(--text-primary); }

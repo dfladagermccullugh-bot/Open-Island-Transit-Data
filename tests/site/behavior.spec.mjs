@@ -71,11 +71,11 @@ test.describe("picking a route", () => {
 test.describe("the navbar and the data and docs tabs", () => {
   const TABS = ["Data quality", "Predictions", "Explore", "Download data", "Methods & limits", "Codebook", "Glossary"];
 
-  test("the navbar reads in order and ends with Data & Docs", async ({page, problems}) => {
+  test("the navbar reads in order and ends with Data & docs", async ({page, problems}) => {
     await open(page, "index");
     const top = page.locator("#navbarCollapse > ul.navbar-nav").first().locator(":scope > li > a");
-    await expect(top).toHaveText(["Home", "Routes", "Stops", "Trends", "Compare", "Replay", "Data & Docs"]);
-    await expect(page.locator(".navbar a", {hasText: "Data & Docs"})).toHaveAttribute("href", /quality\.html$/);
+    await expect(top).toHaveText(["Overview", "Routes", "Stops", "Trends", "Compare", "Replay", "Data & docs"]);
+    await expect(page.locator(".navbar a", {hasText: "Data & docs"})).toHaveAttribute("href", /quality\.html$/);
     await expectClean(page, problems);
   });
 
@@ -89,9 +89,9 @@ test.describe("the navbar and the data and docs tabs", () => {
       await expect(page.locator("nav.docs-nav a[aria-current]")).toHaveText(tab);
       // Data & Docs in the navbar stands for all eight pages, and is marked
       // as the current section on each (DUE-56).
-      await expect(page.locator(".navbar a", {hasText: "Data & Docs"})).toHaveCount(1);
-      await expect(page.locator(".navbar a.nav-link", {hasText: "Data & Docs"}), name).toHaveClass(/\bactive\b/);
-      await expect(page.locator(".navbar a.nav-link", {hasText: "Data & Docs"}), name).toHaveAttribute("aria-current", /page|true/);
+      await expect(page.locator(".navbar a", {hasText: "Data & docs"})).toHaveCount(1);
+      await expect(page.locator(".navbar a.nav-link", {hasText: "Data & docs"}), name).toHaveClass(/\bactive\b/);
+      await expect(page.locator(".navbar a.nav-link", {hasText: "Data & docs"}), name).toHaveAttribute("aria-current", /page|true/);
     }
     await open(page, "limits");
     await expect(page.locator('nav.docs-pair a[aria-current="page"]')).toHaveText("Limits");

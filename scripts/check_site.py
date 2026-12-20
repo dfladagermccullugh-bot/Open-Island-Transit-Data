@@ -59,9 +59,9 @@ PAGES = (
 # reached from these, except the 404 page. Replay joined the navbar on
 # December 3; Predictions joined the tabs in session 4 of the December 10 plan,
 # Explore in session 6.
-NAVBAR = (("index", "Home"), ("routes", "Routes"), ("stops", "Stops"),
+NAVBAR = (("index", "Overview"), ("routes", "Routes"), ("stops", "Stops"),
           ("ontime", "Trends"), ("compare", "Compare"), ("replay", "Replay"),
-          ("quality", "Data & Docs"))  # fmt: skip
+          ("quality", "Data & docs"))  # fmt: skip
 DOCS_NAV = (("quality", "Data quality"), ("predictions", "Predictions"),
             ("explore", "Explore"), ("data", "Download data"), ("methods", "Methods & limits"),
             ("codebook", "Codebook"), ("glossary", "Glossary"))  # fmt: skip
@@ -227,6 +227,15 @@ VENDORED = {
     ),
 }
 ATLAS_FONTS = ("vendor/dm-sans-", "vendor/ibm-plex-mono-", "vendor/instrument-serif-")
+# The site theme's typefaces since the Service Atlas shell (P3): the same three
+# files, which Quarto also copies next to the compiled theme. Plus Jakarta Sans
+# stays vendored for the link-preview card (tests/site/make-icons.mjs);
+# JetBrains Mono is no longer loaded by any page.
+THEME_FONTS = (
+    "vendor/dm-sans-variable-5.3.1/dm-sans-latin-opsz-wght400-700-normal.woff2",
+    "vendor/ibm-plex-mono-5.3.2/ibm-plex-mono-latin-500-normal.woff2",
+    "vendor/instrument-serif-5.3.1/instrument-serif-latin-400-italic.woff2",
+)
 # The engine's worker and WebAssembly file, about 36 MB, are not kept in git:
 # tests/site/copy-duckdb.mjs copies them from the pinned npm package into the
 # built site, and these are their SHA-256 there.
@@ -524,10 +533,10 @@ def problems(site: Path) -> list[str]:
         if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() != sha:
             out.append(f"{name} is not the published file (its SHA-256 differs)")
     for name, sha in VENDORED.items():
-        # Quarto also copies the fonts next to the compiled theme, and the
-        # pages load that copy, so it is pinned too.
-        # The 3D view's fonts are not in the theme: its own stylesheet loads them.
-        themed = name.endswith(".woff2") and not name.startswith(ATLAS_FONTS)
+        # Quarto also copies the theme's fonts next to the compiled theme, and
+        # the pages load that copy, so it is pinned too. The 3D view's
+        # stylesheet loads the same files from vendor/.
+        themed = name in THEME_FONTS
         copies = [name, f"site_libs/bootstrap/{name}"] if themed else [name]
         if themed and not (site / copies[1]).exists():
             out.append(f"missing {copies[1]}")

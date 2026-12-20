@@ -59,7 +59,7 @@ def test_the_readme_names_every_navbar_page_and_tab():
     readme = text("README.md")
     labels = [label for _, label in check_site.NAVBAR + check_site.DOCS_NAV]
     for label in labels:
-        name = "home page" if label == "Home" else label
+        name = label
         assert name in readme, f"README.md does not name the {label} page"
 
 

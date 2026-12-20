@@ -283,7 +283,7 @@ def test_every_page_is_reached_from_the_navbar_or_named_as_off_it():
 
 
 def test_the_font_the_pages_load_is_pinned_too(site):
-    name = next(n for n in check_site.VENDORED if n.endswith(".woff2"))
+    name = check_site.THEME_FONTS[0]
     (site / "site_libs" / "bootstrap" / name).write_bytes(b"not the font")
     assert check_site.problems(site) == [
         f"site_libs/bootstrap/{name} is not the published file (its SHA-256 differs)"
