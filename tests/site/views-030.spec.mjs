@@ -48,6 +48,16 @@ const VARIANTS = {
   "an index from after with rows from before": {index: true, rows: false},
 };
 
+// The pages with record links off, for every load of a test (before and after
+// serve()): this file is about E's data contract, that the new files change
+// nothing a reader sees without the links. The links themselves (F3, on by
+// default since F4) are tested in atlas-stops.spec.mjs.
+const linksOff = page => page.route(/\/(stops|replay)\.html(\?.*)?$/, async route => {
+  const response = await route.fetch(), html = await response.text();
+  expect(html).toMatch(/window\.OITD_ATLAS_LINKS = (true|false);/);
+  await route.fulfill({response, body: html.replace(/window\.OITD_ATLAS_LINKS = (true|false);/, "window.OITD_ATLAS_LINKS = false;")});
+});
+
 async function serve(page, {index, rows}, asked) {
   await page.route("**/data/views/stops/index.json", r => r.fulfill(json(index ? newIndex() : STOPS)));
   await page.route(/\/data\/views\/stops\/[^/]+\.json$/, r => {
@@ -80,6 +90,7 @@ async function stopsPage(page) {
 }
 
 test.describe("views/0.3.0: the pages read the new files as before (Service Atlas P2, E)", () => {
+  test.beforeEach(({page}) => linksOff(page));
   test("the fixture is the shape before views/0.3.0", async () => {
     expect(STOPS.columns).not.toContain("mark");
     expect(REPLAY.records).toBeUndefined();
