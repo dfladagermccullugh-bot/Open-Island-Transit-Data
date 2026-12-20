@@ -33,7 +33,7 @@ window.OITD_ATLAS_LINKS = false;
 // Quarto draws a hidden note for each import with `md`. This plain one needs no
 // Markdown library from another server (tests/test_site_md.py).
 md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
-import {json, pct, count, longDate, lateness, emptyNote, guard, h, band, bandIcon, splitBar, hourLabel, clock12, islandAt, routeTitle, chipGroup, MIN_OBSERVED, TOO_FEW, fmtShare, SOURCE_WORDS, RESULT_WORDS, sourceName} from "./lib.js"
+import {json, loadFailed, errorNote, pct, count, longDate, lateness, emptyNote, guard, h, band, bandIcon, splitBar, hourLabel, clock12, islandAt, routeTitle, chipGroup, MIN_OBSERVED, TOO_FEW, fmtShare, SOURCE_WORDS, RESULT_WORDS, sourceName} from "./lib.js"
 import {makeCharts} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -149,6 +149,10 @@ viewof stopId = {
   const box = h("div", {class: "picker route-picker"}, label, select);
   box.value = start;
   const show = id => {
+    // With record links on, the departure picker and its link belong to the
+    // stop shown until now: they are retired at once, before the new stop's
+    // file arrives (handoff section 23, failure 1).
+    if (linksOn && id !== box.value) retireDeparture();
     box.value = id;
     box.dispatchEvent(new Event("input", {bubbles: true}));
   };
@@ -156,11 +160,22 @@ viewof stopId = {
     history.replaceState(history.state, "", `${linksOn ? otherStop() : ""}#${encodeURIComponent(select.value)}`);
     show(select.value);
   });
+  // With record links on, the select's own "input" (sent just before
+  // "change") stops here: on the box it would read as the stop shown until
+  // now, picked again, and that stop would be drawn once more, a frame after
+  // its departure was retired (section 23). The box says the new stop itself,
+  // in show(). Off: as before.
+  if (linksOn) select.addEventListener("input", e => e.stopPropagation());
   // Follow the address: the jump box on the home page, a link from another
   // page, or a new stop typed after the #.
   const follow = () => {
-    const id = fromHash();
-    if (id && id !== box.value && stopList.some(s => s.stop_id === id)) {
+    const named = fromHash();
+    // With record links on, an address that names no stop that the list has
+    // (none, or a damaged one) shows the first stop, as a fresh opening of
+    // that address does: Back to such a step and a reload agree (section 23,
+    // failure 2). Off: such an address changes nothing, as before.
+    const id = stopList.some(s => s.stop_id === named) ? named : (linksOn ? stopList[0].stop_id : null);
+    if (id && id !== box.value) {
       // With record links on: a new step to another stop leaves the route and
       // the departure of the stop before it; Back to a step this page wrote
       // keeps its own.
@@ -294,7 +309,9 @@ routeSlugs = Object.fromEntries((routeMapData?.routes ?? []).map(r => [r.route_i
 ```{ojs}
 //| echo: false
 //| output: false
-stop = stopId ? json(`data/views/stops/${encodeURIComponent(stopId)}.json`) : null
+// The stop file's path: loadFailed() tells a file that could not be read from a missing one.
+stopPath = stopId ? `data/views/stops/${encodeURIComponent(stopId)}.json` : null
+stop = stopPath ? json(stopPath) : null
 info = stopList.find(s => s.stop_id === stopId) ?? null
 cols = index?.columns ?? []
 rows = (stop?.rows ?? []).map(r => Object.fromEntries(cols.map((c, i) => [c, r[i]])))
@@ -355,8 +372,23 @@ recordHref = r => {
 depFromAddress = () => {
   const d = new URL(location.href).searchParams.get("dep");
   const p = (d ?? "").split("~");
-  return p.length === 3 && /^\d{4}-\d{2}-\d{2}$/.test(p[0]) && p[1] && /^\d{1,4}$/.test(p[2]) ? `${p[0]}|${p[1]}|${+p[2]}` : null;
+  // A real calendar date: "2026-13-40" is damaged, not a departure that has left the list.
+  const real = /^\d{4}-\d{2}-\d{2}$/.test(p[0]) && !Number.isNaN(Date.parse(`${p[0]}T12:00:00Z`)) && new Date(`${p[0]}T12:00:00Z`).toISOString().slice(0, 10) === p[0];
+  return p.length === 3 && real && p[1] && /^\d{1,4}$/.test(p[2]) ? `${p[0]}|${p[1]}|${+p[2]}` : null;
 }
+// A new stop is on its way (its file is still being read): the departure
+// picker and its link belong to the stop shown until now. The picker is
+// disabled and the link is taken out of the page, so that neither a press, a
+// copy nor a new tab can open the other stop's record. The stop's own picker
+// takes their place once its file has arrived, or says that it could not be
+// read (handoff section 23, failure 1).
+retireDeparture = () => {
+  const select = document.getElementById("trip-pick");
+  if (select) select.disabled = true;
+  document.querySelector(".record-line")?.replaceChildren(h("span", {class: "note record-wait"}, "Loading departures…"));
+}
+// Whether the stop that the stop picker names is still `id`.
+stopStill = id => (document.getElementById("stop-pick")?.value ?? id) === id
 // The page's address without the route and the departure: another stop.
 otherStop = () => { const u = new URL(location.href); u.searchParams.delete("dep"); u.searchParams.delete("route"); return `${u.pathname}${u.search}`; }
 // Coming back (Back or Forward) to this page after its record link was
@@ -449,39 +481,78 @@ guard(() => {
 viewof tripKey = {
   // With record links on, a departure of a day the replay holds can be picked
   // too: its record opens in Replay, though its trip table is kept for the last
-  // 7 days only. The reader is loaded first, so the link line is drawn with
-  // the picker and nothing under it moves.
+  // 7 days only. Which rows are listed is the stop file's own business (the
+  // day, the mark): a reader that could not be loaded withholds the link, never
+  // the row (handoff section 23, failure 3). The reader is loaded first, so the
+  // link line is drawn with the picker and nothing under it moves.
   const records = linksOn ? reader : null;
-  const options = [...shown].reverse().filter(r => canFollow(r) || (records != null && marked(r)));
-  if (options.length === 0) return Object.assign(h("p", {class: "empty"}, "No trip from the last 7 days to follow."), {value: null});
+  const options = [...shown].reverse().filter(r => canFollow(r) || marked(r));
+  if (options.length === 0) {
+    // With record links on, a stop file that could not be read says so, with Try again; the address keeps its departure.
+    if (linksOn && loadFailed(stopPath)) return Object.assign(errorNote("This stop's departures"), {value: null});
+    return Object.assign(h("p", {class: "empty"}, "No trip from the last 7 days to follow."), {value: null});
+  }
   // One group of options per service day, newest first (DUE-55).
   const days = [...new Set(options.map(r => r.service_date))];
   const select = h("select", {id: "trip-pick"}, ...days.map(day => h("optgroup", {label: longDate(day)},
     ...options.filter(r => r.service_date === day).map(r =>
       h("option", {value: depKey(r)}, `${clock12(r.scheduled)} · ${r.route} (trip ${r.trip_id})`)))));
-  const box = h("div", {class: "picker route-picker"}, h("label", {for: "trip-pick", class: "picker-label"}, "Follow a trip"), select);
+  const box = h("div", {class: "picker route-picker"}, h("label", {for: "trip-pick", class: "picker-label"}, linksOn ? "Pick a departure" : "Follow a trip"), select);
   if (!linksOn) {
     box.value = select.value;
     select.addEventListener("change", () => { box.value = select.value; box.dispatchEvent(new Event("input", {bubbles: true})); });
     return box;
   }
   // The departure that the address names, when this stop and route have it.
+  // A departure that the address names but the list does not have (a day that
+  // has left the window, another route's): no other departure is put in its
+  // place. Nothing is picked, the line says why, and the address keeps it.
   const asked = depFromAddress();
-  if (asked && options.some(r => depKey(r) === asked)) select.value = asked;
+  const unlisted = asked != null && !options.some(r => depKey(r) === asked);
+  if (unlisted) select.prepend(h("option", {value: "", disabled: "", selected: ""}, "No departure picked"));
+  else if (asked) select.value = asked;
   // One line under the picker: the picked departure's link to its record, or
   // nothing when it has none. It keeps its height either way.
   const line = h("p", {class: "record-line"});
   box.append(line);
   const paint = () => {
-    const r = options.find(x => depKey(x) === select.value) ?? null, href = r ? recordHref(r) : null;
-    if (!href) { line.replaceChildren(); return; }
+    const r = options.find(x => depKey(x) === select.value) ?? null;
+    if (!r) {
+      line.replaceChildren(...(unlisted && select.value === "" ? [h("span", {class: "note"}, "The departure in this address is not in this list.")] : []));
+      return;
+    }
+    // A stop picked since this picker was made: it is drawn retired, as
+    // retireDeparture() leaves it, until the picked stop's own picker comes.
+    if (!stopStill(stopId)) {
+      select.disabled = true;
+      line.replaceChildren(h("span", {class: "note record-wait"}, "Loading departures…"));
+      return;
+    }
+    const href = recordHref(r);
+    if (!href) {
+      // A row with a record, and a reader that could not be loaded: the link is withheld, and a reload (the address keeps the departure) tries again.
+      if (marked(r) && !records) {
+        const again = h("button", {type: "button", class: "btn btn-sm btn-outline-secondary try-again"}, "Try again");
+        again.addEventListener("click", () => location.reload());
+        line.replaceChildren(h("span", {class: "load-failed"}, "The link to this record could not be loaded. Check your connection, then ", again, "."));
+      } else line.replaceChildren();
+      return;
+    }
     const untimed = r.minutes_late == null;
+    // The service day beside the action: one trip at one stop has the same
+    // time, route and trip on many days (section 23). Short ("Dec 10"), so the
+    // line fits a 320-pixel screen with any month; the accessible name starts
+    // with the same words, then gives the whole date.
+    const [, mo, dd] = r.service_date.split("-").map(Number);
+    const day = `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][mo - 1]} ${dd}`;
     const a = h("a", {href, id: "record-link", class: "record-link",
-      "aria-label": `View record in Replay: the ${clock12(r.scheduled)} departure on ${longDate(r.service_date)}, ${r.route}, trip ${r.trip_id}${untimed ? ", untimed" : ""}`},
-      "View record in Replay", h("span", {class: "record-arrow", "aria-hidden": "true"}, " →"));
+      "aria-label": `View record in Replay · ${day}: the ${clock12(r.scheduled)} departure on ${longDate(r.service_date)}, ${r.route}, trip ${r.trip_id}${untimed ? ", untimed" : ""}`},
+      `View record in Replay · ${day}`, h("span", {class: "record-arrow", "aria-hidden": "true"}, " →"));
     // Followed in this tab (not a new tab or a copy): remember the departure
     // and where the page stood, so that Back comes to the same place.
     a.addEventListener("click", e => {
+      // A stop picked since the link was drawn: the link is not this stop's, and goes.
+      if (!stopStill(stopId)) { e.preventDefault(); a.remove(); return; }
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       history.replaceState({...(history.state ?? {}), oitdStopsReturn: {dep: select.value, y: Math.round(window.scrollY)}}, "");
     });
@@ -530,10 +601,19 @@ viewof tripKey = {
 // marked as written here, so that Back to it keeps its route and departure.
 {
   if (!linksOn) return;
+  // A stop picked since these values were made: the address is the newer stop's to write.
+  if (!stopStill(stopId)) return;
   const u = new URL(location.href), [d, t, s] = (tripKey ?? "").split("|");
-  if (s != null && t) u.searchParams.set("dep", `${d}~${t}~${s}`); else u.searchParams.delete("dep");
+  if (s != null && t) u.searchParams.set("dep", `${d}~${t}~${s}`);
+  // A trip of a file from before the stop position names no departure.
+  else if (tripKey) u.searchParams.delete("dep");
+  // Nothing picked (the departure named is not listed, or the stop's file could not be read): the address keeps what it asked for.
   if (routePick != null && routePick !== "all") u.searchParams.set("route", String(routePick)); else u.searchParams.delete("route");
-  history.replaceState({...(history.state ?? {}), oitdStops: {hash: location.hash, stop: stopId}}, "", u.href.replace(/%7E/gi, "~"));
+  // The stop is named too, also when the address named none or a damaged one:
+  // a departure is always written with its stop, so that Back, Forward and a
+  // reload come to the stop that was shown (handoff section 23, failure 2).
+  if (stopId && fromHash() !== stopId) u.hash = `#${encodeURIComponent(stopId)}`;
+  history.replaceState({...(history.state ?? {}), oitdStops: {hash: u.hash, stop: stopId}}, "", u.href.replace(/%7E/gi, "~"));
 }
 ```
 
@@ -541,7 +621,8 @@ viewof tripKey = {
 ```{ojs}
 //| echo: false
 guard(() => {
-  if (!tripKey) return html``;
+  // Nothing picked: the slot gives back the height it holds for a trip table.
+  if (!tripKey) return html`<span class="trip-none"></span>`;
   const [date, trip] = tripKey.split("|");
   // A departure picked for its record (links on) from a day before the last 7: no trip table is published for it.
   if (!tripDays.has(date)) return html`<p class="note trip-window">Stop-by-stop trip tables cover the last 7 days.</p>`;
@@ -595,7 +676,7 @@ guard(() => shown.length === 0 ? emptyNote("unavailable", "The departures") : ch
 
 ```{ojs}
 //| echo: false
-shown.length ? html`${sourceKey}<p class="note">A trip number that is a button opens that trip under "Follow a trip". Trips from the last 7 days can be followed.</p>` : html``
+shown.length ? html`${sourceKey}<p class="note">A trip number that is a button opens that trip under "${linksOn ? "Pick a departure" : "Follow a trip"}". Trips from the last 7 days can be followed.</p>` : html``
 ```
 
 </details>

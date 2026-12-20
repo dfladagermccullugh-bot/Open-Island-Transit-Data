@@ -24,6 +24,13 @@
 //     keyboard on the link; Forward opens the record again
 //   - untimed records, an expired day, a changed record, repeated stops,
 //     damaged addresses (#%), keyboard and touch, the accessibility scan
+//   - the corrections of handoff section 23: a new stop retires the link of
+//     the stop before at once (a press, a copy or a new tab cannot open it);
+//     the address always names the stop with its departure, so Back to a
+//     step that began without one comes to it; a reader that cannot be loaded
+//     withholds the link and never changes the departure asked for; an
+//     unlisted departure is not replaced; the service day beside the link;
+//     the Replay opening's status line, its time limit and Try again
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -150,8 +157,10 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     // One link on the page, under the picker, for the departure picked; a plain <a> that can be copied or opened in a new tab.
     await expect(page.locator('a[href^="replay.html?rec="]')).toHaveCount(1);
     await expect(link(page)).toHaveAttribute("href", expected(io.stops, "S2", ROW("2026-11-25", "T4")));
-    await expect(link(page)).toHaveText("View record in Replay →");
-    await expect(link(page)).toHaveAccessibleName("View record in Replay: the 7:08 AM departure on November 25, 2026, Route R1, trip T4");
+    // The service day beside the action, in the visible name and at the start of the accessible one (section 23).
+    await expect(link(page)).toHaveText("View record in Replay · Nov 25 →");
+    await expect(link(page)).toHaveAccessibleName("View record in Replay · Nov 25: the 7:08 AM departure on November 25, 2026, Route R1, trip T4");
+    await expect(page.locator("label[for=trip-pick]")).toHaveText("Pick a departure");
     expect(await link(page).evaluate(a => [a.tagName, a.target, a.getAttribute("role")])).toEqual(["A", "", null]);
     // 44 pixels to touch.
     expect((await link(page).boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -160,11 +169,20 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     await settle(page);
     await expect(link(page)).toHaveAttribute("href", expected(io.stops, "S2", ROW("2026-11-24", "T3")));
     expect(new URL(page.url()).searchParams.get("dep")).toBe("2026-11-24~T3~3");
+    // The same trip on another day: the time, route and trip read the same; the day beside the link does not.
+    await pick(page).selectOption("2026-11-25|T3|3");
+    await settle(page);
+    await expect(link(page)).toHaveText("View record in Replay · Nov 25 →");
+    await pick(page).selectOption("2026-11-24|T3|3");
+    await settle(page);
+    await expect(link(page)).toHaveText("View record in Replay · Nov 24 →");
     // No column of buttons: the departures table has no record link, and its trip buttons are as before.
     await page.locator("details.more > summary").click();
     const table = page.locator("details.more table");
     await expect(table.locator("a")).toHaveCount(0);
     await expect(table.locator("button.follow-trip")).toHaveCount(8);
+    // The instruction under the table names the picker by its label.
+    await expect(page.locator("details.more p.note", {hasText: "A trip number that is a button"})).toContainText('under "Pick a departure"');
     // Rendering Stops read none of the replay's files, the terrain or the 3D model.
     expect(asked.filter(u => HEAVY.test(u))).toEqual([]);
     expect(io.log.filter(n => n.startsWith("replay/"))).toEqual([]);
@@ -269,11 +287,14 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     await settle(page);
     expect(new URL(page.url()).hash).toBe("#S3");
     expect(new URL(page.url()).searchParams.get("dep")).toBe("2026-11-25~T4~4");
-    // A route the stop does not have, and a departure that is not a row: the page's own choice, and the address says it.
+    // A route the stop does not have: all routes, and the address says it. A
+    // departure that is not a row: no other departure is put in its place
+    // (section 23); the address keeps it.
     await stops(page, "stops.html?route=R9&dep=2026-11-24~T9~3#S2");
     await expect(chips.getByRole("button", {name: "All routes"})).toHaveAttribute("aria-pressed", "true");
-    await expect(pick(page)).toHaveValue("2026-11-25|T4|3");
-    expect([new URL(page.url()).searchParams.get("dep"), new URL(page.url()).searchParams.get("route")]).toEqual(["2026-11-25~T4~3", null]);
+    await expect(pick(page)).toHaveValue("");
+    await expect(link(page)).toHaveCount(0);
+    expect([new URL(page.url()).searchParams.get("dep"), new URL(page.url()).searchParams.get("route")]).toEqual(["2026-11-24~T9~3", null]);
     await expectClean(page, problems);
   });
 
@@ -282,15 +303,16 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     const io = {stops: state("A"), replay: state("A")};
     await serve(page, io);
     await switchOn(page);
-    // Addresses that name no stop: the first stop of the list, and the page runs.
-    for (const address of ["stops.html#%", "stops.html#%E0%A4%A"]) {
+    // Addresses that name no stop: the first stop of the list, and the page runs; the address then names it (section 23).
+    for (const address of ["stops.html#%", "stops.html#%E0%A4%A", "stops.html#S9"]) {
       await stops(page, address);
       await expect(pick(page), address).toBeVisible();
+      expect(new URL(page.url()).hash, address).toBe("#S3");
       expect(await page.locator(".observablehq--error").count(), address).toBe(0);
     }
     // Departures that are not whole, or not a row of S2: the newest departure, and its own link.
     for (const address of ["stops.html?dep=%#S2", "stops.html?dep=2026-13-40~T1~3#S2", "stops.html?dep=2026-11-24~T1#S2", "stops.html?dep=2026-11-24~T1~x#S2",
-      "stops.html?dep=2026-11-24~T9~3#S2", "stops.html?route=%E0#S2", "stops.html#S2", "stops.html#S%32"]) {
+      "stops.html?route=%E0#S2", "stops.html#S2", "stops.html#S%32"]) {
       await stops(page, address);
       await expect(pick(page), address).toHaveValue("2026-11-25|T4|3");
       await expect(link(page), address).toHaveAttribute("href", expected(io.stops, "S2", ROW("2026-11-25", "T4")));
@@ -518,5 +540,367 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     problems.length = 0;
     await expectClean(page, problems);
   });
-});
 
+  // --- Handoff section 23: the three corrections, and the opening's status line ---
+
+  // A stop file held until `release()`; registered after serve(), so it runs first.
+  const hold = async (page, stop) => {
+    let release;
+    const held = new Promise(r => { release = r; });
+    const re = new RegExp(`/data/views/stops/${stop}\\.json(\\?.*)?$`);
+    await page.route(re, async route => { await held; await route.fallback().catch(() => {}); });
+    return {release, re};
+  };
+  // Another stop, as a reader picks it: the stop picker on a phone; on a desk (where that picker is hidden) the directory.
+  const pickStop = async (page, id) => {
+    if (await page.locator("#stop-pick").isVisible()) await page.locator("#stop-pick").selectOption(id);
+    else await page.locator(`.dir-link[href="#${id}"]`).click();
+  };
+  const address = page => { const u = new URL(page.url()); return {dep: u.searchParams.get("dep"), route: u.searchParams.get("route"), hash: u.hash}; };
+
+  test("a new stop on its way: the link of the stop before goes at once, and a press where it stood opens nothing; rapid changes end on the last stop", async ({page, problems}, info) => {
+    test.skip(phone(info) && info.project.name.endsWith("dark"), "one phone theme is enough");
+    const io = {stops: state("A"), replay: state("A")};
+    await serve(page, io);
+    await switchOn(page);
+    await stops(page, "stops.html?dep=2026-11-24~T3~3#S2");
+    await expect(link(page)).toHaveAttribute("href", /&stop=S2&/);
+    // S3's file is held: the new stop is on its way.
+    const s3 = await hold(page, "S3");
+    const readS2 = () => io.log.filter(n => n === "stops/S2.json").length, before = readS2();
+    await pickStop(page, "S3");
+    // At once: no link to S2's record anywhere in the page (nothing to press,
+    // copy or open in a new tab), the departure picker disabled, and a line.
+    await expect(page.locator('a[href*="stop=S2"]')).toHaveCount(0);
+    await expect(pick(page)).toBeDisabled();
+    await expect(page.locator(".record-line")).toHaveText("Loading departures…");
+    // A press where the link stood opens nothing.
+    const line = page.locator(".record-line");
+    if (phone(info)) await line.tap({position: {x: 12, y: 20}}); else await line.click({position: {x: 12, y: 20}});
+    await page.waitForTimeout(400);
+    expect(new URL(page.url()).pathname).toMatch(/stops\.html$/);
+    expect(address(page).hash).toBe("#S3");
+    s3.release();
+    await settle(page);
+    // The stop before is not drawn again on the way (its file is not read again).
+    expect(readS2()).toBe(before);
+    await expect(pick(page)).toBeEnabled();
+    await expect(link(page)).toHaveAttribute("href", expected(io.stops, "S3", ROW("2026-11-25", "T4", 4)));
+    expect(address(page)).toEqual({dep: "2026-11-25~T4~4", route: null, hash: "#S3"});
+    // Rapid changes: S0 is held, then S2 is picked before S0 arrives. S2's
+    // picker and link come; S0's late file changes nothing.
+    const s0 = await hold(page, "S0");
+    await pickStop(page, "S0");
+    await expect(page.locator('a[href*="stop=S3"]')).toHaveCount(0);
+    await pickStop(page, "S2");
+    await expect(link(page)).toHaveAttribute("href", expected(io.stops, "S2", ROW("2026-11-25", "T4")));
+    s0.release();
+    await settle(page);
+    await expect(page.locator("#stop-pick")).toHaveValue("S2");
+    await expect(link(page)).toHaveAttribute("href", /&stop=S2&/);
+    await expect(page.locator('a[href*="rec="]')).toHaveCount(1);
+    expect(address(page)).toEqual({dep: "2026-11-25~T4~3", route: null, hash: "#S2"});
+    // A link drawn for a stop that is no longer the one picked (as a drawing
+    // that raced a pick would leave it) is never followed: a press takes it away.
+    await page.locator("#stop-pick").evaluate(sel => { sel.value = "S0"; });
+    await link(page).evaluate(a => a.click());
+    await page.waitForTimeout(400);
+    expect(new URL(page.url()).pathname).toMatch(/stops\.html$/);
+    await expect(link(page)).toHaveCount(0);
+    await expectClean(page, problems);
+  });
+
+  test("a new stop on its way: Back before it arrives comes to the stop before and its departure; a stop file that cannot be read says so and keeps the departure asked for", async ({page, problems}, info) => {
+    test.skip(phone(info) && info.project.name.endsWith("dark"), "one phone theme is enough");
+    const io = {stops: state("A"), replay: state("A")};
+    await serve(page, io);
+    await switchOn(page);
+    await stops(page, "stops.html?dep=2026-11-24~T3~3#S2");
+    // A new step to S3 from the directory, held; Back before S3 arrives.
+    const s3 = await hold(page, "S3");
+    await page.locator('.dir-link[href="#S3"]').click();
+    await expect(page.locator('a[href*="stop=S2"]')).toHaveCount(0);
+    await page.goBack();
+    await expect(link(page)).toHaveAttribute("href", expected(io.stops, "S2", ROW("2026-11-24", "T3")));
+    await expect(pick(page)).toHaveValue("2026-11-24|T3|3");
+    s3.release();
+    await settle(page);
+    await expect(page.locator("#stop-pick")).toHaveValue("S2");
+    await expect(link(page)).toHaveAttribute("href", /&stop=S2&/);
+    expect(address(page)).toEqual({dep: "2026-11-24~T3~3", route: null, hash: "#S2"});
+    await page.unroute(s3.re);
+    // A stop file that cannot be read (no network): said, with Try again; no
+    // link; the address keeps the departure it asked for.
+    const gone = /\/data\/views\/stops\/S2\.json(\?.*)?$/;
+    await page.route(gone, route => route.abort("internetdisconnected"));
+    await page.goto("about:blank");
+    await stops(page, "stops.html?dep=2026-11-24~T3~3#S2");
+    const failed = page.locator(".load-failed", {hasText: "This stop's departures could not be loaded"});
+    await expect(failed).toBeVisible();
+    await expect(page.locator('a[href*="rec="]')).toHaveCount(0);
+    expect(address(page)).toEqual({dep: "2026-11-24~T3~3", route: null, hash: "#S2"});
+    // The network back: Try again comes to that departure.
+    await page.unroute(gone);
+    await Promise.all([page.waitForEvent("load"), failed.getByRole("button", {name: "Try again"}).click()]);
+    await settle(page);
+    await expect(pick(page)).toHaveValue("2026-11-24|T3|3");
+    await expect(link(page)).toHaveAttribute("href", expected(io.stops, "S2", ROW("2026-11-24", "T3")));
+    // The failed reads are the case under test: their console lines are expected.
+    problems.length = 0;
+    await expectClean(page, problems);
+  });
+
+  test("an address that names no stop: the stop is written with the departure, and Back, Forward and a reload come to it", async ({page, problems}, info) => {
+    test.skip(phone(info) && info.project.name.endsWith("dark"), "one phone theme is enough");
+    const io = {stops: state("A"), replay: state("A")};
+    await serve(page, io);
+    await switchOn(page);
+    // No stop in the address: the first stop (S3), named with its newest departure.
+    await stops(page, "stops.html");
+    expect(address(page)).toEqual({dep: "2026-11-25~T4~4", route: null, hash: "#S3"});
+    await pick(page).selectOption("2026-11-24|T2|4");
+    await settle(page);
+    expect(address(page)).toEqual({dep: "2026-11-24~T2~4", route: null, hash: "#S3"});
+    // Another stop from the directory (a new step).
+    await page.locator('.dir-link[href="#S2"]').click();
+    await settle(page);
+    await expect(link(page)).toHaveAttribute("href", /&stop=S2&/);
+    // Back: S3 and its departure, in the pickers, the link and the address.
+    await page.goBack();
+    await settle(page);
+    await expect(page.locator("#stop-pick")).toHaveValue("S3");
+    await expect(pick(page)).toHaveValue("2026-11-24|T2|4");
+    await expect(link(page)).toHaveAttribute("href", expected(io.stops, "S3", ROW("2026-11-24", "T2", 4)));
+    expect(address(page)).toEqual({dep: "2026-11-24~T2~4", route: null, hash: "#S3"});
+    // Forward: S2.
+    await page.goForward();
+    await settle(page);
+    await expect(page.locator("#stop-pick")).toHaveValue("S2");
+    await expect(link(page)).toHaveAttribute("href", /&stop=S2&/);
+    // Back, then a reload: as Back.
+    await page.goBack();
+    await settle(page);
+    await page.reload();
+    await settle(page);
+    await expect(page.locator("#stop-pick")).toHaveValue("S3");
+    await expect(pick(page)).toHaveValue("2026-11-24|T2|4");
+    // A damaged stop with a departure of the first stop: that stop, named, and the departure kept.
+    await stops(page, "stops.html?dep=2026-11-24~T1~4#%");
+    await expect(pick(page)).toHaveValue("2026-11-24|T1|4");
+    expect(address(page)).toEqual({dep: "2026-11-24~T1~4", route: null, hash: "#S3"});
+    // An address with a departure and no stop, written once: Back to it after another stop keeps that departure.
+    await stops(page, "stops.html?dep=2026-11-24~T1~4");
+    expect(address(page)).toEqual({dep: "2026-11-24~T1~4", route: null, hash: "#S3"});
+    await page.locator('.dir-link[href="#S2"]').click();
+    await settle(page);
+    await page.goBack();
+    await settle(page);
+    await expect(page.locator("#stop-pick")).toHaveValue("S3");
+    await expect(pick(page)).toHaveValue("2026-11-24|T1|4");
+    expect(address(page)).toEqual({dep: "2026-11-24~T1~4", route: null, hash: "#S3"});
+    // An address that loses its stop while the page is open (# alone): the first stop, as a fresh opening shows it.
+    await stops(page, "stops.html#S2");
+    await page.evaluate(() => { location.hash = ""; });
+    await settle(page);
+    await expect(page.locator("#stop-pick")).toHaveValue("S3");
+    expect(address(page).hash).toBe("#S3");
+    await expectClean(page, problems);
+  });
+
+  test("a reader that cannot be loaded never changes the departure asked for: the link is withheld, with Try again; an unlisted departure is not replaced", async ({page, problems}, info) => {
+    test.skip(phone(info) && info.project.name.endsWith("dark"), "one phone theme is enough");
+    // Six later days: the trip tables cover November 25 on, so November 24 is listed for its record alone.
+    const later = ["2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01"];
+    const io = {stops: state("A", f => { const i = json(f, "stops/index.json"); i.days = [...i.days, ...later]; put(f, "stops/index.json", i); }), replay: state("A")};
+    await serve(page, io);
+    await switchOn(page);
+    const reader = /\/atlas\/record-reader\.js(\?.*)?$/;
+    await page.route(reader, route => route.abort("internetdisconnected"));
+    await stops(page, "stops.html?dep=2026-11-24~T2~3#S2");
+    // The departure asked for stays picked and named in the address; its link is withheld, and the line says why.
+    await expect(pick(page)).toHaveValue("2026-11-24|T2|3");
+    expect(address(page)).toEqual({dep: "2026-11-24~T2~3", route: null, hash: "#S2"});
+    await expect(page.locator('a[href*="rec="]')).toHaveCount(0);
+    const failed = page.locator(".record-line .load-failed");
+    await expect(failed).toHaveText("The link to this record could not be loaded. Check your connection, then Try again.");
+    // The other older departures are listed too, as with the reader: by their day and mark.
+    const values = await pick(page).locator("option").evaluateAll(os => os.map(o => o.value));
+    expect(values.filter(v => v.startsWith("2026-11-24|"))).toEqual(["2026-11-24|T4|3", "2026-11-24|T3|3", "2026-11-24|T2|3", "2026-11-24|T1|3"]);
+    // The reader back: Try again comes to the same departure, now with its link.
+    await page.unroute(reader);
+    await Promise.all([page.waitForEvent("load"), failed.getByRole("button", {name: "Try again"}).click()]);
+    await settle(page);
+    await expect(pick(page)).toHaveValue("2026-11-24|T2|3");
+    await expect(link(page)).toHaveAttribute("href", expected(io.stops, "S2", ROW("2026-11-24", "T2")));
+    // A departure that the list does not have (a day that has left it): no
+    // other departure is picked, the line says so, the address keeps it, and
+    // no trip table holds space.
+    await stops(page, "stops.html?dep=2026-11-20~T2~3#S2");
+    await expect(pick(page)).toHaveValue("");
+    await expect(pick(page).locator("option:checked")).toHaveText("No departure picked");
+    await expect(page.locator(".record-line")).toHaveText("The departure in this address is not in this list.");
+    await expect(page.locator('a[href*="rec="]')).toHaveCount(0);
+    expect(address(page)).toEqual({dep: "2026-11-20~T2~3", route: null, hash: "#S2"});
+    expect(await page.locator(".slot-trip").evaluate(e => e.getBoundingClientRect().height)).toBeLessThan(100);
+    // Picking one: its link, and the address names it.
+    await pick(page).selectOption("2026-11-25|T1|3");
+    await settle(page);
+    await expect(link(page)).toHaveAttribute("href", expected(io.stops, "S2", ROW("2026-11-25", "T1")));
+    expect(address(page).dep).toBe("2026-11-25~T1~3");
+    // The failed module load is the case under test: its console lines are expected.
+    problems.length = 0;
+    await expectClean(page, problems);
+  });
+
+  test("the link with its day fits a 320-pixel screen on one line", async ({page, problems}, info) => {
+    test.skip(!phone(info), "a phone's width");
+    const io = {stops: state("A"), replay: state("A")};
+    await serve(page, io);
+    await switchOn(page);
+    await page.setViewportSize({width: 320, height: 640});
+    await stops(page, "stops.html?dep=2026-11-24~T3~3#S2");
+    // The widest short month, put in place of November: the line must still not wrap or overflow.
+    for (const text of [null, "View record in Replay · Sep 30"]) {
+      if (text) await link(page).evaluate((a, t) => { a.firstChild.textContent = t; }, text);
+      const box = await link(page).boundingBox();
+      // One line: no taller than the link's own 44-pixel minimum.
+      const least = await link(page).evaluate(a => parseFloat(getComputedStyle(a).minHeight));
+      expect(box.x + box.width, text ?? "as drawn").toBeLessThanOrEqual(320);
+      expect(box.height, text ?? "as drawn").toBeLessThanOrEqual(least + 1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), text ?? "as drawn").toBeLessThanOrEqual(320);
+    }
+    await expectClean(page, problems);
+  });
+
+  test("Replay, a record's address: a line says the record is opening; at most ten seconds, then the page with Try again, and a late answer does not take it over", async ({page, problems}, info) => {
+    test.skip(info.project.name.endsWith("dark") || (phone(info) && info.project.name !== "phone-light"), "one theme per window type is enough");
+    test.setTimeout(120_000);
+    const io = {stops: state("A"), replay: state("A")};
+    await serve(page, io);
+    await switchOn(page);
+    const record = expected(io.stops, "S2", ROW("2026-11-25", "T2"));
+    // Slow: the view's code is held for two seconds. The ordinary page stays
+    // out of sight; after 300 ms a line says that the record is opening; it
+    // goes when the view is there.
+    let release;
+    let held = new Promise(r => { release = r; });
+    const host = /\/atlas\/host\.js(\?.*)?$/;
+    await page.route(host, async route => { await held; await route.fallback().catch(() => {}); });
+    await page.goto(record);
+    const opening = page.locator(".record-opening");
+    await expect(opening).toHaveText("Opening stop record…");
+    await expect(opening).toBeVisible();
+    await expect(opening).toHaveAttribute("role", "status");
+    await expect(page.locator(".page-head h1")).toBeHidden();
+    await page.waitForTimeout(1500);
+    release();
+    await recordShown(page);
+    await expect(opening).toHaveCount(0);
+    await page.unroute(host);
+    // Cancelled: Back while the record opens (from Stops) leaves nothing behind.
+    held = new Promise(r => { release = r; });
+    await page.route(host, async route => { await held; await route.fallback().catch(() => {}); });
+    await stops(page, "stops.html?dep=2026-11-25~T2~3#S2");
+    await link(page).click();
+    await page.waitForURL(/replay\.html\?rec=/);
+    await expect(opening).toHaveText("Opening stop record…");
+    await page.goBack();
+    await page.waitForURL(/stops\.html/);
+    await settle(page);
+    await expect(pick(page)).toHaveValue("2026-11-25|T2|3");
+    await expect(page.locator(".atlas-root")).toHaveCount(0);
+    release();
+    await page.unroute(host);
+    // Timed out: the replay's index is held past ten seconds. The page is
+    // shown with a line that says what happened and Try again; the address is
+    // the page's own; the index that arrives later opens nothing.
+    held = new Promise(r => { release = r; });
+    const index = /\/data\/views\/replay\/index\.json(\?.*)?$/;
+    await page.route(index, async route => { await held; await route.fallback().catch(() => {}); });
+    // In the dark theme, where a bare outline button would be dark on dark.
+    await page.emulateMedia({colorScheme: "dark"});
+    await page.goto("about:blank");
+    await page.goto(record);
+    await expect(opening).toHaveText("Opening stop record…");
+    const help = page.locator("#atlas-help");
+    await expect(help).toContainText("The stop record did not open within 10 seconds. Check your connection, then Try again.", {timeout: 15_000});
+    await expect(page.locator(".page-head h1")).toBeVisible();
+    await expect(opening).toHaveCount(0);
+    expect(new URL(page.url()).searchParams.get("rec")).toBeNull();
+    // Try again can be read: text against its own fill, or the page behind it (WCAG 4.5 to 1).
+    const [fg, bg] = await help.getByRole("button", {name: "Try again"}).evaluate(b => {
+      const rgb = c => c.match(/[\d.]+/g).map(Number);
+      let e = b, back = rgb(getComputedStyle(e).backgroundColor);
+      while (back.length > 3 && back[3] === 0 && e.parentElement) { e = e.parentElement; back = rgb(getComputedStyle(e).backgroundColor); }
+      return [rgb(getComputedStyle(b).color), back];
+    });
+    const lum = c => { const [r, g, b] = c.slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const [hi, lo] = [lum(fg), lum(bg)].sort((a, b) => b - a);
+    expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(4.5);
+    await page.emulateMedia({colorScheme: "light"});
+    release();
+    await page.waitForTimeout(2500);
+    await expect(page.locator(".atlas-root")).toHaveCount(0);
+    await expect(help).toContainText("did not open within 10 seconds");
+    expect(new URL(page.url()).searchParams.get("rec")).toBeNull();
+    // Try again: the record's address once more, which opens.
+    await page.unroute(index);
+    await help.getByRole("button", {name: "Try again"}).click();
+    await page.waitForURL(/replay\.html\?rec=/);
+    await recordShown(page);
+    expect((await st(page)).record.shown.trip).toBe("T2");
+    await expectClean(page, problems);
+  });
+
+  test("Replay, a record's address past ten seconds: a view still loading its code is given up and never opens late; a view whose loading screen is up is left to finish", async ({page, problems}, info) => {
+    test.skip(info.project.name.endsWith("dark") || phone(info), "one window type is enough");
+    test.setTimeout(120_000);
+    const io = {stops: state("A"), replay: state("A")};
+    await serve(page, io);
+    await switchOn(page);
+    const record = expected(io.stops, "S2", ROW("2026-11-25", "T2"));
+    // The view's own code is held past the limit: the opening on its way is
+    // given up, and the code that arrives later opens nothing.
+    let release;
+    let held = new Promise(r => { release = r; });
+    const view = /\/atlas\/atlas\.js(\?.*)?$/;
+    await page.route(view, async route => { await held; await route.fallback().catch(() => {}); });
+    await page.goto(record);
+    const help = page.locator("#atlas-help");
+    await expect(help).toContainText("The stop record did not open within 10 seconds.", {timeout: 15_000});
+    await expect(page.locator(".page-head h1")).toBeVisible();
+    release();
+    await page.waitForTimeout(2500);
+    await expect(page.locator(".atlas-root")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.classList.contains("atlas-open"))).toBe(false);
+    await page.unroute(view);
+    // The view's code has read the record's address and waits for its
+    // stylesheet past the limit: that opening is given up too, and the
+    // stylesheet that arrives later puts nothing over the page.
+    held = new Promise(r => { release = r; });
+    const sheet = /\/atlas\/atlas\.css(\?.*)?$/;
+    await page.route(sheet, async route => { await held; await route.fallback().catch(() => {}); });
+    await page.goto("about:blank");
+    await page.goto(record);
+    await expect(help).toContainText("The stop record did not open within 10 seconds.", {timeout: 15_000});
+    release();
+    await page.waitForTimeout(2500);
+    await expect(page.locator(".atlas-root")).toHaveCount(0);
+    await expect(page.locator(".page-head h1")).toBeVisible();
+    await page.unroute(sheet);
+    // The record's own file is held past the limit, after the view has put
+    // its loading screen up (with Cancel): the view is left to finish.
+    held = new Promise(r => { release = r; });
+    const file = /\/data\/views\/replay\/2026-11-25\.records\.json(\?.*)?$/;
+    await page.route(file, async route => { await held; await route.fallback().catch(() => {}); });
+    await page.goto("about:blank");
+    await page.goto(record);
+    await expect(page.locator(".atlas-loading .atlas-cancel")).toBeVisible({timeout: 15_000});
+    await page.waitForTimeout(10_500);
+    await expect(help).not.toContainText("did not open within 10 seconds");
+    release();
+    await recordShown(page);
+    expect((await st(page)).record.shown.trip).toBe("T2");
+    await expectClean(page, problems);
+  });
+});

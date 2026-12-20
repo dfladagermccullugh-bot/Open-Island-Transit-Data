@@ -1425,7 +1425,8 @@ Stops page; its redesign after 4:6 is a later phase.
 | `stops.html#<stop>` (every old link) | The stop, as before; the newest departure is picked |
 | `stops.html?dep=<day>~<trip>~<stop position>#<stop>` | That departure, when the stop has it |
 | `…&route=<route ID>` | The route chip, when the stop has that route |
-| A departure or route that the stop does not have, or a damaged value | The page's own choice, and the address says it |
+| A route that the stop does not have, or a damaged value | The page's own choice, and the address says it |
+| A departure that the list does not have (since the correction round) | Nothing picked; the line says so; the address keeps it |
 | `#%` or another part after `#` that cannot be decoded | The first stop (before F3 the page failed to run) |
 
 ### What decides a link
@@ -1491,7 +1492,7 @@ return: it keeps the departure, not the focus.
 |---|---|
 | The link is under the picker, not an arrow in a table row | The page's selected departure is the picker's; a row's arrow would be a column of controls (section 22: "avoid a column of repeated buttons"). The other way: mark the picked row in the departures table too |
 | The link keeps the site's link style (teal, underlined), not the frame's "See the route →" ink | The page is not yet on the Atlas look; one link style on the page |
-| "Follow a trip" keeps its label, though with the switch on it also lists departures that only have a record | No new wording without Davin. The other way: "Pick a departure" |
+| "Follow a trip" keeps its label, though with the switch on it also lists departures that only have a record | Decided in handoff section 23: "Pick a departure" with the switch on (the correction round) |
 | The address names the page's own departure even before the reader picks one | Simple and exact: a copied address shows what the copier saw. The other way: write `dep` only after a pick |
 | No "back to Stops" control in Replay | Back is the way home; a new control in the approved Replay view needs a review of its own |
 | The trip story's and the fleet's own short wait before the view is not changed | They are approved and live; the same rule could cover them in a later step |
@@ -1520,3 +1521,102 @@ Firefox, Safari, a physical phone, GitHub's runners, and a deployment with the
 switch on. The tests serve the fixture states that E's build wrote; the real
 December 4 to 17 data was checked in the preview (every link of 1,858
 departures at all 119 stops, and the round trip at four window types).
+
+## P2 F3 correction round (handoff section 23)
+
+Codex's review of `d32b276` (handoff section 23) held F3 for one focused
+correction: three selection errors, each reproduced in Chrome and Firefox on
+Windows. Davin approved the design decisions of section 23 ("Pick a
+departure", the visible service date, the refined Replay transition) and
+authorized the correction round only: no F4, feature activation, schema
+change, production data change, push, merge or deployment.
+
+### Reproduced first
+
+Codex's kit (`P2-F3-review-d32b276.zip`) on the untouched F3 preview, rebuilt
+here byte for byte from `d32b276`, in Chromium (Firefox cannot be installed
+here): `paths` 4 of 7, with the three failures and the same values as Codex's
+logs; `pick` opened Clinton Ferry Terminal after Bayview was picked, and the
+December 9 and 10 options read the same; `paint` showed no status line and a
+late record over the page after the ten-second release; `verified` 9 of 9;
+the data sweep 31,750 links.
+
+### The three failures: causes and corrections
+
+| Failure | Cause | Correction |
+|---|---|---|
+| 1. A stale action while the stop changes | The page keeps a cell's old output until its new value arrives, so the picker and link of the stop before stayed while the new stop's file was read. Found here as well: the stop picker's own `input` event, sent just before `change`, reached the Observable view as the old stop picked again, and the old stop was drawn once more a frame after the new one was asked for, with its link and its address writer | On a new stop, `retireDeparture()` disables the departure picker and takes the link out of the page at once ("Loading departures…"), so a press, a copy or a new tab cannot open it. The select's own `input` stops at the select (switch on). A drawing for a stop that is no longer the picked one is drawn retired, writes no address, and its link, if pressed, is taken away instead of followed (`stopStill`). A stop file that cannot be read says so, with Try again |
+| 2. Back to a step that began without a stop | The address writer left the default stop unnamed, and the stop picker ignored an address with no stop | The writer always names the stop with the departure, also for an address with no stop or a damaged one; an address that names no stop that the list has shows the first stop, as a fresh opening does, so Back, Forward and a reload agree (switch on) |
+| 3. A failed reader load changed a dated request | The picker listed a departure older than the trip window only once the reader had loaded; without it, the asked departure was missing and the newest was written in its place | Which rows are listed is decided by the stop file alone (day and mark). A reader that cannot be loaded withholds the link: "The link to this record could not be loaded. Check your connection, then Try again." (a reload, which keeps the departure). A departure that the address names but the list does not have is not replaced: nothing is picked ("No departure picked"), the line says "The departure in this address is not in this list.", and the address keeps it until the reader picks one. A date that is not a real calendar date is a damaged value, as before |
+
+### Design decisions of section 23
+
+- **"Pick a departure"** is the picker's label with the switch on, and the
+  instruction under the departures table names it.
+- **The service day beside the action:** "View record in Replay · Dec 10 →".
+  The short month keeps the line on one line at 320 pixels with any month
+  (measured on the real preview: the long form "December 10" wraps at 320 and
+  360 pixels; "Sep 30", the widest short form, takes 266 of 269 pixels). The
+  accessible name starts with the same words, then gives the whole date: "View
+  record in Replay · Dec 10: the 6:55 AM departure on December 10, 2026, Route
+  60, trip 1155532".
+- **The initial selection is shareable with its stop**, and Back stays the way
+  home; the story and fleet openings are unchanged.
+- **The record opening:** the page body stays out of sight for a record's
+  address (switch on). After 300 ms a status line says "Opening stop record…"
+  until the view's own loading screen is up. Ten seconds at most: if the view
+  has not put its loading screen up by then, the opening is given up, as Back
+  gives it up, so nothing that arrives later takes the page over. The address
+  becomes the page's own, and the line under the 3D button says "The stop
+  record did not open within 10 seconds. Check your connection, then Try
+  again." (Try again opens the record's address once more). A view whose
+  loading screen is up has its own Cancel and is left to finish.
+
+### Found on the way
+
+- **The stop select's own `input` event** (failure 1 above): it reached the
+  Observable view as the old stop picked again, so the old stop was drawn
+  once more, a frame after the new one was asked for. This was a second way
+  for the stale link to come back, and the reason the guards for a stale
+  drawing exist.
+- **A dark-on-dark Try again.** Quarto adds `btn-quarto` (which gives the
+  button its readable fill) only to buttons in the rendered page and in cells.
+  The Replay line's Try again is made by the page's plain script, after that
+  step, so in the dark theme its text was 1.5 to 1 against the page. It now
+  has the class, as every other Try again; a test checks 4.5 to 1 in the dark
+  theme (it fails without the class).
+- **Not changed, for review:** while a new stop's file is read, the rest of
+  the page under the stop picker (chart, summary, trip table) still shows the
+  stop before, as it always has. It offers no record action. Dimming it would
+  be a new visible state, so it is left for Codex's design review.
+
+### Changes from the scratch trial, on purpose
+
+| Trial | Here | Reason |
+|---|---|---|
+| "View record in Replay · December 10" | "· Dec 10" | One line at 320 px with any month |
+| "Replay couldn't load. Reload this page to try again." | The site's failure sentence with a Try again button | One wording for a failed load across the site (`lib.errorNote`) |
+| No change for an unlisted departure | Nothing picked, said, the address kept | Section 23: "Avoid silently substituting another record" |
+| Release at ten seconds only | The opening is given up at ten seconds, with Try again | Section 23: "guard against a late result overriding newer intent" |
+
+### Earlier expectations changed
+
+Each changed on purpose, in `tests/site/atlas-stops.spec.mjs`: the link's text
+and accessible name (the day); a departure that is not a row is no longer
+replaced by the newest (two tests); an address with no stop now names the
+first stop.
+
+### Tests
+
+| Where | What |
+|---|---|
+| `tests/site/atlas-stops.spec.mjs`, 7 new tests (and three earlier tests changed, above) | A new stop on its way: no link of the stop before anywhere, the picker disabled, a press where the link stood opens nothing, rapid changes end on the last stop, a late file changes nothing, a link drawn for a stop no longer picked is not followed; Back before the new stop arrives; a stop file that cannot be read, then Try again. An address with no stop, a damaged one, and one that loses its stop: Back, Forward and a reload. A reader that cannot be loaded, then Try again; an unlisted departure. The link at 320 px. Replay: the status line, a slow opening, Back while it opens, the time limit with Try again and a late answer, a view still loading its code given up, a view whose loading screen is up left to finish |
+| The same file on `d32b276` | Every new test fails in each window type where it runs, at its own assertion: the old link still in the page, the stop not written, the departure asked for replaced, no status line (23 failed runs) |
+| Fault runs (scratch, `faults.py` in the evidence) | 39 faults in `site/stops.qmd` and `site/replay.qmd` (F3's 14 and 25 new), each rendered and run: all caught. Two guards are second layers behind the select fix (a stale drawing drawn retired, and writing no address): alone they cannot be reached, so they were run as pairs with the select fault on a phone, and each pair was caught. The first run left 5 faults uncaught; each was a gap in the tests, closed before the final runs (the old stop drawn again, read as a second request for its file; the history record of a stop written once; the visible "No departure picked"; a view that has read the record address and waits for its stylesheet) |
+
+### Not verified
+
+Firefox and Safari, a physical phone, GitHub's runners, and a deployment with
+the switch on. The tests run in Chromium on the fixture states; the real
+December 4 to 17 data was checked in the preview with Codex's kit.
+

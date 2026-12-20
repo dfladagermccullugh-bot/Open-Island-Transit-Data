@@ -45,13 +45,53 @@ window.OITD_ATLAS_LINKS = false;
 // A stop record's address (switch on; F3): the page under the view is kept
 // out of sight from the first paint until the view covers it, or says that it
 // cannot open, so that a link from Stops lands on the record and not on a page
-// that changes under it. Ten seconds at most, if the page's data never comes.
+// that changes under it. After 300 ms a line says that the record is opening
+// (until the view's own loading screen is up). Ten seconds at most (handoff
+// section 23): if the view has not put up its loading screen by then, the
+// opening is given up, so that nothing arriving later takes the page over; the
+// address becomes the page's own, and the line under the 3D button says what
+// happened, with Try again (the record's address once more). A view whose
+// loading screen is up has its own Cancel, and is left to finish.
 window.OITD_RECORD_PENDING = (on => {
-  if (!on) return () => {};
-  document.documentElement.classList.add("atlas-record-pending");
-  const done = () => { clearTimeout(timer); document.documentElement.classList.remove("atlas-record-pending"); };
-  const timer = setTimeout(done, 10000);
-  return done;
+  const pending = Object.assign(() => { end(); }, {onTimeout: null, timedOut: false});
+  let end = () => false;
+  if (!on) return pending;
+  const root = document.documentElement, record = location.href;
+  root.classList.add("atlas-record-pending");
+  const note = document.createElement("p");
+  note.className = "record-opening";
+  note.setAttribute("role", "status");
+  document.body.append(note);
+  const say = setTimeout(() => { note.textContent = "Opening stop record…"; }, 300);
+  const timer = setTimeout(() => {
+    if (!end() || root.classList.contains("atlas-open")) return;
+    pending.timedOut = true;
+    pending.onTimeout?.();
+    const url = new URL(location.href);
+    for (const k of [...url.searchParams.keys()]) if (["rec", "stop", "fp", "rv", "view", "t", "cam"].includes(k.toLowerCase())) url.searchParams.delete(k);
+    history.replaceState(null, "", url);
+    const help = document.getElementById("atlas-help");
+    if (!help) return;
+    const again = document.createElement("button");
+    again.type = "button";
+    // As every Try again of the site: Quarto adds btn-quarto to the buttons
+    // that it renders, and a button made here comes after that step.
+    again.className = "btn btn-sm btn-outline-secondary try-again btn-quarto";
+    again.textContent = "Try again";
+    again.addEventListener("click", () => location.replace(record));
+    help.replaceChildren("The stop record did not open within 10 seconds. Check your connection, then ", again, ".");
+  }, 10000);
+  let ended = false;
+  end = () => {
+    if (ended) return false;
+    ended = true;
+    clearTimeout(say);
+    clearTimeout(timer);
+    note.remove();
+    root.classList.remove("atlas-record-pending");
+    return true;
+  };
+  return pending;
 })(window.OITD_ATLAS_LINKS === true && window.OITD_ATLAS === true && [...new URL(location.href).searchParams.keys()].some(k => ["rec", "stop", "fp", "rv"].includes(k.toLowerCase())));
 if (!window.OITD_ATLAS) document.getElementById("atlas-entry").remove();
 else if (!window.OITD_ATLAS_FLAT) document.getElementById("atlas-help").textContent = "The 3D view shows the same buses on a model of the islands. It loads about 3.4 MB when you open it.";
@@ -124,11 +164,19 @@ window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h
     button.disabled = false;
     if (hand && document.activeElement === document.body) hand.focus({preventScroll: true});
   };
+  // A record's opening that has not put the view's loading screen up within
+  // ten seconds is given up, as Back gives it up: what arrives later writes nothing.
+  window.OITD_RECORD_PENDING.onTimeout = () => {
+    run += 1;
+    host?.navigate();
+    button.disabled = false;
+  };
   button.addEventListener("click", onButton);
   story?.addEventListener("click", onStory);
   addEventListener("popstate", onPop);
   button.disabled = false;
   gone.then(() => {
+    window.OITD_RECORD_PENDING.onTimeout = null;
     button.removeEventListener("click", onButton);
     story?.removeEventListener("click", onStory);
     removeEventListener("popstate", onPop);
@@ -142,7 +190,7 @@ window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h
   if (wants()) start(null).finally(() => window.OITD_RECORD_PENDING());
   // An address that names a day the replay does not have: the page shows
   // its newest day, and says so.
-  else if (real(asked) && replayDays.length && !replayDays.includes(asked) && pick()?.value) {
+  else if (!window.OITD_RECORD_PENDING.timedOut && real(asked) && replayDays.length && !replayDays.includes(asked) && pick()?.value) {
     help.replaceChildren(`This address asks for the replay of ${longDate(asked)}. The replay ${asked < replayDays[0] ? `keeps ${replayDays.length === 1 ? "only the newest day" : `the last ${replayDays.length} days`} and no longer has that day` : "has no such day"}.`,
       " ", h("span", {"data-now": "day"}, `The page shows ${longDate(pick().value)}.`));
   }
