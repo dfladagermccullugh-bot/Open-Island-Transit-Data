@@ -6,7 +6,7 @@
  "description": "Island Transit's (Whidbey and Camano Islands, Washington) GTFS-Realtime feeds, saved every 20 seconds since November 19, 2026, with daily measures of the feed's quality and on-time figures inferred from vehicle positions. The raw responses are republished as received from the feeds; no rights are claimed in them (LICENSE-DATA.md).",
  "homepage": "https://islandtransitdata.org/",
  "repository": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data",
- "version": "2026.12.18",
+ "version": "2026.12.19",
  "dictionaryVersion": "dictionary/0.2.1",
  "dataFormat": "format/0.2.0",
  "stageVersions": {
@@ -89,7 +89,8 @@
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/raw-2026-12-15.parquet",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/raw-2026-12-16.parquet",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/raw-2026-12-17.parquet",
-    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/raw-2026-12-18.parquet"
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/raw-2026-12-18.parquet",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/raw-2026-12-19.parquet"
    ],
    "release": "raw-YYYY-MM",
    "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-YYYY-MM/raw-YYYY-MM-DD.parquet",
@@ -233,7 +234,8 @@
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/fetch-log-2026-12-15.csv",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/fetch-log-2026-12-16.csv",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/fetch-log-2026-12-17.csv",
-    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/fetch-log-2026-12-18.csv"
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/fetch-log-2026-12-18.csv",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/fetch-log-2026-12-19.csv"
    ],
    "release": "raw-YYYY-MM",
    "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-YYYY-MM/fetch-log-YYYY-MM-DD.csv",
@@ -483,7 +485,8 @@
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/standby-fetch-log-2026-12-15.csv",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/standby-fetch-log-2026-12-16.csv",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/standby-fetch-log-2026-12-17.csv",
-    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/standby-fetch-log-2026-12-18.csv"
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/standby-fetch-log-2026-12-18.csv",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/standby-fetch-log-2026-12-19.csv"
    ],
    "release": "raw-YYYY-MM",
    "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-YYYY-MM/standby-fetch-log-YYYY-MM-DD.csv",
@@ -613,7 +616,8 @@
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/raw-agency-alerts-2026-12-15.parquet",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/raw-agency-alerts-2026-12-16.parquet",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/raw-agency-alerts-2026-12-17.parquet",
-    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/raw-agency-alerts-2026-12-18.parquet"
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/raw-agency-alerts-2026-12-18.parquet",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-2026-12/raw-agency-alerts-2026-12-19.parquet"
    ],
    "release": "raw-YYYY-MM",
    "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/raw-YYYY-MM/raw-agency-alerts-YYYY-MM-DD.parquet",
@@ -766,7 +770,8 @@
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/vehicles-2026-12-15-9b31731b.parquet",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/vehicles-2026-12-16-f602d568.parquet",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/vehicles-2026-12-17-8956b15c.parquet",
-    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/vehicles-2026-12-18-fcbcc3c4.parquet"
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/vehicles-2026-12-18-fcbcc3c4.parquet",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/vehicles-2026-12-19-c1d346b7.parquet"
    ],
    "release": "parsed-YYYY-MM",
    "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/vehicles-YYYY-MM-DD-<sha8>.parquet",
@@ -953,7 +958,8 @@
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/trip-updates-2026-12-15-d0ac6378.parquet",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/trip-updates-2026-12-16-6f805aca.parquet",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/trip-updates-2026-12-17-d6290fd6.parquet",
-    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/trip-updates-2026-12-18-e4786d85.parquet"
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/trip-updates-2026-12-18-e4786d85.parquet",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/trip-updates-2026-12-19-18674eca.parquet"
    ],
    "release": "parsed-YYYY-MM",
    "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/trip-updates-YYYY-MM-DD-<sha8>.parquet",
@@ -1085,7 +1091,8 @@
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/trip-update-stops-2026-12-15-0cd85845.parquet",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/trip-update-stops-2026-12-16-8b3721d3.parquet",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/trip-update-stops-2026-12-17-a79e1b0e.parquet",
-    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/trip-update-stops-2026-12-18-7e91a93b.parquet"
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/trip-update-stops-2026-12-18-7e91a93b.parquet",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/trip-update-stops-2026-12-19-2770cdf0.parquet"
    ],
    "release": "parsed-YYYY-MM",
    "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/trip-update-stops-YYYY-MM-DD-<sha8>.parquet",
@@ -1263,7 +1270,8 @@
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/alerts-2026-12-15-02b6137e.parquet",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/alerts-2026-12-16-8ac4bc47.parquet",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/alerts-2026-12-17-8e1bb5d1.parquet",
-    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/alerts-2026-12-18-c8ec83cb.parquet"
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/alerts-2026-12-18-c8ec83cb.parquet",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/alerts-2026-12-19-8ace42a1.parquet"
    ],
    "release": "parsed-YYYY-MM",
    "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/alerts-YYYY-MM-DD-<sha8>.parquet",
@@ -1374,7 +1382,8 @@
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/agency-alerts-2026-12-15-59e51fd0.parquet",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/agency-alerts-2026-12-16-4fcf43f6.parquet",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/agency-alerts-2026-12-17-a188c118.parquet",
-    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/agency-alerts-2026-12-18-a7458950.parquet"
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/agency-alerts-2026-12-18-a7458950.parquet",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/agency-alerts-2026-12-19-935bed68.parquet"
    ],
    "release": "parsed-YYYY-MM",
    "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/agency-alerts-YYYY-MM-DD-<sha8>.parquet",
@@ -1504,7 +1513,8 @@
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/stop-events-2026-12-15-90bfd7c7.parquet",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/stop-events-2026-12-16-aa46c020.parquet",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/stop-events-2026-12-17-d9f8a284.parquet",
-    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/stop-events-2026-12-18-d823e2fa.parquet"
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/stop-events-2026-12-18-d823e2fa.parquet",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/stop-events-2026-12-19-e02f1215.parquet"
    ],
    "release": "parsed-YYYY-MM",
    "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/stop-events-YYYY-MM-DD-<sha8>.parquet",
@@ -1671,7 +1681,8 @@
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/trip-tracks-2026-12-15-d870aea6.parquet",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/trip-tracks-2026-12-16-c87100f9.parquet",
     "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/trip-tracks-2026-12-17-1d8b97fe.parquet",
-    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/trip-tracks-2026-12-18-2c5b1682.parquet"
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/trip-tracks-2026-12-18-2c5b1682.parquet",
+    "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-2026-12/trip-tracks-2026-12-19-20e63479.parquet"
    ],
    "release": "parsed-YYYY-MM",
    "urlPattern": "https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/releases/download/parsed-YYYY-MM/trip-tracks-YYYY-MM-DD-<sha8>.parquet",
