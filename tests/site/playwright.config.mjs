@@ -26,7 +26,14 @@ export default defineConfig({
     trace: "off",
     locale: "en-US",
     timezoneId: "America/Los_Angeles",
-    ...(process.env.PW_CHROMIUM ? {launchOptions: {executablePath: process.env.PW_CHROMIUM}} : {}),
+    // Text drawn the same on every machine: no hinting from the host's font
+    // setup, no subpixel text, one color profile. The kept pictures and the
+    // design measurements were recorded this way; without it a runner's
+    // hinting moves text by a fraction of a pixel (handoff section 26).
+    launchOptions: {
+      args: ["--font-render-hinting=none", "--disable-lcd-text", "--force-color-profile=srgb"],
+      ...(process.env.PW_CHROMIUM ? {executablePath: process.env.PW_CHROMIUM} : {}),
+    },
   },
   ...(live ? {} : {
     webServer: {

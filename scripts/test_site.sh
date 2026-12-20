@@ -91,6 +91,8 @@ fi
 cd tests/site
 if [ "$what" = "tests" ]; then
   shift
+  # GL_PROBE=1 (CI): first say which WebGL renderer the browser uses here, and how fast.
+  if [ -n "${GL_PROBE:-}" ]; then node gl-probe.mjs; fi
   npx playwright test "$@"
 elif [ "$what" = "smoke" ]; then
   npx playwright test smoke.spec.mjs --project=desktop-light --project=phone-dark

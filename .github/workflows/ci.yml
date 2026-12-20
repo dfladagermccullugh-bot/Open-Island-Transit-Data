@@ -161,6 +161,10 @@ jobs:
       fail-fast: false
       matrix:
         project: [desktop-light, desktop-dark, phone-light, phone-dark]
+        # Two shards per window type: the 3D cases need the runner's CPU for
+        # software WebGL (handoff section 26). site-tests-inventory checks
+        # that the shards together hold every case.
+        shard: ["1/2", "2/2"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -175,77 +179,49 @@ jobs:
         with:
           name: rendered-site
           path: site/_site
+      # Software WebGL: Chromium's own SwiftShader draws the 3D view several
+      # times slower than Mesa's lavapipe on these runners, and four workers
+      # at once ran out of time (handoff section 26). VK_DRIVER_FILES puts
+      # lavapipe in its place; the probe prints the renderer used.
+      - name: Install lavapipe (Mesa's software Vulkan)
+        run: sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers
       - name: Test every page in a browser
         # Stops before the job's own limit, so that the report below is kept
         # when the tests run out of time (handoff section 26).
         timeout-minutes: 12
-        run: scripts/test_site.sh tests --project=${{ matrix.project }}
+        run: |
+          scripts/test_site.sh tests --project=${{ matrix.project }} --shard=${{ matrix.shard }}
         env:
           PLAYWRIGHT_INSTALL: "1"
+          VK_DRIVER_FILES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+          GL_PROBE: "1"
+      - name: Name the report
+        if: ${{ !success() }}
+        id: name
+        run: echo "shard=$(echo '${{ matrix.shard }}' | tr / -)" >> "$GITHUB_OUTPUT"
       - name: Keep the report when a test fails or runs out of time
         if: ${{ !success() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: site-test-report-${{ matrix.project }}
-          path: tests/site/playwright-report
+          name: site-test-report-${{ matrix.project }}-${{ steps.name.outputs.shard }}
+          path: |
+            tests/site/playwright-report
+            tests/site/test-results
           retention-days: 7
 
-  # Diagnostics for the Atlas cases that fail or run out of time on GitHub's
-  # runners (handoff section 26), temporary: the WebGL renderer and its speed
-  # on this runner, then the failing cases alone (one worker) and side by side
-  # (four workers), no retries, with traces. Never a gate.
-  atlas-diagnostics:
-    needs: site
+  # The shards of site-tests together hold every case of the suite, for each
+  # window type: none dropped, none run twice.
+  site-tests-inventory:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    continue-on-error: true
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {project: phone-light, workers: 1}
-          - {project: phone-light, workers: 4}
-          - {project: desktop-light, workers: 1}
-          - {project: desktop-light, workers: 4}
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.13"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: tests/site/package-lock.json
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: rendered-site
-          path: site/_site
-      - name: Install the browser
-        run: cd tests/site && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
-      - name: The WebGL renderer and its speed here
-        run: cd tests/site && node gl-probe.mjs && nproc && free -g
-      - name: The failing cases, no retries, with traces
-        timeout-minutes: 11
-        run: |
-          cd tests/site
-          if [ "${{ matrix.project }}" = phone-light ]; then
-            cases="atlas.spec.mjs:189 atlas.spec.mjs:256 atlas.spec.mjs:328 atlas.spec.mjs:414 atlas-summary.spec.mjs:268"
-          else
-            cases="atlas-flat.spec.mjs:441 atlas-nav.spec.mjs:200 atlas.spec.mjs:256 atlas-summary.spec.mjs:277 atlas-record.spec.mjs:763"
-          fi
-          npx playwright test $cases --project=${{ matrix.project }} --workers=${{ matrix.workers }} --retries=0 --trace=on
-        env:
-          CI: "1"
-      - name: Keep the report
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: atlas-diagnostics-${{ matrix.project }}-w${{ matrix.workers }}
-          path: |
-            tests/site/playwright-report
-            tests/site/test-results
-          retention-days: 7
+      - run: cd tests/site && npm ci --no-audit --no-fund && node shard-inventory.mjs 2
 
   # Lighthouse on every page of the rendered site: accessibility, SEO and
   # best-practices scores of at least 0.95 and at most 450 KB of compressed
