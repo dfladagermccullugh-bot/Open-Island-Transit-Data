@@ -79,8 +79,9 @@ async function serve(page, io) {
 // Both pages with the record switch on (or off), as a deploy that turns it on would serve them.
 const switchOn = (page, on = true) => page.route(/\/(stops|replay)\.html(\?.*)?$/, async route => {
   const response = await route.fetch(), html = await response.text();
-  expect(html).toContain("window.OITD_ATLAS_LINKS = false;");
-  await route.fulfill({response, body: on ? html.replace("window.OITD_ATLAS_LINKS = false;", "window.OITD_ATLAS_LINKS = true;") : html});
+  // Whatever the committed default is (F4), each test sets the state it is about, so both states are always tested.
+  expect(html).toMatch(/window\.OITD_ATLAS_LINKS = (true|false);/);
+  await route.fulfill({response, body: html.replace(/window\.OITD_ATLAS_LINKS = (true|false);/, `window.OITD_ATLAS_LINKS = ${on};`)});
 });
 // The link that the Stops page should make for a row of a state's stop file, as a path from the page.
 function expected(files, stop, pick) {

@@ -105,8 +105,9 @@ async function serve(page, io) {
 // The page with the record switch on (or off).
 const switchOn = (page, on = true) => page.route(/\/replay\.html(\?.*)?$/, async route => {
   const response = await route.fetch(), html = await response.text();
-  expect(html).toContain("window.OITD_ATLAS_LINKS = false;");
-  await route.fulfill({response, body: on ? html.replace("window.OITD_ATLAS_LINKS = false;", "window.OITD_ATLAS_LINKS = true;") : html});
+  // Whatever the committed default is (F4), each test sets the state it is about, so both states are always tested.
+  expect(html).toMatch(/window\.OITD_ATLAS_LINKS = (true|false);/);
+  await route.fulfill({response, body: html.replace(/window\.OITD_ATLAS_LINKS = (true|false);/, `window.OITD_ATLAS_LINKS = ${on};`)});
 });
 // A link the way the Stops page makes it, from a row of a state's stop file, as a path the test's page can open.
 const rel = href => { const u = new URL(href); return `replay.html${u.search}${u.hash}`; };
