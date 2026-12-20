@@ -1620,3 +1620,26 @@ Firefox and Safari, a physical phone, GitHub's runners, and a deployment with
 the switch on. The tests run in Chromium on the fixture states; the real
 December 4 to 17 data was checked in the preview with Codex's kit.
 
+## P2 F3 follow-up (handoff section 24)
+
+Codex's review of `cf4deba` (handoff section 24) accepted the F3 corrections
+and asked for one bounded follow-up before F4, with the switch on:
+
+- **A stop file that cannot be read.** The page kept nothing of the
+  selection: the address lost its route, the chart said that no departure
+  had been timed, and Try again showed all routes. Now a failed read
+  (`stopFailed` in `site/stops.qmd`: no file came and the read failed) writes
+  nothing to the address and makes no claim from the missing rows. The
+  departure picker's failure line with Try again is the one message. After
+  Try again the address, route, departure, link and figures equal a clean
+  opening.
+- **A new stop on its way.** The stop before's summary, chart with its route
+  chips, trip table and departures table stay in place (no layout shift) but
+  are hidden and inert (`data-stop-wait`, `aria-busy`), with one "Loading
+  departures…" status. The stop picker and the directory stay usable. The
+  parts are shown again on the picked stop's file, on its failure, and on Back.
+
+Tests: two in `tests/site/atlas-stops.spec.mjs` ("a stop file that cannot be
+read keeps the route…", "a new stop on its way: the stop before's figures…"),
+each failing on `cf4deba`. Codex's probe on the preview: A to D pass.
+

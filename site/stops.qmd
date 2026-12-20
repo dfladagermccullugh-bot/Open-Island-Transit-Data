@@ -241,6 +241,8 @@ guard(() => {
 // share on time by hour, from its departures in the stop view.
 guard(() => {
   if (!info) return emptyNote("unavailable", "This stop");
+  // A stop file that could not be read: no figures; the departure picker says so, with Try again.
+  if (stopFailed) return h("span", {class: "stop-failed"});
   const timed = rows.filter(r => r.minutes_late != null);
   const k = c => timed.filter(r => r.result === c).length;
   const n = timed.length;
@@ -312,6 +314,11 @@ routeSlugs = Object.fromEntries((routeMapData?.routes ?? []).map(r => [r.route_i
 // The stop file's path: loadFailed() tells a file that could not be read from a missing one.
 stopPath = stopId ? `data/views/stops/${encodeURIComponent(stopId)}.json` : null
 stop = stopPath ? json(stopPath) : null
+// With record links on: this stop's file could not be read (no network, a
+// server error), so it gave no rows. Its figures are not known, and nothing
+// may be said or written from them: not "no departure timed", not "all
+// routes" (handoff section 24). A missing file (404) is not a failure.
+stopFailed = linksOn && stop == null && loadFailed(stopPath)
 info = stopList.find(s => s.stop_id === stopId) ?? null
 cols = index?.columns ?? []
 rows = (stop?.rows ?? []).map(r => Object.fromEntries(cols.map((c, i) => [c, r[i]])))
@@ -385,7 +392,31 @@ depFromAddress = () => {
 retireDeparture = () => {
   const select = document.getElementById("trip-pick");
   if (select) select.disabled = true;
-  document.querySelector(".record-line")?.replaceChildren(h("span", {class: "note record-wait"}, "Loading departures…"));
+  // The stop before's figures, route chips and tables are hidden in their
+  // places (the layout keeps its height) and cannot be reached, so that none
+  // of them reads as the new stop's (handoff section 24). One line says that
+  // the new stop is loading: in place of the link, or, when the stop before
+  // had no link line, after its departure picker.
+  for (const region of document.querySelectorAll(STOP_WAIT)) {
+    region.setAttribute("data-stop-wait", "");
+    region.setAttribute("aria-busy", "true");
+    region.inert = true;
+  }
+  const status = h("span", {class: "note record-wait", role: "status"}, "Loading departures…");
+  const line = document.querySelector(".record-line");
+  if (line) line.replaceChildren(status);
+  else if (!document.querySelector(".stop-wait-line")) document.querySelector(".slot-picker:not(:has(#stop-pick))")?.append(h("p", {class: "record-line stop-wait-line"}, status));
+}
+// The parts of the page that show the picked stop's departures.
+STOP_WAIT = ".slot-stop-summary, .slot-chart, .slot-trip, details.more"
+// The picked stop's file has come (or could not be read): its parts are shown again.
+releaseStop = () => {
+  for (const region of document.querySelectorAll("[data-stop-wait]")) {
+    region.removeAttribute("data-stop-wait");
+    region.removeAttribute("aria-busy");
+    region.inert = false;
+  }
+  for (const line of document.querySelectorAll(".stop-wait-line")) line.remove();
 }
 // Whether the stop that the stop picker names is still `id`.
 stopStill = id => (document.getElementById("stop-pick")?.value ?? id) === id
@@ -429,6 +460,7 @@ shownRoute = routePick === "all" ? null : (routeNames[routePick] ?? `Route ${rou
 //| echo: false
 guard(() => {
   if (!info) return emptyNote("unavailable", "This stop");
+  if (stopFailed) return h("span", {class: "stop-failed"});
   const timed = shown.filter(r => r.minutes_late != null);
   const onTime = timed.filter(r => r.result === "on_time").length;
   const what = shownRoute ? `${shownRoute}'s` : "the";
@@ -489,7 +521,7 @@ viewof tripKey = {
   const options = [...shown].reverse().filter(r => canFollow(r) || marked(r));
   if (options.length === 0) {
     // With record links on, a stop file that could not be read says so, with Try again; the address keeps its departure.
-    if (linksOn && loadFailed(stopPath)) return Object.assign(errorNote("This stop's departures"), {value: null});
+    if (stopFailed) return Object.assign(errorNote("This stop's departures"), {value: null});
     return Object.assign(h("p", {class: "empty"}, "No trip from the last 7 days to follow."), {value: null});
   }
   // One group of options per service day, newest first (DUE-55).
@@ -603,6 +635,12 @@ viewof tripKey = {
   if (!linksOn) return;
   // A stop picked since these values were made: the address is the newer stop's to write.
   if (!stopStill(stopId)) return;
+  // The stop's own file (or its failure) has come: its parts are shown again.
+  releaseStop();
+  // A stop file that could not be read gives no rows, so no route and no
+  // departure can be checked: the address keeps all it asked for until a
+  // reading of the file can (handoff section 24).
+  if (stopFailed) return;
   const u = new URL(location.href), [d, t, s] = (tripKey ?? "").split("|");
   if (s != null && t) u.searchParams.set("dep", `${d}~${t}~${s}`);
   // A trip of a file from before the stop position names no departure.
@@ -654,7 +692,7 @@ guard(() => {
 
 ```{ojs}
 //| echo: false
-guard(() => shown.length === 0 ? emptyNote("unavailable", "The departures") : ch.table([...shown].reverse(), {
+guard(() => stopFailed ? h("span", {class: "stop-failed"}) : shown.length === 0 ? emptyNote("unavailable", "The departures") : ch.table([...shown].reverse(), {
   caption: `Departures from ${info?.name ?? "this stop"}${shownRoute ? `, ${shownRoute}` : ""}`,
   columns: [
     {key: "service_date", label: "Day", format: v => longDate(v)},

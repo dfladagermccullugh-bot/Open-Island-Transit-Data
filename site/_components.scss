@@ -948,6 +948,11 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 .trip-window { margin: var(--sp-2) 0 var(--sp-4); }
 // The line while a new stop's file is read, and when the link cannot be made (section 23).
 .record-line .note { margin: 0; }
+// A new stop on its way (record links on): the stop before's figures keep
+// their place but are not shown, so none reads as the new stop's (handoff
+// section 24). Hidden, not dimmed; inert in the page script.
+[data-stop-wait] { visibility: hidden; }
+.stop-wait-line { margin: .5rem 0 0; min-height: 2.75rem; display: flex; align-items: center; }
 .record-line .load-failed .try-again { margin: 0 .25em; }
 // Replay, a stop record's address (switch on): the page under the view is out
 // of sight until the view covers it (site/replay.qmd, OITD_RECORD_PENDING).

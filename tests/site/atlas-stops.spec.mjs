@@ -752,6 +752,131 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     await expectClean(page, problems);
   });
 
+  // --- Handoff section 24: a stop file that is delayed or cannot be read ---
+
+  // Midway Mall (S2) served by two routes: R1 (the fixture's own rows, marked)
+  // and R2 (two rows without a mark), so the page shows its route chips.
+  const twoRoutes = files => {
+    const f = json(files, "stops/S2.json");
+    f.rows.push(["2026-11-24", "R2", "T8", "07:10", 9.5, "late", "own", 3, null], ["2026-11-25", "R2", "T9", "07:10", 0.5, "on_time", "own", 3, null]);
+    put(files, "stops/S2.json", f);
+  };
+  // What the page shows of the picked stop, its route and its departure.
+  const shownNow = page => page.evaluate(() => ({
+    address: location.search + location.hash,
+    route: document.querySelector(".route-chips [aria-pressed=true]")?.textContent ?? null,
+    departure: document.querySelector("#trip-pick")?.value ?? null,
+    link: document.querySelector("#record-link")?.getAttribute("href") ?? null,
+    summary: document.querySelector(".slot-stop-summary")?.innerText ?? "",
+    chart: document.querySelector(".slot-chart figcaption, .slot-chart .figure-note, .slot-chart p")?.innerText ?? "",
+    chips: [...document.querySelectorAll(".route-chips button")].map(b => b.textContent),
+  }));
+  const NO_CLAIM = "No departure here has been timed";
+  // What a reader sees of the stop's parts (innerText: Quarto keeps a hidden copy of each cell's code in the page).
+  const seen = page => page.evaluate(() => [...document.querySelectorAll(".slot-chart, .slot-stop-summary, details.more")].map(e => e.innerText).join("\n"));
+  const loadingLines = page => page.locator(".record-wait:visible");
+  const waiting = page => page.evaluate(sel => [...document.querySelectorAll(sel)].map(e => ({hidden: getComputedStyle(e).visibility === "hidden", inert: e.inert, busy: e.getAttribute("aria-busy")})),
+    ".slot-stop-summary, .slot-chart, .slot-trip, details.more");
+
+  test("a stop file that cannot be read keeps the route and the departure asked for and makes no timing claim; Try again gives what a clean opening gives", async ({page, problems}, info) => {
+    test.skip(phone(info) && info.project.name.endsWith("dark"), "one phone theme is enough");
+    const io = {stops: state("A", twoRoutes), replay: state("A")};
+    await serve(page, io);
+    await switchOn(page);
+    const asked = "stops.html?route=R1&dep=2026-11-24~T3~3#S2";
+    // A clean opening, for comparison.
+    await stops(page, asked);
+    const clean = await shownNow(page);
+    expect(clean.chips.length).toBe(3);
+    expect(clean.route).not.toBe("All routes");
+    expect(clean.address).toBe("?route=R1&dep=2026-11-24~T3~3#S2");
+    expect(clean.link).toBe(expected(io.stops, "S2", ROW("2026-11-24", "T3")));
+    // The same address, with the stop file unreadable.
+    const gone = /\/data\/views\/stops\/S2\.json(\?.*)?$/;
+    await page.route(gone, route => route.abort("internetdisconnected"));
+    await page.goto("about:blank");
+    await stops(page, asked);
+    const failed = page.locator(".load-failed", {hasText: "This stop's departures could not be loaded"});
+    await expect(failed).toBeVisible();
+    const broken = await shownNow(page);
+    // The whole selection is kept: the route too, though no rows came to check it.
+    expect(broken.address).toBe(clean.address);
+    // No claim from a file that did not come: nothing says no departure was timed.
+    expect(await seen(page)).not.toContain(NO_CLAIM);
+    await expect(page.locator('a[href*="rec="]')).toHaveCount(0);
+    // One failure message with Try again, not one per part.
+    await expect(page.locator(".load-failed:visible")).toHaveCount(1);
+    // The network back: Try again gives exactly what the clean opening gave.
+    await page.unroute(gone);
+    await Promise.all([page.waitForEvent("load"), failed.getByRole("button", {name: "Try again"}).click()]);
+    await settle(page);
+    expect(await shownNow(page)).toEqual(clean);
+    // The failed reads are the case under test: their console lines are expected.
+    problems.length = 0;
+    await expectClean(page, problems);
+  });
+
+  test("a new stop on its way: the stop before's figures, route chips and tables are hidden in place and cannot be reached, with one loading line; shown again on its file, on a failure and on Back", async ({page, problems}, info) => {
+    test.skip(phone(info) && info.project.name.endsWith("dark"), "one phone theme is enough");
+    const io = {stops: state("A", twoRoutes), replay: state("A")};
+    await serve(page, io);
+    await switchOn(page);
+    await stops(page, "stops.html?route=R1&dep=2026-11-24~T3~3#S2");
+    const shown = await waiting(page);
+    expect(shown.length).toBe(4);
+    expect(shown.every(w => !w.hidden && !w.inert)).toBe(true);
+    const chartBox = await page.locator(".slot-chart").boundingBox();
+    // S3's file is held; S3 is picked from the directory (a new step).
+    const s3 = await hold(page, "S3");
+    await page.locator('.dir-link[href="#S3"]').click();
+    await expect.poll(() => waiting(page)).toEqual(Array(4).fill({hidden: true, inert: true, busy: "true"}));
+    // Nothing of Midway Mall can be read or reached: not a figure, not a route chip, not a link.
+    for (const sel of [".slot-stop-summary", ".slot-chart"]) expect(await page.locator(sel).innerText()).not.toContain("Midway Mall");
+    expect(await page.locator(".route-chips button").evaluateAll(bs => bs.every(b => b.closest("[inert]") != null))).toBe(true);
+    await expect(page.locator('a[href*="stop=S2"]')).toHaveCount(0);
+    // One loading line; the layout keeps its place; the stop controls still work.
+    await expect(loadingLines(page)).toHaveCount(1);
+    await expect(loadingLines(page)).toHaveText("Loading departures…");
+    expect((await page.locator(".slot-chart").boundingBox()).height).toBeCloseTo(chartBox.height, 0);
+    expect(await page.locator(".slot-directory").evaluate(e => e.closest("[inert]") == null)).toBe(true);
+    await expect(page.locator("#stop-pick")).toBeEnabled();
+    // S3's file comes: its own figures, shown and reachable.
+    s3.release();
+    await settle(page);
+    expect((await waiting(page)).every(w => !w.hidden && !w.inert && w.busy == null)).toBe(true);
+    await expect(page.locator(".slot-stop-summary")).toContainText("Ferry Terminal");
+    await expect(loadingLines(page)).toHaveCount(0);
+    await expect(page.locator("[data-stop-wait]")).toHaveCount(0);
+    // A stop whose file cannot be read: shown again at once, with the failure and no claim.
+    const gone = /\/data\/views\/stops\/S0\.json(\?.*)?$/;
+    await page.route(gone, route => route.abort("internetdisconnected"));
+    await page.locator('.dir-link[href="#S0"]').click();
+    await expect(page.locator(".load-failed", {hasText: "This stop's departures could not be loaded"})).toBeVisible();
+    await settle(page);
+    await expect(page.locator("[data-stop-wait]")).toHaveCount(0);
+    await expect(loadingLines(page)).toHaveCount(0);
+    expect(await seen(page)).not.toContain(NO_CLAIM);
+    await expect(page.locator(".slot-stop-summary")).not.toContainText("Ferry Terminal");
+    // Back while a stop is on its way: Midway Mall held and picked, then Back
+    // to Harbor Station (read again, now with the network): its own figures, shown; the late file changes nothing.
+    await page.unroute(gone);
+    const s2 = await hold(page, "S2");
+    await page.locator('.dir-link[href="#S2"]').click();
+    await expect(page.locator("[data-stop-wait]")).toHaveCount(4);
+    await page.goBack();
+    await expect(page.locator("#stop-pick")).toHaveValue("S0");
+    await settle(page);
+    await expect(page.locator("[data-stop-wait]")).toHaveCount(0);
+    await expect(page.locator(".slot-stop-summary")).toContainText("Harbor Station");
+    s2.release();
+    await settle(page);
+    await expect(page.locator("#stop-pick")).toHaveValue("S0");
+    await expect(page.locator("[data-stop-wait]")).toHaveCount(0);
+    await expect(page.locator(".slot-stop-summary")).toContainText("Harbor Station");
+    problems.length = 0;
+    await expectClean(page, problems);
+  });
+
   test("the link with its day fits a 320-pixel screen on one line", async ({page, problems}, info) => {
     test.skip(!phone(info), "a phone's width");
     const io = {stops: state("A"), replay: state("A")};
