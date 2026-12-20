@@ -184,7 +184,12 @@ jobs:
       # at once ran out of time (handoff section 26). VK_DRIVER_FILES puts
       # lavapipe in its place; the probe prints the renderer used.
       - name: Install lavapipe (Mesa's software Vulkan)
-        run: sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers
+        run: |
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers
+          icd=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -n 1)
+          test -n "$icd"
+          cat "$icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
       - name: Test every page in a browser
         # Stops before the job's own limit, so that the report below is kept
         # when the tests run out of time (handoff section 26).
@@ -193,8 +198,8 @@ jobs:
           scripts/test_site.sh tests --project=${{ matrix.project }} --shard=${{ matrix.shard }}
         env:
           PLAYWRIGHT_INSTALL: "1"
-          VK_DRIVER_FILES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
           GL_PROBE: "1"
+          GL_PROBE_EXPECT: llvmpipe
       - name: Name the report
         if: ${{ !success() }}
         id: name

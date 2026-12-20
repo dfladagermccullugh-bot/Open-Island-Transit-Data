@@ -26,3 +26,11 @@ const gl = await page.evaluate(async () => {
 });
 console.log(JSON.stringify({browser: browser.version(), cpus: os.cpus().length, cpu: os.cpus()[0]?.model, mem_gb: Math.round(os.totalmem() / 2 ** 30), ...gl}));
 await browser.close();
+// GL_PROBE_EXPECT (CI): the renderer must be this one. A browser without
+// WebGL would send the 3D tests down the view's no-WebGL path and could pass
+// them without drawing anything, so it stops the job here.
+const want = process.env.GL_PROBE_EXPECT;
+if (want && !(gl.webgl && new RegExp(want, "i").test(gl.renderer ?? ""))) {
+  console.error(`gl-probe: expected a WebGL renderer matching /${want}/i, found ${gl.webgl ? gl.renderer : "no WebGL"}`);
+  process.exit(1);
+}
