@@ -24,7 +24,10 @@ const axeSource = fs.readFileSync(createRequire(import.meta.url).resolve("axe-co
 // estimates at four of its ten timetable stops.
 const CLINTON = 30950, COUPEVILLE = 33769, ARNOLD = 34785, HARBOR = 35627;
 // What the 3D view loads, by kind.
-const IS_3D = /\/atlas\/|\/vendor\/(three-|atlas-geo-|dm-sans-|ibm-plex-mono-|instrument-serif-)/;
+// The view's own files. Since the site shell of P3 the theme serves the same
+// faces to every page from its own copy (site_libs/bootstrap/vendor/), which
+// is the page's, not the view's.
+const IS_3D = /\/atlas\/|(?<!\/site_libs\/bootstrap)\/vendor\/(three-|atlas-geo-|dm-sans-|ibm-plex-mono-|instrument-serif-)/;
 
 // These are the tests of the 3D view as it was approved before the flat map
 // was added (Service Atlas P1). They run with the flat map's switch off
