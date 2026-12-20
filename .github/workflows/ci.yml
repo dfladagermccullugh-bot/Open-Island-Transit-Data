@@ -161,17 +161,20 @@ jobs:
       fail-fast: false
       matrix:
         project: [desktop-light, desktop-dark, phone-light, phone-dark]
-        # Five jobs per window type: the cases that draw the 3D view in
-        # software (3d: atlas.spec.mjs; views: the other atlas-*.spec.mjs)
-        # each in two shards, the rest in one (handoff section 26; groups in
-        # tests/site/playwright.config.mjs). site-tests-inventory checks that
-        # they together hold every case once.
+        # Seven jobs per window type (handoff section 26; groups in
+        # tests/site/playwright.config.mjs): the 3D view's cases
+        # (atlas.spec.mjs) in four shards with two workers each, since each
+        # draws in software on the runner's CPU; the other atlas-*.spec.mjs in
+        # two shards and the rest in one, four workers each.
+        # site-tests-inventory checks that they together hold every case once.
         part:
-          - {group: 3d, shard: "1/2", name: 3d-1}
-          - {group: 3d, shard: "2/2", name: 3d-2}
-          - {group: views, shard: "1/2", name: views-1}
-          - {group: views, shard: "2/2", name: views-2}
-          - {group: ordinary, shard: "1/1", name: ordinary}
+          - {group: 3d, shard: "1/4", workers: 2, name: 3d-1}
+          - {group: 3d, shard: "2/4", workers: 2, name: 3d-2}
+          - {group: 3d, shard: "3/4", workers: 2, name: 3d-3}
+          - {group: 3d, shard: "4/4", workers: 2, name: 3d-4}
+          - {group: views, shard: "1/2", workers: 4, name: views-1}
+          - {group: views, shard: "2/2", workers: 4, name: views-2}
+          - {group: ordinary, shard: "1/1", workers: 4, name: ordinary}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -202,7 +205,7 @@ jobs:
         # when the tests run out of time (handoff section 26).
         timeout-minutes: 12
         run: |
-          scripts/test_site.sh tests --project=${{ matrix.project }} --shard=${{ matrix.part.shard }}
+          scripts/test_site.sh tests --project=${{ matrix.project }} --shard=${{ matrix.part.shard }} --workers=${{ matrix.part.workers }}
         env:
           PLAYWRIGHT_INSTALL: "1"
           OITD_TEST_GROUP: ${{ matrix.part.group }}
@@ -230,7 +233,7 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: tests/site/package-lock.json
-      - run: cd tests/site && npm ci --no-audit --no-fund && node shard-inventory.mjs 3d:2 views:2 ordinary:1
+      - run: cd tests/site && npm ci --no-audit --no-fund && node shard-inventory.mjs 3d:4 views:2 ordinary:1
 
   # Lighthouse on every page of the rendered site: accessibility, SEO and
   # best-practices scores of at least 0.95 and at most 450 KB of compressed
