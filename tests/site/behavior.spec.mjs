@@ -456,13 +456,13 @@ test.describe("days that need special handling", () => {
   test("a schedule change is explained where the figures start over", async ({page}) => {
     await useScenario(page, "schedule-change");
     await open(page, "index");
-    await expect(page.locator(".slot-headline .cell .headline")).toContainText("changed its schedule on December 27, 2026");
+    await expect(page.locator(".slot-detail .cell .detail-lead")).toContainText("changed its schedule on December 27, 2026");
   });
 
   test("a schedule change more than a week old moves into the fold", async ({page}) => {
     await useScenario(page, "old-schedule-change");
     await open(page, "index");
-    await expect(page.locator(".slot-headline .cell .headline")).not.toContainText("changed its schedule");
+    await expect(page.locator(".slot-detail .cell .detail-lead")).not.toContainText("changed its schedule");
     await page.locator("details.sure > summary").click();
     await expect(page.locator("details.sure")).toContainText("changed its schedule on November 1, 2026");
   });
@@ -586,16 +586,17 @@ test.describe("before the scripts run", () => {
     await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort());
     await page.goto("index.html");
     const plain = page.locator(".slot-headline .headline-static");
-    await expect(plain.locator(".big")).toHaveText("68%");
-    await expect(plain).toContainText("of timed departures left on time over the last 2 service days, through November 20, 2026.");
-    await expect(plain).toContainText("That is 2,390 of the 3,492 timed departures, out of 3,929 scheduled.");
+    // The Overview's first screen (P4, Figma 4:3): the figure with one decimal and the frame's sentence.
+    await expect(plain.locator(".big")).toHaveText("68.4%");
+    await expect(plain).toContainText("2,390 of 3,492 timed departures were on time.");
     await context.close();
   });
 
   test("the drawn headline replaces the plain copy", async ({page}) => {
     await open(page, "index");
     await expect(page.locator(".headline-static")).toBeHidden();
-    await expect(page.locator(".slot-headline .cell .headline .big")).toHaveText("68%");
+    await expect(page.locator(".slot-headline .cell .headline .big")).toHaveText("68.4%");
+    await expect(page.locator(".slot-headline .cell .big-label")).toHaveText("2,390 of 3,492 timed departures were on time.");
   });
 
   test("every page's description and link preview carry the figure", async ({page, request}) => {
@@ -778,10 +779,11 @@ test.describe("the period switch", () => {
 test.describe("the home page headline", () => {
   test("pools the latest service days and says when it can first compare", async ({page}) => {
     await open(page, "index");
-    const head = page.locator(".slot-headline");
+    // The period and the comparison are in "Behind the figure" since P4; the legend of the first screen names the parts.
+    const head = page.locator(".slot-detail");
     await expect(head).toContainText("over the last 2 service days, through November 20, 2026");
     await expect(head).toContainText("A comparison with the previous period starts after 42 service days (28, plus 14 before them). So far: 2.");
-    await expect(head.locator(".split-words")).toContainText("on time");
+    await expect(page.locator(".slot-headline .ov-legend")).toContainText("On time");
     await expect(head.locator(".trust")).toHaveText("The data through November 20, 2026 passed our automatic consistency checks.");
     await expect(head.locator("a", {hasText: "How we measure"})).toHaveAttribute("href", "methods.html#on-time-performance");
     await expect(head.locator(".cell .counts")).toHaveText("That is 2,390 of the 3,492 timed departures, out of 3,929 scheduled.");
@@ -792,7 +794,7 @@ test.describe("the home page headline", () => {
 
   test("folds how sure it is: chance, the missed departures, the worst case and why", async ({page}) => {
     await open(page, "index");
-    const fold = page.locator(".slot-headline details.sure");
+    const fold = page.locator(".slot-detail details.sure");
     await expect(fold).not.toHaveAttribute("open", "");
     await expect(fold.locator(".reason-bars")).toBeHidden();
     await fold.locator("summary").click();
@@ -817,7 +819,7 @@ test.describe("the home page headline", () => {
   test("says it can't weigh the missed departures yet when a weight is too large", async ({page}) => {
     await useScenario(page, "heavy-weights");
     await open(page, "index");
-    const fold = page.locator(".slot-headline details.sure");
+    const fold = page.locator(".slot-detail details.sure");
     await fold.locator("summary").click();
     await expect(fold).toContainText("so we do not adjust the share for them yet");
     await expect(fold).not.toContainText("Adjusted for untimed departures");
@@ -1074,7 +1076,7 @@ test.describe("what this data can and can't tell you", () => {
 
   test("is linked from the home page headline", async ({page}) => {
     await open(page, "index");
-    await expect(page.locator(".slot-headline a", {hasText: "Limits"})).toHaveAttribute("href", "limits.html");
+    await expect(page.locator(".slot-detail a", {hasText: "Limits"})).toHaveAttribute("href", "limits.html");
   });
 });
 
@@ -1455,7 +1457,7 @@ test.describe("highlights on the home page", () => {
     }
     await open(page, "index");
     await expect(page.locator(".slot-late")).toContainText("This list can't be shown right now.");
-    await expect(page.locator(".slot-headline .since")).toHaveCount(0);
+    await expect(page.locator(".slot-detail .since")).toHaveCount(0);
     const box = page.getByRole("combobox", {name: "Find a route or a stop"});
     await box.fill("58");
     await expect(page.getByRole("option").first()).toContainText("Route 58");
@@ -1463,7 +1465,7 @@ test.describe("highlights on the home page", () => {
 
   test("says how long we have been tracking", async ({page}) => {
     await open(page, "index");
-    await expect(page.locator(".slot-headline .since")).toHaveText(
+    await expect(page.locator(".slot-detail .since")).toHaveText(
       "Updated nightly. Tracking since November 19, 2026. 3,492 departures timed so far.");
   });
 });

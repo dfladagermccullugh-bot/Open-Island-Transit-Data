@@ -37,7 +37,7 @@ from html import escape, unescape
 from pathlib import Path
 from typing import Any
 
-PRERENDER_VERSION = "prerender/0.1.0"
+PRERENDER_VERSION = "prerender/0.2.0"
 HEADLINE = Path("data") / "ontime" / "headline.json"
 CARD = "social-card-figure.png"
 CARD_INFO = "social-card-figure.json"
@@ -94,6 +94,10 @@ def figure(head: dict[str, Any] | None) -> dict[str, str] | None:
             f"That is {count(c['on_time'])} of the {count(c['observed'])} timed departures, "
             f"out of {count(c['scheduled'])} scheduled."
         ),
+        # The Overview's first screen (Service Atlas P4, Figma 4:3): the figure
+        # with one decimal and its sentence, as the page's cell draws them.
+        "big": pct(c["on_time_share_of_observed"], 1),
+        "were": f"{count(c['on_time'])} of {count(c['observed'])} timed departures were on time.",
     }
 
 
@@ -101,12 +105,11 @@ def static_block(fig: dict[str, str]) -> str:
     """The plain copy of the headline, in the same markup the cell draws, so
     it looks the same and the page does not move when the cell replaces it."""
     return (
-        f'{STATIC_START}<div class="headline-block headline-static"><div class="headline">'
-        f'<div class="big">{escape(fig["share"])}</div>'
-        f'<div class="big-text"><p class="big-label">of timed departures left on time '
-        f"{escape(fig['period'])}."
-        f' <span class="note">A bus counts as on time if it leaves from {WINDOW}.</span></p>'
-        f'<p class="counts">{escape(fig["counts"])}</p></div></div></div>{STATIC_END}'
+        f'{STATIC_START}<div class="headline-block ov-figure headline-static">'
+        f'<div class="headline">'
+        f'<div class="big">{escape(fig["big"])}</div>'
+        f'<div class="big-text"><p class="big-label">{escape(fig["were"])}</p></div>'
+        f"</div></div>{STATIC_END}"
     )
 
 

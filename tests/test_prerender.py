@@ -67,8 +67,9 @@ def test_pages_carry_the_figure_and_a_second_run_changes_nothing(tmp_path):
     html = (s / "index.html").read_text(encoding="utf-8")
     assert '<meta name="description" content="74% of Island Transit' in html
     assert "2026. How often Island Transit’s buses run on time." in html
-    assert '<div class="big">74%</div>' in html
-    assert "That is 9,719 of the 13,095 timed departures, out of 15,000 scheduled." in html
+    # The Overview's first screen (P4): one decimal, and the frame's sentence.
+    assert '<div class="big">74.2%</div>' in html
+    assert "9,719 of 13,095 timed departures were on time." in html
     # No card was drawn: the fixed one stays.
     assert 'content="https://example.org/social-card.png"' in html
     assert prerender.prerender(s) == 0

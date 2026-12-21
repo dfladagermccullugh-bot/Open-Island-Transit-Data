@@ -7,13 +7,63 @@ include-in-header:
   - _dataset.html
 ---
 
-::: {.hero}
-[Independent on-time tracking for Whidbey and Camano Islands]{.eyebrow}
+<!-- The first screen of the Service Atlas Overview (P4, Figma 4:3 at a desk,
+4:18 on a phone): the on-time figure and its parts on the left, the island
+network on the design's relief on the right. The figure sits in
+.slot-headline, so scripts/prerender.py still prints it before the page runs. -->
+:::::: {.overview .column-screen}
+::::: {.overview-text}
+```{ojs}
+//| echo: false
+// "25 service days / Nov 19 – Dec 14, 2026": the days the figure covers.
+guard(() => {
+  if (!useHead) return html`<span></span>`;
+  const short = d => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "UTC"});
+  const first = head.first_service_date, last = head.last_service_date;
+  const year = last.slice(0, 4);
+  const range = first.slice(0, 4) === year ? `${short(first)} – ${short(last)}, ${year}` : `${short(first)}, ${first.slice(0, 4)} – ${short(last)}, ${year}`;
+  return html`<p class="ov-eyebrow"><span class="ov-dot" aria-hidden="true"></span><span>${count(nDays)} service ${nDays === 1 ? "day" : "days"}</span><span class="ov-sep" aria-hidden="true">/</span><span>${range}</span></p>`;
+}, "The days covered")
+```
 
-# How often are Island Transit's buses on time?
+# On-time performance {.ov-title}
 
-[We save Island Transit's live bus feed every 20 seconds and publish on-time results every night.]{.lede .hero-line}
+::: {.slot-headline}
+```{ojs}
+//| echo: false
+guard(() => {
+  if (o == null || !o.observed) return emptyNote("unavailable", "The on-time figures");
+  const parts = [["on-time", "On time", o.on_time_share_of_observed], ["late", "Late", o.late_share_of_observed], ["early", "Early", o.early_share_of_observed]];
+  const bar = h("div", {class: "ov-bar", "aria-hidden": "true"},
+    ...parts.map(([k, , x]) => { const s = h("span", {class: `ov-part ${k}`}); s.style.width = `${(100 * (x ?? 0)).toFixed(2)}%`; return s; }));
+  const missed = o.scheduled > o.observed ? o.scheduled - o.observed : 0;
+  return html`<div class="headline-block ov-figure"><div class="headline">
+      <div class="big">${pct(o.on_time_share_of_observed, 1)}</div>
+      <div class="big-text"><p class="big-label">${count(o.on_time)} of ${count(o.observed)} timed departures were on time.</p></div>
+    </div>
+    ${bar}
+    <ul class="ov-legend" aria-label="Timed departures">${parts.map(([k, word, x]) => html`<li class="${k}"><span class="ov-key" aria-hidden="true"></span><span class="ov-word">${word}</span> <strong class="ov-value">${pct(x, 1)}</strong></li>`)}</ul>
+    ${missed ? html`<p class="ov-missed">Tracking missed ${count(missed)} scheduled departures. <a href="limits.html#untimed">See how that affects the estimate<span aria-hidden="true"> →</span></a></p>` : ""}
+    <p class="ov-actions"><a class="ov-btn ov-ink" href="routes.html">Explore routes<span class="ov-arrow" aria-hidden="true">→</span></a><a class="ov-btn ov-green" href="replay.html?story=2026-12-14-1155179"><span class="ov-wide">Replay a morning</span><span class="ov-narrow">Replay the 8:35 from Clinton</span><span class="ov-arrow" aria-hidden="true">→</span></a></p>
+  </div>`;
+}, "The on-time figures")
+```
+:::
+:::::
 
+::::: {.overview-map}
+```{ojs}
+//| echo: false
+// The island network on the design's own relief (vendor/atlas-relief-1,
+// front-1260.webp: 840 by 760 units, the frame's map), with every route's
+// shape projected as the Service Atlas projects it (atlas/project.js);
+// Route 1 in the accent. Place names stand where the frame puts them.
+overviewFigure(mapData, relief)
+```
+:::::
+::::::
+
+::: {.overview-find}
 ```{=html}
 <div class="jump search" id="jump" role="search" aria-label="Routes and stops">
   <label for="jump-input">Find a route or a stop</label>
@@ -30,9 +80,9 @@ include-in-header:
 
 ::::::: {.bento .home-bento}
 :::::: {.card .headline-card}
-[System on-time performance]{.eyebrow}
+[Behind the figure]{.eyebrow}
 
-::::: {.slot-headline}
+::::: {.slot-detail}
 ```{ojs}
 //| echo: false
 guard(() => {
@@ -59,13 +109,9 @@ guard(() => {
   // The number sits beside its sentence; the counts, the trend and the
   // archive's total follow the split bar (Neon's review, December 2: with
   // them beside it the number sank to the bottom of a tall row).
-  return html`<div class="headline-block"><div class="headline">
-      <div class="big">${pct(o.on_time_share_of_observed)}</div>
-      <div class="big-text"><p class="big-label">of timed departures left on time ${period}.
-        <span class="note">A bus counts as on time if it leaves from 1 minute early to 5 minutes late.${scRecent ? ` ${scNote}` : ""}</span></p>
-      </div>
-    </div>
-    ${splitBar(o)}
+  return html`<div class="detail-block">
+    <p class="detail-lead">${pct(o.on_time_share_of_observed)} of timed departures left on time ${period}.
+      <span class="note">A bus counts as on time if it leaves from 1 minute early to 5 minutes late.${scRecent ? ` ${scNote}` : ""}</span></p>
     <div class="headline-context">
       ${counts}
       ${change ? html`<p class="change">${spark}<span>${change}</span></p>` : ""}
@@ -310,3 +356,56 @@ the top of every page shows whether the collector is running.
 [Download data](data.qmd){.btn-link} · [How we measure](methods.qmd) · [Limits](limits.qmd)
 ::::
 :::::
+
+```{ojs}
+//| echo: false
+//| output: false
+// The Overview's map (P4, Figma 4:3 and 4:18): the design's relief picture,
+// every route's shape projected as the Service Atlas projects it, Route 1 in
+// the accent with its five named timepoints, and the frame's place plates at
+// the frame's positions (in its 840 by 760 units).
+import {makeProjection} from "./atlas/project.js"
+relief = json("vendor/atlas-relief-1/relief.json")
+OV_PLACES = [
+  // [name, x, y, width, phone]: plates of frame 4:3, in map units.
+  ["Mount Vernon", 587, 108, 123, false], ["Oak Harbor", 333, 254, 103, true], ["Stanwood", 591, 328, 92, false],
+  ["Coupeville", 158, 360, 106, true], ["Freeland", 357, 641, 84, false], ["Clinton", 574, 646, 77, true], ["Everett", 694, 644, 74, false],
+]
+OV_STOPS = ["Harbor Station at SE Bayshore Dr", "Coupeville P&R", "Freeland at Main St", "Bayview P&R", "Clinton Ferry Terminal"]
+overviewFigure = (data, r) => {
+  if (!data?.routes?.length || !r?.front?.pictures?.length) return emptyNote("unavailable", "The route network");
+  const {project} = makeProjection(r.projection);
+  const d = paths => paths.map(pts => pts.map(([lon, lat], i) => { const [x, y] = project(lon, lat); return `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`; }).join("")).join("");
+  const one = data.routes.find(rt => rt.short_name === "1");
+  const others = data.routes.filter(rt => rt !== one);
+  const seen = new Set(), dots = [];
+  for (const name of OV_STOPS) {
+    const s = data.timepoint_stops.find(t => t.name === name && one && t.routes.includes(one.route_id));
+    if (s && !seen.has(name)) { seen.add(name); dots.push(project(s.lon, s.lat)); }
+  }
+  const pic = r.front.pictures[0];
+  // A phone shows the frame's crop of the map (Figma 4:18) with its plates at their own size.
+  const svg = `<svg class="ov-svg" viewBox="${matchMedia("(max-width: 575.98px)").matches ? "12 70 816 653" : "0 0 840 760"}" aria-hidden="true" focusable="false">
+    <image href="vendor/atlas-relief-1/${pic.file}" x="0" y="0" width="840" height="760" preserveAspectRatio="none"/>
+    <path class="ov-casing" d="${d(others.flatMap(rt => rt.paths))}"/>
+    <path class="ov-route" d="${d(others.flatMap(rt => rt.paths))}"/>
+    ${one ? `<path class="ov-one-casing" d="${d(one.paths)}"/><path class="ov-one" d="${d(one.paths)}"/>` : ""}
+    ${dots.map(([x, y]) => `<circle class="ov-stop" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/>`).join("")}
+    <text class="ov-island" x="105" y="268">Whidbey</text>
+    <g class="ov-plate ov-camano"><rect x="398" y="288" width="116" height="40" rx="2"/><text x="456" y="317">Camano</text></g>
+    ${OV_PLACES.map(([n, x, y, w, phone]) => `<g class="ov-plate${phone ? " ov-keep" : ""}"><rect x="${x}" y="${y}" width="${w}" height="29" rx="2"/><text x="${x + w / 2}" y="${y + 19.5}">${n}</text></g>`).join("")}
+    ${one ? `<g class="ov-badge"><rect x="333" y="469" width="31" height="29" rx="2"/><text x="348.5" y="488.5">1</text></g>` : ""}
+  </svg>`;
+  const fig = html`<figure class="ov-map" aria-label="The island network: Route 1 runs from Oak Harbor through Coupeville, Freeland and Bayview to the Clinton ferry; the other routes are drawn in gray.">
+    <div class="ov-frame">${Object.assign(document.createElement("div"), {className: "ov-art", innerHTML: svg})}
+      <p class="ov-tag"><span>01</span><span aria-hidden="true">/</span><span>Route network</span></p>
+      <p class="ov-north" aria-hidden="true">N ↑</p>
+      <ul class="ov-key-list"><li class="one"><span aria-hidden="true"></span>Route 1</li><li><span aria-hidden="true"></span>Other routes</li></ul>
+    </div>
+    <figcaption class="ov-credit">Mapzen <span aria-hidden="true">/</span> U.S. Census <span aria-hidden="true">/</span> Island Transit</figcaption>
+  </figure>`;
+  // On a phone the frame's one action comes after the map (Figma 4:18); the
+  // copy in the figure column is not shown there, so a reader meets one link.
+  return html`<div>${fig}<p class="ov-phone-cta"><a class="ov-btn ov-green" href="replay.html?story=2026-12-14-1155179">Replay the 8:35 from Clinton<span class="ov-arrow" aria-hidden="true">→</span></a></p></div>`;
+}
+```
