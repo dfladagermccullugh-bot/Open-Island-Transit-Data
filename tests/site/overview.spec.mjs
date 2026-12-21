@@ -1,0 +1,98 @@
+// The Overview's first screen (Service Atlas P4, DUE-128): the map's crop and
+// links, the figure column at every width, and the way into the routes.
+import {test, expect, open, settle, expectClean} from "./fixtures.mjs";
+
+const box = (page, selector) => page.locator(selector).first().evaluate(n => {
+  const r = n.getBoundingClientRect();
+  return {left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height};
+});
+
+test.describe("the Overview's first screen", () => {
+  test("the map's crop follows the window across a phone's width, both ways", async ({page}) => {
+    const crop = () => page.locator(".ov-svg").getAttribute("viewBox");
+    await page.setViewportSize({width: 1000, height: 900});
+    await open(page, "index");
+    expect(await crop()).toBe("0 0 840 760");
+    await page.setViewportSize({width: 500, height: 900});
+    await expect.poll(crop).toBe("12 70 816 653");
+    await page.setViewportSize({width: 1000, height: 900});
+    await expect.poll(crop).toBe("0 0 840 760");
+  });
+
+  test("the name, the figure and the parts share one margin, and nothing spills", async ({page}) => {
+    await open(page, "index");
+    for (const width of [320, 390, 575, 576, 699, 700, 768, 991, 992, 1100, 1319, 1320, 1440, 1920]) {
+      await page.setViewportSize({width, height: 900});
+      await page.waitForTimeout(100);
+      const name = await box(page, ".navbar .navbar-title");
+      const eyebrow = await box(page, ".ov-eyebrow");
+      const find = await box(page, ".overview-find .jump");
+      expect(Math.abs(name.left - eyebrow.left), `name and figure at ${width}px`).toBeLessThanOrEqual(1);
+      expect(Math.abs(name.left - find.left), `name and Find at ${width}px`).toBeLessThanOrEqual(1);
+      expect(eyebrow.left, `margin at ${width}px`).toBeGreaterThanOrEqual(20);
+      const spill = await page.evaluate(() => {
+        const l = document.querySelector(".ov-legend");
+        return {page: document.documentElement.scrollWidth - document.documentElement.clientWidth, legend: l.scrollWidth - l.clientWidth};
+      });
+      expect(spill.page, `sideways scroll at ${width}px`).toBeLessThanOrEqual(1);
+      expect(spill.legend, `legend at ${width}px`).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test("at a desk the map runs from the header's rule to the window's edge", async ({page}) => {
+    await page.setViewportSize({width: 1440, height: 900});
+    await open(page, "index");
+    const header = await box(page, "#quarto-header"), map = await box(page, ".ov-frame");
+    expect(Math.abs(map.top - header.bottom)).toBeLessThanOrEqual(2);
+    expect(map).toMatchObject({left: 600, right: 1440, width: 840, height: 760});
+  });
+
+  test("a phone keeps its replay link when the map could not be drawn", async ({page}) => {
+    await page.route(/atlas-relief-1\/relief\.json/, route => route.fulfill({status: 404, body: ""}));
+    await page.setViewportSize({width: 390, height: 844});
+    await open(page, "index");
+    await expect(page.locator(".ov-failed")).toBeVisible();
+    await expect(page.locator(".overview a[href*='replay.html?story=']:visible")).toHaveCount(1);
+  });
+
+  test("each route on the map is a link named with its figure, one Tab stop with arrow keys", async ({page, problems}) => {
+    await open(page, "index");
+    const links = page.locator(".ov-link");
+    const listed = await page.locator(".route-links .score-link").evaluateAll(all => all.map(a => [a.getAttribute("href"), a.getAttribute("aria-label").split(". Stops")[0]]).sort());
+    const drawn = await links.evaluateAll(all => all.map(a => [a.getAttribute("href"), a.getAttribute("aria-label")]).sort());
+    expect(drawn.length).toBeGreaterThan(10);
+    expect(drawn, "the same routes and figures as the scorecard").toEqual(listed);
+    await expect(page.locator('.ov-link[tabindex="0"]')).toHaveCount(1);
+    const first = page.locator('.ov-link[tabindex="0"]');
+    await expect(first).toHaveAttribute("href", "routes.html#1");
+    await first.focus();
+    await page.keyboard.press("ArrowRight");
+    const next = page.locator(".ov-link:focus");
+    await expect(next).toHaveAttribute("href", "routes.html#1c");
+    await expect(page.locator('.ov-link[tabindex="0"]')).toHaveCount(1);
+    await expect(page.locator(".ov-readout")).toContainText(await next.getAttribute("aria-label"));
+    await page.keyboard.press("Home");
+    await expect(page.locator(".ov-link:focus")).toHaveAttribute("href", "routes.html#1");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/routes\.html#1$/);
+    await page.goBack();
+    await settle(page);
+    await expect(page.locator(".ov-link").first()).toBeAttached();
+    await expectClean(page, problems);
+  });
+
+  test("a phone's header has the name at the left, then Replay and the menu", async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await open(page, "index");
+    const name = await box(page, ".navbar .navbar-title"), menu = await box(page, ".navbar .navbar-toggler");
+    const action = page.locator(".nav-action");
+    await expect(action).toBeVisible();
+    await expect(action).toHaveAttribute("href", /\/?replay\.html$/);
+    expect(name.left).toBeLessThan(30);
+    expect(menu.right).toBeGreaterThan(360);
+    await page.locator(".navbar .navbar-toggler").click();
+    await expect(page.locator("#navbarCollapse a", {hasText: "Trends"})).toBeVisible();
+    await page.setViewportSize({width: 1280, height: 900});
+    await expect(action).toBeHidden();
+  });
+});

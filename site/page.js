@@ -210,8 +210,24 @@ function markWordmark() {
   title.append(accent);
 }
 
+// The Overview's one action in the header of a phone or a tablet (Figma 4:18).
+// The page's own link says which page it is; at a desk the sections are there.
+function addHeaderAction() {
+  const brand = document.querySelector(".navbar .navbar-brand-container");
+  if (!brand || !document.querySelector(".overview") || document.querySelector(".nav-action")) return;
+  const a = document.createElement("a");
+  a.className = "nav-action";
+  a.href = "replay.html";
+  const arrow = document.createElement("span");
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.textContent = "→";
+  a.append("Replay", arrow);
+  brand.after(a);
+}
+
 function start() {
   markWordmark();
+  addHeaderAction();
   markTabs();
   startDocsSearch();
   startStatusPill();
