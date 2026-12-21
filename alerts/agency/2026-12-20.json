@@ -1,0 +1,76 @@
+{
+ "service_date": "2026-12-20",
+ "agency_alerts_version": "agency-alerts/0.1.0",
+ "source": "Island Transit rider alerts (Simplify Transit, GTFS-Realtime)",
+ "fetches": {
+  "attempted": 288,
+  "parsed": 288,
+  "failed": 0,
+  "decode_errors": 0
+ },
+ "alerts_seen": 2,
+ "alerts_active": 2,
+ "alerts": [
+  {
+   "entity_id": "a3bceb2a-4a30-4d48-bd54-004d00539b41",
+   "header": "Whidbey alert: Route 1 detour due to road closure - see details ",
+   "description": "Snow and changing winter weather conditions are impacting roadways across our service area. Some roads may become hazardous or closed, resulting in potential delays, detours, or temporary service disruptions.\n\nCurrently Rt 1 will not be servicing Smugglers Cove and instead remain on the freeway. Additionally, due to the snow on the road - all our buses will be traveling at reduced speeds. \n\nIsland Transit is closely monitoring condition conditions and will provide updates on road closures and service impacts information becomes available. \n\nPlease check our website and service alerts before heading out, as conditions may change throughout the day.\n\nStay warm and safe, and please contact Dispatch if you need any assistance with your travel plans \n360-678-7771.",
+   "cause": "WEATHER",
+   "effect": "DETOUR",
+   "route_ids": [
+    "32474"
+   ],
+   "passio_route_ids": [
+    "9404"
+   ],
+   "routes": [
+    "1"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-21T00:09:03Z",
+     "end": "2026-12-21T01:09:05Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-21T00:20:00.149000Z",
+   "last_seen": "2026-12-21T01:05:00.143000Z",
+   "times_seen": 10,
+   "runs": 1
+  },
+  {
+   "entity_id": "b5ce3463-1ea9-464e-824d-4d86baf2457b",
+   "header": "Whidbey Alert: Rts 1 and 60 deviations in place. See details ",
+   "description": "Due to deteriorating road conditions the Rt 1 SB will be servicing only as far as the Greenbank off leash area. \n\nDue to tree down at Maxwelton Rd - the Rt 60 will stay in the highway. If you are in Langley waiting for a bus, please contact our dispatchers at 360.678.7771\n\nThere is significant snow accumulating on the south end of Whidbey. Please be aware that road conditions are changing rapidly and this may affect service to your area.  ",
+   "cause": "WEATHER",
+   "effect": "MODIFIED_SERVICE",
+   "route_ids": [
+    "32474",
+    "32479"
+   ],
+   "passio_route_ids": [
+    "7922",
+    "9404"
+   ],
+   "routes": [
+    "1",
+    "60"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-21T01:06:37Z",
+     "end": "2026-12-21T04:06:38Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-21T01:15:00.129000Z",
+   "last_seen": "2026-12-21T04:05:00.694000Z",
+   "times_seen": 35,
+   "runs": 1
+  }
+ ]
+}
