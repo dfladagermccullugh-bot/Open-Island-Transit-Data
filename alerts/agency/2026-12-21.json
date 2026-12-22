@@ -1,0 +1,131 @@
+{
+ "service_date": "2026-12-21",
+ "agency_alerts_version": "agency-alerts/0.1.0",
+ "source": "Island Transit rider alerts (Simplify Transit, GTFS-Realtime)",
+ "fetches": {
+  "attempted": 288,
+  "parsed": 288,
+  "failed": 0,
+  "decode_errors": 0
+ },
+ "alerts_seen": 4,
+ "alerts_active": 4,
+ "alerts": [
+  {
+   "entity_id": "ddbc93af-1cd4-4f6b-85fd-0e1f37910a2b",
+   "header": "Whidbey Alert: Rt 1 deviation due to road closure - see details",
+   "description": "As of 315 this morning, SR525 remains closed from Classic Rd. to Bush Point Rd. ALL Rt. 1s are using Smugglers Cove until further notice. \n\nThere are downed lines across SR525. PSE is on site doing repairs, but could give no estimate on a time for re-opening.\n\nIf you need assistance please contact our dispatchers at 360.678.7771",
+   "cause": "WEATHER",
+   "effect": "DETOUR",
+   "route_ids": [
+    "32474"
+   ],
+   "passio_route_ids": [
+    "9404"
+   ],
+   "routes": [
+    "1"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-21T12:30:36Z",
+     "end": "2026-12-21T13:30:38Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-21T12:40:00.107000Z",
+   "last_seen": "2026-12-21T13:30:00.054000Z",
+   "times_seen": 11,
+   "runs": 1
+  },
+  {
+   "entity_id": "f0162e3b-56e3-41d8-833b-06f2dea626b9",
+   "header": "Whidbey Alert: Rt 58 / Zone 58 no service at this time - see details ",
+   "description": "Due to hazardous road conditions this morning at Scatchet Head, both Rt 58 and Zone On Demand 58 will be cancelled at this time. When road conditions improve - both RT 58 and Zone 58 will be reassessed - updates will be provided. \n\nIf you need assistance please contact our dispatchers at 360.678.7771",
+   "cause": "WEATHER",
+   "effect": "REDUCED_SERVICE",
+   "route_ids": [
+    "32473"
+   ],
+   "passio_route_ids": [
+    "7923"
+   ],
+   "routes": [
+    "58"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-21T12:57:54Z",
+     "end": "2026-12-21T13:57:56Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-21T13:05:00.412000Z",
+   "last_seen": "2026-12-21T13:55:00.100000Z",
+   "times_seen": 11,
+   "runs": 1
+  },
+  {
+   "entity_id": "7a353373-03eb-4028-bd71-37259dd5d4fb",
+   "header": "Camano Alert:  Rt1 detour due to road conditions - see details",
+   "description": "Due to the icy/snowy road conditions, the Rt1will not be able to access Vista and Sunset or Chapman at this time. \n\nWe will update as the day progresses. \n\nPlease contact our dispatchers at 360.678.7771 if you need assistance with planning your trip. ",
+   "cause": "WEATHER",
+   "effect": "DETOUR",
+   "route_ids": [
+    "32470"
+   ],
+   "passio_route_ids": [
+    "6737"
+   ],
+   "routes": [
+    "1C"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-21T15:53:54Z",
+     "end": "2026-12-21T16:53:56Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-21T16:00:00.546000Z",
+   "last_seen": "2026-12-21T16:50:00.110000Z",
+   "times_seen": 11,
+   "runs": 1
+  },
+  {
+   "entity_id": "560116a2-a081-441b-81c9-764bde28cc36",
+   "header": "Camano Alert: Rt 1 is now fully accessible. Returning to normal service route. ",
+   "description": null,
+   "cause": "WEATHER",
+   "effect": "OTHER_EFFECT",
+   "route_ids": [
+    "32470"
+   ],
+   "passio_route_ids": [
+    "6737"
+   ],
+   "routes": [
+    "1C"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-21T18:44:43Z",
+     "end": "2026-12-21T19:44:50Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-21T18:50:00.074000Z",
+   "last_seen": "2026-12-21T19:45:00.314000Z",
+   "times_seen": 12,
+   "runs": 1
+  }
+ ]
+}
