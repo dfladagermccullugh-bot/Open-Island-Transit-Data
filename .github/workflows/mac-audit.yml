@@ -1,0 +1,40 @@
+name: Mac audit
+on:
+  push:
+    branches: [audit/service-atlas]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: atlas-mac-backup
+  cancel-in-progress: false
+jobs:
+  review:
+    if: github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: macos-26
+    timeout-minutes: 12
+    steps:
+      - name: Load only the approved audit files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUEST: ${{ github.event.head_commit.message }}
+        run: |
+          set -eu
+          [[ "$REQUEST" =~ ^(check|backup)\ ([0-9a-f]{40})\ ([0-9a-f]{40})\ ([0-9]{4}-[0-9]{2}-[0-9]{2})$ ]] || exit 1
+          for f in audit.py receiver.pem; do
+            gh api "repos/$GITHUB_REPOSITORY/contents/$f?ref=$GITHUB_SHA" -H "Accept: application/vnd.github.raw+json" > "$f"
+          done
+          uname -sm
+      - name: Check public evidence and encrypted delivery
+        if: startsWith(github.event.head_commit.message, 'check ')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUEST: ${{ github.event.head_commit.message }}
+        run: python3 -I audit.py $REQUEST
+      - name: Review once
+        if: startsWith(github.event.head_commit.message, 'backup ')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUEST: ${{ github.event.head_commit.message }}
+          ATLAS_OPENROUTER_KEY: ${{ secrets.ATLAS_OPENROUTER_KEY }}
+        run: python3 -I audit.py $REQUEST
