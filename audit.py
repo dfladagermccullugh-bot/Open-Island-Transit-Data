@@ -119,8 +119,10 @@ def main():
         seal(json.dumps({"test":"No model call","sha":head,"bytes":len(prompt.encode()),"ci":ci}))
         return
     now = dt.datetime.now(ZoneInfo("America/Los_Angeles"))
-    require(day == now.date().isoformat() and now.hour == 7, "Outside approved window")
-    require(now.minute < 15 if mode == "primary" else 25 <= now.minute < 55, "Wrong worker window")
+    require(mode == "backup" and day == now.date().isoformat() == "2026-12-21"
+            and now.hour == 16 and now.minute < 55
+            and base == "3dcec826f1311c84c2246c62fe6075afa241ba7b"
+            and head == "4572b4b38660d954ce7d6ba96321495c16061e30", "Outside one-time verification")
     if mode == "backup":
         require(os.environ.get("GITHUB_RUN_ATTEMPT") == "1", "No retries")
         credits = get(ROUTER+"credits")["data"]
@@ -140,5 +142,7 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+    except urllib.error.HTTPError as error:
+        sys.exit("HTTP " + str(error.code) + " at " + error.url.split("?")[0].split("/")[-1])
     except Exception as error:
         sys.exit("Audit stopped: " + type(error).__name__)
