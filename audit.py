@@ -96,10 +96,11 @@ def opencode(prompt):
 def direct(prompt):
     reply = get(ROUTER+"chat/completions", {
         "model": MODEL, "messages": [{"role":"user","content":prompt}],
-        "reasoning":{"effort":"xhigh"}, "max_tokens": 6000,
+        "reasoning":{"effort":"xhigh"}, "max_tokens": 40000,
         "provider":{"allow_fallbacks": False}})
-    require("gemini-helium" in reply["model"] and reply["choices"][0]["finish_reason"] == "stop",
-            "Incomplete or unexpected model")
+    require("gemini-helium" in reply["model"], "Unexpected model")
+    require(reply["choices"][0]["finish_reason"] != "length", "Output limit reached")
+    require(reply["choices"][0]["finish_reason"] == "stop", "Incomplete review")
     return reply["choices"][0]["message"]["content"], reply.get("usage",{}).get("cost")
 
 
