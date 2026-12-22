@@ -163,7 +163,9 @@ bandLegend({title: recent == null ? "Departures on time" : `Departures on time${
   const crumb = document.getElementById("route-crumb");
   if (crumb) crumb.textContent = [r == null ? "Route index" : routeTitle(r), covered].filter(Boolean).join(" / ");
   const heading = document.querySelector(".route-screen h1");
-  if (heading) heading.textContent = r == null ? "All routes" : routeSub(r) || routeTitle(r);
+  // The heading shows the places; its number is on the line above, and in the
+  // heading for a screen reader.
+  if (heading) heading.replaceChildren(...(r == null ? ["All routes"] : routeSub(r) ? [h("span", {class: "visually-hidden"}, `${routeTitle(r)}: `), routeSub(r)] : [routeTitle(r)]));
   const caption = document.getElementById("map-caption");
   if (caption) {
     if (r == null) caption.replaceChildren(routeList.length ? "All routes are shown. Pick one to see its stops." : "");
@@ -320,7 +322,7 @@ oneRoute = (r, s, view) => {
       h("p", {class: "rt-words"}, h("strong", {}, rated ? "on time" : "too few timed"),
         h("span", {}, directions.length > 1 ? "All directions combined" : "All departures"),
         s == null ? "" : h("span", {}, `${count(s.on_time)} of ${count(s.observed)} timed departures`), s == null ? "" : h("span", {}, `${count(s.scheduled)} scheduled`))),
-    directions.length ? h("h2", {class: "rt-title"}, "Leaving each stop on time") : "",
+    directions.length ? h("h2", {class: "rt-title"}, `${routeTitle(r)}: leaving each stop on time`) : "",
     directions.length > 1 ? h("p", {class: "rt-direction"}, h("label", {for: "direction-select"}, "Direction"), choose)
       : directions.length ? h("p", {class: "rt-direction rt-only"}, directionName(directions[0])) : "",
     directions.length ? h("p", {class: "rt-columns", "aria-hidden": "true"}, h("span", {}, "Stop"), h("span", {}, "On time"), h("span", {}, "Timed")) : emptyNote("unavailable", "The stops of this route"),

@@ -24,7 +24,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const source = path.resolve(here, "../../site");
 // The files the step rewrites: read from the step itself, so the two lists cannot differ.
 const step = fs.readFileSync(path.resolve(here, "../../scripts/atlas_scripts.py"), "utf8");
-export const FILES = [...new Set([...step.matchAll(/"(atlas\/[a-z-]+\.(?:js|css))"/g)].map(m => m[1]))];
+export const FILES = [...new Set([...step.matchAll(/"((?:atlas\/)?[a-z-]+\.(?:js|css))"/g)].map(m => m[1]))];
 const NOTICE = /@license|@preserve|copyright|\(c\)|spdx-license/i;
 
 // The parser's own print of a file: no comments, no white space that the language does not need.

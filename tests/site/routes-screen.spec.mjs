@@ -32,6 +32,7 @@ test.describe("the first screen of Routes", () => {
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/routes\.html#60$/);
     await expect(page.locator("#route-select")).not.toHaveValue("");
+    await expect(page.locator("h1")).toContainText("Route 60: ");
     await expect(page.locator('.ov-link[aria-current="true"]')).toHaveAttribute("href", "routes.html#60");
     expect(await page.locator(".ov-svg").getAttribute("viewBox")).not.toBe(whole);
     const id = await page.locator("#route-select").inputValue(), stats = read("ontime/recent.json").routes[id];

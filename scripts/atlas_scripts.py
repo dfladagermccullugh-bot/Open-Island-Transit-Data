@@ -53,7 +53,10 @@ FILES = (
     "atlas/scene.js",
     "atlas/labels.js",
     "atlas/project.js",
+    # The island network of the Overview and Routes, and the street map that
+    # both pages load with it: the same step keeps those pages in their budget.
     "atlas/network.js",
+    "map.js",
     "atlas/timeline.js",
     "atlas/summary.js",
     # The stop-record reader (Service Atlas P2, F1), the Pacific clock of the
