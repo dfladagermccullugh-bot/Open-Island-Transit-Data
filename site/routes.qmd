@@ -309,7 +309,7 @@ directionName = d => d.from === d.to ? `Loop from ${d.from}` : `${d.from} to ${d
 amongRoutes = r => {
   const rated = routeList.filter(x => band(x.stats?.on_time_share_of_observed, x.stats?.observed).key !== "none")
     .map(x => ({r: x, share: x.stats.on_time_share_of_observed})).sort((x, y) => x.share - y.share || routeOrder(x.r, y.r));
-  const at = rated.findIndex(x => x.r === r), all = recent?.overall?.on_time_share_of_observed;
+  const at = rated.findIndex(x => x.r === r), every = recent?.overall, all = every?.observed ? every.on_time / every.observed : null;
   if (at < 0 || rated.length < 3) return "";
   const higher = rated.filter(x => x.share > rated[at].share).length;
   const low = Math.floor(10 * Math.min(rated[0].share, all ?? 1)) / 10, high = Math.ceil(10 * Math.max(rated.at(-1).share, all ?? 0)) / 10;

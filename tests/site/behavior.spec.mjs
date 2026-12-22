@@ -1338,6 +1338,9 @@ test.describe("the compare tabs", () => {
     await expect(page.locator("#panel-agencies")).toBeVisible();
     await page.getByRole("tab", {name: "Other agencies"}).focus();
     await page.keyboard.press("ArrowLeft");
+    await expect(page.getByRole("tab", {name: "Two routes"})).toBeFocused();
+    await expect(page.locator("#panel-two")).toBeVisible();
+    await page.keyboard.press("ArrowLeft");
     await expect(page.getByRole("tab", {name: "Our routes"})).toBeFocused();
     await expect(page.locator("#panel-routes")).toBeVisible();
   });

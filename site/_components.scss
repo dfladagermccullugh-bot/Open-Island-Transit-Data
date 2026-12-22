@@ -1069,7 +1069,7 @@ h1.ov-title { font-size: clamp(1.9rem, 4.2vw, 2.75rem); font-weight: 400; letter
 .ov-svg .ov-link { cursor: pointer; }
 .ov-svg .ov-link:is(:hover, :focus-visible, .ov-on) .ov-lift { opacity: 1; stroke: #ffffff; stroke-width: calc(9px / var(--ov-z)); }
 .ov-svg .ov-link:is(:hover, :focus-visible, .ov-on) .ov-route { stroke: #007466; stroke-width: calc(4.5px / var(--ov-z)); }
-.ov-svg .ov-link:is(:hover, :focus-visible, .ov-on) .ov-one { stroke-width: calc(4.5px / var(--ov-z)); }
+.ov-svg .ov-link:is(:hover, :focus-visible, .ov-on) :is(.ov-one, .ov-two) { stroke-width: calc(4.5px / var(--ov-z)); }
 .ov-svg .ov-names, .ov-svg .ov-stop { pointer-events: none; }
 .ov-svg .ov-stop { fill: #ffffff; stroke: #142f35; r: calc(5px / var(--ov-z)); stroke-width: calc(2.5px / var(--ov-z)); }
 .ov-svg :is(.ov-plate, .ov-island) { transform-box: fill-box; transform-origin: left center; transform: scale(calc(1 / var(--ov-z))); }
@@ -1396,3 +1396,44 @@ h2.hour-title { font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-weight: 400; lette
 }
 .overview ~ .trend-summary { background: none; border-width: 1px 0 0; border-color: var(--border-strong); border-radius: 0; box-shadow: none; margin-inline: 0; }
 .overview ~ .trend-summary .mini-card { background: none; border: 0; border-top: 1px solid var(--border-strong); border-radius: 0; box-shadow: none; padding-inline: 0; }
+
+// --- Compare (P8, Figma 4:9) ----------------------------------------------------
+:root { --two-one: var(--text-primary); --two-other: var(--text-primary); --two-other-fill: var(--card); }
+.overview.compare-screen { grid-template-columns: minmax(0, 1fr); padding: 0; margin-bottom: 0; }
+.compare-screen .overview-text { padding: var(--sp-6) var(--ov-margin) 0; }
+.overview ~ .tab-panel > h2:first-child { font-size: clamp(1.9rem, 4.2vw, 2.75rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.1; border: 0; margin-top: var(--sp-3); padding: 0; }
+.overview ~ .tab-panel h2 { font-weight: 500; letter-spacing: -.03em; }
+.pick-split { display: grid; gap: var(--sp-5) 48px; align-items: start; }
+.pick-split > * { min-width: 0; }
+.picked p { margin: 0; }
+.picked .picked-number { font-size: clamp(4.5rem, 9vw, 7rem); font-weight: 400; letter-spacing: -.06em; line-height: 1; color: var(--accent); margin-top: var(--sp-4); }
+.picked .picked-name { font-size: 1.7rem; letter-spacing: -.03em; line-height: 1.2; margin: var(--sp-3) 0 var(--sp-4); }
+.picked .picked-share { font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; }
+.picked .note { margin-top: var(--sp-3); }
+.picked .ov-actions { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: var(--sp-5); }
+.slot-picked:not(:has(.picked, .empty)) { min-height: 30rem; }
+.slot-picked .route-picker, .two-pickers .route-picker { margin: 0; }
+.two-pickers, .two-sides { display: grid; gap: var(--sp-4) 48px; }
+.two-pickers select { width: 100%; }
+.two-sides { margin-top: var(--sp-5); }
+.two-side { border-top: 1px solid var(--border-strong); padding-top: var(--sp-4); }
+.two-side p { margin: 0 0 var(--sp-2); }
+.two-side .rt-big { font-size: clamp(3.6rem, 7vw, 6rem); }
+.two-key { display: inline-block; width: 14px; height: 14px; margin-right: .5rem; vertical-align: -.1em; border: 2px solid var(--two-one); background: var(--two-one); }
+.other .two-key { background: var(--two-other-fill); border-color: var(--two-other); }
+.two-say { font-size: 1.35rem; letter-spacing: -.02em; margin: var(--sp-4) 0 var(--sp-2); max-width: 46rem; }
+.two-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; margin: 0 0 var(--sp-2); }
+.two-charts { display: grid; gap: var(--sp-5) 48px; margin-top: var(--sp-6); }
+.two-charts > * { min-width: 0; }
+.two-map { margin-top: var(--sp-6); }
+.two-map .ov-credit { padding: 0; }
+.two-map .ov-frame { height: auto; aspect-ratio: 840 / 760; }
+.ov-svg .ov-two { fill: none; stroke: #142f35; stroke-width: calc(3.4px / var(--ov-z)); stroke-linejoin: round; stroke-linecap: round; }
+.ov-key-list .two span { height: 5px; background: #142f35; box-shadow: 0 0 0 1.5px #ffffff; }
+@media (min-width: 992px) {
+  .pick-split { grid-template-columns: minmax(0, 11fr) minmax(0, 5fr); }
+  .slot-picked { border-left: 1px solid var(--border-strong); padding-left: 48px; }
+  .two-pickers, .two-sides, .two-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .two-map { max-width: 60rem; }
+}
+@media (max-width: 575.98px) { .two-map .ov-frame { aspect-ratio: 390 / 312; } .ov-svg .ov-two { stroke-width: calc(6px / var(--ov-z)); } }

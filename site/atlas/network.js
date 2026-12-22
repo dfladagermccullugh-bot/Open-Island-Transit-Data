@@ -35,15 +35,17 @@ export function closer([x0, y0, x1, y1], whole, most = CLOSEST) {
 //   plain     every route alike, for a map of something else: setMarks([{id, n,
 //             on, title}]) draws a circle at each stop, its area by n; onStop
 //             is called with the stop of a circle that is pressed
+//   second    another route beside the selected one, in ink; both are in view
 // Null when there is no map to draw.
-export function networkMap({data, relief, recent, hrefFor, invalidation, selected = null, stops = [], tag = "Route network", label, onPick, plain = false, onStop}) {
+export function networkMap({data, relief, recent, hrefFor, invalidation, selected = null, stops = [], tag = "Route network", label, onPick, plain = false, onStop, second = null}) {
   if (!data?.routes?.length || !relief?.front?.pictures?.length) return null;
   const {project} = makeProjection(relief.projection);
   const line = paths => paths.map(pts => pts.map(([lon, lat], i) => { const [x, y] = project(lon, lat); return `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`; }).join("")).join("");
   const accent = plain ? undefined : data.routes.find(r => selected == null ? r.short_name === "1" : r.route_id === selected);
-  const others = data.routes.filter(r => r !== accent).sort(routeOrder);
+  const other = second == null ? undefined : data.routes.find(r => r.route_id === second);
+  const others = data.routes.filter(r => r !== accent && r !== other).sort(routeOrder);
   // The accent route is drawn last, over the roads that it shares.
-  const drawn = accent ? [...others, accent] : others;
+  const drawn = [...others, ...(accent ? [accent] : []), ...(other ? [other] : [])];
   const number = selected == null && accent != null;
   const art = document.createElement("div");
   art.className = "ov-art";
@@ -51,7 +53,7 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
   art.innerHTML = `<svg class="ov-svg" role="group" aria-label="Routes on the map. The arrow keys move between them." preserveAspectRatio="xMidYMid slice">
     <image href="vendor/atlas-relief-1/${encodeURIComponent(relief.front.pictures[0].file)}" x="0" y="0" width="840" height="760" preserveAspectRatio="none"/>
     <path class="ov-casing" d="${line(others.flatMap(r => r.paths))}"/>
-    ${drawn.map(r => { const d = line(r.paths); return `<a class="ov-link${r === accent ? " ov-link-one" : ""}"><path class="ov-lift" d="${d}"/><path class="${r === accent ? "ov-one" : "ov-route"}" d="${d}"/><path class="ov-hit" d="${d}"/></a>`; }).join("")}
+    ${drawn.map(r => { const d = line(r.paths); return `<a class="ov-link${r === accent || r === other ? " ov-link-one" : ""}"><path class="ov-lift" d="${d}"/><path class="${r === accent ? "ov-one" : r === other ? "ov-two" : "ov-route"}" d="${d}"/><path class="ov-hit" d="${d}"/></a>`; }).join("")}
     <g class="ov-marks" aria-hidden="true"></g><g class="ov-names" aria-hidden="true"><g class="ov-stops"></g>
     <text class="ov-island" data-box="105 234 97 41" x="105" y="268">Whidbey</text>
     <g class="ov-plate ov-camano" data-box="398 288 116 40"><rect x="398" y="288" width="116" height="40" rx="2"/><text x="456" y="317">Camano</text></g>
@@ -63,7 +65,7 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
   // A phone shows the frame's crop; it follows the window when it is turned
   // or resized. --ov-z keeps lines, stops and plates at one size.
   const phone = matchMedia("(max-width: 575.98px)");
-  const points = selected != null && accent ? accent.paths.flat().map(([lon, lat]) => project(lon, lat)) : [];
+  const points = selected != null && accent ? [...accent.paths, ...(other?.paths ?? [])].flat().map(([lon, lat]) => project(lon, lat)) : [];
   const span = points.length ? points.reduce(([a, b, c, d], [x, y]) => [Math.min(a, x), Math.min(b, y), Math.max(c, x), Math.max(d, y)], [Infinity, Infinity, -Infinity, -Infinity]) : null;
   const crop = () => {
     const whole = phone.matches ? WHOLE.phone : WHOLE.desk, view = span ? closer(span, whole) : whole;
@@ -100,7 +102,7 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
   // One stop for the Tab key, at the accent route or the first; the arrow
   // keys, Home and End move between the routes in the timetables' order.
   const order = drawn.map((r, i) => i).sort((x, y) => routeOrder(drawn[x], drawn[y])).map(i => links[i]);
-  const start = selected != null && accent ? links.at(-1) : order[0];
+  const start = selected != null && accent ? links[drawn.indexOf(accent)] : order[0];
   const step = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1};
   const byId = new Map();
   links.forEach((a, i) => {
@@ -135,7 +137,7 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
     h("div", {class: "ov-frame"}, art,
       h("p", {class: "ov-tag"}, h("span", {}, "01"), slash(), h("span", {}, tag)),
       h("p", {class: "ov-north", "aria-hidden": "true"}, "N ↑"),
-      h("ul", {class: "ov-key-list"}, accent ? key("one", routeTitle(accent)) : "", plain ? key("late", "Late at a stop") : "", key(null, plain ? "Routes" : "Other routes")),
+      h("ul", {class: "ov-key-list"}, accent ? key("one", routeTitle(accent)) : "", other ? key("two", routeTitle(other)) : "", plain ? key("late", "Late at a stop") : "", key(null, plain ? "Routes" : "Other routes")),
       readout),
     h("figcaption", {class: "ov-credit"}, "Mapzen ", slash(), " U.S. Census ", slash(), " Island Transit"));
   return {

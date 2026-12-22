@@ -3,28 +3,30 @@ description: "How Island Transit's buses compare with Skagit Transit's and Inter
 pagetitle: "Compare"
 ---
 
-::: {.page-head}
-[Comparisons]{.eyebrow}
-
-# Compare
-
-[Island Transit's routes compared with each other, and with two Washington neighbors timed the same way.]{.lede}
-:::
+<!-- Three comparisons (Service Atlas P8, Figma 4:9): every route on one chart
+with the picked one beside it, two routes, and other agencies. The picked
+route is the same in the first two, and the address keeps it. -->
+:::::: {.overview .compare-screen .column-screen}
+::::: {.overview-text}
+# Compare {.stop-page}
 
 ```{=html}
 <div class="chips tabbar" role="tablist" aria-label="What to compare">
   <button type="button" role="tab" class="chip" id="tab-routes" aria-controls="panel-routes" aria-selected="true">Our routes</button>
+  <button type="button" role="tab" class="chip" id="tab-two" aria-controls="panel-two" aria-selected="false" tabindex="-1">Two routes</button>
   <button type="button" role="tab" class="chip" id="tab-agencies" aria-controls="panel-agencies" aria-selected="false" tabindex="-1">Other agencies</button>
 </div>
 ```
+:::::
+::::::
 
 :::: {#panel-routes .tab-panel role="tabpanel" aria-labelledby="tab-routes"}
-## Our routes, head to head {#routes}
+## Which routes run closest to schedule? {#routes}
 
-Each route's on-time share against its median departure, over the same
-days as the Routes page. A route up and to the left is on time more often
-and runs closer to the timetable.
+Higher means more departures were on time. Farther right means a longer
+median delay. Pick a mark, or a route in the list beside the chart.
 
+:::: {.pick-split}
 ::: {.slot-chart}
 ```{ojs}
 //| echo: false
@@ -36,45 +38,82 @@ guard(() => {
     .filter(r => r.share != null && r.late != null)
     .map(r => ({...r, band: band(r.share, r.observed)}));
   if (rows.length === 0) return emptyNote("unavailable", "The route comparison");
-  const filled = rows.filter(r => r.band.shape !== "ring");
+  const filled = rows.filter(r => r.band.shape !== "ring"), one = rows.filter(r => r.route_id === routeA);
   // Fixed scales, so each label's place can be worked out in pixels and
   // kept clear of the others (placeLabels in charts.js).
   const lates = rows.map(r => r.late);
   const span = Math.max(1, Math.max(...lates) - Math.min(0, ...lates));
-  const xDomain = [Math.floor(Math.min(0, ...lates) - span * 0.05), Math.ceil(Math.max(...lates) + span * 0.08)];
+  const xDomain = [Math.min(...lates) >= 0 ? 0 : Math.floor(Math.min(...lates) - span * 0.05), Math.ceil(Math.max(...lates) + span * 0.08)];
+  // From the ten below the lowest route up to 100%: the axis says so.
+  const low = Math.max(0, Math.floor(10 * Math.min(...rows.map(r => r.share), all ?? 1) - 1e-9) / 10);
   const M = {top: 24, right: 24, bottom: 40, left: 48};
   return ch.figure({
     title: "On time against median delay, every route",
-    note: `Each mark is one route, shaped by its on-time band. The dashed line is all buses (${pct(all)}). Routes with fewer than ${MIN_OBSERVED} timed departures are not shown. The ranking below lists every route.`,
+    note: `Each mark is one route, shaped by its on-time band. The ring marks the picked route. The scale starts at ${pct(low)}. The dashed line is all buses (${pct(all)}). Routes with fewer than ${MIN_OBSERVED} timed departures are not shown. The ranking below lists every route.`,
     chart: ch.responsive((width, narrow) => {
-      const height = narrow ? 320 : 380;
+      const height = narrow ? 340 : 440;
       const px = v => M.left + (v - xDomain[0]) / (xDomain[1] - xDomain[0]) * (width - M.left - M.right);
-      const py = v => M.top + (1 - v) * (height - M.top - M.bottom);
-      const labels = narrow ? [] : placeLabels(rows.map(r => ({...r, px: px(r.late), py: py(r.share), text: plotLabel(r)}))).filter(d => !d.hidden);
+      const py = v => M.top + (1 - v) / (1 - low) * (height - M.top - M.bottom);
+      const labels = placeLabels((narrow ? one : rows).map(r => ({...r, px: px(r.late), py: py(r.share), text: plotLabel(r)}))).filter(d => !d.hidden);
       // Plot's dx, dy and textAnchor are one value per mark, so each label is a mark.
       const text = d => Plot.text([d], {x: "late", y: "share", text: "text", dx: d.dx, dy: d.dy, textAnchor: d.anchor, fill: "currentColor"});
-      return Plot.plot({
+      const plot = Plot.plot({
         ariaLabel: "Share of departures on time against median departure delay, one mark per route",
         ariaDescription: rows.map(r => `${r.title}: ${pct(r.share)} on time, median ${lateness(r.deviation_s_median)}`).join("; "),
         style: {background: "transparent", fontSize: "12px", overflow: "visible"},
         width, height, marginTop: M.top, marginLeft: M.left, marginBottom: M.bottom, marginRight: M.right,
         x: {label: "Median departure, minutes late", grid: true, domain: xDomain},
-        y: {label: "On time", grid: true, domain: [0, 1], tickFormat: v => pct(v)},
+        y: {label: "On time", grid: true, domain: [low, 1], tickFormat: v => pct(v)},
         marks: [
           all != null ? Plot.ruleY([all], {stroke: "var(--rule)", strokeDasharray: "4 3"}) : null,
           Plot.dot(filled, {x: "late", y: "share", r: 7, symbol: d => d.band.shape, fill: d => d.band.color, stroke: "var(--surface)", strokeWidth: 1.5}),
+          Plot.dot(one, {x: "late", y: "share", r: 12, fill: "none", stroke: "var(--accent)", strokeWidth: 3}),
           ...labels.map(text),
-          Plot.tip(rows, Plot.pointer({x: "late", y: "share", title: d => `${d.title}\n${pct(d.share)} on time\nMedian ${lateness(d.deviation_s_median)}\n${count(d.observed)} timed`})),
+          Plot.tip(rows, Plot.pointer({x: "late", y: "share", title: d => `${d.title}\n${pct(d.share)} on time\nMedian ${lateness(d.deviation_s_median)}\n${count(d.observed)} timed\nClick to pick this route`})),
         ],
       });
-    }, {height: 380}),
+      // A click picks the nearest route within 20 pixels.
+      plot.addEventListener("click", e => {
+        const x = plot.scale("x"), y = plot.scale("y"), box = plot.getBoundingClientRect(), k = box.width / (+plot.getAttribute("width") || box.width);
+        const at = rows.map(r => ({r, d: Math.hypot(x.apply(r.late) - (e.clientX - box.left) / k, y.apply(r.share) - (e.clientY - box.top) / k)})).sort((a, b) => a.d - b.d)[0];
+        if (at && at.d < 20) (viewof routeA).choose(at.r.route_id);
+      });
+      plot.classList.add("follow-dots");
+      return plot;
+    }, {height: 440}),
     methods: "on-time-performance",
   });
 }, "The route comparison")
 ```
 :::
 
-## Head-to-head ranking
+::: {.slot-picked}
+```{ojs}
+//| echo: false
+viewof routeA = routePicker("route-a", "Selected route", "route", "1")
+```
+
+```{ojs}
+//| echo: false
+guard(() => {
+  const r = routesById[routeA];
+  if (!r) return emptyNote("unavailable", "The route");
+  const rated = r.observed >= MIN_OBSERVED;
+  return h("div", {class: "picked"},
+    r.short_name ? h("p", {class: "picked-number"}, r.short_name) : "",
+    h("p", {class: "picked-name"}, r.short_name ? routeSub(r) || routeTitle(r) : routeTitle(r)),
+    h("p", {class: "picked-share"}, rated ? `${pct(rateOf(r), 1)} on time` : TOO_FEW),
+    h("p", {}, `Median departure: ${lateness(r.deviation_s_median)}`),
+    h("p", {class: "note"}, `${count(r.on_time)} of ${count(r.observed)} timed departures. ${count(r.scheduled)} were scheduled, so ${pct(r.observed_share)} were timed.`),
+    h("p", {class: "ov-actions"},
+      h("a", {class: "ov-btn ov-ink", href: `routes.html#${encodeURIComponent(slugOf(r))}`}, `Inspect ${routeTitle(r)}`, h("span", {class: "ov-arrow", "aria-hidden": "true"}, "→")),
+      h("a", {class: "ov-btn ov-green", href: "#two-routes"}, "Compare it with another", h("span", {class: "ov-arrow", "aria-hidden": "true"}, "→"))));
+}, "The route")
+```
+:::
+::::
+
+## Every route, ranked
 
 ```{ojs}
 //| echo: false
@@ -87,6 +126,185 @@ guard(() => {
 }, "The ranking")
 ```
 ::::
+
+:::: {#panel-two .tab-panel role="tabpanel" aria-labelledby="tab-two"}
+## Two routes, the same days {#two-routes}
+
+::: {.two-pickers}
+```{ojs}
+//| echo: false
+// The first tab's route, by the same picker: both controls hold one route.
+twinA = {
+  const box = routePicker("route-a2", "First route", null, routeA);
+  box.addEventListener("input", e => { e.stopPropagation(); (viewof routeA).choose(box.value); document.getElementById("route-a2")?.focus(); });
+  return box;
+}
+```
+
+```{ojs}
+//| echo: false
+viewof routeB = routePicker("route-b", "Second route", "with", "60")
+```
+:::
+
+```{ojs}
+//| echo: false
+guard(() => {
+  const a = routesById[routeA], b = routesById[routeB];
+  if (!a || !b) return emptyNote("unavailable", "The two routes");
+  if (a === b) return h("p", {class: "empty"}, "Pick two different routes to compare them.");
+  const rated = r => r.observed >= MIN_OBSERVED, side = (r, cls) => h("div", {class: `two-side ${cls}`},
+    h("p", {class: "eyebrow"}, h("span", {class: "two-key", "aria-hidden": "true"}), routeTitle(r)),
+    h("p", {class: "rt-big"}, rated(r) ? pct(rateOf(r), 1) : "–"),
+    h("p", {}, rated(r) ? "on time" : TOO_FEW, `, median ${lateness(r.deviation_s_median)}`),
+    h("p", {class: "note"}, `${count(r.on_time)} of ${count(r.observed)} timed. ${pct(r.observed_share)} of ${count(r.scheduled)} scheduled were timed.`));
+  let say = "At least one of the two has too few timed departures to rate, so they are not compared.";
+  if (rated(a) && rated(b)) {
+    // The gap between the two figures as they are shown.
+    const shown = r => parseFloat(pct(rateOf(r), 1)), gap = Math.abs(shown(a) - shown(b)).toFixed(1);
+    const [up, down] = shown(a) >= shown(b) ? [a, b] : [b, a];
+    say = gap === "0.0" ? `${routeTitle(a)} and ${routeTitle(b)} were on time equally often.` : `${routeTitle(up)} was on time more often than ${routeTitle(down)}, by ${gap} percentage points.`;
+  }
+  return h("div", {class: "two"}, h("div", {class: "two-sides"}, side(a, "one"), side(b, "other")), h("p", {class: "two-say"}, say),
+    h("p", {class: "note"}, `Both cover the ${recent.days} service days from ${longDate(recent.first_service_date)} through ${longDate(recent.last_service_date)}. Routes differ in roads, hours and stops, so a gap does not say why one runs later.`));
+}, "The two routes")
+```
+
+::: {.two-charts}
+```{ojs}
+//| echo: false
+guard(() => {
+  const a = viewA?.by_hour, b = viewB?.by_hour;
+  if (routeA === routeB) return h("span", {});
+  if (!a || !b) return emptyNote("unavailable", "The hours of the two routes");
+  const share = c => c && c.observed >= MIN_OBSERVED ? c.on_time / c.observed : null;
+  const rows = [...new Set([...Object.keys(a), ...Object.keys(b)])].map(Number).sort((x, y) => x - y)
+    .map(hr => ({x: hr, label: hourLabel(hr), a: share(a[hr]), b: share(b[hr]), na: a[hr]?.observed ?? 0, nb: b[hr]?.observed ?? 0}));
+  return pairChart(rows, {title: "On time by hour", what: "by the hour a bus was due", first: "Hour",
+    note: `An hour with fewer than ${MIN_OBSERVED} timed departures on a route has no bar for it.`, counts: true});
+}, "The hours of the two routes")
+```
+
+```{ojs}
+//| echo: false
+guard(() => {
+  if (routeA === routeB) return h("span", {});
+  const of = r => new Map((r?.daily ?? []).map(d => [d.service_date, d.on_time_share_of_observed]));
+  const a = of(routesById[routeA]), b = of(routesById[routeB]);
+  const short = d => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "UTC"});
+  const rows = [...new Set([...a.keys(), ...b.keys()])].sort().map((d, i) => ({x: i, label: short(d), a: a.get(d) ?? null, b: b.get(d) ?? null}));
+  if (!rows.length) return emptyNote("unavailable", "The days of the two routes");
+  const both = rows.filter(r => r.a != null && r.b != null), more = both.filter(r => r.a > r.b).length;
+  return pairChart(rows, {title: "On time by service day", what: "by service day", first: "Service day",
+    note: both.length ? `${routeTitle(routesById[routeA])} had the higher share on ${more} of the ${both.length} days that both have a figure. One day can rest on few departures.` : "No day has a figure for both."});
+}, "The days of the two routes")
+```
+:::
+
+::: {.two-map}
+```{ojs}
+//| echo: false
+// Both routes on the island map. Its code and picture load when this tab is
+// first shown.
+{
+  const a = routesById[routeA], b = routesById[routeB], box = h("div", {});
+  let gone = false;
+  invalidation.then(() => { gone = true; });
+  // The cell is done at once; the map is put in its place when it has come.
+  if (a && b && a !== b) twoTab.shown.then(async () => {
+    const [map, relief, net] = await Promise.all([json(`data/maps/${recent.timepoints}.json`), json("vendor/atlas-relief-1/relief.json"),
+      import(new URL("atlas/network.js", document.baseURI).href).catch(() => null)]);
+    if (gone) return;
+    const drawn = net?.networkMap({data: map, relief, recent, invalidation, selected: routeA, second: routeB, tag: "Two routes",
+      hrefFor: id => `routes.html#${encodeURIComponent(slugOf(routesById[id] ?? {route_id: id}))}`, label: `${routeTitle(a)} and ${routeTitle(b)} on the island map.`});
+    box.replaceChildren(drawn ? drawn.node : emptyNote("unavailable", "The map"));
+  });
+  return box;
+}
+```
+:::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+// From the counts, as on the Routes page: the published share is itself rounded,
+// and rounding it again can move the last digit.
+rateOf = r => r.observed ? r.on_time / r.observed : null
+slugOf = r => r.short_name ? r.short_name.toLowerCase() : r.route_id
+routesById = Object.fromEntries(Object.entries(recent?.routes ?? {}).filter(([, r]) => r.observed > 0).map(([id, r]) => [id, {...r, route_id: id}]))
+// A route picker whose choice is in the address under `param` (none: it
+// follows another picker). choose(id) picks from code, as a click does.
+routePicker = (id, label, param, start) => {
+  const list = Object.values(routesById).sort(routeOrder), known = v => list.find(r => slugOf(r) === String(v).toLowerCase() || r.route_id === String(v));
+  const select = h("select", {id}, ...list.map(r => h("option", {value: r.route_id}, [routeTitle(r), routeSub(r)].filter(Boolean).join(" · "))));
+  const fromAddress = () => (param && known(new URLSearchParams(location.search).get(param))) || known(start) || list[0];
+  const box = h("div", {class: "picker route-picker"}, h("label", {for: id, class: "picker-label"}, label), select);
+  select.value = fromAddress()?.route_id ?? "";
+  Object.defineProperty(box, "value", {get: () => select.value || null});
+  box.choose = v => {
+    select.value = v;
+    if (param) {
+      const u = new URL(location.href);
+      u.searchParams.set(param, slugOf(routesById[v]));
+      history.replaceState(history.state, "", u);
+    }
+    box.dispatchEvent(new Event("input", {bubbles: true}));
+  };
+  // Back and Forward: the route that the address names.
+  if (param) addEventListener("popstate", () => {
+    const v = fromAddress()?.route_id;
+    if (!v || v === select.value) return;
+    select.value = v;
+    box.dispatchEvent(new Event("input", {bubbles: true}));
+  });
+  // The select's own "input" is not the box's: the address is written first.
+  select.addEventListener("input", e => e.stopPropagation());
+  select.addEventListener("change", () => box.choose(select.value));
+  return box;
+}
+viewA = routeA ? json(`data/views/routes/${encodeURIComponent(routeA)}.json`) : null
+viewB = routeB ? json(`data/views/routes/${encodeURIComponent(routeB)}.json`) : null
+// Settled when the Two routes tab is first shown. In an object, because a cell
+// whose value is a promise keeps every cell that reads it waiting.
+twoTab = ({shown: new Promise(done => {
+  const panel = document.getElementById("panel-two"), seen = () => { if (!panel.hidden) { watch.disconnect(); done(true); } };
+  const watch = new MutationObserver(seen);
+  watch.observe(panel, {attributes: true, attributeFilter: ["hidden"]});
+  seen();
+})})
+// Two bars for each hour or day: the first route filled, the second outlined,
+// so that they are told apart without color; the table gives the same figures.
+pairChart = (rows, {title, what, note, first, counts = false}) => {
+  const a = routeTitle(routesById[routeA]), b = routeTitle(routesById[routeB]);
+  const half = 0.4, bars = rows.flatMap(r => [{...r, k: a, v: r.a, x1: r.x - half, x2: r.x - 0.03, one: true}, {...r, k: b, v: r.b, x1: r.x + 0.03, x2: r.x + half}]).filter(d => d.v != null);
+  return ch.figure({
+    title, note,
+    legend: h("p", {class: "two-legend"}, h("span", {class: "one"}, h("span", {class: "two-key", "aria-hidden": "true"}), a), h("span", {class: "other"}, h("span", {class: "two-key", "aria-hidden": "true"}), b)),
+    chart: ch.responsive((width, narrow) => Plot.plot({
+      ariaLabel: `Share on time of ${a} and ${b}, ${what}`,
+      ariaDescription: rows.map(r => `${r.label}: ${a} ${r.a == null ? "no figure" : pct(r.a)}, ${b} ${r.b == null ? "no figure" : pct(r.b)}`).join("; "),
+      style: {background: "transparent", fontSize: "12px", overflow: "visible"},
+      width, height: 240, marginLeft: 48, marginBottom: 30,
+      x: {type: "linear", domain: [rows[0].x - 0.6, rows.at(-1).x + 0.6], label: null, ticks: rows.map(r => r.x).filter((_, i) => i % Math.max(1, Math.ceil(rows.length / (narrow ? 5 : 10))) === 0),
+        tickFormat: v => rows.find(r => r.x === v)?.label ?? ""},
+      y: {label: "On time", domain: [0, 1], grid: true, ticks: 5, tickFormat: v => pct(v)},
+      marks: [
+        Plot.rectY(bars.filter(d => d.one), {x1: "x1", x2: "x2", y1: 0, y2: "v", fill: "var(--two-one)"}),
+        Plot.rectY(bars.filter(d => !d.one), {x1: "x1", x2: "x2", y1: 0, y2: "v", fill: "var(--two-other-fill)", stroke: "var(--two-other)", strokeWidth: 1.5}),
+        Plot.tip(rows, Plot.pointerX({x: "x", y: d => Math.max(d.a ?? 0, d.b ?? 0),
+          title: d => `${d.label}\n${a}: ${pct(d.a)}${counts ? ` of ${count(d.na)} timed` : ""}\n${b}: ${pct(d.b)}${counts ? ` of ${count(d.nb)} timed` : ""}`})),
+      ],
+    }), {height: 240}),
+    tableLabel: `Show the ${first === "Hour" ? "hours" : "days"} as a table`,
+    table: ch.table(rows, {caption: `Share on time of ${a} and ${b}, ${what}`, columns: [
+      {key: "x", label: first, align: "left", format: (v, r) => r.label},
+      {key: "a", label: a, align: "right", format: v => pct(v)}, ...(counts ? [{key: "na", label: `${a}, timed`, align: "right", format: count}] : []),
+      {key: "b", label: b, align: "right", format: v => pct(v)}, ...(counts ? [{key: "nb", label: `${b}, timed`, align: "right", format: count}] : []),
+    ]}),
+  });
+}
+```
 
 :::: {#panel-agencies .tab-panel role="tabpanel" aria-labelledby="tab-agencies"}
 ## Other agencies {#agencies}
@@ -104,7 +322,7 @@ does, so we can time their buses with our own method and rule.
 // Quarto draws a hidden note for each import with `md`. This plain one needs no
 // Markdown library from another server (tests/test_site_md.py).
 md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
-import {json, pct, count, longDate, emptyNote, guard, h, hourLabel, plural, band, bandIcon, routeTitle, plotLabel, lateness, MIN_OBSERVED, TOO_FEW} from "./lib.js"
+import {json, pct, count, longDate, emptyNote, guard, h, hourLabel, plural, band, bandIcon, routeTitle, routeSub, routeOrder, plotLabel, lateness, MIN_OBSERVED, TOO_FEW} from "./lib.js"
 import {makeCharts, placeLabels} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -301,11 +519,12 @@ numbers as a fair check against the neighbors, not as a ranking.
 
 ```{=html}
 <script>
-// The two tabs: "Our routes" first, "Other agencies" when the address says
-// #agencies (or names a part of that tab). Without this script both show.
+// The tabs: "Our routes" first, another when the address names it or a part
+// of it (#two-routes, #agencies). Without this script all of them show.
 (() => {
   const tabs = [...document.querySelectorAll('.tabbar [role="tab"]')];
   const panels = tabs.map(t => document.getElementById(t.getAttribute("aria-controls")));
+  const NAMES = ["", "#two-routes", "#agencies"];
   const show = (i, focus = false) => {
     tabs.forEach((t, k) => {
       t.setAttribute("aria-selected", k === i ? "true" : "false");
@@ -317,20 +536,26 @@ numbers as a fair check against the neighbors, not as a ranking.
   const fromHash = () => {
     const id = decodeURIComponent(location.hash.slice(1));
     const target = id && document.getElementById(id);
-    return target && panels[1].contains(target) ? 1 : 0;
+    return Math.max(0, target ? panels.findIndex(p => p.contains(target)) : 0);
   };
   tabs.forEach((t, i) => {
     t.addEventListener("click", () => {
       show(i);
-      history.replaceState(history.state, "", i === 1 ? "#agencies" : location.pathname + location.search);
+      history.replaceState(history.state, "", NAMES[i] || location.pathname + location.search);
     });
     t.addEventListener("keydown", e => {
       const k = e.key === "ArrowRight" ? (i + 1) % tabs.length : e.key === "ArrowLeft" ? (i + tabs.length - 1) % tabs.length : null;
       if (k != null) { e.preventDefault(); show(k, true); }
     });
   });
-  addEventListener("hashchange", () => show(fromHash()));
+  // An address that names a whole tab opens it from the page's top; the
+  // browser's own jump was made while every panel was still open.
+  const top = () => { if (NAMES.indexOf(location.hash) > 0) scrollTo(0, 0); };
+  // Back between two steps whose routes differ as well is a popstate alone.
+  for (const moved of ["hashchange", "popstate"]) addEventListener(moved, () => { show(fromHash()); top(); });
   show(fromHash());
+  top();
+  addEventListener("load", () => requestAnimationFrame(top), {once: true});
 })();
 </script>
 ```
