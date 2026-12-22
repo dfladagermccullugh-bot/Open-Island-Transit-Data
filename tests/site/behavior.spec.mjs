@@ -1490,8 +1490,7 @@ test.describe("ferries", () => {
     await open(page, "stops", {hash: "#178409"});
     const note = page.locator(".ferry-callout");
     await expect(note).toContainText("Ferry terminal for the Mukilteo/Clinton ferry.");
-    await expect(note).toContainText("Route 1 ends here, so we time its arrival. An early arrival counts as on time.");
-    await expect(note).toContainText("Routes 58 and 60 are timed as they leave.");
+    await expect(note).toContainText("A trip that ends here is timed as it arrives, and an early arrival counts as on time. Every other trip is timed as it leaves.");
     await expect(note).toContainText("not against ferry sailings");
     // The share on time is in the stop's summary below it, not repeated.
     await expect(note).not.toContainText("% were on time");

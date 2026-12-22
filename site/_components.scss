@@ -817,11 +817,6 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 // The route's band and middle half, in one line under its title.
 .route-band { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-3); margin: var(--sp-2) 0 var(--sp-4); }
 .route-band .note { flex: 1 1 24rem; }
-// Beside the stop directory, the stop picker only repeated it: on a desk the
-// directory picks the stop and the picker is not shown (from the first
-// paint, so nothing moves); on a phone, where the directory is above, it
-// stays (Neon's review, December 2).
-@media (min-width: 901px) { .stop-card > .slot-picker { display: none; } }
 .dir-tools .sort-row select { min-width: 0; }
 // Trends: the hour by weekday table across the page, so every hour shows,
 // then the routes in two columns on a desk (they stood beside the table,
@@ -1267,3 +1262,63 @@ h2.rt-title { font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; marg
   .rt-near { display: grid; }
   .route-screen .ov-actions { display: grid; }
 }
+
+// --- Stops, the first screen (P6, Figma 4:6) ----------------------------------
+h1.stop-page { font-family: var(--bs-font-monospace); font-size: .75rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 var(--sp-3); }
+.stop-screen .slot-picker .route-picker { margin: 0; }
+.stop-screen .slot-picker select { width: 100%; }
+.stop-screen .stop-summary { margin-top: var(--sp-5); }
+.stop-screen .stop-summary .ov-eyebrow { margin-bottom: var(--sp-3); }
+.stop-screen .stop-summary .stop-name { font-size: clamp(1.9rem, 4.2vw, 2.75rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.1; margin: 0 0 var(--sp-3); padding: 0; border: 0; text-wrap: balance; }
+.stop-screen .route-chips { margin: var(--sp-3) 0 0; }
+.stop-screen .rt-figure { border-bottom: 0; padding-bottom: 0; }
+.stop-screen .rt-big { font-size: clamp(4.2rem, 8vw, 6.6rem); font-weight: 500; }
+.stop-screen .stop-line { margin: var(--sp-3) 0 var(--sp-5); padding-bottom: var(--sp-5); border-bottom: 1px solid var(--border-strong); max-width: none; }
+.stop-screen .record-link { justify-content: space-between; gap: var(--sp-4); min-height: 50px; padding: 0 17px; border-radius: 3px; background: var(--ov-green-button); color: #ffffff; text-decoration: none; }
+.stop-screen .record-link:hover { filter: brightness(1.12); }
+.stop-screen .record-line { min-height: 50px; margin-top: var(--sp-3); }
+.stop-board { min-width: 0; padding-inline: var(--ov-margin); }
+.board-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-4); margin: 0 0 var(--sp-4); }
+h3.board-title { font-size: clamp(1.4rem, 2.2vw, 1.8rem); font-weight: 400; letter-spacing: -.03em; margin: 0; }
+.board-day { margin: .3rem 0 0; color: var(--text-secondary); }
+.board-steps { display: flex; gap: .4rem; }
+.board-step { width: 2.75rem; height: 2.75rem; border: 1px solid var(--control-border); border-radius: 3px; background: none; color: var(--text-primary); font-size: 1.15rem; }
+.board-step:hover { background: var(--panel); }
+.board-step[aria-disabled="true"] { color: var(--text-secondary); border-style: dashed; cursor: default; }
+.board-scroll { max-height: 33.5rem; overflow: auto; position: relative; border-bottom: 1px solid var(--border-strong); }
+.board-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.board-table thead th { position: sticky; top: 0; z-index: 1; background: var(--bs-body-bg); font-family: var(--bs-font-monospace); font-size: .72rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); text-align: left; padding: .5rem .75rem; box-shadow: inset 0 -1px 0 var(--border-strong); }
+.board-table tbody :is(th, td) { height: 3.5rem; padding: 0 .75rem; border-top: 1px solid var(--border); text-align: left; font-weight: 400; }
+.board-table tbody th { font-weight: 600; white-space: nowrap; }
+.board-table .board-diff { white-space: nowrap; }
+.board-table .board-result { font-weight: 600; color: var(--text-primary); }
+.board-table .result-on_time .board-result { color: var(--link); }
+.board-table .board-source { color: var(--text-secondary); font-size: var(--fs-sm); }
+.board-table tr.on { background: var(--panel-accent); box-shadow: inset 4px 0 0 var(--accent); }
+.board-pick { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-decoration-color: var(--control-border); text-underline-offset: .25em; }
+.board-pick:hover { color: var(--link); text-decoration-color: currentColor; }
+.slot-board:not(:has(.board, .empty, .stop-failed)) { min-height: 38rem; }
+.board-note { margin: var(--sp-3) 0 0; }
+.board-note:empty { display: none; }
+.slot-hours { margin-top: var(--sp-6); }
+.slot-hours .hour-strip { padding-inline: .7rem; }
+.stop-more { display: grid; gap: var(--sp-5) 48px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+.stop-more .card-sub { margin-top: 0; }
+.slot-stop-more:not(:has(.stop-more, .empty, .stop-failed)) { min-height: 12rem; }
+.overview ~ section .directory-card { padding: 0; }
+.directory-card :is(.scorecard-head, .dir-tools, .chips) { padding-inline: 0; }
+@media (min-width: 992px) {
+  .overview.stop-screen { grid-template-columns: minmax(0, clamp(360px, 35.3vw, 508px)) minmax(0, 1fr); padding-left: var(--ov-margin); }
+  .stop-board { margin-top: 44px; padding: 0 var(--ov-margin) 0 48px; border-left: 1px solid var(--border-strong); }
+  .directory-card .stop-dir { max-height: 46rem; }
+  .directory-card .dir-tools { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}
+@media (max-width: 575.98px) {
+  .board-table :is(thead th, tbody th, tbody td) { padding-inline: .35rem; }
+  .board-table tbody td { font-size: var(--fs-sm); }
+  .board-table thead th { font-size: .64rem; letter-spacing: .02em; }
+  .board-scroll { max-height: 28rem; }
+}
+// What timed a departure is in the table of every departure, too: where the
+// board is narrow its column gives way.
+@media (max-width: 575.98px), (min-width: 992px) and (max-width: 1239.98px) { .board-table tr > :last-child { display: none; } }

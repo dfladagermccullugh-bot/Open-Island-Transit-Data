@@ -3,19 +3,6 @@ description: "Pick a stop to see its recent departures against the timetable, an
 pagetitle: "Stops and trips"
 ---
 
-::: {.page-head}
-[Stops and timing points]{.eyebrow}
-
-# Stops and trips
-
-[Every departure from each timetable stop over the last 28 days, on the current timetable.]{.lede}
-:::
-
-Pick a stop to see each departure, how far it was from the timetable, and
-which reports timed it. Pick one of its trips to follow that bus stop by
-stop. Times are Pacific, and a dash marks an untimed departure. To watch
-every bus over a whole day, open [Replay a day](replay.qmd).
-
 ```{=html}
 <script>
 // The switch for links from a departure to its stop record in Replay
@@ -68,75 +55,13 @@ sourceKey = html`<ul class="note source-key">
 </ul>`
 ```
 
-:::::: {.bento .one-two .stops-bento}
-::::: {.card .directory-card}
-::: {.slot-directory}
-```{ojs}
-//| echo: false
-// The stop directory: search by name or number, keep one island or the
-// ferry terminals, and sort. Picking a stop changes the address, which the
-// picker beside it follows.
-guard(() => {
-  if (stopList.length === 0) return emptyNote("unavailable", "The list of stops");
-  const terminals = new Set((high?.ferry_terminals ?? []).map(t => t.stop_id));
-  const share = s => (s.observed ?? 0) >= MIN_OBSERVED ? s.on_time / s.observed : null;
-  const count1 = h("span", {class: "score-count", role: "status"});
-  const search = h("input", {type: "search", id: "stop-search", placeholder: "A stop name or number", autocomplete: "off"});
-  const sort = h("select", {id: "stop-sort"},
-    h("option", {value: "timed"}, "Most timed"), h("option", {value: "worst"}, "Lowest on time"),
-    h("option", {value: "name"}, "Name"));
-  // Short names, so the four chips and the sort fit one line in the narrow
-  // directory column (Neon's review, December 2).
-  const filters = [["all", "All"], ["Whidbey", "Whidbey"], ["Camano", "Camano"], ["ferry", "Ferries"]];
-  let filter = "all";
-  const list = h("ul", {class: "stop-dir"});
-  const rows = stopList.map(s => {
-    const sh = share(s), b = band(sh, s.observed);
-    const a = h("a", {href: `#${encodeURIComponent(s.stop_id)}`, class: "dir-link"}, s.name);
-    const li = h("li", {class: `dir-row band-${b.key}`, "data-stop": s.stop_id},
-      h("span", {class: "dir-main"}, a, h("span", {class: "note"}, `Stop ${s.stop_id} · ${s.routes.length === 1 ? "1 route" : `${s.routes.length} routes`}`)),
-      h("span", {class: "dir-fig"}, h("span", {class: "dir-share"}, bandIcon(b), sh == null ? "too few timed" : `${pct(sh)} on time`),
-        h("span", {class: "note"}, `${count(s.observed ?? 0)} timed`)));
-    li.stop = s;
-    return li;
-  });
-  const keep = s => (filter === "all" || (filter === "ferry" ? terminals.has(s.stop_id) : islandAt(s.lon, s.lat) === filter))
-    && search.value.toLowerCase().split(/\s+/).filter(Boolean).every(w => `${s.name} ${s.stop_id}`.toLowerCase().includes(w));
-  const order = {
-    timed: (a, b) => (b.stop.observed ?? 0) - (a.stop.observed ?? 0),
-    worst: (a, b) => (share(a.stop) ?? 2) - (share(b.stop) ?? 2),
-    name: (a, b) => a.stop.name.localeCompare(b.stop.name),
-  };
-  const draw = () => {
-    const shown = rows.filter(li => keep(li.stop)).sort(order[sort.value]);
-    list.replaceChildren(...shown);
-    count1.textContent = `${shown.length} ${shown.length === 1 ? "stop" : "stops"} showing`;
-  };
-  const chips = filters.map(([f, text]) => {
-    const b = h("button", {type: "button", class: "chip", "aria-pressed": f === "all" ? "true" : "false"}, text);
-    b.addEventListener("click", () => {
-      filter = f;
-      for (const o of chips) o.setAttribute("aria-pressed", o === b ? "true" : "false");
-      draw();
-    });
-    return b;
-  });
-  search.addEventListener("input", draw);
-  sort.addEventListener("change", draw);
-  draw();
-  return html`<div class="scorecard-head"><h2 class="card-title">Stop directory</h2>${count1}</div>
-    <div class="dir-tools">
-      <label class="visually-hidden" for="stop-search">Search the stops</label>${search}
-      <span class="sort-row"><label class="sort-label" for="stop-sort">Sort</label>${sort}</span>
-    </div>
-    <div class="chips" role="group" aria-label="Show stops">${chips}</div>
-    ${list}`;
-}, "The stop directory")
-```
-:::
-:::::
+<!-- The first screen (Service Atlas P6, Figma 4:6): the stop, its share on
+time and the departure picked, beside one part of a day's departures. Its
+trip, the charts, every stop and every departure follow under it. -->
+:::::: {.overview .stop-screen .column-screen}
+::::: {.overview-text .stop-card}
+# Stops and trips {.stop-page}
 
-::::: {.card .stop-card}
 ::: {.slot-picker}
 ```{ojs}
 //| echo: false
@@ -195,46 +120,6 @@ viewof stopId = {
 ```
 :::
 
-```{ojs}
-//| echo: false
-// At a ferry terminal: how the buses there did over the headline's 28 days
-// (ontime/highlights.json, pipeline/periods.py).
-guard(() => {
-  const t = (high?.ferry_terminals ?? []).find(x => x.stop_id === stopId);
-  if (!t) return html``;
-  const routeNo = r => r.short_name || r.route_id;
-  const ends = t.routes.filter(r => r.position === "last" && r.observed > 0).map(routeNo);
-  const leaves = t.routes.filter(r => r.position !== "last" && r.observed > 0).map(routeNo);
-  const list = xs => xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
-  const how = [
-    ends.length ? `${ends.length === 1 ? "Route" : "Routes"} ${list(ends)} ${ends.length === 1 ? "ends" : "end"} here, so we time ${ends.length === 1 ? "its" : "their"} arrival. An early arrival counts as on time.` : "",
-    leaves.length ? `${leaves.length === 1 ? "Route" : "Routes"} ${list(leaves)} ${leaves.length === 1 ? "is" : "are"} timed as ${leaves.length === 1 ? "it leaves" : "they leave"}.` : "",
-  ].filter(Boolean).join(" ");
-  // The share on time is in the stop's summary just below, so the callout
-  // only says how the buses here are timed (the review of December 3).
-  return html`<div class="ferry-callout" role="note" aria-label="Ferry terminal">
-    <p><strong>Ferry terminal for the ${t.ferry_route} ferry.</strong> ${how}</p>
-    <p class="note">We measure buses against the bus timetable, not against ferry sailings.</p>
-  </div>`;
-}, "The ferry note")
-```
-
-```{ojs}
-//| echo: false
-//| output: false
-// Mark the picked stop in the directory, without drawing the directory again
-// (that would clear the search).
-{
-  for (const li of document.querySelectorAll(".dir-row")) {
-    const on = li.dataset.stop === stopId;
-    li.classList.toggle("on", on);
-    const a = li.querySelector("a");
-    if (on) a?.setAttribute("aria-current", "true");
-    else a?.removeAttribute("aria-current");
-  }
-}
-```
-
 ```{=html}
 <!-- With record links on: the one status line of the picked stop, by the stop
 control in the summary's place, while its departures load or after they could
@@ -245,40 +130,327 @@ not be read, with Try again (A1, handoff sections 25 and 26). Empty otherwise. -
 ::: {.slot-stop-summary}
 ```{ojs}
 //| echo: false
-// The picked stop at a glance: its figures, the routes that serve it, and the
-// share on time by hour, from its departures in the stop view.
+// The picked stop: its name, its number and island, the days covered.
 guard(() => {
   if (!info) return emptyNote("unavailable", "This stop");
-  // A stop file that could not be read: no figures; the departure picker says so, with Try again.
+  // A stop file that could not be read: no figures; the status line says so, with Try again.
   if (stopFailed) return h("span", {class: "stop-failed"});
-  const timed = rows.filter(r => r.minutes_late != null);
+  const n = new Map();
+  for (const r of rows) n.set(r.route_id, (n.get(r.route_id) ?? 0) + (r.minutes_late != null ? 1 : 0));
+  const names = [...n.keys()].sort((a, b) => n.get(b) - n.get(a)).map(id => routeNames[id] ?? id);
+  return h("div", {class: "stop-summary"},
+    h("p", {class: "ov-eyebrow"}, h("span", {class: "ov-dot", "aria-hidden": "true"}), h("span", {}, `Stop ${info.stop_id}`), h("span", {class: "ov-sep", "aria-hidden": "true"}, "/"),
+      h("span", {}, islandAt(info.lon, info.lat)), h("span", {class: "ov-sep", "aria-hidden": "true"}, "/"), h("span", {}, covered)),
+    h("h2", {class: "stop-name"}, info.name),
+    h("p", {class: "note"}, `Served by ${servedBy(names)}.`));
+}, "This stop")
+```
+
+```{ojs}
+//| echo: false
+// The routes that serve the stop, busiest first; chips to keep one of them
+// when there are two or more (DUE-55).
+viewof routePick = {
+  const n = new Map();
+  for (const r of rows) n.set(r.route_id, (n.get(r.route_id) ?? 0) + 1);
+  const ids = [...n.keys()].sort((a, b) => n.get(b) - n.get(a));
+  if (ids.length < 2) return Object.assign(h("span"), {value: "all"});
+  // With record links on, the route that the address names, when this stop has it.
+  const asked = linksOn ? new URL(location.href).searchParams.get("route") : null;
+  const group = chipGroup([["all", "All routes"], ...ids.map(id => [id, routeNames[id] ?? `Route ${id}`])], {label: "Show the departures of", ...(ids.some(id => String(id) === asked) ? {value: ids.find(id => String(id) === asked)} : {})});
+  const box = h("div", {class: "route-chips"}, h("span", {class: "chips-label", "aria-hidden": "true"}, "Show"), group);
+  Object.defineProperty(box, "value", {get: () => group.value});
+  return box;
+}
+```
+
+```{ojs}
+//| echo: false
+// The share on time of the departures shown, with how many it rests on.
+guard(() => {
+  if (!info || stopFailed) return h("span", {});
+  const timed = shown.filter(r => r.minutes_late != null), n = timed.length;
   const k = c => timed.filter(r => r.result === c).length;
-  const n = timed.length;
-  const parts = {early_share_of_observed: n ? k("early") / n : 0, on_time_share_of_observed: n ? k("on_time") / n : 0,
-                 late_share_of_observed: n ? k("late") / n : 0};
-  const mins = timed.map(r => r.minutes_late).sort((a, b) => a - b);
-  const mid = mins.length ? (mins.length % 2 ? mins[(mins.length - 1) / 2] : (mins[mins.length / 2 - 1] + mins[mins.length / 2]) / 2) : null;
-  const routeIds = [...new Set(rows.map(r => r.route_id))];
-  const byRoute = routeIds.map(id => {
-    const rs = rows.filter(r => r.route_id === id), t = rs.filter(r => r.minutes_late != null);
-    const on = t.filter(r => r.result === "on_time").length;
-    const ms = t.map(r => r.minutes_late).sort((a, b) => a - b);
-    const m = ms.length ? (ms.length % 2 ? ms[(ms.length - 1) / 2] : (ms[ms.length / 2 - 1] + ms[ms.length / 2]) / 2) : null;
-    const name = routeNames[id] ?? id;
-    return {id, name, scheduled: rs.length, timed: t.length, share: t.length >= MIN_OBSERVED ? on / t.length : null, median: m};
-  }).sort((a, b) => b.timed - a.timed);
+  const rated = n >= MIN_OBSERVED, mid = middle(timed.map(r => r.minutes_late));
+  const parts = {early_share_of_observed: n ? k("early") / n : 0, on_time_share_of_observed: n ? k("on_time") / n : 0, late_share_of_observed: n ? k("late") / n : 0};
+  return h("div", {class: "stop-figure"},
+    h("div", {class: "rt-figure"},
+      h("p", {class: "rt-big"}, rated ? pct(k("on_time") / n, 1) : "–"),
+      h("p", {class: "rt-words"}, h("strong", {}, rated ? "on time" : TOO_FEW),
+        h("span", {}, shownRoute ?? (new Set(rows.map(r => r.route_id)).size > 1 ? "All routes combined" : "All departures")),
+        h("span", {}, `${count(k("on_time"))} of ${count(n)} timed departures`),
+        h("span", {}, `${count(shown.length - n)} of ${count(shown.length)} scheduled were untimed`))),
+    n ? splitBar(parts) : "",
+    h("p", {class: "stop-line"}, n ? html`${count(n)} timed · <span class="pill">Median: ${lateness(mid * 60)}</span>` : "No departure here has been timed yet."));
+}, "This stop's figures")
+```
+:::
+
+```{ojs}
+//| echo: false
+//| output: false
+shown = routePick === "all" ? rows : rows.filter(r => r.route_id === routePick)
+shownRoute = routePick === "all" ? null : (routeNames[routePick] ?? `Route ${routePick}`)
+```
+
+::: {.slot-picker}
+```{ojs}
+//| echo: false
+viewof tripKey = {
+  // With record links on, a departure of a day the replay holds can be picked
+  // too: its record opens in Replay, though its trip table is kept for the last
+  // 7 days only. Which rows are listed is the stop file's own business (the
+  // day, the mark): a reader that could not be loaded withholds the link, never
+  // the row (handoff section 23, failure 3). The reader is loaded first, so the
+  // link line is drawn with the picker and nothing under it moves.
+  const records = linksOn ? reader : null;
+  const options = [...shown].reverse().filter(r => canFollow(r) || marked(r));
+  if (options.length === 0) {
+    // With record links on, a stop file that could not be read: said once, by the stop control (A1); the address keeps its departure.
+    if (stopFailed) return Object.assign(h("span", {class: "trip-failed"}), {value: null});
+    return Object.assign(h("p", {class: "empty"}, "No trip from the last 7 days to follow."), {value: null});
+  }
+  // One group of options per service day, newest first (DUE-55).
+  const days = [...new Set(options.map(r => r.service_date))];
+  const select = h("select", {id: "trip-pick"}, ...days.map(day => h("optgroup", {label: longDate(day)},
+    ...options.filter(r => r.service_date === day).map(r =>
+      h("option", {value: depKey(r)}, `${clock12(r.scheduled)} · ${r.route} (trip ${r.trip_id})`)))));
+  const box = h("div", {class: "picker route-picker"}, h("label", {for: "trip-pick", class: "picker-label"}, linksOn ? "Pick a departure" : "Follow a trip"), select);
+  if (!linksOn) {
+    box.value = select.value;
+    select.addEventListener("change", () => { box.value = select.value; box.dispatchEvent(new Event("input", {bubbles: true})); });
+    return box;
+  }
+  // The departure that the address names, when this stop and route have it.
+  // A departure that the address names but the list does not have (a day that
+  // has left the window, another route's): no other departure is put in its
+  // place. Nothing is picked, the line says why, and the address keeps it.
+  const asked = depFromAddress();
+  const unlisted = asked != null && !options.some(r => depKey(r) === asked);
+  if (unlisted) select.prepend(h("option", {value: "", disabled: "", selected: ""}, "No departure picked"));
+  else if (asked) select.value = asked;
+  // One line under the picker: the picked departure's link to its record, or
+  // nothing when it has none. It keeps its height either way.
+  const line = h("p", {class: "record-line"});
+  box.append(line);
+  const paint = () => {
+    const r = options.find(x => depKey(x) === select.value) ?? null;
+    if (!r) {
+      line.replaceChildren(...(unlisted && select.value === "" ? [h("span", {class: "note"}, "The departure in this address is not in this list.")] : []));
+      return;
+    }
+    // A stop picked since this picker was made: it is drawn retired, as
+    // retireDeparture() leaves it, until the picked stop's own picker comes.
+    if (!stopStill(stopId)) {
+      clearDeparture();
+      stopStatus("loading");
+      return;
+    }
+    const href = recordHref(r);
+    if (!href) {
+      // A row with a record, and a reader that could not be loaded: the link is withheld, and a reload (the address keeps the departure) tries again.
+      if (marked(r) && !records) {
+        const again = h("button", {type: "button", class: "btn btn-sm btn-outline-secondary try-again"}, "Try again");
+        again.addEventListener("click", () => location.reload());
+        line.replaceChildren(h("span", {class: "load-failed"}, "The link to this record could not be loaded. Check your connection, then ", again, "."));
+      } else line.replaceChildren();
+      return;
+    }
+    const untimed = r.minutes_late == null;
+    // The service day beside the action: one trip at one stop has the same
+    // time, route and trip on many days (section 23). Short ("Dec 10"), so the
+    // line fits a 320-pixel screen with any month; the accessible name starts
+    // with the same words, then gives the whole date.
+    const [, mo, dd] = r.service_date.split("-").map(Number);
+    const day = `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][mo - 1]} ${dd}`;
+    const a = h("a", {href, id: "record-link", class: "record-link",
+      "aria-label": `View record in Replay · ${day}: the ${clock12(r.scheduled)} departure on ${longDate(r.service_date)}, ${r.route}, trip ${r.trip_id}${untimed ? ", untimed" : ""}`},
+      `View record in Replay · ${day}`, h("span", {class: "record-arrow", "aria-hidden": "true"}, " →"));
+    // Followed in this tab (not a new tab or a copy): remember the departure
+    // and where the page stood, so that Back comes to the same place.
+    a.addEventListener("click", e => {
+      // A stop picked since the link was drawn: the link is not this stop's, and goes.
+      if (!stopStill(stopId)) { e.preventDefault(); a.remove(); return; }
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      history.replaceState({...(history.state ?? {}), oitdStopsReturn: {dep: select.value, y: Math.round(window.scrollY)}}, "");
+    });
+    line.replaceChildren(a);
+    // Back from Replay: the same departure, the page where it stood, and the keyboard on the link.
+    if (returning && !returning.done && returning.dep === select.value) {
+      returning.done = true;
+      // The place: once the page is tall enough to stand there again (cells
+      // above may still be drawing), for at most about two seconds; then the
+      // link is brought into view if it is not.
+      const place = (tries = 0) => {
+        if (!a.isConnected) { if (tries < 120) requestAnimationFrame(() => place(tries + 1)); return; }
+        if (document.activeElement !== a) a.focus({preventScroll: true});
+        const y = Number.isFinite(returning.y) ? returning.y : null;
+        if (y != null && document.documentElement.scrollHeight - window.innerHeight < y && tries < 120) { requestAnimationFrame(() => place(tries + 1)); return; }
+        if (y != null) window.scrollTo(0, y);
+        const box_ = a.getBoundingClientRect();
+        if (box_.top < 0 || box_.bottom > window.innerHeight) a.scrollIntoView({block: "center"});
+      };
+      requestAnimationFrame(() => place());
+    }
+  };
+  paint();
+  box.value = select.value;
+  select.addEventListener("change", () => { box.value = select.value; paint(); box.dispatchEvent(new Event("input", {bubbles: true})); });
+  // A page kept whole by the browser (back-forward cache): the keyboard back on the link.
+  const shown_ = e => {
+    if (!e.persisted || !history.state?.oitdStopsReturn) return;
+    const a = document.getElementById("record-link");
+    if (a && document.activeElement !== a) a.focus({preventScroll: true});
+  };
+  addEventListener("pageshow", shown_);
+  invalidation.then(() => removeEventListener("pageshow", shown_));
+  return box;
+}
+```
+:::
+
+```{ojs}
+//| echo: false
+// At a ferry terminal: how the buses there did over the headline's 28 days
+// (ontime/highlights.json, pipeline/periods.py).
+guard(() => {
+  const t = (high?.ferry_terminals ?? []).find(x => x.stop_id === stopId);
+  if (!t) return html``;
+  // Routes start, end and turn round here, so the rule is said by trip, not by route.
+  const how = "A trip that ends here is timed as it arrives, and an early arrival counts as on time. Every other trip is timed as it leaves.";
+  // The share on time is in the stop's summary just below, so the callout
+  // only says how the buses here are timed (the review of December 3).
+  return html`<div class="ferry-callout" role="note" aria-label="Ferry terminal">
+    <p><strong>Ferry terminal for the ${t.ferry_route} ferry.</strong> ${how}</p>
+    <p class="note">We measure buses against the bus timetable, not against ferry sailings.</p>
+  </div>`;
+}, "The ferry note")
+```
+
+:::::
+
+::::: {.stop-board}
+::: {.slot-board}
+```{ojs}
+//| echo: false
+//| output: false
+middle = xs => {
+  const v = [...xs].sort((a, b) => a - b), n = v.length;
+  return n === 0 ? null : n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
+}
+covered = {
+  const d = index?.days ?? [], say = (x, year) => new Date(`${x}T12:00:00Z`).toLocaleDateString("en-US", {month: "short", day: "numeric", ...(year ? {year: "numeric"} : {}), timeZone: "UTC"});
+  return d.length === 0 ? "" : d.length === 1 ? say(d[0], true) : `${say(d[0], d[0].slice(0, 4) !== d.at(-1).slice(0, 4))} – ${say(d.at(-1), true)}`;
+}
+// "+0.8 min", "−3.3 min", and no sign on a zero.
+signed = m => { const v = Math.abs(m).toFixed(1); return `${v === "0.0" ? "" : m > 0 ? "+" : "−"}${v} min`; }
+timed = rs => rs.filter(r => r.minutes_late != null)
+share = t => t.length >= MIN_OBSERVED ? t.filter(r => r.result === "on_time").length / t.length : null
+// Pick one departure in the picker, where its record link and trip follow.
+pickDeparture = r => {
+  const select = document.getElementById("trip-pick"), key = depKey(r);
+  if (!select || select.disabled || ![...select.options].some(o => o.value === key)) return false;
+  if (select.value !== key) {
+    select.value = key;
+    select.dispatchEvent(new Event("change", {bubbles: true}));
+  }
+  return true;
+}
+```
+
+```{ojs}
+//| echo: false
+// One morning, afternoon or evening at the stop (Figma 4:6): each departure,
+// its minutes from the timetable, its result and what timed it. A departure
+// that can be followed is a button that picks it; the picked one is marked,
+// and its one record link stays under the picker.
+board = guard(() => {
+  if (!info || stopFailed) return h("span", {class: "stop-failed"});
+  if (shown.length === 0) return emptyNote("unavailable", "The departures");
+  const part = r => { const hr = +(r.scheduled ?? "0").slice(0, 2); return hr < 12 ? "morning" : hr < 17 ? "afternoon" : "evening"; };
+  const groups = new Map();
+  for (const r of [...shown].sort((a, b) => `${a.service_date} ${a.scheduled}`.localeCompare(`${b.service_date} ${b.scheduled}`))) {
+    const k = `${r.service_date} ${part(r)}`;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(r);
+  }
+  const keys = [...groups.keys()], several = new Set(shown.map(r => r.route_id)).size > 1;
+  let at = keys.length - 1, picked = null;
+  const title = h("h3", {class: "board-title", "aria-live": "polite"}), day = h("p", {class: "board-day eyebrow"}), body = h("tbody", {});
+  const caption = h("caption", {class: "visually-hidden"});
+  const step = (by, words, sign) => {
+    const b = h("button", {type: "button", class: "board-step", "aria-label": words}, h("span", {"aria-hidden": "true"}, sign));
+    b.addEventListener("click", () => { const to = at + by; if (to < 0 || to >= keys.length) return; at = to; draw(); });
+    return b;
+  };
+  // At a trip's last stop the arrival is timed, and early is on time.
+  const early = h("p", {class: "note board-note"});
+  const back = step(-1, "Earlier departures", "←"), on = step(1, "Later departures", "→");
+  const draw = () => {
+    const [date, when] = keys[at].split(" ");
+    const weekday = new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", {weekday: "long", timeZone: "UTC"});
+    title.textContent = `${weekday} ${when}`;
+    day.textContent = [longDate(date), shownRoute].filter(Boolean).join(" / ");
+    caption.textContent = `Departures on ${longDate(date)}, ${when}`;
+    // Not disabled at an end: the keyboard keeps its place on the button.
+    back.setAttribute("aria-disabled", at === 0 ? "true" : "false");
+    on.setAttribute("aria-disabled", at === keys.length - 1 ? "true" : "false");
+    early.textContent = groups.get(keys[at]).some(r => r.result === "on_time" && r.minutes_late < -1)
+      ? "At a trip's last stop we time the arrival, and an early arrival counts as on time." : "";
+    body.replaceChildren(...groups.get(keys[at]).map(r => {
+      const time = clock12(r.scheduled), can = canFollow(r) || marked(r), known = r.minutes_late != null, chosen = picked != null && depKey(r) === picked;
+      let cell = time;
+      if (can) {
+        cell = h("button", {type: "button", class: "board-pick", "aria-pressed": chosen ? "true" : "false", "aria-label": `Pick the ${time} departure, ${r.route}`}, time);
+        cell.addEventListener("click", () => pickDeparture(r));
+      }
+      return h("tr", {class: `result-${r.result}${chosen ? " on" : ""}`, "data-dep": depKey(r)},
+        h("th", {scope: "row"}, cell), several ? h("td", {}, r.route.replace(/^Route /, "")) : null,
+        h("td", {class: "board-diff"}, known ? signed(r.minutes_late) : "–"),
+        h("td", {class: "board-result"}, RESULTS[r.result] ?? r.result),
+        h("td", {class: "board-source"}, sourceName(r.report_source)));
+    }));
+  };
+  const scroll = h("div", {class: "board-scroll"}, h("table", {class: "board-table"}, caption,
+    h("thead", {}, h("tr", {}, ...["Scheduled", several ? "Route" : null, "Difference", "Result", "Timed from"].filter(Boolean).map(t => h("th", {scope: "col"}, t)))), body));
+  const node = h("div", {class: "board"}, h("div", {class: "board-head"}, h("div", {}, title, day), h("div", {class: "board-steps"}, back, on)), scroll, early);
+  // mark(key): the departure picked elsewhere on the page; the board turns to it.
+  node.mark = key => {
+    picked = key;
+    const to = key == null ? -1 : keys.findIndex(k => groups.get(k).some(r => depKey(r) === key));
+    const held = node.contains(document.activeElement) ? document.activeElement.closest("tr")?.dataset.dep : null;
+    if (to >= 0) at = to;
+    draw();
+    const row = body.querySelector("tr.on");
+    if (held != null) [...body.rows].find(x => x.dataset.dep === held)?.querySelector("button")?.focus({preventScroll: true});
+    else if (row) scroll.scrollTop = Math.max(0, row.offsetTop - scroll.clientHeight / 2);
+  };
+  draw();
+  return node;
+}, "The departures")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{ if (board?.mark) board.mark(tripKey); }
+```
+:::
+
+::: {.slot-hours}
+```{ojs}
+//| echo: false
+// The share on time by the hour a bus was due, for the departures shown.
+guard(() => {
+  if (!info || stopFailed) return h("span", {class: "stop-failed"});
   const perHour = new Map();
-  for (const r of rows) if (r.scheduled) {
+  for (const r of shown) if (r.scheduled) {
     const hr = +r.scheduled.slice(0, 2);
     if (!perHour.has(hr)) perHour.set(hr, []);
     perHour.get(hr).push(r);
   }
-  const hours = [...perHour.entries()]
-    .map(([hr, rs]) => {
-      const t = rs.filter(r => r.minutes_late != null);
-      return {hour: +hr, timed: t.length, share: t.length >= MIN_OBSERVED ? t.filter(r => r.result === "on_time").length / t.length : null};
-    }).sort((a, b) => a.hour - b.hour);
-  const hourBars = hours.length < 2 ? "" : html`<h3 class="card-sub">On time by hour</h3>
+  const hours = [...perHour.entries()].map(([hour, rs]) => ({hour, timed: timed(rs).length, share: share(timed(rs))})).sort((a, b) => a.hour - b.hour);
+  const hourBars = hours.length < 2 ? "" : html`<div><h3 class="card-sub">On time by hour${shownRoute ? `, ${shownRoute}` : ""}</h3>
     <ol class="hour-strip" aria-label="Share on time by the hour the bus was due">${hours.map(x => {
       const b = band(x.share, x.timed);
       return html`<li class="band-${b.key}" title="${hourLabel(x.hour)}: ${x.share == null ? "too few timed" : `${pct(x.share)} on time`}">
@@ -286,21 +458,9 @@ guard(() => {
         <span class="hour-label">${hourLabel(x.hour)}</span>
         <span class="visually-hidden">${x.share == null ? "too few timed" : `${pct(x.share)} on time`}</span></li>`;
     })}</ol>
-    <p class="note">Hours with fewer than ${MIN_OBSERVED} timed departures have no bar.</p>`;
-  return html`<div class="stop-summary">
-    <h2 class="stop-name">${info.name} <span class="note">Stop ${info.stop_id}</span></h2>
-    <p class="note">Served by ${servedBy(byRoute.map(r => r.name))}.</p>
-    <p class="stop-line">${n ? html`<strong>${pct(parts.on_time_share_of_observed)} on time</strong> · ${count(n)} timed${mid != null ? " · " : ""}${mid != null ? html`<span class="pill">Median: ${lateness(mid * 60)}</span>` : ""}` : "No departure here has been timed yet."}</p>
-    ${n ? splitBar(parts) : ""}
-    <h3 class="card-sub">Routes serving this stop</h3>
-    <table class="data-table wide by-route"><caption class="visually-hidden">On time at this stop, route by route</caption>
-      <thead><tr><th scope="col">Route</th><th scope="col" class="num">On time</th><th scope="col" class="num">Timed</th><th scope="col" class="num">Median</th></tr></thead>
-      <tbody>${byRoute.map(r => html`<tr class="band-${band(r.share, r.timed).key}"><th scope="row"><a href="routes.html#${encodeURIComponent(routeSlugs[r.id] ?? r.id)}">${r.name}</a></th>
-        <td class="num">${r.share == null ? TOO_FEW : pct(r.share)}</td><td class="num">${count(r.timed)}</td>
-        <td class="num">${r.median == null ? "–" : lateness(r.median * 60)}</td></tr>`)}</tbody></table>
-    ${hourBars}
-  </div>`;
-}, "This stop")
+    <p class="note">Hours with fewer than ${MIN_OBSERVED} timed departures have no bar.</p></div>`;
+  return hourBars || h("span", {});
+}, "The hours")
 ```
 :::
 :::::
@@ -436,7 +596,7 @@ stopStatus = kind => {
   } else box.replaceChildren();
 }
 // The parts of the page that show the picked stop's departures.
-STOP_WAIT = ".slot-stop-summary, .slot-chart, .slot-trip, details.more"
+STOP_WAIT = ".slot-stop-summary, .slot-board, .slot-hours, .slot-stop-more, .slot-chart, .slot-trip, details.more"
 // The picked stop's file has come (or could not be read): its parts are shown again.
 releaseStop = () => {
   for (const region of document.querySelectorAll("[data-stop-wait]")) {
@@ -458,32 +618,98 @@ returning = {
 }
 ```
 
-::: {.slot-chart}
-```{ojs}
-//| echo: false
-// The routes that serve the stop, busiest first; chips to keep one of them
-// when there are two or more (DUE-55).
-viewof routePick = {
-  const n = new Map();
-  for (const r of rows) n.set(r.route_id, (n.get(r.route_id) ?? 0) + 1);
-  const ids = [...n.keys()].sort((a, b) => n.get(b) - n.get(a));
-  if (ids.length < 2) return Object.assign(h("span"), {value: "all"});
-  // With record links on, the route that the address names, when this stop has it.
-  const asked = linksOn ? new URL(location.href).searchParams.get("route") : null;
-  const group = chipGroup([["all", "All routes"], ...ids.map(id => [id, routeNames[id] ?? `Route ${id}`])], {label: "Show the departures of", ...(ids.some(id => String(id) === asked) ? {value: ids.find(id => String(id) === asked)} : {})});
-  const box = h("div", {class: "route-chips"}, h("span", {class: "chips-label", "aria-hidden": "true"}, "Show"), group);
-  Object.defineProperty(box, "value", {get: () => group.value});
-  return box;
-}
-```
-
 ```{ojs}
 //| echo: false
 //| output: false
-shown = routePick === "all" ? rows : rows.filter(r => r.route_id === routePick)
-shownRoute = routePick === "all" ? null : (routeNames[routePick] ?? `Route ${routePick}`)
+// With record links on, the address keeps what the reader picked, so a link,
+// a reload, Back and Forward come to the same place: the stop after "#", the
+// route (?route=) and the departure (?dep=day~trip~stop position). Each pick
+// replaces the step it is on; only a new stop is a new step. The step is
+// marked as written here, so that Back to it keeps its route and departure.
+{
+  if (!linksOn) return;
+  // A stop picked since these values were made: the address is the newer stop's to write.
+  if (!stopStill(stopId)) return;
+  // The stop's own file (or its failure) has come: its parts are shown again.
+  releaseStop();
+  // A stop file that could not be read gives no rows, so no route and no
+  // departure can be checked: the address keeps all it asked for until a
+  // reading of the file can (handoff section 24). The status by the stop
+  // control says so, with Try again (A1).
+  if (stopFailed) { stopStatus("failed"); return; }
+  const u = new URL(location.href), [d, t, s] = (tripKey ?? "").split("|");
+  if (s != null && t) u.searchParams.set("dep", `${d}~${t}~${s}`);
+  // A trip of a file from before the stop position names no departure.
+  else if (tripKey) u.searchParams.delete("dep");
+  // Nothing picked (the departure named is not listed, or the stop's file could not be read): the address keeps what it asked for.
+  if (routePick != null && routePick !== "all") u.searchParams.set("route", String(routePick)); else u.searchParams.delete("route");
+  // The stop is named too, also when the address named none or a damaged one:
+  // a departure is always written with its stop, so that Back, Forward and a
+  // reload come to the stop that was shown (handoff section 23, failure 2).
+  if (stopId && fromHash() !== stopId) u.hash = `#${encodeURIComponent(stopId)}`;
+  history.replaceState({...(history.state ?? {}), oitdStops: {hash: u.hash, stop: stopId}}, "", u.href.replace(/%7E/gi, "~"));
+}
 ```
 
+## The trip, stop by stop {#trip}
+
+::: {.slot-trip}
+```{ojs}
+//| echo: false
+guard(() => {
+  // Nothing picked: the slot gives back the height it holds for a trip table.
+  if (!tripKey) return html`<span class="trip-none"></span>`;
+  const [date, trip] = tripKey.split("|");
+  // A departure picked for its record (links on) from a day before the last 7: no trip table is published for it.
+  if (!tripDays.has(date)) return html`<p class="note trip-window">Stop-by-stop trip tables cover the last 7 days.</p>`;
+  return (async () => {
+    const day = await json(`data/views/trips/${date}.json`);
+    const stops = day?.trips?.[trip];
+    if (!stops) return emptyNote("unavailable", "This trip");
+    // Every stop of the trip is named (stop_names, from the crosswalk), then
+    // the stop list's timepoint names for trip files built before that.
+    const names = {...Object.fromEntries(stopList.map(s => [s.stop_id, s.name])), ...(day.stop_names ?? {})};
+    const c = day.columns;
+    const list = stops.map(r => Object.fromEntries(c.map((k, i) => [k, r[i]])));
+    return ch.table(list, {
+      caption: `Trip ${trip} on ${longDate(date)}, stop by stop`,
+      columns: [
+        // A name, not a number: left-aligned, though the sequence it sorts by is a number.
+        {key: "stop_sequence", label: "Stop", align: "left", format: (v, r) => `${v}. ${names[r.stop_id] ?? `stop ${r.stop_id}`}${r.is_timepoint ? " (timepoint)" : ""}`},
+        {key: "scheduled_departure", label: "Scheduled", format: (v, r) => clock12(v ?? r.scheduled_arrival)},
+        {key: "departure", label: "Left", format: (v, r) => clock12(v ?? r.arrival)},
+        {key: "report_source", label: "Timed from", format: sourceName},
+      ],
+    });
+  })().then(table => table?.nodeType ? html`${table}${sourceKey.cloneNode(true)}` : table);
+}, "The trip view")
+```
+:::
+
+## At this stop {#at-stop}
+
+::: {.slot-stop-more}
+```{ojs}
+//| echo: false
+// The routes at this stop, each with its own share on time.
+guard(() => {
+  if (!info || stopFailed || rows.length === 0) return h("span", {class: "stop-failed"});
+  const byRoute = [...new Set(rows.map(r => r.route_id))].map(id => {
+    const t = timed(rows.filter(r => r.route_id === id));
+    return {id, name: routeNames[id] ?? id, timed: t.length, share: share(t), median: middle(t.map(r => r.minutes_late))};
+  }).sort((a, b) => b.timed - a.timed);
+  return html`<div class="stop-more"><div><h3 class="card-sub">Routes serving this stop</h3>
+    <table class="data-table wide by-route"><caption class="visually-hidden">On time at this stop, route by route</caption>
+      <thead><tr><th scope="col">Route</th><th scope="col" class="num">On time</th><th scope="col" class="num">Timed</th><th scope="col" class="num">Median</th></tr></thead>
+      <tbody>${byRoute.map(r => html`<tr class="band-${band(r.share, r.timed).key}"><th scope="row"><a href="routes.html#${encodeURIComponent(routeSlugs[r.id] ?? r.id)}">${r.name}</a></th>
+        <td class="num">${r.share == null ? TOO_FEW : pct(r.share)}</td><td class="num">${count(r.timed)}</td>
+        <td class="num">${r.median == null ? "–" : lateness(r.median * 60)}</td></tr>`)}</tbody></table></div>
+    </div>`;
+}, "This stop's routes")
+```
+:::
+
+::: {.slot-chart}
 ```{ojs}
 //| echo: false
 guard(() => {
@@ -535,187 +761,100 @@ guard(() => {
 ```
 :::
 
-::: {.slot-picker}
+## Every timetable stop {#all-stops}
+
+Pick a stop to see each departure, how far it was from the timetable, and
+which reports timed it. Times are Pacific, and a dash marks an untimed
+departure. To watch every bus over a whole day, open [Replay a day](replay.qmd).
+
+::::: {.directory-card}
+::: {.slot-directory}
 ```{ojs}
 //| echo: false
-viewof tripKey = {
-  // With record links on, a departure of a day the replay holds can be picked
-  // too: its record opens in Replay, though its trip table is kept for the last
-  // 7 days only. Which rows are listed is the stop file's own business (the
-  // day, the mark): a reader that could not be loaded withholds the link, never
-  // the row (handoff section 23, failure 3). The reader is loaded first, so the
-  // link line is drawn with the picker and nothing under it moves.
-  const records = linksOn ? reader : null;
-  const options = [...shown].reverse().filter(r => canFollow(r) || marked(r));
-  if (options.length === 0) {
-    // With record links on, a stop file that could not be read: said once, by the stop control (A1); the address keeps its departure.
-    if (stopFailed) return Object.assign(h("span", {class: "trip-failed"}), {value: null});
-    return Object.assign(h("p", {class: "empty"}, "No trip from the last 7 days to follow."), {value: null});
-  }
-  // One group of options per service day, newest first (DUE-55).
-  const days = [...new Set(options.map(r => r.service_date))];
-  const select = h("select", {id: "trip-pick"}, ...days.map(day => h("optgroup", {label: longDate(day)},
-    ...options.filter(r => r.service_date === day).map(r =>
-      h("option", {value: depKey(r)}, `${clock12(r.scheduled)} · ${r.route} (trip ${r.trip_id})`)))));
-  const box = h("div", {class: "picker route-picker"}, h("label", {for: "trip-pick", class: "picker-label"}, linksOn ? "Pick a departure" : "Follow a trip"), select);
-  if (!linksOn) {
-    box.value = select.value;
-    select.addEventListener("change", () => { box.value = select.value; box.dispatchEvent(new Event("input", {bubbles: true})); });
-    return box;
-  }
-  // The departure that the address names, when this stop and route have it.
-  // A departure that the address names but the list does not have (a day that
-  // has left the window, another route's): no other departure is put in its
-  // place. Nothing is picked, the line says why, and the address keeps it.
-  const asked = depFromAddress();
-  const unlisted = asked != null && !options.some(r => depKey(r) === asked);
-  if (unlisted) select.prepend(h("option", {value: "", disabled: "", selected: ""}, "No departure picked"));
-  else if (asked) select.value = asked;
-  // One line under the picker: the picked departure's link to its record, or
-  // nothing when it has none. It keeps its height either way.
-  const line = h("p", {class: "record-line"});
-  box.append(line);
-  const paint = () => {
-    const r = options.find(x => depKey(x) === select.value) ?? null;
-    if (!r) {
-      line.replaceChildren(...(unlisted && select.value === "" ? [h("span", {class: "note"}, "The departure in this address is not in this list.")] : []));
-      return;
-    }
-    // A stop picked since this picker was made: it is drawn retired, as
-    // retireDeparture() leaves it, until the picked stop's own picker comes.
-    if (!stopStill(stopId)) {
-      clearDeparture();
-      stopStatus("loading");
-      return;
-    }
-    const href = recordHref(r);
-    if (!href) {
-      // A row with a record, and a reader that could not be loaded: the link is withheld, and a reload (the address keeps the departure) tries again.
-      if (marked(r) && !records) {
-        const again = h("button", {type: "button", class: "btn btn-sm btn-outline-secondary try-again"}, "Try again");
-        again.addEventListener("click", () => location.reload());
-        line.replaceChildren(h("span", {class: "load-failed"}, "The link to this record could not be loaded. Check your connection, then ", again, "."));
-      } else line.replaceChildren();
-      return;
-    }
-    const untimed = r.minutes_late == null;
-    // The service day beside the action: one trip at one stop has the same
-    // time, route and trip on many days (section 23). Short ("Dec 10"), so the
-    // line fits a 320-pixel screen with any month; the accessible name starts
-    // with the same words, then gives the whole date.
-    const [, mo, dd] = r.service_date.split("-").map(Number);
-    const day = `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][mo - 1]} ${dd}`;
-    const a = h("a", {href, id: "record-link", class: "record-link",
-      "aria-label": `View record in Replay · ${day}: the ${clock12(r.scheduled)} departure on ${longDate(r.service_date)}, ${r.route}, trip ${r.trip_id}${untimed ? ", untimed" : ""}`},
-      `View record in Replay · ${day}`, h("span", {class: "record-arrow", "aria-hidden": "true"}, " →"));
-    // Followed in this tab (not a new tab or a copy): remember the departure
-    // and where the page stood, so that Back comes to the same place.
+// The stop directory: search by name or number, keep one island or the
+// ferry terminals, and sort. Picking a stop changes the address, which the
+// picker beside it follows.
+guard(() => {
+  if (stopList.length === 0) return emptyNote("unavailable", "The list of stops");
+  const terminals = new Set((high?.ferry_terminals ?? []).map(t => t.stop_id));
+  const share = s => (s.observed ?? 0) >= MIN_OBSERVED ? s.on_time / s.observed : null;
+  const count1 = h("span", {class: "score-count", role: "status"});
+  const search = h("input", {type: "search", id: "stop-search", placeholder: "A stop name or number", autocomplete: "off"});
+  const sort = h("select", {id: "stop-sort"},
+    h("option", {value: "timed"}, "Most timed"), h("option", {value: "worst"}, "Lowest on time"),
+    h("option", {value: "name"}, "Name"));
+  // Short names, so the four chips and the sort fit one line in the narrow
+  // directory column (Neon's review, December 2).
+  const filters = [["all", "All"], ["Whidbey", "Whidbey"], ["Camano", "Camano"], ["ferry", "Ferries"]];
+  let filter = "all";
+  const list = h("ul", {class: "stop-dir"});
+  const rows = stopList.map(s => {
+    const sh = share(s), b = band(sh, s.observed);
+    const a = h("a", {href: `#${encodeURIComponent(s.stop_id)}`, class: "dir-link"}, s.name);
+    // The stop's figures are at the top of the page: a pick goes there.
     a.addEventListener("click", e => {
-      // A stop picked since the link was drawn: the link is not this stop's, and goes.
-      if (!stopStill(stopId)) { e.preventDefault(); a.remove(); return; }
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      history.replaceState({...(history.state ?? {}), oitdStopsReturn: {dep: select.value, y: Math.round(window.scrollY)}}, "");
+      document.querySelector(".stop-screen")?.scrollIntoView({block: "start"});
+      document.getElementById("stop-pick")?.focus({preventScroll: true});
     });
-    line.replaceChildren(a);
-    // Back from Replay: the same departure, the page where it stood, and the keyboard on the link.
-    if (returning && !returning.done && returning.dep === select.value) {
-      returning.done = true;
-      // The place: once the page is tall enough to stand there again (cells
-      // above may still be drawing), for at most about two seconds; then the
-      // link is brought into view if it is not.
-      const place = (tries = 0) => {
-        if (!a.isConnected) { if (tries < 120) requestAnimationFrame(() => place(tries + 1)); return; }
-        if (document.activeElement !== a) a.focus({preventScroll: true});
-        const y = Number.isFinite(returning.y) ? returning.y : null;
-        if (y != null && document.documentElement.scrollHeight - window.innerHeight < y && tries < 120) { requestAnimationFrame(() => place(tries + 1)); return; }
-        if (y != null) window.scrollTo(0, y);
-        const box_ = a.getBoundingClientRect();
-        if (box_.top < 0 || box_.bottom > window.innerHeight) a.scrollIntoView({block: "center"});
-      };
-      requestAnimationFrame(() => place());
-    }
+    const li = h("li", {class: `dir-row band-${b.key}`, "data-stop": s.stop_id},
+      h("span", {class: "dir-main"}, a, h("span", {class: "note"}, `Stop ${s.stop_id} · ${s.routes.length === 1 ? "1 route" : `${s.routes.length} routes`}`)),
+      h("span", {class: "dir-fig"}, h("span", {class: "dir-share"}, bandIcon(b), sh == null ? "too few timed" : `${pct(sh)} on time`),
+        h("span", {class: "note"}, `${count(s.observed ?? 0)} timed`)));
+    li.stop = s;
+    return li;
+  });
+  const keep = s => (filter === "all" || (filter === "ferry" ? terminals.has(s.stop_id) : islandAt(s.lon, s.lat) === filter))
+    && search.value.toLowerCase().split(/\s+/).filter(Boolean).every(w => `${s.name} ${s.stop_id}`.toLowerCase().includes(w));
+  const order = {
+    timed: (a, b) => (b.stop.observed ?? 0) - (a.stop.observed ?? 0),
+    worst: (a, b) => (share(a.stop) ?? 2) - (share(b.stop) ?? 2),
+    name: (a, b) => a.stop.name.localeCompare(b.stop.name),
   };
-  paint();
-  box.value = select.value;
-  select.addEventListener("change", () => { box.value = select.value; paint(); box.dispatchEvent(new Event("input", {bubbles: true})); });
-  // A page kept whole by the browser (back-forward cache): the keyboard back on the link.
-  const shown_ = e => {
-    if (!e.persisted || !history.state?.oitdStopsReturn) return;
-    const a = document.getElementById("record-link");
-    if (a && document.activeElement !== a) a.focus({preventScroll: true});
+  const draw = () => {
+    const shown = rows.filter(li => keep(li.stop)).sort(order[sort.value]);
+    list.replaceChildren(...shown);
+    count1.textContent = `${shown.length} ${shown.length === 1 ? "stop" : "stops"} showing`;
   };
-  addEventListener("pageshow", shown_);
-  invalidation.then(() => removeEventListener("pageshow", shown_));
-  return box;
-}
+  const chips = filters.map(([f, text]) => {
+    const b = h("button", {type: "button", class: "chip", "aria-pressed": f === "all" ? "true" : "false"}, text);
+    b.addEventListener("click", () => {
+      filter = f;
+      for (const o of chips) o.setAttribute("aria-pressed", o === b ? "true" : "false");
+      draw();
+    });
+    return b;
+  });
+  search.addEventListener("input", draw);
+  sort.addEventListener("change", draw);
+  draw();
+  return html`<div class="scorecard-head"><h2 class="card-title">Stop directory</h2>${count1}</div>
+    <div class="dir-tools">
+      <label class="visually-hidden" for="stop-search">Search the stops</label>${search}
+      <span class="sort-row"><label class="sort-label" for="stop-sort">Sort</label>${sort}</span>
+    </div>
+    <div class="chips" role="group" aria-label="Show stops">${chips}</div>
+    ${list}`;
+}, "The stop directory")
 ```
 :::
+:::::
 
 ```{ojs}
 //| echo: false
 //| output: false
-// With record links on, the address keeps what the reader picked, so a link,
-// a reload, Back and Forward come to the same place: the stop after "#", the
-// route (?route=) and the departure (?dep=day~trip~stop position). Each pick
-// replaces the step it is on; only a new stop is a new step. The step is
-// marked as written here, so that Back to it keeps its route and departure.
+// Mark the picked stop in the directory, without drawing the directory again
+// (that would clear the search).
 {
-  if (!linksOn) return;
-  // A stop picked since these values were made: the address is the newer stop's to write.
-  if (!stopStill(stopId)) return;
-  // The stop's own file (or its failure) has come: its parts are shown again.
-  releaseStop();
-  // A stop file that could not be read gives no rows, so no route and no
-  // departure can be checked: the address keeps all it asked for until a
-  // reading of the file can (handoff section 24). The status by the stop
-  // control says so, with Try again (A1).
-  if (stopFailed) { stopStatus("failed"); return; }
-  const u = new URL(location.href), [d, t, s] = (tripKey ?? "").split("|");
-  if (s != null && t) u.searchParams.set("dep", `${d}~${t}~${s}`);
-  // A trip of a file from before the stop position names no departure.
-  else if (tripKey) u.searchParams.delete("dep");
-  // Nothing picked (the departure named is not listed, or the stop's file could not be read): the address keeps what it asked for.
-  if (routePick != null && routePick !== "all") u.searchParams.set("route", String(routePick)); else u.searchParams.delete("route");
-  // The stop is named too, also when the address named none or a damaged one:
-  // a departure is always written with its stop, so that Back, Forward and a
-  // reload come to the stop that was shown (handoff section 23, failure 2).
-  if (stopId && fromHash() !== stopId) u.hash = `#${encodeURIComponent(stopId)}`;
-  history.replaceState({...(history.state ?? {}), oitdStops: {hash: u.hash, stop: stopId}}, "", u.href.replace(/%7E/gi, "~"));
+  for (const li of document.querySelectorAll(".dir-row")) {
+    const on = li.dataset.stop === stopId;
+    li.classList.toggle("on", on);
+    const a = li.querySelector("a");
+    if (on) a?.setAttribute("aria-current", "true");
+    else a?.removeAttribute("aria-current");
+  }
 }
 ```
-
-::: {.slot-trip}
-```{ojs}
-//| echo: false
-guard(() => {
-  // Nothing picked: the slot gives back the height it holds for a trip table.
-  if (!tripKey) return html`<span class="trip-none"></span>`;
-  const [date, trip] = tripKey.split("|");
-  // A departure picked for its record (links on) from a day before the last 7: no trip table is published for it.
-  if (!tripDays.has(date)) return html`<p class="note trip-window">Stop-by-stop trip tables cover the last 7 days.</p>`;
-  return (async () => {
-    const day = await json(`data/views/trips/${date}.json`);
-    const stops = day?.trips?.[trip];
-    if (!stops) return emptyNote("unavailable", "This trip");
-    // Every stop of the trip is named (stop_names, from the crosswalk), then
-    // the stop list's timepoint names for trip files built before that.
-    const names = {...Object.fromEntries(stopList.map(s => [s.stop_id, s.name])), ...(day.stop_names ?? {})};
-    const c = day.columns;
-    const list = stops.map(r => Object.fromEntries(c.map((k, i) => [k, r[i]])));
-    return ch.table(list, {
-      caption: `Trip ${trip} on ${longDate(date)}, stop by stop`,
-      columns: [
-        // A name, not a number: left-aligned, though the sequence it sorts by is a number.
-        {key: "stop_sequence", label: "Stop", align: "left", format: (v, r) => `${v}. ${names[r.stop_id] ?? `stop ${r.stop_id}`}${r.is_timepoint ? " (timepoint)" : ""}`},
-        {key: "scheduled_departure", label: "Scheduled", format: (v, r) => clock12(v ?? r.scheduled_arrival)},
-        {key: "departure", label: "Left", format: (v, r) => clock12(v ?? r.arrival)},
-        {key: "report_source", label: "Timed from", format: sourceName},
-      ],
-    });
-  })().then(table => table?.nodeType ? html`${table}${sourceKey.cloneNode(true)}` : table);
-}, "The trip view")
-```
-:::
 
 <details class="more"><summary>Every departure from this stop</summary>
 

@@ -776,10 +776,11 @@ test.describe("a departure's record from the Stops page (F3)", () => {
   }));
   const NO_CLAIM = "No departure here has been timed";
   // What a reader sees of the stop's parts (innerText: Quarto keeps a hidden copy of each cell's code in the page).
-  const seen = page => page.evaluate(() => [...document.querySelectorAll(".slot-chart, .slot-stop-summary, details.more")].map(e => e.innerText).join("\n"));
+  const seen = page => page.evaluate(() => [...document.querySelectorAll(".slot-chart, .slot-stop-summary, .slot-board, .slot-hours, .slot-stop-more, details.more")].map(e => e.innerText).join("\n"));
   const loadingLines = page => page.locator(".record-wait:visible");
   const waiting = page => page.evaluate(sel => [...document.querySelectorAll(sel)].map(e => ({hidden: getComputedStyle(e).visibility === "hidden", inert: e.inert, busy: e.getAttribute("aria-busy")})),
-    ".slot-stop-summary, .slot-chart, .slot-trip, details.more");
+    ".slot-stop-summary, .slot-board, .slot-hours, .slot-stop-more, .slot-chart, .slot-trip, details.more");
+  const PARTS = 7;
 
   test("a stop file that cannot be read keeps the route and the departure asked for and makes no timing claim; Try again gives what a clean opening gives", async ({page, problems}, info) => {
     test.skip(phone(info) && info.project.name.endsWith("dark"), "one phone theme is enough");
@@ -826,15 +827,15 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     await switchOn(page);
     await stops(page, "stops.html?route=R1&dep=2026-11-24~T3~3#S2");
     const shown = await waiting(page);
-    expect(shown.length).toBe(4);
+    expect(shown.length).toBe(PARTS);
     expect(shown.every(w => !w.hidden && !w.inert)).toBe(true);
     const chartBox = await page.locator(".slot-chart").boundingBox();
     // S3's file is held; S3 is picked from the directory (a new step).
     const s3 = await hold(page, "S3");
     await page.locator('.dir-link[href="#S3"]').click();
-    await expect.poll(() => waiting(page)).toEqual(Array(4).fill({hidden: true, inert: true, busy: "true"}));
+    await expect.poll(() => waiting(page)).toEqual(Array(PARTS).fill({hidden: true, inert: true, busy: "true"}));
     // Nothing of Midway Mall can be read or reached: not a figure, not a route chip, not a link.
-    for (const sel of [".slot-stop-summary", ".slot-chart"]) expect(await page.locator(sel).innerText()).not.toContain("Midway Mall");
+    for (const sel of [".slot-stop-summary", ".slot-chart", ".slot-board", ".slot-hours"]) expect(await page.locator(sel).innerText()).not.toContain("Midway Mall");
     expect(await page.locator(".route-chips button").evaluateAll(bs => bs.every(b => b.closest("[inert]") != null))).toBe(true);
     await expect(page.locator('a[href*="stop=S2"]')).toHaveCount(0);
     // One loading line; the layout keeps its place; the stop controls still work.
@@ -865,7 +866,7 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     await page.unroute(gone);
     const s2 = await hold(page, "S2");
     await page.locator('.dir-link[href="#S2"]').click();
-    await expect(page.locator("[data-stop-wait]")).toHaveCount(4);
+    await expect(page.locator("[data-stop-wait]")).toHaveCount(PARTS);
     await page.goBack();
     await expect(page.locator("#stop-pick")).toHaveValue("S0");
     await settle(page);
