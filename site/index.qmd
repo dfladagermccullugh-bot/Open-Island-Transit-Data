@@ -204,7 +204,7 @@ guard(() => {
 // Markdown library from another server (tests/test_site_md.py).
 md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
 import {json, pct, count, lateness, longDate, comparisonWait, changeLine, routeMap, routeSlug, routeOrder, routeTitle, routeSub, band, bandIcon, bandLegend, emptyNote, guard, stats, h, sparkline, splitBar, fmtShare, longName, reasonBars, ferryRoutes, ferryTag, ferryWhere, sinceLine, timeOfDay} from "./lib.js"
-import {drawRouteMap, routeScorecard, routeSummary} from "./map.js"
+import {drawRouteMap, routeScorecard} from "./map.js"
 import {jumpBox, jumpItems} from "./jump.js"
 high = json("data/ontime/highlights.json")
 stopIndex = json("data/views/stops/index.json")
@@ -360,95 +360,19 @@ the top of every page shows whether the collector is running.
 ```{ojs}
 //| echo: false
 //| output: false
-// The Overview's map (P4, Figma 4:3 and 4:18): the design's relief picture,
-// every route's shape projected as the Service Atlas projects it, Route 1 in
-// the accent with its five named timepoints, and the frame's place plates at
-// the frame's positions (in its 840 by 760 units). Every route is a link to
-// its page, named with its on-time figure: the first drill-down.
-import {makeProjection} from "./atlas/project.js"
+// The Overview's map (P4, Figma 4:3 and 4:18; atlas/network.js): the whole network
+// with Route 1 in the accent and its five named timepoints marked.
+import {networkMap} from "./atlas/network.js"
 relief = json("vendor/atlas-relief-1/relief.json")
-OV_PLACES = [
-  // [name, x, y, width, phone]: plates of frame 4:3, in map units.
-  ["Mount Vernon", 587, 108, 123, false], ["Oak Harbor", 333, 254, 103, true], ["Stanwood", 591, 328, 92, false],
-  ["Coupeville", 158, 360, 106, true], ["Freeland", 357, 641, 84, false], ["Clinton", 574, 646, 77, true], ["Everett", 694, 644, 74, false],
-]
 OV_STOPS = ["Harbor Station at SE Bayshore Dr", "Coupeville P&R", "Freeland at Main St", "Bayview P&R", "Clinton Ferry Terminal"]
 // On a phone the frame's one action comes after the map (Figma 4:18); the
 // copy in the figure column is not shown there, so a reader meets one link.
 // It does not depend on the map: without one it is still there.
 overviewAction = () => html`<p class="ov-phone-cta"><a class="ov-btn ov-green" href="replay.html?story=2026-12-14-1155179">Replay the 8:35 from Clinton<span class="ov-arrow" aria-hidden="true">→</span></a></p>`
-overviewFigure = (data, r, {recent, hrefFor, invalidation}) => {
-  if (!data?.routes?.length || !r?.front?.pictures?.length) return html`<div class="ov-failed">${emptyNote("unavailable", "The route network")}${overviewAction()}</div>`;
-  const {project} = makeProjection(r.projection);
-  const d = paths => paths.map(pts => pts.map(([lon, lat], i) => { const [x, y] = project(lon, lat); return `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`; }).join("")).join("");
-  const one = data.routes.find(rt => rt.short_name === "1");
-  const others = data.routes.filter(rt => rt !== one).sort(routeOrder);
-  // Route 1 is drawn last, over the roads that it shares.
-  const linked = one ? [...others, one] : others;
-  const seen = new Set(), dots = [];
-  for (const name of OV_STOPS) {
-    const s = data.timepoint_stops.find(t => t.name === name && one && t.routes.includes(one.route_id));
-    if (s && !seen.has(name)) { seen.add(name); dots.push(project(s.lon, s.lat)); }
-  }
-  const pic = r.front.pictures[0];
-  const svg = `<svg class="ov-svg" role="group" aria-label="Routes on the map. The arrow keys move between them." preserveAspectRatio="xMidYMid slice">
-    <image href="vendor/atlas-relief-1/${pic.file}" x="0" y="0" width="840" height="760" preserveAspectRatio="none"/>
-    <path class="ov-casing" d="${d(others.flatMap(rt => rt.paths))}"/>
-    ${linked.map(rt => { const path = d(rt.paths); return `<a class="ov-link${rt === one ? " ov-link-one" : ""}"><path class="ov-lift" d="${path}"/><path class="${rt === one ? "ov-one" : "ov-route"}" d="${path}"/><path class="ov-hit" d="${path}"/></a>`; }).join("")}
-    <g class="ov-names" aria-hidden="true">
-    ${dots.map(([x, y]) => `<circle class="ov-stop" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/>`).join("")}
-    <text class="ov-island" x="105" y="268">Whidbey</text>
-    <g class="ov-plate ov-camano"><rect x="398" y="288" width="116" height="40" rx="2"/><text x="456" y="317">Camano</text></g>
-    ${OV_PLACES.map(([n, x, y, w, phone]) => `<g class="ov-plate${phone ? " ov-keep" : ""}${n === "Coupeville" ? " ov-west" : ""}"><rect x="${x}" y="${y}" width="${w}" height="29" rx="2"/><text x="${x + w / 2}" y="${y + 19.5}">${n}</text></g>`).join("")}
-    ${one ? `<g class="ov-badge"><rect x="333" y="469" width="31" height="29" rx="2"/><text x="348.5" y="488.5">1</text></g>` : ""}
-    </g>
-  </svg>`;
-  const fig = html`<figure class="ov-map" aria-label="The island network: Route 1 runs from Oak Harbor through Coupeville, Freeland and Bayview to the Clinton ferry; the other routes are drawn in gray. Each route links to its page.">
-    <div class="ov-frame">${Object.assign(document.createElement("div"), {className: "ov-art", innerHTML: svg})}
-      <p class="ov-tag"><span>01</span><span aria-hidden="true">/</span><span>Route network</span></p>
-      <p class="ov-north" aria-hidden="true">N ↑</p>
-      <ul class="ov-key-list"><li class="one"><span aria-hidden="true"></span>Route 1</li><li><span aria-hidden="true"></span>Other routes</li></ul>
-      <p class="ov-readout" aria-hidden="true"></p>
-    </div>
-    <figcaption class="ov-credit">Mapzen <span aria-hidden="true">/</span> U.S. Census <span aria-hidden="true">/</span> Island Transit</figcaption>
-  </figure>`;
-  // A phone shows the frame's crop of the map (Figma 4:18); the crop follows
-  // the window when it is turned or resized.
-  const phone = matchMedia("(max-width: 575.98px)"), view = fig.querySelector(".ov-svg");
-  const crop = () => view.setAttribute("viewBox", phone.matches ? "12 70 816 653" : "0 0 840 760");
-  crop();
-  phone.addEventListener("change", crop);
-  invalidation?.then(() => phone.removeEventListener("change", crop));
-  // Names and addresses are set as attributes and text, never as markup: they
-  // come from the feed. The readout repeats a link's name for the eye, with the
-  // days that the route figures cover (not always the headline's).
-  const readout = fig.querySelector(".ov-readout"), days = recent?.days;
-  const say = (text, small) => readout.replaceChildren(h("span", {}, text), small ? h("small", {}, small) : "");
-  const rest = () => say("Choose a route on the map");
-  rest();
-  // One stop for the Tab key, at Route 1; the arrow keys, Home and End move
-  // between the routes in the timetables' order.
-  const links = [...fig.querySelectorAll(".ov-link")];
-  const order = linked.map((rt, i) => i).sort((x, y) => routeOrder(linked[x], linked[y])).map(i => links[i]);
-  const step = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1};
-  links.forEach((a, i) => {
-    const rt = linked[i], name = `${routeTitle(rt)}: ${routeSummary(recent?.routes?.[rt.route_id])}`;
-    a.setAttribute("href", hrefFor(rt.route_id));
-    a.setAttribute("aria-label", name);
-    a.setAttribute("tabindex", a === order[0] ? "0" : "-1");
-    for (const on of ["mouseenter", "focus"]) a.addEventListener(on, () => say(name, days ? `Last ${days} service ${days === 1 ? "day" : "days"}` : ""));
-    for (const off of ["mouseleave", "blur"]) a.addEventListener(off, rest);
-    a.addEventListener("keydown", e => {
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
-      const at = order.indexOf(a), n = order.length;
-      const to = e.key in step ? (at + step[e.key] + n) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : null;
-      if (to == null) return;
-      e.preventDefault();
-      a.setAttribute("tabindex", "-1");
-      order[to].setAttribute("tabindex", "0");
-      order[to].focus();
-    });
-  });
-  return html`<div>${fig}${overviewAction()}</div>`;
+overviewFigure = (data, relief, options) => {
+  const map = networkMap({data, relief, ...options, stops: OV_STOPS,
+    label: "The island network: Route 1 runs from Oak Harbor through Coupeville, Freeland and Bayview to the Clinton ferry; the other routes are drawn in gray. Each route links to its page."});
+  return map == null ? html`<div class="ov-failed">${emptyNote("unavailable", "The route network")}${overviewAction()}</div>`
+    : html`<div>${map.node}${overviewAction()}</div>`;
 }
 ```

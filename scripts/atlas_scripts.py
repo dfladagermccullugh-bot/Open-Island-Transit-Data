@@ -53,6 +53,7 @@ FILES = (
     "atlas/scene.js",
     "atlas/labels.js",
     "atlas/project.js",
+    "atlas/network.js",
     "atlas/timeline.js",
     "atlas/summary.js",
     # The stop-record reader (Service Atlas P2, F1), the Pacific clock of the

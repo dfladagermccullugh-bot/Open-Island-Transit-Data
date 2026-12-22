@@ -90,6 +90,7 @@ FILES = (
     "atlas/labels.js",
     "atlas/timeline.js",
     "atlas/project.js",
+    "atlas/network.js",
     "pacific.js",
     "atlas/record-reader.js",
     "atlas/record-io.js",
