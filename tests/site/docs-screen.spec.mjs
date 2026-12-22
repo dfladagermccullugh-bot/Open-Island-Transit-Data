@@ -74,6 +74,21 @@ test.describe("the first screen of the data and docs pages", () => {
     }
   });
 
+  test("the example loads nothing until it is run, then answers as a count of the file does", async ({page}, info) => {
+    test.skip(info.project.name !== "desktop-light", "one engine start is enough");
+    const asked = [];
+    page.on("request", r => asked.push(new URL(r.url()).pathname));
+    await open(page, "explore");
+    await expect(page.locator(".ex-code")).toContainText("GROUP BY route");
+    expect(asked.filter(p => /duckdb|departures-/.test(p))).toEqual([]);
+    await page.getByRole("button", {name: "Run this example"}).click();
+    const at = MONTHS.columns.indexOf("route"), counts = {};
+    for (const f of MONTHS.files) for (const line of fs.readFileSync(path.join(DATA, "explore", f.name), "utf8").trim().split("\n").slice(1)) counts[line.split(",")[at]] = (counts[line.split(",")[at]] ?? 0) + 1;
+    const [route, n] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+    await expect(page.locator(".ex-result")).toHaveText(`${count(n)} scheduled departures`, {timeout: 30_000});
+    await expect(page.locator(".ex-label")).toContainText(route);
+  });
+
   test("every link inside these pages opens a heading that exists", async ({page}) => {
     for (const name of DOCS) {
       await open(page, name);

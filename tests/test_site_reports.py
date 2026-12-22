@@ -36,10 +36,11 @@ def test_a_page_for_each_month_with_the_report_heading_as_its_title(tmp_path):
     assert site_reports.write(root) == ["2026-11"]
     page = (root / "report-2026-11.qmd").read_text(encoding="utf-8")
     head, body = page.split("\n---\n", 1)
-    assert 'title: "Island Transit real-time feeds: November 2026"' in head
+    assert 'pagetitle: "Island Transit real-time feeds: November 2026"' in head
     assert "description:" in head
-    # The heading becomes the title, so it is not repeated in the body.
-    assert "# Island Transit" not in body
+    # The report's heading is the page's one title, after the list of links.
+    assert body.count("# Island Transit") == 1
+    assert body.index("_docs-nav.qmd") < body.index("# Island Transit")
     assert "| vehiclePositions | 99.83% |" in body
     assert "](data.qmd#monthly-reports)" in body
 
@@ -83,7 +84,10 @@ def test_markup_in_a_report_shows_as_text_on_the_page(tmp_path):
     (root / "data" / "reports" / "2026-11.md").write_text(REPORT + bad)
     site_reports.write(root)
     body = (root / "report-2026-11.qmd").read_text(encoding="utf-8").split("\n---\n", 1)[1]
-    assert "<img" not in body and "{{<" not in body and "@cite" not in body
+    # The page's one shortcode is its own list of links.
+    own = "{{< include _docs-nav.qmd >}}"
+    assert body.count(own) == 1 and "{{<" not in body.replace(own, "")
+    assert "<img" not in body and "@cite" not in body
     assert "&lt;img src=x onerror=alert(1)&gt;" in body
     assert "&#123;&#123;&lt; include" in body
     # The report's own lines are unchanged.

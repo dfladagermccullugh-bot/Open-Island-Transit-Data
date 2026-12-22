@@ -1,7 +1,19 @@
 ---
-title: "Page not found"
+pagetitle: "Page not found"
 description: "This page doesn't exist on Open Island Transit Data."
 ---
 
-There is no page at this address. The [home page](index.qmd) shows how often
-Island Transit's buses run on time, and [Routes](routes.qmd) has every route.
+::::: {.docs-hub}
+[404]{.eyebrow .doc-eyebrow}
+
+# Page not found {.hub-title}
+
+[There is no page at this address. One of these may have what you need.]{.doc-lede}
+
+::: {.lost-list}
+- [Overview](index.qmd) How often Island Transit's buses run on time.
+- [Routes](routes.qmd) Every route, with its map and its stops.
+- [Stops](stops.qmd) Every bus that left one stop.
+- [Data & docs](docs.qmd) Methods, limits, downloads and definitions.
+:::
+:::::

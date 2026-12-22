@@ -382,3 +382,33 @@ export function explorer({Plot, presets, index, stops, routes}) {
     h("p", {class: "explore-buttons explore-go"}, run),
     status, query, answer);
 }
+
+// The example over the workspace (Service Atlas P9, Figma 4:14): a short query
+// as it is written, run where it stands when the reader asks, with its first
+// row as the answer. It shares the workspace's engine and tables.
+export const EXAMPLE = `SELECT route, count(*) AS scheduled
+FROM departures
+GROUP BY route
+ORDER BY scheduled DESC`;
+
+export function example(index) {
+  const label = h("p", {class: "ex-label"}, "Result"), result = h("p", {class: "ex-result", role: "status"}, "Run the example to see it");
+  const run = h("button", {type: "button", class: "ov-btn ov-green doc-btn ex-run"}, "Run this example", h("span", {class: "ov-arrow", "aria-hidden": "true"}, "→"));
+  run.addEventListener("click", async () => {
+    if (run.getAttribute("aria-disabled") === "true") return;
+    run.setAttribute("aria-disabled", "true");
+    try {
+      const conn = await engine(index, text => { result.textContent = text; });
+      const [top] = plainRows(await conn.query(EXAMPLE));
+      label.textContent = top ? `Result / ${/^\d/.test(top.route) ? `Route ${top.route}` : top.route}, the route with the most` : "Result";
+      result.textContent = top ? `${count(top.scheduled)} scheduled departures` : "No rows";
+    } catch (e) {
+      label.textContent = "Result";
+      result.textContent = "The example could not run. Check the connection, then try again.";
+    } finally {
+      run.removeAttribute("aria-disabled");
+    }
+  });
+  return h("div", {class: "ex"}, h("pre", {class: "ex-code", tabindex: "0", "aria-label": "Example query (SQL)"}, h("code", {}, EXAMPLE)), label, result,
+    h("p", {class: "doc-actions"}, run, h("a", {class: "doc-more", href: "#workspace"}, "Open the SQL workspace", h("span", {"aria-hidden": "true"}, " ↓"))));
+}

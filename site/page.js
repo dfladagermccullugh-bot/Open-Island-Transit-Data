@@ -173,9 +173,11 @@ function markTabs() {
     }
   }
   for (const a of document.querySelectorAll(".docs-nav a")) {
-    if (a.getAttribute("href") !== here) continue;
+    // A monthly report is a page under Download data.
+    const under = here.startsWith("report-") && a.getAttribute("href") === "data.html";
+    if (a.getAttribute("href") !== here && !under) continue;
     a.classList.add("active");
-    a.setAttribute("aria-current", "page");
+    a.setAttribute("aria-current", under ? "true" : "page");
     // In a row that scrolls sideways the open page's link starts in view.
     const row = a.closest(".docs-nav");
     if (row.scrollWidth > row.clientWidth) row.scrollLeft = a.offsetLeft - row.offsetLeft - 16;

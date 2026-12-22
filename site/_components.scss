@@ -103,10 +103,6 @@ h1, h2, h3 { letter-spacing: -.015em; }
 .page-head h1 { font-size: var(--fs-title); font-weight: 800; line-height: 1.1; margin: var(--sp-1) 0 var(--sp-3); }
 .page-head .lede { display: block; font-size: var(--fs-lg); color: var(--text-secondary); max-width: 48rem; }
 .eyebrow { display: block; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--text-secondary); }
-// Methods and Codebook come from docs/*.md: the italic line under the first
-// heading reads as the page's opening line.
-.doc-page > h1 + p > em:only-child, .doc-page section.level1 > h1 + p > em:only-child { display: block; font-style: normal; font-size: 1.15rem; color: var(--text-secondary); max-width: 46rem; margin-bottom: var(--sp-5); }
-
 // A white card with a thin border: the unit every page is built from.
 .card { display: block; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
   padding: var(--sp-5); color: var(--text-primary); min-width: 0; }
@@ -174,8 +170,7 @@ h1.doc-05::before, .doc-page.doc-05 h1::before { content: "05  /  "; content: "0
 h1.doc-06::before, .doc-page.doc-06 h1::before { content: "06  /  "; content: "06  /  " / ""; }
 h1.doc-07::before, .doc-page.doc-07 h1::before { content: "07  /  "; content: "07  /  " / ""; }
 h1.doc-08::before, .doc-page.doc-08 h1::before { content: "08  /  "; content: "08  /  " / ""; }
-.doc-07 h1 + p > em:only-child, h2.doc-question, section.doc-question > h2, .doc-05 #how-we-time-a-bus > h2 { font-size: clamp(1.9rem, 3.6vw, 2.95rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.1; margin: 0 0 var(--sp-5); padding: 0; border: 0; text-wrap: balance; }
-.doc-page.doc-07 h1 + p > em:only-child { color: var(--text-primary); }
+h2.doc-question, section.doc-question > h2, :is(.doc-05 #how-we-time-a-bus, .doc-07 #departures) > h2 { font-size: clamp(1.9rem, 3.6vw, 2.95rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.1; margin: 0 0 var(--sp-5); padding: 0; border: 0; text-wrap: balance; }
 .doc-lede { display: block; font-size: 1.15rem; color: var(--text-secondary); max-width: 46rem; margin: 0 0 var(--sp-5); }
 .doc-figure { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 2.2rem; margin: 0 0 var(--sp-4); max-width: none; }
 .doc-figure strong { font-size: clamp(4.6rem, 11vw, 7.6rem); font-weight: 500; letter-spacing: -.06em; line-height: 1; margin-left: -.04em; font-variant-numeric: tabular-nums; }
@@ -189,12 +184,14 @@ h3.doc-sub { font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em; margin
 .doc-actions .ov-btn, .ov-btn.doc-btn { min-width: 16rem; }
 .ov-btn.doc-btn { display: inline-flex; }
 .doc-more { display: inline-flex; align-items: center; min-height: 2.75rem; gap: .4rem; font-weight: 600; }
-section:is(#report, #all-files, #all, #about-these-methods) { margin-top: var(--sp-7); }
-section:is(#report, #all-files, #all, #about-these-methods) > h2 { border-top: 1px solid var(--border-strong); padding-top: var(--sp-5); border-bottom: 0; font-size: 1.9rem; font-weight: 400; letter-spacing: -.035em; }
+section:is(#report, #all-files, #all, #about-these-methods, #about-this-codebook, #workspace) { margin-top: var(--sp-7); }
+section:is(#report, #all-files, #all, #about-these-methods, #about-this-codebook, #workspace) > h2 { border-top: 1px solid var(--border-strong); padding-top: var(--sp-5); border-bottom: 0; font-size: 1.9rem; font-weight: 400; letter-spacing: -.035em; }
 .slot-coverage .cell { margin: 0; }
 .slot-coverage:not(:has(.doc-figure, .empty)) { min-height: 38rem; }
 .slot-bands:not(:has(.band-table, .empty)) { min-height: 34rem; }
-.slot-months:not(:has(.month-list, .empty)) { min-height: 13rem; }
+// Two months' height, held also when the archive has one: the page below never moves.
+.slot-months { min-height: 11.4rem; }
+@media (max-width: 991.98px) { .slot-months { min-height: 13.3rem; } }
 // Predictions by minutes ahead (4:13).
 .band-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .band-table thead th { font-family: var(--bs-font-monospace); font-size: .75rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); padding: 0 0 .7rem; }
@@ -211,12 +208,37 @@ section:is(#report, #all-files, #all, #about-these-methods) > h2 { border-top: 1
 .month-list p { margin: 0; color: var(--text-secondary); font-size: 1.1rem; }
 .month-list small { font-size: var(--fs-sm); }
 // Three numbered steps (4:12, 4:17, 4:22).
-:is(.doc-steps, .doc-05 #how-we-time-a-bus) > ol { list-style: none; counter-reset: step; margin: 0 0 var(--sp-6); padding: 0; }
-:is(.doc-steps, .doc-05 #how-we-time-a-bus) > ol > li { counter-increment: step; position: relative; max-width: none; margin: 0; padding: var(--sp-4) 0 var(--sp-5) 4.1rem; border-top: 1px solid var(--border-strong); }
-:is(.doc-steps, .doc-05 #how-we-time-a-bus) > ol > li::before { content: "0" counter(step); position: absolute; left: 0; top: 1.45rem; font-family: var(--bs-font-monospace); font-size: .8rem; color: var(--accent-text); }
-:is(.doc-steps, .doc-05 #how-we-time-a-bus) > ol > li > strong:first-child { display: block; font-size: 1.45rem; font-weight: 600; letter-spacing: -.02em; margin-bottom: .3rem; }
-:is(.doc-steps, .doc-05 #how-we-time-a-bus) > ol > li > a:last-child { display: block; width: fit-content; margin-top: .4rem; font-weight: 600; }
-.doc-05 #how-we-time-a-bus > p { font-size: 1.15rem; color: var(--text-secondary); margin-bottom: var(--sp-5); }
+:is(.doc-steps, :is(.doc-05 #how-we-time-a-bus, .doc-07 #departures)) > ol { list-style: none; counter-reset: step; margin: 0 0 var(--sp-6); padding: 0; }
+:is(.doc-steps, :is(.doc-05 #how-we-time-a-bus, .doc-07 #departures)) > ol > li { counter-increment: step; position: relative; max-width: none; margin: 0; padding: var(--sp-4) 0 var(--sp-5) 4.1rem; border-top: 1px solid var(--border-strong); }
+:is(.doc-steps, :is(.doc-05 #how-we-time-a-bus, .doc-07 #departures)) > ol > li::before { content: "0" counter(step); position: absolute; left: 0; top: 1.45rem; font-family: var(--bs-font-monospace); font-size: .8rem; color: var(--accent-text); }
+:is(.doc-steps, :is(.doc-05 #how-we-time-a-bus, .doc-07 #departures)) > ol > li > strong:first-child { display: block; font-size: 1.45rem; font-weight: 600; letter-spacing: -.02em; margin-bottom: .3rem; }
+:is(.doc-steps, :is(.doc-05 #how-we-time-a-bus, .doc-07 #departures)) > ol > li > a:last-child { display: block; width: fit-content; margin-top: .4rem; font-weight: 600; }
+:is(.doc-05 #how-we-time-a-bus, .doc-07 #departures) > p { font-size: 1.15rem; color: var(--text-secondary); margin-bottom: var(--sp-5); }
+// Below the first screen, the pages stand on the paper under a rule each, as
+// the Overview does: no boxes, no shadows.
+main.content:has(.docs-bar) .card { background: none; border: 0; border-top: 1px solid var(--border-strong); border-radius: 0; box-shadow: none; padding: var(--sp-5) 0 0; }
+main.content:has(.docs-bar) .bento { column-gap: 48px; }
+main.content:has(.docs-bar) .check-tiles { gap: 0 var(--sp-5); }
+main.content:has(.docs-bar) .check-tiles li { background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; padding-inline: 0; }
+main.content:has(.docs-bar) .catalog-list { gap: 0 var(--sp-6); }
+main.content:has(.docs-bar) .catalog-item { background: none; border: 0; border-top: 1px solid var(--border-strong); border-radius: 0; box-shadow: none; padding: var(--sp-4) 0 var(--sp-5); }
+main.content:has(.docs-bar) :is(.health-banner, .cite-box) { border-radius: 0; }
+main.content:has(.docs-bar) section > h2:not(.doc-question) { font-weight: 500; letter-spacing: -.03em; }
+// A monthly report and the page for a wrong address (no frames).
+.doc-eyebrow { margin-top: 1.9rem; }
+main.content:has(.docs-bar) h1.doc-title { font-size: clamp(1.9rem, 3.6vw, 2.95rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.1; margin: var(--sp-4) 0 var(--sp-5); color: var(--text-primary); }
+.lost-list ul { list-style: none; margin: var(--sp-6) 0; padding: 0; }
+.lost-list li { max-width: none; margin: 0; padding: var(--sp-4) 0; border-top: 1px solid var(--border-strong); color: var(--text-secondary); }
+.lost-list a { display: block; width: fit-content; font-size: 1.6rem; letter-spacing: -.03em; min-height: 2.75rem; }
+// The example query (4:14): on the ink in both themes.
+.ex-code { margin: 0 0 var(--sp-6); padding: 1.7rem 2.1rem; border: 0; border-radius: 3px; background: #142f35; color: #ffffff; font-size: 1.05rem; line-height: 2.1; overflow-x: auto; }
+.ex-code code { color: inherit; background: none; padding: 0; font-size: inherit; }
+.ex-label { margin: 0 0 var(--sp-2); font-family: var(--bs-font-monospace); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); max-width: none; }
+.ex-result { min-height: 2.6rem; font-size: clamp(1.4rem, 2.6vw, 2.1rem); letter-spacing: -.035em; line-height: 1.25; margin: 0; }
+.ex-run { border: 0; }
+.explore .explore-run { min-width: 9rem; min-height: 2.75rem; border: 0; border-radius: 3px; background: var(--ov-green-button); color: #ffffff; font-weight: 600; }
+.ex-run[aria-disabled="true"] { opacity: .75; cursor: progress; }
+.slot-example:not(:has(.ex, .empty)) { min-height: 27rem; }
 // The hub (4:10).
 .docs-hub .ov-eyebrow { margin: 2.2rem 0 var(--sp-4); }
 h1.hub-title { font-size: clamp(2.4rem, 5vw, 3.7rem); font-weight: 400; letter-spacing: -.05em; line-height: 1.1; margin: 0 0 var(--sp-4); }
@@ -229,7 +251,7 @@ h1.hub-title { font-size: clamp(2.4rem, 5vw, 3.7rem); font-weight: 400; letter-s
 .hub-text { display: grid; gap: .45rem; }
 .hub-text strong { font-size: 1.75rem; font-weight: 400; letter-spacing: -.03em; line-height: 1.25; }
 .hub-text > span { color: var(--text-secondary); font-size: 1.05rem; }
-.hub-text small { min-height: 1.3em; font-family: var(--bs-font-monospace); font-size: .8rem; color: var(--link); }
+.hub-text small { line-height: 1.3; min-height: 1.3em; font-family: var(--bs-font-monospace); font-size: .8rem; color: var(--link); }
 .hub-arrow { font-size: 1.6rem; line-height: 1.4; transition: transform .15s; }
 .hub-list a:hover strong { color: var(--link); }
 .hub-list a:hover .hub-arrow { transform: translateX(4px); }
@@ -238,7 +260,8 @@ h1.hub-title { font-size: clamp(2.4rem, 5vw, 3.7rem); font-weight: 400; letter-s
 @media (max-width: 575.98px) {
   .hub-list a { grid-template-columns: 42px minmax(0, 1fr) auto; min-height: 0; }
   .hub-text strong { font-size: 1.45rem; }
-  .hub-text small:empty { min-height: 0; }
+  .hub-text small[id] { min-height: 2.6em; }
+  .slot-months { min-height: 27rem; }
   .doc-actions .ov-btn, .ov-btn.doc-btn { width: 100%; }
   .band-table th:first-child { width: 6.2rem; }
   .band-table :is(th, td):last-child { width: 5.4rem; }
@@ -247,7 +270,7 @@ h1.hub-title { font-size: clamp(2.4rem, 5vw, 3.7rem); font-weight: 400; letter-s
   .band-table tbody :is(th, td) { font-size: 1rem; }
   .month-list li { grid-template-columns: max-content minmax(0, 1fr); }
   .month-list .ov-btn { grid-column: 1 / -1; }
-  :is(.doc-steps, .doc-05 #how-we-time-a-bus) > ol > li { padding-left: 2.6rem; }
+  :is(.doc-steps, :is(.doc-05 #how-we-time-a-bus, .doc-07 #departures)) > ol > li { padding-left: 2.6rem; }
 }
 
 
@@ -569,7 +592,6 @@ details.as-table > summary:hover { color: var(--text-primary); }
   .stat .value { font-size: var(--fs-xl); }
   .stat-big .value { font-size: var(--fs-2xl); }
   .route-title .route-sub { display: block; margin-left: 0; }
-  .slot-headline:not(:has(> .cell .headline, > .cell .empty)) { min-height: 50rem; }
   .slot-picker:not(:has(select, .empty)) { min-height: 6rem; }
   .slot-controls:not(:has(input, .empty)) { min-height: 9.8rem; }
   .slot-period:not(:has(input, .empty)) { min-height: 6.6rem; }
@@ -907,7 +929,7 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
   padding: var(--sp-4); border: 1px solid var(--border); border-radius: var(--radius-md); max-width: none; }
 .catalog-item[hidden] { display: none; }
 .catalog-item h3 { margin: 0 0 var(--sp-1); font-size: var(--fs-md); }
-.catalog-text { flex: 1 1 18rem; min-width: 0; }
+.catalog-text { flex: 1 1 auto; min-width: 0; }
 .catalog-text .note { margin: 0 0 var(--sp-2); }
 .col-chips { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: 0; }
 .col-chips code { font-size: var(--fs-xs); border: 1px solid var(--border); }
@@ -1246,6 +1268,18 @@ main.content:has(> .overview) > :not(.overview, .cell) { grid-column: screen-sta
   .overview-map { align-self: start; }
   .ov-credit { padding: 0 var(--ov-margin) 0 0; }
 }
+// The space of the first screen, held at its measured height until it is
+// drawn: the days, the figure on a phone and between 576 and 700 pixels (a
+// tablet is above), and the map with what stands under it.
+.overview:has(.slot-headline) .overview-text > .cell:first-child { min-height: 43px; }
+@media (max-width: 699.98px) { .slot-headline:not(:has(> .cell .headline, > .cell .empty)) { min-height: 28.25rem; } }
+@media (max-width: 575.98px) {
+  .overview:has(.slot-headline) .overview-text > .cell:first-child { min-height: 34px; }
+  .slot-headline:not(:has(> .cell .headline, > .cell .empty)) { min-height: 22.2rem; }
+}
+.overview:has(.slot-headline) .overview-map:not(:has(.ov-map, .ov-failed, .empty)) { min-height: calc(100vw * 760 / 840 + 27px); }
+@media (max-width: 575.98px) { .overview:has(.slot-headline) .overview-map:not(:has(.ov-map, .ov-failed, .empty)) { min-height: calc(80vw + 95px); } }
+@media (min-width: 992px) { .overview:has(.slot-headline) .overview-map:not(:has(.ov-map, .ov-failed, .empty)) { min-height: calc((100vw - 600px) * 760 / 840 + 28px); } }
 // Room for the readout beside the legend.
 @media (min-width: 700px) and (max-width: 991.98px), (min-width: 1240px) { .ov-readout { display: block; } }
 // A wide desk: the map keeps the window's edge and grows with it. It is cut

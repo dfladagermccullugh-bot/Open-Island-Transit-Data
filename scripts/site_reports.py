@@ -51,9 +51,24 @@ def page(month: str, report: str) -> str:
         f"Island Transit's real-time feeds in {named}: collection, trip coverage, "
         "on-time departures at timepoints, and the archived files."
     )
-    head = ["---", f"title: {json.dumps(title)}", f"description: {json.dumps(description)}", "---"]
-    back = "[All monthly reports](data.qmd#monthly-reports)"
-    return "\n".join([*head, "", back, *boxed(lines)]).rstrip("\n") + "\n"
+    head = [
+        "---",
+        f"pagetitle: {json.dumps(title)}",
+        f"description: {json.dumps(description)}",
+        "---",
+    ]
+    # In the frame of the data and docs pages (site/_docs-nav.qmd), as a page
+    # under Download data; the report's own heading follows the list of links.
+    opening = [
+        "{{< include _docs-nav.qmd >}}",
+        "",
+        "[Monthly report]{.eyebrow .doc-eyebrow}",
+        "",
+        f"# {title} {{.doc-title}}",
+        "",
+        "[All monthly reports](data.qmd#monthly-reports)",
+    ]
+    return "\n".join([*head, "", *opening, *boxed(lines)]).rstrip("\n") + "\n"
 
 
 def boxed(lines: list[str]) -> list[str]:

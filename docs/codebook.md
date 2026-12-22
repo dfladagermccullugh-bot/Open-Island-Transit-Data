@@ -1,7 +1,21 @@
 # Codebook
 
-*Every file that we publish, and every column in it.*
+## Departures
 
+The table on the Explore page. One row for each scheduled departure at a
+timetable stop.
+
+1. **`service_date` · date** The day of service in Pacific time. For example,
+   `2026-12-14`.
+2. **`route` · text** The public route label. Keep the letters when you
+   filter Camano routes. For example, `1`, `1C` or `411W`.
+3. **`minutes_late` · number** The estimated time minus the scheduled time, in
+   minutes. A negative number means early. It is empty when we have no
+   estimate.
+
+## About this codebook
+
+This page describes every file that we publish, and every column in it.
 `datapackage.json` holds the same descriptions in a form that programs can
 read.
 

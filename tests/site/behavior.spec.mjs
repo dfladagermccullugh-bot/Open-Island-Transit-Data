@@ -1015,7 +1015,7 @@ test.describe("what this data can and can't tell you", () => {
     expect(await main.innerText()).not.toContain("not yet known");
     await expect(page.locator(".corrections table")).toContainText("events/0.5.0");
     // A short brief: one heading, no changelog dates in the explanations.
-    await expect(page.locator("h1")).toHaveText("Limits");
+    await expect(page.locator("h1")).toHaveText("Limits & corrections");
     expect(await page.locator("main").innerText()).not.toMatch(/\bSince November \d+, 2026\b/);
     // The corrections list does not point at the page it is shown on.
     await expect(page.locator(".corrections")).not.toContainText("shows this list");

@@ -9,7 +9,16 @@ pagetitle: "Explore"
 
 ## Ask the archive {.doc-question}
 
-[Ask your own questions of every scheduled departure.]{.doc-lede}
+[This example counts the scheduled departures of each route. The workspace below runs your own questions.]{.doc-lede}
+
+::: {.slot-example}
+```{ojs}
+//| echo: false
+guard(() => index?.files?.length ? example(index) : emptyNote(index == null ? "unavailable" : "no-days", "The example"), "The example")
+```
+:::
+
+## SQL workspace {#workspace}
 
 Pick a question, then press Run. Each question is a query in SQL, the
 language most databases use. To see or change it, open "The query (SQL)"
@@ -27,7 +36,7 @@ Later runs use the copy already loaded.
 // Markdown library from another server (tests/test_site_md.py).
 md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
 import {json, count, longDate, emptyNote, guard, routeOrder, routeTitle, plotLabel} from "./lib.js"
-import {explorer} from "./explore.js"
+import {explorer, example} from "./explore.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 presets = json("explore-presets.json")
 index = json("data/explore/index.json")
