@@ -40,8 +40,8 @@ Skagit Transit and Intercity Transit, timed with the same method. Replay
 plays back one service day on the map, each bus colored by how far it ran
 from the timetable.
 
-The "Data & docs" link opens the rest: eight pages that share a row of
-seven tabs.
+The "Data & docs" link opens the rest: a short index, and
+eight pages that share one list of links.
 
 - **Data quality** asks whether the tracking data can be trusted. It shows
   how often the feed misses buses, drops out, goes stale, puts buses off
@@ -49,14 +49,14 @@ seven tabs.
   untimed.
 - **Predictions** checks the arrival times that trip-planning apps show
   against when each bus actually left.
-- **Explore** answers set questions about every scheduled departure at a
+- **Explore with SQL** answers set questions about every scheduled departure at a
   timepoint, with SQL you can edit, run in your own browser.
 - **Download data** holds every saved update and every table we build from
   them, one file per day. Each complete month also gets a report and
   checksums you can use to check your copies.
-- **Methods & limits** is one tab for two pages. Methods gives the exact
-  definition behind every number. Limits says plainly what the figures can
-  and can't tell you, and lists every correction we have made.
+- **Methods** gives the exact definition behind every number.
+- **Limits & corrections** says plainly what the figures can and can't tell
+  you, and lists every correction we have made.
 - **Codebook** describes every file and column, and **Glossary** defines
   the terms the site uses.
 

@@ -1,23 +1,24 @@
 ```{=html}
 <div class="docs-bar">
+<div class="docs-side">
+<a class="docs-back" href="docs.html"><span aria-hidden="true">←</span> Data &amp; docs</a>
 <nav class="docs-nav" aria-label="Data and docs">
 <ul>
 <li><a href="quality.html">Data quality</a></li>
 <li><a href="predictions.html">Predictions</a></li>
-<li><a href="explore.html">Explore</a></li>
+<li><a href="explore.html">Explore with SQL</a></li>
 <li><a href="data.html">Download data</a></li>
-<li><a href="methods.html" data-also="limits.html">Methods &amp; limits</a></li>
+<li><a href="methods.html">Methods</a></li>
+<li><a href="limits.html">Limits &amp; corrections</a></li>
 <li><a href="codebook.html">Codebook</a></li>
 <li><a href="glossary.html">Glossary</a></li>
 </ul>
 </nav>
-<div class="jump docs-search" id="docs-search" role="search" aria-label="Data and docs pages">
-  <label for="docs-search-input" class="visually-hidden">Search the data and docs pages</label>
-  <div class="jump-field">
-    <input id="docs-search-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="docs-search-list" autocomplete="off" spellcheck="false" placeholder="Search the docs">
-    <ul id="docs-search-list" role="listbox" aria-label="Sections of the data and docs pages" hidden></ul>
-  </div>
-  <p class="jump-status visually-hidden" role="status"></p>
+```
+
+{{< include _docs-search.qmd >}}
+
+```{=html}
 </div>
 </div>
 ```

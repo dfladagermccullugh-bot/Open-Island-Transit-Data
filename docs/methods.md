@@ -1,9 +1,24 @@
 # Methods
 
-*How we collect the feed, time each bus at each stop, and measure the quality of the data.*
+## How we time a bus
 
-We wrote these definitions down before writing the code that computes them.
-Our [decisions log](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/docs/decisions.md)
+Our estimates come from public GPS reports and the printed timetable.
+
+1. **Collect.** Every 20 seconds, the collector asks for bus positions and
+   predictions. A second collector fills the minutes that the first one
+   missed. [More on collection](#collection)
+2. **Estimate.** We follow each bus along its route to estimate when it left
+   each timetable stop. At a trip's last stop, we use the arrival.
+   [More on arrival and departure times](#arrival-and-departure-times)
+3. **Classify.** A departure is on time from 1 minute early to 5 minutes
+   late. At a trip's last stop, an early arrival counts as on time.
+   [More on on-time performance](#on-time-performance)
+
+## About these methods
+
+This page covers how we collect the feed, time each bus at each stop, and
+measure the quality of the data. We wrote these definitions down before
+writing the code that computes them. Our [decisions log](https://github.com/dfladagermccullugh-bot/Open-Island-Transit-Data/blob/main/docs/decisions.md)
 records every change since, with the figures before and after. This page
 describes how everything works today. Every published day is rebuilt with
 the current rules.

@@ -5,7 +5,7 @@ import {useScenario} from "./scenarios.mjs";
 
 const out = process.env.SHOTS;
 const VIEWS = [
-  ["index", ""], ["routes", ""], ["routes", "#60"], ["ontime", ""], ["quality", ""],
+  ["index", ""], ["routes", ""], ["routes", "#60"], ["ontime", ""], ["docs", ""], ["quality", ""],
   ["data", ""], ["methods", ""], ["codebook", ""], ["glossary", ""], ["limits", ""], ["compare", ""], ["stops", ""], ["replay", ""],
   ["predictions", ""], ["explore", ""], ["report-2026-11", ""],
 ];

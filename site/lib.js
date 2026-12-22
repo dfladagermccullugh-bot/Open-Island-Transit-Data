@@ -488,7 +488,7 @@ export function timeOfDayLabel(key) {
 // Copy text with a button, and say whether it worked; where the browser
 // refuses, the button asks the reader to copy by hand. Used by the Download
 // page's checksums and every block of example code (page.js).
-export function copyText(button, text) {
+export function copyText(button, text, word = "Copy") {
   button.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(typeof text === "function" ? text() : text);
@@ -496,13 +496,13 @@ export function copyText(button, text) {
     } catch (e) {
       button.textContent = "Select and copy by hand";
     }
-    setTimeout(() => { button.textContent = "Copy"; }, 2000);
+    setTimeout(() => { button.textContent = word; }, 2000);
   });
   return button;
 }
 
-export function copyButton(text, label) {
-  return copyText(h("button", {type: "button", class: "copy", "aria-label": label}, "Copy"), text);
+export function copyButton(text, label, word = "Copy") {
+  return copyText(h("button", {type: "button", class: "copy", "aria-label": label}, word), text, word);
 }
 
 // A row of figures, each with a short label above and a note below:

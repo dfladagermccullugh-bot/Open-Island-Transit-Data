@@ -6,13 +6,22 @@ pagetitle: "Glossary"
 
 {{< include _docs-nav.qmd >}}
 
-::: {.page-head}
-[Data & docs]{.eyebrow}
+# Glossary {.stop-page .doc-08}
 
-# Glossary
+## Transit terms {.doc-question}
 
-[What the terms on this site mean]{.lede}
+[Three to start with. Every other term on this site follows.]{.doc-lede}
+
+::: {.doc-steps}
+1. **Timed.** The bus's reports were good enough to estimate when it left. If
+   100 departures are scheduled and we time 93, then 93% are timed.
+2. **Timepoint.** A stop with a time in the printed timetable. We measure
+   on-time performance only at these stops.
+3. **Median delay.** Half of the timed departures left with less delay, and
+   half with more. One very late bus hardly moves it.
 :::
+
+## All terms {#all}
 
 ::: {.glossary}
 Bus location (vehicle position)

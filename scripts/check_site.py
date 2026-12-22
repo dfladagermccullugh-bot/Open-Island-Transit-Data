@@ -38,6 +38,7 @@ PAGES = (
     "index",
     "routes",
     "ontime",
+    "docs",
     "quality",
     "data",
     "methods",
@@ -53,19 +54,16 @@ PAGES = (
 )
 # The navbar, in order (site/_quarto.yml). "Trends" is the On time page,
 # renamed in S6; its address stays ontime.html so that old links keep working.
-# "Data & Docs" opens the Data quality page; the eight data and docs pages share
-# a row of tabs (site/_docs-nav.qmd), and the Methods & limits tab covers two
-# pages, linked to each other (site/_docs-pair.qmd). Every page in PAGES is
-# reached from these, except the 404 page. Replay joined the navbar on
-# December 3; Predictions joined the tabs in session 4 of the December 10 plan,
-# Explore in session 6.
+# "Data & docs" opens the hub (site/docs.qmd) of the eight data and docs pages,
+# which share a list of links (site/_docs-nav.qmd). Every page in PAGES is
+# reached from these, except the 404 page.
 NAVBAR = (("index", "Overview"), ("routes", "Routes"), ("stops", "Stops"),
           ("ontime", "Trends"), ("compare", "Compare"), ("replay", "Replay"),
-          ("quality", "Data & docs"))  # fmt: skip
+          ("docs", "Data & docs"))  # fmt: skip
 DOCS_NAV = (("quality", "Data quality"), ("predictions", "Predictions"),
-            ("explore", "Explore"), ("data", "Download data"), ("methods", "Methods & limits"),
+            ("explore", "Explore with SQL"), ("data", "Download data"), ("methods", "Methods"),
+            ("limits", "Limits & corrections"),
             ("codebook", "Codebook"), ("glossary", "Glossary"))  # fmt: skip
-DOCS_PAIR = (("methods", "Methods"), ("limits", "Limits"))
 DOCS_PAGES = ("quality", "predictions", "explore", "data", "methods", "limits", "codebook",
               "glossary")  # fmt: skip
 OFF_NAVBAR = ("404",)
@@ -364,12 +362,6 @@ def navbar_problems(site: Path) -> list[str]:
         if docs != list(DOCS_NAV):
             out.append(f"{page}.html: data and docs tabs are {docs}, expected {list(DOCS_NAV)}")
         reached |= {p for p, _ in docs}
-        if page in {p for p, _ in DOCS_PAIR}:
-            pair = tabs(html, "docs-pair")
-            if pair != list(DOCS_PAIR):
-                want = list(DOCS_PAIR)
-                out.append(f"{page}.html: methods and limits links are {pair}, expected {want}")
-            reached |= {p for p, _ in pair}
     out += [f"{p}.html is not in the navbar" for p in PAGES if p not in reached]
     return out
 

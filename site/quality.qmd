@@ -6,13 +6,33 @@ pagetitle: "Data quality"
 
 {{< include _docs-nav.qmd >}}
 
-::: {.page-head}
-[Data & docs]{.eyebrow}
+# Data quality {.stop-page .doc-01}
 
-# Data quality
-
-[Can the data be trusted? We grade Island Transit's tracking feed every day.]{.lede}
+::: {.slot-coverage}
+```{ojs}
+//| echo: false
+// The first screen (Service Atlas P9, Figma 4:11): the share of scheduled
+// departures that we timed, and the two extremes for the rest. All of it is
+// the headline's own window and counts (ontime/headline.json).
+guard(() => {
+  const c = headline?.current;
+  if (!c?.scheduled) return html`<h2 class="doc-question">How much service could we time?</h2>${emptyNote("unavailable", "The share of departures timed")}`;
+  const x = c.observed / c.scheduled, missed = c.scheduled - c.observed;
+  const bar = h("div", {class: "doc-bar", "aria-hidden": "true"}, h("span", {}));
+  bar.firstChild.style.width = `${(100 * x).toFixed(2)}%`;
+  return html`<h2 class="doc-question">How much service could we time?</h2>
+    <p class="doc-lede">${count(c.observed)} of ${count(c.scheduled)} scheduled departures had enough evidence for an estimate.</p>
+    <p class="doc-figure"><strong>${pct(x, 1)}</strong> <span>timed</span></p>
+    ${bar}
+    ${missed > 0 && c.bounds?.low != null ? html`<h3 class="doc-sub">What about the other ${count(missed)}?</h3>
+    <p class="doc-extremes">If every untimed departure was outside the on-time window, the rate would be ${pct(c.bounds.low, 1)}. If all were on time, it would be ${pct(c.bounds.high, 1)}. These are extremes, not a forecast.</p>` : ""}
+    <p class="doc-scope">${plural(headline.window_service_days == null ? c.days : Math.min(c.days, headline.window_service_days), "service day")} through ${longDate(headline.last_service_date)}</p>
+    <p class="doc-actions"><a class="ov-btn ov-ink" href="limits.html#how-sure">How sure are we?<span class="ov-arrow" aria-hidden="true">→</span></a> <a class="doc-more" href="#report">Full quality report<span aria-hidden="true"> ↓</span></a></p>`;
+}, "The share of departures timed")
+```
 :::
+
+## Full quality report {#report}
 
 Trip-planning apps, this site and anyone else who studies Island Transit all
 rely on the same live feed. Every number built on it is only as good as the

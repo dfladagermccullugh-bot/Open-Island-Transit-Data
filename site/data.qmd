@@ -8,13 +8,39 @@ include-in-header:
 
 {{< include _docs-nav.qmd >}}
 
-::: {.page-head}
-[Data & docs]{.eyebrow}
+# Download data {.stop-page .doc-04}
 
-# Download data
+## Download the records {.doc-question}
 
-[Free downloads of every saved update and table]{.lede}
+[Each CSV has one row for each scheduled departure at a timetable stop.]{.doc-lede}
+
+::: {.slot-months}
+```{ojs}
+//| echo: false
+// The first screen (Service Atlas P9, Figma 4:15): the departures table by
+// month, the same files that the Explore page queries (explore/index.json).
+guard(() => {
+  const months = months_index?.files ?? [];
+  if (!months.length) return emptyNote("unavailable", "The monthly files");
+  const through = months_index.last_service_date;
+  return html`<ul class="month-list">${months.map(f => {
+    const name = new Date(`${f.month}-15T12:00:00Z`).toLocaleDateString("en-US", {month: "long", year: "numeric", timeZone: "UTC"});
+    return html`<li><h3>${name}</h3><p>${count(f.rows)} rows<br><small>${fileSize(f.bytes)}${String(through ?? "").startsWith(f.month) ? `, through ${longDate(through)}` : ""}</small></p>
+      <span class="month-hash">${copyButton(f.sha256, `Copy SHA-256 of ${name}`, "Copy SHA-256")}</span>
+      <a class="ov-btn ov-green" href="${`data/explore/${encodeURIComponent(f.name)}`}" download>Get CSV<span class="visually-hidden"> for ${name}</span><span class="ov-arrow" aria-hidden="true">→</span></a></li>`;
+  })}</ul>`;
+}, "The monthly files")
+```
 :::
+
+### Need raw GPS reports or checksums? {.doc-sub}
+
+The full archive has a file for each day, with its size and its SHA-256
+fingerprint.
+
+[Open the archive[→]{.ov-arrow aria-hidden="true"}](#files-for-one-day){.ov-btn .ov-ink .doc-btn}
+
+## Every file and table {#all-files}
 
 You can rebuild every number on this site from these files, and all of them
 are free.
@@ -46,6 +72,7 @@ raw = json("data/manifest/raw.json")
 files = csvPlain("data/files.csv")
 dictionary = json("data/datapackage.json")
 reports = json("data/reports/index.json")
+months_index = json("data/explore/index.json")
 ```
 
 ::::: {.bento .two-one .catalog-band}

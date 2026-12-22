@@ -157,29 +157,33 @@ function setUpCopying() {
 
 // --- the data and docs tabs ------------------------------------------------
 
-// The seven data and docs pages share a row of tabs (_docs-nav.qmd), and
-// Methods and Limits share a pair (_docs-pair.qmd). The open page's tab says
-// so to screen readers and is highlighted; the Methods & limits tab stands
-// for both of its pages.
+// The eight data and docs pages share a list of links (_docs-nav.qmd): beside
+// the page at a desk, a row that scrolls sideways on a narrow screen. The open
+// page's link says so to screen readers and is highlighted.
 function markTabs() {
   const here = location.pathname.split("/").pop() || "index.html";
   // On every data and docs page, the navbar's Data & docs link is the current
-  // section too (DUE-56), not only on the Data quality page it opens.
+  // section too (DUE-56), not only on the hub it opens.
   if (document.querySelector(".docs-nav")) {
     const top = document.querySelector("#navbarCollapse > ul.navbar-nav");
     for (const a of top?.querySelectorAll(":scope > li > a.nav-link") ?? []) {
-      if (!(a.getAttribute("href") ?? "").endsWith("quality.html")) continue;
+      if (!(a.getAttribute("href") ?? "").endsWith("docs.html")) continue;
       a.classList.add("active");
       if (!a.hasAttribute("aria-current")) a.setAttribute("aria-current", "true");
     }
   }
-  for (const a of document.querySelectorAll(".docs-nav a, .docs-pair a")) {
-    const pages = [a.getAttribute("href"), ...(a.dataset.also ? [a.dataset.also] : [])];
-    if (!pages.includes(here)) continue;
+  for (const a of document.querySelectorAll(".docs-nav a")) {
+    if (a.getAttribute("href") !== here) continue;
     a.classList.add("active");
-    if (a.getAttribute("href") === here) a.setAttribute("aria-current", "page");
-    else a.setAttribute("aria-current", "true");
+    a.setAttribute("aria-current", "page");
+    // In a row that scrolls sideways the open page's link starts in view.
+    const row = a.closest(".docs-nav");
+    if (row.scrollWidth > row.clientWidth) row.scrollLeft = a.offsetLeft - row.offsetLeft - 16;
   }
+  // Below 1,240 pixels the list of sections has no room beside the text: it is
+  // a fold over it (_docs-toc.qmd), a copy made when it is first opened.
+  const fold = document.querySelector(".docs-toc-fold"), toc = document.querySelector("#TOC > ul");
+  fold?.addEventListener("toggle", () => { if (toc && !fold.querySelector("ul")) fold.querySelector("nav").append(toc.cloneNode(true)); });
 }
 
 // --- the status pill -----------------------------------------------------------

@@ -4,20 +4,32 @@ pagetitle: "Limits"
 toc: true
 toc-depth: 2
 toc-title: "On this page"
-toc-location: left
+toc-location: right
 ---
 
 {{< include _docs-nav.qmd >}}
 
-{{< include _docs-pair.qmd >}}
+{{< include _docs-toc.qmd >}}
 
-::: {.page-head}
-[Data & docs]{.eyebrow}
+# Limits & corrections {.stop-page .doc-06}
 
-# Limits
+## What the data can tell us {.doc-question}
 
-[What this data can and can't tell you]{.lede}
+[A late departure tells us when a delay was visible. Its cause takes more evidence.]{.doc-lede}
+
+::: {.doc-steps}
+1. **Missing reports.** A gap in tracking does not show that a bus was
+   canceled or late. The main percentage excludes departures without an
+   estimate. [How many are untimed](#untimed)
+2. **Ferry connections.** A bus and a ferry can reach the same terminal
+   within minutes of each other. That alone cannot show whether the bus
+   waited for the ferry. [How we treat the terminals](methods.qmd#running-late-and-the-ferry-terminals)
+3. **Changes and corrections.** A new schedule changes which stops and trips
+   can be compared over time. The correction log lists every change to a
+   published figure. [Full correction log](#corrections)
 :::
+
+## All the limits {#all}
 
 ```{ojs}
 //| echo: false

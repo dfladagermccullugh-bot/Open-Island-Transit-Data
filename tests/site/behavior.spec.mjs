@@ -69,19 +69,19 @@ test.describe("picking a route", () => {
 });
 
 test.describe("the navbar and the data and docs tabs", () => {
-  const TABS = ["Data quality", "Predictions", "Explore", "Download data", "Methods & limits", "Codebook", "Glossary"];
+  const TABS = ["Data quality", "Predictions", "Explore with SQL", "Download data", "Methods", "Limits & corrections", "Codebook", "Glossary"];
 
   test("the navbar reads in order and ends with Data & docs", async ({page, problems}) => {
     await open(page, "index");
     const top = page.locator("#navbarCollapse > ul.navbar-nav").first().locator(":scope > li > a");
     await expect(top).toHaveText(["Overview", "Routes", "Stops", "Trends", "Compare", "Replay", "Data & docs"]);
-    await expect(page.locator(".navbar a", {hasText: "Data & docs"})).toHaveAttribute("href", /quality\.html$/);
+    await expect(page.locator(".navbar a", {hasText: "Data & docs"})).toHaveAttribute("href", /docs\.html$/);
     await expectClean(page, problems);
   });
 
   test("every data and docs page has the same tabs, and marks its own", async ({page}) => {
-    for (const [name, tab] of [["quality", "Data quality"], ["predictions", "Predictions"], ["explore", "Explore"], ["data", "Download data"], ["methods", "Methods & limits"],
-                               ["limits", "Methods & limits"], ["codebook", "Codebook"], ["glossary", "Glossary"]]) {
+    for (const [name, tab] of [["quality", "Data quality"], ["predictions", "Predictions"], ["explore", "Explore with SQL"], ["data", "Download data"], ["methods", "Methods"],
+                               ["limits", "Limits & corrections"], ["codebook", "Codebook"], ["glossary", "Glossary"]]) {
       await open(page, name);
       const tabs = page.locator("nav.docs-nav a");
       await expect(tabs).toHaveText(TABS);
@@ -93,11 +93,6 @@ test.describe("the navbar and the data and docs tabs", () => {
       await expect(page.locator(".navbar a.nav-link", {hasText: "Data & docs"}), name).toHaveClass(/\bactive\b/);
       await expect(page.locator(".navbar a.nav-link", {hasText: "Data & docs"}), name).toHaveAttribute("aria-current", /page|true/);
     }
-    await open(page, "limits");
-    await expect(page.locator('nav.docs-pair a[aria-current="page"]')).toHaveText("Limits");
-    await open(page, "methods");
-    await expect(page.locator('nav.docs-pair a[aria-current="page"]')).toHaveText("Methods");
-    await expect(page.locator('nav.docs-nav a[aria-current="page"]')).toHaveText("Methods & limits");
     await open(page, "ontime");
     await expect(page.locator("nav.docs-nav")).toHaveCount(0);
     await expect(page.locator('.navbar [aria-current="page"]')).toHaveText("Trends");

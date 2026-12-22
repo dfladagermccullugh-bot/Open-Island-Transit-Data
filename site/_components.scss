@@ -103,11 +103,9 @@ h1, h2, h3 { letter-spacing: -.015em; }
 .page-head h1 { font-size: var(--fs-title); font-weight: 800; line-height: 1.1; margin: var(--sp-1) 0 var(--sp-3); }
 .page-head .lede { display: block; font-size: var(--fs-lg); color: var(--text-secondary); max-width: 48rem; }
 .eyebrow { display: block; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--text-secondary); }
-// Methods and Codebook come from docs/*.md, whose first heading and the
-// italic line under it read as the page head of the other Data & Docs pages.
-.doc-eyebrow { margin-top: var(--sp-5); }
-.doc-page > h1, .doc-page section.level1 > h1 { font-size: var(--fs-title); font-weight: 800; line-height: 1.1; margin: var(--sp-1) 0 var(--sp-3); }
-.doc-page > h1 + p > em:only-child, .doc-page section.level1 > h1 + p > em:only-child { display: block; font-style: normal; font-size: var(--fs-lg); color: var(--text-secondary); max-width: 48rem; margin-bottom: var(--sp-5); }
+// Methods and Codebook come from docs/*.md: the italic line under the first
+// heading reads as the page's opening line.
+.doc-page > h1 + p > em:only-child, .doc-page section.level1 > h1 + p > em:only-child { display: block; font-style: normal; font-size: 1.15rem; color: var(--text-secondary); max-width: 46rem; margin-bottom: var(--sp-5); }
 
 // A white card with a thin border: the unit every page is built from.
 .card { display: block; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
@@ -122,33 +120,136 @@ h1, h2, h3 { letter-spacing: -.015em; }
 .bento.one-two { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 @media (max-width: 900px) { .bento.two-one, .bento.one-two { grid-template-columns: minmax(0, 1fr); } }
 
-// --- data and docs tabs --------------------------------------------------------
-// A row of tabs across the eight data and docs pages (_docs-nav.qmd), and a pair
-// on Methods and Limits (_docs-pair.qmd). They scroll sideways on a phone.
-// The tabs and, beside them (under them on a narrow screen), the docs search
-// (docs-search.js). The search sits outside the tabs' scrolling row, so its
-// list of results is never clipped.
-.docs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-3); margin: 0 0 var(--sp-3); border-bottom: 1px solid var(--border); }
-.docs-bar .docs-nav { flex: 1 1 auto; min-width: 0; margin: 0; border-bottom: 0; }
-.docs-search { flex: 0 1 16rem; min-width: 12rem; margin: var(--sp-1) 0 var(--sp-2); }
-.docs-search input { min-height: 2.5rem; font-size: var(--fs-sm); }
-.docs-search [role=listbox] { left: auto; width: min(28rem, 90vw); }
+// --- data and docs: the hub and the frame of its eight pages (P9) ---------------
+// Figma 4:10 to 4:17 and 4:22: a list of the eight pages at the left with a rule
+// beside it, the page's number and name in mono, one question, and its answer.
+// _docs-nav.qmd holds the list and the docs search (docs-search.js). On a
+// narrow screen the list is a row that scrolls sideways; the search sits
+// outside it, so its results are never clipped.
+.docs-search { margin: var(--sp-2) 0 var(--sp-3); }
+.docs-search input { min-height: 2.75rem; font-size: var(--fs-sm); border-radius: 3px; }
 .docs-search .jump-kind { min-width: 0; }
 .docs-search .jump-status:not(.visually-hidden) { margin: var(--sp-1) 0 0; font-size: var(--fs-sm); color: var(--text-secondary); }
-@media (max-width: 640px) { .docs-search { flex-basis: 100%; } .docs-search [role=listbox] { left: 0; width: auto; } }
-.docs-nav { margin: 0 0 var(--sp-3); border-bottom: 1px solid var(--border); overflow-x: auto; }
-.docs-nav ul, .docs-pair ul { list-style: none; display: flex; gap: var(--sp-1); margin: 0; padding: var(--sp-2) 0; }
-// Each tab keeps its width; on a phone the row scrolls sideways instead of
-// squeezing the tabs on top of each other.
-.docs-nav li, .docs-pair li { max-width: none; flex: none; }
-.docs-nav a, .docs-pair a { white-space: nowrap; }
-.docs-nav a, .docs-pair a { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 var(--sp-4); border-radius: var(--radius-md);
-  color: var(--text-secondary); font-weight: 600; text-decoration: none; white-space: nowrap; }
-.docs-nav a:hover, .docs-pair a:hover { color: var(--text-primary); background: var(--panel); }
-.docs-nav a.active, .docs-pair a.active { color: var(--text-primary); background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); }
-.docs-pair { margin: 0 0 var(--sp-2); }
-.docs-pair ul { padding-top: 0; }
-.docs-pair a { min-height: 2rem; padding: 0 var(--sp-3); font-size: var(--fs-sm); }
+.docs-back { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.75rem; font-weight: 600; text-decoration: none; }
+.docs-back:hover { text-decoration: underline; }
+.docs-nav { overflow-x: auto; border-bottom: 1px solid var(--border-strong); }
+.docs-nav ul { list-style: none; display: flex; gap: var(--sp-1); margin: 0; padding: 0 0 var(--sp-2); }
+// Each link keeps its width in the row.
+.docs-nav li { max-width: none; flex: none; margin: 0; }
+.docs-nav a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 .85rem; border-radius: 2px; color: var(--text-secondary); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.docs-nav a:hover { color: var(--text-primary); background: var(--panel); }
+.docs-nav a.active { color: var(--link); font-weight: 600; background: var(--docs-active); }
+main.content:has(.docs-bar, .docs-hub) { grid-column: screen-start / screen-end !important; padding-inline: var(--ov-margin); position: relative; max-width: none; }
+#quarto-margin-sidebar { display: none; }
+@media (min-width: 992px) {
+  main.content:has(.docs-bar) { padding-left: calc(var(--ov-margin) + var(--docs-side) + 48px); }
+  .docs-bar { position: absolute; top: 0; bottom: 0; left: var(--ov-margin); width: calc(var(--docs-side) + 24px); padding: 1.5rem 0 0; border-right: 1px solid var(--border-strong); }
+  .docs-side { position: sticky; top: 1.5rem; width: var(--docs-side); }
+  .docs-nav { overflow: visible; border: 0; margin: var(--sp-4) 0; }
+  .docs-nav ul { display: grid; gap: .35rem; padding: 0; }
+  .docs-search [role=listbox] { left: 0; right: auto; width: min(28rem, 60vw); }
+}
+:root { --docs-side: 200px; }
+@media (min-width: 1320px) { :root { --docs-side: 246px; } }
+// The list of sections beside the text on a wide desk (Quarto's own), and a
+// fold over the text everywhere else.
+@media (min-width: 1240px) {
+  main.content:has(.docs-toc-fold) { padding-right: calc(var(--ov-margin) + 250px); }
+  .docs-toc-fold { display: none; }
+  #quarto-content:has(.docs-toc-fold) #quarto-margin-sidebar { display: block; grid-column: screen-start / screen-end; justify-self: end; width: 230px; margin-right: var(--ov-margin); padding-top: 1.6rem; z-index: 1; }
+  #quarto-margin-sidebar :is(a, code) { overflow-wrap: anywhere; white-space: normal; }
+}
+.docs-toc-fold ul { list-style: none; margin: 0; padding: 0; }
+.docs-toc-fold li { margin: 0; max-width: none; }
+.docs-toc-fold a { display: flex; align-items: center; min-height: 2.75rem; }
+// The page's number is drawn, not read: the name is enough for a screen reader.
+.doc-page:is(.doc-05, .doc-07) h1 { font-family: var(--bs-font-monospace); font-size: .75rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; }
+main.content:has(.docs-bar) h1 { margin: 1.9rem 0 var(--sp-5); color: var(--text-secondary); }
+h1.stop-page::before, .doc-page h1::before { white-space: pre; }
+h1.doc-01::before, .doc-page.doc-01 h1::before { content: "01  /  "; content: "01  /  " / ""; }
+h1.doc-02::before, .doc-page.doc-02 h1::before { content: "02  /  "; content: "02  /  " / ""; }
+h1.doc-03::before, .doc-page.doc-03 h1::before { content: "03  /  "; content: "03  /  " / ""; }
+h1.doc-04::before, .doc-page.doc-04 h1::before { content: "04  /  "; content: "04  /  " / ""; }
+h1.doc-05::before, .doc-page.doc-05 h1::before { content: "05  /  "; content: "05  /  " / ""; }
+h1.doc-06::before, .doc-page.doc-06 h1::before { content: "06  /  "; content: "06  /  " / ""; }
+h1.doc-07::before, .doc-page.doc-07 h1::before { content: "07  /  "; content: "07  /  " / ""; }
+h1.doc-08::before, .doc-page.doc-08 h1::before { content: "08  /  "; content: "08  /  " / ""; }
+.doc-07 h1 + p > em:only-child, h2.doc-question, section.doc-question > h2, .doc-05 #how-we-time-a-bus > h2 { font-size: clamp(1.9rem, 3.6vw, 2.95rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.1; margin: 0 0 var(--sp-5); padding: 0; border: 0; text-wrap: balance; }
+.doc-page.doc-07 h1 + p > em:only-child { color: var(--text-primary); }
+.doc-lede { display: block; font-size: 1.15rem; color: var(--text-secondary); max-width: 46rem; margin: 0 0 var(--sp-5); }
+.doc-figure { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 2.2rem; margin: 0 0 var(--sp-4); max-width: none; }
+.doc-figure strong { font-size: clamp(4.6rem, 11vw, 7.6rem); font-weight: 500; letter-spacing: -.06em; line-height: 1; margin-left: -.04em; font-variant-numeric: tabular-nums; }
+.doc-figure span { font-size: 1.8rem; color: var(--link); letter-spacing: -.02em; }
+.doc-bar { height: 16px; background: var(--border-strong); }
+.doc-bar span { display: block; height: 100%; background: var(--data-on-time); }
+h3.doc-sub { font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em; margin: var(--sp-7) 0 var(--sp-3); }
+.doc-extremes { font-size: 1.1rem; max-width: 46rem; }
+.doc-scope { color: var(--text-secondary); font-size: var(--fs-sm); margin: var(--sp-4) 0 0; }
+.doc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-6); margin: var(--sp-5) 0 var(--sp-6); max-width: none; }
+.doc-actions .ov-btn, .ov-btn.doc-btn { min-width: 16rem; }
+.ov-btn.doc-btn { display: inline-flex; }
+.doc-more { display: inline-flex; align-items: center; min-height: 2.75rem; gap: .4rem; font-weight: 600; }
+section:is(#report, #all-files, #all, #about-these-methods) { margin-top: var(--sp-7); }
+section:is(#report, #all-files, #all, #about-these-methods) > h2 { border-top: 1px solid var(--border-strong); padding-top: var(--sp-5); border-bottom: 0; font-size: 1.9rem; font-weight: 400; letter-spacing: -.035em; }
+.slot-coverage .cell { margin: 0; }
+.slot-coverage:not(:has(.doc-figure, .empty)) { min-height: 38rem; }
+.slot-bands:not(:has(.band-table, .empty)) { min-height: 34rem; }
+.slot-months:not(:has(.month-list, .empty)) { min-height: 13rem; }
+// Predictions by minutes ahead (4:13).
+.band-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.band-table thead th { font-family: var(--bs-font-monospace); font-size: .75rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); padding: 0 0 .7rem; }
+.band-table tbody :is(th, td) { height: 3.9rem; border-top: 1px solid var(--border-strong); font-size: 1.1rem; font-weight: 400; }
+.band-table th:first-child { width: 23%; }
+.band-table :is(th, td):last-child { width: 7.5rem; text-align: right; color: var(--text-secondary); }
+.band-cell { display: flex; align-items: center; gap: 1.2rem; }
+.band-bar { height: 16px; background: var(--data-on-time); }
+.band-cell strong { font-weight: 600; }
+// The departures by month (4:15).
+.month-list { list-style: none; margin: 0; padding: 0; }
+.month-list li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto 15rem; align-items: center; gap: var(--sp-4); max-width: none; margin: 0; padding: var(--sp-4) 0; border-top: 1px solid var(--border-strong); }
+.month-list h3 { font-size: 1.45rem; font-weight: 600; letter-spacing: -.02em; margin: 0; }
+.month-list p { margin: 0; color: var(--text-secondary); font-size: 1.1rem; }
+.month-list small { font-size: var(--fs-sm); }
+// Three numbered steps (4:12, 4:17, 4:22).
+:is(.doc-steps, .doc-05 #how-we-time-a-bus) > ol { list-style: none; counter-reset: step; margin: 0 0 var(--sp-6); padding: 0; }
+:is(.doc-steps, .doc-05 #how-we-time-a-bus) > ol > li { counter-increment: step; position: relative; max-width: none; margin: 0; padding: var(--sp-4) 0 var(--sp-5) 4.1rem; border-top: 1px solid var(--border-strong); }
+:is(.doc-steps, .doc-05 #how-we-time-a-bus) > ol > li::before { content: "0" counter(step); position: absolute; left: 0; top: 1.45rem; font-family: var(--bs-font-monospace); font-size: .8rem; color: var(--accent-text); }
+:is(.doc-steps, .doc-05 #how-we-time-a-bus) > ol > li > strong:first-child { display: block; font-size: 1.45rem; font-weight: 600; letter-spacing: -.02em; margin-bottom: .3rem; }
+:is(.doc-steps, .doc-05 #how-we-time-a-bus) > ol > li > a:last-child { display: block; width: fit-content; margin-top: .4rem; font-weight: 600; }
+.doc-05 #how-we-time-a-bus > p { font-size: 1.15rem; color: var(--text-secondary); margin-bottom: var(--sp-5); }
+// The hub (4:10).
+.docs-hub .ov-eyebrow { margin: 2.2rem 0 var(--sp-4); }
+h1.hub-title { font-size: clamp(2.4rem, 5vw, 3.7rem); font-weight: 400; letter-spacing: -.05em; line-height: 1.1; margin: 0 0 var(--sp-4); }
+.docs-hub .docs-search { max-width: 40rem; margin-bottom: var(--sp-6); }
+.docs-hub .docs-search [role=listbox] { left: 0; right: 0; width: auto; }
+.hub-list { list-style: none; counter-reset: hub; margin: 0 0 var(--sp-6); padding: 0; }
+.hub-list li { counter-increment: hub; margin: 0; max-width: none; }
+.hub-list a { display: grid; grid-template-columns: 65px minmax(0, 1fr) auto; align-items: start; height: 100%; min-height: 8.9rem; padding: 1.1rem .5rem 1rem 0; border-top: 1px solid var(--border-strong); color: var(--text-primary); text-decoration: none; }
+.hub-list a::before { content: "0" counter(hub); padding-top: .6rem; font-family: var(--bs-font-monospace); font-size: .8rem; color: var(--accent-text); }
+.hub-text { display: grid; gap: .45rem; }
+.hub-text strong { font-size: 1.75rem; font-weight: 400; letter-spacing: -.03em; line-height: 1.25; }
+.hub-text > span { color: var(--text-secondary); font-size: 1.05rem; }
+.hub-text small { min-height: 1.3em; font-family: var(--bs-font-monospace); font-size: .8rem; color: var(--link); }
+.hub-arrow { font-size: 1.6rem; line-height: 1.4; transition: transform .15s; }
+.hub-list a:hover strong { color: var(--link); }
+.hub-list a:hover .hub-arrow { transform: translateX(4px); }
+@media (prefers-reduced-motion: reduce) { .hub-arrow { transition: none; } }
+@media (min-width: 992px) { .hub-list { display: grid; grid-auto-flow: column; grid-template: repeat(4, auto) / repeat(2, minmax(0, 1fr)); column-gap: 72px; } }
+@media (max-width: 575.98px) {
+  .hub-list a { grid-template-columns: 42px minmax(0, 1fr) auto; min-height: 0; }
+  .hub-text strong { font-size: 1.45rem; }
+  .hub-text small:empty { min-height: 0; }
+  .doc-actions .ov-btn, .ov-btn.doc-btn { width: 100%; }
+  .band-table th:first-child { width: 6.2rem; }
+  .band-table :is(th, td):last-child { width: 5.4rem; }
+  .band-table thead th { font-size: .68rem; letter-spacing: 0; vertical-align: bottom; }
+  .band-cell { gap: .5rem; }
+  .band-table tbody :is(th, td) { font-size: 1rem; }
+  .month-list li { grid-template-columns: max-content minmax(0, 1fr); }
+  .month-list .ov-btn { grid-column: 1 / -1; }
+  :is(.doc-steps, .doc-05 #how-we-time-a-bus) > ol > li { padding-left: 2.6rem; }
+}
+
 
 // Minimal headings: no rule under section titles.
 h2 { border-bottom: none !important; padding-bottom: 0; margin-top: var(--sp-7); }
@@ -1006,6 +1107,9 @@ html.atlas-record-pending #quarto-content { visibility: hidden; }
 .navbar .status-pill .dot { background: var(--text-secondary); }
 .navbar .status-pill.ok .dot { background: var(--status-good); }
 .navbar .status-pill.down .dot { background: var(--accent); }
+// The pill also links to the Data quality page, whose section is marked on
+// Data & docs, so the pill never carries the line.
+.navbar .nav-link:has(.status-pill) { box-shadow: none; }
 // Small labels in the frames' mono: the eyebrow over a page's title.
 .eyebrow { font-family: var(--bs-font-monospace); font-weight: 500; letter-spacing: .08em; }
 .page-head h1 { font-weight: 500; letter-spacing: -.03em; }

@@ -57,9 +57,9 @@ website:
       # from Routes and Stops); the navbar still fits one row at 992 px.
       - href: replay.qmd
         text: Replay
-      # One link to the Data quality page; the eight data and docs pages share
-      # a row of seven tabs (_docs-nav.qmd) instead of a menu.
-      - href: quality.qmd
+      # The hub (docs.qmd, Figma 4:10) of the eight data and docs pages, which
+      # share a side list (_docs-nav.qmd) instead of a menu.
+      - href: docs.qmd
         text: Data & docs
     right:
       # The collector's state and the date the figures run through, filled

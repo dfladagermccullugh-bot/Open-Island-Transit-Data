@@ -5,13 +5,33 @@ pagetitle: "Predictions"
 
 {{< include _docs-nav.qmd >}}
 
-::: {.page-head}
-[Data & docs]{.eyebrow}
+# Predictions {.stop-page .doc-02}
 
-# Predictions
+## How close was the prediction? {.doc-question}
 
-[Can you trust the arrival time in your app?]{.lede}
+[The share of predictions within 1 minute of the time that we estimated for the stop.]{.doc-lede}
+
+::: {.slot-bands}
+```{ojs}
+//| echo: false
+// The first screen (Service Atlas P9, Figma 4:13): one row for each group of
+// minutes ahead, from predictions/summary.json.
+guard(() => {
+  if (!ready) return noData();
+  const rows = BANDS.map(({name}) => ({name, ...summary.by_band[name]})).filter(r => r.n > 0 && r.within_1min_share != null);
+  if (rows.length === 0) return noData();
+  // The longest bar takes 80% of its cell, so its number always fits.
+  const most = Math.max(...rows.map(r => r.within_1min_share));
+  const bar = r => { const s = h("span", {class: "band-bar", "aria-hidden": "true"}); s.style.width = `${(80 * r.within_1min_share / most).toFixed(1)}%`; return s; };
+  return html`<table class="band-table"><thead><tr><th scope="col">Minutes ahead</th><th scope="col">Within 1 minute</th><th scope="col">Predictions</th></tr></thead>
+    <tbody>${rows.map(r => html`<tr><th scope="row">${bandLabel(r.name)}</th><td><span class="band-cell">${bar(r)}<strong>${pct(r.within_1min_share, 1)}</strong></span></td><td>${count(r.n)}</td></tr>`)}</tbody></table>
+    <p class="doc-scope">Each departure can add one prediction for each minute. At a trip's last stop, we use the arrival. The last ${plural(summary.window.days, "service day")}, through ${longDate(summary.window.last)}.</p>
+    <p class="doc-actions"><a class="doc-more" href="#report">Full prediction report<span aria-hidden="true"> ↓</span></a></p>`;
+}, "The predictions by minutes ahead")
+```
 :::
+
+## Full prediction report {#report}
 
 Trip-planning apps show the predicted times in Island Transit's live feed. We
 compare each prediction with the time the bus actually left a timetable stop.
@@ -24,7 +44,7 @@ each minute from 1 to 60 minutes before the bus left.
 // Quarto draws a hidden note for each import with `md`. This plain one needs no
 // Markdown library from another server (tests/test_site_md.py).
 md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
-import {json, count, unit, longDate, clock12, emptyNote, guard, stats, h, routeTitle, routeOrder, scopeTag, timeOfDayLabel} from "./lib.js"
+import {json, count, unit, plural, longDate, clock12, emptyNote, guard, stats, h, routeTitle, routeOrder, scopeTag, timeOfDayLabel} from "./lib.js"
 import {makeCharts} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})

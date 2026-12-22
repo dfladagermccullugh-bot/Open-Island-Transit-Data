@@ -28,7 +28,7 @@ def nav_html(top=None) -> str:
         for p, t in top
     )
     pill = (
-        '<li class="nav-item"><a class="nav-link" href="./quality.html"> \n'
+        '<li class="nav-item"><a class="nav-link" href="./docs.html"> \n'
         '<span class="menu-text"><span class="status-pill">Collecting</span></span></a></li>'
     )
     return (
@@ -38,18 +38,14 @@ def nav_html(top=None) -> str:
 
 
 def tabs_html(items=None, cls="docs-nav") -> str:
-    """The row of data and docs tabs (site/_docs-nav.qmd), or the methods and
-    limits pair (site/_docs-pair.qmd)."""
+    """The list of data and docs links (site/_docs-nav.qmd)."""
     items = check_site.DOCS_NAV if items is None else items
     links = "".join(f'<li><a href="{p}.html">{t.replace("&", "&amp;")}</a></li>' for p, t in items)
     return f'<nav class="{cls}" aria-label="x"><ul>{links}</ul></nav>'
 
 
 def docs_extra(page: str) -> str:
-    if page not in check_site.DOCS_PAGES:
-        return ""
-    pair = tabs_html(check_site.DOCS_PAIR, "docs-pair") if page in ("methods", "limits") else ""
-    return tabs_html() + pair
+    return tabs_html() if page in check_site.DOCS_PAGES else ""
 
 
 ENGINE = b"the query engine"
@@ -247,8 +243,6 @@ def test_the_rendered_navbar_is_read_in_order():
 
 def test_the_tabs_are_read_in_order():
     assert check_site.tabs(tabs_html(), "docs-nav") == list(check_site.DOCS_NAV)
-    pair = tabs_html(check_site.DOCS_PAIR, "docs-pair")
-    assert check_site.tabs(pair, "docs-pair") == list(check_site.DOCS_PAIR)
 
 
 def test_a_page_moved_out_of_the_navbar_or_renamed_is_caught(site):
@@ -269,16 +263,8 @@ def test_a_page_left_out_of_the_tabs_is_caught(site):
     assert "glossary.html is not in the navbar" in found
 
 
-def test_limits_is_reached_through_the_methods_and_limits_pair(site):
-    path = site / "methods.html"
-    pair = tabs_html(check_site.DOCS_PAIR, "docs-pair")
-    path.write_text(path.read_text().replace(pair, ""))
-    found = check_site.problems(site)
-    assert any(p.startswith("methods.html: methods and limits links are") for p in found)
-
-
 def test_every_page_is_reached_from_the_navbar_or_named_as_off_it():
-    reached = {p for p, _ in (*check_site.NAVBAR, *check_site.DOCS_NAV, *check_site.DOCS_PAIR)}
+    reached = {p for p, _ in (*check_site.NAVBAR, *check_site.DOCS_NAV)}
     assert set(check_site.PAGES) == reached | set(check_site.OFF_NAVBAR)
 
 

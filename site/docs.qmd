@@ -1,0 +1,41 @@
+---
+description: "Everything behind the figures: data quality, predictions, downloads, methods, limits, the codebook and a glossary."
+pagetitle: "Data & docs"
+---
+
+<!-- The hub of the eight data and docs pages (Service Atlas P9, Figma 4:10):
+one row a page, with one plain question or task. The first four also carry a
+live figure, filled in when its file has loaded. -->
+::::: {.docs-hub}
+```{=html}
+<p class="ov-eyebrow"><span class="ov-dot" aria-hidden="true"></span><span>Public archive</span><span class="ov-sep" aria-hidden="true">/</span><span>Updated nightly</span></p>
+```
+
+# Data & docs {.hub-title}
+
+{{< include _docs-search.qmd >}}
+
+```{=html}
+<ol class="hub-list">
+<li><a href="quality.html"><span class="hub-text"><strong>Data quality</strong><span>How much of the service did we see?</span><small id="hub-quality"></small></span><span class="hub-arrow" aria-hidden="true">→</span></a></li>
+<li><a href="predictions.html"><span class="hub-text"><strong>Predictions</strong><span>How close were the app estimates?</span><small id="hub-predictions"></small></span><span class="hub-arrow" aria-hidden="true">→</span></a></li>
+<li><a href="explore.html"><span class="hub-text"><strong>Explore with SQL</strong><span>Ask your own question in the browser.</span><small id="hub-explore"></small></span><span class="hub-arrow" aria-hidden="true">→</span></a></li>
+<li><a href="data.html"><span class="hub-text"><strong>Download data</strong><span>Get raw reports and derived tables.</span><small id="hub-data"></small></span><span class="hub-arrow" aria-hidden="true">→</span></a></li>
+<li><a href="methods.html"><span class="hub-text"><strong>Methods</strong><span>See how we time each stop.</span></span><span class="hub-arrow" aria-hidden="true">→</span></a></li>
+<li><a href="limits.html"><span class="hub-text"><strong>Limits &amp; corrections</strong><span>Understand gaps and revisions.</span></span><span class="hub-arrow" aria-hidden="true">→</span></a></li>
+<li><a href="codebook.html"><span class="hub-text"><strong>Codebook</strong><span>Find a file, column or unit.</span></span><span class="hub-arrow" aria-hidden="true">→</span></a></li>
+<li><a href="glossary.html"><span class="hub-text"><strong>Glossary</strong><span>Look up transit and data terms.</span></span><span class="hub-arrow" aria-hidden="true">→</span></a></li>
+</ol>
+<script type="module">
+import {json, count, pct, plural} from "./lib.js";
+// A figure whose file is missing leaves its line empty: the row still says
+// what the page is for.
+const say = (id, text) => { if (text) document.getElementById(id).textContent = text; };
+const read = path => json(path).catch(() => null);
+read("data/ontime/headline.json").then(d => { const c = d?.current; if (c?.scheduled) say("hub-quality", `${pct(c.observed / c.scheduled, 1)} of scheduled departures timed`); });
+read("data/predictions/summary.json").then(d => { const b = d?.by_band?.["3-5"]; if (b?.n) say("hub-predictions", `${(100 * b.within_1min_share).toFixed(1)}% within 1 minute, 3 to 5 minutes ahead`); });
+read("data/explore/index.json").then(d => { if (d?.files?.length) say("hub-explore", `${count(d.files.reduce((n, f) => n + f.rows, 0))} scheduled departures`); });
+read("data/manifest/raw.json").then(d => { const n = Object.keys(d?.days ?? {}).length; if (n) say("hub-data", `${plural(n, "archived day")}`); });
+</script>
+```
+:::::

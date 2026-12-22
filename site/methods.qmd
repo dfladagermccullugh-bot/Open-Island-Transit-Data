@@ -4,15 +4,13 @@ pagetitle: "Methods"
 toc: true
 toc-depth: 2
 toc-title: "On this page"
-toc-location: left
+toc-location: right
 ---
 
 {{< include _docs-nav.qmd >}}
 
-{{< include _docs-pair.qmd >}}
+{{< include _docs-toc.qmd >}}
 
-[Data & docs]{.eyebrow .doc-eyebrow}
-
-::: {.doc-page}
+::: {.doc-page .doc-05}
 {{< include ../docs/methods.md >}}
 :::

@@ -42,9 +42,10 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
   const {project} = makeProjection(relief.projection);
   const line = paths => paths.map(pts => pts.map(([lon, lat], i) => { const [x, y] = project(lon, lat); return `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`; }).join("")).join("");
   const accent = plain ? undefined : data.routes.find(r => selected == null ? r.short_name === "1" : r.route_id === selected);
-  const other = second == null ? undefined : data.routes.find(r => r.route_id === second);
+  const other = second == null ? undefined : data.routes.find(r => r.route_id === second && r !== accent);
   const others = data.routes.filter(r => r !== accent && r !== other).sort(routeOrder);
-  // The accent route is drawn last, over the roads that it shares.
+  // The accent route is drawn over the roads that it shares, and a second
+  // picked route over both, so that neither hides under the others.
   const drawn = [...others, ...(accent ? [accent] : []), ...(other ? [other] : [])];
   const number = selected == null && accent != null;
   const art = document.createElement("div");
