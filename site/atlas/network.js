@@ -32,12 +32,15 @@ export function closer([x0, y0, x1, y1], whole, most = CLOSEST) {
 //   stops     names of the stops to mark on the accent route
 //   tag       words for the plate at the top left; label: the figure's name
 //   onPick    called with a route's id in place of following its link
+//   plain     every route alike, for a map of something else: setMarks([{id, n,
+//             on, title}]) draws a circle at each stop, its area by n; onStop
+//             is called with the stop of a circle that is pressed
 // Null when there is no map to draw.
-export function networkMap({data, relief, recent, hrefFor, invalidation, selected = null, stops = [], tag = "Route network", label, onPick}) {
+export function networkMap({data, relief, recent, hrefFor, invalidation, selected = null, stops = [], tag = "Route network", label, onPick, plain = false, onStop}) {
   if (!data?.routes?.length || !relief?.front?.pictures?.length) return null;
   const {project} = makeProjection(relief.projection);
   const line = paths => paths.map(pts => pts.map(([lon, lat], i) => { const [x, y] = project(lon, lat); return `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`; }).join("")).join("");
-  const accent = data.routes.find(r => selected == null ? r.short_name === "1" : r.route_id === selected);
+  const accent = plain ? undefined : data.routes.find(r => selected == null ? r.short_name === "1" : r.route_id === selected);
   const others = data.routes.filter(r => r !== accent).sort(routeOrder);
   // The accent route is drawn last, over the roads that it shares.
   const drawn = accent ? [...others, accent] : others;
@@ -49,7 +52,7 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
     <image href="vendor/atlas-relief-1/${encodeURIComponent(relief.front.pictures[0].file)}" x="0" y="0" width="840" height="760" preserveAspectRatio="none"/>
     <path class="ov-casing" d="${line(others.flatMap(r => r.paths))}"/>
     ${drawn.map(r => { const d = line(r.paths); return `<a class="ov-link${r === accent ? " ov-link-one" : ""}"><path class="ov-lift" d="${d}"/><path class="${r === accent ? "ov-one" : "ov-route"}" d="${d}"/><path class="ov-hit" d="${d}"/></a>`; }).join("")}
-    <g class="ov-names" aria-hidden="true"><g class="ov-stops"></g>
+    <g class="ov-marks" aria-hidden="true"></g><g class="ov-names" aria-hidden="true"><g class="ov-stops"></g>
     <text class="ov-island" data-box="105 234 97 41" x="105" y="268">Whidbey</text>
     <g class="ov-plate ov-camano" data-box="398 288 116 40"><rect x="398" y="288" width="116" height="40" rx="2"/><text x="456" y="317">Camano</text></g>
     ${PLACES.map(([n, x, y, w, phone, side]) => `<g class="ov-plate${phone ? " ov-keep" : ""}${side ? ` ov-${side}` : ""}" data-box="${x} ${y} ${w} 29"><rect x="${x}" y="${y}" width="${w}" height="29" rx="2"/><text x="${x + w / 2}" y="${y + 19.5}">${n}</text></g>`).join("")}
@@ -132,12 +135,24 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
     h("div", {class: "ov-frame"}, art,
       h("p", {class: "ov-tag"}, h("span", {}, "01"), slash(), h("span", {}, tag)),
       h("p", {class: "ov-north", "aria-hidden": "true"}, "N ↑"),
-      h("ul", {class: "ov-key-list"}, accent ? key("one", routeTitle(accent)) : "", key(null, "Other routes")),
+      h("ul", {class: "ov-key-list"}, accent ? key("one", routeTitle(accent)) : "", plain ? key("late", "Late at a stop") : "", key(null, plain ? "Routes" : "Other routes")),
       readout),
     h("figcaption", {class: "ov-credit"}, "Mapzen ", slash(), " U.S. Census ", slash(), " Island Transit"));
   return {
     node,
     highlight: id => { for (const [k, a] of byId) a.classList.toggle("ov-on", k === id); },
+    setMarks: marks => {
+      const most = Math.max(1, ...marks.map(m => m.n));
+      svg.querySelector(".ov-marks").replaceChildren(...marks.map(m => ({m, s: known.find(t => t.stop_id === m.id)})).filter(x => x.s)
+        .sort((a, b) => (a.m.on ? 1 : 0) - (b.m.on ? 1 : 0) || b.m.n - a.m.n).map(({m, s}) => {
+          const [x, y] = project(s.lon, s.lat), dot = document.createElementNS("http://www.w3.org/2000/svg", "circle"), title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+          for (const [k, v] of Object.entries({class: `ov-mark${m.on ? " on" : ""}`, cx: x.toFixed(1), cy: y.toFixed(1), r: (phone.matches ? 2 : 1) * Math.max(4, 20 * Math.sqrt(m.n / most))})) dot.setAttribute(k, v);
+          title.textContent = m.title;
+          dot.append(title);
+          if (onStop) dot.addEventListener("click", () => onStop(m.id));
+          return dot;
+        }));
+    },
     setStops: ids => mark(ids.map(id => known.find(t => t.stop_id === id)).filter(Boolean)),
   };
 }

@@ -3,27 +3,13 @@ description: "How often Island Transit's buses left on time, day by day and hour
 pagetitle: "Trends"
 ---
 
-::: {.page-head}
-[System-wide reliability trends]{.eyebrow}
-
-# Trends
-
-[The whole system, by hour, day, week or month.]{.lede}
-:::
-
-::: {.method-note}
-These are our own estimates from the buses' live locations, not Island
-Transit's official figures. [Methods](methods.qmd) explains how.
-[Routes](routes.qmd) shows one route at a time.
-:::
-
 ```{ojs}
 //| echo: false
 //| output: false
 // Quarto draws a hidden note for each import with `md`. This plain one needs no
 // Markdown library from another server (tests/test_site_md.py).
 md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
-import {csv, json, pct, num, count, unit, band, bandIcon, lateness, longDate, comparisonWait, changeLine, firstDayNote, COLLECTION_START_DAY, hourLabel, plural, serviceDays, recentDays, withDates, showAllToggle, bandLegend, emptyNote, guard, h, MIN_OBSERVED, REPO_URL, DATA_URL, DATA_RAW_URL, RELEASES_URL, periodInput, periodName, chipGroup, scopeTag, sparkline, routeTitle, routeSub} from "./lib.js"
+import {csv, json, pct, num, count, unit, band, bandIcon, lateness, longDate, comparisonWait, changeLine, firstDayNote, COLLECTION_START_DAY, hourLabel, plural, serviceDays, recentDays, withDates, showAllToggle, bandLegend, emptyNote, guard, h, MIN_OBSERVED, REPO_URL, DATA_URL, DATA_RAW_URL, RELEASES_URL, periodInput, periodName, chipGroup, scopeTag, sparkline, routeTitle, routeSub, clock12} from "./lib.js"
 import {makeCharts, splitLegend} from "./charts.js"
 import {Plot, d3} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -44,6 +30,259 @@ headline = json("data/ontime/headline.json")
 recent = json("data/ontime/recent.json")
 heat = json("data/views/trends/hour-weekday.json")
 ```
+
+<!-- The first screen (Service Atlas P7, Figma 4:8): each day's share on time,
+and under it, in the same columns, every hour of that day. An hour opens the
+stops and the departures behind it. -->
+:::::: {.overview .trend-screen .column-screen}
+::::: {.overview-text}
+::: {.trend-days}
+```{ojs}
+//| echo: false
+// The days covered, in the frame's line over the title.
+html`<p class="ov-eyebrow"><span class="ov-dot" aria-hidden="true"></span><span>System</span><span class="ov-sep" aria-hidden="true">/</span><span>${gridDays.length ? `${shortDay(gridDays[0])} – ${shortDay(gridDays.at(-1))}, ${gridDays.at(-1).slice(0, 4)}` : "Trends"}</span></p>`
+```
+:::
+
+# On time by day and hour {.ov-title}
+
+::: {.slot-grid}
+```{ojs}
+//| echo: false
+guard(() => hourGrid ? h("div", {}, hourGrid) : emptyNote("unavailable", "The hours of each day"), "The hours of each day")
+```
+:::
+
+::: {#hour-panel}
+:::
+:::::
+::::::
+
+```{ojs}
+//| echo: false
+//| output: false
+// Every hour of every day: scheduled, timed, on time, early, late
+// (data/views/trends/hour-date.json, scripts/site_views.py), checked at the
+// site build against each day's published hours.
+byHour = json("data/views/trends/hour-date.json")
+gridDays = Object.keys(byHour?.hours ?? {}).sort()
+dayWords = d => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", {weekday: "long", month: "long", day: "numeric", timeZone: "UTC"})
+shortDay = d => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "UTC"})
+cellOf = (d, hr) => {
+  const v = byHour.hours[d]?.[hr];
+  return v == null ? null : Object.fromEntries(byHour.columns.map((c, i) => [c, v[i]]));
+}
+hourSpanWords = hr => `${hourLabel(+hr)} to ${hourLabel((+hr + 1) % 24)}`
+// The grid opens an hour through this, so that the two do not define each other.
+hourLink = ({open: null})
+hourGrid = {
+  if (!gridDays.length) return null;
+  // Every calendar day from the first to the last: a day without service keeps its column.
+  const dates = [];
+  for (let t = Date.parse(`${gridDays[0]}T12:00:00Z`); t <= Date.parse(`${gridDays.at(-1)}T12:00:00Z`); t += 864e5) dates.push(new Date(t).toISOString().slice(0, 10));
+  const all = gridDays.flatMap(d => Object.keys(byHour.hours[d]).map(hr => ({d, hr: +hr, ...cellOf(d, hr)})));
+  const hoursUsed = [...new Set(all.map(c => c.hr))].sort((a, b) => a - b);
+  const add = cs => cs.reduce((t, c) => ({scheduled: t.scheduled + c.scheduled, observed: t.observed + c.observed, on_time: t.on_time + c.on_time, late: t.late + c.late}), {scheduled: 0, observed: 0, on_time: 0, late: 0});
+  const total = add(all), mostLate = Math.max(1, ...all.map(c => c.late));
+  const daily_ = new Map(gridDays.map(d => [d, add(all.filter(c => c.d === d))]));
+  const mostDay = Math.max(1, ...[...daily_.values()].map(t => t.late));
+  const say = dayWords;
+  const rate = c => c.observed >= MIN_OBSERVED ? c.on_time / c.observed : null;
+  let show = "share", picked = null;
+  const cells = [], bars = [];
+  // One stop for the Tab key; the arrow keys move between the hours and days.
+  const focusOn = b => { for (const c of cells) c.b.tabIndex = c.b === b ? 0 : -1; };
+  const body = h("tbody", {}, ...hoursUsed.map(hr => h("tr", {}, h("th", {scope: "row"}, hourLabel(hr)), ...dates.map(d => {
+    const c = cellOf(d, hr);
+    if (!c) return h("td", {class: byHour.hours[d] ? "hd-none" : "hd-closed"});
+    const b = h("button", {type: "button", class: "hd-cell", tabindex: "-1", "data-day": d, "data-hour": hr});
+    b.addEventListener("click", () => hourLink.open?.(d, hr));
+    cells.push({b, c, d, hr});
+    return h("td", {}, b);
+  }))));
+  body.addEventListener("keydown", e => {
+    const move = {ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1]}[e.key];
+    const from = cells.find(c => c.b === e.target);
+    if (!move || !from || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    let x = dates.indexOf(from.d), y = hoursUsed.indexOf(from.hr);
+    // Over a day or an hour without service, on to the next that has one.
+    for (;;) {
+      x += move[0]; y += move[1];
+      if (x < 0 || y < 0 || x >= dates.length || y >= hoursUsed.length) return;
+      const to = cells.find(c => c.d === dates[x] && c.hr === hoursUsed[y]);
+      if (to) { focusOn(to.b); to.b.focus(); return; }
+    }
+  });
+  const head = h("tr", {class: "hd-bars"}, h("th", {scope: "row"}, ...[75, 50, 25].map(v => h("span", {class: "hd-tick", "aria-hidden": "true", style: `--at:${v}`}, `${v}%`)), "All day"), ...dates.map(d => {
+    const t = daily_.get(d);
+    if (!t) return h("td", {class: "hd-closed"}, h("span", {class: "hd-no"}, "No service"));
+    const bar = h("span", {class: "hd-bar", "aria-hidden": "true"}), n = h("span", {class: "hd-n"});
+    bars.push({bar, n, t});
+    return h("td", {title: say(d)}, h("span", {class: "hd-col"}, n, bar));
+  }));
+  const months = h("tr", {class: "hd-dates"}, h("td", {}), ...dates.map((d, i) => h("th", {scope: "col", "aria-label": say(d)},
+    h("span", {class: "hd-month"}, i === 0 || d.endsWith("-01") ? new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", {month: "short", timeZone: "UTC"}) : ""), h("span", {}, d.slice(8)))));
+  const caption = h("caption", {class: "visually-hidden"});
+  const scroll = h("div", {class: "hd-scroll"}, h("table", {class: "hd-grid"}, caption, h("thead", {}, head, months), body));
+  const key = h("p", {class: "note hd-key"});
+  const legend = bandLegend();
+  const draw = () => {
+    const share = show === "share";
+    caption.textContent = share ? "Share of timed departures on time, by service day and the hour they were due" : "Late departures, by service day and the hour they were due";
+    for (const {b, c, d, hr} of cells) {
+      const r = rate(c), k = band(r, c.observed).key;
+      b.textContent = share ? (r == null ? "·" : pct(r).replace("%", "")) : c.observed ? c.late : "·";
+      b.className = `hd-cell ${share ? `band-${k}` : c.observed ? "hd-late" : "band-none"}`;
+      b.style.setProperty("--n", share ? "" : `${Math.round(70 * c.late / mostLate)}%`);
+      b.setAttribute("aria-pressed", picked && picked.d === d && picked.hr === hr ? "true" : "false");
+      b.setAttribute("aria-label", `${say(d)}, ${hourLabel(hr)}: ${r == null ? "too few timed to rate" : `${pct(r)} on time`}, ${c.late} late, ${c.observed} of ${c.scheduled} timed`);
+    }
+    for (const {bar, n, t} of bars) {
+      const v = share ? rate(t) : t.late / mostDay;
+      bar.style.height = `${100 * (v ?? 0)}%`;
+      n.textContent = share ? (v == null ? "·" : pct(v).replace("%", "")) : count(t.late);
+    }
+    scroll.classList.toggle("late", !share);
+    legend.hidden = !share;
+    key.textContent = share
+      ? `Each number is the percentage of timed departures that left on time. A dot marks fewer than ${MIN_OBSERVED} timed. A blank hour had none scheduled.`
+      : "Each number counts departures that left more than 5 minutes late. Busy hours have more departures, so compare the shares too. Untimed departures are not in the count.";
+  };
+  const mode = chipGroup([["share", "Share on time"], ["late", "Late departures"]], {label: "What each hour shows"});
+  mode.addEventListener("input", e => { e.stopPropagation(); show = mode.value; draw(); });
+  const worst = all.filter(c => c.observed >= MIN_OBSERVED).reduce((a, c) => a == null || c.late > a.late ? c : a, null);
+  const lead = worst == null ? "" : h("button", {type: "button", class: "ov-btn ov-green hd-worst"}, `Open the hour with the most late departures`, h("span", {class: "ov-arrow", "aria-hidden": "true"}, "→"));
+  if (lead) lead.addEventListener("click", () => hourLink.open?.(worst.d, worst.hr));
+  const closed = dates.filter(d => !byHour.hours[d]);
+  const node = h("div", {class: "hd"},
+    h("div", {class: "hd-head"},
+      h("p", {class: "hd-overall"}, h("strong", {}, `${pct(total.observed ? total.on_time / total.observed : null, 1)} on time`),
+        ` ${count(total.on_time)} of ${count(total.observed)} timed departures over ${gridDays.length} service days. ${count(total.scheduled - total.observed)} more were untimed.`),
+      closed.length ? h("p", {class: "note"}, `${closed.map(shortDay).join(", ")} had no service.`) : ""),
+    h("div", {class: "hd-tools"}, mode, lead), scroll, key, legend);
+  // Which hour is open, marked here; the panel under the grid shows it.
+  node.mark = (d, hr) => {
+    picked = d == null ? null : {d, hr: +hr};
+    draw();
+    const at = cells.find(c => picked && c.d === picked.d && c.hr === picked.hr);
+    if (at) focusOn(at.b);
+  };
+  node.has = (d, hr) => cells.some(c => c.d === d && c.hr === +hr);
+  draw();
+  focusOn(cells.at(-1).b);
+  // The newest day is in view on a narrow window.
+  requestAnimationFrame(() => { scroll.scrollLeft = scroll.scrollWidth; });
+  return node;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// One hour of one day: its counts, where its late departures were, and each of
+// them with its record. The address keeps the day, the hour and the stop, so a
+// link, a reload and Back from a stop's page come to the same evidence.
+hourAddress = (day, hour, stop) => {
+  const u = new URL(location.href);
+  for (const [k, v] of [["day", day], ["hour", hour], ["stop", stop]]) if (v == null) u.searchParams.delete(k); else u.searchParams.set(k, v);
+  history.replaceState(history.state, "", u);
+}
+openHour = async (day, hour, {stop = null, go = true} = {}) => {
+  const panel = document.getElementById("hour-panel");
+  hourGrid.mark(day, hour);
+  hourAddress(day, hour, stop);
+  const asked = panel.dataset.asked = `${day} ${hour}`;
+  const path = `data/views/trends/hours/${encodeURIComponent(day)}.json`;
+  panel.setAttribute("aria-busy", "true");
+  if (!panel.childElementCount) panel.replaceChildren(h("p", {class: "note"}, "Loading this hour…"));
+  const [file, index, map, relief, net] = await Promise.all([json(path), json("data/views/stops/index.json"),
+    recent?.timepoints ? json(`data/maps/${recent.timepoints}.json`) : null, json("vendor/atlas-relief-1/relief.json"),
+    import(new URL("atlas/network.js", document.baseURI).href).catch(() => null)]);
+  // Another hour was opened while this one's files came.
+  if (panel.dataset.asked !== asked) return;
+  panel.removeAttribute("aria-busy");
+  const close = h("button", {type: "button", class: "chip hour-close"}, "Close this hour");
+  close.addEventListener("click", () => {
+    panel.dataset.asked = "";
+    panel.replaceChildren();
+    hourGrid.mark(null);
+    hourAddress(null, null, null);
+    document.querySelector(`.hd-cell[data-day="${day}"][data-hour="${hour}"]`)?.focus();
+  });
+  const title = h("h2", {class: "hour-title", tabindex: "-1"}, `${dayWords(day)}, ${hourSpanWords(hour)}`);
+  if (!file?.rows) {
+    const again = h("button", {type: "button", class: "btn btn-sm btn-outline-secondary try-again"}, "Try again");
+    again.addEventListener("click", () => location.reload());
+    panel.replaceChildren(title, h("p", {class: "load-failed"}, "This hour's departures could not be loaded. Check your connection, then ", again, "."), close);
+    if (go) panel.scrollIntoView({block: "start"});
+    return;
+  }
+  const rows = file.rows.map(r => Object.fromEntries(file.columns.map((c, i) => [c, r[i]]))).filter(r => +r.scheduled.slice(0, 2) === +hour);
+  const stopsBy = Object.fromEntries((index?.stops ?? []).map(s => [s.stop_id, s.name])), records = new Set(index?.mark?.days ?? []);
+  const routesBy = Object.fromEntries((map?.routes ?? []).map(r => [r.route_id, routeTitle(r)]));
+  const c = cellOf(day, hour), late = rows.filter(r => r.result === "late");
+  const at = [...new Set(rows.map(r => r.stop_id))].map(id => {
+    const here = rows.filter(r => r.stop_id === id);
+    return {id, name: stopsBy[id] ?? `Stop ${id}`, late: here.filter(r => r.result === "late").length, timed: here.filter(r => r.minutes_late != null).length, scheduled: here.length};
+  }).filter(x => x.late > 0).sort((a, b) => b.late - a.late || a.name.localeCompare(b.name));
+  const drawn = net?.networkMap({data: map, relief, recent, invalidation: null, plain: true, tag: "Late departures", hrefFor: id => {
+    const r = map.routes.find(x => x.route_id === id);
+    return `routes.html#${encodeURIComponent(r?.short_name ? r.short_name.toLowerCase() : id)}`;
+  }, label: `Where departures ran late, ${longDate(day)}, ${hourSpanWords(hour)}. The list beside it gives the same counts.`, onStop: id => choose(id)});
+  const list = h("ol", {class: "hour-stops"}), table = h("div", {class: "hour-records"});
+  const items = at.map(x => {
+    const b = h("button", {type: "button", "aria-pressed": "false", "data-stop": x.id}, h("span", {class: "hour-stop-name"}, x.name),
+      h("span", {class: "hour-stop-n"}, `${x.late} late`), h("span", {class: "note"}, `of ${x.timed} timed`));
+    b.addEventListener("click", () => choose(chosen === x.id ? null : x.id));
+    list.append(h("li", {}, b));
+    return {b, x};
+  });
+  let chosen = null;
+  const choose = id => {
+    chosen = at.some(x => x.id === id) ? id : null;
+    hourAddress(day, hour, chosen);
+    for (const {b, x} of items) b.setAttribute("aria-pressed", x.id === chosen ? "true" : "false");
+    drawn?.setMarks(at.map(x => ({id: x.id, n: x.late, on: x.id === chosen, title: `${x.name}: ${x.late} late of ${x.timed} timed`})));
+    const kept = late.filter(r => chosen == null || r.stop_id === chosen).sort((a, b) => b.minutes_late - a.minutes_late);
+    const where = chosen == null ? "" : ` from ${stopsBy[chosen] ?? `stop ${chosen}`}`;
+    table.replaceChildren(h("h3", {}, `${plural(kept.length, "late departure")}${where}`), ch.table(kept, {
+      caption: `Late departures${where}, ${longDate(day)}, ${hourSpanWords(hour)}`, pageSize: 12,
+      columns: [
+        {key: "scheduled", label: "Scheduled", format: (v, r) => {
+          // A day that the replay holds opens at the exact departure; an older one at its stop.
+          const dep = r.stop_sequence != null && records.has(day) ? `?dep=${day}~${encodeURIComponent(r.trip_id)}~${r.stop_sequence}` : "";
+          return h("a", {href: `stops.html${dep}#${encodeURIComponent(r.stop_id)}`, "aria-label": `${clock12(v)}, ${routesBy[r.route_id] ?? r.route_id}, trip ${r.trip_id}: open ${dep ? "this departure" : "its stop"}`}, clock12(v));
+        }},
+        {key: "minutes_late", label: "Minutes late", align: "right", format: v => v.toFixed(1)},
+        {key: "route_id", label: "Route", format: v => routesBy[v] ?? v},
+        {key: "stop_id", label: "Stop", format: v => stopsBy[v] ?? v},
+      ]}));
+  };
+  const figure = (n, words, cls = "") => h("p", {class: `hour-n ${cls}`}, h("strong", {}, count(n)), h("span", {}, words));
+  panel.replaceChildren(h("div", {class: "hour-head"}, title, close),
+    h("div", {class: "hour-counts"}, figure(c.scheduled, "scheduled"), figure(c.observed, "timed"), figure(c.on_time, "on time"), figure(c.late, "late", "late"), figure(c.early, "early"), figure(c.scheduled - c.observed, "untimed")),
+    late.length === 0 ? h("p", {}, "No timed departure left late in this hour.") : h("div", {class: "hour-split"},
+      h("div", {}, h("h3", {}, "Where they ran late"), h("p", {class: "note"}, "Pick a stop in the list or on the map to see its departures. A bus that runs late is counted at each timetable stop that it leaves late."), list),
+      drawn?.node ?? emptyNote("unavailable", "The map")),
+    late.length === 0 ? "" : table);
+  if (late.length) choose(stop);
+  if (go) { panel.scrollIntoView({block: "start"}); title.focus({preventScroll: true}); }
+}
+// An address that names an hour opens it.
+{
+  if (!hourGrid) return;
+  hourLink.open = openHour;
+  const q = new URLSearchParams(location.search), day = q.get("day"), hour = q.get("hour");
+  if (day && hour && hourGrid.has(day, hour)) openHour(day, +hour, {stop: q.get("stop")});
+}
+```
+
+::: {.method-note}
+These are our own estimates from the buses' live locations, not Island
+Transit's official figures. [Methods](methods.qmd) explains how.
+[Routes](routes.qmd) shows one route at a time.
+:::
 
 ::::: {.trend-summary role="group" aria-label="Daily summary"}
 [Daily summary]{.summary-title}

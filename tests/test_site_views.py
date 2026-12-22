@@ -166,6 +166,21 @@ def test_route_views_add_up_to_the_day_files_and_to_the_stops(tmp_path, replay, 
     for k in ("scheduled", "observed", "on_time"):
         assert sum(c[k] for hours in trend["cells"].values() for c in hours.values()) == want[k]
 
+    # Every hour of every day, and the departures behind it (views/0.4.0).
+    grid = json.loads((out / "views" / "trends" / "hour-date.json").read_text())
+    assert grid["days"] == index["days"] == sorted(grid["hours"])
+    for d in grid["days"]:
+        listed = json.loads((out / "views" / "trends" / "hours" / f"{d}.json").read_text())
+        rows = [dict(zip(listed["columns"], r, strict=True)) for r in listed["rows"]]
+        assert len({(r["trip_id"], r["stop_sequence"]) for r in rows}) == len(rows)
+        for hour, cell in grid["hours"][d].items():
+            due = [r for r in rows if int(r["scheduled"][:2]) == int(hour)]
+            results = [r["result"] for r in due]
+            timed = [r for r in due if r["minutes_late"] is not None]
+            assert cell == [
+                len(due), len(timed), *(results.count(k) for k in ("on_time", "early", "late"))
+            ]  # fmt: skip
+
     # A route figure that no longer matches the day files stops the build.
     files = site_views.stop_event_files(data, releases)
     _, stops, _ = site_views.build(data, files)
@@ -174,6 +189,12 @@ def test_route_views_add_up_to_the_day_files_and_to_the_stops(tmp_path, replay, 
     first = next(iter(views))
     views[first]["on_time"] += 1
     assert site_views.check_routes(data, sorted(files), views)
+    cells, lists = site_views.hour_views(stops)
+    assert site_views.check_hours(data, index["days"], cells, lists) == []
+    day = index["days"][0]
+    next(iter(cells["hours"][day].values()))[2] += 1
+    lists[day] = lists[day][1:]
+    assert len(site_views.check_hours(data, index["days"], cells, lists)) == 2
 
 
 def test_day_types_follow_the_calendar(site_views):

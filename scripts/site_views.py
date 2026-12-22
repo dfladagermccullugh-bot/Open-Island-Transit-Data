@@ -69,13 +69,14 @@ from pipeline.events.ontime import EARLY_S, LATE_S, classify, not_requested, pos
 # The views are built with the site and not kept on the data branch, so this
 # version is stamped nowhere; it is in pipeline/versions.lock.json so that a
 # change to how the views count is a deliberate one.
+# 0.4.0: every hour of every day with its departures (Service Atlas P7).
 # 0.3.1: each stop of a route's direction also counts its departures by day type
 # (Service Atlas P5). 0.3.0: a record file beside each replay day, bound to it by SHA-256 in the
 # replay index, and the record's mark as a ninth value of the stop rows of the
 # replay's days (Service Atlas P2, commit E). 0.2.2: minutes_late never
 # contradicts result (sprint 8). 0.2.1: NAS shuttles by name in the table;
 # 0.2.0: departures table.
-VIEWS_VERSION = "views/0.3.1"
+VIEWS_VERSION = "views/0.4.0"
 DAYS = 28
 TRIP_DAYS = 7
 
@@ -515,6 +516,67 @@ def check_trend(data: Path, days: list[str], trend: dict[str, Any]) -> list[str]
             want[k] += day[k]
     got = {k: sum(c[k] for hours in trend["cells"].values() for c in hours.values()) for k in want}
     return [f"heatmap {k}: {got[k]}, day files {want[k]}" for k in want if got[k] != want[k]]
+
+
+HOUR_COUNTS = ("scheduled", "observed", "on_time", "early", "late")
+HOUR_COLUMNS = [
+    "stop_id",
+    "route_id",
+    "trip_id",
+    "stop_sequence",
+    "scheduled",
+    "minutes_late",
+    "result",
+]
+
+
+def hour_views(stops: dict[str, list[list[Any]]]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The stop views' departures by service date and the hour they were due
+    (Service Atlas P7): the counts of every hour of every day, and for each day
+    the departures behind them, so that an hour on the Trends page can be
+    followed to its records. A departure is copied as its stop's file has it."""
+    days: dict[str, list[list[Any]]] = defaultdict(list)
+    cells: dict[str, dict[int, list[list[Any]]]] = defaultdict(lambda: defaultdict(list))
+    for sid, rows in stops.items():
+        for r in rows:
+            days[r[0]].append([sid, r[1], r[2], r[7] if len(r) > 7 else None, r[3], r[4], r[5]])
+            if r[3]:
+                cells[r[0]][int(r[3][:2])].append(r)
+    grid = {
+        d: {str(h): [_counts(rows)[k] for k in HOUR_COUNTS] for h, rows in sorted(by.items())}
+        for d, by in sorted(cells.items())
+    }
+    lists = {
+        d: sorted(rows, key=lambda r: (r[4] or "", r[1], r[2], r[3] or 0, r[0]))
+        for d, rows in sorted(days.items())
+    }
+    return {"columns": list(HOUR_COUNTS), "hours": grid}, lists
+
+
+def check_hours(
+    data: Path, days: list[str], grid: dict[str, Any], lists: dict[str, Any]
+) -> list[str]:
+    """Every hour of every day equals ``by_hour`` in that day's published file,
+    and the day's list holds each departure once."""
+    out = []
+    for d in days:
+        day = json.loads((data / "ontime" / "days" / f"{d}.json").read_text())
+        want = {
+            str(int(h)): [b[k] for k in HOUR_COUNTS]
+            for h, b in day.get("by_hour", {}).items()
+            if b["scheduled"]
+        }
+        got = grid["hours"].get(d, {})
+        out += [
+            f"hour {h} of {d}: {got.get(h)} in the views, day file {want.get(h)}"
+            for h in sorted(want.keys() | got.keys(), key=int)
+            if want.get(h) != got.get(h)
+        ]
+        if len(lists.get(d, [])) != day["scheduled"]:
+            out.append(
+                f"hours of {d}: {len(lists.get(d, []))} listed, {day['scheduled']} scheduled"
+            )
+    return out
 
 
 def check_routes(data: Path, days: list[str], routes: dict[str, Any]) -> list[str]:
@@ -1363,10 +1425,12 @@ def main(argv: list[str] | None = None) -> int:
     names = {s["stop_id"]: s["name"] for s in index["stops"]}
     routes = route_views(stops, names)
     trend = trend_view(stops)
+    grid, hour_lists = hour_views(stops)
     problems = (
         check(args.data, window, stops)
         + check_routes(args.data, window, routes)
         + check_trend(args.data, window, trend)
+        + check_hours(args.data, window, grid, hour_lists)
         + check_departures(args.data, sorted(files), table)
     )
     # The replay days, their record files and the marks (views/0.3.0).
@@ -1427,6 +1491,17 @@ def main(argv: list[str] | None = None) -> int:
     (views / "trends" / "hour-weekday.json").write_text(
         json.dumps({"days": window, **trend}, separators=(",", ":")) + "\n"
     )
+    (views / "trends" / "hour-date.json").write_text(
+        json.dumps({"days": window, **grid}, separators=(",", ":")) + "\n"
+    )
+    (views / "trends" / "hours").mkdir(parents=True, exist_ok=True)
+    for d, listed in hour_lists.items():
+        view_path(views / "trends" / "hours", d, date=True).write_text(
+            json.dumps(
+                {"service_date": d, "columns": HOUR_COLUMNS, "rows": listed}, separators=(",", ":")
+            )
+            + "\n"
+        )
     (views / "routes").mkdir(parents=True, exist_ok=True)
     for route, view in routes.items():
         view_path(views / "routes", route).write_text(

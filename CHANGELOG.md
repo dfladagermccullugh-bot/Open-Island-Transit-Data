@@ -16,6 +16,7 @@ The data have their own version: the last archived day, as in
 
 ### Added
 
+- `views/0.4.0`: Every hour of every service day (`trends/hour-date.json`: scheduled, timed, on time, early and late), and for each day the departures behind those counts (`trends/hours/<date>.json`), so an hour on the Trends page can be followed to its records. The site build checks each hour against `by_hour` in that day's published file and stops if one differs. No figure changed.
 - `views/0.3.1`: Each stop of a route's direction (`routes/<route>.json`) also counts its scheduled, timed and on-time departures by day type (`by_day_type`), so the Routes page can show one direction on weekdays, Saturdays or Sundays. Every earlier field is unchanged. No figure changed.
 
 ## 2026-12-19
