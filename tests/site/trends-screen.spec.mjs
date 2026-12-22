@@ -6,7 +6,9 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {test, expect, open, settle, expectClean} from "./fixtures.mjs";
 
-const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../site/_site/data");
+// The kept copy of the data, which the tested site is rendered from: read when
+// this file is loaded, also where no site is rendered (the shard inventory).
+const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "fixture/data");
 const read = file => JSON.parse(fs.readFileSync(path.join(DATA, file), "utf8"));
 const count = n => n.toLocaleString("en-US");
 const GRID = read("views/trends/hour-date.json");
