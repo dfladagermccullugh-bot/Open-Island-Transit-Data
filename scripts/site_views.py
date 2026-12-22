@@ -69,12 +69,13 @@ from pipeline.events.ontime import EARLY_S, LATE_S, classify, not_requested, pos
 # The views are built with the site and not kept on the data branch, so this
 # version is stamped nowhere; it is in pipeline/versions.lock.json so that a
 # change to how the views count is a deliberate one.
-# 0.3.0: a record file beside each replay day, bound to it by SHA-256 in the
+# 0.3.1: each stop of a route's direction also counts its departures by day type
+# (Service Atlas P5). 0.3.0: a record file beside each replay day, bound to it by SHA-256 in the
 # replay index, and the record's mark as a ninth value of the stop rows of the
 # replay's days (Service Atlas P2, commit E). 0.2.2: minutes_late never
 # contradicts result (sprint 8). 0.2.1: NAS shuttles by name in the table;
 # 0.2.0: departures table.
-VIEWS_VERSION = "views/0.3.0"
+VIEWS_VERSION = "views/0.3.1"
 DAYS = 28
 TRIP_DAYS = 7
 
@@ -460,7 +461,8 @@ def _summary(rows: list[list[Any]]) -> dict[str, Any]:
 def _stop_figures(sid: str, names: dict[str, str], rows: list[list[Any]]) -> dict[str, Any]:
     """A stop's counts in one direction, with the median and, since
     December 2 (the route page's spread chart per direction), the quartiles
-    of the minutes from the schedule."""
+    of the minutes from the schedule. ``by_day_type``: scheduled, timed and on
+    time on weekdays, Saturdays and Sundays, for the days the page can pick."""
     from pipeline.stats import quantile
 
     late = [x[4] for x in rows if x[4] is not None]
@@ -468,8 +470,14 @@ def _stop_figures(sid: str, names: dict[str, str], rows: list[list[Any]]) -> dic
     for key, at in (("minutes_late_p25", 0.25), ("minutes_late_p75", 0.75)):
         v = quantile(late, at)
         quart[key] = round(v, 2) if v is not None else None
+    days: dict[str, list[list[Any]]] = defaultdict(list)
+    for x in rows:
+        days[schedule_day(x[0])].append(x)
+    counts = {t: _counts(days[t]) for t in ("weekday", "saturday", "sunday") if t in days}
     return {"stop_id": sid, "name": names.get(sid, sid), **_counts(rows),
-            "minutes_late_median": _median(late), **quart}  # fmt: skip
+            "minutes_late_median": _median(late), **quart,
+            "by_day_type": {t: {k: c[k] for k in ("scheduled", "observed", "on_time")}
+                            for t, c in counts.items()}}  # fmt: skip
 
 
 def _median(values: list[float]) -> float | None:

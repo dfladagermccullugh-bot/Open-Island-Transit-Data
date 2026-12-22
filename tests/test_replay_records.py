@@ -73,7 +73,7 @@ def test_each_replay_day_has_its_record_file_bound_by_sha256(built, site_views):
     data, _, views = built
     index = load(views / "replay" / "index.json")
     days = index["days"]
-    assert days and index["records"]["views_version"] == site_views.VIEWS_VERSION == "views/0.3.0"
+    assert days and index["records"]["views_version"] == site_views.VIEWS_VERSION == "views/0.3.1"
     assert sorted(index["records"]["days"]) == days
     for d in days:
         entry = index["records"]["days"][d]

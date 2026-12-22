@@ -54,7 +54,7 @@ test.describe("the first screen of Routes", () => {
       await expect(page.locator(".rt-stops a")).toHaveText(d.stops.map(s => s.name));
       await expect(page.locator(".rt-timed").first()).toHaveText(`${count(d.stops[0].observed)} of ${count(d.stops[0].scheduled)}`);
       await expect(page.locator(".ov-stop")).toHaveCount(new Set(d.stops.map(s => s.stop_id)).size);
-      await expect(page.locator('#route-detail [role="tab"][aria-selected="true"]')).toHaveId(`dir-${i}-tab`);
+      await expect(page.locator(".rt-spread-direction")).toContainText(`${d.from} to ${d.to}.`);
       await expect(page.locator("#direction-select")).toHaveValue(String(i));
     };
     await shown(0);
@@ -67,14 +67,87 @@ test.describe("the first screen of Routes", () => {
     await page.goBack();
     await settle(page);
     await shown(1);
-    // The record's own tabs lead the first screen the same way.
-    await page.locator("#dir-0-tab").click();
+    // The stops are listed once; the record under the map leads back to the picker.
+    await expect(page.locator(".rt-stops")).toHaveCount(1);
+    await page.locator(".rt-spread-direction a").click();
+    await expect(page.locator("#direction-select")).toBeFocused();
+    await page.locator("#direction-select").selectOption("0");
     await shown(0);
     await expect(page).toHaveURL(/routes\.html#60$/);
     // Another route does not keep this one's direction.
-    await page.locator("#dir-1-tab").click();
+    await page.locator("#direction-select").selectOption("1");
     await page.locator("#route-select").selectOption({index: 1});
     await expect(page).not.toHaveURL(/direction=/);
+    await expectClean(page, problems);
+  });
+
+  // Route 60's record with Saturday departures in its second direction only
+  // (the kept copy of the data holds two weekdays).
+  const withSaturday = async page => {
+    await page.route("**/data/views/routes/*.json", async route => {
+      const res = await route.fetch(), view = await res.json();
+      if (view.directions.length < 2) return route.fulfill({response: res, json: view});
+      view.by_day_type.saturday = {...view.by_day_type.weekday, scheduled: 40, observed: 30, on_time: 24, early: 0, late: 6};
+      view.directions[1].stops.forEach((s, i) => { if (i < 2) s.by_day_type.saturday = {scheduled: 20, observed: 15, on_time: 12}; });
+      return route.fulfill({response: res, json: view});
+    });
+  };
+
+  test("the days move the figure, the stops and the address, and stay with a new route and Back", async ({page, problems}) => {
+    await withSaturday(page);
+    await open(page, "routes", {hash: "#60"});
+    const id = await page.locator("#route-select").inputValue(), view = read(`views/routes/${id}.json`);
+    const day = k => page.locator(`.day-chips [data-day="${k}"]`);
+    await day("saturday").focus();
+    await page.keyboard.press("Enter");
+    // The button keeps the keyboard, and the direction that ran is shown.
+    await expect(day("saturday")).toBeFocused();
+    await expect(day("saturday")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".rt-big")).toHaveText("80.0%");
+    await expect(page.locator(".rt-words")).toContainText("24 of 30 timed departures");
+    await expect(page.locator("#direction-select")).toHaveValue("1");
+    await expect(page.locator(".rt-stops li")).toHaveCount(2);
+    await expect(page.locator(".rt-timed").first()).toHaveText("15 of 20");
+    await expect(page.locator("#route-side")).toContainText("saturdays");
+    await expect(page).toHaveURL(/\?days=saturday#60$/);
+    // A direction without departures says so.
+    await page.locator("#direction-select").selectOption("0");
+    await expect(page.locator(".rt-none")).toHaveText("No departures were scheduled in this direction on Saturdays.");
+    await expect(page.locator(".rt-stops li")).toHaveCount(0);
+    // The address opens the same view.
+    const at = page.url();
+    await page.reload();
+    await settle(page);
+    expect(page.url()).toBe(at);
+    await expect(page.locator(".rt-none")).toContainText("Saturdays");
+    // Another route keeps the days and not the direction; Back returns to both.
+    await page.locator("#route-select").selectOption({index: 1});
+    await expect(page).toHaveURL(/\?days=saturday#/);
+    await expect(page).not.toHaveURL(/direction=/);
+    await day("all").click();
+    await expect(page).not.toHaveURL(/days=/);
+    await page.goBack();
+    await expect(day("saturday")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".rt-none")).toContainText("Saturdays");
+    await day("weekday").click();
+    await expect(page.locator(".rt-stops li")).toHaveCount(view.directions[0].stops.length);
+    await expectClean(page, problems);
+  });
+
+  test("a route is placed among the others, and the next one is a link", async ({page, problems}) => {
+    await open(page, "routes", {hash: "#60"});
+    const id = await page.locator("#route-select").inputValue(), recent = read("ontime/recent.json");
+    const rated = Object.entries(recent.routes).filter(([, r]) => r.observed >= 10);
+    const mine = recent.routes[id].on_time_share_of_observed;
+    const higher = rated.filter(([, r]) => r.on_time_share_of_observed > mine).length;
+    await expect(page.locator(".rt-among-words")).toContainText(higher ? `${higher} of ${rated.length - 1} other rated routes` : "No other rated route");
+    await expect(page.locator(".rt-dot")).toHaveCount(rated.length);
+    await expect(page.locator(".rt-all-words")).toHaveText(`All routes together: ${(100 * recent.overall.on_time_share_of_observed).toFixed(1)}%`);
+    await page.locator(".rt-near a").first().click();
+    await expect(page).not.toHaveURL(/#60$/);
+    await expect(page.locator("#route-select")).toBeFocused();
+    await page.goBack();
+    await expect(page.locator("h1")).toContainText("Route 60: ");
     await expectClean(page, problems);
   });
 

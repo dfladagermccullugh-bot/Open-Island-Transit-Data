@@ -12,6 +12,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The data have their own version: the last archived day, as in
 `datapackage.json` (`2026.12.12`).
 
+## 2026-12-21
+
+### Added
+
+- `views/0.3.1`: Each stop of a route's direction (`routes/<route>.json`) also counts its scheduled, timed and on-time departures by day type (`by_day_type`), so the Routes page can show one direction on weekdays, Saturdays or Sundays. Every earlier field is unchanged. No figure changed.
+
 ## 2026-12-19
 
 ### Added

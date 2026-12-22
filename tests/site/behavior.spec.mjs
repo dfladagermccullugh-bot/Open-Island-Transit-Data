@@ -47,7 +47,7 @@ test.describe("picking a route", () => {
   test("the stop-by-stop link keeps the picked route (DUE-61)", async ({page, problems}) => {
     await open(page, "routes", {hash: "#60"});
     await expect(page.locator("#route-detail h2")).toContainText("Route 60");
-    await page.locator("#map-caption a", {hasText: "Stop-by-stop details"}).click();
+    await page.locator("#map-caption a", {hasText: "Median, spread and time of day"}).click();
     await expect(page.locator("#route-detail")).toBeFocused();
     await expect(page).toHaveURL(/routes\.html#60$/);
     await expect(page.locator("#route-select")).not.toHaveValue("");

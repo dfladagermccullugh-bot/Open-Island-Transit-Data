@@ -149,8 +149,15 @@ def test_route_views_add_up_to_the_day_files_and_to_the_stops(tmp_path, replay, 
         for b in r["by_day_type"].values():
             assert sum(b["minutes_late"]["counts"]) == b["observed"]
         assert sum(s["scheduled"] for d in r["directions"] for s in d["stops"]) == r["scheduled"]
+        for t, b in r["by_day_type"].items():
+            for k in ("scheduled", "observed", "on_time"):
+                parts = (s["by_day_type"].get(t, {}) for d in r["directions"] for s in d["stops"])
+                assert sum(x.get(k, 0) for x in parts) == b[k], (t, k)
         for d in r["directions"]:
             for s in d["stops"]:
+                # views/0.3.1: a stop's days add up to its own counts.
+                for k in ("scheduled", "observed", "on_time"):
+                    assert sum(b[k] for b in s["by_day_type"].values()) == s[k], k
                 med = s["minutes_late_median"]
                 if med is not None:
                     assert s["minutes_late_p25"] <= med <= s["minutes_late_p75"]
