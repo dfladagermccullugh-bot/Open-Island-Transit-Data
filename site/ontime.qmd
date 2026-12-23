@@ -138,6 +138,9 @@ hourGrid = {
   // every day fits at 36 pixels, all of them show.
   const COL = 44, COL_ALL = 36;
   let col = 0, shown = 0, first = 0, fitted = 0;
+  // Where a smooth move is going, while it is under way: the places on the
+  // way are not days that the reader chose.
+  let aim = null;
   const rail = () => head.firstElementChild.getBoundingClientRect().width;
   const span_ = () => {
     const d = dates.slice(first, first + shown);
@@ -148,6 +151,7 @@ hourGrid = {
   };
   const goTo = (i, behavior = "instant") => {
     first = Math.max(0, Math.min(dates.length - shown, i));
+    aim = behavior === "smooth" && Math.abs(scroll.scrollLeft - first * col) > 1 ? first * col : null;
     scroll.scrollTo({left: first * col, behavior});
     span_();
   };
@@ -171,7 +175,13 @@ hourGrid = {
     if (picked) reveal(picked.d);
   };
   // A new width moves the grid too, before it is fitted again: not the reader's choice.
-  scroll.addEventListener("scroll", () => { if (col && scroll.clientWidth === fitted) { first = Math.round(scroll.scrollLeft / col); span_(); } }, {passive: true});
+  const follow = () => { if (aim == null && col && scroll.clientWidth === fitted) { first = Math.round(scroll.scrollLeft / col); span_(); } };
+  scroll.addEventListener("scroll", () => {
+    if (aim != null && Math.abs(scroll.scrollLeft - aim) <= 1) aim = null;
+    follow();
+  }, {passive: true});
+  // The move is over, or the reader took the grid over: follow it again.
+  for (const over of ["scrollend", "wheel", "touchstart", "pointerdown", "keydown"]) scroll.addEventListener(over, () => { aim = null; follow(); }, {passive: true});
   const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
   earlier.addEventListener("click", () => { if (first > 0) goTo(first - shown, smooth()); });
   newest.addEventListener("click", () => { if (first + shown < dates.length) goTo(dates.length, smooth()); });

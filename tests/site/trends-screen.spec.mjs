@@ -173,6 +173,32 @@ test.describe("the first screen of Trends", () => {
     expect(v.days).toContain("13");
   });
 
+  test("with motion, quick presses of Earlier each move a whole page, and the dates never step back", async ({page}) => {
+    await page.emulateMedia({reducedMotion: "no-preference"});
+    await fourWeeks(page);
+    await page.setViewportSize({width: 390, height: 844});
+    await open(page, "ontime");
+    const newest = await atRest(page), said = await page.evaluate(async () => {
+      const span = document.querySelector(".hd-span"), earlier = document.querySelector(".hd-move"), out = [];
+      const watch = new MutationObserver(() => { if (out.at(-1) !== span.textContent) out.push(span.textContent); });
+      watch.observe(span, {childList: true, characterData: true, subtree: true});
+      earlier.click();
+      await new Promise(r => setTimeout(r, 80));
+      earlier.click();
+      await new Promise(r => setTimeout(r, 1500));
+      watch.disconnect();
+      return out;
+    });
+    expect(said, "one change for each press").toHaveLength(2);
+    const at = await atRest(page);
+    expect(at.cut).toEqual([]);
+    expect(+at.days.at(-1)).toBe(+newest.days[0] - 1 - newest.days.length);
+    await expect(page.locator(".hd-span")).toHaveText(said[1]);
+    // The reader's own scroll is followed again.
+    await page.locator(".hd-scroll").evaluate(s => { s.scrollLeft = 0; });
+    await expect(page.locator(".hd-span")).toContainText("Nov 24");
+  });
+
   test("a link, a reload and Back bring the picked day into view, and closing it returns to its hour", async ({page}) => {
     await fourWeeks(page);
     await page.route("**/data/views/trends/hours/*.json", async route => {

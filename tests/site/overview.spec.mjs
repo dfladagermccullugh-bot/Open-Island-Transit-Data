@@ -8,10 +8,73 @@ const box = (page, selector) => page.locator(selector).locator("visible=true").f
 });
 
 test.describe("the Overview's first screen", () => {
-  test("the map's crop follows the window across a phone's width, both ways", async ({page}) => {
-    const crop = () => page.locator(".ov-svg").getAttribute("viewBox");
+  test("the Overview's map stays whole at every width, with the plates of its frame", async ({page}) => {
     await page.setViewportSize({width: 1000, height: 900});
     await open(page, "index");
+    const plates = () => page.locator(".ov-svg .ov-plate").evaluateAll(all => all.filter(n => n.getBoundingClientRect().width).map(n => n.textContent).sort());
+    for (const width of [1000, 768, 390, 320, 1000]) {
+      await page.setViewportSize({width, height: 900});
+      await page.waitForTimeout(100);
+      await expect(page.locator(".ov-svg")).toHaveAttribute("viewBox", "0 0 840 760");
+      const map = await box(page, ".ov-frame");
+      expect(Math.abs(map.height / map.width - 760 / 840), `the map's shape at ${width}px`).toBeLessThan(.01);
+      if (width < 992) {
+        expect(await plates()).toEqual(["Clinton", "Coupeville", "Freeland", "Oak Harbor"]);
+        expect(Math.abs(map.width - Math.min(width, 480))).toBeLessThanOrEqual(1);
+        // Every plate is whole, and none covers another or the map's key.
+        const over = await page.evaluate(() => {
+          const f = document.querySelector(".ov-map .ov-frame").getBoundingClientRect();
+          const all = [...document.querySelectorAll(".ov-svg .ov-plate, .ov-key-list")].map(n => ({name: n.textContent, r: n.getBoundingClientRect()})).filter(x => x.r.width);
+          return all.flatMap(({name, r: a}, i) => [...(a.left < f.left - .5 || a.right > f.right + .5 ? [`${name} is cut`] : []),
+            ...all.slice(i + 1).filter(({r: b}) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom).map(b => `${name} covers ${b.name}`)]);
+        });
+        expect(over, `plates at ${width}px`).toEqual([]);
+      } else expect(await plates()).toEqual(["Camano", "Clinton", "Coupeville", "Everett", "Freeland", "Mount Vernon", "Oak Harbor", "Stanwood"]);
+    }
+  });
+
+  test("below a desk, Replay is the one action over the map and the routes stand under it", async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await open(page, "index");
+    const replay = page.locator(".overview a[href*='replay.html?story=']:visible"), routes = page.locator(".overview a[href$='routes.html']:visible");
+    for (const width of [320, 390, 768, 991]) {
+      await page.setViewportSize({width, height: 900});
+      await page.waitForTimeout(100);
+      await expect(replay).toHaveCount(1);
+      await expect(replay).toHaveText(/^Replay the 8:35 from Clinton/, {useInnerText: true});
+      await expect(routes).toHaveCount(1);
+      const text = await box(page, ".ov-figure .ov-bar"), action = await replay.boundingBox(), map = await box(page, ".ov-frame"), way = await routes.boundingBox();
+      expect(Math.abs(action.width - text.width), `Replay's width at ${width}px`).toBeLessThanOrEqual(1);
+      expect(action.height).toBeGreaterThanOrEqual(44);
+      expect(action.height, `one line at ${width}px`).toBeLessThanOrEqual(56);
+      expect(action.y + action.height).toBeLessThanOrEqual(map.top);
+      expect(way.y).toBeGreaterThanOrEqual(map.bottom);
+      expect(way.height).toBeGreaterThanOrEqual(44);
+    }
+    // A desk keeps both beside the map (4:3).
+    await page.setViewportSize({width: 1440, height: 900});
+    await page.waitForTimeout(100);
+    await expect(replay).toHaveText(/^Replay a morning/, {useInnerText: true});
+    await expect(routes).toHaveCount(1);
+    expect(Math.abs((await replay.boundingBox()).y - (await routes.boundingBox()).y)).toBeLessThanOrEqual(1);
+  });
+
+  test("a map whose script fails says so, and both ways on stay", async ({page}) => {
+    await page.route("**/atlas/network.js", route => route.abort("internetdisconnected"));
+    await page.setViewportSize({width: 390, height: 844});
+    await page.goto("index.html");
+    await expect(page.locator(".ov-failed")).toBeVisible();
+    await expect(page.locator(".ov-failed .try-again")).toBeVisible();
+    await expect(page.locator(".ov-wait")).toBeHidden();
+    await expect(page.locator(".overview").getByText("Error")).toHaveCount(0);
+    await expect(page.locator(".overview a[href*='replay.html?story=']:visible")).toHaveCount(1);
+    await expect(page.locator(".overview a[href$='routes.html']:visible")).toHaveCount(1);
+  });
+
+  test("the crop of a map that comes closer follows the window across a phone's width, both ways", async ({page}) => {
+    const crop = () => page.locator(".ov-svg").first().getAttribute("viewBox");
+    await page.setViewportSize({width: 1000, height: 900});
+    await open(page, "routes");
     expect(await crop()).toBe("0 0 840 760");
     await page.setViewportSize({width: 500, height: 900});
     await expect.poll(crop).toBe("12 70 816 653");
@@ -69,14 +132,15 @@ test.describe("the Overview's first screen", () => {
     const wanted = phone ? relief.front.small : relief.front.pictures[0];
     await expect.poll(() => img.evaluate(n => n.complete && n.currentSrc.split("/").pop())).toBe(wanted.file);
     // The figure, its date, its count and the ways on are there without the map.
-    for (const words of ["service days", "timed departures were on time", "Explore routes"]) await expect(page.locator(".overview-text").getByText(words).locator("visible=true").first()).toBeVisible();
-    const before = {img: await box(page, ".ov-wait img"), action: await box(page, ".slot-headline .ov-actions:visible")};
+    for (const words of ["service days", "timed departures were on time", "Explore routes", phone ? "Replay the 8:35 from Clinton" : "Replay a morning"]) await expect(page.locator(".overview").getByText(words).locator("visible=true").first()).toBeVisible();
+    const before = {img: await box(page, ".ov-wait img"), action: await box(page, ".slot-headline .ov-actions:visible"), find: await box(page, ".overview-find")};
     go();
     await expect(page.locator(".ov-map .ov-svg image")).toBeAttached();
     await expect(page.locator(".ov-wait")).toBeHidden();
-    const after = {img: await box(page, ".ov-svg image"), action: await box(page, ".slot-headline .cell .ov-actions")};
+    const after = {img: await box(page, ".ov-svg image"), action: await box(page, ".slot-headline .cell .ov-actions"), find: await box(page, ".overview-find")};
     for (const k of ["left", "top", "width", "height"]) expect(Math.abs(before.img[k] - after.img[k]), `the picture's ${k}`).toBeLessThanOrEqual(2);
     expect(Math.abs(before.action.top - after.action.top)).toBeLessThanOrEqual(1);
+    expect(Math.abs(before.find.top - after.find.top), "what stands under the map").toBeLessThanOrEqual(2);
     expect(hold.length).toBe(1);
     expect([...new Set(pictures)]).toEqual([wanted.file]);
     expect(await page.locator(".ov-svg image").getAttribute("href")).toBe(`vendor/atlas-relief-1/${wanted.file}`);

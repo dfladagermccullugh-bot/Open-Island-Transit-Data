@@ -138,8 +138,8 @@ ARROW = '<span class="ov-arrow" aria-hidden="true">→</span>'
 ACTIONS = (
     f'<p class="ov-actions"><a class="ov-btn ov-ink" href="routes.html">Explore routes{ARROW}</a>'
     '<a class="ov-btn ov-green" href="replay.html?story=2026-12-14-1155179">'
-    '<span class="ov-wide">Replay a morning</span><span class="ov-narrow">Replay the 8:35'
-    f'<span class="visually-hidden"> from Clinton</span></span>{ARROW}</a></p>'
+    '<span class="ov-wide">Replay a morning</span>'
+    f'<span class="ov-narrow">Replay the 8:35 from Clinton</span>{ARROW}</a></p>'
 )
 
 

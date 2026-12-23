@@ -1223,6 +1223,7 @@ h1.ov-title { font-size: clamp(1.9rem, 4.2vw, 2.75rem); font-weight: 400; letter
 .ov-readout { display: none; position: absolute; right: 2.5%; bottom: 2.6%; margin: 0; padding: .55rem 1rem; background: #f9f8f2; color: #142f35; font-size: .9rem; font-weight: 500; pointer-events: none; }
 .ov-readout > * { display: block; }
 .ov-readout small { font-size: .78rem; font-weight: 400; color: #536969; }
+.ov-svg .ov-small, .ov-discover { display: none; }
 .ov-credit { margin: .6rem 0 0; text-align: right; font-family: var(--bs-font-monospace); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-secondary); }
 .overview-find { margin: 0 0 var(--sp-6); }
 .overview-find .jump.search { max-width: 44rem; }
@@ -1253,8 +1254,8 @@ main.content:has(> .overview) > :not(.overview, .cell) { grid-column: screen-sta
 .navbar > .navbar-container { padding-inline: var(--ov-margin); }
 .overview { margin-top: -2rem; }
 .overview-text, .ov-credit, .ov-failed { padding-inline: var(--ov-margin); }
-// A tablet (no frame): the figure and its sentence on the left, its parts and
-// the actions on the right, so the map starts on the first screen.
+// A tablet, for the screens without a frame of their own: the figure and its
+// sentence on the left, its parts and the actions on the right.
 @media (min-width: 700px) and (max-width: 991.98px) {
   .ov-figure { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 40px; }
   .ov-figure .headline { grid-column: 1; grid-row: 1 / span 4; }
@@ -1282,8 +1283,7 @@ main.content:has(> .overview) > :not(.overview, .cell) { grid-column: screen-sta
   .overview .slot-days { min-height: 34px; }
   .slot-headline:not(:has(> .cell .headline, > .cell .empty)) { min-height: 22.2rem; }
 }
-.overview:has(.slot-headline) .overview-map:not(:has(.ov-map, .ov-failed, .empty)) { min-height: calc(100vw * 760 / 840 + 27px); }
-@media (max-width: 575.98px) { .overview:has(.slot-headline) .overview-map:not(:has(.ov-map, .ov-failed, .empty)) { min-height: calc(80vw + 27px); } }
+.overview:has(.slot-headline) .overview-map:not(:has(.ov-map, .ov-failed, .empty)) { min-height: calc(min(100vw, 480px) * 760 / 840 + 27px); }
 @media (min-width: 992px) { .overview:has(.slot-headline) .overview-map:not(:has(.ov-map, .ov-failed, .empty)) { min-height: calc((100vw - 600px) * 760 / 840 + 28px); } }
 // Room for the readout beside the legend.
 @media (min-width: 700px) and (max-width: 991.98px), (min-width: 1240px) { .ov-readout { display: block; } }
@@ -1302,11 +1302,6 @@ main.content:has(> .overview) > :not(.overview, .cell) { grid-column: screen-sta
   .ov-legend { grid-template-columns: repeat(3, auto); justify-content: start; gap: 1.5rem; }
   .ov-missed { margin-top: var(--sp-4); padding-top: var(--sp-4); font-size: 1rem; }
   .ov-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: var(--sp-4); }
-  .overview:has(.slot-headline) .ov-actions .ov-btn { padding-inline: 12px; font-size: .94rem; white-space: nowrap; }
-  .ov-btn .ov-wide { display: none; }
-  .ov-btn .ov-narrow { display: inline; }
-  // WHOLE.phone: 816 by 653 units from (12, 70) of 840 by 760.
-  .ov-wait img { inset: auto; left: calc(-100% * 12 / 816); top: calc(-100% * 70 / 653); width: calc(100% * 840 / 816); height: calc(100% * 760 / 653); object-fit: fill; }
   .ov-frame { aspect-ratio: 390 / 312; }
   .ov-svg .ov-plate:not(.ov-keep), .ov-svg .ov-camano, .ov-svg .ov-island, .ov-svg .ov-badge, .ov-tag, .ov-north, .ov-key-list { display: none; }
   // The three plates of the phone frame keep the frame's own size on the
@@ -1331,7 +1326,70 @@ main.content:has(> .overview) > :not(.overview, .cell) { grid-column: screen-sta
   .navbar .navbar-collapse { order: 4; }
 }
 @media (max-width: 359.98px) { .navbar .nav-action { display: none; } }
-@media (max-width: 359.98px) { .overview:has(.slot-headline) .ov-actions { grid-template-columns: minmax(0, 1fr); } }
+// The Overview below a desk (Figma 31:975 and 31:1075 on a phone, 31:1143 at
+// 320 pixels, 31:1211 and 31:1279 on a tablet): one column. The figure, its
+// parts on one line, Replay as the one action, then the whole map, up to 480
+// pixels wide, and the way to the routes under it.
+@media (max-width: 991.98px) {
+  .overview:has(.slot-headline) {
+    gap: 1.5rem;
+    .ov-figure { display: block; }
+    // Padding over it, not a margin: a margin collapses through the slot in the
+    // plain copy and not in the drawn one, which counts as a layout shift.
+    .ov-figure .big { font-size: clamp(5.5rem, 24vw, 8.5rem); margin: 0 0 .2em -.04em; padding-top: .1em; }
+    .ov-figure .big-label { max-width: none; font-size: 1.05rem; margin-bottom: var(--sp-5); color: var(--text-secondary); text-wrap: wrap; }
+    .ov-bar { max-width: none; height: 9px; margin-top: 0; }
+    .ov-legend { display: flex; justify-content: space-between; gap: .5rem; max-width: none; margin-top: .7rem; font-size: .875rem; }
+    .ov-legend li { display: flex; align-items: baseline; gap: .3rem; white-space: nowrap; }
+    .ov-key { flex: none; width: 8px; height: 8px; margin: 0; }
+    .ov-word, .ov-value { font-size: inherit; font-weight: 400; letter-spacing: 0; }
+    .ov-missed { max-width: none; margin-top: 2rem; padding-top: 0; border-top: 0; font-size: .875rem; }
+    .ov-missed a { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin: 0; font-size: 1rem; }
+    .ov-actions { grid-template-columns: minmax(0, 1fr); max-width: none; margin-top: 1.4rem; }
+    .ov-actions .ov-ink { display: none; }
+    .ov-actions .ov-green { background: var(--control-active-bg); color: var(--control-active-text) !important; }
+    .ov-wide { display: none; }
+    .ov-narrow { display: inline; }
+    .overview-map { width: 100%; max-width: 480px; margin-inline: auto; }
+    .ov-frame { aspect-ratio: 840 / 760; }
+    .ov-credit { text-align: center; padding-inline: 0; }
+    .ov-wait { padding-bottom: 27px; }
+    .ov-svg :is(.ov-plate:not(.ov-keep, .ov-small), .ov-camano, .ov-island, .ov-badge), .ov-tag, .ov-north, .ov-key-list li:not(.one), .ov-readout { display: none; }
+    .ov-svg .ov-small:not(.ov-cut) { display: inline; }
+    .ov-svg .ov-plate:is(.ov-keep, .ov-small) { transform: scale(1.4); }
+    .ov-svg .ov-plate rect { fill: var(--control-active-bg); }
+    .ov-svg .ov-plate text { fill: var(--control-active-text); font-weight: 500; }
+    .ov-svg .ov-stop { r: 6px; stroke-width: 3px; }
+    .ov-svg .ov-one { stroke-width: 4px; }
+    .ov-svg .ov-route { stroke-width: 2px; }
+    .ov-svg .ov-hit { stroke-width: 34px; }
+    .ov-key-list { display: flex; left: 11px; top: 12px; bottom: auto; padding: .3rem .6rem; background: var(--control-active-bg); color: var(--control-active-text); font-family: var(--bs-font-monospace); font-size: .75rem; text-transform: uppercase; }
+    .ov-key-list .one { flex-direction: row-reverse; gap: .3rem; }
+    .ov-key-list .one span { width: 15px; }
+    .ov-discover { display: block; margin: .5rem 0 0; }
+    .ov-discover a { display: flex; justify-content: space-between; align-items: center; min-height: 48px; border-bottom: 1px solid var(--border-strong); font-weight: 600; text-decoration: none; }
+    .ov-discover a:hover { text-decoration: underline; }
+  }
+}
+@media (max-width: 575.98px) {
+  .overview:has(.slot-headline) {
+    .ov-discover { margin-inline: var(--ov-margin); }
+    .ov-svg .ov-plate:is(.ov-keep, .ov-small) { transform: scale(1.7); }
+    .ov-svg .ov-hit { stroke-width: 38px; }
+  }
+}
+@media (max-width: 359.98px) {
+  .overview:has(.slot-headline) {
+    .ov-eyebrow { gap: .35rem .45rem; font-size: .66rem; letter-spacing: 0; white-space: nowrap; }
+    .ov-dot { display: none; }
+    .ov-title { font-size: 1.6rem; }
+    .ov-legend { gap: .3rem; font-size: .78rem; }
+    .ov-legend li { gap: .2rem; }
+    .ov-missed a, .ov-actions .ov-btn { font-size: .94rem; white-space: nowrap; }
+    .ov-missed a { letter-spacing: -.01em; }
+    .ov-svg .ov-plate:is(.ov-keep, .ov-small) { transform: scale(2.05); }
+  }
+}
 
 // --- Routes, the first screen (P5, Figma 4:4 and 4:7) -------------------------
 .route-screen .topbar { position: static; padding: 0; margin: 0 0 var(--sp-4); background: none; border: 0; box-shadow: none; }
@@ -1582,6 +1640,10 @@ h1.compare-name { position: absolute; width: 1px; height: 1px; margin: -1px; ove
 .pair-dot.us { width: 12px; height: 12px; top: calc(1rem - 5.5px); margin-left: -6px; background: var(--text-primary); border: 0; }
 .near .pair-dot.them { top: calc(1rem - 15px); }
 .near .pair-dot.us { top: calc(1rem + 3px); }
+@media (max-width: 575.98px) {
+  .near-narrow .pair-dot.them { top: calc(1rem - 15px); }
+  .near-narrow .pair-dot.us { top: calc(1rem + 3px); }
+}
 .pair-note { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 .45rem; font-size: .84rem; letter-spacing: -.01em; color: var(--text-secondary); }
 .pair-key { border-top: 1px solid var(--border-strong); padding-top: var(--sp-4); }
 .pair-key .pair-kicker { font-family: var(--bs-font-monospace); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); }

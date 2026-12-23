@@ -329,13 +329,15 @@ guard(() => {
   const dates = pairs.flatMap(p => p.dates).sort();
   const row = p => {
     // Dots that would cover each other sit just above and below the line.
-    const near = p.us != null && Math.abs(at(p.us) - at(p.them)) < 4;
+    // The dots are 14 and 12 pixels wide, so a phone's shorter line needs a
+    // wider rule than a desk's.
+    const apart = p.us == null ? Infinity : Math.abs(at(p.us) - at(p.them)), near = apart < 4, narrow = apart < 5.5;
     const dot = (cls, v) => h("span", {class: `pair-dot ${cls}`, style: `left:${at(v)}%`});
     return h("li", {class: "pair"},
       h("h3", {class: "pair-name"}, p.agency), h("p", {class: "pair-value them"}, pct(p.them, 1)),
       h("p", {class: "pair-us"}, "Island Transit"),
       h("p", {class: `pair-value us${p.us == null ? " pending" : ""}`}, p.us == null ? "Not ready yet" : pct(p.us, 1)),
-      h("div", {class: `pair-track${near ? " near" : ""}`, "aria-hidden": "true"},
+      h("div", {class: `pair-track${near ? " near" : narrow ? " near-narrow" : ""}`, "aria-hidden": "true"},
         ...ticks.map((t, i) => h("span", {class: `pair-tick${i === 0 ? " first" : i === ticks.length - 1 ? " last" : ""}`, style: `left:${at(t)}%`}, h("span", {}, pct(t)))),
         p.range ? h("span", {class: "pair-range", style: `left:${at(p.range[0])}%;width:${at(p.range[1]) - at(p.range[0])}%`}) : "",
         dot("them", p.them), p.us == null ? "" : dot("us", p.us)),

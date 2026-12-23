@@ -165,6 +165,22 @@ test.describe("the comparison screens", () => {
     expect(tracks[0].them.bottom, "two dots at one place do not cover each other").toBeLessThanOrEqual(tracks[0].us.top + 1);
   });
 
+  test("other agencies: two dots never touch without being set apart, at any distance on a narrow phone", async ({page}) => {
+    let step = 0;
+    // A scale from 60% to 90%: these steps are 3.8% to 5.7% of its length.
+    await peers(page, all => all.forEach(p => {
+      Object.assign(p.our_method_on_their_feed, {on_time_share: .72, on_time_interval_95: [.65, .8]});
+      p.island_same_hours.recount_under_our_rule = .72 - step;
+    }));
+    for (const width of [320, 390]) for (step of [.0115, .0125, .0135, .015, .017]) {
+      await page.setViewportSize({width, height: 844});
+      await page.goto("compare.html?x=" + width + step + "#agencies");
+      const dots = await page.locator(".pair-track").first().evaluate(t => [".them", ".us"].map(c => { const r = t.querySelector(`.pair-dot${c}`).getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2}; }));
+      const [a, b] = dots;
+      expect(Math.hypot(a.x - b.x, a.y - b.y), `${step} apart at ${width}px`).toBeGreaterThanOrEqual(a.r + b.r);
+    }
+  });
+
   test("other agencies: a missing recount or range is said, never drawn", async ({page}) => {
     await peers(page, ps => { ps[0].our_method_on_their_feed.on_time_interval_95 = [null, null]; ps[1].island_same_hours = null; });
     await open(page, "compare", {hash: "#agencies"});

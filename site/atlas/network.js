@@ -1,5 +1,5 @@
 // The island network on the design's relief picture (Service Atlas P4 and P5;
-// Figma 4:3, 4:4 and 4:18): every route's shape, projected as the Service
+// Figma 4:3, 4:4, 4:18 and 31:975): every route's shape, projected as the Service
 // Atlas projects it (atlas/project.js), over vendor/atlas-relief-1. The
 // Overview shows it whole; the Routes page draws one route in the accent and
 // comes closer to it. Each route is a link named with its on-time figure.
@@ -14,6 +14,9 @@ const PLACES = [
   ["Mount Vernon", 587, 108, 123, false], ["Oak Harbor", 333, 254, 103, true], ["Stanwood", 591, 328, 92, false],
   ["Coupeville", 158, 360, 106, true, "west"], ["Freeland", 357, 641, 84, false], ["Clinton", 574, 646, 77, true], ["Everett", 694, 644, 74, false],
 ];
+// Freeland on the whole map of a phone or a tablet stands west of its stop
+// (31:975, 31:1211), where a larger plate stays clear of the route's end.
+const FREELAND_WEST = ["Freeland", 321, 602, 84];
 // The frames' crops of the picture: a desk's, and a phone's (4:18).
 const WHOLE = {desk: [0, 0, 840, 760], phone: [12, 70, 816, 653]};
 const CLOSEST = 2.2;  // The picture is 1,260 pixels wide; closer than this it blurs.
@@ -35,8 +38,9 @@ export function closer([x0, y0, x1, y1], whole, most = CLOSEST) {
 //   plain     every route alike, for a map of something else: setMarks([{id, n,
 //             on, title}]) draws a circle at each stop, its area by n; onStop
 //             is called with the stop of a circle that is pressed
-//   light     a phone gets the smaller picture (relief.json, `front.small`); for a
-//             map that stays whole, since a closer view would blur it
+//   light     the map stays whole at every width (31:975, 31:1211), so a phone
+//             gets the smaller picture (relief.json, `front.small`), which a
+//             closer view would blur
 //   second    another route beside the selected one, in ink; both are in view
 // Null when there is no map to draw.
 export function networkMap({data, relief, recent, hrefFor, invalidation, selected = null, stops = [], tag = "Route network", label, onPick, plain = false, onStop, second = null, light = false}) {
@@ -61,6 +65,7 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
     <text class="ov-island" data-box="105 234 97 41" x="105" y="268">Whidbey</text>
     <g class="ov-plate ov-camano" data-box="398 288 116 40"><rect x="398" y="288" width="116" height="40" rx="2"/><text x="456" y="317">Camano</text></g>
     ${PLACES.map(([n, x, y, w, phone, side]) => `<g class="ov-plate${phone ? " ov-keep" : ""}${side ? ` ov-${side}` : ""}" data-box="${x} ${y} ${w} 29"><rect x="${x}" y="${y}" width="${w}" height="29" rx="2"/><text x="${x + w / 2}" y="${y + 19.5}">${n}</text></g>`).join("")}
+    ${light ? (([n, x, y, w]) => `<g class="ov-plate ov-small ov-west" data-box="${x} ${y} ${w} 29"><rect x="${x}" y="${y}" width="${w}" height="29" rx="2"/><text x="${x + w / 2}" y="${y + 19.5}">${n}</text></g>`)(FREELAND_WEST) : ""}
     ${number ? '<g class="ov-badge"><rect x="333" y="469" width="31" height="29" rx="2"/><text x="348.5" y="488.5">1</text></g>' : ""}</g>
   </svg>`;
   const svg = art.firstElementChild, links = [...svg.querySelectorAll(".ov-link")];
@@ -73,7 +78,7 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
   const points = selected != null && accent ? [...accent.paths, ...(other?.paths ?? [])].flat().map(([lon, lat]) => project(lon, lat)) : [];
   const span = points.length ? points.reduce(([a, b, c, d], [x, y]) => [Math.min(a, x), Math.min(b, y), Math.max(c, x), Math.max(d, y)], [Infinity, Infinity, -Infinity, -Infinity]) : null;
   const crop = () => {
-    const whole = phone.matches ? WHOLE.phone : WHOLE.desk, view = span ? closer(span, whole) : whole;
+    const whole = phone.matches && !light ? WHOLE.phone : WHOLE.desk, view = span ? closer(span, whole) : whole;
     draw(light && small && phone.matches ? small.file : full.file);
     svg.setAttribute("viewBox", view.map(v => +v.toFixed(1)).join(" "));
     const z = whole[2] / view[2];
@@ -139,7 +144,7 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
 
   const slash = () => h("span", {"aria-hidden": "true"}, "/");
   const key = (cls, words) => h("li", {class: cls}, h("span", {"aria-hidden": "true"}), words);
-  const node = h("figure", {class: "ov-map", "aria-label": label},
+  const node = h("figure", {class: `ov-map${light ? " ov-whole" : ""}`, "aria-label": label},
     h("div", {class: "ov-frame"}, art,
       h("p", {class: "ov-tag"}, h("span", {}, "01"), slash(), h("span", {}, tag)),
       h("p", {class: "ov-north", "aria-hidden": "true"}, "N ↑"),
