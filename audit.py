@@ -247,18 +247,24 @@ def browser_check(root,base,head,ci,paths):
             server.server_close()
     if all(isinstance(results.get(k),dict) for k in ("before","after")):
         a,b=results["before"],results["after"]
-        keys=a.keys() & b.keys()
+        keys={k for k in a.keys() & b.keys() if a[k]["hash"] and b[k]["hash"]}
         changed=[k for k in keys if a[k]["hash"]!=b[k]["hash"]]
         results["matched"]=len(keys)
-        results["different_pixels_or_encoding"]=sorted(changed)[:30]
+        results["different_pixels_or_encoding"]=sorted(changed)[:6]
         results["different_count"]=len(changed)
         results["new_issues"]=[k for k in keys if b[k]["issues"] and not a[k]["issues"]][:20]
     (output/"metrics.json").write_text(json.dumps(results))
     for label in builds:
         rows=results[label]
         if isinstance(rows,dict):
+            errors={}
+            for k,row in rows.items():
+                for msg in row["issues"]:
+                    if REDACT.search(msg): msg="redacted browser error"
+                    errors.setdefault(msg,[]).append(k)
             results[label]={"captures":sum(bool(x["hash"]) for x in rows.values()),
-                "issues":[[k,x["issues"]] for k,x in rows.items() if x["issues"]][:16],
+                "expected":len(pages)*4, "affected":sum(bool(x["issues"]) for x in rows.values()),
+                "issues":[[msg,len(keys),keys[0]] for msg,keys in list(errors.items())[:6]],
                 "index390":rows.get("chromium-index-390")}
     return results
 
@@ -272,7 +278,10 @@ const [mod,url,dir,pages]=process.argv.slice(1), pw=require(mod), crypto=require
  const ctx=await browser.newContext({viewport:{width:w,height:w===390?844:960},hasTouch:w<1000,serviceWorkers:'block',reducedMotion:'reduce'});
  await ctx.route('**/*',r=>r.request().url().startsWith(url+'/')?r.continue():r.abort());
  const p=await ctx.newPage();p.setDefaultTimeout(4000);
- let issues=[];p.on('pageerror',()=>issues.push('JS error'));
+ let issues=[];p.on('pageerror',e=>{
+ const msg=String(e.message).replace(/https?:\/\/[^ ]+/g,'[URL]').replace(/[a-zA-Z0-9_-]{24,}/g,'…').slice(0,90);
+ if(issues.length<3&&!issues.includes(msg))issues.push(msg)
+});
  for(const name of JSON.parse(pages)){
  const key=[engine,name,w].join('-'); issues=[];
  const row=out[key]={issues,hash:null};
