@@ -296,6 +296,7 @@ main.content:has(.docs-bar) h1.doc-title { font-size: clamp(1.9rem, 3.6vw, 2.95r
 @media (min-width: 1320px) { .tracking-screen { margin-left: 64px; } }
 // The hub (4:10).
 .docs-hub .ov-eyebrow { margin: 2.2rem 0 var(--sp-4); }
+.tracking-screen .ov-eyebrow { margin-top: 0; }
 h1.hub-title { font-size: clamp(2.4rem, 5vw, 3.7rem); font-weight: 400; letter-spacing: -.05em; line-height: 1.1; margin: 0 0 var(--sp-4); }
 .docs-hub .docs-search { max-width: 40rem; margin-bottom: var(--sp-6); }
 .docs-hub .docs-search [role=listbox] { left: 0; right: 0; width: auto; }
