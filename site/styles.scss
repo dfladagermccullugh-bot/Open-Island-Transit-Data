@@ -23,6 +23,9 @@ $navbar-hl: #142f35;
 // surface, the card and the panel. The four bands also stay apart for readers
 // with color blindness. tests/test_site_tokens.py checks all of it.
 :root {
+  // The parts of a control that the browser draws itself (a select in WebKit,
+  // a scroll bar) follow the site's theme, not only the colors set here.
+  color-scheme: light;
   --surface: #f9f8f2;
   --panel: #f2f3ec;
   --panel-accent: #eef0e9;

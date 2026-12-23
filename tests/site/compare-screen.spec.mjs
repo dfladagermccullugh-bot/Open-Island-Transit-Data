@@ -209,3 +209,14 @@ test.describe("the comparison screens", () => {
     }
   });
 });
+
+// Codex, December 23: a dark page's native route lists were near-white on
+// white in WebKit, because the page never told the browser its theme.
+test("native controls follow the theme, also after a switch", async ({page}, info) => {
+  await open(page, "compare", {hash: "#two-routes"});
+  const scheme = () => page.locator(".two-pickers select").first().evaluate(n => getComputedStyle(n).colorScheme);
+  const dark = info.project.name.endsWith("dark");
+  await expect.poll(scheme).toBe(dark ? "dark" : "light");
+  await page.locator(".quarto-color-scheme-toggle:visible").first().click();
+  await expect.poll(scheme).toBe(dark ? "light" : "dark");
+});

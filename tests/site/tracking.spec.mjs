@@ -30,9 +30,11 @@ test.describe("the tracking comparison", () => {
     await expect(page.locator("#tab-agencies")).toHaveAttribute("aria-selected", "true");
   });
 
-  test("Compare and Methods link to it, and Compare is its section", async ({page}) => {
+  test("Compare, Methods and the Overview link to it, and Compare is its section", async ({page}) => {
     await open(page, "methods");
     await expect(page.locator('main a[href$="/tracking.html"], main a[href="tracking.html"]')).toHaveCount(1);
+    await open(page, "index");
+    await expect(page.locator('.behind .how-measured a[href="tracking.html"]')).toHaveCount(1);
     await open(page, "compare", {hash: "#agencies"});
     await page.locator("#panel-agencies").getByRole("link", {name: "How accurate is our tracking?"}).click();
     await expect(page).toHaveURL(/tracking\.html$/);
