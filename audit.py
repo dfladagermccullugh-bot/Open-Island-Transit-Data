@@ -186,7 +186,8 @@ def artifact(root,sha,run):
 class Local(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
     def end_headers(self):
-        self.send_header("Content-Security-Policy","default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; object-src 'none'; base-uri 'self'")
+        # Quarto expressions compile locally. Keep network connections same-origin.
+        self.send_header("Content-Security-Policy","default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; object-src 'none'; base-uri 'self'")
         super().end_headers()
 
 def safari(url,output):
@@ -287,7 +288,7 @@ const [mod,url,dir,pages]=process.argv.slice(1), pw=require(mod), crypto=require
  const row=out[key]={issues,hash:null};
  try{
  const response=await p.goto(url+'/'+name+'.html');
- if(!response.ok())issues.push('HTTP '+response.status());
+ if(!response.ok()){issues.push('HTTP '+response.status());continue}
  if(name==='compare')await p.locator('#tab-agencies').click();
  await p.waitForTimeout(420);
  Object.assign(row,await p.evaluate(()=>{
@@ -306,7 +307,12 @@ const [mod,url,dir,pages]=process.argv.slice(1), pw=require(mod), crypto=require
  if(row.chars<50)issues.push('short page');
  const img=await p.screenshot({path:dir+'/'+key+'.png',animations:'disabled'});
  row.hash=crypto.createHash('sha256').update(img).digest('hex');
- if(name==='ontime'){await p.locator('.hd-worst').click();await p.locator('a[href*="stops.html?dep="]').first().waitFor({state:'visible'});}
+ if(name==='ontime'){
+   const worst=p.locator('.hd-worst');
+   if(!await worst.count()||!await worst.first().isEnabled())issues.push('no worst-hour action in fixture');
+   else {await worst.first().click();await p.waitForTimeout(400);
+     if(!await p.locator('a[href*="stops.html?dep="]').count())issues.push('no record link after worst hour in fixture')}
+ }
  }catch(e){issues.push('incomplete '+e.name)}
  }
  await ctx.close()
