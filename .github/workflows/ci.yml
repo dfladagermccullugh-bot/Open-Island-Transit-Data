@@ -195,7 +195,13 @@ jobs:
       # lavapipe in its place; the probe prints the renderer used.
       - name: Install lavapipe (Mesa's software Vulkan)
         run: |
-          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers
+          # A stalled mirror is given up after 100 s and tried again, as in
+          # scripts/ci_browser.sh; `test -n` below fails when no try worked.
+          for try in 1 2 3; do
+            sudo timeout --kill-after=5 100 apt-get install -y --no-install-recommends mesa-vulkan-drivers && break
+            echo "try $try of 3 did not finish" >&2
+            sudo dpkg --configure -a || true
+          done
           icd=$(find /usr/share/vulkan/icd.d -name 'lvp_icd*.json' | head -n 1)
           test -n "$icd"
           cat "$icd"
