@@ -1,0 +1,212 @@
+{
+ "service_date": "2026-12-22",
+ "agency_alerts_version": "agency-alerts/0.1.0",
+ "source": "Island Transit rider alerts (Simplify Transit, GTFS-Realtime)",
+ "fetches": {
+  "attempted": 288,
+  "parsed": 288,
+  "failed": 0,
+  "decode_errors": 0
+ },
+ "alerts_seen": 7,
+ "alerts_active": 7,
+ "alerts": [
+  {
+   "entity_id": "8fba1510-cb71-4506-9083-b154bead33ea",
+   "header": "Camano Alert: Correction Rt 1 no service due to road conditions ",
+   "description": "Due to road conditions the Rt 1 is not in service at this time.  We will update as conditions change. \n\nWe apologize for any confusion. \n\nIf you need assistance with your travel plans, please contact our dispatchers at 360.678.7771",
+   "cause": "WEATHER",
+   "effect": "NO_SERVICE",
+   "route_ids": [
+    "32470"
+   ],
+   "passio_route_ids": [
+    "6737"
+   ],
+   "routes": [
+    "1C"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-22T13:33:13Z",
+     "end": "2026-12-22T14:33:15Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-22T13:40:00.149000Z",
+   "last_seen": "2026-12-22T14:30:00.106000Z",
+   "times_seen": 11,
+   "runs": 2
+  },
+  {
+   "entity_id": "cc57b9e8-11c4-47b7-8413-d1696e408488",
+   "header": "Whidbey alert: RT 58 and Zone 58 are fully operational. ",
+   "description": null,
+   "cause": "WEATHER",
+   "effect": "OTHER_EFFECT",
+   "route_ids": [
+    "32473"
+   ],
+   "passio_route_ids": [
+    "7923"
+   ],
+   "routes": [
+    "58"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-22T13:37:00Z",
+     "end": "2026-12-22T14:37:03Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-22T13:40:00.149000Z",
+   "last_seen": "2026-12-22T14:35:00.176000Z",
+   "times_seen": 12,
+   "runs": 1
+  },
+  {
+   "entity_id": "992a2aaf-ef65-4a8f-bcb4-f58aca374704",
+   "header": "Whidbey Alert: Rt 6 NB/SB deviation due to road conditions - see details",
+   "description": "Due to icy road conditions - the Rt 6NB/SB will not stop at the Coupeville Library and instead it will travel the same path through Coupeville as the Rt 1NB/SB.\n\nIf you need assistance, please contact our dispatchers at 360.678.7771 ",
+   "cause": "WEATHER",
+   "effect": "DETOUR",
+   "route_ids": [
+    "32482"
+   ],
+   "passio_route_ids": [
+    "7918"
+   ],
+   "routes": [
+    "6"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-22T16:35:35Z",
+     "end": "2026-12-22T17:35:37Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-22T16:40:00.105000Z",
+   "last_seen": "2026-12-22T17:35:00.136000Z",
+   "times_seen": 12,
+   "runs": 1
+  },
+  {
+   "entity_id": "b779c62c-95ab-4ca1-82ea-f9dded3e3fef",
+   "header": "Camano Alert: Rt 1 Camano is open except for servicing stops at Vista and Sunset - bus remains on W. Camano.",
+   "description": "If you need assistance planning your route - please contact our dispatchers at 360.678.7771",
+   "cause": "WEATHER",
+   "effect": "DETOUR",
+   "route_ids": [
+    "32470"
+   ],
+   "passio_route_ids": [
+    "6737"
+   ],
+   "routes": [
+    "1C"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-22T17:00:27Z",
+     "end": "2026-12-22T18:00:29Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-22T17:05:00.719000Z",
+   "last_seen": "2026-12-22T18:00:00.139000Z",
+   "times_seen": 12,
+   "runs": 1
+  },
+  {
+   "entity_id": "1640a862-043e-4f51-b279-733de104a4ba",
+   "header": "Whidbey Alert: Rt 6 fully operational and now servicing the Coupeville Library",
+   "description": null,
+   "cause": "WEATHER",
+   "effect": "OTHER_EFFECT",
+   "route_ids": [
+    "32482"
+   ],
+   "passio_route_ids": [
+    "7918"
+   ],
+   "routes": [
+    "6"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-22T17:39:47Z",
+     "end": "2026-12-22T18:39:50Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-22T17:50:00.862000Z",
+   "last_seen": "2026-12-22T18:40:00.085000Z",
+   "times_seen": 11,
+   "runs": 1
+  },
+  {
+   "entity_id": "f4e4e5d4-60a3-4592-afd4-b3f69a69ff4e",
+   "header": "Camano Alert: Rt 1 Camano fully operational. ",
+   "description": null,
+   "cause": "WEATHER",
+   "effect": "OTHER_EFFECT",
+   "route_ids": [
+    "32470"
+   ],
+   "passio_route_ids": [
+    "6737"
+   ],
+   "routes": [
+    "1C"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-22T21:15:59Z",
+     "end": "2026-12-22T22:16:02Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-22T21:20:00.473000Z",
+   "last_seen": "2026-12-22T22:15:00.138000Z",
+   "times_seen": 12,
+   "runs": 1
+  },
+  {
+   "entity_id": "7142f798-8a46-4b57-ac7c-a546e073eb45",
+   "header": "Whidbey Alert: all routes and zones operational - no deviations in place ",
+   "description": null,
+   "cause": "OTHER_CAUSE",
+   "effect": "OTHER_EFFECT",
+   "route_ids": [],
+   "passio_route_ids": [],
+   "routes": [],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-23T02:52:43Z",
+     "end": "2026-12-23T03:52:45Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-23T02:55:00.070000Z",
+   "last_seen": "2026-12-23T03:50:01.309000Z",
+   "times_seen": 12,
+   "runs": 1
+  }
+ ]
+}
