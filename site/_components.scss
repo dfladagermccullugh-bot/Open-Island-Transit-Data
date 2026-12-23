@@ -230,7 +230,8 @@ main.content:has(.docs-bar) section > h2:not(.doc-question) { font-weight: 500; 
 .report-all { display: flex; justify-content: space-between; align-items: center; min-height: 44px; max-width: none; font-weight: 600; text-decoration: none; }
 p:has(> .report-all) { max-width: none; }
 .report-all:hover { text-decoration: underline; }
-.report-days { margin: var(--sp-4) 0 var(--sp-5); padding: var(--sp-5) 0; border: solid var(--border-strong); border-width: 1px 0; }
+// The number of days is set on the strip itself; 31 until then.
+.report-days { --days: 31; margin: var(--sp-4) 0 var(--sp-5); padding: var(--sp-5) 0; border: solid var(--border-strong); border-width: 1px 0; }
 .report-count { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; max-width: none; margin: 0 0 var(--sp-3); font-weight: 600; }
 .report-count strong { font-size: clamp(2.6rem, 5vw, 3.6rem); font-weight: 400; letter-spacing: -.05em; line-height: 1.1; color: var(--link); }
 .report-strip, .report-ticks { display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); gap: 2px; }
