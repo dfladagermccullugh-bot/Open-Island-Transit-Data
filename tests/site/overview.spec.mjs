@@ -2,7 +2,7 @@
 // links, the figure column at every width, and the way into the routes.
 import {test, expect, open, settle, expectClean} from "./fixtures.mjs";
 
-const box = (page, selector) => page.locator(selector).first().evaluate(n => {
+const box = (page, selector) => page.locator(selector).locator("visible=true").first().evaluate(n => {
   const r = n.getBoundingClientRect();
   return {left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height};
 });
@@ -53,6 +53,42 @@ test.describe("the Overview's first screen", () => {
     await open(page, "index");
     await expect(page.locator(".ov-failed")).toBeVisible();
     await expect(page.locator(".overview a[href*='replay.html?story=']:visible")).toHaveCount(1);
+  });
+
+  test("the page names the map's picture itself, cut as the drawn map cuts it", async ({page}) => {
+    const pictures = [], hold = [];
+    page.on("request", r => { if (/front-\d+\.webp/.test(r.url())) pictures.push(r.url().split("/").pop()); });
+    // The data waits, so that the page is seen as it is before the map.
+    let go;
+    const ready = new Promise(ok => { go = ok; });
+    await page.route("**/data/maps/*.json", async route => { hold.push(1); await ready; return route.continue(); });
+    await page.goto("index.html");
+    const img = page.locator(".ov-wait img");
+    await expect.poll(() => img.evaluate(n => n.complete && n.naturalWidth)).toBe(1260);
+    const relief = await (await page.request.get(new URL("vendor/atlas-relief-1/relief.json", page.url()).href)).json();
+    expect(await img.getAttribute("src")).toBe(`vendor/atlas-relief-1/${relief.front.pictures[0].file}`);
+    // The figure, its date, its count and the ways on are there without the map.
+    for (const words of ["service days", "timed departures were on time", "Explore routes"]) await expect(page.locator(".overview-text").getByText(words).locator("visible=true").first()).toBeVisible();
+    const before = {img: await box(page, ".ov-wait img"), action: await box(page, ".slot-headline .ov-actions:visible")};
+    go();
+    await expect(page.locator(".ov-map .ov-svg image")).toBeAttached();
+    await expect(page.locator(".ov-wait")).toBeHidden();
+    const after = {img: await box(page, ".ov-svg image"), action: await box(page, ".slot-headline .cell .ov-actions")};
+    for (const k of ["left", "top", "width", "height"]) expect(Math.abs(before.img[k] - after.img[k]), `the picture's ${k}`).toBeLessThanOrEqual(2);
+    expect(Math.abs(before.action.top - after.action.top)).toBeLessThanOrEqual(1);
+    expect(hold.length).toBe(1);
+    expect(new Set(pictures).size).toBe(1);
+  });
+
+  test("the plain copy printed in the page is what the page then draws", async ({page}) => {
+    await open(page, "index");
+    const words = sel => page.locator(sel).evaluate(n => n.textContent.replace(/\s+/g, " ").trim());
+    expect(await words(".days-static")).toBe(await words(".slot-days .cell .ov-eyebrow"));
+    expect((await words(".headline-static")).replaceAll(" ", "")).toBe((await words(".slot-headline .cell .ov-figure")).replaceAll(" ", ""));
+    const links = sel => page.locator(`${sel} a`).evaluateAll(all => all.map(a => a.href));
+    expect(await links(".headline-static")).toEqual(await links(".slot-headline .cell .ov-figure"));
+    await expect(page.locator(".headline-static")).toBeHidden();
+    await expect(page.locator(".days-static")).toBeHidden();
   });
 
   test("each route on the map is a link named with its figure, one Tab stop with arrow keys", async ({page, problems}) => {

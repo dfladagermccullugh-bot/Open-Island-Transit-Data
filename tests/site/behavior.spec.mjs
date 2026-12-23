@@ -778,7 +778,7 @@ test.describe("the home page headline", () => {
     const head = page.locator(".slot-detail");
     await expect(head).toContainText("over the last 2 service days, through November 20, 2026");
     await expect(head).toContainText("A comparison with the previous period starts after 42 service days (28, plus 14 before them). So far: 2.");
-    await expect(page.locator(".slot-headline .ov-legend")).toContainText("On time");
+    await expect(page.locator(".slot-headline .cell .ov-legend")).toContainText("On time");
     await expect(head.locator(".trust")).toHaveText("The data through November 20, 2026 passed our automatic consistency checks.");
     await expect(head.locator("a", {hasText: "How we measure"})).toHaveAttribute("href", "methods.html#on-time-performance");
     await expect(head.locator(".cell .counts")).toHaveText("That is 2,390 of the 3,492 timed departures, out of 3,929 scheduled.");
@@ -1179,9 +1179,10 @@ test.describe("the Compare page", () => {
     await expect(page.locator(".off-plan")).toHaveCount(0);
     for (const cell of ["2", "163", "441", "100%"]) await expect(row.locator("td", {hasText: new RegExp(`^${cell}$`)})).toHaveCount(1);
     // The chart pools each agency beside Island Transit over the same hours.
-    const fig = page.locator("figure", {hasText: "Share on time, 1 minute early to 5 minutes late"});
-    await expect(fig).toContainText("the day after Thanksgiving Day");
-    await expect(fig.locator("svg[aria-description]")).toHaveAttribute("aria-description", /Skagit Transit: \d+%, \d+% to \d+%; Island Transit, same hours as Skagit Transit: \d+%/);
+    await expect(page.locator("#same-way")).toContainText("the day after Thanksgiving Day");
+    const pair = page.locator(".pair", {hasText: "Skagit Transit"});
+    await expect(pair).toContainText(/Skagit Transit\s*69\.2%\s*Island Transit\s*67\.[01]%/);
+    await expect(pair).toContainText("95% range 67.6%–70.8%");
   });
 
   test("hides an agency with no figure and waits for the first pooled sample", async ({page}) => {

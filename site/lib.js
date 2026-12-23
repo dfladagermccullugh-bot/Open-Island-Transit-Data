@@ -486,15 +486,27 @@ export function timeOfDayLabel(key) {
 }
 
 // Copy text with a button, and say whether it worked; where the browser
-// refuses, the button asks the reader to copy by hand. Used by the Download
-// page's checksums and every block of example code (page.js).
-export function copyText(button, text, word = "Copy") {
+// refuses, the button asks the reader to copy by hand. Text that the page
+// does not already show whole (`reveal`: a checksum) is then put after the
+// button, selected, and stays. Used by the Download page's checksums and
+// every block of example code (page.js).
+export function copyText(button, text, word = "Copy", {reveal = false} = {}) {
   button.addEventListener("click", async () => {
+    const words = typeof text === "function" ? text() : text;
     try {
-      await navigator.clipboard.writeText(typeof text === "function" ? text() : text);
+      await navigator.clipboard.writeText(words);
       button.textContent = "Copied";
     } catch (e) {
       button.textContent = "Select and copy by hand";
+      if (reveal) {
+        let whole = button.nextElementSibling;
+        if (!whole?.classList.contains("copy-whole")) {
+          whole = h("code", {class: "copy-whole", tabindex: "0"}, words);
+          button.after(whole);
+        }
+        whole.focus();
+        getSelection().selectAllChildren(whole);
+      }
     }
     setTimeout(() => { button.textContent = word; }, 2000);
   });
@@ -502,7 +514,7 @@ export function copyText(button, text, word = "Copy") {
 }
 
 export function copyButton(text, label, word = "Copy") {
-  return copyText(h("button", {type: "button", class: "copy", "aria-label": label}, word), text, word);
+  return copyText(h("button", {type: "button", class: "copy", "aria-label": label}, word), text, word, {reveal: true});
 }
 
 // A row of figures, each with a short label above and a note below:

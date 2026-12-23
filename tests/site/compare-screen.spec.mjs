@@ -95,6 +95,87 @@ test.describe("the comparison screens", () => {
     expect(asked.filter(u => /atlas\/network\.js|atlas-relief/.test(u))).toEqual([]);
   });
 
+  // The peers' file with changes: fn gets the summary and changes it.
+  const peers = (page, fn) => page.route("**/data/compare/summary.json", async route => {
+    const res = await route.fetch(), cmp = await res.json();
+    fn(cmp.peers.filter(p => p.our_method_on_their_feed?.on_time_share != null), cmp);
+    return route.fulfill({response: res, json: cmp});
+  });
+  const CMP = read("compare/summary.json");
+  const SAMPLED = CMP.peers.filter(p => p.our_method_on_their_feed?.on_time_share != null);
+  const one = v => `${(100 * v).toFixed(1)}%`;
+
+  test("other agencies: every pair is on a phone's first screen, before the methods", async ({page, problems}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await open(page, "compare", {hash: "#agencies"});
+    const rows = page.locator(".pair");
+    await expect(rows).toHaveCount(SAMPLED.length);
+    for (const [i, p] of SAMPLED.entries()) {
+      const o = p.our_method_on_their_feed, row = rows.nth(i);
+      await expect(row.locator("h3")).toHaveText(p.agency);
+      await expect(row.locator(".them.pair-value")).toHaveText(one(o.on_time_share));
+      await expect(row.locator(".us.pair-value")).toHaveText(one(p.island_same_hours.recount_under_our_rule));
+      await expect(row).toContainText(`95% range ${one(o.on_time_interval_95[0])}–${one(o.on_time_interval_95[1])}`);
+      await expect(row).toContainText(`${count(o.moments_measured)} timed departures`);
+    }
+    const last = await rows.last().boundingBox();
+    expect(last.y + last.height).toBeLessThanOrEqual(844);
+    const tab = await page.getByRole("tab", {name: "Other agencies"}).boundingBox();
+    expect(tab.height).toBeGreaterThanOrEqual(44);
+    expect(tab.x + tab.width).toBeLessThanOrEqual(390);
+    // At 320 pixels the row of tabs scrolls, with the open one whole.
+    await page.setViewportSize({width: 320, height: 844});
+    await page.reload();
+    await settle(page);
+    const narrow = await page.getByRole("tab", {name: "Other agencies"}).boundingBox();
+    expect(narrow.x).toBeGreaterThanOrEqual(0);
+    expect(narrow.x + narrow.width).toBeLessThanOrEqual(320);
+    await page.setViewportSize({width: 390, height: 844});
+    // One name for the panel, and its links reach the methods under it.
+    await expect(page.locator("#panel-agencies").getByRole("heading", {name: "Other agencies"})).toHaveCount(0);
+    await page.getByRole("link", {name: "See sample dates and methods"}).click();
+    await expect(page.locator("#panel-agencies")).toBeVisible();
+    await expect(page.getByRole("heading", {name: "Their buses and ours, timed the same way"})).toBeInViewport();
+    await expectClean(page, problems);
+  });
+
+  test("other agencies: each row keeps its own recount, one scale holds every end, and dots that meet are told apart", async ({page}) => {
+    await peers(page, ps => {
+      ps[0].our_method_on_their_feed.on_time_share = 0.7;
+      ps[0].our_method_on_their_feed.on_time_interval_95 = [0.42, 0.86];
+      ps[0].island_same_hours.recount_under_our_rule = 0.702;
+      ps[1].our_method_on_their_feed.on_time_share = 0.93;
+      ps[1].our_method_on_their_feed.on_time_interval_95 = [0.9, 0.96];
+      ps[1].island_same_hours.recount_under_our_rule = 0.655;
+    });
+    await open(page, "compare", {hash: "#agencies"});
+    await expect(page.locator(".pair .us.pair-value")).toHaveText(["70.2%", "65.5%"]);
+    const tracks = await page.locator(".pair-track").evaluateAll(all => all.map(t => {
+      const b = t.getBoundingClientRect(), dot = c => { const r = t.querySelector(c).getBoundingClientRect(); return {x: r.left + r.width / 2, top: r.top, bottom: r.bottom}; };
+      const bar = t.querySelector(".pair-range").getBoundingClientRect();
+      return {ends: [t.querySelector(".pair-tick.first").textContent, t.querySelector(".pair-tick.last").textContent], inside: bar.left >= b.left && bar.right <= b.right,
+        them: dot(".them"), us: dot(".us"), left: b.left, width: b.width};
+    }));
+    for (const t of tracks) {
+      expect(t.ends).toEqual(["40%", "100%"]);
+      expect(t.inside).toBe(true);
+    }
+    // 65.5% stands where the scale puts it.
+    expect(Math.abs(tracks[1].us.x - (tracks[1].left + tracks[1].width * (0.655 - 0.4) / 0.6))).toBeLessThanOrEqual(1);
+    expect(tracks[0].them.bottom, "two dots at one place do not cover each other").toBeLessThanOrEqual(tracks[0].us.top + 1);
+  });
+
+  test("other agencies: a missing recount or range is said, never drawn", async ({page}) => {
+    await peers(page, ps => { ps[0].our_method_on_their_feed.on_time_interval_95 = [null, null]; ps[1].island_same_hours = null; });
+    await open(page, "compare", {hash: "#agencies"});
+    const [a, b] = [page.locator(".pair").nth(0), page.locator(".pair").nth(1)];
+    await expect(a).toContainText("95% range not available");
+    await expect(a.locator(".pair-range")).toHaveCount(0);
+    await expect(b.locator(".us.pair-value")).toHaveText("Not ready yet");
+    await expect(b.locator(".pair-dot.us")).toHaveCount(0);
+    await expect(page.locator(".pair-key")).toContainText("appears the night after the latest sample");
+  });
+
   test("nothing spills from 320 pixels to a wide desk", async ({page}) => {
     for (const hash of ["", "#two-routes", "#agencies"]) {
       await open(page, "compare", {query: "?route=1&with=60", hash});

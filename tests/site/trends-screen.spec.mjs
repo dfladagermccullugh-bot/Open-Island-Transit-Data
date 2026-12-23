@@ -115,6 +115,94 @@ test.describe("the first screen of Trends", () => {
     expect(new URL(page.url()).searchParams.get("day")).toBe(worst.d);
   });
 
+  // Four weeks of days made from the kept two, so that a narrow window cannot
+  // show them all: November 24 to December 21, with no service on November 26.
+  const LONG = Array.from({length: 28}, (_, i) => new Date(Date.UTC(2026, 10, 24 + i, 12)).toISOString().slice(0, 10));
+  const fourWeeks = page => page.route("**/data/views/trends/hour-date.json", route => route.fulfill({json:
+    {...GRID, hours: Object.fromEntries(LONG.filter(d => d !== "2026-11-26").map((d, i) => [d, GRID.hours[DAYS[i % DAYS.length]]]))}}));
+  // At rest: which dates are in view, whether any text of the grid lies partly
+  // under the hours' column or past the right edge, and the days' widths.
+  const atRest = page => page.locator(".hd-scroll").evaluate(async s => {
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const box = s.getBoundingClientRect(), rail = s.querySelector(".hd-bars th").getBoundingClientRect().right;
+    const cut = [], heads = [...s.querySelectorAll(".hd-dates th")];
+    for (const n of s.querySelectorAll(".hd-n, .hd-dates th span:last-child, .hd-cell, .hd-no")) {
+      const r = document.createRange(); r.selectNodeContents(n);
+      const t = r.getBoundingClientRect();
+      if (t.width && t.right > rail && t.left < box.right && (t.left < rail - .5 || t.right > box.right + .5)) cut.push(n.textContent);
+    }
+    const whole = heads.filter(x => { const r = x.getBoundingClientRect(); return r.left >= rail - 1 && r.right <= box.right + 1; });
+    return {cut, days: whole.map(x => x.textContent.slice(-2)), part: heads.filter(x => { const r = x.getBoundingClientRect(); return r.right > rail + 1 && r.left < box.right - 1; }).length, width: heads[0].getBoundingClientRect().width};
+  });
+
+  test("only whole days are in view beside the hours, the newest first, at every width", async ({page}, info) => {
+    await fourWeeks(page);
+    await open(page, "ontime");
+    for (const width of [320, 390, 430, 768, 991, 992, 1280, 1440]) {
+      await page.setViewportSize({width, height: 900});
+      await page.waitForTimeout(120);
+      const v = await atRest(page);
+      expect(v.cut, `text cut at ${width}px`).toEqual([]);
+      expect(v.days.length, `whole days at ${width}px`).toBe(v.part);
+      expect(v.days.at(-1), `newest day at ${width}px`).toBe("21");
+      expect(v.width, `a day's width at ${width}px`).toBeGreaterThanOrEqual(info.project.name.startsWith("phone") ? 43.9 : 35.9);
+    }
+  });
+
+  test("Earlier and Latest move by whole days, and the arrow keys bring a day clear of the hours", async ({page}) => {
+    await page.emulateMedia({reducedMotion: "reduce"});
+    await fourWeeks(page);
+    await page.setViewportSize({width: 390, height: 844});
+    await open(page, "ontime");
+    const newest = await atRest(page);
+    await expect(page.getByRole("button", {name: "Latest"})).toHaveAttribute("aria-disabled", "true");
+    await page.getByRole("button", {name: "Earlier"}).click();
+    const before = await atRest(page);
+    expect(before.cut).toEqual([]);
+    expect(+before.days.at(-1)).toBe(+newest.days[0] - 1);
+    await expect(page.locator(".hd-span")).toHaveText(`Dec ${+before.days[0]} – Dec ${+before.days.at(-1)}`);
+    await page.getByRole("button", {name: "Latest"}).click();
+    expect((await atRest(page)).days).toEqual(newest.days);
+    // Eight steps to the left from the newest day.
+    await page.locator('.hd-cell[data-day="2026-12-21"][data-hour="15"]').focus();
+    for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowLeft");
+    const at = page.locator('.hd-cell[data-day="2026-12-13"][data-hour="15"]');
+    await expect(at).toBeFocused();
+    const v = await atRest(page);
+    expect(v.cut).toEqual([]);
+    expect(v.days).toContain("13");
+  });
+
+  test("a link, a reload and Back bring the picked day into view, and closing it returns to its hour", async ({page}) => {
+    await fourWeeks(page);
+    await page.route("**/data/views/trends/hours/*.json", async route => {
+      const res = await page.request.get(new URL(`data/views/trends/hours/${worst.d}.json`, page.url()).href);
+      return route.fulfill({json: await res.json()});
+    });
+    await page.setViewportSize({width: 390, height: 844});
+    await open(page, "ontime", {query: `?day=2026-12-08&hour=${worst.hr}&show=late`});
+    const day = page.locator(`.hd-cell[data-day="2026-12-08"][data-hour="${worst.hr}"]`);
+    const seen = async () => {
+      const v = await atRest(page);
+      expect(v.days).toContain("08");
+      expect(v.cut).toEqual([]);
+    };
+    await expect(page.locator(".hour-title")).toBeFocused();
+    await seen();
+    // The count of late departures is kept in the address too.
+    await expect(page.getByRole("button", {name: "Late departures", exact: true})).toHaveAttribute("aria-pressed", "true");
+    await page.locator(".hour-records tbody a").first().click();
+    await expect(page).toHaveURL(/stops\.html/);
+    await page.goBack();
+    await settle(page);
+    await expect(page.locator(".hour-title")).toBeFocused();
+    await seen();
+    await expect(page.getByRole("button", {name: "Late departures", exact: true})).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", {name: "Close this hour"}).click();
+    await expect(day).toBeFocused();
+    await seen();
+  });
+
   test("the page does not scroll sideways, and the open hour fits", async ({page}) => {
     await open(page, "ontime", {query: `?day=${worst.d}&hour=${worst.hr}`});
     await expect(page.locator("#hour-panel .ov-mark").first()).toBeAttached();

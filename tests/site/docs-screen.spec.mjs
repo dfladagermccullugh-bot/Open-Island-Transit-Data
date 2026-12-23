@@ -36,9 +36,40 @@ test.describe("the data and docs hub", () => {
     await expect(page.locator(".hub-list a")).toHaveCount(8);
     await expect(page.locator("#hub-quality")).toBeEmpty();
   });
+
+  test("a share that is not there leaves its line empty; a share of zero is shown", async ({page}) => {
+    let share = null;
+    await page.route("**/data/predictions/summary.json", async route => {
+      const res = await route.fetch(), json = await res.json();
+      json.by_band["3-5"] = {...json.by_band["3-5"], n: 1, within_1min_share: share};
+      return route.fulfill({response: res, json});
+    });
+    await page.goto("docs.html");
+    await expect(page.locator("#hub-quality")).not.toBeEmpty();
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("#hub-predictions")).toBeEmpty();
+    share = 0;
+    await page.reload();
+    await expect(page.locator("#hub-predictions")).toHaveText("0.0% within 1 minute, 3 to 5 minutes ahead");
+  });
 });
 
 test.describe("the first screen of the data and docs pages", () => {
+  test("a checksum that the browser will not copy is shown whole and selected", async ({page}) => {
+    await page.addInitScript(() => { Object.defineProperty(navigator, "clipboard", {value: {writeText: () => Promise.reject(new Error("denied"))}}); });
+    await page.setViewportSize({width: 390, height: 844});
+    await open(page, "data");
+    const button = page.locator(".month-hash .copy").first();
+    await button.click();
+    await expect(page.locator(".month-hash .copy-whole")).toHaveText(MONTHS.files[0].sha256);
+    expect(await page.evaluate(() => getSelection().toString())).toBe(MONTHS.files[0].sha256);
+    await expect(button).toHaveText("Copy SHA-256");
+    await expect(page.locator(".month-hash .copy-whole")).toBeVisible();
+    await button.click();
+    await expect(page.locator(".month-hash .copy-whole")).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  });
+
   test("the share timed, its counts and the two extremes come from the headline", async ({page}) => {
     await open(page, "quality");
     const box = page.locator(".slot-coverage");

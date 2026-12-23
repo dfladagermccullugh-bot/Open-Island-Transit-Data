@@ -183,6 +183,17 @@ def test_a_pressed_chip_can_be_read(theme):
     assert contrast(colors["control-active-text"], colors["control-active-bg"]) >= 4.5
 
 
+@pytest.mark.parametrize("theme", THEMES)
+def test_the_open_view_is_told_by_a_line_that_can_be_seen(theme):
+    # The tabs of Compare are words over a line, not chips (Figma 16:39).
+    text = (SITE / "_components.scss").read_text(encoding="utf-8")
+    body = re.search(r"\.view-tab\[aria-selected=\"true\"\]\s*\{([^}]*)\}", text)
+    assert body and "border-bottom-color: var(--accent)" in body.group(1)
+    colors = tokens(THEMES[theme])
+    page = re.search(r"\$body-bg: (#[0-9a-f]{6});", THEMES[theme].read_text(encoding="utf-8"))
+    assert page and contrast(colors["accent"], page.group(1)) >= 3
+
+
 def test_every_control_draws_its_edge_with_the_control_token():
     text = (SITE / "_components.scss").read_text(encoding="utf-8")
     rules = {}

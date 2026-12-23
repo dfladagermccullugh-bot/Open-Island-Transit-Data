@@ -890,7 +890,6 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 
 // --- compare page (plan of December 2, A6) ---------------------------------------
 .tabbar { padding: 0; margin: var(--sp-3) 0 var(--sp-4); }
-.tabbar .chip[aria-selected="true"] { background: var(--control-active-bg); border-color: var(--control-active-bg); color: var(--control-active-text); }
 .tab-panel[hidden] { display: none; }
 .tab-panel > h2:first-child { margin-top: var(--sp-4); }
 // An address that names a tab's heading (compare.html#agencies) stops with
@@ -1180,6 +1179,13 @@ h1.ov-title { font-size: clamp(1.9rem, 4.2vw, 2.75rem); font-weight: 400; letter
 .ov-btn.ov-green { background: var(--ov-green-button); }
 .ov-arrow { font-size: 1.4rem; line-height: 1; }
 .ov-btn .ov-narrow { display: none; }
+// The map's own picture before the routes are drawn over it, cut as the map
+// cuts it (atlas/network.js, WHOLE): the whole of it at a desk, a phone's crop.
+.ov-wait .ov-frame { height: auto; }
+.ov-wait img { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; object-fit: cover; }
+.ov-loading { position: absolute; left: 50%; bottom: 8%; margin: 0; transform: translateX(-50%); padding: .3rem .8rem; background: #f9f8f2; color: #142f35; font-size: .9rem; white-space: nowrap; }
+.overview-map:has(.ov-map, .ov-failed, .empty) > .ov-wait { display: none; }
+.slot-days:has(> .cell .ov-eyebrow) > .days-static { display: none; }
 .ov-map { margin: 0; }
 .ov-frame { position: relative; aspect-ratio: 840 / 760; overflow: hidden; background: #e6e3d8; }
 .ov-art, .ov-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -1246,8 +1252,7 @@ main.content:has(> .overview) > :not(.overview, .cell) { grid-column: screen-sta
 .navbar { padding-inline: 0 !important; }
 .navbar > .navbar-container { padding-inline: var(--ov-margin); }
 .overview { margin-top: -2rem; }
-.overview-text, .ov-phone-cta, .ov-credit, .ov-failed { padding-inline: var(--ov-margin); }
-.ov-failed .ov-phone-cta { padding-inline: 0; }
+.overview-text, .ov-credit, .ov-failed { padding-inline: var(--ov-margin); }
 // A tablet (no frame): the figure and its sentence on the left, its parts and
 // the actions on the right, so the map starts on the first screen.
 @media (min-width: 700px) and (max-width: 991.98px) {
@@ -1271,14 +1276,14 @@ main.content:has(> .overview) > :not(.overview, .cell) { grid-column: screen-sta
 // The space of the first screen, held at its measured height until it is
 // drawn: the days, the figure on a phone and between 576 and 700 pixels (a
 // tablet is above), and the map with what stands under it.
-.overview:has(.slot-headline) .overview-text > .cell:first-child { min-height: 43px; }
+.overview .slot-days { min-height: 43px; }
 @media (max-width: 699.98px) { .slot-headline:not(:has(> .cell .headline, > .cell .empty)) { min-height: 28.25rem; } }
 @media (max-width: 575.98px) {
-  .overview:has(.slot-headline) .overview-text > .cell:first-child { min-height: 34px; }
+  .overview .slot-days { min-height: 34px; }
   .slot-headline:not(:has(> .cell .headline, > .cell .empty)) { min-height: 22.2rem; }
 }
 .overview:has(.slot-headline) .overview-map:not(:has(.ov-map, .ov-failed, .empty)) { min-height: calc(100vw * 760 / 840 + 27px); }
-@media (max-width: 575.98px) { .overview:has(.slot-headline) .overview-map:not(:has(.ov-map, .ov-failed, .empty)) { min-height: calc(80vw + 95px); } }
+@media (max-width: 575.98px) { .overview:has(.slot-headline) .overview-map:not(:has(.ov-map, .ov-failed, .empty)) { min-height: calc(80vw + 27px); } }
 @media (min-width: 992px) { .overview:has(.slot-headline) .overview-map:not(:has(.ov-map, .ov-failed, .empty)) { min-height: calc((100vw - 600px) * 760 / 840 + 28px); } }
 // Room for the readout beside the legend.
 @media (min-width: 700px) and (max-width: 991.98px), (min-width: 1240px) { .ov-readout { display: block; } }
@@ -1288,19 +1293,20 @@ main.content:has(> .overview) > :not(.overview, .cell) { grid-column: screen-sta
   .overview { grid-template-columns: 508px minmax(0, 1fr); }
   .ov-frame { aspect-ratio: auto; height: clamp(calc((100vw - 600px) * .74), calc(100vh - 66px), calc((100vw - 600px) * 760 / 840)); }
 }
-// A phone (Figma 4:18): one column, the map the width of the screen, one
-// action (the frozen Route 1 story), and only the three named plates of the frame.
-.ov-phone-cta { display: none; }
+// A phone (Figma 4:18): one column, the map the width of the screen, the
+// two actions over it, and only the three named plates of the frame.
 @media (max-width: 575.98px) {
   .overview { gap: var(--sp-4); }
   .ov-eyebrow { font-size: .6875rem; letter-spacing: .02em; gap: .35rem .55rem; margin-bottom: var(--sp-4); }
   .ov-figure .big-label { margin-bottom: var(--sp-5); max-width: 19rem; }
   .ov-legend { grid-template-columns: repeat(3, auto); justify-content: start; gap: 1.5rem; }
   .ov-missed { margin-top: var(--sp-4); padding-top: var(--sp-4); font-size: 1rem; }
-  // The actions of the figure column give way to the one action after the map.
-  .ov-actions { display: none; }
-  .ov-phone-cta { display: block; margin: var(--sp-4) 0 0; }
-  .ov-phone-cta .ov-btn { min-height: 50px; }
+  .ov-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: var(--sp-4); }
+  .overview:has(.slot-headline) .ov-actions .ov-btn { padding-inline: 12px; font-size: .94rem; white-space: nowrap; }
+  .ov-btn .ov-wide { display: none; }
+  .ov-btn .ov-narrow { display: inline; }
+  // WHOLE.phone: 816 by 653 units from (12, 70) of 840 by 760.
+  .ov-wait img { inset: auto; left: calc(-100% * 12 / 816); top: calc(-100% * 70 / 653); width: calc(100% * 840 / 816); height: calc(100% * 760 / 653); object-fit: fill; }
   .ov-frame { aspect-ratio: 390 / 312; }
   .ov-svg .ov-plate:not(.ov-keep), .ov-svg .ov-camano, .ov-svg .ov-island, .ov-svg .ov-badge, .ov-tag, .ov-north, .ov-key-list { display: none; }
   // The three plates of the phone frame keep the frame's own size on the
@@ -1325,6 +1331,7 @@ main.content:has(> .overview) > :not(.overview, .cell) { grid-column: screen-sta
   .navbar .navbar-collapse { order: 4; }
 }
 @media (max-width: 359.98px) { .navbar .nav-action { display: none; } }
+@media (max-width: 359.98px) { .overview:has(.slot-headline) .ov-actions { grid-template-columns: minmax(0, 1fr); } }
 
 // --- Routes, the first screen (P5, Figma 4:4 and 4:7) -------------------------
 .route-screen .topbar { position: static; padding: 0; margin: 0 0 var(--sp-4); background: none; border: 0; box-shadow: none; }
@@ -1470,11 +1477,19 @@ h3.board-title { font-size: clamp(1.4rem, 2.2vw, 1.8rem); font-weight: 400; lett
 .hd-overall strong { font-size: 1.35rem; font-weight: 600; color: var(--text-primary); margin-right: .4rem; }
 .hd-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-4); }
 .hd-tools .chips { padding: 0; }
-.hd-tools .ov-btn { border: 0; gap: var(--sp-4); min-height: 44px; }
-.hd-scroll { overflow-x: auto; position: relative; }
-.hd-grid { width: 100%; min-width: 68rem; table-layout: fixed; border-collapse: separate; border-spacing: 2px; font-variant-numeric: tabular-nums; }
-.hd-grid :is(th, td) { padding: 0; text-align: center; font-weight: 400; }
-.hd-grid tr > :first-child { width: 4rem; position: sticky; left: 0; z-index: 2; background: var(--bs-body-bg); text-align: left; font-family: var(--bs-font-monospace); font-size: .72rem; color: var(--text-secondary); white-space: nowrap; }
+.hd-tools .ov-btn { text-align: left; border: 0; gap: var(--sp-4); min-height: 44px; }
+.hd { --rail: 4rem; }
+// A swipe settles on whole days, clear of the hours' column, and a cell that
+// takes the focus is scrolled clear of it.
+.hd-scroll { overflow-x: auto; position: relative; scroll-padding-left: var(--rail); scroll-snap-type: x mandatory; }
+.hd-dates th { scroll-snap-align: start; }
+.hd-pager { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-2); }
+.hd-pager .hd-span { margin: 0; font-family: var(--bs-font-monospace); font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--text-primary); }
+.hd-move { min-height: 44px; padding: 0 .2rem; border: 0; background: none; color: var(--link); font: inherit; font-weight: 600; }
+.hd-move[aria-disabled="true"] { color: var(--text-secondary); font-weight: 400; cursor: default; }
+.hd-grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.hd-grid :is(th, td) { padding: 1px; text-align: center; font-weight: 400; }
+.hd-grid tr > :first-child { width: var(--rail); position: sticky; left: 0; z-index: 2; background: var(--bs-body-bg); text-align: left; font-family: var(--bs-font-monospace); font-size: .72rem; color: var(--text-secondary); white-space: nowrap; }
 // The guide lines at 75, 50 and 25% of the bars' own height (13rem less the
 // 1.6rem kept over them for a number), named in the first column.
 .hd-bars { --line: linear-gradient(var(--border), var(--border)); }
@@ -1489,7 +1504,7 @@ h3.board-title { font-size: clamp(1.4rem, 2.2vw, 1.8rem); font-weight: 400; lett
 .hd-bar { display: block; width: 66%; background: var(--data-on-time); border-radius: 2px 2px 0 0; min-height: 1px; flex: none; }
 .late .hd-bar { background: var(--data-late); }
 .hd-n { font-size: .82rem; font-weight: 600; color: var(--text-primary); }
-.hd-closed { position: relative; background: repeating-linear-gradient(135deg, transparent 0 5px, var(--border) 5px 6px) !important; }
+.hd-closed { position: relative; background: repeating-linear-gradient(135deg, transparent 0 5px, var(--border) 5px 6px) content-box !important; }
 .hd-no { writing-mode: vertical-rl; transform: rotate(180deg); font-size: .75rem; color: var(--text-primary); background: var(--bs-body-bg); padding: .4rem 0; margin-bottom: .5rem; }
 .hd-dates th { font-family: var(--bs-font-monospace); font-size: .72rem; color: var(--text-secondary); padding: .3rem 0 .4rem; vertical-align: bottom; }
 .hd-dates span { display: block; }
@@ -1528,18 +1543,66 @@ h2.hour-title { font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-weight: 400; lette
 .hour-split .ov-readout { display: none; }
 @media (max-width: 575.98px) {
   .hour-split .ov-frame { aspect-ratio: 390 / 312; }
-  .hd-grid { min-width: 74rem; }
+  .hd { --rail: 3.4rem; }
   .hd-cell { height: 2.2rem; }
   .hour-stops button { grid-template-columns: minmax(0, 1fr) 3.6rem 5.6rem; gap: var(--sp-2); }
 }
 .overview ~ .trend-summary { background: none; border-width: 1px 0 0; border-color: var(--border-strong); border-radius: 0; box-shadow: none; margin-inline: 0; }
 .overview ~ .trend-summary .mini-card { background: none; border: 0; border-top: 1px solid var(--border-strong); border-radius: 0; box-shadow: none; padding-inline: 0; }
 
+// --- Compare: the tabs and other agencies (P8, Figma 16:39, 16:106) -------------
+h1.compare-name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.compare-screen .tabbar { flex-wrap: nowrap; gap: clamp(1.1rem, 3vw, 2.4rem); margin: 0; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+.view-tab { flex: none; font-family: inherit; cursor: pointer; min-height: 48px; padding: 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--text-secondary); font-size: var(--fs-md); font-weight: 500; }
+.view-tab[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--text-primary); font-weight: 700; }
+.view-tab:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.tab-panel .pair-eyebrow { margin: var(--sp-4) 0 0; color: var(--link); }
+.overview ~ .tab-panel :is(#routes, #two-routes, #agencies) > h2 { font-size: clamp(2.1rem, 4.2vw, 3.4rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.12; border: 0; margin: var(--sp-2) 0; padding: 0; }
+// A checksum shown whole where the browser would not copy it.
+.copy-whole { display: block; margin-top: var(--sp-2); padding: var(--sp-2); max-width: 100%; overflow-wrap: anywhere; white-space: normal; user-select: all; font-size: .8rem; border: 1px solid var(--control-border); }
+.pair-lede { display: block; color: var(--text-secondary); font-size: var(--fs-lg); line-height: 1.35; }
+.pair-screen { display: grid; gap: var(--sp-5) 48px; margin-top: var(--sp-5); }
+.pairs { list-style: none; margin: 0; padding: 0; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--sp-3); align-items: baseline; margin: 0; max-width: none; padding: var(--sp-3) 0 var(--sp-4); border-top: 1px solid var(--border-strong); }
+.pair p, .pair h3 { margin: 0; }
+.pair h3.pair-name { font-size: 1.35rem; font-weight: 650; letter-spacing: -.02em; }
+.pair-us { color: var(--text-secondary); font-size: var(--fs-lg); }
+.pair-value { text-align: right; font-size: 1.3rem; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.pair-value.them { font-size: 1.85rem; line-height: 1.25; color: var(--link); }
+.pair-value.pending { font-size: var(--fs-md); color: var(--text-secondary); }
+.pair-track { grid-column: 1 / -1; position: relative; height: 3.3rem; margin-top: .6rem; }
+.pair-track::before { content: ""; position: absolute; left: 0; right: 0; top: 1rem; border-top: 1px solid var(--control-border); }
+.pair-tick { position: absolute; top: .7rem; height: .6rem; border-left: 1px solid var(--control-border); }
+.pair-tick > span { position: absolute; top: 1rem; transform: translateX(-50%); font-family: var(--bs-font-monospace); font-size: .75rem; color: var(--text-secondary); }
+.pair-tick.first > span { transform: none; }
+.pair-tick.last { margin-left: -1px; }
+.pair-tick.last > span { right: 0; transform: none; }
+.pair-range { position: absolute; top: calc(1rem - 2.5px); height: 6px; border-radius: 3px; background: var(--link); }
+.pair-dot { position: absolute; top: calc(1rem - 6.5px); width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--card); border: 3px solid var(--link); }
+.pair-dot.us { width: 12px; height: 12px; top: calc(1rem - 5.5px); margin-left: -6px; background: var(--text-primary); border: 0; }
+.near .pair-dot.them { top: calc(1rem - 15px); }
+.near .pair-dot.us { top: calc(1rem + 3px); }
+.pair-note { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 .45rem; font-size: .84rem; letter-spacing: -.01em; color: var(--text-secondary); }
+.pair-key { border-top: 1px solid var(--border-strong); padding-top: var(--sp-4); }
+.pair-key .pair-kicker { font-family: var(--bs-font-monospace); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); }
+.pair-key h3 { font-size: 1.5rem; font-weight: 400; letter-spacing: -.03em; margin: var(--sp-4) 0 var(--sp-2); }
+.pair-key .pair-rule { font-size: var(--fs-lg); font-weight: 650; }
+.pair-link { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; font-weight: 650; text-decoration: none; }
+.pair-link:hover { text-decoration: underline; }
+.pair-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 var(--sp-5); border-top: 1px solid var(--border-strong); padding-top: var(--sp-2); }
+.pair-foot .ov-eyebrow { margin: 0; }
+.slot-pairs:not(:has(.pair-screen, .empty)) { min-height: 54rem; }
+@media (min-width: 992px) {
+  .pair-screen { grid-template-columns: minmax(0, 17fr) minmax(0, 9fr); }
+  .pair-key { border-top: 0; border-left: 1px solid var(--border-strong); padding: var(--sp-2) 0 0 40px; }
+  .pair-foot { grid-column: 1 / -1; }
+  .slot-pairs:not(:has(.pair-screen, .empty)) { min-height: 31rem; }
+}
+
 // --- Compare (P8, Figma 4:9) ----------------------------------------------------
 :root { --two-one: var(--text-primary); --two-other: var(--text-primary); --two-other-fill: var(--card); }
 .overview.compare-screen { grid-template-columns: minmax(0, 1fr); padding: 0; margin-bottom: 0; }
-.compare-screen .overview-text { padding: var(--sp-6) var(--ov-margin) 0; }
-.overview ~ .tab-panel > h2:first-child { font-size: clamp(1.9rem, 4.2vw, 2.75rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.1; border: 0; margin-top: var(--sp-3); padding: 0; }
+.compare-screen .overview-text { padding: var(--sp-3) var(--ov-margin) 0; }
 .overview ~ .tab-panel h2 { font-weight: 500; letter-spacing: -.03em; }
 .pick-split { display: grid; gap: var(--sp-5) 48px; align-items: start; }
 .pick-split > * { min-width: 0; }

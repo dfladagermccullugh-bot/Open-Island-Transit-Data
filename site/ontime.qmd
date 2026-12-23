@@ -88,7 +88,8 @@ hourGrid = {
   const mostDay = Math.max(1, ...[...daily_.values()].map(t => t.late));
   const say = dayWords;
   const rate = c => c.observed >= MIN_OBSERVED ? c.on_time / c.observed : null;
-  let show = "share", picked = null;
+  // The address keeps the count of late departures, so Back returns to it.
+  let show = new URLSearchParams(location.search).get("show") === "late" ? "late" : "share", picked = null;
   const cells = [], bars = [];
   // One stop for the Tab key; the arrow keys move between the hours and days.
   const focusOn = b => { for (const c of cells) c.b.tabIndex = c.b === b ? 0 : -1; };
@@ -124,7 +125,56 @@ hourGrid = {
   const months = h("tr", {class: "hd-dates"}, h("td", {}), ...dates.map((d, i) => h("th", {scope: "col", "aria-label": say(d)},
     h("span", {class: "hd-month"}, i === 0 || d.endsWith("-01") ? new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", {month: "short", timeZone: "UTC"}) : ""), h("span", {}, d.slice(8)))));
   const caption = h("caption", {class: "visually-hidden"});
-  const scroll = h("div", {class: "hd-scroll"}, h("table", {class: "hd-grid"}, caption, h("thead", {}, head, months), body));
+  const table = h("table", {class: "hd-grid"}, caption, h("thead", {}, head, months), body);
+  const scroll = h("div", {class: "hd-scroll"}, table);
+  // Which days are in view, with a step back and a way to the newest.
+  const earlier = h("button", {type: "button", class: "hd-move"}, h("span", {"aria-hidden": "true"}, "← "), "Earlier");
+  const newest = h("button", {type: "button", class: "hd-move"}, "Latest", h("span", {"aria-hidden": "true"}, " →"));
+  const span = h("p", {class: "hd-span"});
+  const pager = h("div", {class: "hd-pager", role: "group", "aria-label": "Days in view", hidden: true}, earlier, span, newest);
+  // The hours' column first, then as many whole days as the rest of the
+  // width holds, at least 44 pixels each, with what is left over shared out:
+  // at rest no day is cut by the hours' column. Where a mouse can point and
+  // every day fits at 36 pixels, all of them show.
+  const COL = 44, COL_ALL = 36;
+  let col = 0, shown = 0, first = 0, fitted = 0;
+  const rail = () => head.firstElementChild.getBoundingClientRect().width;
+  const span_ = () => {
+    const d = dates.slice(first, first + shown);
+    span.textContent = d.length ? `${shortDay(d[0])} – ${shortDay(d.at(-1))}` : "";
+    // Kept focusable at an end: a disabled button would lose the keyboard.
+    earlier.setAttribute("aria-disabled", first <= 0 ? "true" : "false");
+    newest.setAttribute("aria-disabled", first + shown >= dates.length ? "true" : "false");
+  };
+  const goTo = (i, behavior = "instant") => {
+    first = Math.max(0, Math.min(dates.length - shown, i));
+    scroll.scrollTo({left: first * col, behavior});
+    span_();
+  };
+  // A day out of view comes to the middle; one in view stays where it is.
+  const reveal = d => {
+    const i = dates.indexOf(d);
+    if (i >= 0 && shown && (i < first || i >= first + shown)) goTo(i - Math.floor(shown / 2));
+  };
+  const fit = () => {
+    const width = scroll.clientWidth;
+    if (!width) return;
+    const free = width - rail(), every = free / dates.length;
+    const wasNewest = !shown || first + shown >= dates.length;
+    shown = every >= COL || (every >= COL_ALL && matchMedia("(pointer: fine)").matches) ? dates.length : Math.max(1, Math.floor(free / COL));
+    col = free / Math.min(shown, dates.length);
+    shown = Math.min(shown, dates.length);
+    fitted = width;
+    table.style.width = `${rail() + col * dates.length}px`;
+    pager.hidden = shown >= dates.length;
+    goTo(wasNewest ? dates.length - shown : first);
+    if (picked) reveal(picked.d);
+  };
+  // A new width moves the grid too, before it is fitted again: not the reader's choice.
+  scroll.addEventListener("scroll", () => { if (col && scroll.clientWidth === fitted) { first = Math.round(scroll.scrollLeft / col); span_(); } }, {passive: true});
+  const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+  earlier.addEventListener("click", () => { if (first > 0) goTo(first - shown, smooth()); });
+  newest.addEventListener("click", () => { if (first + shown < dates.length) goTo(dates.length, smooth()); });
   const key = h("p", {class: "note hd-key"});
   const legend = bandLegend();
   const draw = () => {
@@ -149,8 +199,12 @@ hourGrid = {
       ? `Each number is the percentage of timed departures that left on time. A dot marks fewer than ${MIN_OBSERVED} timed. A blank hour had none scheduled.`
       : "Each number counts departures that left more than 5 minutes late. Busy hours have more departures, so compare the shares too. Untimed departures are not in the count.";
   };
-  const mode = chipGroup([["share", "Share on time"], ["late", "Late departures"]], {label: "What each hour shows"});
-  mode.addEventListener("input", e => { e.stopPropagation(); show = mode.value; draw(); });
+  const mode = chipGroup([["share", "Share on time"], ["late", "Late departures"]], {label: "What each hour shows", value: show});
+  mode.addEventListener("input", e => { e.stopPropagation(); show = mode.value; draw();
+    const u = new URL(location.href);
+    if (show === "late") u.searchParams.set("show", "late"); else u.searchParams.delete("show");
+    history.replaceState(history.state, "", u);
+  });
   const worst = all.filter(c => c.observed >= MIN_OBSERVED).reduce((a, c) => a == null || c.late > a.late ? c : a, null);
   const lead = worst == null ? "" : h("button", {type: "button", class: "ov-btn ov-green hd-worst"}, `Open the hour with the most late departures`, h("span", {class: "ov-arrow", "aria-hidden": "true"}, "→"));
   if (lead) lead.addEventListener("click", () => hourLink.open?.(worst.d, worst.hr));
@@ -160,19 +214,22 @@ hourGrid = {
       h("p", {class: "hd-overall"}, h("strong", {}, `${pct(total.observed ? total.on_time / total.observed : null, 1)} on time`),
         ` ${count(total.on_time)} of ${count(total.observed)} timed departures over ${gridDays.length} service days. ${count(total.scheduled - total.observed)} more were untimed.`),
       closed.length ? h("p", {class: "note"}, `${closed.map(shortDay).join(", ")} had no service.`) : ""),
-    h("div", {class: "hd-tools"}, mode, lead), scroll, key, legend);
+    h("div", {class: "hd-tools"}, mode, lead), pager, scroll, key, legend);
   // Which hour is open, marked here; the panel under the grid shows it.
   node.mark = (d, hr) => {
     picked = d == null ? null : {d, hr: +hr};
     draw();
     const at = cells.find(c => picked && c.d === picked.d && c.hr === picked.hr);
-    if (at) focusOn(at.b);
+    if (at) { focusOn(at.b); reveal(at.d); }
   };
+  node.reveal = reveal;
   node.has = (d, hr) => cells.some(c => c.d === d && c.hr === +hr);
   draw();
   focusOn(cells.at(-1).b);
-  // The newest day is in view on a narrow window.
-  requestAnimationFrame(() => { scroll.scrollLeft = scroll.scrollWidth; });
+  // The newest days are in view first, or the picked one; again at each width.
+  const sized = new ResizeObserver(() => fit());
+  sized.observe(scroll);
+  invalidation.then(() => sized.disconnect());
   return node;
 }
 ```
@@ -207,6 +264,7 @@ openHour = async (day, hour, {stop = null, go = true} = {}) => {
     panel.dataset.asked = "";
     panel.replaceChildren();
     hourGrid.mark(null);
+    hourGrid.reveal(day);
     hourAddress(null, null, null);
     document.querySelector(`.hd-cell[data-day="${day}"][data-hour="${hour}"]`)?.focus();
   });
@@ -358,7 +416,10 @@ guard(() => {
 :::
 :::::
 
-## Over time {#over-time}
+## Is it getting better or worse? {#over-time}
+
+The longer trend: each day, week or month as one share, and the hours of the
+day pooled.
 
 ::: {.slot-period}
 ```{ojs}
@@ -495,7 +556,10 @@ guard(() => {
 :::
 
 ::::: {.card .trend-heat}
-## On time by hour and day of the week
+## Which hours repeat each week? {#each-week}
+
+The same weekday and hour, pooled over several weeks. A weak hour here is a
+pattern, not one bad day.
 
 ```{ojs}
 //| echo: false

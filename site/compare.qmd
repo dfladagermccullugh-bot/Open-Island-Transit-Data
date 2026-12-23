@@ -8,13 +8,13 @@ with the picked one beside it, two routes, and other agencies. The picked
 route is the same in the first two, and the address keeps it. -->
 :::::: {.overview .compare-screen .column-screen}
 ::::: {.overview-text}
-# Compare {.stop-page}
+# Compare {.compare-name}
 
 ```{=html}
 <div class="chips tabbar" role="tablist" aria-label="What to compare">
-  <button type="button" role="tab" class="chip" id="tab-routes" aria-controls="panel-routes" aria-selected="true">Our routes</button>
-  <button type="button" role="tab" class="chip" id="tab-two" aria-controls="panel-two" aria-selected="false" tabindex="-1">Two routes</button>
-  <button type="button" role="tab" class="chip" id="tab-agencies" aria-controls="panel-agencies" aria-selected="false" tabindex="-1">Other agencies</button>
+  <button type="button" role="tab" class="view-tab" id="tab-routes" aria-controls="panel-routes" aria-selected="true">Our routes</button>
+  <button type="button" role="tab" class="view-tab" id="tab-two" aria-controls="panel-two" aria-selected="false" tabindex="-1">Two routes</button>
+  <button type="button" role="tab" class="view-tab" id="tab-agencies" aria-controls="panel-agencies" aria-selected="false" tabindex="-1">Other agencies</button>
 </div>
 ```
 :::::
@@ -307,14 +307,58 @@ pairChart = (rows, {title, what, note, first, counts = false}) => {
 ```
 
 :::: {#panel-agencies .tab-panel role="tabpanel" aria-labelledby="tab-agencies"}
-## Other agencies {#agencies}
+```{=html}
+<p class="ov-eyebrow pair-eyebrow"><span>Same weekdays</span><span class="ov-sep" aria-hidden="true">/</span><span>Same hours</span></p>
+```
 
-Bus agencies don't all mean the same thing by "on time." One counts a bus up
-to 5 minutes late, another only up to 3. Some time arrivals, and others time
-departures. So their published percentages can't be compared directly. We
-compare Island Transit with two other Washington agencies, Skagit Transit
-and Intercity Transit. Both publish live bus locations, as Island Transit
-does, so we can time their buses with our own method and rule.
+## How do the buses compare? {#agencies}
+
+[We timed every agency the same way. These samples cover selected hours only.]{.pair-lede}
+
+::: {.slot-pairs}
+```{ojs}
+//| echo: false
+// The first screen (Figma 16:39 at a desk, 16:106 on a phone): each agency's
+// pooled share with its 95% range, and Island Transit over that agency's own
+// sample hours. Both rows share one scale.
+guard(() => {
+  if (!cmp || !it) return emptyNote("unavailable", "The comparisons");
+  if (!pairs.length) return html`<p class="empty">No sample is pooled yet. The first samples are taken on the next Tuesday or Thursday.</p>`;
+  const {lo, hi, ticks} = pairScale(pairs);
+  const at = v => 100 * (v - lo) / (hi - lo);
+  const dates = pairs.flatMap(p => p.dates).sort();
+  const row = p => {
+    // Dots that would cover each other sit just above and below the line.
+    const near = p.us != null && Math.abs(at(p.us) - at(p.them)) < 4;
+    const dot = (cls, v) => h("span", {class: `pair-dot ${cls}`, style: `left:${at(v)}%`});
+    return h("li", {class: "pair"},
+      h("h3", {class: "pair-name"}, p.agency), h("p", {class: "pair-value them"}, pct(p.them, 1)),
+      h("p", {class: "pair-us"}, "Island Transit"),
+      h("p", {class: `pair-value us${p.us == null ? " pending" : ""}`}, p.us == null ? "Not ready yet" : pct(p.us, 1)),
+      h("div", {class: `pair-track${near ? " near" : ""}`, "aria-hidden": "true"},
+        ...ticks.map((t, i) => h("span", {class: `pair-tick${i === 0 ? " first" : i === ticks.length - 1 ? " last" : ""}`, style: `left:${at(t)}%`}, h("span", {}, pct(t)))),
+        p.range ? h("span", {class: "pair-range", style: `left:${at(p.range[0])}%;width:${at(p.range[1]) - at(p.range[0])}%`}) : "",
+        dot("them", p.them), p.us == null ? "" : dot("us", p.us)),
+      h("p", {class: "pair-note"}, h("span", {}, p.range ? `95% range ${pct(p.range[0], 1)}–${pct(p.range[1], 1)}` : "95% range not available"),
+        h("span", {class: "ov-sep", "aria-hidden": "true"}, "/"), h("span", {}, `${count(p.timed)} timed departures`)));
+  };
+  const [early, late] = cmp.our_window ?? [1, 5];
+  return h("div", {class: "pair-screen"},
+    h("ul", {class: "pairs", "aria-label": "Share on time, each agency beside Island Transit over the same weekdays and hours"}, ...pairs.map(row)),
+    h("div", {class: "pair-key"},
+      h("p", {class: "pair-kicker"}, "Reading the chart"),
+      h("h3", {}, "What counts as on time?"),
+      h("p", {class: "pair-rule"}, `${early} min early to ${late} min late`),
+      h("p", {}, "A filled dot shows Island Transit. The open circle and line show the other agency and its 95% range."),
+      pairs.some(p => p.us == null) ? h("p", {class: "note"}, "Island Transit over the same hours appears the night after the latest sample, once that day is archived.") : "",
+      h("p", {}, h("a", {class: "pair-link", href: "#same-way"}, "See sample dates and methods", h("span", {"aria-hidden": "true"}, " ↓")))),
+    h("div", {class: "pair-foot"},
+      h("p", {class: "ov-eyebrow"}, h("span", {}, "Samples"), h("span", {class: "ov-sep", "aria-hidden": "true"}, "/"),
+        h("span", {}, dates.length ? `${shortDate(dates[0])} – ${shortDate(dates.at(-1))}, ${dates.at(-1).slice(0, 4)}` : "–")),
+      h("a", {class: "pair-link", href: "#one-rule"}, "Why the Overview rate differs", h("span", {"aria-hidden": "true"}, " ↓"))));
+}, "The comparisons")
+```
+:::
 
 ```{ojs}
 //| echo: false
@@ -322,7 +366,7 @@ does, so we can time their buses with our own method and rule.
 // Quarto draws a hidden note for each import with `md`. This plain one needs no
 // Markdown library from another server (tests/test_site_md.py).
 md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
-import {json, pct, count, longDate, emptyNote, guard, h, hourLabel, plural, band, bandIcon, routeTitle, routeSub, routeOrder, plotLabel, lateness, MIN_OBSERVED, TOO_FEW} from "./lib.js"
+import {json, pct, count, longDate, emptyNote, guard, h, hourLabel, plural, band, bandIcon, routeTitle, routeSub, routeOrder, plotLabel, lateness, shortDate, MIN_OBSERVED, TOO_FEW} from "./lib.js"
 import {makeCharts, placeLabels} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -359,7 +403,24 @@ hoursText = hours => {
   return `${list}, ${hourLabel(all[0])} to ${hourLabel((all.at(-1) + 1) % 24)}`;
 }
 WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-interval = v => Array.isArray(v) && v.every(Number.isFinite) ? ` (${pct(v[0])} to ${pct(v[1])})` : ""
+// One row an agency: its own pooled share, range and count, and Island
+// Transit's recount over that agency's sample hours (never another's).
+pairs = peers.filter(sampled).map(p => {
+  const o = pool(p), r = o.on_time_interval_95;
+  return {agency: p.agency, them: o.on_time_share, range: Array.isArray(r) && r.length === 2 && r.every(Number.isFinite) ? r : null,
+    us: p.island_same_hours?.recount_under_our_rule ?? null, timed: o.moments_measured, dates: o.service_dates ?? []};
+})
+// One scale for every row, in steps of 10 points, that holds every figure and
+// both ends of every range with room for a dot.
+pairScale = rows => {
+  const all = rows.flatMap(p => [p.them, p.us, ...(p.range ?? [])]).filter(Number.isFinite);
+  const lo = Math.max(0, Math.floor((Math.min(...all) - 0.01) * 10)), hi = Math.min(10, Math.ceil((Math.max(...all) + 0.01) * 10));
+  const step = hi - lo > 5 ? 2 : 1, ticks = [];
+  for (let t = lo; t < hi; t += step) ticks.push(t / 10);
+  // The last step keeps its own label only when there is room for both.
+  if (hi - lo > 1 && 10 * ticks.at(-1) > hi - step) ticks.pop();
+  return {lo: lo / 10, hi: hi / 10, ticks: [...ticks, hi / 10]};
+}
 skipped = (cmp?.peers ?? []).flatMap(p => pool(p)?.samples_skipped ?? [])
 // Samples are planned for Tuesdays and Thursdays around midday. A run that
 // starts late can take one on another day and at other hours (GitHub started
@@ -372,6 +433,76 @@ offPlanNote = ps => {
   const names = off.map(d => `${WEEK[(new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7]}, ${longDate(d)}`);
   return html`<p class="note off-plan">${off.length === 1 ? "The sample of" : "The samples of"} ${names.join(" and ")} fell outside the planned Tuesday and Thursday midday window, because the run that took ${off.length === 1 ? "it" : "them"} started late. That is why the hours above differ. Island Transit's figure beside each agency uses the same weekdays and hours as its samples.</p>`;
 }
+```
+
+## Their buses and ours, timed the same way {#same-way}
+
+Bus agencies don't all mean the same thing by "on time." One counts a bus up
+to 5 minutes late, another only up to 3. Some time arrivals, and others time
+departures. So their published percentages can't be compared directly. We
+compare Island Transit with two other Washington agencies, Skagit Transit
+and Intercity Transit. Both publish live bus locations, as Island Transit
+does, so we can time their buses with our own method and rule.
+
+On Tuesdays and Thursdays around midday, we record each agency's live bus
+locations every 20 seconds for two hours. We time those buses with the
+method that we use for Island Transit:
+
+- the same 40-meter (about 130-foot) circle around each stop;
+- the timepoints marked in the agency's own schedule;
+- the same on-time window, 1 minute early to 5 minutes late.
+
+We pool every sample from the last eight weeks. Beside each agency, we show
+Island Transit over the same weekdays and hours, with an early arrival at a
+last stop counted as early. The line around each agency's figure is its 95%
+range. It shows how much the figure could move by chance, depending on which
+trips fell in the samples.
+
+```{ojs}
+//| echo: false
+guard(() => {
+  // pipeline/compare.py skips a sample on or next to a holiday, and one in
+  // which no departure was measured; each reason gets its own sentence (DUE-18).
+  const NONE = "no departure measured";
+  const near = skipped.filter(s => s.reason !== NONE), empty = skipped.filter(s => s.reason === NONE);
+  const lines = [
+    near.length ? `We excluded ${plural(near.length, "sample")} taken on or next to a holiday (${[...new Set(near.map(s => `${longDate(s.service_date)}, ${s.reason}`))].join("; ")}), because service and traffic differ then.` : "",
+    empty.length ? `We excluded ${plural(empty.length, "sample")} in which no departure was measured (${[...new Set(empty.map(s => longDate(s.service_date)))].join("; ")}).` : "",
+  ].filter(Boolean);
+  return h("p", {class: "note"}, ...lines.map(l => `${l} `), h("a", {href: "methods.html#comparisons"}, "How we compare agencies"));
+}, "The samples left out")
+```
+
+## The samples
+
+```{ojs}
+//| echo: false
+guard(() => {
+  if (!cmp) return emptyNote("unavailable", "The samples");
+  const rows = peers.filter(sampled).map(p => ({
+    agency: p.agency,
+    samples: pool(p).samples_pooled,
+    dates: pool(p).service_dates,
+    hours: hoursText(pool(p).hours),
+    trips: pool(p).trips_measured,
+    departures: pool(p).moments_measured,
+    inSchedule: pool(p).share_in_schedule,
+  }));
+  if (rows.length === 0) return html`<p class="empty">No sample is pooled yet.</p>`;
+  return html`${ch.table(rows, {
+    caption: "The samples of each agency's live feed that the comparison pools",
+    columns: [
+      {key: "agency", label: "Agency"},
+      {key: "samples", label: "Samples", align: "right", format: v => count(v)},
+      {key: "dates", label: "Dates", sortValue: r => r.dates?.[0] ?? null, format: v => (v ?? []).map(longDate).join(", ")},
+      {key: "hours", label: "Hours"},
+      {key: "trips", label: "Trips", align: "right", format: v => count(v)},
+      {key: "departures", label: "Departures timed", align: "right", format: v => count(v)},
+      {key: "inSchedule", label: "Trips found in their schedule", align: "right", format: v => pct(v)},
+    ],
+  })}
+  <p class="note">"Trips found in their schedule" is the share of reported trips that the agency's own schedule lists. A low share means that the feed and the schedule disagree, and we cannot time those buses.</p>${offPlanNote(peers.filter(sampled))}`;
+}, "The samples")
 ```
 
 ## One rule, two figures {#one-rule}
@@ -391,96 +522,6 @@ guard(() => {
 }, "The comparison of the two rules")
 ```
 :::
-
-## Their buses and ours, timed the same way {#same-way}
-
-On Tuesdays and Thursdays around midday, we record each agency's live bus
-locations every 20 seconds for two hours. We time those buses with the
-method that we use for Island Transit:
-
-- the same 40-meter (about 130-foot) circle around each stop;
-- the timepoints marked in the agency's own schedule;
-- the same on-time window, 1 minute early to 5 minutes late.
-
-We pool every sample from the last eight weeks. Beside each agency, we show
-Island Transit over the same weekdays and hours, with an early arrival at a
-last stop counted as early. The bar around each agency's figure is its 95%
-range. It shows how much the figure could move by chance, depending on which
-trips fell in the samples.
-
-::: {.slot-chart}
-```{ojs}
-//| echo: false
-guard(() => {
-  if (!cmp || !it) return emptyNote("unavailable", "The comparisons");
-  const rows = peers.filter(sampled).flatMap(p => [
-    {name: p.agency, value: pool(p).on_time_share, lo: pool(p).on_time_interval_95?.[0] ?? pool(p).on_time_share, hi: pool(p).on_time_interval_95?.[1] ?? pool(p).on_time_share, group: p.agency},
-    {name: `Island Transit, same hours as ${p.agency}`, value: p.island_same_hours?.recount_under_our_rule, lo: null, hi: null, group: p.agency, us: true},
-  ]).filter(d => d.value != null);
-  // pipeline/compare.py skips a sample on or next to a holiday, and one in
-  // which no departure was measured; each reason gets its own sentence (DUE-18).
-  const NONE = "no departure measured";
-  const near = skipped.filter(s => s.reason !== NONE), empty = skipped.filter(s => s.reason === NONE);
-  const skipNote = (near.length ? ` We excluded ${plural(near.length, "sample")} taken on or next to a holiday (${[...new Set(near.map(s => `${longDate(s.service_date)}, ${s.reason}`))].join("; ")}), because service and traffic differ then.` : "")
-    + (empty.length ? ` We excluded ${plural(empty.length, "sample")} in which no departure was measured (${[...new Set(empty.map(s => longDate(s.service_date)))].join("; ")}).` : "");
-  if (rows.length === 0) return html`<p class="empty">No sample is pooled yet. The first samples are taken on the next Tuesday or Thursday.${skipNote}</p>`;
-  return ch.figure({
-    title: "Share on time, 1 minute early to 5 minutes late",
-    // Island Transit's same-hour figure needs the sample's day archived
-    // first, so for a day or so after a sample only the open dots are shown.
-    note: `Open dots are the other agencies, each pooling its samples from the last eight weeks. The bar is the 95% range. ${rows.some(d => d.us) ? "Filled dots are Island Transit over the same hours." : "Island Transit over the same hours appears the night after the latest sample, once that day is archived."}${skipNote}`,
-    chart: ch.responsive((width, narrow) => Plot.plot({
-      ariaLabel: "On-time shares of other bus systems, timed with our method, beside Island Transit's over the same hours",
-      ariaDescription: rows.map(d => `${d.name}: ${pct(d.value)}${d.lo != null && d.hi != null && !d.us ? `, ${pct(d.lo)} to ${pct(d.hi)}` : ""}`).join("; "),
-      style: {background: "transparent", fontSize: "12px", overflow: "visible"},
-      width, height: 34 * rows.length + 50,
-      marginLeft: narrow ? 6 : Math.min(320, 14 + 6.6 * Math.max(...rows.map(d => d.name.length))), marginRight: 30, marginTop: narrow ? 24 : 8, marginBottom: 36,
-      x: {domain: [0, 1], grid: true, tickFormat: d => pct(d), label: null},
-      y: {domain: rows.map(d => d.name), label: null, axis: narrow ? null : "left", tickSize: 0},
-      marks: [
-        Plot.ruleY(rows.filter(d => !d.us), {y: "name", x1: "lo", x2: "hi", stroke: "var(--range)", strokeWidth: 6, strokeLinecap: "round"}),
-        Plot.dot(rows, {y: "name", x: "value", r: 6, fill: d => d.us ? "var(--series-1)" : "var(--surface)", stroke: d => d.us ? "var(--surface)" : "var(--series-1)", strokeWidth: 2}),
-        narrow ? Plot.text(rows, {y: "name", x: 0, text: "name", textAnchor: "start", dy: -16, fill: "currentColor"}) : null,
-        Plot.tip(rows, Plot.pointerY({y: "name", x: "value", title: d => `${d.name}\n${pct(d.value)}${d.us ? "" : interval([d.lo, d.hi])}`})),
-      ],
-    }), {height: 34 * rows.length + 50}),
-    methods: "comparisons",
-  });
-}, "The comparison chart")
-```
-:::
-
-## The samples
-
-```{ojs}
-//| echo: false
-guard(() => {
-  if (!cmp) return emptyNote("unavailable", "The samples");
-  const rows = peers.filter(sampled).map(p => ({
-    agency: p.agency,
-    samples: pool(p).samples_pooled,
-    dates: pool(p).service_dates,
-    hours: hoursText(pool(p).hours),
-    trips: pool(p).trips_measured,
-    departures: pool(p).moments_measured,
-    inSchedule: pool(p).share_in_schedule,
-  }));
-  if (rows.length === 0) return html`<p class="empty">No sample is pooled yet.</p>`;
-  return html`${ch.table(rows, {
-    caption: "The samples of each agency's live feed that the chart above pools",
-    columns: [
-      {key: "agency", label: "Agency"},
-      {key: "samples", label: "Samples", align: "right", format: v => count(v)},
-      {key: "dates", label: "Dates", sortValue: r => r.dates?.[0] ?? null, format: v => (v ?? []).map(longDate).join(", ")},
-      {key: "hours", label: "Hours"},
-      {key: "trips", label: "Trips", align: "right", format: v => count(v)},
-      {key: "departures", label: "Departures timed", align: "right", format: v => count(v)},
-      {key: "inSchedule", label: "Trips found in their schedule", align: "right", format: v => pct(v)},
-    ],
-  })}
-  <p class="note">"Trips found in their schedule" is the share of reported trips that the agency's own schedule lists. A low share means that the feed and the schedule disagree, and we cannot time those buses.</p>${offPlanNote(peers.filter(sampled))}`;
-}, "The samples")
-```
 
 ## What each agency publishes
 
@@ -532,6 +573,9 @@ numbers as a fair check against the neighbors, not as a ranking.
       panels[k].hidden = k !== i;
     });
     if (focus) tabs[i].focus();
+    // On a narrow window the row of tabs scrolls: the open one stays whole.
+    const bar = tabs[i].parentElement;
+    bar.scrollLeft = Math.max(0, tabs[i].offsetLeft - bar.offsetLeft + tabs[i].offsetWidth - bar.clientWidth);
   };
   const fromHash = () => {
     const id = decodeURIComponent(location.hash.slice(1));

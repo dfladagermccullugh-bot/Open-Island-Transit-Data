@@ -10,9 +10,10 @@ reads ``data/ontime/headline.json`` from the rendered site and:
 1. puts the headline sentence ("74% of Island Transit's timed bus departures left
    on time ...") at the front of every page's ``description``,
    ``og:description`` and ``twitter:description``;
-2. writes the number, its period and its counts into the home page's
-   ``.slot-headline`` as plain HTML, which the page's own cell replaces once
-   it has run (the stylesheet hides the plain copy then);
+2. writes the days covered, the number, its counts, the split bar and the two
+   ways on into the home page's ``.slot-days`` and ``.slot-headline`` as plain
+   HTML, which the page's own cells replace once they have run (the stylesheet
+   hides the plain copy then);
 3. if ``tests/site/make-icons.mjs --card-from`` drew a link-preview card
    with that same figure (``social-card-figure.png`` and its ``.json``),
    renames it by its SHA-256, so a preview service that keeps old images
@@ -37,7 +38,7 @@ from html import escape, unescape
 from pathlib import Path
 from typing import Any
 
-PRERENDER_VERSION = "prerender/0.2.0"
+PRERENDER_VERSION = "prerender/0.3.0"
 HEADLINE = Path("data") / "ontime" / "headline.json"
 CARD = "social-card-figure.png"
 CARD_INFO = "social-card-figure.json"
@@ -47,7 +48,9 @@ WINDOW = "1 minute early to 5 minutes late"
 # Marks the sentence this script put in front of a page's description, so a
 # second run replaces it instead of adding another.
 MARK = " "
+PARTS = (("on-time", "On time", "on_time"), ("late", "Late", "late"), ("early", "Early", "early"))
 SLOT = '<div class="slot-headline">'
+DAYS_SLOT = '<div class="slot-days">'
 STATIC_START = "<!-- prerendered headline -->"
 STATIC_END = "<!-- /prerendered headline -->"
 
@@ -69,13 +72,35 @@ def long_date(value: str) -> str:
     return f"{d:%B} {d.day}, {d.year}"
 
 
+def short_date(value: str) -> str:
+    d = date.fromisoformat(value)
+    return f"{d:%b} {d.day}"
+
+
+def days_covered(head: dict[str, Any]) -> tuple[str, str] | None:
+    """The line over the title (site/index.qmd): "28 service days", "Nov 23 –
+    Dec 21, 2026"."""
+    first, last, n = (
+        head.get("first_service_date"),
+        head["last_service_date"],
+        head["current"]["days"],
+    )
+    if not first:
+        return None
+    from_ = short_date(first) + ("" if first[:4] == last[:4] else f", {first[:4]}")
+    return (
+        f"{count(n)} service {'day' if n == 1 else 'days'}",
+        f"{from_} – {short_date(last)}, {last[:4]}",
+    )
+
+
 def period(head: dict[str, Any]) -> str:
     """The period words of the home headline (site/index.qmd, ``period``)."""
     days, last = head["current"]["days"], long_date(head["last_service_date"])
     return f"on {last}" if days == 1 else f"over the last {days} service days, through {last}"
 
 
-def figure(head: dict[str, Any] | None) -> dict[str, str] | None:
+def figure(head: dict[str, Any] | None) -> dict[str, Any] | None:
     """The pieces of the headline, or None when there is no figure to show."""
     c = (head or {}).get("current") or {}
     if not c.get("observed") or c.get("on_time_share_of_observed") is None:
@@ -98,18 +123,72 @@ def figure(head: dict[str, Any] | None) -> dict[str, str] | None:
         # with one decimal and its sentence, as the page's cell draws them.
         "big": pct(c["on_time_share_of_observed"], 1),
         "were": f"{count(c['on_time'])} of {count(c['observed'])} timed departures were on time.",
+        "days": days_covered(head),
+        "parts": [
+            (key, word, c[f"{name}_share_of_observed"])
+            for key, word, name in PARTS
+            if c.get(f"{name}_share_of_observed") is not None
+        ],
+        "missed": max(0, c["scheduled"] - c["observed"]),
     }
 
 
-def static_block(fig: dict[str, str]) -> str:
+ARROW = '<span class="ov-arrow" aria-hidden="true">→</span>'
+# The two ways on, as ``overviewActions`` of site/index.qmd draws them.
+ACTIONS = (
+    f'<p class="ov-actions"><a class="ov-btn ov-ink" href="routes.html">Explore routes{ARROW}</a>'
+    '<a class="ov-btn ov-green" href="replay.html?story=2026-12-14-1155179">'
+    '<span class="ov-wide">Replay a morning</span><span class="ov-narrow">Replay the 8:35'
+    f'<span class="visually-hidden"> from Clinton</span></span>{ARROW}</a></p>'
+)
+
+
+def days_block(fig: dict[str, Any]) -> str:
+    """The plain copy of the days covered, or nothing without a first day."""
+    if fig["days"] is None:
+        return ""
+    words, dates = (escape(x) for x in fig["days"])
+    return (
+        f'{STATIC_START}<p class="ov-eyebrow days-static"><span class="ov-dot" aria-hidden="true">'
+        f'</span><span>{words}</span><span class="ov-sep" aria-hidden="true">/</span>'
+        f"<span>{dates}</span></p>{STATIC_END}"
+    )
+
+
+def split(parts: list[tuple[str, str, float]]) -> str:
+    """The split bar and its legend, when all three shares are known."""
+    if len(parts) != len(PARTS):
+        return ""
+    bar = "".join(
+        f'<span class="ov-part {k}" style="width: {pct(x, 2)};"></span>' for k, _, x in parts
+    )
+    key = "".join(
+        f'<li class="{k}"><span class="ov-key" aria-hidden="true"></span>'
+        f'<span class="ov-word">{word}</span> <strong class="ov-value">{pct(x, 1)}</strong></li>'
+        for k, word, x in parts
+    )
+    return (
+        f'<div class="ov-bar" aria-hidden="true">{bar}</div>'
+        f'<ul class="ov-legend" aria-label="Timed departures">{key}</ul>'
+    )
+
+
+def static_block(fig: dict[str, Any]) -> str:
     """The plain copy of the headline, in the same markup the cell draws, so
     it looks the same and the page does not move when the cell replaces it."""
+    missed = (
+        f'<p class="ov-missed">Tracking missed {count(fig["missed"])} scheduled departures. '
+        '<a href="limits.html#untimed">See how that affects the estimate'
+        '<span aria-hidden="true"> →</span></a></p>'
+        if fig["missed"]
+        else ""
+    )
     return (
         f'{STATIC_START}<div class="headline-block ov-figure headline-static">'
         f'<div class="headline">'
         f'<div class="big">{escape(fig["big"])}</div>'
         f'<div class="big-text"><p class="big-label">{escape(fig["were"])}</p></div>'
-        f"</div></div>{STATIC_END}"
+        f"</div>{split(fig['parts'])}{missed}{ACTIONS}</div>{STATIC_END}"
     )
 
 
@@ -194,6 +273,8 @@ def prerender_page(html: str, fig: dict[str, str], image: tuple[str, str] | None
         old_block = "\n" + re.escape(STATIC_START) + ".*?" + re.escape(STATIC_END)
         html = re.sub(old_block, "", html, flags=re.S)
         html = html.replace(SLOT, SLOT + "\n" + static_block(fig), 1)
+        if days_block(fig):
+            html = html.replace(DAYS_SLOT, DAYS_SLOT + "\n" + days_block(fig), 1)
     return html
 
 

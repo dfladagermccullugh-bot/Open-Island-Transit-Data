@@ -32,8 +32,8 @@ import {json, count, pct, plural} from "./lib.js";
 // what the page is for.
 const say = (id, text) => { if (text) document.getElementById(id).textContent = text; };
 const read = path => json(path).catch(() => null);
-read("data/ontime/headline.json").then(d => { const c = d?.current; if (c?.scheduled) say("hub-quality", `${pct(c.observed / c.scheduled, 1)} of scheduled departures timed`); });
-read("data/predictions/summary.json").then(d => { const b = d?.by_band?.["3-5"]; if (b?.n) say("hub-predictions", `${(100 * b.within_1min_share).toFixed(1)}% within 1 minute, 3 to 5 minutes ahead`); });
+read("data/ontime/headline.json").then(d => { const c = d?.current; if (c?.scheduled && Number.isFinite(c.observed)) say("hub-quality", `${pct(c.observed / c.scheduled, 1)} of scheduled departures timed`); });
+read("data/predictions/summary.json").then(d => { const b = d?.by_band?.["3-5"]; if (b?.n && Number.isFinite(b.within_1min_share)) say("hub-predictions", `${(100 * b.within_1min_share).toFixed(1)}% within 1 minute, 3 to 5 minutes ahead`); });
 read("data/explore/index.json").then(d => { if (d?.files?.length) say("hub-explore", `${count(d.files.reduce((n, f) => n + f.rows, 0))} scheduled departures`); });
 read("data/manifest/raw.json").then(d => { const n = Object.keys(d?.days ?? {}).length; if (n) say("hub-data", `${plural(n, "archived day")}`); });
 </script>
