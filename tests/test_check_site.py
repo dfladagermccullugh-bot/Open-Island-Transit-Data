@@ -68,6 +68,7 @@ def site(tmp_path, monkeypatch):
         if page == "methods":
             extra = "".join(f'<h2 id="{a}">x</h2>' for a in check_site.METHOD_ANCHORS)
         extra += docs_extra(page)
+        extra += "".join(f'<i id="{a}"></i>' for a in check_site.KEPT_ANCHORS.get(page, []))
         (tmp_path / f"{page}.html").write_text(PAGE.format(name=page, extra=extra))
     for name in check_site.FILES:
         path = tmp_path / name
@@ -109,6 +110,12 @@ def site(tmp_path, monkeypatch):
 
 def test_a_complete_site_passes(site):
     assert check_site.problems(site) == []
+
+
+def test_a_published_address_inside_a_page_that_is_gone_is_named(site):
+    path = site / "ontime.html"
+    path.write_text(path.read_text().replace('<i id="trends"></i>', ""))
+    assert check_site.problems(site) == ["ontime.html: nothing has the id trends"]
 
 
 def test_a_site_built_without_the_step_that_serves_the_view_without_comments_fails(site):

@@ -518,6 +518,30 @@ def detail_problems(site: Path) -> list[str]:
     return out
 
 
+# Addresses inside a page that were published before the Service Atlas gave a
+# title or a section another name: a saved link must still find its place.
+KEPT_ANCHORS = {
+    "compare": ["agencies", "one-rule", "same-way", "head-to-head-ranking"],
+    "explore": ["explore"],
+    "index": ["how-often-are-island-transits-buses-on-time", "running-late", "how-it-works"],
+    "limits": ["limits", "untimed", "how-sure"],
+    "ontime": ["trends", "over-time", "on-time-by-hour-and-day-of-the-week"],
+    "routes": ["routes"],
+}
+
+
+def anchor_problems(site: Path) -> list[str]:
+    """Published addresses inside a page that the page no longer has."""
+    found = []
+    for page, ids in KEPT_ANCHORS.items():
+        path = site / f"{page}.html"
+        if not path.exists():
+            continue  # said by page_problems
+        html = path.read_text(encoding="utf-8")
+        found += [f"{page}.html: nothing has the id {i}" for i in ids if f'id="{i}"' not in html]
+    return found
+
+
 def problems(site: Path) -> list[str]:
     out = [f"missing {f}" for f in (*FILES, *VENDORED, *BUILT) if not (site / f).exists()]
     out += detail_problems(site)
@@ -557,6 +581,7 @@ def problems(site: Path) -> list[str]:
         + prerender_problems(site)
         + llms_problems(site)
         + docs_search_problems(site)
+        + anchor_problems(site)
         # The Replay view's scripts are served without their comment lines.
         + atlas_scripts.problems(site)
     )

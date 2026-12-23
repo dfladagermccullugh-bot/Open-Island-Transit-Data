@@ -44,7 +44,7 @@ html`<p class="ov-eyebrow"><span class="ov-dot" aria-hidden="true"></span><span>
 ```
 :::
 
-# On time by day and hour {.ov-title}
+# On time by day and hour []{#trends} {.ov-title}
 
 ::: {.slot-grid}
 ```{ojs}
@@ -556,7 +556,7 @@ guard(() => {
 :::
 
 ::::: {.card .trend-heat}
-## Which hours repeat each week? {#each-week}
+## Which hours repeat each week? {#on-time-by-hour-and-day-of-the-week}
 
 The same weekday and hour, pooled over several weeks. A weak hour here is a
 pattern, not one bad day.
