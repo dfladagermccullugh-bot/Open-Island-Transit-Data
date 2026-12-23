@@ -1194,6 +1194,11 @@ feed itself reports (`current_stop_sequence`). Check 3 asks whether any
 travel time between stops runs backwards, or implies an impossible speed
 without a good explanation.
 
+We are also comparing our times with Island Transit's own stop activity log
+for November 19–25, 2026. We publish no figure from it yet, because the
+records still need a verified match. A separate page explains
+[what each clock records](https://islandtransitdata.org/tracking.html).
+
 Every night we score check 1 against the observations taken in person. The
 observer notes the same moments that our method uses: the bus coming within
 40 meters (about 130 feet) of the stop, and the bus getting more than 40

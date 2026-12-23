@@ -1656,3 +1656,64 @@ summary's empty place, with Try again, when the stop's file cannot be read
 stays on the stop control; the address keeps the stop, the route and the
 departure. Test: "A1: while a stop loads…" in `tests/site/atlas-stops.spec.mjs`.
 
+
+## P8 to P10: the tracking comparison
+
+Private work in progress. This section holds the method and the open
+questions. The agency's records, and every count or result from them, stay
+out of this repository until the comparison is reviewed.
+
+### The two clocks
+
+- **Ours.** The moment the bus is last near the stop, so a departure. At a
+  trip's last stop it is the arrival (`docs/methods.md`, section 3).
+- **Island Transit's log.** One row for each stop activity, with a start time
+  and a duration. The export does not label either as an arrival or a
+  departure, and it has no trip, stop or direction id. The agency has not yet
+  confirmed what the start time means.
+
+If the start is when the bus stops, a bus that waits has an early start and a
+late departure. The two clocks then differ by the wait, with no error in
+either. A first stop is where a bus is most likely to wait. Testing the start alone and
+the start plus the duration, for each stop position, separates a wait from a
+timing error.
+
+### Selection at first stops
+
+Records are matched by date, route, stop name and a window around the
+scheduled time, one candidate in both directions. That selects:
+
+- a bus that pulled in well before its departure starts its activity outside
+  a narrow window, so the longest waits drop out, and a wider window lets
+  them in, so the measured gap can depend on the window;
+- a very late bus falls outside the window too;
+- a terminal shared by many trips gives several candidates, which are left
+  out, so busy terminals count for less than they should.
+
+So a first-stop figure describes the pairs that a window allows, not first
+stops in general. It is never shown without its window and its coverage.
+
+### Before a figure is shown (P8)
+
+1. Match by vehicle as well, from the published stop events, and report how
+   often the matched record belongs to another bus.
+2. Rebuild our times from the raw archive and compare them with the extract.
+3. Report signed and absolute gaps by stop position, route, day and window,
+   with every excluded group counted.
+4. Read the largest first-stop gaps against the raw positions.
+5. Have the agency confirm the start time, the time zone and whether both
+   systems read the same GPS. Shared GPS would make this a check of method,
+   not of accuracy.
+
+### What readers are told (P9)
+
+`site/tracking.qmd` shows the explanation only. With reviewed figures it gains
+the frames' other states: the position filter, the chart, and coverage. Dates
+stay fixed to the study week and never roll forward.
+
+### Evidence for acceptance (P10)
+
+The tested commit; the aggregate tables and the commands that make them; the
+coverage groups adding up to every scheduled row; the page at 320, 390, 768
+and 1440 pixels in both themes, by keyboard, with reduced motion and with no
+data; and the open questions above, answered or listed as limits.

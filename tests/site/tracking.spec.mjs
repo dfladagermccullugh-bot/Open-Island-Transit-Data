@@ -1,0 +1,52 @@
+// "How accurate is our tracking?" (Service Atlas P8, Figma page 05) in its
+// explanation-only state: no result, no data file, and a way in and back.
+import {test, expect, open, expectClean} from "./fixtures.mjs";
+
+test.describe("the tracking comparison", () => {
+  test("says there is no comparison yet and shows no figure", async ({page, problems}) => {
+    const asked = [];
+    page.on("request", r => asked.push(new URL(r.url()).pathname));
+    await open(page, "tracking");
+    await expect(page.locator("main")).toContainText("We can’t show a reliable comparison yet.");
+    // The dates are the only numbers. A share, a count or a number of seconds
+    // here would be a result published before it is verified.
+    const text = (await page.locator("main").innerText()).replace(/Nov(ember)? 19–25, 2026/gi, "").replace("November 19 – December 6", "");
+    expect(text).not.toMatch(/\d/);
+    expect(asked.filter(p => /activity|tracking[^/]*\.(json|csv)/.test(p))).toEqual([]);
+    await expectClean(page, problems);
+  });
+
+  test("the method opens by keyboard and by its own address, and leads back to Compare", async ({page}) => {
+    await open(page, "tracking");
+    const go = page.getByRole("link", {name: "Read the method"});
+    await go.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/tracking\.html#clocks$/);
+    await expect(page.locator("#clocks")).toBeInViewport();
+    await open(page, "tracking", {hash: "#clocks"});
+    await expect(page.locator("#clocks")).toBeInViewport();
+    await page.getByRole("link", {name: "Back to Compare"}).click();
+    await expect(page).toHaveURL(/compare\.html#agencies$/);
+    await expect(page.locator("#tab-agencies")).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("Compare and Methods link to it, and Compare is its section", async ({page}) => {
+    await open(page, "methods");
+    await expect(page.locator('main a[href$="/tracking.html"], main a[href="tracking.html"]')).toHaveCount(1);
+    await open(page, "compare", {hash: "#agencies"});
+    await page.locator("#panel-agencies").getByRole("link", {name: "How accurate is our tracking?"}).click();
+    await expect(page).toHaveURL(/tracking\.html$/);
+    await expect(page.locator('#navbarCollapse a.nav-link[aria-current="true"]')).toHaveText(/Compare/);
+  });
+
+  for (const width of [320, 390, 768, 992, 1440]) {
+    test(`fits a window ${width} pixels wide, with large targets`, async ({page}) => {
+      await page.setViewportSize({width, height: 844});
+      await open(page, "tracking");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      for (const box of await page.locator(".tracking-btn").evaluateAll(all => all.map(a => a.getBoundingClientRect().height))) expect(box).toBeGreaterThanOrEqual(44);
+      const first = await page.locator(".tracking-first .tracking-btn").boundingBox();
+      expect(first.y + first.height).toBeLessThanOrEqual(844);
+    });
+  }
+});

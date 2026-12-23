@@ -270,6 +270,30 @@ main.content:has(.docs-bar) h1.doc-title { font-size: clamp(1.9rem, 3.6vw, 2.95r
 .explore .explore-run { min-width: 9rem; min-height: 2.75rem; border: 0; border-radius: 3px; background: var(--ov-green-button); color: #ffffff; font-weight: 600; }
 .ex-run[aria-disabled="true"] { opacity: .75; cursor: progress; }
 .slot-example:not(:has(.ex, .empty)) { min-height: 27rem; }
+// The tracking comparison, explanation only (P8, 42:715 and 42:695; 1440 wide
+// from the approved exports): the first screen says why there is no figure,
+// with its action at the foot of the window, then what each clock records.
+.tracking-screen { max-width: 1224px; }
+.tracking-first { display: flex; flex-direction: column; min-height: min(calc(100vh - 100px), 54rem); padding-bottom: var(--sp-6); }
+// Quarto puts the heading and what follows it in a section of its own.
+.tracking-first > section { flex: 1; display: flex; flex-direction: column; }
+.tracking-first .tracking-actions { margin-top: auto; padding-top: var(--sp-6); }
+.tracking-screen > section > p:not(.tracking-actions) { font-size: 1.1rem; line-height: 1.5; color: var(--text-secondary); max-width: 46rem; }
+.tracking-say { display: block; font-size: clamp(1.65rem, 3vw, 2.6rem); letter-spacing: -.045em; line-height: 1.25; margin: clamp(2.5rem, 8vw, 6.5rem) 0 var(--sp-5); max-width: 46rem; }
+.tracking-lede { display: block; font-size: clamp(1.1rem, 1.6vw, 1.4rem); line-height: 1.45; color: var(--text-secondary); max-width: 46rem; }
+.tracking-actions { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: var(--sp-6) 0 0; max-width: none; }
+.tracking-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 50px; padding: 0 1.9rem; border-radius: 27px;
+  background: var(--link); color: var(--surface) !important; text-decoration: none; }
+.tracking-btn:hover { text-decoration: underline; }
+.tracking-btn.quiet { background: var(--docs-active); color: var(--link) !important; }
+.tracking-screen h2.hub-title { font-size: clamp(2.4rem, 5vw, 3.7rem); font-weight: 400; letter-spacing: -.05em; line-height: 1.1; border: 0; padding: 0; margin: 0 0 var(--sp-6); scroll-margin-top: 6rem; }
+.clock-list { display: grid; gap: var(--sp-6) 47px; margin-bottom: var(--sp-6); }
+.clock { border-top: 2px solid var(--link); padding-top: var(--sp-4); }
+.clock-limit { border-top-color: var(--accent); }
+.clock h3 { font-size: clamp(1.3rem, 1.9vw, 1.7rem); font-weight: 400; letter-spacing: -.03em; margin: 0 0 var(--sp-4); }
+.clock p { font-size: clamp(1rem, 1.5vw, 1.3rem); line-height: 1.4; color: var(--text-secondary); margin: 0; }
+@media (min-width: 992px) { .clock-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1320px) { .tracking-screen { margin-left: 64px; } }
 // The hub (4:10).
 .docs-hub .ov-eyebrow { margin: 2.2rem 0 var(--sp-4); }
 h1.hub-title { font-size: clamp(2.4rem, 5vw, 3.7rem); font-weight: 400; letter-spacing: -.05em; line-height: 1.1; margin: 0 0 var(--sp-4); }

@@ -164,10 +164,12 @@ function markTabs() {
   const here = location.pathname.split("/").pop() || "index.html";
   // On every data and docs page, the navbar's Data & docs link is the current
   // section too (DUE-56), not only on the hub it opens.
-  if (document.querySelector(".docs-nav")) {
+  // The tracking comparison is a page under Compare in the same way.
+  const section = document.querySelector(".docs-nav") ? "docs.html" : document.querySelector(".tracking-screen") ? "compare.html" : null;
+  if (section) {
     const top = document.querySelector("#navbarCollapse > ul.navbar-nav");
     for (const a of top?.querySelectorAll(":scope > li > a.nav-link") ?? []) {
-      if (!(a.getAttribute("href") ?? "").endsWith("docs.html")) continue;
+      if (!(a.getAttribute("href") ?? "").endsWith(section)) continue;
       a.classList.add("active");
       if (!a.hasAttribute("aria-current")) a.setAttribute("aria-current", "true");
     }

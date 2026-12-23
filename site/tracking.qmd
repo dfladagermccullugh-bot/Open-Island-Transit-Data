@@ -1,0 +1,65 @@
+---
+pagetitle: "How accurate is our tracking?"
+description: "What our estimated bus times and Island Transit's own stop log each record, and why we don't publish a comparison of the two yet."
+---
+
+<!-- Our times beside Island Transit's stop activity log (Service Atlas P8,
+Figma page 05), in its explanation-only state (42:715 on a phone, method
+42:695). It is linked from Compare and Methods and is not on the navbar. The
+comparison is not verified, so this page holds no result and loads no data
+file: nothing stale can show. tests/site/tracking.spec.mjs fails if a figure
+appears before that changes. -->
+:::::: {.docs-hub .tracking-screen}
+::::: {.tracking-first}
+```{=html}
+<p class="ov-eyebrow"><span>Nov 19–25, 2026</span><span class="ov-sep" aria-hidden="true">/</span><span>Preliminary</span></p>
+```
+
+# How accurate is our tracking? {.hub-title}
+
+[We can't show a reliable comparison yet.]{.tracking-say}
+
+[The records need a verified match. You can still read how the two clocks differ.]{.tracking-lede}
+
+```{=html}
+<p class="tracking-actions"><a class="tracking-btn" href="#clocks">Read the method <span aria-hidden="true">→</span></a></p>
+```
+:::::
+
+## What do the clocks mean? {#clocks .hub-title}
+
+::::: {.clock-list}
+::: {.clock}
+### Our estimate
+
+We usually estimate when a bus leaves. At the last stop, we estimate when it
+arrives.
+:::
+
+::: {.clock}
+### Island Transit's log
+
+The export records when stop activity starts. It does not identify the exact
+departure.
+:::
+
+::: {.clock .clock-limit}
+### What this can tell us
+
+The gap measures agreement between two timestamps. Both may use the same GPS
+data.
+:::
+:::::
+
+A bus may wait at its first stop before leaving. The two clocks can then
+differ even when both are right. The log also has no trip number, so we have
+to match records by date, route, stop and time. Matching only near the
+scheduled time can leave out the latest buses.
+
+The agency's separate on-time report covers November 19 – December 6. It uses
+different timing categories.
+
+```{=html}
+<p class="tracking-actions"><a class="tracking-btn" href="compare.html#agencies"><span aria-hidden="true">←</span> Back to Compare</a><a class="tracking-btn quiet" href="methods.html#arrival-and-departure-times">How we time a bus</a></p>
+```
+::::::

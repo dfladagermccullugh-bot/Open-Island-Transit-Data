@@ -50,13 +50,15 @@ PAGES = (
     "replay",
     "predictions",
     "explore",
+    "tracking",
     "404",
 )
 # The navbar, in order (site/_quarto.yml). "Trends" is the On time page,
 # renamed in S6; its address stays ontime.html so that old links keep working.
 # "Data & docs" opens the hub (site/docs.qmd) of the eight data and docs pages,
 # which share a list of links (site/_docs-nav.qmd). Every page in PAGES is
-# reached from these, except the 404 page.
+# reached from these, except the 404 page and the tracking comparison, which
+# Compare and Methods link to (site/tracking.qmd; tests/site/tracking.spec.mjs).
 NAVBAR = (("index", "Overview"), ("routes", "Routes"), ("stops", "Stops"),
           ("ontime", "Trends"), ("compare", "Compare"), ("replay", "Replay"),
           ("docs", "Data & docs"))  # fmt: skip
@@ -66,7 +68,7 @@ DOCS_NAV = (("quality", "Data quality"), ("predictions", "Predictions"),
             ("codebook", "Codebook"), ("glossary", "Glossary"))  # fmt: skip
 DOCS_PAGES = ("quality", "predictions", "explore", "data", "methods", "limits", "codebook",
               "glossary")  # fmt: skip
-OFF_NAVBAR = ("404",)
+OFF_NAVBAR = ("404", "tracking")
 FILES = (
     "lib.js",
     "charts.js",
