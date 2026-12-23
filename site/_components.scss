@@ -226,10 +226,40 @@ main.content:has(.docs-bar) :is(.health-banner, .cite-box) { border-radius: 0; }
 main.content:has(.docs-bar) section > h2:not(.doc-question) { font-weight: 500; letter-spacing: -.03em; }
 // A monthly report and the page for a wrong address (no frames).
 .doc-eyebrow { margin-top: 1.9rem; }
+// A month's report, the first screen (Figma 31:361 to 31:658; site_reports.py).
+.report-all { display: flex; justify-content: space-between; align-items: center; min-height: 44px; max-width: none; font-weight: 600; text-decoration: none; }
+p:has(> .report-all) { max-width: none; }
+.report-all:hover { text-decoration: underline; }
+.report-days { margin: var(--sp-4) 0 var(--sp-5); padding: var(--sp-5) 0; border: solid var(--border-strong); border-width: 1px 0; }
+.report-count { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; max-width: none; margin: 0 0 var(--sp-3); font-weight: 600; }
+.report-count strong { font-size: clamp(2.6rem, 5vw, 3.6rem); font-weight: 400; letter-spacing: -.05em; line-height: 1.1; color: var(--link); }
+.report-strip, .report-ticks { display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); gap: 2px; }
+.report-strip span { height: 1.5rem; background: var(--data-on-time); }
+.report-strip .off { background: var(--border); }
+// Not told apart by color alone: part of a day is half a cell, a day without
+// service is a low one, and a missing day is an outline.
+.report-strip .part { background: linear-gradient(to top, var(--status-warning) 55%, var(--border) 55%); }
+.report-strip .closed { height: .5rem; align-self: end; background: var(--status-none); }
+.report-strip .gap { background: none; border: 2px solid var(--status-critical); }
+.report-ticks { margin-top: .35rem; font-family: var(--bs-font-monospace); font-size: .75rem; color: var(--text-secondary); }
+.report-ticks span { white-space: nowrap; }
+.report-ticks span:last-child { direction: rtl; }
+.report-said { max-width: none; margin: var(--sp-5) 0 0; color: var(--text-secondary); }
+.report-feeds { list-style: none; margin: 0 0 var(--sp-5); padding: 0; }
+.report-feeds li { display: grid; grid-template-columns: 1fr auto; gap: .2rem 1rem; max-width: none; margin: 0; padding: var(--sp-4) 0; border-bottom: 1px solid var(--border-strong); }
+.report-share { font-weight: 600; color: var(--link); }
+.report-asked { grid-column: 1 / -1; font-size: .875rem; color: var(--text-secondary); }
 main.content:has(.docs-bar) h1.doc-title { font-size: clamp(1.9rem, 3.6vw, 2.95rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.1; margin: var(--sp-4) 0 var(--sp-5); color: var(--text-primary); }
 .lost-list ul { list-style: none; margin: var(--sp-6) 0; padding: 0; }
-.lost-list li { max-width: none; margin: 0; padding: var(--sp-4) 0; border-top: 1px solid var(--border-strong); color: var(--text-secondary); }
-.lost-list a { display: block; width: fit-content; font-size: 1.6rem; letter-spacing: -.03em; min-height: 2.75rem; }
+.lost-list ul { display: grid; column-gap: 48px; }
+.lost-list li { position: relative; max-width: none; margin: 0; padding: var(--sp-4) 2.5rem 1.6rem 0; border-top: 1px solid var(--border-strong); color: var(--text-secondary); }
+// The whole row is the link's target, with the frame's arrow at its end
+// (Figma 31:728 to 31:836).
+.lost-list a { display: block; font-size: 1.25rem; font-weight: 600; line-height: 2.2rem; letter-spacing: -.02em; color: var(--text-primary); text-decoration: none; }
+.lost-list a::before { content: ""; position: absolute; inset: 0; }
+.lost-list a::after { content: "→" / ""; position: absolute; right: 0; top: var(--sp-4); color: var(--link); }
+.lost-list li:hover a { text-decoration: underline; }
+@media (min-width: 992px) { .lost-list ul { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2.5rem; } }
 // The example query (4:14): on the ink in both themes.
 .ex-code { margin: 0 0 var(--sp-6); padding: 1.7rem 2.1rem; border: 0; border-radius: 3px; background: #142f35; color: #ffffff; font-size: 1.05rem; line-height: 2.1; overflow-x: auto; }
 .ex-code code { color: inherit; background: none; padding: 0; font-size: inherit; }
@@ -701,6 +731,19 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 // Side by side from 900 px, so a 1,000 px laptop gets two columns too.
 @media (max-width: 900px) { .home-bento { grid-template-columns: minmax(0, 1fr); } }
 .headline-card .headline { margin-top: var(--sp-2); }
+// "Behind the figure": the plain small heading at a desk; the frames' box with
+// a plus below it (Figma 31:975).
+.behind > summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: var(--sp-2); cursor: pointer; list-style: none; color: var(--text-secondary); font-family: var(--bs-font-monospace); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; }
+:is(.behind, .fold-box) > summary::-webkit-details-marker { display: none; }
+:is(.behind, .fold-box) > summary::after { content: "+" / ""; font-family: "DM Sans", sans-serif; font-size: 1.25rem; font-weight: 600; letter-spacing: 0; }
+:is(.behind, .fold-box)[open] > summary::after { content: "\2212" / ""; }
+.fold-box > summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 13px; cursor: pointer; list-style: none; border: 1px solid var(--control-border); border-radius: 3px; font-weight: 600; }
+.fold-box[open] > summary { margin-bottom: var(--sp-5); }
+@media (max-width: 991.98px) {
+  .behind > summary { min-height: 48px; padding: 0 13px; border: 1px solid var(--control-border); border-radius: 3px; color: var(--text-primary); font-family: inherit; font-size: 1rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+  .behind[open] > summary { margin-bottom: var(--sp-5); }
+  .overview ~ .home-bento .headline-card.card:not(.scorecard) { border-top: 0; padding-top: 0; }
+}
 .headline-card .headline .big { font-weight: 800; }
 .headline-card .split { max-width: none; }
 .headline-card .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: var(--sp-3); margin: var(--sp-4) 0; }

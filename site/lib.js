@@ -555,6 +555,13 @@ export function shortDate(value) {
   return d ? d.toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "UTC"}) : "";
 }
 
+// "Nov 24 – Dec 22, 2026"; the first year too when the days cross into another
+// one: "Dec 8, 2026 – Jan 4, 2027" (as days_covered of scripts/prerender.py).
+export function dateSpan(first, last) {
+  const from = first.slice(0, 4) === last.slice(0, 4) ? shortDate(first) : `${shortDate(first)}, ${first.slice(0, 4)}`;
+  return `${from} – ${shortDate(last)}, ${last.slice(0, 4)}`;
+}
+
 // The navbar's status pill on every page: the collector's state in two or
 // three words, and the date the figures run through (build.json). The two are
 // kept apart, as they mean different things. Checks the collector again each

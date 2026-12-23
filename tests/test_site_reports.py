@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location(
@@ -92,3 +93,55 @@ def test_markup_in_a_report_shows_as_text_on_the_page(tmp_path):
     assert "&#123;&#123;&lt; include" in body
     # The report's own lines are unchanged.
     assert "| vehiclePositions | 99.83% |" in body
+
+
+# The published report of November 2026, as pipeline/monthly.py wrote it.
+NOVEMBER = (
+    Path(__file__).resolve().parent / "site" / "fixture" / "data" / "reports" / "2026-11.md"
+).read_text(encoding="utf-8")
+
+
+def strip(page: str) -> list[str]:
+    line = next(x for x in page.splitlines() if 'class="report-strip"' in x)
+    return re.findall(r'<span class="(\w+)">', line)
+
+
+def test_the_first_screen_says_what_the_report_says():
+    page = site_reports.page("2026-11", NOVEMBER)
+    assert "# November 2026 []{#island-transit-real-time-feeds-november-2026}" in page
+    assert "<strong>12 of 30</strong>" in page
+    assert strip(page) == ["off"] * 18 + ["part"] + ["kept"] * 6 + ["closed"] + ["kept"] * 4
+    assert (
+        "Collection began Nov 19 at 1:24 PM Pacific, after 180 scheduled trips had ended." in page
+    )
+    assert "Nov 26 had no service." in page
+    assert "No dates were missing from Nov 19 to Nov 30." in page
+    # The three feeds and nothing else: a route's on-time row is not a feed.
+    assert page.count("requests succeeded") == 3
+    assert "49,344 of 49,426 requests succeeded" in page
+    # Every line of the report is still on the page, the opening ones in the fold.
+    for line in NOVEMBER.splitlines()[1:]:
+        assert site_reports.inert(line) in page.splitlines()
+
+
+def test_missing_days_are_marked_and_named():
+    gone = "Missing days: November 21, 2026; November 23, 2026."
+    text = NOVEMBER.replace("Missing days: none.", gone)
+    text = text.replace("12 archived of 30", "10 archived of 30")
+    page = site_reports.page("2026-11", text)
+    assert [i + 1 for i, c in enumerate(strip(page)) if c == "gap"] == [21, 23]
+    assert "Nov 21 and Nov 23 are missing." in page
+    assert "No dates were missing" not in page
+
+
+def test_a_report_that_does_not_add_up_or_reads_otherwise_gets_no_first_screen():
+    for text in (
+        NOVEMBER.replace("12 archived of 30", "11 archived of 30"),
+        NOVEMBER.replace("Missing days: none.", "Missing: unknown."),
+        NOVEMBER.replace("## Coverage", "## Trips"),
+        NOVEMBER.replace("November 19, 2026 to", "October 19, 2026 to"),
+    ):
+        page = site_reports.page("2026-11", text)
+        assert "report-strip" not in page
+        assert "requests succeeded" not in page
+        assert "# Island Transit real-time feeds: November 2026" in page

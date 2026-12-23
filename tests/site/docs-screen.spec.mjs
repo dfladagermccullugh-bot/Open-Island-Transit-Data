@@ -151,3 +151,39 @@ test.describe("the first screen of the data and docs pages", () => {
     }
   });
 });
+
+test.describe("a month's report and the page for a wrong address", () => {
+  test("the report opens with its days and feeds, keeps its own table and its old address", async ({page, problems}) => {
+    await open(page, "report-2026-11", {hash: "#island-transit-real-time-feeds-november-2026"});
+    await expect(page.locator("h1")).toHaveText("November 2026");
+    await expect(page.locator("#island-transit-real-time-feeds-november-2026")).toBeAttached();
+    await expect(page.locator(".report-count")).toHaveText(/12 of 30\s+days archived/);
+    await expect(page.locator(".report-strip span")).toHaveCount(30);
+    await expect(page.locator(".report-feeds li")).toHaveCount(3);
+    const table = page.getByRole("region", {name: "Collection"});
+    await expect(table).toBeHidden();
+    const summary = page.locator(".fold-box > summary");
+    await summary.focus();
+    await page.keyboard.press("Enter");
+    await expect(table).toBeVisible();
+    await expect(table).toContainText("vehiclePositions");
+    await page.getByRole("link", {name: "Trip coverage"}).click();
+    await expect(page).toHaveURL(/#coverage$/);
+    await expect(page.locator("#coverage h2, h2#coverage").first()).toBeInViewport();
+    await expectClean(page, problems);
+  });
+
+  test("both fit from 320 pixels to a desk, and a row of the wrong-address page is one link", async ({page}) => {
+    for (const name of ["report-2026-11", "404"]) {
+      await page.goto(`${name}.html`);
+      for (const width of [320, 390, 768, 991, 992, 1440]) {
+        await page.setViewportSize({width, height: 900});
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${name} at ${width}px`).toBeLessThanOrEqual(0);
+      }
+    }
+    const row = page.locator(".lost-list li").nth(1), box = await row.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    await page.mouse.click(box.x + box.width - 60, box.y + box.height - 12);
+    await expect(page).toHaveURL(/routes\.html$/);
+  });
+});

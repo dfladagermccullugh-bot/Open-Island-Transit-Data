@@ -149,6 +149,13 @@ test.describe("the first screen of Trends", () => {
     }
   });
 
+  test("days that cross into a new year name both years", async ({page}) => {
+    const days = Array.from({length: 28}, (_, i) => new Date(Date.UTC(2026, 11, 8 + i, 12)).toISOString().slice(0, 10));
+    await page.route("**/data/views/trends/hour-date.json", route => route.fulfill({json: {...GRID, hours: Object.fromEntries(days.map((d, i) => [d, GRID.hours[DAYS[i % DAYS.length]]]))}}));
+    await open(page, "ontime");
+    await expect(page.locator(".trend-screen .ov-eyebrow, .ov-eyebrow").first()).toContainText("Dec 8, 2026 – Jan 4, 2027");
+  });
+
   test("Earlier and Latest move by whole days, and the arrow keys bring a day clear of the hours", async ({page}) => {
     await page.emulateMedia({reducedMotion: "reduce"});
     await fourWeeks(page);

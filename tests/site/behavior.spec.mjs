@@ -7,6 +7,9 @@ import {fileURLToPath} from "node:url";
 import {PAGES, expect, expectClean, open, settle, test} from "./fixtures.mjs";
 import {useScenario} from "./scenarios.mjs";
 
+// "Behind the figure" is folded below a desk's width.
+const openBehind = page => page.locator("details.behind").evaluate(d => { if (!d.open) d.querySelector("summary").click(); });
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 const desktopOnly = ({}, info) => test.skip(!info.project.name.startsWith("desktop"), "a desk-sized window");
@@ -452,12 +455,15 @@ test.describe("days that need special handling", () => {
     await useScenario(page, "schedule-change");
     await open(page, "index");
     await expect(page.locator(".slot-detail .cell .detail-lead")).toContainText("changed its schedule on December 27, 2026");
+    // In its first week it is in view on a phone too, with nothing to press.
+    await expect(page.locator(".slot-detail .cell .detail-lead")).toBeVisible();
   });
 
   test("a schedule change more than a week old moves into the fold", async ({page}) => {
     await useScenario(page, "old-schedule-change");
     await open(page, "index");
     await expect(page.locator(".slot-detail .cell .detail-lead")).not.toContainText("changed its schedule");
+    await openBehind(page);
     await page.locator("details.sure > summary").click();
     await expect(page.locator("details.sure")).toContainText("changed its schedule on November 1, 2026");
   });
@@ -789,6 +795,7 @@ test.describe("the home page headline", () => {
 
   test("folds how sure it is: chance, the missed departures, the worst case and why", async ({page}) => {
     await open(page, "index");
+    await openBehind(page);
     const fold = page.locator(".slot-detail details.sure");
     await expect(fold).not.toHaveAttribute("open", "");
     await expect(fold.locator(".reason-bars")).toBeHidden();
@@ -814,6 +821,7 @@ test.describe("the home page headline", () => {
   test("says it can't weigh the missed departures yet when a weight is too large", async ({page}) => {
     await useScenario(page, "heavy-weights");
     await open(page, "index");
+    await openBehind(page);
     const fold = page.locator(".slot-detail details.sure");
     await fold.locator("summary").click();
     await expect(fold).toContainText("so we do not adjust the share for them yet");
@@ -1136,6 +1144,7 @@ test.describe("replay a day", () => {
 test.describe("statistics", () => {
   test("the headline gives its range in the fold, and predictions are drawn by minutes ahead", async ({page}) => {
     await open(page, "index");
+    await openBehind(page);
     await page.locator("details.sure > summary").click();
     await expect(page.locator("details.sure")).toContainText("95% range 65%–72%");
     await open(page, "predictions");

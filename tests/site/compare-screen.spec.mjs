@@ -181,6 +181,12 @@ test.describe("the comparison screens", () => {
     }
   });
 
+  test("other agencies: samples that cross into a new year name both years", async ({page}) => {
+    await peers(page, all => all.forEach(p => { p.our_method_on_their_feed.service_dates = ["2026-12-29", "2027-01-05"]; }));
+    await open(page, "compare", {hash: "#agencies"});
+    await expect(page.locator(".pair-foot")).toContainText("Dec 29, 2026 – Jan 5, 2027");
+  });
+
   test("other agencies: a missing recount or range is said, never drawn", async ({page}) => {
     await peers(page, ps => { ps[0].our_method_on_their_feed.on_time_interval_95 = [null, null]; ps[1].island_same_hours = null; });
     await open(page, "compare", {hash: "#agencies"});

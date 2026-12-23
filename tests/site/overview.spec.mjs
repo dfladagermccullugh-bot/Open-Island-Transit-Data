@@ -59,6 +59,27 @@ test.describe("the Overview's first screen", () => {
     expect(Math.abs((await replay.boundingBox()).y - (await routes.boundingBox()).y)).toBeLessThanOrEqual(1);
   });
 
+  test("Behind the figure is folded below a desk, open at a desk, and opens by keyboard", async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await open(page, "index");
+    const fold = page.locator("details.behind"), inside = page.locator(".slot-detail .detail-lead"), summary = fold.locator("> summary");
+    await expect(fold).toHaveCount(1);
+    await expect(inside).toBeHidden();
+    expect((await summary.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await summary.focus();
+    await page.keyboard.press("Enter");
+    await expect(inside).toBeVisible();
+    await expect(summary).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(inside).toBeHidden();
+    // It opens when the window grows to a desk's width, and loading there opens it.
+    await page.setViewportSize({width: 1280, height: 900});
+    await expect(inside).toBeVisible();
+    await page.reload();
+    await settle(page);
+    await expect(inside).toBeVisible();
+  });
+
   test("a map whose script fails says so, and both ways on stay", async ({page}) => {
     await page.route("**/atlas/network.js", route => route.abort("internetdisconnected"));
     await page.setViewportSize({width: 390, height: 844});
@@ -100,6 +121,15 @@ test.describe("the Overview's first screen", () => {
       expect(spill.page, `sideways scroll at ${width}px`).toBeLessThanOrEqual(1);
       expect(spill.legend, `legend at ${width}px`).toBeLessThanOrEqual(0);
     }
+  });
+
+  test("days that cross into a new year name both years and fit a phone", async ({page}) => {
+    await page.route("**/data/ontime/headline.json", async route => { const res = await route.fetch(), head = await res.json(); return route.fulfill({response: res, json: {...head, first_service_date: "2026-12-08", last_service_date: "2027-01-04"}}); });
+    await page.setViewportSize({width: 320, height: 844});
+    await open(page, "index");
+    await expect(page.locator(".slot-days .cell .ov-eyebrow")).toContainText("Dec 8, 2026 – Jan 4, 2027");
+    expect((await box(page, ".slot-days .cell .ov-eyebrow > span:last-child")).right).toBeLessThanOrEqual(320);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
 
   test("at a desk the map runs from the header's rule to the window's edge", async ({page}) => {

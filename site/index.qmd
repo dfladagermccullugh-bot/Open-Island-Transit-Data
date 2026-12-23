@@ -22,10 +22,7 @@ network on the design's relief on the right. The figure sits in
 // "25 service days / Nov 19 – Dec 14, 2026": the days the figure covers.
 guard(() => {
   if (!useHead) return html`<span></span>`;
-  const short = d => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "UTC"});
-  const first = head.first_service_date, last = head.last_service_date;
-  const year = last.slice(0, 4);
-  const range = first.slice(0, 4) === year ? `${short(first)} – ${short(last)}, ${year}` : `${short(first)}, ${first.slice(0, 4)} – ${short(last)}, ${year}`;
+  const range = dateSpan(head.first_service_date, head.last_service_date);
   return html`<p class="ov-eyebrow"><span class="ov-dot" aria-hidden="true"></span><span>${count(nDays)} service ${nDays === 1 ? "day" : "days"}</span><span class="ov-sep" aria-hidden="true">/</span><span>${range}</span></p>`;
 }, "The days covered")
 ```
@@ -98,8 +95,13 @@ guard(() => overviewFigure(mapData, relief, {recent, hrefFor: routeHref, invalid
 
 ::::::: {.bento .home-bento}
 :::::: {.card .headline-card}
-[Behind the figure]{.eyebrow}
-
+```{=html}
+<!-- Closed below a desk, as in the frames (Figma 31:975, 31:1211), and open at
+a desk. Set here, before the first paint, so that nothing moves. -->
+<details class="behind">
+<summary><span>Behind the figure</span></summary>
+<script>if (matchMedia("(min-width: 992px)").matches) document.currentScript.parentElement.open = true;</script>
+```
 ::::: {.slot-detail}
 ```{ojs}
 //| echo: false
@@ -145,6 +147,24 @@ guard(() => {
 }, "The on-time figures")
 ```
 :::::
+```{=html}
+</details>
+```
+```{ojs}
+//| echo: false
+//| output: false
+// Never folded away: a schedule change in its first week, and a problem that
+// our checks found in the data. A desk also opens it when the window grows.
+behindOpens = {
+  const fold = document.querySelector("details.behind"), wide = matchMedia("(min-width: 992px)");
+  if (fold == null) return;
+  const sc = recent?.schedule_change;
+  if (notes?.status === "problem" || (sc && lastDay && (new Date(`${lastDay}T12:00:00Z`) - new Date(`${sc.effective}T12:00:00Z`)) / 864e5 < 7)) fold.open = true;
+  const grown = () => { if (wide.matches) fold.open = true; };
+  wide.addEventListener("change", grown);
+  invalidation.then(() => wide.removeEventListener("change", grown));
+}
+```
 
 ::::::
 
@@ -221,7 +241,7 @@ guard(() => {
 // Quarto draws a hidden note for each import with `md`. This plain one needs no
 // Markdown library from another server (tests/test_site_md.py).
 md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
-import {json, pct, count, lateness, longDate, comparisonWait, changeLine, routeMap, routeSlug, routeOrder, routeTitle, routeSub, band, bandIcon, bandLegend, emptyNote, errorNote, guard, stats, h, sparkline, splitBar, fmtShare, longName, reasonBars, ferryRoutes, ferryTag, ferryWhere, sinceLine, timeOfDay} from "./lib.js"
+import {json, pct, count, lateness, longDate, dateSpan, comparisonWait, changeLine, routeMap, routeSlug, routeOrder, routeTitle, routeSub, band, bandIcon, bandLegend, emptyNote, errorNote, guard, stats, h, sparkline, splitBar, fmtShare, longName, reasonBars, ferryRoutes, ferryTag, ferryWhere, sinceLine, timeOfDay} from "./lib.js"
 import {drawRouteMap, routeScorecard} from "./map.js"
 import {jumpBox, jumpItems} from "./jump.js"
 high = json("data/ontime/highlights.json")
