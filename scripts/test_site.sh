@@ -57,7 +57,7 @@ fi
   cd tests/site
   npm ci --no-audit --no-fund
   if [ -n "${PLAYWRIGHT_INSTALL:-}" ]; then
-    npx playwright install --with-deps chromium
+    ../../scripts/ci_browser.sh
   fi
 )
 if [ "$what" != "smoke" ] && [ "$what" != "tests" ]; then
