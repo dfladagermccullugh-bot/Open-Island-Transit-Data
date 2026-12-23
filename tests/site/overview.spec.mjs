@@ -55,8 +55,8 @@ test.describe("the Overview's first screen", () => {
     await expect(page.locator(".overview a[href*='replay.html?story=']:visible")).toHaveCount(1);
   });
 
-  test("the page names the map's picture itself, cut as the drawn map cuts it", async ({page}) => {
-    const pictures = [], hold = [];
+  test("the page names the map's picture itself, cut as the drawn map cuts it", async ({page}, testInfo) => {
+    const pictures = [], hold = [], phone = testInfo.project.name.startsWith("phone");
     page.on("request", r => { if (/front-\d+\.webp/.test(r.url())) pictures.push(r.url().split("/").pop()); });
     // The data waits, so that the page is seen as it is before the map.
     let go;
@@ -64,9 +64,10 @@ test.describe("the Overview's first screen", () => {
     await page.route("**/data/maps/*.json", async route => { hold.push(1); await ready; return route.continue(); });
     await page.goto("index.html");
     const img = page.locator(".ov-wait img");
-    await expect.poll(() => img.evaluate(n => n.complete && n.naturalWidth)).toBe(1260);
     const relief = await (await page.request.get(new URL("vendor/atlas-relief-1/relief.json", page.url()).href)).json();
-    expect(await img.getAttribute("src")).toBe(`vendor/atlas-relief-1/${relief.front.pictures[0].file}`);
+    // A phone asks for the smaller copy, a desk for the full one, and for no other.
+    const wanted = phone ? relief.front.small : relief.front.pictures[0];
+    await expect.poll(() => img.evaluate(n => n.complete && n.currentSrc.split("/").pop())).toBe(wanted.file);
     // The figure, its date, its count and the ways on are there without the map.
     for (const words of ["service days", "timed departures were on time", "Explore routes"]) await expect(page.locator(".overview-text").getByText(words).locator("visible=true").first()).toBeVisible();
     const before = {img: await box(page, ".ov-wait img"), action: await box(page, ".slot-headline .ov-actions:visible")};
@@ -77,7 +78,14 @@ test.describe("the Overview's first screen", () => {
     for (const k of ["left", "top", "width", "height"]) expect(Math.abs(before.img[k] - after.img[k]), `the picture's ${k}`).toBeLessThanOrEqual(2);
     expect(Math.abs(before.action.top - after.action.top)).toBeLessThanOrEqual(1);
     expect(hold.length).toBe(1);
-    expect(new Set(pictures).size).toBe(1);
+    expect([...new Set(pictures)]).toEqual([wanted.file]);
+    expect(await page.locator(".ov-svg image").getAttribute("href")).toBe(`vendor/atlas-relief-1/${wanted.file}`);
+  });
+
+  test("a map that comes closer keeps the full picture on a phone", async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await open(page, "routes", {hash: "#1"});
+    await expect(page.locator(".ov-svg image").first()).toHaveAttribute("href", /front-1260\.webp$/);
   });
 
   test("the plain copy printed in the page is what the page then draws", async ({page}) => {

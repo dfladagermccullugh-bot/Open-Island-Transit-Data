@@ -190,8 +190,12 @@ VENDORED = {
     "vendor/atlas-relief-1/front-1260.webp": (
         "aa9c8ee312091005f8b49bf5215799f90ade8806e7d3a7ba9b6494d61bf15b4e"
     ),
+    # The same picture, smaller, for the Overview on a phone (site/index.qmd).
+    "vendor/atlas-relief-1/front-1008.webp": (
+        "ac4245e5db05805e76ff8e80cbe69935d0873594e928ebe58baed26f58f6cc23"
+    ),
     "vendor/atlas-relief-1/relief.json": (
-        "b981d047c4d81a37431a4764fc399fec4f49c5d92541a15cf07c6fb49bc4a5ab"
+        "ffc3d5895fe1f200a57fd6da2f0212904fa9ace33634f1795e1fdc5401e1f75b"
     ),
     # The detail tiles of a stop record's close framing, and their list with
     # each tile's SHA-256 (also written by scripts/atlas_relief.py). The list
@@ -200,7 +204,7 @@ VENDORED = {
         "9b9398f055de97821c2b9899402d9e586e9dbeaef7e76bf253b10aa0f0819af2"
     ),
     "vendor/atlas-relief-1/CREDITS.txt": (
-        "56b8511807d88f54eb5578ab429f6bc4f997af293110b89b4db444f0e418b498"
+        "90da35f0280f5ee5d542f90b0ea35970ac86cf8794ca59ebedb2509616d43373"
     ),
     # Its typefaces (SIL Open Font License). DM Sans is one variable file,
     # made from @fontsource-variable/dm-sans by scripts/make_atlas_font.py;

@@ -35,9 +35,11 @@ export function closer([x0, y0, x1, y1], whole, most = CLOSEST) {
 //   plain     every route alike, for a map of something else: setMarks([{id, n,
 //             on, title}]) draws a circle at each stop, its area by n; onStop
 //             is called with the stop of a circle that is pressed
+//   light     a phone gets the smaller picture (relief.json, `front.small`); for a
+//             map that stays whole, since a closer view would blur it
 //   second    another route beside the selected one, in ink; both are in view
 // Null when there is no map to draw.
-export function networkMap({data, relief, recent, hrefFor, invalidation, selected = null, stops = [], tag = "Route network", label, onPick, plain = false, onStop, second = null}) {
+export function networkMap({data, relief, recent, hrefFor, invalidation, selected = null, stops = [], tag = "Route network", label, onPick, plain = false, onStop, second = null, light = false}) {
   if (!data?.routes?.length || !relief?.front?.pictures?.length) return null;
   const {project} = makeProjection(relief.projection);
   const line = paths => paths.map(pts => pts.map(([lon, lat], i) => { const [x, y] = project(lon, lat); return `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`; }).join("")).join("");
@@ -52,7 +54,7 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
   art.className = "ov-art";
   // Only numbers and this file's own words are written as markup.
   art.innerHTML = `<svg class="ov-svg" role="group" aria-label="Routes on the map. The arrow keys move between them." preserveAspectRatio="xMidYMid slice">
-    <image href="vendor/atlas-relief-1/${encodeURIComponent(relief.front.pictures[0].file)}" x="0" y="0" width="840" height="760" preserveAspectRatio="none"/>
+    <image x="0" y="0" width="840" height="760" preserveAspectRatio="none"/>
     <path class="ov-casing" d="${line(others.flatMap(r => r.paths))}"/>
     ${drawn.map(r => { const d = line(r.paths); return `<a class="ov-link${r === accent || r === other ? " ov-link-one" : ""}"><path class="ov-lift" d="${d}"/><path class="${r === accent ? "ov-one" : r === other ? "ov-two" : "ov-route"}" d="${d}"/><path class="ov-hit" d="${d}"/></a>`; }).join("")}
     <g class="ov-marks" aria-hidden="true"></g><g class="ov-names" aria-hidden="true"><g class="ov-stops"></g>
@@ -66,10 +68,13 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
   // A phone shows the frame's crop; it follows the window when it is turned
   // or resized. --ov-z keeps lines, stops and plates at one size.
   const phone = matchMedia("(max-width: 575.98px)");
+  const picture = svg.querySelector("image"), {pictures: [full], small} = relief.front;
+  const draw = file => { const to = `vendor/atlas-relief-1/${encodeURIComponent(file)}`; if (picture.getAttribute("href") !== to) picture.setAttribute("href", to); };
   const points = selected != null && accent ? [...accent.paths, ...(other?.paths ?? [])].flat().map(([lon, lat]) => project(lon, lat)) : [];
   const span = points.length ? points.reduce(([a, b, c, d], [x, y]) => [Math.min(a, x), Math.min(b, y), Math.max(c, x), Math.max(d, y)], [Infinity, Infinity, -Infinity, -Infinity]) : null;
   const crop = () => {
     const whole = phone.matches ? WHOLE.phone : WHOLE.desk, view = span ? closer(span, whole) : whole;
+    draw(light && small && phone.matches ? small.file : full.file);
     svg.setAttribute("viewBox", view.map(v => +v.toFixed(1)).join(" "));
     const z = whole[2] / view[2];
     svg.style.setProperty("--ov-z", z.toFixed(3));

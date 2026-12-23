@@ -59,18 +59,19 @@ guard(() => {
 
 ::::: {.overview-map}
 ```{=html}
-<div class="ov-wait" aria-hidden="true"><div class="ov-frame"><img src="vendor/atlas-relief-1/front-1260.webp" width="1260" height="1140" alt=""><p class="ov-loading">Loading the routes…</p></div></div>
+<div class="ov-wait" aria-hidden="true"><div class="ov-frame"><picture><source media="(max-width: 575.98px)" srcset="vendor/atlas-relief-1/front-1008.webp" width="1008" height="912"><img src="vendor/atlas-relief-1/front-1260.webp" width="1260" height="1140" alt=""></picture><p class="ov-loading">Loading the routes…</p></div></div>
 <noscript><style>.ov-loading { display: none; }</style></noscript>
 ```
 ```{ojs}
 //| echo: false
 // The picture above is this map's own: named in the page, so that a browser
-// asks for it at once, not after the scripts and the data (DUE-128).
+// asks for it at once, not after the scripts and the data (DUE-128). A phone
+// asks for the smaller copy, and the map then draws the same one (`light`).
 // The island network on the design's own relief (vendor/atlas-relief-1,
 // front-1260.webp: 840 by 760 units, the frame's map), with every route's
 // shape projected as the Service Atlas projects it (atlas/project.js);
 // Route 1 in the accent. Place names stand where the frame puts them.
-overviewFigure(mapData, relief, {recent, hrefFor: routeHref, invalidation})
+overviewFigure(mapData, relief, {recent, hrefFor: routeHref, invalidation, light: true})
 ```
 :::::
 ::::::

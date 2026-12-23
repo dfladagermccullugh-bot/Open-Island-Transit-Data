@@ -845,6 +845,7 @@ anchor within 2 pixels.
 | `site/atlas/relief.js` | `front`: the opening screen's picture; `state.quiet`: the quiet way to draw |
 | `site/atlas/atlas.js` | `"summary"` in `setKind`, `expand`, `collapse`, `address(as)`, `summaryApi` |
 | `site/vendor/atlas-relief-1/front-1260.webp` | The design's own base map, 146 KB (`scripts/atlas_relief.py`, from `tests/site/build/atlas-front-relief.jpg`) |
+| `site/vendor/atlas-relief-1/front-1008.webp` | The same picture at 88 KB, for the Overview on a phone only |
 | `tests/site/atlas-summary.spec.mjs` | The opening screen in a browser: 20 tests, with two kept pictures of the first screen |
 | `tests/site/atlas-unit.spec.mjs` | Its pure rules |
 

@@ -105,6 +105,12 @@ def test_the_opening_screens_picture_is_the_designs_base_map_over_the_window() -
     assert picture["width"] * h == picture["height"] * w
     # What a reader pays for the opening screen's map, at a desk and on a phone.
     assert len(data) <= 160_000
+    # The Overview's copy for a phone: the same shape, far fewer bytes.
+    small = front["small"]
+    light = (RELIEF / small["file"]).read_bytes()
+    assert webp_size(light) == (small["width"], small["height"])
+    assert small["width"] * h == small["height"] * w
+    assert len(light) <= 0.65 * len(data)
 
 
 def test_every_file_is_pinned() -> None:

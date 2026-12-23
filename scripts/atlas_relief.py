@@ -41,11 +41,16 @@ A trip story opens on a quieter map: the reference design's own base map
 (pale relief with contour bands, slate-blue water), which the design's
 generator made from the same sources (Mapzen terrain, U.S. Census
 shoreline). The design's picture is kept as a build input,
-tests/site/build/atlas-front-relief.jpg, and is served as one WebP copy:
+tests/site/build/atlas-front-relief.jpg, and is served as WebP copies:
 
     front-1260.webp    the story's opening screen, for a desk and a phone:
                        the projection's own window (840 by 760 scene units)
                        at one and a half pixels a unit
+    front-1008.webp    the same picture for the Overview on a phone, which
+                       shows it about 400 points wide (site/index.qmd,
+                       site/atlas/network.js): two and a half pixels a point,
+                       at two fifths fewer bytes. relief.json names it apart
+                       (`front.small`), so the story's screen never picks it.
 
 The files are kept in git and pinned in scripts/check_site.py
 (VENDORED): a build of the site does not run this script. WebP bytes depend
@@ -76,6 +81,8 @@ DETAIL_QUALITY = 85
 FRONT = ROOT / "tests" / "site" / "build" / "atlas-front-relief.jpg"
 FRONT_SHA256 = "151fecd92548cf189bfd97f49face8cacee5bcc07506701823d2ebd78908a9a5"
 FRONT_QUALITY = 86
+FRONT_SMALL = 1008
+FRONT_SMALL_QUALITY = 82
 
 
 def sha256(data: bytes) -> str:
@@ -129,11 +136,19 @@ def build() -> dict[str, bytes]:
     front.save(packed, "WEBP", quality=FRONT_QUALITY, method=6)
     name = f"front-{front.width}.webp"
     out[name] = packed.getvalue()
+    small = front.resize(
+        (FRONT_SMALL, round(front.height * FRONT_SMALL / front.width)), Image.Resampling.LANCZOS
+    )
+    packed = io.BytesIO()
+    small.save(packed, "WEBP", quality=FRONT_SMALL_QUALITY, method=6)
+    small_name = f"front-{small.width}.webp"
+    out[small_name] = packed.getvalue()
     meta["front"] = {
         "about": "The base map of a trip story's opening screen: the design's own picture.",
         "source": {"file": "tests/site/build/atlas-front-relief.jpg", "sha256": FRONT_SHA256},
         "extent": {"x0": 0, "y0": 0, "width": window[0], "height": window[1]},
         "pictures": [{"file": name, "width": front.width, "height": front.height}],
+        "small": {"file": small_name, "width": small.width, "height": small.height},
     }
     # The detail tiles: earth.jpg at its own resolution, cut where the height
     # field (earth.png, same pixels) has land; open water is the base's. Each
