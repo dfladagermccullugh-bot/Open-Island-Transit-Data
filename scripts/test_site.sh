@@ -57,7 +57,14 @@ fi
   cd tests/site
   npm ci --no-audit --no-fund
   if [ -n "${PLAYWRIGHT_INSTALL:-}" ]; then
-    npx playwright install --with-deps chromium
+    # The site-tests runners already have Chromium's runtime libraries.
+    # Avoid repeating apt updates and optional font downloads in every
+    # shard. Keep the full dependency install for other environments.
+    if [[ "$what" == tests && "${GITHUB_JOB:-}" == site-tests ]]; then
+      npx playwright install chromium
+    else
+      npx playwright install --with-deps chromium
+    fi
   fi
 )
 if [ "$what" != "smoke" ] && [ "$what" != "tests" ]; then
