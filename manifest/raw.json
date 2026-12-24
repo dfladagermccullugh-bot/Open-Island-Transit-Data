@@ -4343,11 +4343,33 @@
      "name": "static-2026-12-23-passio-75.zip",
      "bytes": 523273,
      "sha256": "76d12046a41abf2af90a4457d1b48069b0923f61c1978228975a63d19802b622"
+    },
+    {
+     "name": "standby-fetch-log-2026-12-23.csv",
+     "bytes": 829203,
+     "sha256": "c89c08513b8cf76adc1d438abc1412b3dd1f6dcc0509979f63c58d53f460efeb"
     }
    ],
    "release_tag": "raw-2026-12",
    "archived_at": "2026-12-24T08:40:54+00:00",
-   "code_sha": "63c98444e35d7cca2c5364f0a76f8cbbd3ca5e53"
+   "code_sha": "63c98444e35d7cca2c5364f0a76f8cbbd3ca5e53",
+   "standby": {
+    "source": "standby",
+    "project": "nfcamqcdtblfwsnfzjje",
+    "fetch_rows": 2880,
+    "raw_rows": 2880,
+    "digest": "c65eade5c212202dade1c0c427a15c18",
+    "code_sha": "63c98444e35d7cca2c5364f0a76f8cbbd3ca5e53",
+    "status": "ok",
+    "used_rows": 0,
+    "minutes_used": {
+     "vehiclePositions": 0,
+     "tripUpdates": 0
+    },
+    "files": [
+     "standby-fetch-log-2026-12-23.csv"
+    ]
+   }
   }
  }
 }
