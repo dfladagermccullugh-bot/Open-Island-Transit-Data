@@ -1,0 +1,61 @@
+{
+ "service_date": "2026-12-24",
+ "agency_alerts_version": "agency-alerts/0.1.0",
+ "source": "Island Transit rider alerts (Simplify Transit, GTFS-Realtime)",
+ "fetches": {
+  "attempted": 288,
+  "parsed": 288,
+  "failed": 0,
+  "decode_errors": 0
+ },
+ "alerts_seen": 2,
+ "alerts_active": 1,
+ "alerts": [
+  {
+   "entity_id": "b04182bf-9d8c-469b-ac91-1996efe2e595",
+   "header": "Happy Holidays from Island Transit-please check the details for our holiday hours.",
+   "description": "Wishing you a safe, bright Happy Holidays! As a reminder, there will be no Island Transit bus service, and our offices will be closed on Christmas Day, Friday, December 25. \n\nIf you have questions or need assistance planning your travels this Christmas Eve, please contact dispatch at 360-678-7771 before 8 pm for Whidbey Island and 7:30 pm for Camano Island.\n\nRegular bus service and office hours will resume Saturday, December 26. Remember that our new bus schedule goes into effect on Sunday, December 27! ",
+   "cause": "HOLIDAY",
+   "effect": "NO_SERVICE",
+   "route_ids": [],
+   "passio_route_ids": [],
+   "routes": [],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-24T20:21:21Z",
+     "end": "2026-12-26T07:00:25Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-24T20:25:00.109000Z",
+   "last_seen": "2026-12-25T07:55:00.096000Z",
+   "times_seen": 139,
+   "runs": 1
+  },
+  {
+   "entity_id": "ae6b1f0b-20f0-4bfd-92e0-a942cab13971",
+   "header": "Island Transit Reminder: Starting--Sunday, December 27, Service Changes! ",
+   "description": "We hope you're enjoying the holiday season.\n\nDon’t forget! We have service changes for Whidbey Island that go into effect on Sunday, December 27. Click on \"More Info\" to review our changes. You can also download the December Service Guide from our website to find all of our updated routes and times.\n\nIf you need assistance, please call our dispatch at 360-678-7771.",
+   "cause": "OTHER_CAUSE",
+   "effect": "OTHER_EFFECT",
+   "route_ids": [],
+   "passio_route_ids": [],
+   "routes": [],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-26T21:00:13Z",
+     "end": "2026-12-28T02:00:45Z"
+    }
+   ],
+   "active_today": false,
+   "first_seen": "2026-12-24T23:25:00.088000Z",
+   "last_seen": "2026-12-25T07:55:00.096000Z",
+   "times_seen": 103,
+   "runs": 2
+  }
+ ]
+}
