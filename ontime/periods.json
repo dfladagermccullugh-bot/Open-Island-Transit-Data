@@ -1130,6 +1130,22 @@
     "late_share_of_observed": 0.1216,
     "deviation_s_median": 90.0,
     "deviations_counted": 2532
+   },
+   {
+    "period": "2026-12-25",
+    "service_expected": false,
+    "days": 1,
+    "scheduled": 2725,
+    "observed": 0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "observed_share": 0.0,
+    "on_time_share_of_observed": null,
+    "early_share_of_observed": null,
+    "late_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_counted": 0
    }
   ],
   "week": [
@@ -1223,7 +1239,9 @@
    {
     "period": "2026-12-21",
     "partial": true,
-    "days_without_service": [],
+    "days_without_service": [
+     "2026-12-25"
+    ],
     "days": 4,
     "scheduled": 10689,
     "observed": 9793,
@@ -1261,7 +1279,9 @@
    {
     "period": "2026-12",
     "partial": true,
-    "days_without_service": [],
+    "days_without_service": [
+     "2026-12-25"
+    ],
     "days": 24,
     "scheduled": 55648,
     "observed": 51645,
