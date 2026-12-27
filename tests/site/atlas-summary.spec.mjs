@@ -381,6 +381,7 @@ test.describe("a trip story's opening screen", () => {
     // All of the first answer and Close are on the first screen, with nothing cut at the side.
     for (const part of [sheet.locator(".atlas-evidence-now"), card.locator(".atlas-change-big"), sheet.locator('button[aria-label="Close"]')]) await expect(part).toBeInViewport({ratio: 1});
     expect(await sheet.evaluate(n => n.scrollWidth - n.clientWidth), "sideways scroll of the dialog").toBeLessThanOrEqual(0);
+    expect(await card.evaluate(n => { const s = getComputedStyle(n), edge = n.getBoundingClientRect().right - parseFloat(s.paddingRight); return [...n.querySelectorAll("*")].filter(e => e.getBoundingClientRect().right > edge + .5).map(e => e.className); }), "parts past the card's edge").toEqual([]);
     await sheet.evaluate(n => n.scrollTo(0, n.scrollHeight));
     await expect(sheet.locator('button[aria-label="Close"]')).toBeInViewport({ratio: 1});
     // Another trip's records have no picked stop.

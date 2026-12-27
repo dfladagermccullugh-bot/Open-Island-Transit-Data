@@ -283,6 +283,7 @@ body.quarto-dark .atlas-transport .atlas-play { background: #c43717; }
 .atlas-field label { font-weight: 600; }
 .atlas-field select { margin-top: 0; width: auto; min-width: 0; }
 .atlas-change .atlas-change-bus { flex: none; }
+@media (max-width: 359.98px) { .atlas-change .atlas-micro { letter-spacing: 0; font-size: 13px; } .atlas-change { padding-inline: 12px; } }
 .atlas-table-wrap { position: relative; overflow: auto; margin-top: 14px; }
 .atlas-table { border-collapse: collapse; width: 100%; font-size: 14px; }
 .atlas-table caption { caption-side: top; text-align: left; font-weight: 700; padding: 0 0 8px; color: var(--a-text); }
