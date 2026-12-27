@@ -65,6 +65,35 @@ test.describe("the tracking comparison", () => {
     });
   }
 
+  test("a reader who scrolls before Compare has loaded again is not pulled back", async ({page}) => {
+    await open(page, "compare");
+    await page.locator("#tab-agencies").click();
+    const link = page.locator("#to-tracking");
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/tracking\.html$/);
+    // One picture keeps the page's load waiting until it is let go.
+    let release;
+    const held = new Promise(r => { release = r; });
+    await page.route("**/late.png", async route => { await held; await route.fulfill({status: 204}); });
+    await page.addInitScript(() => addEventListener("DOMContentLoaded", () => { const i = new Image(); i.src = "late.png"; i.hidden = true; document.body.append(i); }));
+    await page.goBack({waitUntil: "commit"});
+    await expect(link).toBeFocused();
+    const top = () => link.evaluate(n => Math.round(n.getBoundingClientRect().top));
+    // The charts above the link are in: it stands still.
+    let last = null;
+    await expect.poll(async () => { const now = await top(), still = now === last; last = now; return still; }, {intervals: [400]}).toBe(true);
+    expect(await page.evaluate(() => document.readyState)).toBe("interactive");
+    await page.evaluate(() => { dispatchEvent(new WheelEvent("wheel", {deltaY: -300})); scrollBy({top: -300, behavior: "instant"}); });
+    const moved = await top();
+    expect(moved - last).toBeGreaterThan(200);
+    release();
+    await page.waitForLoadState("load");
+    await page.waitForTimeout(300);
+    expect(Math.abs(await top() - moved)).toBeLessThanOrEqual(2);
+    await expect(link).toBeFocused();
+  });
+
   test("Compare, Methods and the Overview link to it, and Compare is its section", async ({page}) => {
     await open(page, "methods");
     await expect(page.locator('main a[href$="/tracking.html"], main a[href="tracking.html"]')).toHaveCount(1);

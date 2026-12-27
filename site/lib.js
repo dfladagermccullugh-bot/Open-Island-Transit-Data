@@ -656,11 +656,11 @@ export function islandAt(lon, lat) {
 // pressed one says so to screen readers (aria-pressed). `options` is
 // [[value, label], ...]. The element's value is the pressed option's value,
 // and it fires "input" when it changes, as Observable's inputs do.
-export function chipGroup(options, {label, value = options[0]?.[0]} = {}) {
+export function chipGroup(options, {label, value = options[0]?.[0], look = "chip"} = {}) {
   const group = h("div", {class: "chips", role: "group", "aria-label": label});
   let current = value;
   for (const [v, text] of options) {
-    const b = h("button", {type: "button", class: "chip", "aria-pressed": v === current ? "true" : "false", "data-value": v}, text);
+    const b = h("button", {type: "button", class: look, "aria-pressed": v === current ? "true" : "false", "data-value": v}, text);
     b.addEventListener("click", () => {
       if (current === v) return;
       current = v;

@@ -61,7 +61,7 @@ test.describe("the first screen of Trends", () => {
       return route.fulfill({response: res, json: day});
     });
     await open(page, "ontime");
-    await page.getByRole("button", {name: "Open the hour with the most late departures"}).click();
+    await page.getByRole("button", {name: "Hour with the most late departures"}).click();
     const panel = page.locator("#hour-panel");
     await expect(panel.locator(".hour-title")).toBeFocused();
     await expect(cell(page, worst)).toHaveAttribute("aria-pressed", "true");
@@ -167,7 +167,7 @@ test.describe("the first screen of Trends", () => {
     const before = await atRest(page);
     expect(before.cut).toEqual([]);
     expect(+before.days.at(-1)).toBe(+newest.days[0] - 1);
-    await expect(page.locator(".hd-span")).toHaveText(`Dec ${+before.days[0]} – Dec ${+before.days.at(-1)}`);
+    await expect(page.locator(".hd-span")).toHaveText(`Dec ${+before.days[0]} – ${+before.days.at(-1)}`);
     await page.getByRole("button", {name: "Latest"}).click();
     expect((await atRest(page)).days).toEqual(newest.days);
     // Eight steps to the left from the newest day.
@@ -178,6 +178,53 @@ test.describe("the first screen of Trends", () => {
     const v = await atRest(page);
     expect(v.cut).toEqual([]);
     expect(v.days).toContain("13");
+  });
+
+  test("each pager arrow stays with its word and the dates stay whole, at every place and width", async ({page}) => {
+    await page.emulateMedia({reducedMotion: "reduce"});
+    await fourWeeks(page);
+    const met = new Set();
+    for (const width of [320, 360, 390, 430, 576, 768]) {
+      await page.setViewportSize({width, height: 900});
+      await open(page, "ontime");
+      const words = await page.locator(".hd-worst").evaluate(b => {
+        const g = document.createRange(); g.selectNodeContents(b.firstChild);
+        return g.getClientRects().length;
+      });
+      expect(words, `the button's words on one line at ${width}px`).toBe(1);
+      // The title is one line, and its size is its own: the page's text keeps one size.
+      expect(await page.evaluate(() => {
+        const title = document.querySelector("h1.ov-title"), size = e => parseFloat(getComputedStyle(e).fontSize);
+        return {lines: Math.round(title.getBoundingClientRect().height / (size(title) * 1.1)), text: size(document.querySelector(".hd-overall")) === size(document.body)};
+      }), `the title at ${width}px`).toEqual({lines: 1, text: true});
+      const pager = page.locator(".hd-pager");
+      if (!await pager.isVisible()) continue;
+      // Back to the first days by every place on the way: within a month and across two.
+      const said = new Set();
+      for (let i = 0; i < 8; i++) {
+        const v = await pager.evaluate(p => {
+          const box = p.getBoundingClientRect(), parts = [...p.children].map(e => {
+            const g = document.createRange(); g.selectNodeContents(e);
+            const lines = [...g.getClientRects()], b = g.getBoundingClientRect();
+            return {text: e.textContent, one: Math.max(...lines.map(x => x.top)) < Math.min(...lines.map(x => x.bottom)), inside: b.left >= box.left - 1 && b.right <= box.right + 1, l: b.left, r: b.right, t: b.top, b: b.bottom, h: e.getBoundingClientRect().height};
+          });
+          const apart = (a, b) => a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t;
+          return {parts, apart: parts.every((a, i) => parts.slice(i + 1).every(b => apart(a, b)))};
+        });
+        for (const x of v.parts) expect(x, `${x.text} at ${width}px`).toMatchObject({one: true, inside: true});
+        expect(v.apart, `nothing overlaps at ${width}px`).toBe(true);
+        for (const x of [v.parts[0], v.parts[2]]) expect(x.h).toBeGreaterThanOrEqual(44);
+        said.add(v.parts[1].text);
+        const earlier = page.getByRole("button", {name: "Earlier"});
+        if (await earlier.getAttribute("aria-disabled") === "true") break;
+        await earlier.click();
+      }
+      expect([...said].at(-1)).toMatch(/^Nov 24 – /);
+      for (const x of said) met.add(x);
+    }
+    // Both kinds of span were met: two months, and one month named once.
+    expect([...met].some(x => /^Nov \d+ – Dec \d+$/.test(x))).toBe(true);
+    expect([...met].some(x => /^Dec \d+ – \d+$/.test(x))).toBe(true);
   });
 
   test("with motion, quick presses of Earlier each move a whole page, and the dates never step back", async ({page}) => {

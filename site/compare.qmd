@@ -631,12 +631,14 @@ We are also checking our own times against Island Transit's stop log.
       if (document.activeElement === document.body) link.focus({preventScroll: true});
     };
     const watch = new ResizeObserver(place), ends = ["wheel", "touchstart", "pointerdown", "keydown"];
-    const stop = () => { watch.disconnect(); for (const e of ends) removeEventListener(e, stop, true); };
+    // Once the reader moves, a load that ends later moves nothing either.
+    let over = false;
+    const stop = () => { over = true; watch.disconnect(); for (const e of ends) removeEventListener(e, stop, true); };
     history.scrollRestoration = "manual";
     link.focus({preventScroll: true});
     watch.observe(document.body);
     for (const e of ends) addEventListener(e, stop, {capture: true, passive: true});
-    addEventListener("load", () => { requestAnimationFrame(place); setTimeout(stop, 5000); }, {once: true});
+    addEventListener("load", () => { requestAnimationFrame(() => { if (!over) place(); }); setTimeout(stop, 5000); }, {once: true});
     addEventListener("pagehide", () => { history.scrollRestoration = "auto"; }, {once: true});
     return;
   }

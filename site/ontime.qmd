@@ -115,7 +115,7 @@ hourGrid = {
       if (to) { focusOn(to.b); to.b.focus(); return; }
     }
   });
-  const head = h("tr", {class: "hd-bars"}, h("th", {scope: "row"}, ...[75, 50, 25].map(v => h("span", {class: "hd-tick", "aria-hidden": "true", style: `--at:${v}`}, `${v}%`)), "All day"), ...dates.map(d => {
+  const head = h("tr", {class: "hd-bars"}, h("th", {scope: "row"}, ...[100, 75, 50, 25].map(v => h("span", {class: `hd-tick hd-at-${v}`, "aria-hidden": "true", style: `--at:${v}`}, `${v}%`)), "All day"), ...dates.map(d => {
     const t = daily_.get(d);
     if (!t) return h("td", {class: "hd-closed"}, h("span", {class: "hd-no"}, "No service"));
     const bar = h("span", {class: "hd-bar", "aria-hidden": "true"}), n = h("span", {class: "hd-n"});
@@ -144,7 +144,9 @@ hourGrid = {
   const rail = () => head.firstElementChild.getBoundingClientRect().width;
   const span_ = () => {
     const d = dates.slice(first, first + shown);
-    span.textContent = d.length ? `${shortDay(d[0])} – ${shortDay(d.at(-1))}` : "";
+    // The month once where both ends share it: "Dec 17 – 21" (Figma 20:347).
+    const to = d.length && d[0].slice(0, 7) === d.at(-1).slice(0, 7) ? String(+d.at(-1).slice(8)) : d.length ? shortDay(d.at(-1)) : "";
+    span.textContent = d.length < 2 ? d.map(shortDay).join("") : `${shortDay(d[0])} – ${to}`;
     // Kept focusable at an end: a disabled button would lose the keyboard.
     earlier.setAttribute("aria-disabled", first <= 0 ? "true" : "false");
     newest.setAttribute("aria-disabled", first + shown >= dates.length ? "true" : "false");
@@ -209,14 +211,14 @@ hourGrid = {
       ? `Each number is the percentage of timed departures that left on time. A dot marks fewer than ${MIN_OBSERVED} timed. A blank hour had none scheduled.`
       : "Each number counts departures that left more than 5 minutes late. Busy hours have more departures, so compare the shares too. Untimed departures are not in the count.";
   };
-  const mode = chipGroup([["share", "Share on time"], ["late", "Late departures"]], {label: "What each hour shows", value: show});
+  const mode = chipGroup([["share", "Share on time"], ["late", "Late departures"]], {label: "What each hour shows", value: show, look: "view-tab"});
   mode.addEventListener("input", e => { e.stopPropagation(); show = mode.value; draw();
     const u = new URL(location.href);
     if (show === "late") u.searchParams.set("show", "late"); else u.searchParams.delete("show");
     history.replaceState(history.state, "", u);
   });
   const worst = all.filter(c => c.observed >= MIN_OBSERVED).reduce((a, c) => a == null || c.late > a.late ? c : a, null);
-  const lead = worst == null ? "" : h("button", {type: "button", class: "ov-btn ov-green hd-worst"}, `Open the hour with the most late departures`, h("span", {class: "ov-arrow", "aria-hidden": "true"}, "→"));
+  const lead = worst == null ? "" : h("button", {type: "button", class: "ov-btn hd-worst"}, "Hour with the most late departures", h("span", {class: "ov-arrow", "aria-hidden": "true"}, "→"));
   if (lead) lead.addEventListener("click", () => hourLink.open?.(worst.d, worst.hr));
   const closed = dates.filter(d => !byHour.hours[d]);
   const node = h("div", {class: "hd"},

@@ -1687,6 +1687,27 @@ Not in the frames, so extrapolated: the map's plate at 320 and 1440 pixels,
 "Try again", and the evidence card inside the dialog. The dialog writes "AM" as
 the rest of the evidence does (the frames: "am").
 
+## P7 and P8: the days in view on a phone, and a reader who moves first (December 27)
+
+- **Trends follows its phone and tablet frames more closely** (Figma 20:40,
+  20:347, 20:576, 20:1140 dark; 4:8 at a desk). The two views are words over a
+  line, as Compare's tabs are. The way to the hour with the most late
+  departures is one line, in ink, and says that it counts departures. Below a
+  desk the bars are low, an hour's cell is 42 pixels high, and the rate stands
+  on a line of its own.
+- **The days in view** name a month once: "Dec 17 – 21", and "Nov 28 – Dec 3"
+  over two. An arrow never leaves its word. Below 360 pixels the dates stand
+  over the two buttons, as the creative brief of December 26 asks; frame 20:347
+  has them between the buttons.
+- **Kept from before, unlike the frames:** both arrows also at an end, the
+  lines at 75, 50 and 25% at a desk, "All day" in place of 0%, the longer
+  wording of the counts, and no month in the first column.
+- **Compare does not pull a reader back.** On the way back from the tracking
+  page a load that ended after the reader had scrolled still put the link in
+  its old place (300 pixels in the measured case). The reader's move now ends
+  it. Test: "a reader who scrolls before Compare has loaded again".
+
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open

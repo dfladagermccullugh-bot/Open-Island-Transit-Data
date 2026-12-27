@@ -1617,27 +1617,34 @@ h3.board-title { font-size: clamp(1.4rem, 2.2vw, 1.8rem); font-weight: 400; lett
 .hd-head p { margin: 0; max-width: none; color: var(--text-secondary); }
 .hd-overall strong { font-size: 1.35rem; font-weight: 600; color: var(--text-primary); margin-right: .4rem; }
 .hd-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-4); }
-.hd-tools .chips { padding: 0; }
-.hd-tools .ov-btn { text-align: left; border: 0; gap: var(--sp-4); min-height: 44px; }
-.hd { --rail: 4rem; }
+// What the hours show, as the frames' two words over a line (20:40, 20:347,
+// 20:576; the tabs of Compare, .view-tab), then the way to the hour with the most late departures.
+.hd-tools .chips { padding: 0; gap: var(--sp-5); }
+.hd-tools .hd-worst { text-align: left; border: 0; gap: var(--sp-4); min-height: 46px; padding: 0 12px; background: var(--control-active-bg); color: var(--control-active-text) !important; }
+.hd { --rail: 4rem; --bars: 11.4rem; }
 // A swipe settles on whole days, clear of the hours' column, and a cell that
 // takes the focus is scrolled clear of it.
 .hd-scroll { overflow-x: auto; position: relative; scroll-padding-left: var(--rail); scroll-snap-type: x mandatory; }
 .hd-dates th { scroll-snap-align: start; }
-.hd-pager { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-2); }
+// Each arrow stays with its word and the dates on one line. On the narrowest
+// phones the dates stand over the two buttons.
+.hd-pager { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0 var(--sp-3); margin: 0 0 var(--sp-2); white-space: nowrap; }
+.hd-move:first-child { justify-self: start; }
+.hd-move:last-child { justify-self: end; }
 .hd-pager .hd-span { margin: 0; font-family: var(--bs-font-monospace); font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--text-primary); }
 .hd-move { min-height: 44px; padding: 0 .2rem; border: 0; background: none; color: var(--link); font: inherit; font-weight: 600; }
 .hd-move[aria-disabled="true"] { color: var(--text-secondary); font-weight: 400; cursor: default; }
 .hd-grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
 .hd-grid :is(th, td) { padding: 1px; text-align: center; font-weight: 400; }
 .hd-grid tr > :first-child { width: var(--rail); position: sticky; left: 0; z-index: 2; background: var(--bs-body-bg); text-align: left; font-family: var(--bs-font-monospace); font-size: .72rem; color: var(--text-secondary); white-space: nowrap; }
-// The guide lines at 75, 50 and 25% of the bars' own height (13rem less the
-// 1.6rem kept over them for a number), named in the first column.
+// The guide lines at 75, 50 and 25% of the bars' own height (--bars, with
+// 1.6rem kept over them for a number), named in the first column. Below a
+// desk the bars are low, as in the frames, with lines at 100 and 50%.
 .hd-bars { --line: linear-gradient(var(--border), var(--border)); }
-.hd-bars td { height: 13rem; vertical-align: bottom; background: var(--line) 0 calc(1.6rem + 11.4rem * .25) / 100% 1px no-repeat, var(--line) 0 calc(1.6rem + 11.4rem * .5) / 100% 1px no-repeat, var(--line) 0 calc(1.6rem + 11.4rem * .75) / 100% 1px no-repeat; }
-.hd-tick { position: absolute; right: .5rem; top: calc(1.6rem + 11.4rem * (100 - var(--at)) / 100 - .6em); }
+.hd-bars td { height: calc(1.6rem + var(--bars)); vertical-align: bottom; background: var(--line) 0 calc(1.6rem + var(--bars) * .25) / 100% 1px no-repeat, var(--line) 0 calc(1.6rem + var(--bars) * .5) / 100% 1px no-repeat, var(--line) 0 calc(1.6rem + var(--bars) * .75) / 100% 1px no-repeat; }
+.hd-tick { position: absolute; right: .5rem; top: calc(1.6rem + var(--bars) * (100 - var(--at)) / 100 - .6em); }
 .late .hd-bars td { background: none; }
-.late .hd-tick { display: none; }
+.hd-at-100, .late .hd-tick { display: none; }
 .hd-bars th { vertical-align: bottom; }
 .hd-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; padding-top: 1.6rem; }
 .hd-bars td.hd-closed { vertical-align: bottom; }
@@ -1679,14 +1686,36 @@ h2.hour-title { font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-weight: 400; lette
 .ov-svg .ov-mark.on { fill-opacity: 1; stroke: #142f35; stroke-width: 4px; }
 .ov-key-list .late span { width: 12px; height: 12px; border-radius: 50%; background: #e94b20; }
 @media (min-width: 992px) { .hour-split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+@media (max-width: 991.98px) {
+  .hd { --bars: 6rem; }
+  .hd-bars td { background: var(--line) 0 1.6rem / 100% 1px no-repeat, var(--line) 0 calc(1.6rem + var(--bars) * .5) / 100% 1px no-repeat; }
+  .hd-scroll:not(.late) .hd-at-100 { display: inline; }
+  .hd-at-75, .hd-at-25 { display: none; }
+  .hd-cell { height: 42px; }
+  .hd-overall strong { display: block; margin: 0; }
+  .hd-tools { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .hd-tools .chips { border-bottom: 1px solid var(--border-strong); }
+  .hd-tools .view-tab { margin-bottom: -1px; }
+  .hd-tools .hd-worst { width: 100%; max-width: 362px; }
+}
 .hour-split .ov-frame { height: auto; aspect-ratio: 840 / 760; }
 .hour-split .ov-credit { padding: 0; }
 .hour-split .ov-readout { display: none; }
 @media (max-width: 575.98px) {
   .hour-split .ov-frame { aspect-ratio: 390 / 312; }
   .hd { --rail: 3.4rem; }
-  .hd-cell { height: 2.2rem; }
+  .hd-tools .hd-worst { max-width: none; font-size: .94rem; }
   .hour-stops button { grid-template-columns: minmax(0, 1fr) 3.6rem 5.6rem; gap: var(--sp-2); }
+}
+@media (max-width: 389.98px) {
+  .hd-tools .hd-worst { gap: .4rem; padding-inline: 10px; font-size: .88rem; }
+  .hd-worst .ov-arrow { font-size: 1.1rem; }
+}
+@media (max-width: 359.98px) {
+  .hd-pager { grid-template-columns: 1fr 1fr; }
+  .hd-pager .hd-span { grid-area: 1 / 1 / 2 / -1; justify-self: center; }
+  .hd-tools .hd-worst { font-size: .8rem; }
+  .trend-screen h1.ov-title { font-size: 1.6rem; }
 }
 .overview ~ .trend-summary { background: none; border-width: 1px 0 0; border-color: var(--border-strong); border-radius: 0; box-shadow: none; margin-inline: 0; }
 .overview ~ .trend-summary .mini-card { background: none; border: 0; border-top: 1px solid var(--border-strong); border-radius: 0; box-shadow: none; padding-inline: 0; }
@@ -1695,7 +1724,7 @@ h2.hour-title { font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-weight: 400; lette
 h1.compare-name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .compare-screen .tabbar { flex-wrap: nowrap; gap: clamp(1.1rem, 3vw, 2.4rem); margin: 0; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: none; }
 .view-tab { flex: none; font-family: inherit; cursor: pointer; min-height: 48px; padding: 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--text-secondary); font-size: var(--fs-md); font-weight: 500; }
-.view-tab[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--text-primary); font-weight: 700; }
+.view-tab[aria-pressed="true"], .view-tab[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--text-primary); font-weight: 700; }
 .view-tab:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 .tab-panel .pair-eyebrow { margin: var(--sp-4) 0 0; color: var(--link); }
 .overview ~ .tab-panel :is(#routes, #two-routes, #agencies) > h2 { font-size: clamp(2.1rem, 4.2vw, 3.4rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.12; border: 0; margin: var(--sp-2) 0; padding: 0; }
