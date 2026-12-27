@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from calendar import monthrange
 from datetime import date, datetime
 from html import escape
 from pathlib import Path
@@ -72,6 +73,13 @@ def _days(text: str) -> list[date]:
 def month_facts(month: str, lines: list[str]) -> dict[str, Any] | None:
     """What the report says of its days and feeds, or None when its lines are
     not the ones this page knows, or do not agree with each other."""
+    try:
+        return _facts(month, lines)
+    except ValueError:  # a day that no calendar has
+        return None
+
+
+def _facts(month: str, lines: list[str]) -> dict[str, Any] | None:
     span = next((m for line in lines if (m := SPAN.fullmatch(line))), None)
     gone = next((m for line in lines if (m := MISSING.fullmatch(line))), None)
     # Only the collection table: the routes' table below has rows of the same shape.
@@ -79,7 +87,11 @@ def month_facts(month: str, lines: list[str]) -> dict[str, Any] | None:
         return None
     table = lines[lines.index("## Collection") : lines.index("## Coverage")]
     feeds = [m.groups() for line in table if (m := FEED.fullmatch(line))]
+    # Every row under the header and its rule must be read: a feed without a
+    # share ("n/a") would otherwise be left out without a word.
     if span is None or gone is None or not feeds:
+        return None
+    if len(feeds) != sum(line.startswith("|") for line in table) - 2:
         return None
     first, last, n, size = _day(span[1]), _day(span[2]), int(span[3]), int(span[4])
     missing = [] if gone[1] == "none" else _days(gone[1])
@@ -89,6 +101,8 @@ def month_facts(month: str, lines: list[str]) -> dict[str, Any] | None:
     ]
     inside = [d for d in missing if first <= d <= last]
     if {first.strftime("%Y-%m"), last.strftime("%Y-%m")} != {month}:
+        return None
+    if size != monthrange(first.year, first.month)[1]:
         return None
     if (last - first).days + 1 - len(inside) != n:
         return None

@@ -145,3 +145,24 @@ def test_a_report_that_does_not_add_up_or_reads_otherwise_gets_no_first_screen()
         assert "report-strip" not in page
         assert "requests succeeded" not in page
         assert "# Island Transit real-time feeds: November 2026" in page
+
+
+def test_a_feed_without_a_share_is_never_dropped_from_the_first_screen():
+    # A feed that was never due prints "n/a": two feeds in place of three would
+    # say, without a word, that the third does not exist.
+    row = next(x for x in NOVEMBER.splitlines() if x.startswith("| serviceAlerts |"))
+    page = site_reports.page(
+        "2026-11", NOVEMBER.replace(row, "| serviceAlerts | 0 | 0 | n/a | n/a |")
+    )
+    assert "report-strip" not in page
+    assert "| serviceAlerts | 0 | 0 | n/a | n/a |" in page
+
+
+def test_a_day_or_month_length_that_cannot_be_gets_no_first_screen():
+    for text in (
+        NOVEMBER.replace("12 archived of 30", "12 archived of 31"),
+        NOVEMBER.replace("12 archived of 30", "12 archived of 29"),
+        NOVEMBER.replace("November 30, 2026: 12", "November 31, 2026: 12"),
+    ):
+        assert text != NOVEMBER
+        assert "report-strip" not in site_reports.page("2026-11", text)
