@@ -140,6 +140,73 @@ test.describe("the Overview's first screen", () => {
     expect(map).toMatchObject({left: 600, right: 1440, width: 840, height: 760});
   });
 
+  for (const width of [320, 390, 768, 1440]) test(`the route lines wait, fail and come back on their own at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width, height: 900});
+    let free, mode = "wait";
+    const go = new Promise(ok => { free = ok; });
+    await page.route("**/data/maps/*.json", async route => { if (mode === "wait") await go; return mode === "ok" ? route.continue() : route.abort("internetdisconnected"); });
+    await page.goto("index.html");
+    const said = page.locator("#ov-said"), figures = () => page.locator(".slot-headline .cell .ov-figure").innerText();
+    // Every sentence that a screen reader is given, in order.
+    await page.evaluate(() => { window.heard = []; new MutationObserver(() => { const t = document.getElementById("ov-said").textContent; if (t) window.heard.push(t); }).observe(document.getElementById("ov-said"), {childList: true}); });
+    await expect(page.locator(".ov-wait .ov-status")).toHaveText("Loading the routes…");
+    await expect(said).toHaveText("Loading the routes…");
+    await expect(page.locator(".slot-headline .cell .ov-figure")).toBeVisible();
+    // Measured from the page's top: moving the focus may scroll.
+    const place = () => page.locator(".overview-find").evaluate(n => n.getBoundingClientRect().top + scrollY);
+    const before = {figures: await figures(), find: await place(), map: await box(page, ".ov-wait .ov-frame")};
+    const same = async when => {
+      expect(await figures(), when).toBe(before.figures);
+      expect(Math.abs(await place() - before.find), `what stands under the map, ${when}`).toBeLessThanOrEqual(2);
+    };
+    mode = "fail";
+    free();
+    const failed = page.locator(".ov-failed"), plate = failed.locator(".ov-status"), again = failed.locator(".try-again");
+    await expect(plate).toHaveText("No route lines · Explore routes →");
+    await expect(said).toHaveText("The route lines could not be loaded.");
+    await same("after the failure");
+    // The island stays, and the plate is whole over it.
+    const map = await box(page, ".ov-failed .ov-frame"), at = await plate.boundingBox();
+    for (const k of ["left", "top", "width", "height"]) expect(Math.abs(map[k] - before.map[k]), k).toBeLessThanOrEqual(2);
+    expect(await failed.locator("img").evaluate(n => n.complete && n.naturalWidth > 0)).toBe(true);
+    expect(at.x).toBeGreaterThanOrEqual(map.left);
+    expect(at.x + at.width).toBeLessThanOrEqual(map.right + .5);
+    const link = plate.getByRole("link", {name: "Explore routes"});
+    await expect(link).toHaveAttribute("href", /routes\.html$/);
+    for (const target of [link, again]) expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    // Another failure keeps the focus on Try again; then the lines come, and the keyboard goes on at them.
+    await again.focus();
+    await page.keyboard.press("Enter");
+    await expect(plate).toHaveText("Loading the routes…");
+    await expect(plate).toHaveText("No route lines · Explore routes →");
+    await expect(again).toBeFocused();
+    mode = "ok";
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".ov-map .ov-svg")).toBeVisible();
+    await expect(failed).toHaveCount(0);
+    await expect(page.locator('.ov-link[tabindex="0"]')).toBeFocused();
+    await same("after the recovery");
+    await expect(said).toHaveText("");
+    const wait = "Loading the routes…", lost = "The route lines could not be loaded.";
+    expect(await page.evaluate(() => window.heard)).toEqual([wait, lost, wait, lost, wait]);
+    // The search box takes the routes in as well.
+    await page.locator("#jump-input").fill("58");
+    await expect(page.locator("#jump").getByText("Route 58").first()).toBeVisible();
+  });
+
+  test("a picture that has not come leaves one sentence in its place", async ({page}) => {
+    let free;
+    const go = new Promise(ok => { free = ok; });
+    await page.route(/front-\d+\.webp|data\/maps\//, async route => { await go; return route.continue(); });
+    await page.goto("index.html", {waitUntil: "commit"});
+    await expect(page.locator(".ov-ground")).toBeVisible();
+    await expect(page.locator(".ov-ground")).toHaveText("Loading the island map…");
+    await expect(page.locator(".ov-wait .ov-status")).toBeHidden();
+    free();
+    await expect(page.locator(".ov-map .ov-svg")).toBeVisible();
+    await expect(page.locator(".ov-ground")).toBeHidden();
+  });
+
   test("a phone keeps its replay link when the map could not be drawn", async ({page}) => {
     await page.route(/atlas-relief-1\/relief\.json/, route => route.fulfill({status: 404, body: ""}));
     await page.setViewportSize({width: 390, height: 844});

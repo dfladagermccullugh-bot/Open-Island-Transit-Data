@@ -284,7 +284,7 @@ test.describe("the 3D view", () => {
     await expectClean(page, problems);
   });
 
-  test("ride along turns with the route; with reduced motion it does not start on its own", async ({page, problems}) => {
+  test("ride along changes the view only: the second and the pause stay, and with reduced motion the camera is cut", async ({page, problems}) => {
     await page.emulateMedia({reducedMotion: "reduce"});
     await openStory(page, `&t=${COUPEVILLE}`);
     await page.locator(".atlas-cams button", {hasText: "Ride along"}).click();
@@ -300,9 +300,25 @@ test.describe("the 3D view", () => {
     });
     expect(b).toEqual(a);
     await page.emulateMedia({reducedMotion: "no-preference"});
+    // With motion on as well: Island, Follow and Ride are three views of one
+    // paused second (Figma 40:114). The bus, the stop and the address stay.
+    const now = () => page.evaluate(() => {
+      const s = document.querySelector(".atlas-root").atlas.state();
+      return {second: s.second, playing: s.playing, t: new URLSearchParams(location.search).get("t"), stop: document.querySelector(".atlas-last-name")?.textContent};
+    });
+    const paused = await now();
+    expect(paused).toMatchObject({second: COUPEVILLE, playing: false, t: String(COUPEVILLE)});
+    for (const [name, cam] of [["Overview", "overview"], ["Follow bus", "follow"], ["Ride along", "ride"]]) {
+      await page.locator(".atlas-cams button", {hasText: name}).click();
+      await page.waitForTimeout(700);
+      expect((await state(page)).cam).toBe(cam);
+      expect(await now(), name).toEqual(paused);
+    }
+    // Play moves the time, and a camera change does not stop it.
+    await page.locator(".atlas-play").click();
+    await expect.poll(async () => (await state(page)).second).toBeGreaterThan(COUPEVILLE);
     await page.locator(".atlas-cams button", {hasText: "Follow bus"}).click();
-    await page.locator(".atlas-cams button", {hasText: "Ride along"}).click();
-    await expect.poll(async () => (await state(page)).playing).toBe(true);
+    expect((await state(page)).playing).toBe(true);
     await page.locator(".atlas-play").click();
     await expectClean(page, problems);
   });

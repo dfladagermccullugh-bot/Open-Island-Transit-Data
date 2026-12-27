@@ -1,6 +1,6 @@
 // "How accurate is our tracking?" (Service Atlas P8, Figma page 05) in its
 // explanation-only state: no result, no data file, and a way in and back.
-import {test, expect, open, expectClean} from "./fixtures.mjs";
+import {test, expect, open, settle, expectClean} from "./fixtures.mjs";
 
 test.describe("the tracking comparison", () => {
   test("says there is no comparison yet and shows no figure", async ({page, problems}) => {
@@ -29,6 +29,41 @@ test.describe("the tracking comparison", () => {
     await expect(page).toHaveURL(/compare\.html#agencies$/);
     await expect(page.locator("#tab-agencies")).toHaveAttribute("aria-selected", "true");
   });
+
+  for (const width of [320, 390, 1440]) for (const how of ["Back", "its own link"]) {
+    test(`${how} returns to the same place on Compare after the method, at ${width}px`, async ({page, problems}) => {
+      await page.setViewportSize({width, height: 844});
+      await open(page, "compare");
+      await page.locator("#tab-agencies").click();
+      const link = page.locator("#to-tracking");
+      await link.focus();
+      const top = () => link.evaluate(n => Math.round(n.getBoundingClientRect().top)), before = await top();
+      const bar = () => page.locator(".tabbar").evaluate(n => n.scrollLeft), strip = await bar();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/tracking\.html$/);
+      await page.getByRole("link", {name: "Read the method"}).click();
+      await expect(page).toHaveURL(/#clocks$/);
+      if (how === "Back") {
+        await page.goBack();
+        await expect(page).toHaveURL(/tracking\.html$/);
+        await page.goBack();
+      } else await page.getByRole("link", {name: "Back to Compare"}).click();
+      await expect(page).toHaveURL(/compare\.html#agencies$/);
+      await settle(page);
+      await expect(page.locator("#tab-agencies")).toHaveAttribute("aria-selected", "true");
+      await expect(link).toBeFocused();
+      await expect.poll(async () => Math.abs(await top() - before)).toBeLessThanOrEqual(2);
+      expect(await bar()).toBe(strip);
+      // Tab goes on from the link, not from the page's top.
+      await page.keyboard.press("Tab");
+      expect(await link.evaluate(n => !!(n.compareDocumentPosition(document.activeElement) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+      // The place is used once: the tab's address opens at the top again.
+      await page.goto("about:blank");
+      await open(page, "compare", {hash: "#agencies"});
+      expect(await page.evaluate(() => scrollY)).toBe(0);
+      await expectClean(page, problems);
+    });
+  }
 
   test("Compare, Methods and the Overview link to it, and Compare is its section", async ({page}) => {
     await open(page, "methods");

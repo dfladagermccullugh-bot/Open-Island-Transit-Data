@@ -41,7 +41,10 @@ async function fetchText(path) {
       // Read the body of a missing file too, so the request ends (a page
       // waiting for the network to go quiet would otherwise wait forever).
       const text = await r.text();
-      if (r.ok) return text;
+      if (r.ok) {
+        loadFailures.delete(path);
+        return text;
+      }
       if (r.status === 404 || r.status === 410) return null;
     } catch (e) { /* network error: retried below */ }
     if (attempt >= RETRY_MS.length) {

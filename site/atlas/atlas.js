@@ -866,9 +866,9 @@ export async function openAtlas(ctx) {
     goal.el = .405;
     if (+speed.value > 30) speed.value = "30";
     cameraUI();
+    // A camera changes the view only: a paused story stays at its second, and
+    // Play moves the time (the design's interaction study, Figma 40:114).
     dirty = true;
-    // The ride moves the camera on its own: only when motion is welcome.
-    if (!calm.matches) toggle(true);
   }
   function elevation(v, thenFollow = true) {
     S.ride = false;
@@ -1695,6 +1695,36 @@ export async function openAtlas(ctx) {
 
   // --- trip evidence ---------------------------------------------------------------------
 
+  // What the evidence opens with: the picked stop in exact words, and how the
+  // delay changed since the timetable stop before it (Figma 55:1334 to
+  // 55:1426). Both ends are published times. Where one is missing, the change
+  // is unknown, and nothing is said of a cause or of where a limit was passed.
+  function evidenceLead(seq) {
+    const story = S.story, stops = story.trip.stops.filter(s => s.timepoint), i = stops.findIndex(s => s.stop_sequence === seq);
+    if (i < 0) return [];
+    const name = s => story.short_names?.[s.stop_id] ?? s.name, state = s => STATES[STATE_OF[s.result] ?? 3];
+    const note = s => limitNote({result: s.result, measure: s.measure, deviation: s.deviation_s});
+    const s = stops[i], timed = s.observed_s != null, words = timed ? note(s) : null;
+    const now = h("p", {class: "atlas-evidence-now"}, h("b", {}, timed ? `${name(s)} · ${fmt(s.observed_s, true)}` : name(s)), `. Scheduled ${fmt(s.scheduled_s)}. ${state(s).word}`, words ? `, ${words}` : "", timed ? `. ${EST}.` : ".");
+    if (i === 0) return [now];
+    const ends = [stops[i - 1], s], label = h("div", {class: "atlas-row"},
+      h("span", {class: "atlas-micro"}, `Route ${story.route.short_name ?? ""} / ${shortDate(story.service_date)}, ${story.service_date.slice(0, 4)}`), h("span", {class: "atlas-change-bus"}, `Bus ${story.bus}`));
+    const card = (...inside) => h("section", {class: "atlas-change", "aria-label": "Change in delay"}, label, ...inside);
+    if (ends.some(e => e.observed_s == null || e.deviation_s == null)) return [now, card(h("p", {class: "atlas-change-none"}, "Delay change unknown"),
+      h("p", {class: "atlas-fine"}, `${s.observed_s == null && stops[i - 1].observed_s == null ? "Both times are" : "One time is"} missing. We need both times to compare the delays.`))];
+    const by = ends[1].deviation_s - ends[0].deviation_s, clock = d => `${d < 0 ? "−" : "+"}${Math.floor(Math.abs(d) / 60)}:${pad(Math.abs(d) % 60)}`;
+    // The scale ends at 8 minutes, or at the longer delay's next whole minute; the mark is at 5.
+    const most = Math.max(480, ...ends.map(e => Math.ceil(e.deviation_s / 60) * 60)), part = d => `${(100 * Math.max(0, d) / most).toFixed(2)}%`;
+    const bar = e => h("li", {class: `atlas-${state(e).key}`}, h("div", {class: "atlas-row"}, h("b", {}, name(e)), h("b", {class: "atlas-change-by"}, clock(e.deviation_s))),
+      h("span", {class: "atlas-change-bar", "aria-hidden": "true"}, h("i", {style: `width:${part(e.deviation_s)}`}), h("u", {style: `left:${part(300)}`})),
+      h("div", {class: "atlas-row"}, h("span", {}, `${fmt(e.observed_s, true)}${e.measure === "arrival" ? " (arrival)" : ""}`), h("span", {class: "atlas-change-by"}, state(e).word)));
+    return [now, card(
+      h("p", {class: `atlas-change-big${by > 0 ? " more" : ""}`}, by ? duration(by) : "No change"), h("p", {class: "atlas-change-what"}, `${by > 0 ? "more delay " : by < 0 ? "less delay " : "in delay "}between timed stops`),
+      h("ul", {}, ...ends.map(bar)),
+      h("p", {class: "atlas-fine"}, "The mark shows the 5-minute limit.", ends[0].result === "on_time" && ends[1].result === "late" && ends[0].deviation_s < 300 ? ` At ${name(ends[0])}, ${duration(300 - ends[0].deviation_s)} remained.` : ""),
+      h("p", {class: "atlas-micro"}, "GPS estimates / Pacific time"))];
+  }
+
   // The records behind the story: every timetable stop of the trip, and of
   // the trips near it, as the published stop events have them.
   //   push    opened from the panel: a new step, which Close steps back from
@@ -1714,10 +1744,13 @@ export async function openAtlas(ctx) {
       return h("option", {value: t.trip_id, selected: t.trip_id === S.evidence.trip ? "" : null}, `${fmt(first.scheduled_s)} · trip ${t.trip_id}${t.bus ? ` · bus ${t.bus}` : ""}${t.trip_id === story.trip.trip_id ? " (this story)" : ""}`);
     }));
     const table = h("div", {class: "atlas-table-wrap"});
+    const lead = h("div", {class: "atlas-lead"});
     const live = h("p", {class: "atlas-fine", role: "status"});
     const draw = () => {
       const t = trips.find(x => x.trip_id === pick.value) ?? trips[0], mine = t.trip_id === story.trip.trip_id;
       S.evidence.trip = t.trip_id;
+      // The picked stop is a stop of the story's own trip.
+      lead.replaceChildren(...(mine ? evidenceLead(S.evidence.seq) : []));
       const rows = t.stops.map(s => {
         const timed = s.observed_s != null, branch = story.axis[s.stop_id]?.branch === true;
         const go = mine && timed ? h("button", {type: "button", class: "atlas-text-btn"}, "Show on the map") : null;
@@ -1742,10 +1775,10 @@ export async function openAtlas(ctx) {
     const closeBtn = h("button", {type: "button", class: "atlas-round", "aria-label": "Close"}, ic("close"));
     closeBtn.addEventListener("click", () => closeEvidence());
     const src = story.sources;
-    // From the opening screen: the stop the clock is at in exact words, and the two ways to the expanded view.
+    // From the opening screen: the two ways to the expanded view.
     let opening = [];
     if (S.summary) {
-      const q = journey[current()], st = STATES[STATE_OF[q.result] ?? 3], able = canDraw();
+      const able = canDraw();
       const way = (kind, text, small) => {
         const a = h("a", {href: hrefFor(kind), "data-key": `expand-${kind}`, "aria-disabled": kind === "3d" && !able ? "true" : null}, `${text} →`, small ? h("small", {}, small) : null);
         a.addEventListener("click", e => {
@@ -1756,12 +1789,12 @@ export async function openAtlas(ctx) {
         return a;
       };
       opening = [
-        h("p", {class: "atlas-evidence-now"}, h("b", {}, `${q.name} · ${fmt(q.t, true)}`), `. Scheduled ${fmt(q.scheduled)}. ${st.word}`, limitNote(q) ? `, ${limitNote(q)}` : "", `. ${EST}.`),
         h("div", {class: "atlas-expand"}, way("flat", "Full replay"), way("3d", "3D model", able ? MODEL_SIZE : "not in this browser")),
       ];
     }
     evidence.replaceChildren(
-      h("div", {class: "atlas-row"}, h("h2", {id: "atlas-evidence-title"}, "Trip evidence"), closeBtn),
+      h("div", {class: "atlas-row atlas-evidence-head"}, h("h2", {id: "atlas-evidence-title"}, "Trip evidence"), closeBtn),
+      lead,
       ...opening,
       h("p", {}, `Route ${story.route.short_name ?? ""}, ${longDate(story.service_date)}. Each row is one published stop record. A stop is on time from 1 minute early to 5 minutes late. The last stop is timed by arrival, and an early arrival counts as on time.`),
       h("div", {class: "atlas-field"}, h("label", {for: "atlas-evidence-trip"}, "Trip"), pick),

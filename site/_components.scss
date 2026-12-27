@@ -1251,8 +1251,18 @@ h1.ov-title { font-size: clamp(1.9rem, 4.2vw, 2.75rem); font-weight: 400; letter
 // The map's own picture before the routes are drawn over it, cut as the map
 // cuts it (atlas/network.js, WHOLE): the whole of it at a desk, a phone's crop.
 .ov-wait .ov-frame { height: auto; }
-.ov-wait img { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; object-fit: cover; }
-.ov-loading { position: absolute; left: 50%; bottom: 8%; margin: 0; transform: translateX(-50%); padding: .3rem .8rem; background: #f9f8f2; color: #142f35; font-size: .9rem; white-space: nowrap; }
+.ov-frame > picture img { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; object-fit: cover; }
+// What the map says while its routes load and when they do not (48:950 to
+// 48:956): one plate at its top. Before the picture is there, the words stand
+// in its place (31:1043).
+.ov-status { position: absolute; left: 50%; top: 5%; z-index: 1; display: flex; align-items: center; justify-content: center; gap: .35rem; min-height: 48px; margin: 0; padding: 0 1rem; transform: translateX(-50%); border-radius: 2px; background: #f9f8f2; color: #142f35; font-size: 1rem; font-weight: 600; white-space: nowrap; }
+.ov-status a { font-weight: 600; display: inline-flex; align-items: center; gap: .3rem; min-height: 48px; color: inherit; text-decoration: none; }
+.ov-status a:hover { text-decoration: underline; }
+body.quarto-dark .ov-status { background: #0f2428; color: #ffffff; }
+.ov-ground { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; color: #4d6266; font-size: .95rem; }
+.ov-wait .ov-frame:not(.ov-land) .ov-status, .ov-wait .ov-land .ov-ground { display: none; }
+.ov-failed { position: relative; }
+.ov-failed .try-again { position: absolute; left: 1.25rem; bottom: 47px; min-height: 44px; padding: 0 1.1rem; border: 1px solid var(--control-border); border-radius: 2px; background: var(--control-active-bg); color: var(--control-active-text); font-weight: 600; }
 .overview-map:has(.ov-map, .ov-failed, .empty) > .ov-wait { display: none; }
 .slot-days:has(> .cell .ov-eyebrow) > .days-static { display: none; }
 .ov-map { margin: 0; }
@@ -1322,7 +1332,7 @@ main.content:has(> .overview) > :not(.overview, .cell) { grid-column: screen-sta
 .navbar { padding-inline: 0 !important; }
 .navbar > .navbar-container { padding-inline: var(--ov-margin); }
 .overview { margin-top: -2rem; }
-.overview-text, .ov-credit, .ov-failed { padding-inline: var(--ov-margin); }
+.overview-text, .ov-credit, div.ov-failed { padding-inline: var(--ov-margin); }
 // A tablet, for the screens without a frame of their own: the figure and its
 // sentence on the left, its parts and the actions on the right.
 @media (min-width: 700px) and (max-width: 991.98px) {
@@ -1438,11 +1448,15 @@ main.content:has(> .overview) > :not(.overview, .cell) { grid-column: screen-sta
     .ov-discover { display: block; margin: .5rem 0 0; }
     .ov-discover a { display: flex; justify-content: space-between; align-items: center; min-height: 48px; border-bottom: 1px solid var(--border-strong); font-weight: 600; text-decoration: none; }
     .ov-discover a:hover { text-decoration: underline; }
+    // Without the routes the plate leads to them, and Try again takes this line's place.
+    .overview-map:has(.ov-failed) .ov-discover { display: none; }
+    .ov-failed .try-again { position: static; display: block; width: 100%; min-height: 48px; margin-top: .5rem; background: none; color: inherit; }
   }
 }
 @media (max-width: 575.98px) {
   .overview:has(.slot-headline) {
     .ov-discover { margin-inline: var(--ov-margin); }
+    .ov-failed .try-again { width: calc(100% - 2 * var(--ov-margin)); margin-inline: var(--ov-margin); }
     .ov-svg .ov-plate:is(.ov-keep, .ov-small) { transform: scale(1.7); }
     .ov-svg .ov-hit { stroke-width: 38px; }
   }

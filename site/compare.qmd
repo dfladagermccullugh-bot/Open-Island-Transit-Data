@@ -560,7 +560,7 @@ island run under different conditions than routes in a city. Treat these
 numbers as a fair check against the neighbors, not as a ranking.
 
 We are also checking our own times against Island Transit's stop log.
-[How accurate is our tracking?](tracking.qmd)
+[How accurate is our tracking?](tracking.qmd){#to-tracking}
 ::::
 
 ```{=html}
@@ -602,7 +602,44 @@ We are also checking our own times against Island Transit's stop log.
   const top = () => { if (NAMES.indexOf(location.hash) > 0) scrollTo(0, 0); };
   // Back between two steps whose routes differ as well is a popstate alone.
   for (const moved of ["hashchange", "popstate"]) addEventListener(moved, () => { show(fromHash()); top(); });
+  // The way back from the tracking page, by Back or by its own link, ends
+  // where the reader left: this tab, the link in the same place on the screen
+  // and with the focus, so that Tab goes on from there. The place is kept in
+  // the history entry, and for the link in the tab's own storage, used once.
+  const link = document.getElementById("to-tracking"), KEY = "compare-left";
+  link.addEventListener("click", e => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const left = Math.round(link.getBoundingClientRect().top);
+    history.replaceState({...history.state, left}, "");
+    try { sessionStorage.setItem(KEY, left); } catch (err) { /* no storage: the link then opens the tab's top */ }
+  });
+  const leftAt = () => {
+    let kept = null;
+    try { kept = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (err) { /* none kept */ }
+    const type = performance.getEntriesByType("navigation")[0]?.type;
+    if (type === "back_forward") return history.state?.left ?? null;
+    return type === "navigate" && kept != null && location.hash === "#agencies" && /\/tracking(\.html)?$/.test(document.referrer.split(/[?#]/)[0]) ? +kept : null;
+  };
+  const left = leftAt();
   show(fromHash());
+  if (left != null && !link.closest('[role="tabpanel"]').hidden) {
+    // The charts above the link come in after it: it is held in place until
+    // the page is still or the reader moves.
+    const place = () => {
+      scrollBy({top: link.getBoundingClientRect().top - left, behavior: "instant"});
+      // The browser's own jump to #agencies takes the focus off the link.
+      if (document.activeElement === document.body) link.focus({preventScroll: true});
+    };
+    const watch = new ResizeObserver(place), ends = ["wheel", "touchstart", "pointerdown", "keydown"];
+    const stop = () => { watch.disconnect(); for (const e of ends) removeEventListener(e, stop, true); };
+    history.scrollRestoration = "manual";
+    link.focus({preventScroll: true});
+    watch.observe(document.body);
+    for (const e of ends) addEventListener(e, stop, {capture: true, passive: true});
+    addEventListener("load", () => { requestAnimationFrame(place); setTimeout(stop, 5000); }, {once: true});
+    addEventListener("pagehide", () => { history.scrollRestoration = "auto"; }, {once: true});
+    return;
+  }
   top();
   addEventListener("load", () => requestAnimationFrame(top), {once: true});
 })();

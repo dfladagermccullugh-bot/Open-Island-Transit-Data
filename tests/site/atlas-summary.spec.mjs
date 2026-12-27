@@ -367,6 +367,47 @@ test.describe("a trip story's opening screen", () => {
 
   // --- the evidence, and the way to the expanded view ---------------------------------------------------
 
+  for (const width of [320, 390, 1440]) test(`the evidence opens with the picked stop and how the delay changed, at ${width}px`, async ({page, problems}) => {
+    await page.setViewportSize({width, height: 844});
+    await page.goto(`replay.html?story=${STORY}&view=flat&t=34785&cam=follow&evidence=54`);
+    const sheet = page.locator("dialog.atlas-evidence"), card = sheet.locator(".atlas-change");
+    await expect(sheet.locator(".atlas-evidence-now")).toHaveText("Arnold Road · 9:39:45 AM. Scheduled 9:32 AM. Late, 2 min 45 sec past the 5-minute limit. Estimated from GPS.");
+    // 465 seconds behind less 289: published times, never the 165 beyond the limit.
+    await expect(card.locator(".atlas-change-big")).toHaveText("2 min 56 sec");
+    await expect(card.locator(".atlas-change-what")).toHaveText("more delay between timed stops");
+    await expect(card.locator("li").nth(0)).toHaveText("Coupeville P&R+4:499:22:49 AMOn time");
+    await expect(card.locator("li").nth(1)).toHaveText("Arnold Road+7:459:39:45 AMLate");
+    await expect(card).toContainText("At Coupeville P&R, 11 seconds remained.");
+    // All of the first answer and Close are on the first screen, with nothing cut at the side.
+    for (const part of [sheet.locator(".atlas-evidence-now"), card.locator(".atlas-change-big"), sheet.locator('button[aria-label="Close"]')]) await expect(part).toBeInViewport({ratio: 1});
+    expect(await sheet.evaluate(n => n.scrollWidth - n.clientWidth), "sideways scroll of the dialog").toBeLessThanOrEqual(0);
+    await sheet.evaluate(n => n.scrollTo(0, n.scrollHeight));
+    await expect(sheet.locator('button[aria-label="Close"]')).toBeInViewport({ratio: 1});
+    // Another trip's records have no picked stop.
+    const pick = sheet.locator("#atlas-evidence-trip");
+    await pick.selectOption({index: 1});
+    await expect(card).toHaveCount(0);
+    await pick.selectOption({index: 0});
+    await expect(card).toHaveCount(1);
+    await expectClean(page, problems);
+  });
+
+  test("a missing time leaves the change in delay unknown; the first stop has none", async ({page, problems}) => {
+    const file = JSON.parse(fs.readFileSync(path.resolve(here, "../../site/atlas/stories", `${STORY}.json`), "utf8"));
+    const lost = file.trip.stops.find(s => s.stop_sequence === 44);
+    Object.assign(lost, {observed_s: null, departure_s: null, arrival_s: null, deviation_s: null, result: "not_observed"});
+    await page.route(`**/atlas/stories/${STORY}.json`, r => r.fulfill({json: file}));
+    const sheet = page.locator("dialog.atlas-evidence");
+    await page.goto(`replay.html?story=${STORY}&view=flat&t=34785&cam=follow&evidence=54`);
+    await expect(sheet.locator(".atlas-change-none")).toHaveText("Delay change unknown");
+    await expect(sheet.locator(".atlas-change")).toContainText("One time is missing. We need both times to compare the delays.");
+    await expect(sheet.locator(".atlas-change-big")).toHaveCount(0);
+    await page.goto(`replay.html?story=${STORY}&view=flat&t=34785&cam=follow&evidence=1`);
+    await expect(sheet.locator(".atlas-evidence-now")).toContainText("Clinton Ferry");
+    await expect(sheet.locator(".atlas-change")).toHaveCount(0);
+    await expectClean(page, problems);
+  });
+
   test("the time and Trip evidence open the records: the exact time, the limit, every timed stop; Show on the map stays on the short screen", async ({page, problems}, testInfo) => {
     await design(page, testInfo);
     await openSummary(page);

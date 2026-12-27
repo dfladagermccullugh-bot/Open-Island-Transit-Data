@@ -1657,6 +1657,36 @@ stays on the stop control; the address keeps the stop, the route and the
 departure. Test: "A1: while a stop loads…" in `tests/site/atlas-stops.spec.mjs`.
 
 
+## P4, P5 and P8: one second, the routes' own failure, and the way back (December 26)
+
+- **A camera changes the view only** (Figma 40:114, 39:38 to 39:43). "Ride
+  along" no longer starts the clock. Overview, Follow and Ride keep the bus,
+  the stop, the second, the pause and the address's time; Play moves the time.
+  This replaces P1's rule that a ride starts on its own when motion is welcome.
+  A ride still holds the speed at 30x or less.
+- **Trip evidence opens with the picked stop** (55:1334 to 55:1426): its exact
+  time and result, then how the delay changed since the timetable stop before
+  it. Both ends are the story's published stop records. If either time is
+  missing the change is "unknown". The time past the 5-minute limit is a
+  separate figure. No cause is given, nor a place where the limit was passed.
+  The title and Close stay in reach, and the dialog no longer scrolls sideways
+  on a phone (the table does, in its own box).
+- **The Overview's route lines wait, fail and come back on their own** (48:950
+  to 48:1449). The relief, the figure, its counts and the page's layout stay.
+  One plate at the top of the map says "Loading the routes…" or "No route
+  lines · Explore routes →". "Try again" (not in the frames) asks only for the
+  parts that did not come, and so does a connection that is back. A screen
+  reader hears each state once. Before the picture is there, "Loading the
+  island map…" stands in its place (31:1043).
+- **Compare keeps the reader's place** when the tracking page is left by Back
+  or by its own link: the tab, the link at the same height, and the focus on
+  it. The place is kept in the history entry, and for the link in the tab's
+  session storage, used once.
+
+Not in the frames, so extrapolated: the map's plate at 320 and 1440 pixels,
+"Try again", and the evidence card inside the dialog. The dialog writes "AM" as
+the rest of the evidence does (the frames: "am").
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open

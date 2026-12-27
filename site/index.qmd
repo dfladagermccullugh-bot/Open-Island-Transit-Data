@@ -56,8 +56,13 @@ guard(() => {
 
 ::::: {.overview-map}
 ```{=html}
-<div class="ov-wait" aria-hidden="true"><div class="ov-frame"><picture><source media="(max-width: 575.98px)" srcset="vendor/atlas-relief-1/front-1008.webp" width="1008" height="912"><img src="vendor/atlas-relief-1/front-1260.webp" width="1260" height="1140" alt=""></picture><p class="ov-loading">Loading the routes…</p></div></div>
-<noscript><style>.ov-loading { display: none; }</style></noscript>
+<div class="ov-wait" aria-hidden="true"><div class="ov-frame"><picture><source media="(max-width: 575.98px)" srcset="vendor/atlas-relief-1/front-1008.webp" width="1008" height="912"><img src="vendor/atlas-relief-1/front-1260.webp" width="1260" height="1140" alt="" onload="this.closest('.ov-frame').classList.add('ov-land')"></picture><p class="ov-loading ov-status">Loading the routes…</p><p class="ov-ground">Loading the island map…</p></div></div>
+<p class="visually-hidden" role="status" id="ov-said"></p>
+<noscript><style>.ov-loading, .ov-ground { display: none; }</style></noscript>
+<script>
+// A wait that lasts is said once to a screen reader; a map that comes at once is not announced.
+setTimeout(() => { if (!document.querySelector(".overview-map :is(.ov-map, .empty)")) document.getElementById("ov-said").textContent = "Loading the routes…"; }, 1000);
+</script>
 ```
 ```{ojs}
 //| echo: false
@@ -68,8 +73,8 @@ guard(() => {
 // front-1260.webp: 840 by 760 units, the frame's map), with every route's
 // shape projected as the Service Atlas projects it (atlas/project.js);
 // Route 1 in the accent. Place names stand where the frame puts them.
-// Guarded: a script or a file that fails gives way to words and Try again,
-// never to a "Loading" that stays.
+// A script or a file that fails leaves the island in view, with words, the way
+// to the routes and Try again (48:958), never a "Loading" that stays.
 guard(() => overviewFigure(mapData, relief, {recent, hrefFor: routeHref, invalidation, light: true}), "The route network")
 ```
 ```{=html}
@@ -308,7 +313,24 @@ L = {
   mapData;
   return require(new URL("vendor/leaflet-1.9.4/leaflet.js", document.baseURI).href);
 }
-mapData = routeMap(recent?.timepoints)
+mapData = mapPart(() => routeMap(recent?.timepoints))
+// A part of the first screen's map that can be asked for again on its own,
+// with "Try again" or when the connection is back: the figure and its counts
+// are not touched. A part that is in is never asked for twice.
+mapPart = load => Generators.observe(notify => {
+  let part = null, busy = false, tries = 0;
+  const go = async () => {
+    if (part != null || busy) return;
+    busy = true;
+    part = await load(tries++);
+    busy = false;
+    notify(part);
+  };
+  const asks = ["overview-again", "online"];
+  for (const ask of asks) addEventListener(ask, go);
+  go();
+  return () => { for (const ask of asks) removeEventListener(ask, go); };
+})
 routeHref = id => `routes.html#${routeSlug(mapData.routes.find(r => r.route_id === id), id)}`
 // Wire up the jump box once the routes and stops are in. Its help line says
 // while they load, and says so with a way on when they could not be loaded
@@ -320,10 +342,12 @@ jumpLoading = {
 }
 jump = {
   const root = document.getElementById("jump");
-  if (root == null || root.classList.contains("ready")) return null;
+  if (root == null || (root.classList.contains("ready") && !root.items)) return null;
   const help = document.getElementById("jump-help");
   const routes = [...(mapData?.routes ?? [])].sort(routeOrder);
   const items = jumpItems({routes, stops: stopIndex?.stops ?? [], routeTitle, routeSub, routeSlug, longName});
+  // The routes came after all (Try again on the map): the box takes them in.
+  if (root.items) { root.items.splice(0, root.items.length, ...items); return null; }
   if (!items.length) {
     const again = h("button", {type: "button", class: "btn btn-sm btn-outline-secondary try-again"}, "Try again");
     again.addEventListener("click", () => location.reload());
@@ -333,6 +357,7 @@ jump = {
     return null;
   }
   if (help) help.textContent = "Type a route number, a stop name or a stop number, then choose a result.";
+  root.items = items;
   return jumpBox(root, items, {browse: [["all routes", "routes.html"], ["all stops", "stops.html"]]});
 }
 homeMap = {
@@ -405,8 +430,8 @@ the top of every page shows whether the collector is running.
 //| output: false
 // The Overview's map (P4, Figma 4:3 and 4:18; atlas/network.js): the whole network
 // with Route 1 in the accent and its five named timepoints marked.
-network = import(new URL("atlas/network.js", document.baseURI).href).catch(() => null)
-relief = json("vendor/atlas-relief-1/relief.json")
+network = mapPart(tries => import(new URL(`atlas/network.js${tries ? `?again=${tries}` : ""}`, document.baseURI).href).catch(() => null))
+relief = mapPart(() => json("vendor/atlas-relief-1/relief.json"))
 OV_STOPS = ["Harbor Station at SE Bayshore Dr", "Coupeville P&R", "Freeland at Main St", "Bayview P&R", "Clinton Ferry Terminal"]
 // The ways into the site. A desk has both beside the map (Figma 4:3). Below
 // that width Replay is the one action over the map (31:975, 31:1211), and the
@@ -417,7 +442,31 @@ overviewActions = () => html`<p class="ov-actions"><a class="ov-btn ov-ink" href
 overviewFigure = (data, relief, options) => {
   const map = network?.networkMap({data, relief, ...options, stops: OV_STOPS,
     label: "The island network: Route 1 runs from Oak Harbor through Coupeville, Freeland and Bayview to the Clinton ferry; the other routes are drawn in gray. Each route links to its page."});
-  return map == null ? html`<div class="ov-failed">${network == null ? errorNote("The route network") : emptyNote("unavailable", "The route network")}</div>`
-    : map.node;
+  const said = document.getElementById("ov-said"), last = document.querySelector(".overview-map .ov-failed"), held = last?.contains(document.activeElement);
+  if (map != null) {
+    said.textContent = "";
+    // The reader who pressed Try again goes on at the map's routes.
+    if (held) requestAnimationFrame(() => map.node.querySelector('.ov-link[tabindex="0"]')?.focus());
+    return map.node;
+  }
+  // The routes did not come. The island stays as it was, and the plate over it leads to the list of routes (48:952, 48:956).
+  const picture = document.querySelector(".ov-wait picture").cloneNode(true), plate = h("p", {class: "ov-status"}, "No route lines", h("span", {"aria-hidden": "true"}, " · "), h("a", {href: "routes.html"}, "Explore routes", h("span", {"aria-hidden": "true"}, " →")));
+  const again = h("button", {type: "button", class: "try-again"}, "Try again");
+  picture.querySelector("img").removeAttribute("onload");
+  said.textContent = "The route lines could not be loaded.";
+  again.addEventListener("click", () => {
+    // Without the route figures there is nothing to draw the lines from: the page is loaded again.
+    if (recent == null) return location.reload();
+    if (again.getAttribute("aria-disabled") === "true") return;
+    again.setAttribute("aria-disabled", "true");
+    plate.replaceChildren("Loading the routes…");
+    said.textContent = "Loading the routes…";
+    dispatchEvent(new Event("overview-again"));
+  });
+  if (held) requestAnimationFrame(() => again.focus());
+  return h("figure", {class: "ov-map ov-whole ov-failed", "aria-label": "The island map, without its routes"},
+    h("div", {class: "ov-frame"}, picture, plate),
+    h("figcaption", {class: "ov-credit"}, "Mapzen ", h("span", {"aria-hidden": "true"}, "/"), " U.S. Census ", h("span", {"aria-hidden": "true"}, "/"), " Island Transit"),
+    again);
 }
 ```
