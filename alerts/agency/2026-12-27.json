@@ -1,0 +1,38 @@
+{
+ "service_date": "2026-12-27",
+ "agency_alerts_version": "agency-alerts/0.1.0",
+ "source": "Island Transit rider alerts (Simplify Transit, GTFS-Realtime)",
+ "fetches": {
+  "attempted": 288,
+  "parsed": 288,
+  "failed": 0,
+  "decode_errors": 0
+ },
+ "alerts_seen": 1,
+ "alerts_active": 1,
+ "alerts": [
+  {
+   "entity_id": "ae6b1f0b-20f0-4bfd-92e0-a942cab13971",
+   "header": "Island Transit Reminder: Starting--Sunday, December 27, Service Changes! ",
+   "description": "We hope you're enjoying the holiday season.\n\nDon’t forget! We have service changes for Whidbey Island that go into effect on Sunday, December 27. Click on \"More Info\" to review our changes. You can also download the December Service Guide from our website to find all of our updated routes and times.\n\nIf you need assistance, please call our dispatch at 360-678-7771.",
+   "cause": "OTHER_CAUSE",
+   "effect": "OTHER_EFFECT",
+   "route_ids": [],
+   "passio_route_ids": [],
+   "routes": [],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-26T21:00:13Z",
+     "end": "2026-12-28T02:00:45Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-27T08:00:00.106000Z",
+   "last_seen": "2026-12-28T02:00:01.373000Z",
+   "times_seen": 217,
+   "runs": 1
+  }
+ ]
+}
