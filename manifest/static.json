@@ -43,6 +43,41 @@
     34
    ]
   },
+  "passio-52e877de3e68": {
+   "source": "passio",
+   "content_sha256": "52e877de3e682b6152b9f7c4a49d5b768bebe6cf40087facb88630d201a6ddae",
+   "files": {
+    "agency.txt": "0a39bd2da09542423aa20f68783f49936254fc1396e3b59b2ccd353dce7668f2",
+    "calendar.txt": "a3afded3206685faafdc20eac4daa3d3bd1c65b3e413b446fe19dc5dca394386",
+    "routes.txt": "fb3eee683dc2d54c8a85d1a1d28ba88891e250aaeb203b99ea30ab4c9e75fd10",
+    "shapes.txt": "9eb2ba83c18d7adb2b945cab748490a34faa037740f3a9875ede35716280732f",
+    "stop_times.txt": "fca74d4b47ca95650f50e9d2f2744e47402e102bf1d61362255c8708b0dd6bf6",
+    "stops.txt": "85b558c1f045784f7c9e69d2417e36ede22345c627fa39db5a52332e1cbe7b33",
+    "trips.txt": "b7fc79d8390947691a158182cdb4aafd03455cfc1d7ac002ce6c3a2a701db93d"
+   },
+   "feed_info": {
+    "feed_publisher_name": "Passio Technologies",
+    "feed_publisher_url": "https://passiotech.com",
+    "feed_lang": "en",
+    "feed_contact_email": "support@passiotech.com",
+    "feed_contact_url": "https://passio3.com",
+    "feed_start_date": "20261226",
+    "feed_end_date": "20270126",
+    "feed_version": "20260917"
+   },
+   "first_seen": "2026-12-27T10:15:00.53+00:00",
+   "last_seen": "2026-12-27T16:30:00.691+00:00",
+   "first_day": "2026-12-27",
+   "example": {
+    "release_tag": "raw-2026-12",
+    "file": "static-2026-12-27-passio-82.zip",
+    "sha256": "bba603043941a2cffb5eb6e61fa3f3f1dc4beee70adfc3a38a4e700239ae57d1"
+   },
+   "downloads": [
+    82,
+    83
+   ]
+  },
   "passio-86edda6a8de1": {
    "source": "passio",
    "content_sha256": "86edda6a8de1f27ae163c90456ced14e5e349fd70f5122632be8708f6c707183",
@@ -1496,6 +1531,34 @@
    "missing": [],
    "version": "passio-bd1af5d77daf",
    "content_sha256": "bd1af5d77daf302303142cb39a916f5121ba5547fd5eaa5b008ba279d59c43ba"
+  },
+  "82": {
+   "static_fetch_id": 82,
+   "source": "passio",
+   "day": "2026-12-27",
+   "requested_at": "2026-12-27T10:15:00.53+00:00",
+   "release_tag": "raw-2026-12",
+   "file": "static-2026-12-27-passio-82.zip",
+   "sha256": "bba603043941a2cffb5eb6e61fa3f3f1dc4beee70adfc3a38a4e700239ae57d1",
+   "complete": true,
+   "problems": [],
+   "missing": [],
+   "version": "passio-52e877de3e68",
+   "content_sha256": "52e877de3e682b6152b9f7c4a49d5b768bebe6cf40087facb88630d201a6ddae"
+  },
+  "83": {
+   "static_fetch_id": 83,
+   "source": "passio",
+   "day": "2026-12-27",
+   "requested_at": "2026-12-27T16:30:00.691+00:00",
+   "release_tag": "raw-2026-12",
+   "file": "static-2026-12-27-passio-83.zip",
+   "sha256": "ac037195486ef987ae09311e5bae7a2c7d9be1e1f4783d8add658053a5ceda71",
+   "complete": true,
+   "problems": [],
+   "missing": [],
+   "version": "passio-52e877de3e68",
+   "content_sha256": "52e877de3e682b6152b9f7c4a49d5b768bebe6cf40087facb88630d201a6ddae"
   }
  },
  "days": {
@@ -2048,6 +2111,20 @@
    },
    "crosswalk": "passio-bd1af5d77daf__trillium-a4cf6ffeea6a",
    "timepoints": "passio-bd1af5d77daf__timetable-2026-09-27-d7e09c5d"
+  },
+  "2026-12-27": {
+   "passio": {
+    "version": "passio-52e877de3e68",
+    "basis": "complete download that day",
+    "changed_during_day": false
+   },
+   "trillium": {
+    "version": "trillium-a4cf6ffeea6a",
+    "basis": "carried forward from 2026-12-21",
+    "changed_during_day": false
+   },
+   "crosswalk": "passio-52e877de3e68__trillium-a4cf6ffeea6a",
+   "timepoints": "passio-52e877de3e68__timetable-2026-12-27-36da438a"
   }
  }
 }
