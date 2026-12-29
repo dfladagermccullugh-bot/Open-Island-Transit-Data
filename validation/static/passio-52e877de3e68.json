@@ -1,0 +1,29 @@
+{
+ "checked_at": "2026-12-29T00:49:30+00:00",
+ "date_for_validation": "2026-12-27",
+ "errors": 0,
+ "file": "static-2026-12-27-passio-82.zip",
+ "infos": 3,
+ "notices": [
+  {
+   "code": "stops_match_shape_out_of_order",
+   "count": 2,
+   "severity": "WARNING"
+  },
+  {
+   "code": "trip_coverage_not_active_for_next7_days",
+   "count": 1,
+   "severity": "WARNING"
+  },
+  {
+   "code": "service_window_outside_feed_period",
+   "count": 3,
+   "severity": "INFO"
+  }
+ ],
+ "schedule_version": "passio-52e877de3e68",
+ "validation_version": "feedcheck/0.1.0",
+ "validator": "MobilityData gtfs-validator 8.0.1",
+ "validator_version": "8.0.1",
+ "warnings": 3
+}
