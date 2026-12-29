@@ -5056,6 +5056,11 @@
      "name": "standby-fetch-log-2026-12-28.csv",
      "bytes": 827850,
      "sha256": "ebe492f75f61c084c71394e669f57c138e5b3adfc3f248a6b6cde94e3e5d1270"
+    },
+    {
+     "name": "raw-agency-alerts-2026-12-28.parquet",
+     "bytes": 26539,
+     "sha256": "c83ac6d459eabe9136335d0b601777cbf906c8cb57dbd27151ad2bd4e2a14928"
     }
    ],
    "release_tag": "raw-2026-12",
@@ -5076,6 +5081,21 @@
     },
     "files": [
      "standby-fetch-log-2026-12-28.csv"
+    ]
+   },
+   "agency_alerts": {
+    "source": "simplifytransit",
+    "fetch_rows": 288,
+    "bodies": 288,
+    "digest": "f5427f0b477e8af42122fd0884054ae2",
+    "code_sha": "63c98444e35d7cca2c5364f0a76f8cbbd3ca5e53",
+    "status": "ok",
+    "carried": 0,
+    "good_rows": 288,
+    "first_fetch_id": 7015,
+    "last_fetch_id": 7302,
+    "files": [
+     "raw-agency-alerts-2026-12-28.parquet"
     ]
    }
   }
