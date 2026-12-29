@@ -50,9 +50,9 @@
     "A"
    ],
    "our_method_on_their_feed": {
-    "pool_first_date": "2026-10-30",
-    "pool_last_date": "2026-12-24",
-    "samples_pooled": 7,
+    "pool_first_date": "2026-11-04",
+    "pool_last_date": "2026-12-29",
+    "samples_pooled": 8,
     "service_dates": [
      "2026-12-02",
      "2026-12-03",
@@ -60,7 +60,8 @@
      "2026-12-10",
      "2026-12-15",
      "2026-12-17",
-     "2026-12-22"
+     "2026-12-22",
+     "2026-12-29"
     ],
     "hours": {
      "Thursday": [
@@ -79,16 +80,16 @@
       9
      ]
     },
-    "trips_measured": 618,
-    "moments_measured": 1676,
-    "moments_on_time": 1234,
-    "on_time_share": 0.7363,
+    "trips_measured": 707,
+    "moments_measured": 1914,
+    "moments_on_time": 1418,
+    "on_time_share": 0.7409,
     "on_time_interval_95": [
-     0.7144,
-     0.759
+     0.7201,
+     0.7618
     ],
-    "trips_reported": 666,
-    "trips_in_schedule": 666,
+    "trips_reported": 761,
+    "trips_in_schedule": 761,
     "share_in_schedule": 1.0,
     "samples": [
      {
@@ -279,6 +280,33 @@
        "40": 0.7582,
        "50": 0.751
       }
+     },
+     {
+      "service_date": "2026-12-29",
+      "local_weekday": "Tuesday",
+      "local_hours": [
+       11,
+       12,
+       13
+      ],
+      "sample_start": "2026-12-29T19:17:38+00:00",
+      "sample_end": "2026-12-29T21:17:51+00:00",
+      "timepoints": "marked in the schedule",
+      "trips_measured": 89,
+      "moments_measured": 238,
+      "moments_on_time": 184,
+      "on_time_share": 0.7731,
+      "on_time_interval_95": [
+       0.7143,
+       0.8282
+      ],
+      "trips_reported": 95,
+      "trips_in_schedule": 95,
+      "by_stop_radius_m": {
+       "30": 0.7605,
+       "40": 0.7731,
+       "50": 0.7689
+      }
      }
     ],
     "samples_skipped": [
@@ -344,9 +372,9 @@
    ],
    "island_under_their_rule": 0.6654,
    "our_method_on_their_feed": {
-    "pool_first_date": "2026-10-30",
-    "pool_last_date": "2026-12-24",
-    "samples_pooled": 7,
+    "pool_first_date": "2026-11-04",
+    "pool_last_date": "2026-12-29",
+    "samples_pooled": 8,
     "service_dates": [
      "2026-12-02",
      "2026-12-03",
@@ -354,7 +382,8 @@
      "2026-12-10",
      "2026-12-15",
      "2026-12-17",
-     "2026-12-22"
+     "2026-12-22",
+     "2026-12-29"
     ],
     "hours": {
      "Thursday": [
@@ -373,16 +402,16 @@
       9
      ]
     },
-    "trips_measured": 1759,
-    "moments_measured": 7272,
-    "moments_on_time": 5960,
-    "on_time_share": 0.8196,
+    "trips_measured": 2010,
+    "moments_measured": 8320,
+    "moments_on_time": 6820,
+    "on_time_share": 0.8197,
     "on_time_interval_95": [
-     0.8075,
-     0.8316
+     0.8078,
+     0.8309
     ],
-    "trips_reported": 2059,
-    "trips_in_schedule": 2059,
+    "trips_reported": 2351,
+    "trips_in_schedule": 2351,
     "share_in_schedule": 1.0,
     "samples": [
      {
@@ -572,6 +601,33 @@
        "30": 0.7751,
        "40": 0.7739,
        "50": 0.7731
+      }
+     },
+     {
+      "service_date": "2026-12-29",
+      "local_weekday": "Tuesday",
+      "local_hours": [
+       11,
+       12,
+       13
+      ],
+      "sample_start": "2026-12-29T19:17:32+00:00",
+      "sample_end": "2026-12-29T21:17:39+00:00",
+      "timepoints": "marked in the schedule",
+      "trips_measured": 251,
+      "moments_measured": 1048,
+      "moments_on_time": 860,
+      "on_time_share": 0.8206,
+      "on_time_interval_95": [
+       0.785,
+       0.8519
+      ],
+      "trips_reported": 292,
+      "trips_in_schedule": 292,
+      "by_stop_radius_m": {
+       "30": 0.8222,
+       "40": 0.8206,
+       "50": 0.8179
       }
      }
     ],
