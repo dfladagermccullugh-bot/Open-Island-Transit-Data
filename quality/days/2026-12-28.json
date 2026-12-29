@@ -1,0 +1,4896 @@
+{
+ "service_date": "2026-12-28",
+ "quality_version": "quality/0.13.0",
+ "computed_at": "2026-12-29T08:42:09+00:00",
+ "scheduled_service": {
+  "trips": 339,
+  "trips_ended_before_collection": 0,
+  "first_departure": "2026-12-28T11:35:00+00:00",
+  "last_arrival": "2026-12-29T04:25:00+00:00",
+  "scheduled_hours": 16.83
+ },
+ "paradata": {
+  "observed_from": "2026-12-28T08:00:00+00:00",
+  "vehiclePositions": {
+   "slots_expected": 4320,
+   "slots_logged": 4311,
+   "slots_ok": 4309,
+   "uptime": 0.997454,
+   "not_logged": 9,
+   "logged_not_ok": 2,
+   "tick_phase_s": 2.57,
+   "latency_ms_median": 284.0,
+   "latency_ms_p95": 337.6,
+   "collector_versions": [
+    "collect/0.5.0"
+   ]
+  },
+  "tripUpdates": {
+   "slots_expected": 4320,
+   "slots_logged": 4311,
+   "slots_ok": 4311,
+   "uptime": 0.997917,
+   "not_logged": 9,
+   "logged_not_ok": 0,
+   "tick_phase_s": 2.57,
+   "latency_ms_median": 289.0,
+   "latency_ms_p95": 371.0,
+   "collector_versions": [
+    "collect/0.5.0"
+   ],
+   "refresh": {
+    "pairs": 63632,
+    "changed": 16660,
+    "changed_share": 0.261818,
+    "update_interval_s_median": 57.0,
+    "update_interval_s_p90": 68.0,
+    "poll_interval_s": 20
+   }
+  },
+  "serviceAlerts": {
+   "slots_expected": 288,
+   "slots_logged": 288,
+   "slots_ok": 288,
+   "uptime": 1.0,
+   "not_logged": 0,
+   "logged_not_ok": 0,
+   "tick_phase_s": 0.06,
+   "latency_ms_median": 284.0,
+   "latency_ms_p95": 368.6,
+   "collector_versions": [
+    "collect/0.5.0"
+   ]
+  }
+ },
+ "nonresponse": {
+  "fetch": {
+   "vehiclePositions": {
+    "attempted": 4311,
+    "failed": 2,
+    "rate": 0.000464,
+    "by_error": {
+     "network": 2
+    }
+   },
+   "tripUpdates": {
+    "attempted": 4311,
+    "failed": 0,
+    "rate": 0.0,
+    "by_error": {}
+   },
+   "serviceAlerts": {
+    "attempted": 288,
+    "failed": 0,
+    "rate": 0.0,
+    "by_error": {}
+   }
+  },
+  "vehicle_feed": {
+   "in_service_fetches": 3024,
+   "ok_in_service_fetches": 3022,
+   "empty_in_service": 35,
+   "empty_in_service_rate": 0.011582,
+   "stale_in_service": 0,
+   "stale_in_service_rate": 0.0,
+   "no_timestamp_in_service": 0,
+   "by_hour": {
+    "0": {
+     "attempted": 180
+    },
+    "1": {
+     "attempted": 179
+    },
+    "2": {
+     "attempted": 180
+    },
+    "3": {
+     "attempted": 180,
+     "in_service": 75,
+     "ok_in_service": 75,
+     "empty_in_service": 18
+    },
+    "4": {
+     "attempted": 179,
+     "in_service": 179,
+     "ok_in_service": 179
+    },
+    "5": {
+     "attempted": 180,
+     "in_service": 180,
+     "ok_in_service": 180
+    },
+    "6": {
+     "attempted": 180,
+     "in_service": 180,
+     "ok_in_service": 180
+    },
+    "7": {
+     "attempted": 179,
+     "in_service": 179,
+     "ok_in_service": 179
+    },
+    "8": {
+     "attempted": 180,
+     "in_service": 180,
+     "ok_in_service": 179,
+     "failed_in_service": 1
+    },
+    "9": {
+     "attempted": 179,
+     "in_service": 179,
+     "ok_in_service": 179
+    },
+    "10": {
+     "attempted": 180,
+     "in_service": 180,
+     "ok_in_service": 180
+    },
+    "11": {
+     "attempted": 180,
+     "in_service": 180,
+     "ok_in_service": 180
+    },
+    "12": {
+     "attempted": 179,
+     "in_service": 179,
+     "ok_in_service": 179
+    },
+    "13": {
+     "attempted": 180,
+     "in_service": 180,
+     "ok_in_service": 179,
+     "failed_in_service": 1
+    },
+    "14": {
+     "attempted": 180,
+     "in_service": 180,
+     "ok_in_service": 180
+    },
+    "15": {
+     "attempted": 179,
+     "in_service": 179,
+     "ok_in_service": 179
+    },
+    "16": {
+     "attempted": 180,
+     "in_service": 180,
+     "ok_in_service": 180
+    },
+    "17": {
+     "attempted": 180,
+     "in_service": 180,
+     "ok_in_service": 180
+    },
+    "18": {
+     "attempted": 179,
+     "in_service": 179,
+     "ok_in_service": 179
+    },
+    "19": {
+     "attempted": 180,
+     "in_service": 180,
+     "ok_in_service": 180
+    },
+    "20": {
+     "attempted": 179,
+     "in_service": 75,
+     "ok_in_service": 75,
+     "empty_in_service": 17
+    },
+    "21": {
+     "attempted": 180
+    },
+    "22": {
+     "attempted": 180
+    },
+    "23": {
+     "attempted": 179
+    }
+   }
+  },
+  "items": {
+   "position_reports": 43272,
+   "missing_share": {
+    "vehicle_id": 0.0,
+    "vehicle_label": 0.0,
+    "vehicle_ts": 0.0,
+    "trip_id": 0.0,
+    "route_id": 0.0,
+    "direction_id": 1.0,
+    "start_date": 1.0,
+    "start_time": 1.0,
+    "trip_schedule_relationship": 1.0,
+    "lat": 0.0,
+    "lon": 0.0,
+    "bearing": 0.0,
+    "speed": 0.0,
+    "odometer": 1.0,
+    "current_stop_sequence": 0.0,
+    "stop_id": 0.0,
+    "current_status": 1.0,
+    "congestion_level": 1.0,
+    "occupancy_status": 0.0,
+    "occupancy_percentage": 1.0
+   }
+  },
+  "trip_gaps": {
+   "trips_with_two_or_more_reports": 317,
+   "longest_gap_s_median": 36.0,
+   "longest_gap_s_p95": 1053.0,
+   "trips_with_gap_over_90s": 126,
+   "share_of_trip_time_in_gaps_mean": 0.0806
+  }
+ },
+ "coverage": {
+  "scheduled_trips": 339,
+  "observed_scheduled_trips": 317,
+  "trip_coverage": 0.935103,
+  "canceled_trips": 0,
+  "canceled_by": {
+   "flag": 0,
+   "alert": 0
+  },
+  "canceled_trip_ids": [],
+  "canceled_but_observed": 0,
+  "trip_coverage_excluding_canceled": 0.935103,
+  "window_min": 30,
+  "trips_seen_only_outside_window": 1,
+  "routes_never_reporting": [],
+  "by_route": {
+   "6737": {
+    "scheduled": 16,
+    "observed": 14,
+    "canceled": 0,
+    "coverage": 0.875
+   },
+   "6743": {
+    "scheduled": 11,
+    "observed": 11,
+    "canceled": 0,
+    "coverage": 1.0
+   },
+   "6744": {
+    "scheduled": 28,
+    "observed": 27,
+    "canceled": 0,
+    "coverage": 0.964286
+   },
+   "7913": {
+    "scheduled": 30,
+    "observed": 27,
+    "canceled": 0,
+    "coverage": 0.9
+   },
+   "7914": {
+    "scheduled": 16,
+    "observed": 14,
+    "canceled": 0,
+    "coverage": 0.875
+   },
+   "7915": {
+    "scheduled": 14,
+    "observed": 12,
+    "canceled": 0,
+    "coverage": 0.857143
+   },
+   "7916": {
+    "scheduled": 10,
+    "observed": 8,
+    "canceled": 0,
+    "coverage": 0.8
+   },
+   "7918": {
+    "scheduled": 23,
+    "observed": 21,
+    "canceled": 0,
+    "coverage": 0.913043
+   },
+   "7919": {
+    "scheduled": 26,
+    "observed": 23,
+    "canceled": 0,
+    "coverage": 0.884615
+   },
+   "7920": {
+    "scheduled": 13,
+    "observed": 13,
+    "canceled": 0,
+    "coverage": 1.0
+   },
+   "7922": {
+    "scheduled": 55,
+    "observed": 55,
+    "canceled": 0,
+    "coverage": 1.0
+   },
+   "7923": {
+    "scheduled": 20,
+    "observed": 19,
+    "canceled": 0,
+    "coverage": 0.95
+   },
+   "9404": {
+    "scheduled": 68,
+    "observed": 64,
+    "canceled": 0,
+    "coverage": 0.941176
+   },
+   "9431": {
+    "scheduled": 5,
+    "observed": 5,
+    "canceled": 0,
+    "coverage": 1.0
+   },
+   "9432": {
+    "scheduled": 4,
+    "observed": 4,
+    "canceled": 0,
+    "coverage": 1.0
+   }
+  },
+  "trips": {
+   "columns": [
+    "trip_id",
+    "route_id",
+    "start_hour",
+    "scheduled_in_service",
+    "observed",
+    "canceled"
+   ],
+   "rows": [
+    [
+     "1243210",
+     "9404",
+     3,
+     1,
+     true,
+     false
+    ],
+    [
+     "1243211",
+     "9404",
+     3,
+     2,
+     true,
+     false
+    ],
+    [
+     "1243330",
+     "9404",
+     3,
+     3,
+     false,
+     false
+    ],
+    [
+     "1243331",
+     "9404",
+     4,
+     3,
+     true,
+     false
+    ],
+    [
+     "1243336",
+     "9404",
+     4,
+     3,
+     true,
+     false
+    ],
+    [
+     "1243590",
+     "7922",
+     4,
+     4,
+     true,
+     false
+    ],
+    [
+     "1243088",
+     "6737",
+     4,
+     7,
+     true,
+     false
+    ],
+    [
+     "1243104",
+     "7913",
+     4,
+     7,
+     true,
+     false
+    ],
+    [
+     "1243154",
+     "7914",
+     4,
+     7,
+     false,
+     false
+    ],
+    [
+     "1243721",
+     "7923",
+     4,
+     8,
+     true,
+     false
+    ],
+    [
+     "1243701",
+     "9431",
+     5,
+     7,
+     true,
+     false
+    ],
+    [
+     "1243726",
+     "7923",
+     5,
+     7,
+     true,
+     false
+    ],
+    [
+     "1243129",
+     "7913",
+     5,
+     8,
+     true,
+     false
+    ],
+    [
+     "1243335",
+     "9404",
+     5,
+     9,
+     true,
+     false
+    ],
+    [
+     "1243653",
+     "7922",
+     5,
+     9,
+     true,
+     false
+    ],
+    [
+     "1243722",
+     "7923",
+     5,
+     9,
+     true,
+     false
+    ],
+    [
+     "1243196",
+     "7915",
+     5,
+     8,
+     true,
+     false
+    ],
+    [
+     "1243702",
+     "9431",
+     5,
+     8,
+     true,
+     false
+    ],
+    [
+     "1243727",
+     "7923",
+     5,
+     8,
+     true,
+     false
+    ],
+    [
+     "1243229",
+     "9404",
+     5,
+     9,
+     true,
+     false
+    ],
+    [
+     "1243332",
+     "9404",
+     5,
+     9,
+     false,
+     false
+    ],
+    [
+     "1243601",
+     "7922",
+     5,
+     10,
+     true,
+     false
+    ],
+    [
+     "1243095",
+     "6737",
+     5,
+     13,
+     false,
+     false
+    ],
+    [
+     "1243107",
+     "7913",
+     5,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243158",
+     "7914",
+     5,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243691",
+     "7916",
+     5,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243591",
+     "7922",
+     5,
+     12,
+     true,
+     false
+    ],
+    [
+     "1243664",
+     "7922",
+     5,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243379",
+     "6744",
+     6,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243497",
+     "7919",
+     6,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243703",
+     "9431",
+     6,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243132",
+     "7913",
+     6,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243293",
+     "9404",
+     6,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243333",
+     "9404",
+     6,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243203",
+     "7915",
+     6,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243674",
+     "7922",
+     6,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243587",
+     "7918",
+     6,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243626",
+     "7922",
+     6,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243348",
+     "7920",
+     6,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243400",
+     "6744",
+     6,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243692",
+     "7916",
+     6,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243231",
+     "9404",
+     6,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243337",
+     "9404",
+     6,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243515",
+     "7919",
+     6,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243654",
+     "7922",
+     6,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243089",
+     "6737",
+     6,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243108",
+     "7913",
+     6,
+     18,
+     false,
+     false
+    ],
+    [
+     "1243163",
+     "7914",
+     6,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243696",
+     "7916",
+     6,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243602",
+     "7922",
+     6,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243380",
+     "6744",
+     7,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243499",
+     "7919",
+     7,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243704",
+     "9431",
+     7,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243133",
+     "7913",
+     7,
+     15,
+     false,
+     false
+    ],
+    [
+     "1243299",
+     "9404",
+     7,
+     17,
+     false,
+     false
+    ],
+    [
+     "1243334",
+     "9404",
+     7,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243557",
+     "7918",
+     7,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243706",
+     "6743",
+     7,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243592",
+     "7922",
+     7,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243665",
+     "7922",
+     7,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243197",
+     "7915",
+     7,
+     14,
+     false,
+     false
+    ],
+    [
+     "1243350",
+     "7920",
+     7,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243381",
+     "6744",
+     7,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243697",
+     "7916",
+     7,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243233",
+     "9404",
+     7,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243266",
+     "9404",
+     7,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243517",
+     "7919",
+     7,
+     16,
+     false,
+     false
+    ],
+    [
+     "1243096",
+     "6737",
+     7,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243113",
+     "7913",
+     7,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243164",
+     "7914",
+     7,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243723",
+     "7923",
+     7,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243627",
+     "7922",
+     7,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243539",
+     "7918",
+     7,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243655",
+     "7922",
+     7,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243728",
+     "7923",
+     7,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243422",
+     "6744",
+     8,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243502",
+     "7919",
+     8,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243567",
+     "7918",
+     8,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243138",
+     "7913",
+     8,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243221",
+     "9404",
+     8,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243301",
+     "9404",
+     8,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243204",
+     "7915",
+     8,
+     18,
+     false,
+     false
+    ],
+    [
+     "1243709",
+     "6743",
+     8,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243675",
+     "7922",
+     8,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243593",
+     "7922",
+     8,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243351",
+     "7920",
+     8,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243401",
+     "6744",
+     8,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243230",
+     "9404",
+     8,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243276",
+     "9404",
+     8,
+     13,
+     false,
+     false
+    ],
+    [
+     "1243520",
+     "7919",
+     8,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243548",
+     "7918",
+     8,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243666",
+     "7922",
+     8,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243097",
+     "6737",
+     8,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243115",
+     "7913",
+     8,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243159",
+     "7914",
+     8,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243603",
+     "7922",
+     8,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243438",
+     "6744",
+     9,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243508",
+     "7919",
+     9,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243140",
+     "7913",
+     9,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243224",
+     "9404",
+     9,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243294",
+     "9404",
+     9,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243711",
+     "6743",
+     9,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243628",
+     "7922",
+     9,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243656",
+     "7922",
+     9,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243200",
+     "7915",
+     9,
+     12,
+     true,
+     false
+    ],
+    [
+     "1243349",
+     "7920",
+     9,
+     12,
+     true,
+     false
+    ],
+    [
+     "1243439",
+     "6744",
+     9,
+     12,
+     true,
+     false
+    ],
+    [
+     "1243570",
+     "7918",
+     9,
+     12,
+     true,
+     false
+    ],
+    [
+     "1243232",
+     "9404",
+     9,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243283",
+     "9404",
+     9,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243526",
+     "7919",
+     9,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243090",
+     "6737",
+     9,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243105",
+     "7913",
+     9,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243155",
+     "7914",
+     9,
+     15,
+     false,
+     false
+    ],
+    [
+     "1243724",
+     "7923",
+     9,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243594",
+     "7922",
+     9,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243667",
+     "7922",
+     9,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243729",
+     "7923",
+     9,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243451",
+     "6744",
+     10,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243503",
+     "7919",
+     10,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243130",
+     "7913",
+     10,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243287",
+     "9404",
+     10,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243300",
+     "9404",
+     10,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243207",
+     "7915",
+     10,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243551",
+     "7918",
+     10,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243710",
+     "6743",
+     10,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243676",
+     "7922",
+     10,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243629",
+     "7922",
+     10,
+     12,
+     true,
+     false
+    ],
+    [
+     "1243362",
+     "7920",
+     10,
+     12,
+     true,
+     false
+    ],
+    [
+     "1243423",
+     "6744",
+     10,
+     12,
+     true,
+     false
+    ],
+    [
+     "1243234",
+     "9404",
+     10,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243267",
+     "9404",
+     10,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243521",
+     "7919",
+     10,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243657",
+     "7922",
+     10,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243098",
+     "6737",
+     10,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243109",
+     "7913",
+     10,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243160",
+     "7914",
+     10,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243604",
+     "7922",
+     10,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243440",
+     "6744",
+     11,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243500",
+     "7919",
+     11,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243568",
+     "7918",
+     11,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243134",
+     "7913",
+     11,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243222",
+     "9404",
+     11,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243253",
+     "9404",
+     11,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243705",
+     "9431",
+     11,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243712",
+     "6743",
+     11,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243595",
+     "7922",
+     11,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243668",
+     "7922",
+     11,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243370",
+     "7920",
+     11,
+     12,
+     true,
+     false
+    ],
+    [
+     "1243441",
+     "6744",
+     11,
+     12,
+     true,
+     false
+    ],
+    [
+     "1243262",
+     "9404",
+     11,
+     12,
+     true,
+     false
+    ],
+    [
+     "1243254",
+     "9404",
+     11,
+     12,
+     true,
+     false
+    ],
+    [
+     "1243325",
+     "9404",
+     11,
+     12,
+     true,
+     false
+    ],
+    [
+     "1243518",
+     "7919",
+     11,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243549",
+     "7918",
+     11,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243091",
+     "6737",
+     11,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243106",
+     "7913",
+     11,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243156",
+     "7914",
+     11,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243725",
+     "7923",
+     11,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243630",
+     "7922",
+     11,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243658",
+     "7922",
+     11,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243730",
+     "7923",
+     11,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243382",
+     "6744",
+     12,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243498",
+     "7919",
+     12,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243131",
+     "7913",
+     12,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243214",
+     "9404",
+     12,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243259",
+     "9404",
+     12,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243326",
+     "9404",
+     12,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243713",
+     "6743",
+     12,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243320",
+     "9404",
+     12,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243677",
+     "7922",
+     12,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243596",
+     "7922",
+     12,
+     10,
+     true,
+     false
+    ],
+    [
+     "1243372",
+     "7920",
+     12,
+     11,
+     true,
+     false
+    ],
+    [
+     "1243383",
+     "6744",
+     12,
+     11,
+     true,
+     false
+    ],
+    [
+     "1243571",
+     "7918",
+     12,
+     11,
+     true,
+     false
+    ],
+    [
+     "1243265",
+     "9404",
+     12,
+     11,
+     true,
+     false
+    ],
+    [
+     "1243284",
+     "9404",
+     12,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243302",
+     "9404",
+     12,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243717",
+     "9432",
+     12,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243516",
+     "7919",
+     12,
+     14,
+     false,
+     false
+    ],
+    [
+     "1243669",
+     "7922",
+     12,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243092",
+     "6737",
+     12,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243110",
+     "7913",
+     12,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243179",
+     "7914",
+     12,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243321",
+     "9404",
+     12,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243605",
+     "7922",
+     12,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243454",
+     "6744",
+     13,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243510",
+     "7919",
+     13,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243693",
+     "7916",
+     13,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243135",
+     "7913",
+     13,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243247",
+     "9404",
+     13,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243288",
+     "9404",
+     13,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243552",
+     "7918",
+     13,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243715",
+     "6743",
+     13,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243631",
+     "7922",
+     13,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243659",
+     "7922",
+     13,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243198",
+     "7915",
+     13,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243373",
+     "7920",
+     13,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243424",
+     "6744",
+     13,
+     14,
+     false,
+     false
+    ],
+    [
+     "1243268",
+     "9404",
+     13,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243304",
+     "9404",
+     13,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243528",
+     "7919",
+     13,
+     15,
+     false,
+     false
+    ],
+    [
+     "1243099",
+     "6737",
+     13,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243126",
+     "7913",
+     13,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243161",
+     "7914",
+     13,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243731",
+     "7923",
+     13,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243597",
+     "7922",
+     13,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243670",
+     "7922",
+     13,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243736",
+     "7923",
+     13,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243384",
+     "6744",
+     14,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243501",
+     "7919",
+     14,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243580",
+     "7918",
+     14,
+     15,
+     false,
+     false
+    ],
+    [
+     "1243698",
+     "7916",
+     14,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243151",
+     "7913",
+     14,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243249",
+     "9404",
+     14,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243291",
+     "9404",
+     14,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243205",
+     "7915",
+     14,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243707",
+     "6743",
+     14,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243678",
+     "7922",
+     14,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243632",
+     "7922",
+     14,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243363",
+     "7920",
+     14,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243455",
+     "6744",
+     14,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243277",
+     "9404",
+     14,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243306",
+     "9404",
+     14,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243519",
+     "7919",
+     14,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243556",
+     "7918",
+     14,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243660",
+     "7922",
+     14,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243100",
+     "6737",
+     14,
+     16,
+     false,
+     false
+    ],
+    [
+     "1243114",
+     "7913",
+     14,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243180",
+     "7914",
+     14,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243606",
+     "7922",
+     14,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243452",
+     "6744",
+     15,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243504",
+     "7919",
+     15,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243139",
+     "7913",
+     15,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243251",
+     "9404",
+     15,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243292",
+     "9404",
+     15,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243714",
+     "6743",
+     15,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243598",
+     "7922",
+     15,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243671",
+     "7922",
+     15,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243201",
+     "7915",
+     15,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243374",
+     "7920",
+     15,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243402",
+     "6744",
+     15,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243569",
+     "7918",
+     15,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243694",
+     "7916",
+     15,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243285",
+     "9404",
+     15,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243303",
+     "9404",
+     15,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243522",
+     "7919",
+     15,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243102",
+     "6737",
+     15,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243127",
+     "7913",
+     15,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243157",
+     "7914",
+     15,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243732",
+     "7923",
+     15,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243633",
+     "7922",
+     15,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243661",
+     "7922",
+     15,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243737",
+     "7923",
+     15,
+     16,
+     false,
+     false
+    ],
+    [
+     "1243425",
+     "6744",
+     16,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243509",
+     "7919",
+     16,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243152",
+     "7913",
+     16,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243228",
+     "9404",
+     16,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243248",
+     "9404",
+     16,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243208",
+     "7915",
+     16,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243550",
+     "7918",
+     16,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243718",
+     "9432",
+     16,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243716",
+     "6743",
+     16,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243679",
+     "7922",
+     16,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243599",
+     "7922",
+     16,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243352",
+     "7920",
+     16,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243442",
+     "6744",
+     16,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243699",
+     "7916",
+     16,
+     14,
+     false,
+     false
+    ],
+    [
+     "1243269",
+     "9404",
+     16,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243305",
+     "9404",
+     16,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243527",
+     "7919",
+     16,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243672",
+     "7922",
+     16,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243093",
+     "6737",
+     16,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243111",
+     "7913",
+     16,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243181",
+     "7914",
+     16,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243695",
+     "7916",
+     16,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243607",
+     "7922",
+     16,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243385",
+     "6744",
+     17,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243511",
+     "7919",
+     17,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243719",
+     "9432",
+     17,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243136",
+     "7913",
+     17,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243223",
+     "9404",
+     17,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243250",
+     "9404",
+     17,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243572",
+     "7918",
+     17,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243708",
+     "6743",
+     17,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243634",
+     "7922",
+     17,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243662",
+     "7922",
+     17,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243199",
+     "7915",
+     17,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243371",
+     "7920",
+     17,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243456",
+     "6744",
+     17,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243278",
+     "9404",
+     17,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243307",
+     "9404",
+     17,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243733",
+     "7923",
+     17,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243529",
+     "7919",
+     17,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243101",
+     "6737",
+     17,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243128",
+     "7913",
+     17,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243162",
+     "7914",
+     17,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243700",
+     "7916",
+     17,
+     18,
+     false,
+     false
+    ],
+    [
+     "1243738",
+     "7923",
+     17,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243600",
+     "7922",
+     17,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243553",
+     "7918",
+     17,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243673",
+     "7922",
+     17,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243386",
+     "6744",
+     18,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243514",
+     "7919",
+     18,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243720",
+     "9432",
+     18,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243153",
+     "7913",
+     18,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243225",
+     "9404",
+     18,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243252",
+     "9404",
+     18,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243734",
+     "7923",
+     18,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243206",
+     "7915",
+     18,
+     18,
+     true,
+     false
+    ],
+    [
+     "1243739",
+     "7923",
+     18,
+     17,
+     true,
+     false
+    ],
+    [
+     "1243202",
+     "7915",
+     18,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243353",
+     "7920",
+     18,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243387",
+     "6744",
+     18,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243286",
+     "9404",
+     18,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243338",
+     "9404",
+     18,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243558",
+     "7918",
+     18,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243735",
+     "7923",
+     18,
+     15,
+     true,
+     false
+    ],
+    [
+     "1243532",
+     "7919",
+     18,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243663",
+     "7922",
+     18,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243094",
+     "6737",
+     18,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243112",
+     "7913",
+     18,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243183",
+     "7914",
+     18,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243740",
+     "7923",
+     18,
+     16,
+     true,
+     false
+    ],
+    [
+     "1243339",
+     "9404",
+     19,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243403",
+     "6744",
+     19,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243581",
+     "7918",
+     19,
+     14,
+     true,
+     false
+    ],
+    [
+     "1243137",
+     "7913",
+     19,
+     14,
+     false,
+     false
+    ],
+    [
+     "1243324",
+     "9404",
+     19,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243209",
+     "7915",
+     19,
+     13,
+     true,
+     false
+    ],
+    [
+     "1243584",
+     "7918",
+     19,
+     13,
+     false,
+     false
+    ],
+    [
+     "1243680",
+     "7922",
+     19,
+     11,
+     true,
+     false
+    ],
+    [
+     "1243453",
+     "6744",
+     19,
+     7,
+     true,
+     false
+    ],
+    [
+     "1243573",
+     "7918",
+     19,
+     7,
+     true,
+     false
+    ],
+    [
+     "1243329",
+     "9404",
+     19,
+     8,
+     true,
+     false
+    ],
+    [
+     "1243585",
+     "7918",
+     19,
+     8,
+     true,
+     false
+    ],
+    [
+     "1243103",
+     "6737",
+     19,
+     9,
+     true,
+     false
+    ],
+    [
+     "1243182",
+     "7914",
+     19,
+     9,
+     true,
+     false
+    ],
+    [
+     "1243586",
+     "7918",
+     20,
+     4,
+     true,
+     false
+    ]
+   ]
+  },
+  "vehicles_seen": 24,
+  "over_coverage": {
+   "position_reports": 43272,
+   "no_trip_id": 0,
+   "trip_id_not_in_static": 0,
+   "trip_not_scheduled_today": 2,
+   "share": 4.6e-05
+  },
+  "stop_updates_flagged_skipped": 0,
+  "alerts_seen": 0,
+  "vehicle_ids": [
+   "17429",
+   "17433",
+   "17434",
+   "17435",
+   "17437",
+   "17443",
+   "17444",
+   "17446",
+   "17447",
+   "17448",
+   "17449",
+   "17450",
+   "17452",
+   "17456",
+   "17460",
+   "17461",
+   "17462",
+   "17463",
+   "17469",
+   "17471",
+   "17473",
+   "17977",
+   "21513",
+   "21514"
+  ]
+ },
+ "measurement": {
+  "position_age_s_median": 4.2,
+  "position_age_s_p95": 8.0,
+  "position_age_definition": "first fetch request time minus vehicle timestamp",
+  "timestamps_in_future": 89,
+  "timestamps_going_backwards": 0,
+  "consecutive_report_pairs": 43248,
+  "impossible_jumps_over_130_kmh": 0,
+  "glitches": {
+   "glitch_version": "glitch/0.1.0",
+   "removed_reports": 0,
+   "spikes": 0,
+   "plateaus": 0,
+   "plateau_reports": 0,
+   "unresolved_jumps": 0,
+   "removed_near_another_bus": 0,
+   "vehicles_with_removed_reports": 0
+  }
+ },
+ "processing": {
+  "id_match": {
+   "trip_id": {
+    "present": 43272,
+    "in_static": 43272,
+    "match_rate": 1.0
+   },
+   "route_id": {
+    "present": 43272,
+    "in_static": 43272,
+    "match_rate": 1.0
+   },
+   "stop_id": {
+    "present": 43272,
+    "in_static": 43272,
+    "match_rate": 1.0
+   }
+  },
+  "vehicle_table_rows": 43274,
+  "distinct_position_reports": 43272,
+  "parser": {
+   "serviceAlerts": {
+    "attempted": 288,
+    "parsed": 288,
+    "failed": 0,
+    "decode_errors": 0,
+    "standby_used": 0,
+    "decode_error_rate": 0.0
+   },
+   "tripUpdates": {
+    "attempted": 4311,
+    "parsed": 4311,
+    "failed": 0,
+    "decode_errors": 0,
+    "standby_used": 0,
+    "decode_error_rate": 0.0
+   },
+   "vehiclePositions": {
+    "attempted": 4311,
+    "parsed": 4309,
+    "failed": 2,
+    "decode_errors": 0,
+    "standby_used": 0,
+    "decode_error_rate": 0.0
+   }
+  },
+  "standby_status": "ok",
+  "standby_minutes_used": {
+   "vehiclePositions": 0,
+   "tripUpdates": 0
+  },
+  "static_downloads": [
+   {
+    "static_fetch_id": 84,
+    "source": "passio",
+    "requested_at": "2026-12-28T10:15:00.968+00:00",
+    "complete": true,
+    "problems": [],
+    "missing": [],
+    "version": "passio-52e877de3e68"
+   },
+   {
+    "static_fetch_id": 85,
+    "source": "trillium",
+    "requested_at": "2026-12-28T10:20:00.218+00:00",
+    "complete": true,
+    "problems": [],
+    "missing": [],
+    "version": "trillium-a4cf6ffeea6a"
+   },
+   {
+    "static_fetch_id": 86,
+    "source": "passio",
+    "requested_at": "2026-12-28T16:30:00.467+00:00",
+    "complete": true,
+    "problems": [],
+    "missing": [],
+    "version": "passio-52e877de3e68"
+   }
+  ],
+  "timepoints": {
+   "folder": "passio-52e877de3e68__timetable-2026-12-27-36da438a",
+   "reference": "2026-12-27",
+   "printed_names": 144,
+   "resolved_names": 142,
+   "resolved_share": 0.9861,
+   "timepoint_route_stops": 175
+  }
+ },
+ "events": {
+  "events_version": "events/0.17.0",
+  "stop_coverage": {
+   "timepoints": {
+    "scheduled": 2639,
+    "observed": 2420,
+    "coverage": 0.917014,
+    "on_request_left_out": 50,
+    "not_observed_by_reason": {
+     "gap": 60,
+     "skipped": 9,
+     "not_reached": 28,
+     "no_reports": 110,
+     "past_when_first_seen": 9,
+     "not_near": 3
+    },
+    "by_route": {
+     "6737": {
+      "scheduled": 115,
+      "observed": 82,
+      "coverage": 0.713043
+     },
+     "6743": {
+      "scheduled": 165,
+      "observed": 163,
+      "coverage": 0.987879
+     },
+     "6744": {
+      "scheduled": 280,
+      "observed": 277,
+      "coverage": 0.989286
+     },
+     "7913": {
+      "scheduled": 105,
+      "observed": 93,
+      "coverage": 0.885714
+     },
+     "7914": {
+      "scheduled": 149,
+      "observed": 104,
+      "coverage": 0.697987
+     },
+     "7915": {
+      "scheduled": 77,
+      "observed": 65,
+      "coverage": 0.844156
+     },
+     "7916": {
+      "scheduled": 60,
+      "observed": 39,
+      "coverage": 0.65
+     },
+     "7918": {
+      "scheduled": 172,
+      "observed": 158,
+      "coverage": 0.918605
+     },
+     "7919": {
+      "scheduled": 159,
+      "observed": 157,
+      "coverage": 0.987421
+     },
+     "7920": {
+      "scheduled": 130,
+      "observed": 130,
+      "coverage": 1.0
+     },
+     "7922": {
+      "scheduled": 440,
+      "observed": 425,
+      "coverage": 0.965909
+     },
+     "7923": {
+      "scheduled": 100,
+      "observed": 97,
+      "coverage": 0.97
+     },
+     "9404": {
+      "scheduled": 597,
+      "observed": 544,
+      "coverage": 0.911223
+     },
+     "9431": {
+      "scheduled": 50,
+      "observed": 50,
+      "coverage": 1.0
+     },
+     "9432": {
+      "scheduled": 40,
+      "observed": 36,
+      "coverage": 0.9
+     }
+    },
+    "by_position": {
+     "first": {
+      "scheduled": 324,
+      "observed": 285,
+      "coverage": 0.87963
+     },
+     "middle": {
+      "scheduled": 1978,
+      "observed": 1830,
+      "coverage": 0.925177
+     },
+     "last": {
+      "scheduled": 337,
+      "observed": 305,
+      "coverage": 0.905045
+     }
+    }
+   },
+   "all_stops": {
+    "scheduled": 10306,
+    "observed": 9250,
+    "coverage": 0.897535,
+    "on_request_left_out": 50,
+    "not_observed_by_reason": {
+     "gap": 220,
+     "skipped": 154,
+     "not_reached": 79,
+     "no_reports": 501,
+     "past_when_first_seen": 42,
+     "not_near": 41,
+     "unplaced": 19
+    },
+    "by_route": {
+     "6737": {
+      "scheduled": 595,
+      "observed": 464,
+      "coverage": 0.779832
+     },
+     "6743": {
+      "scheduled": 286,
+      "observed": 284,
+      "coverage": 0.993007
+     },
+     "6744": {
+      "scheduled": 616,
+      "observed": 611,
+      "coverage": 0.991883
+     },
+     "7913": {
+      "scheduled": 420,
+      "observed": 385,
+      "coverage": 0.916667
+     },
+     "7914": {
+      "scheduled": 645,
+      "observed": 410,
+      "coverage": 0.635659
+     },
+     "7915": {
+      "scheduled": 168,
+      "observed": 143,
+      "coverage": 0.85119
+     },
+     "7916": {
+      "scheduled": 195,
+      "observed": 83,
+      "coverage": 0.425641
+     },
+     "7918": {
+      "scheduled": 627,
+      "observed": 564,
+      "coverage": 0.899522
+     },
+     "7919": {
+      "scheduled": 484,
+      "observed": 472,
+      "coverage": 0.975207
+     },
+     "7920": {
+      "scheduled": 299,
+      "observed": 299,
+      "coverage": 1.0
+     },
+     "7922": {
+      "scheduled": 1597,
+      "observed": 1488,
+      "coverage": 0.931747
+     },
+     "7923": {
+      "scheduled": 235,
+      "observed": 230,
+      "coverage": 0.978723
+     },
+     "9404": {
+      "scheduled": 3911,
+      "observed": 3597,
+      "coverage": 0.919714
+     },
+     "9431": {
+      "scheduled": 120,
+      "observed": 120,
+      "coverage": 1.0
+     },
+     "9432": {
+      "scheduled": 108,
+      "observed": 100,
+      "coverage": 0.925926
+     }
+    },
+    "by_position": {
+     "first": {
+      "scheduled": 339,
+      "observed": 297,
+      "coverage": 0.876106
+     },
+     "middle": {
+      "scheduled": 9628,
+      "observed": 8646,
+      "coverage": 0.898006
+     },
+     "last": {
+      "scheduled": 339,
+      "observed": 307,
+      "coverage": 0.905605
+     }
+    }
+   }
+  },
+  "shape_fit": {
+   "position_reports": 42114,
+   "tracked_reports": 41549,
+   "off_shape": 836,
+   "off_shape_share": 0.020121,
+   "wrong_direction": 107,
+   "wrong_direction_share": 0.002575,
+   "threshold_m": 100,
+   "trips_skipping_part_of_shape": 59,
+   "skipped_km": 612.0,
+   "skipping_by_route": {
+    "6737": 14,
+    "7914": 14,
+    "7916": 2,
+    "7919": 7,
+    "7922": 20,
+    "9404": 1,
+    "9432": 1
+   },
+   "trips_not_readable": 0,
+   "by_route": {
+    "6737": {
+     "position_reports": 2035,
+     "tracked_reports": 2087,
+     "off_shape": 122,
+     "off_shape_share": 0.058457,
+     "wrong_direction": 9,
+     "wrong_direction_share": 0.004312
+    },
+    "6743": {
+     "position_reports": 1341,
+     "tracked_reports": 1370,
+     "off_shape": 0,
+     "off_shape_share": 0.0,
+     "wrong_direction": 6,
+     "wrong_direction_share": 0.00438
+    },
+    "6744": {
+     "position_reports": 2545,
+     "tracked_reports": 2659,
+     "off_shape": 0,
+     "off_shape_share": 0.0,
+     "wrong_direction": 9,
+     "wrong_direction_share": 0.003385
+    },
+    "7913": {
+     "position_reports": 1827,
+     "tracked_reports": 1640,
+     "off_shape": 11,
+     "off_shape_share": 0.006707,
+     "wrong_direction": 0,
+     "wrong_direction_share": 0.0
+    },
+    "7914": {
+     "position_reports": 2139,
+     "tracked_reports": 2176,
+     "off_shape": 233,
+     "off_shape_share": 0.107077,
+     "wrong_direction": 8,
+     "wrong_direction_share": 0.003676
+    },
+    "7915": {
+     "position_reports": 1398,
+     "tracked_reports": 1277,
+     "off_shape": 21,
+     "off_shape_share": 0.016445,
+     "wrong_direction": 4,
+     "wrong_direction_share": 0.003132
+    },
+    "7916": {
+     "position_reports": 1499,
+     "tracked_reports": 1111,
+     "off_shape": 136,
+     "off_shape_share": 0.122412,
+     "wrong_direction": 5,
+     "wrong_direction_share": 0.0045
+    },
+    "7918": {
+     "position_reports": 2532,
+     "tracked_reports": 2685,
+     "off_shape": 152,
+     "off_shape_share": 0.056611,
+     "wrong_direction": 19,
+     "wrong_direction_share": 0.007076
+    },
+    "7919": {
+     "position_reports": 2850,
+     "tracked_reports": 2881,
+     "off_shape": 38,
+     "off_shape_share": 0.01319,
+     "wrong_direction": 2,
+     "wrong_direction_share": 0.000694
+    },
+    "7920": {
+     "position_reports": 1232,
+     "tracked_reports": 1233,
+     "off_shape": 32,
+     "off_shape_share": 0.025953,
+     "wrong_direction": 5,
+     "wrong_direction_share": 0.004055
+    },
+    "7922": {
+     "position_reports": 5818,
+     "tracked_reports": 5853,
+     "off_shape": 21,
+     "off_shape_share": 0.003588,
+     "wrong_direction": 17,
+     "wrong_direction_share": 0.002904
+    },
+    "7923": {
+     "position_reports": 1148,
+     "tracked_reports": 1077,
+     "off_shape": 0,
+     "off_shape_share": 0.0,
+     "wrong_direction": 0,
+     "wrong_direction_share": 0.0
+    },
+    "9404": {
+     "position_reports": 13953,
+     "tracked_reports": 13789,
+     "off_shape": 51,
+     "off_shape_share": 0.003699,
+     "wrong_direction": 14,
+     "wrong_direction_share": 0.001015
+    },
+    "9431": {
+     "position_reports": 1065,
+     "tracked_reports": 983,
+     "off_shape": 8,
+     "off_shape_share": 0.008138,
+     "wrong_direction": 3,
+     "wrong_direction_share": 0.003052
+    },
+    "9432": {
+     "position_reports": 732,
+     "tracked_reports": 728,
+     "off_shape": 11,
+     "off_shape_share": 0.01511,
+     "wrong_direction": 6,
+     "wrong_direction_share": 0.008242
+    }
+   }
+  },
+  "retraced_shapes": {
+   "shapes_used": 40,
+   "shapes_retraced": 1,
+   "retraced_m_by_shape": {
+    "77973": 21167
+   },
+   "reported_from_m": 100
+  },
+  "assignment": {
+   "observed_trip_ids": 319,
+   "unassignable": 1,
+   "unassignable_share": 0.003135,
+   "trip_id_not_in_static": [],
+   "trip_not_scheduled_today": [
+    "1243085"
+   ],
+   "scheduled_trips_with_reports": 317,
+   "trips_with_no_usable_report": 1,
+   "trips_with_more_than_one_vehicle": 3
+  },
+  "between_trips": {
+   "position_reports": 43272,
+   "in_trips": 41226,
+   "between_trips": 2046,
+   "between_trips_share": 0.047282,
+   "deadhead": 2044,
+   "deadhead_by": {
+    "between_two_trips": 1516,
+    "to_or_from_the_depot": 516,
+    "depot_area": 12
+   },
+   "unassigned": 2,
+   "unassigned_share": 4.6e-05,
+   "depot_area": [
+    48.08,
+    48.23,
+    -122.72,
+    -122.55
+   ]
+  },
+  "prediction_error": {
+   "observed_events_with_predictions": 8080,
+   "definition": "predicted minus inferred time; arrival, or departure at a trip's first stop",
+   "by_horizon_min": {
+    "1": {
+     "n": 5675,
+     "other_day": 98,
+     "other_day_share": 0.016976,
+     "bias_s": 430.7,
+     "median_s": -19.6,
+     "mae_s": 508.5,
+     "median_abs_s": 82.8,
+     "within_60s_share": 0.381145,
+     "over_30min": 111,
+     "over_30min_share": 0.019559,
+     "quantiles_20_s": [
+      -139.6,
+      -115.2,
+      -100.0,
+      -86.6,
+      -74.7,
+      -64.0,
+      -53.6,
+      -44.6,
+      -35.0,
+      -25.4,
+      -13.1,
+      1.7,
+      21.4,
+      60.2,
+      123.2,
+      192.7,
+      284.4,
+      373.3,
+      497.1,
+      1349.6
+     ]
+    },
+    "2": {
+     "n": 5644,
+     "other_day": 114,
+     "other_day_share": 0.019799,
+     "bias_s": 420.0,
+     "median_s": -33.3,
+     "mae_s": 529.1,
+     "median_abs_s": 106.3,
+     "within_60s_share": 0.289157,
+     "over_30min": 127,
+     "over_30min_share": 0.022502,
+     "quantiles_20_s": [
+      -184.8,
+      -154.8,
+      -134.8,
+      -118.8,
+      -104.9,
+      -91.2,
+      -77.9,
+      -64.6,
+      -53.2,
+      -40.0,
+      -25.9,
+      -10.5,
+      14.9,
+      51.2,
+      110.7,
+      181.0,
+      274.4,
+      375.1,
+      499.6,
+      1569.1
+     ]
+    },
+    "5": {
+     "n": 5542,
+     "other_day": 79,
+     "other_day_share": 0.014054,
+     "bias_s": 408.2,
+     "median_s": -60.8,
+     "mae_s": 591.9,
+     "median_abs_s": 149.6,
+     "within_60s_share": 0.201913,
+     "over_30min": 251,
+     "over_30min_share": 0.045291,
+     "quantiles_20_s": [
+      -322.3,
+      -262.3,
+      -226.6,
+      -195.3,
+      -171.1,
+      -146.8,
+      -126.4,
+      -109.6,
+      -90.6,
+      -70.5,
+      -50.0,
+      -25.5,
+      -1.6,
+      31.2,
+      85.6,
+      159.7,
+      250.7,
+      340.8,
+      546.9,
+      3473.7
+     ]
+    },
+    "10": {
+     "n": 4877,
+     "other_day": 40,
+     "other_day_share": 0.008135,
+     "bias_s": 394.3,
+     "median_s": -73.0,
+     "mae_s": 651.3,
+     "median_abs_s": 167.0,
+     "within_60s_share": 0.205864,
+     "over_30min": 312,
+     "over_30min_share": 0.063974,
+     "quantiles_20_s": [
+      -501.8,
+      -404.0,
+      -326.5,
+      -266.4,
+      -228.2,
+      -192.3,
+      -158.9,
+      -132.2,
+      -108.5,
+      -84.2,
+      -61.7,
+      -38.8,
+      -12.8,
+      17.1,
+      52.9,
+      106.5,
+      198.5,
+      343.1,
+      883.5,
+      5652.3
+     ]
+    },
+    "15": {
+     "n": 4192,
+     "other_day": 49,
+     "other_day_share": 0.011554,
+     "bias_s": 720.1,
+     "median_s": -83.2,
+     "mae_s": 1024.8,
+     "median_abs_s": 185.7,
+     "within_60s_share": 0.183206,
+     "over_30min": 370,
+     "over_30min_share": 0.088263,
+     "quantiles_20_s": [
+      -643.3,
+      -481.0,
+      -390.5,
+      -310.3,
+      -258.2,
+      -216.0,
+      -179.8,
+      -148.8,
+      -120.1,
+      -98.2,
+      -71.6,
+      -46.4,
+      -17.4,
+      14.4,
+      52.2,
+      113.4,
+      207.9,
+      470.5,
+      3475.5,
+      8676.4
+     ]
+    },
+    "30": {
+     "n": 2518,
+     "other_day": 12,
+     "other_day_share": 0.004743,
+     "bias_s": 1909.5,
+     "median_s": -76.9,
+     "mae_s": 2279.2,
+     "median_abs_s": 264.9,
+     "within_60s_share": 0.121128,
+     "over_30min": 393,
+     "over_30min_share": 0.156076,
+     "quantiles_20_s": [
+      -856.1,
+      -626.0,
+      -520.8,
+      -375.9,
+      -283.3,
+      -223.4,
+      -183.2,
+      -151.0,
+      -118.9,
+      -92.7,
+      -58.6,
+      -14.0,
+      38.6,
+      121.8,
+      228.2,
+      366.8,
+      799.9,
+      5986.9,
+      11535.5,
+      19101.0
+     ]
+    }
+   }
+  },
+  "jitter": {
+   "dwells": 374,
+   "reports": 5682,
+   "jitter_m_median": 2.2,
+   "jitter_m_p95": 6.5,
+   "definition": "distance from the dwell's median position; speed under 0.5 m/s, within 150 m of a first or last stop, at least 3 reports"
+  },
+  "missing_vehicles": {
+   "previous_days_available": 30,
+   "vehicles_seen_previously": 51,
+   "missing_count": 27,
+   "missing_today": [
+    "17424",
+    "17425",
+    "17426",
+    "17428",
+    "17430",
+    "17436",
+    "17442",
+    "17451",
+    "17453",
+    "17454",
+    "17455",
+    "17464",
+    "17465",
+    "17466",
+    "17467",
+    "17468",
+    "17470",
+    "17472",
+    "18551",
+    "20383",
+    "20384",
+    "20385",
+    "20386",
+    "20387",
+    "20389",
+    "20390",
+    "20391"
+   ],
+   "new_today": []
+  },
+  "quiet": {
+   "departures": 88,
+   "by_class": {
+    "kept_reporting": 46,
+    "our_requests": 0,
+    "feed_wide": 0,
+    "rest_of_day": 10,
+    "layover": 20,
+    "along_route": 12,
+    "unmatched": 0
+   },
+   "by_reason": {
+    "gap": {
+     "kept_reporting": 30,
+     "our_requests": 0,
+     "feed_wide": 0,
+     "rest_of_day": 0,
+     "layover": 19,
+     "along_route": 11,
+     "unmatched": 0
+    },
+    "not_reached": {
+     "kept_reporting": 16,
+     "our_requests": 0,
+     "feed_wide": 0,
+     "rest_of_day": 10,
+     "layover": 1,
+     "along_route": 1,
+     "unmatched": 0
+    }
+   },
+   "kept_reporting_by_route": {
+    "6737": 15,
+    "7913": 1,
+    "7914": 21,
+    "7916": 5,
+    "7919": 2,
+    "7923": 1,
+    "9404": 1
+   },
+   "spells": {
+    "count": 31,
+    "by_class": {
+     "kept_reporting": 0,
+     "our_requests": 0,
+     "feed_wide": 0,
+     "rest_of_day": 3,
+     "layover": 18,
+     "along_route": 10,
+     "unmatched": 0
+    },
+    "quiet_s_median": 581.0,
+    "first_seen_age_s_median": 11.5,
+    "last_seen_age_s_median": 108.8,
+    "columns": [
+     "vehicle_key",
+     "quiet_from",
+     "back_at",
+     "quiet_s",
+     "hour",
+     "class",
+     "lat",
+     "lon",
+     "speed",
+     "stop_id",
+     "stop_name",
+     "stop_m",
+     "at_route_end",
+     "back_lat",
+     "back_lon",
+     "moved_m",
+     "first_seen_age_s",
+     "last_seen_age_s",
+     "others_before",
+     "others_after",
+     "longest_wait_s",
+     "route_ids",
+     "departures"
+    ],
+    "rows": [
+     [
+      "17435",
+      "2026-12-28T06:31:07-08:00",
+      "2026-12-28T06:35:32-08:00",
+      265.0,
+      6,
+      "along_route",
+      48.031799,
+      -122.401871,
+      10.28,
+      "178167",
+      "Camano Ave at Langley Fair Grounds",
+      43.0,
+      false,
+      48.038731,
+      -122.409546,
+      959.0,
+      5.2,
+      105.3,
+      14,
+      13,
+      20.3,
+      [
+       "7922"
+      ],
+      2
+     ],
+     [
+      "17446",
+      "2026-12-28T08:14:07-08:00",
+      "2026-12-28T08:17:43-08:00",
+      216.0,
+      8,
+      "along_route",
+      48.031448,
+      -122.40184,
+      14.85,
+      "178167",
+      "Camano Ave at Langley Fair Grounds",
+      81.8,
+      false,
+      48.039783,
+      -122.4095,
+      1087.8,
+      19.1,
+      119.5,
+      15,
+      15,
+      20.4,
+      [
+       "7922"
+      ],
+      1
+     ],
+     [
+      "17446",
+      "2026-12-28T09:01:25-08:00",
+      "2026-12-28T09:06:14-08:00",
+      289.0,
+      9,
+      "along_route",
+      48.034115,
+      -122.402328,
+      11.6,
+      "178387",
+      "Camano Ave at South Whidbey Community Center",
+      39.8,
+      false,
+      48.001484,
+      -122.417847,
+      3807.6,
+      11.8,
+      111.8,
+      14,
+      14,
+      20.3,
+      [
+       "7922"
+      ],
+      1
+     ],
+     [
+      "17447",
+      "2026-12-28T09:09:58-08:00",
+      "2026-12-28T09:20:55-08:00",
+      657.0,
+      9,
+      "layover",
+      47.975079,
+      -122.350121,
+      0.0,
+      "178409",
+      "Clinton Ferry Terminal",
+      8.3,
+      true,
+      47.974773,
+      -122.352249,
+      162.0,
+      19.2,
+      119.4,
+      15,
+      15,
+      20.7,
+      [
+       "7922"
+      ],
+      1
+     ],
+     [
+      "17435",
+      "2026-12-28T09:15:02-08:00",
+      "2026-12-28T09:23:35-08:00",
+      513.0,
+      9,
+      "along_route",
+      48.033611,
+      -122.402191,
+      10.12,
+      "178387",
+      "Camano Ave at South Whidbey Community Center",
+      96.7,
+      false,
+      47.974899,
+      -122.350571,
+      7574.3,
+      15.9,
+      116.0,
+      13,
+      13,
+      21.0,
+      [
+       "7922"
+      ],
+      2
+     ],
+     [
+      "17447",
+      "2026-12-28T10:36:28-08:00",
+      "2026-12-28T10:45:43-08:00",
+      555.0,
+      10,
+      "layover",
+      47.975067,
+      -122.350082,
+      0.0,
+      "178409",
+      "Clinton Ferry Terminal",
+      5.2,
+      true,
+      47.974987,
+      -122.352539,
+      183.1,
+      18.5,
+      118.7,
+      16,
+      15,
+      20.3,
+      [
+       "7922"
+      ],
+      1
+     ],
+     [
+      "17456",
+      "2026-12-28T10:36:34-08:00",
+      "2026-12-28T10:46:03-08:00",
+      569.0,
+      10,
+      "layover",
+      48.242409,
+      -122.454445,
+      0.0,
+      "178376",
+      "Terry's Corner",
+      26.9,
+      true,
+      48.243328,
+      -122.458366,
+      307.9,
+      12.5,
+      112.7,
+      16,
+      15,
+      20.3,
+      [
+       "6737"
+      ],
+      1
+     ],
+     [
+      "17473",
+      "2026-12-28T12:28:05-08:00",
+      "2026-12-28T12:37:58-08:00",
+      593.0,
+      12,
+      "layover",
+      48.287544,
+      -122.648994,
+      0.0,
+      "178398",
+      "Harbor Station Transfer Center Bayshore Dr",
+      1.3,
+      true,
+      48.289234,
+      -122.653778,
+      400.7,
+      16.4,
+      117.1,
+      14,
+      13,
+      20.6,
+      [
+       "9404"
+      ],
+      1
+     ],
+     [
+      "17444",
+      "2026-12-28T13:20:45-08:00",
+      "2026-12-28T13:24:21-08:00",
+      216.0,
+      13,
+      "along_route",
+      48.305538,
+      -122.605385,
+      8.55,
+      "218479",
+      "Cresent Harbor Rd at Western Dr",
+      211.8,
+      false,
+      48.305462,
+      -122.632515,
+      2006.6,
+      22.0,
+      102.4,
+      17,
+      16,
+      20.6,
+      [
+       "9432"
+      ],
+      1
+     ],
+     [
+      "17452",
+      "2026-12-28T13:31:19-08:00",
+      "2026-12-28T13:46:28-08:00",
+      909.0,
+      13,
+      "layover",
+      48.242485,
+      -122.454529,
+      0.0,
+      "178376",
+      "Terry's Corner",
+      17.8,
+      true,
+      48.240822,
+      -122.456017,
+      215.3,
+      8.4,
+      108.6,
+      16,
+      16,
+      22.6,
+      [
+       "7913"
+      ],
+      1
+     ],
+     [
+      "17471",
+      "2026-12-28T13:32:23-08:00",
+      "2026-12-28T13:46:27-08:00",
+      844.0,
+      13,
+      "layover",
+      48.242489,
+      -122.454323,
+      0.0,
+      "178376",
+      "Terry's Corner",
+      32.6,
+      true,
+      48.239899,
+      -122.455421,
+      299.3,
+      4.5,
+      104.6,
+      17,
+      16,
+      22.6,
+      [
+       "7914"
+      ],
+      1
+     ],
+     [
+      "17449",
+      "2026-12-28T14:11:25-08:00",
+      "2026-12-28T14:15:50-08:00",
+      265.0,
+      14,
+      "along_route",
+      48.033379,
+      -122.402161,
+      11.01,
+      "178171",
+      "Camano Ave at Langley P&R",
+      120.8,
+      false,
+      48.001495,
+      -122.417969,
+      3735.1,
+      8.0,
+      108.4,
+      16,
+      16,
+      20.4,
+      [
+       "7922"
+      ],
+      1
+     ],
+     [
+      "17977",
+      "2026-12-28T14:23:01-08:00",
+      "2026-12-28T14:37:10-08:00",
+      849.0,
+      14,
+      "layover",
+      48.287518,
+      -122.648979,
+      0.38,
+      "178398",
+      "Harbor Station Transfer Center Bayshore Dr",
+      4.4,
+      true,
+      48.28793,
+      -122.65258,
+      270.3,
+      13.0,
+      113.5,
+      16,
+      16,
+      20.7,
+      [
+       "9404"
+      ],
+      1
+     ],
+     [
+      "17463",
+      "2026-12-28T14:38:53-08:00",
+      "2026-12-28T15:39:58-08:00",
+      3665.0,
+      14,
+      "along_route",
+      48.241314,
+      -122.442085,
+      20.28,
+      "178264",
+      "SR 532 at Hiechel Rd",
+      126.3,
+      false,
+      48.242439,
+      -122.454323,
+      914.8,
+      2.9,
+      2.9,
+      15,
+      15,
+      21.7,
+      [
+       "7915"
+      ],
+      1
+     ],
+     [
+      "17460",
+      "2026-12-28T14:57:07-08:00",
+      "2026-12-28T15:17:16-08:00",
+      1209.0,
+      14,
+      "layover",
+      48.287601,
+      -122.648384,
+      0.0,
+      "178398",
+      "Harbor Station Transfer Center Bayshore Dr",
+      46.4,
+      true,
+      48.287945,
+      -122.653664,
+      392.5,
+      11.5,
+      111.5,
+      16,
+      14,
+      21.3,
+      [
+       "6743"
+      ],
+      1
+     ],
+     [
+      "17461",
+      "2026-12-28T15:14:36-08:00",
+      "2026-12-28T15:31:58-08:00",
+      1042.0,
+      15,
+      "layover",
+      48.287647,
+      -122.648842,
+      0.0,
+      "178398",
+      "Harbor Station Transfer Center Bayshore Dr",
+      16.1,
+      true,
+      48.289459,
+      -122.643875,
+      419.1,
+      4.7,
+      4.7,
+      14,
+      14,
+      21.7,
+      [
+       "6744"
+      ],
+      1
+     ],
+     [
+      "17450",
+      "2026-12-28T15:17:32-08:00",
+      "2026-12-28T15:22:20-08:00",
+      288.0,
+      15,
+      "along_route",
+      48.033413,
+      -122.402176,
+      12.88,
+      "178387",
+      "Camano Ave at South Whidbey Community Center",
+      118.5,
+      false,
+      47.988579,
+      -122.394142,
+      5021.0,
+      8.8,
+      108.8,
+      14,
+      14,
+      21.7,
+      [
+       "7922"
+      ],
+      1
+     ],
+     [
+      "17473",
+      "2026-12-28T15:43:36-08:00",
+      "2026-12-28T15:53:57-08:00",
+      621.0,
+      15,
+      "layover",
+      48.287491,
+      -122.649002,
+      0.0,
+      "178398",
+      "Harbor Station Transfer Center Bayshore Dr",
+      6.9,
+      true,
+      48.287502,
+      -122.652092,
+      228.6,
+      7.6,
+      107.6,
+      18,
+      18,
+      20.6,
+      [
+       "9404"
+      ],
+      1
+     ],
+     [
+      "17460",
+      "2026-12-28T15:50:09-08:00",
+      "2026-12-28T16:18:00-08:00",
+      1671.0,
+      15,
+      "layover",
+      48.288155,
+      -122.646027,
+      0.0,
+      "178356",
+      "SE Bayshore Dr at SE Pioneer Way",
+      181.8,
+      true,
+      48.288162,
+      -122.645988,
+      2.9,
+      14.9,
+      115.4,
+      18,
+      18,
+      20.6,
+      [
+       "6743"
+      ],
+      1
+     ],
+     [
+      "17448",
+      "2026-12-28T15:55:34-08:00",
+      "2026-12-28T15:59:22-08:00",
+      228.0,
+      15,
+      "layover",
+      47.974987,
+      -122.350128,
+      0.7,
+      "178409",
+      "Clinton Ferry Terminal",
+      9.4,
+      true,
+      47.979565,
+      -122.357841,
+      767.3,
+      11.2,
+      110.7,
+      18,
+      18,
+      20.2,
+      [
+       "7922"
+      ],
+      2
+     ],
+     [
+      "17449",
+      "2026-12-28T16:53:34-08:00",
+      "2026-12-28T16:56:46-08:00",
+      192.0,
+      16,
+      "along_route",
+      48.031105,
+      -122.401917,
+      16.61,
+      "178167",
+      "Camano Ave at Langley Fair Grounds",
+      119.3,
+      false,
+      48.039959,
+      -122.408173,
+      1088.9,
+      15.8,
+      116.2,
+      18,
+      18,
+      20.3,
+      [
+       "7922"
+      ],
+      1
+     ],
+     [
+      "17463",
+      "2026-12-28T17:17:08-08:00",
+      "2026-12-28T17:19:28-08:00",
+      140.0,
+      17,
+      "along_route",
+      48.241306,
+      -122.442505,
+      20.58,
+      "178264",
+      "SR 532 at Hiechel Rd",
+      157.2,
+      false,
+      48.242447,
+      -122.454353,
+      886.5,
+      5.2,
+      5.2,
+      19,
+      19,
+      20.2,
+      [
+       "7913"
+      ],
+      1
+     ],
+     [
+      "17462",
+      "2026-12-28T17:19:57-08:00",
+      "2026-12-28T17:31:07-08:00",
+      670.0,
+      17,
+      "layover",
+      48.287628,
+      -122.648872,
+      0.0,
+      "178398",
+      "Harbor Station Transfer Center Bayshore Dr",
+      13.0,
+      true,
+      48.288132,
+      -122.64563,
+      246.4,
+      16.3,
+      116.4,
+      19,
+      19,
+      20.3,
+      [
+       "6744"
+      ],
+      1
+     ],
+     [
+      "17473",
+      "2026-12-28T17:22:10-08:00",
+      "2026-12-28T17:27:30-08:00",
+      320.0,
+      17,
+      "layover",
+      47.975067,
+      -122.350113,
+      0.0,
+      "178409",
+      "Clinton Ferry Terminal",
+      7.2,
+      true,
+      47.979576,
+      -122.358086,
+      776.9,
+      3.4,
+      103.8,
+      18,
+      18,
+      20.2,
+      [
+       "9404"
+      ],
+      2
+     ],
+     [
+      "17977",
+      "2026-12-28T17:28:55-08:00",
+      "2026-12-28T17:36:12-08:00",
+      437.0,
+      17,
+      "layover",
+      48.287502,
+      -122.649002,
+      0.0,
+      "178398",
+      "Harbor Station Transfer Center Bayshore Dr",
+      5.7,
+      true,
+      48.28754,
+      -122.65229,
+      243.3,
+      19.2,
+      119.1,
+      18,
+      18,
+      20.4,
+      [
+       "9404"
+      ],
+      1
+     ],
+     [
+      "17460",
+      "2026-12-28T18:11:38-08:00",
+      "2026-12-28T18:37:40-08:00",
+      1562.0,
+      18,
+      "layover",
+      48.287685,
+      -122.648605,
+      0.0,
+      "178398",
+      "Harbor Station Transfer Center Bayshore Dr",
+      33.2,
+      true,
+      48.287861,
+      -122.652611,
+      297.0,
+      20.9,
+      100.9,
+      19,
+      19,
+      22.0,
+      [
+       "7918"
+      ],
+      1
+     ],
+     [
+      "17462",
+      "2026-12-28T18:47:38-08:00",
+      "2026-12-28T19:03:23-08:00",
+      945.0,
+      18,
+      "layover",
+      48.287666,
+      -122.648621,
+      0.0,
+      "178398",
+      "Harbor Station Transfer Center Bayshore Dr",
+      31.2,
+      true,
+      48.28788,
+      -122.652626,
+      297.3,
+      4.8,
+      104.9,
+      16,
+      16,
+      20.8,
+      [
+       "7918"
+      ],
+      1
+     ],
+     [
+      "17450",
+      "2026-12-28T19:10:52-08:00",
+      "2026-12-28T19:23:45-08:00",
+      773.0,
+      19,
+      "layover",
+      47.97506,
+      -122.350174,
+      0.15,
+      "178409",
+      "Clinton Ferry Terminal",
+      11.2,
+      true,
+      47.97876,
+      -122.356064,
+      601.3,
+      13.7,
+      115.8,
+      15,
+      15,
+      21.5,
+      [
+       "7922"
+      ],
+      1
+     ],
+     [
+      "17463",
+      "2026-12-28T19:14:44-08:00",
+      null,
+      null,
+      19,
+      "rest_of_day",
+      48.241985,
+      -122.452919,
+      16.45,
+      "178376",
+      "Terry's Corner",
+      149.2,
+      true,
+      null,
+      null,
+      null,
+      3.7,
+      3.7,
+      14,
+      14,
+      20.2,
+      [
+       "7913"
+      ],
+      1
+     ],
+     [
+      "17434",
+      "2026-12-28T19:23:05-08:00",
+      null,
+      null,
+      19,
+      "rest_of_day",
+      48.288303,
+      -122.644524,
+      9.59,
+      "178356",
+      "SE Bayshore Dr at SE Pioneer Way",
+      83.3,
+      false,
+      null,
+      null,
+      null,
+      4.2,
+      4.2,
+      10,
+      9,
+      20.3,
+      [
+       "9404"
+      ],
+      1
+     ],
+     [
+      "17452",
+      "2026-12-28T19:42:46-08:00",
+      null,
+      null,
+      19,
+      "rest_of_day",
+      48.242538,
+      -122.456917,
+      3.8,
+      "178376",
+      "Terry's Corner",
+      159.8,
+      true,
+      null,
+      null,
+      null,
+      8.1,
+      8.1,
+      8,
+      8,
+      20.4,
+      [
+       "6737"
+      ],
+      8
+     ]
+    ]
+   },
+   "all_reports_first_seen_age_s_median": 4.2,
+   "params": {
+    "max_gap_s": 120.0,
+    "route_end_m": 300.0,
+    "parked_ms": 1.0,
+    "active_s": 120.0,
+    "after_s": [
+     30.0,
+     150.0
+    ]
+   }
+  }
+ },
+ "complete": true,
+ "routes": {
+  "7920": {
+   "short_name": "2",
+   "long_name": "Ault Field Rd/ Oak Harbor"
+  },
+  "6744": {
+   "short_name": "10",
+   "long_name": "Central Oak Harbor"
+  },
+  "9404": {
+   "short_name": "1",
+   "long_name": "Clinton / Oak Harbor"
+  },
+  "7923": {
+   "short_name": "58",
+   "long_name": "Clinton Ferry/ Scatchet Head"
+  },
+  "7924": {
+   "short_name": "4",
+   "long_name": "Deception Pass/ Oak Harbor"
+  },
+  "7914": {
+   "short_name": "2C",
+   "long_name": "East Camano"
+  },
+  "7916": {
+   "short_name": "412",
+   "long_name": "Everett/ Camano Island"
+  },
+  "7922": {
+   "short_name": "60",
+   "long_name": "Freeland - Langley - Clinton"
+  },
+  "7919": {
+   "short_name": "411W",
+   "long_name": "March Point Anacortes/ Oak Harbor"
+  },
+  "7915": {
+   "short_name": "411C",
+   "long_name": "Mount Vernon/ Camano Island"
+  },
+  "9431": {
+   "short_name": "",
+   "long_name": "Naswi Am"
+  },
+  "9432": {
+   "short_name": "",
+   "long_name": "Naswi Pm"
+  },
+  "9430": {
+   "short_name": "",
+   "long_name": "Naswi Wkend"
+  },
+  "7918": {
+   "short_name": "6",
+   "long_name": "Oak Harbor/ Coupeville Ferry"
+  },
+  "7913": {
+   "short_name": "3C",
+   "long_name": "Stanwood/ Camano Island"
+  },
+  "6737": {
+   "short_name": "1C",
+   "long_name": "West Camano Shuttle"
+  },
+  "6743": {
+   "short_name": "9",
+   "long_name": "West Oak Harbor"
+  }
+ },
+ "schedule": {
+  "passio_version": "passio-52e877de3e68",
+  "passio_basis": "complete download that day",
+  "passio_changed_during_day": false,
+  "trillium_version": "trillium-a4cf6ffeea6a",
+  "trillium_removes_service_today": [],
+  "service_expected": true,
+  "no_service_day": null,
+  "note": "Scheduled trips come from the Passio calendar, which has no holiday exceptions. On a day Island Transit lists as having no service, service_expected is false and the day is left out of figures that pool several days."
+ },
+ "inputs": {
+  "raw_sha256": "fbeb9a9376960c99a6c580304226ec773d6eeadb23bf11daa7f9d0b1655e7474",
+  "vehicles_sha256": "14b9a71bab46407956c1f1487318121f143a51a256ae9bf738a0aa3241170114",
+  "tables_version": "tables/0.2.0",
+  "stop_events_sha256": "0157f64976dd0c2bf699cc6608fa4e8812977f8e2c3fa4417b8e558bd191902e",
+  "code_sha": "63c98444e35d7cca2c5364f0a76f8cbbd3ca5e53"
+ }
+}
