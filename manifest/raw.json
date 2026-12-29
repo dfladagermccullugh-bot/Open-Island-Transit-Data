@@ -4918,6 +4918,144 @@
      "raw-agency-alerts-2026-12-27.parquet"
     ]
    }
+  },
+  "2026-12-28": {
+   "service_date": "2026-12-28",
+   "fetch_rows": 8910,
+   "raw_rows": 8908,
+   "digest": "27e4f7c464d9532975c87e0b72d5e3b0",
+   "ok_rows": 8908,
+   "first_fetch_id": 342606,
+   "last_fetch_id": 351515,
+   "static": [
+    {
+     "static_fetch_id": 84,
+     "source": "passio",
+     "url": "https://passio3.com/islandtransit/passioTransit/gtfs/google_transit.zip",
+     "requested_at": "2026-12-28T10:15:00.968+00:00",
+     "responded_at": "2026-12-28T10:15:01.566+00:00",
+     "latency_ms": 598,
+     "http_status": 200,
+     "bytes": 519430,
+     "sha256": "6d102977401d24eb5fcf66c7615d3b57257c0d917dc53aef5b2b08f48595c12f",
+     "zip_has_directory": true,
+     "files": [
+      "agency.txt",
+      "feed_info.txt",
+      "stops.txt",
+      "routes.txt",
+      "trips.txt",
+      "stop_times.txt",
+      "shapes.txt",
+      "calendar.txt"
+     ],
+     "error_class": null,
+     "error_msg": null,
+     "collector_version": "collect/0.5.0",
+     "logged_at": "2026-12-28T10:15:01.883775+00:00",
+     "file": "static-2026-12-28-passio-84.zip"
+    },
+    {
+     "static_fetch_id": 85,
+     "source": "trillium",
+     "url": "https://data.trilliumtransit.com/gtfs/islandtransit-wa-us/islandtransit-wa-us.zip",
+     "requested_at": "2026-12-28T10:20:00.218+00:00",
+     "responded_at": "2026-12-28T10:20:00.338+00:00",
+     "latency_ms": 120,
+     "http_status": 200,
+     "bytes": 1068058,
+     "sha256": "1be99962507fc442320eab7d192a3c81a09562dc9231864e6ddb160217614cc1",
+     "zip_has_directory": true,
+     "files": [
+      "areas.txt",
+      "shapes.txt",
+      "agency.txt",
+      "calendar.txt",
+      "calendar_attributes.txt",
+      "calendar_dates.txt",
+      "directions.txt",
+      "fare_attributes.txt",
+      "fare_rules.txt",
+      "farezone_attributes.txt",
+      "feed_info.txt",
+      "frequencies.txt",
+      "routes.txt",
+      "runcut.txt",
+      "stop_attributes.txt",
+      "stop_times.txt",
+      "stops.txt",
+      "timetable_stop_order.txt",
+      "timetables.txt",
+      "transfers.txt",
+      "trips.txt",
+      "linked_datasets.txt",
+      "location_groups.txt",
+      "booking_rules.txt"
+     ],
+     "error_class": null,
+     "error_msg": null,
+     "collector_version": "collect/0.5.0",
+     "logged_at": "2026-12-28T10:20:00.708589+00:00",
+     "file": "static-2026-12-28-trillium-85.zip"
+    },
+    {
+     "static_fetch_id": 86,
+     "source": "passio",
+     "url": "https://passio3.com/islandtransit/passioTransit/gtfs/google_transit.zip",
+     "requested_at": "2026-12-28T16:30:00.467+00:00",
+     "responded_at": "2026-12-28T16:30:01.61+00:00",
+     "latency_ms": 1143,
+     "http_status": 200,
+     "bytes": 519430,
+     "sha256": "a95c2412f9b99f9ab07caade83a2c6704a25279a7b5a7df38146373a90f98264",
+     "zip_has_directory": true,
+     "files": [
+      "agency.txt",
+      "feed_info.txt",
+      "stops.txt",
+      "routes.txt",
+      "trips.txt",
+      "stop_times.txt",
+      "shapes.txt",
+      "calendar.txt"
+     ],
+     "error_class": null,
+     "error_msg": null,
+     "collector_version": "collect/0.5.0",
+     "logged_at": "2026-12-28T16:30:02.023612+00:00",
+     "file": "static-2026-12-28-passio-86.zip"
+    }
+   ],
+   "files": [
+    {
+     "name": "raw-2026-12-28.parquet",
+     "bytes": 2626758,
+     "sha256": "fbeb9a9376960c99a6c580304226ec773d6eeadb23bf11daa7f9d0b1655e7474"
+    },
+    {
+     "name": "fetch-log-2026-12-28.csv",
+     "bytes": 2566602,
+     "sha256": "4d2c1ad3c78089e1cb31e6cea0631be682618fcccc59f6692fec3b73ac680f4c"
+    },
+    {
+     "name": "static-2026-12-28-passio-84.zip",
+     "bytes": 519430,
+     "sha256": "6d102977401d24eb5fcf66c7615d3b57257c0d917dc53aef5b2b08f48595c12f"
+    },
+    {
+     "name": "static-2026-12-28-trillium-85.zip",
+     "bytes": 1068058,
+     "sha256": "1be99962507fc442320eab7d192a3c81a09562dc9231864e6ddb160217614cc1"
+    },
+    {
+     "name": "static-2026-12-28-passio-86.zip",
+     "bytes": 519430,
+     "sha256": "a95c2412f9b99f9ab07caade83a2c6704a25279a7b5a7df38146373a90f98264"
+    }
+   ],
+   "release_tag": "raw-2026-12",
+   "archived_at": "2026-12-29T08:40:56+00:00",
+   "code_sha": "63c98444e35d7cca2c5364f0a76f8cbbd3ca5e53"
   }
  }
 }
