@@ -131,13 +131,13 @@ guard(() => {
   const scRecent = sc && lastDay && (new Date(`${lastDay}T12:00:00Z`) - new Date(`${sc.effective}T12:00:00Z`)) / 864e5 < 7;
   const counts = o.scheduled > 0
     ? html`<p class="counts">That is ${count(o.on_time)} of the ${count(o.observed)} timed departures, out of ${count(o.scheduled)} scheduled.</p>` : "";
-  // One line under the card: the consistency checks, then the two links
+  // One line under the card: the daily checks of the figures (quality/notes.json, not the publishing gate), then the two links
   // (the review of December 3: three lines linked to the Limits page).
   const status = notes?.status;
   const trust = status == null ? ""
     : status === "ok" || status === "note"
-      ? html`<span class="trust">The data through ${longDate(notes.latest_service_date)} passed our automatic consistency checks.</span>`
-      : html`<span class="trust">Our automatic checks flagged ${status === "problem" ? "a problem" : "something to look at"} in the data through ${longDate(notes.latest_service_date)}: see <a href="quality.html">Data quality</a>.</span>`;
+      ? html`<span class="trust">Our daily checks found nothing unusual in the data through ${longDate(notes.latest_service_date)}.</span>`
+      : html`<span class="trust">Our daily checks flagged ${status === "problem" ? "a problem" : "something to look at"} in the data through ${longDate(notes.latest_service_date)}: see the day's grades on <a href="quality.html">Data quality</a>.</span>`;
   // The number sits beside its sentence; the counts, the trend and the
   // archive's total follow the split bar (Neon's review, December 2: with
   // them beside it the number sank to the bottom of a tall row).

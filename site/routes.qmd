@@ -29,7 +29,7 @@ viewof routeId = {
   select.value = routeFromHash(routeList) ?? "";
   const crumb = h("p", {class: "crumb eyebrow", id: "route-crumb"}, h("span", {class: "ov-dot", "aria-hidden": "true"}), h("span", {}, "Routes"));
   const picker = h("div", {class: "route-picker topbar"}, crumb,
-    h("label", {for: "route-select", class: "visually-hidden"}, "Route"), h("span", {class: "rx-select"}, select));
+    h("label", {for: "route-select", class: "visually-hidden"}, "Route"), wholeSelect(select, text => ({main: text.split(" · ")[0]})));
   Object.defineProperty(picker, "value", {
     get: () => select.value || null,
     set: id => { select.value = id ?? ""; },
@@ -86,6 +86,7 @@ import {drawRouteMap, routeSummary} from "./map.js"
 import {serviceDays, dayScope, noDays, stopOn, routeIndex} from "./routes-screen.js"
 import {networkMap} from "./atlas/network.js"
 import {makeCharts} from "./charts.js"
+import {wholeSelect} from "./select.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
 L = require(new URL("vendor/leaflet-1.9.4/leaflet.js", document.baseURI).href)
@@ -243,7 +244,7 @@ routeView = routeId == null ? null : json(`data/views/routes/${encodeURIComponen
 viewof dayType = {
   const select = h("select", {id: "day-select"}, ...DAY_TYPES.map(([k, text]) =>
     h("option", {value: k}, k === "all" || !windowDays.all.length || windowDays[k].length ? text : `${text} (none in this period)`)));
-  const group = h("div", {class: "rt-days"}, h("label", {for: "day-select", class: "visually-hidden"}, "Days counted"), h("span", {class: "rx-select"}, select));
+  const group = h("div", {class: "rt-days"}, h("label", {for: "day-select", class: "visually-hidden"}, "Days counted"), wholeSelect(select));
   let value = daysInAddress();
   const show = () => { select.value = value; };
   // The page's readers wait for this group's own event, not the menu's.
@@ -376,8 +377,6 @@ oneRoute = (r, s, view, days) => {
   const top = h("div", {class: "rt-top"}), slot = h("div", {class: "rt-map-slot"}), list = h("ol", {class: "rt-stops"}), none = h("div", {class: "rt-none", role: "status"});
   const few = h("p", {class: "note rt-few-note"}, `A stop needs at least ${MIN_OBSERVED} timed departures for an on-time share. Each block is one timed departure of those ${MIN_OBSERVED}.`);
   const choose = h("select", {id: "direction-select"}, ...directions.map((d, i) => h("option", {value: i}, directionName(d))));
-  // A narrow select cuts a long name, so the whole name stands under it.
-  const whole = h("span", {class: "rt-whole", "aria-hidden": "true"});
   let at = directionInAddress(view, days.value);
   // The direction a reader picked, or that the address names, stays when the
   // days change; otherwise the busiest of those days is shown.
@@ -410,7 +409,6 @@ oneRoute = (r, s, view, days) => {
     }
     if (!directions.length) return;
     choose.value = String(at);
-    whole.textContent = directionName(directions[at]);
     directions.forEach((d, i) => { choose.options[i].textContent = `${directionName(d)}${runs(view, d, day) ? "" : ` (none on ${on})`}`; });
     const stops = directions[at].stops.map(d => ({...d, on: stopOn(view, d, day)}));
     // The counts of these stops are not kept by day: say so, and show neither
@@ -443,7 +441,7 @@ oneRoute = (r, s, view, days) => {
     view == null ? "" : days, top, slot,
     h("section", {class: "rt-below"},
       directions.length ? h("h2", {class: "rt-title"}, h("span", {class: "visually-hidden"}, `${routeTitle(r)}: `), several ? "Stops in this direction" : "Stops on this route") : "",
-      several ? h("p", {class: "rt-direction"}, h("label", {for: "direction-select"}, "Direction"), h("span", {class: "rx-select"}, choose), whole)
+      several ? h("p", {class: "rt-direction"}, h("label", {for: "direction-select"}, "Direction"), wholeSelect(choose))
         : directions.length ? h("p", {class: "rt-direction rt-only"}, directionName(directions[0])) : emptyNote("unavailable", "The stops of this route"),
       directions.length ? list : "", few, none),
     amongRoutes(r),
@@ -553,7 +551,7 @@ routeCards = (view, day) => {
       h("p", {class: "note"}, `${count(b.on_time)} of ${count(b.observed)} departures timed`), splitBar(parts)),
     h("div", {class: "card mini-card"}, h("span", {class: "eyebrow"}, "Median departure"),
       h("p", {class: "mini-big"}, b.minutes_late_median == null ? "–" : lateness(b.minutes_late_median * 60), spark),
-      h("p", {class: "note"}, `The bars count timed departures minute by minute, from ${-hist.from} early to ${hist.to} late. The first bar also holds earlier ones, and the last bar later ones.`)),
+      h("p", {class: "note"}, `Each bar counts the timed departures of one minute. The first holds every departure more than ${-hist.from - 1} minutes early, and the last every one ${hist.to} minutes late or later. The darker bars are the on-time window. A departure exactly 5 minutes late is on time too, but counts in the next bar.`)),
     h("div", {class: "card mini-card"}, h("span", {class: "eyebrow"}, "Untimed"),
       h("p", {class: "mini-big"}, fmtShare(missed / b.scheduled)),
       h("p", {class: "note"}, `${count(missed)} of ${count(b.scheduled)} scheduled departures were untimed.`)));

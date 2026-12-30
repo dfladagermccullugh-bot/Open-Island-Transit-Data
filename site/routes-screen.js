@@ -3,6 +3,7 @@
 // choice of days covers, a stop's counts on them, and the index of all routes.
 import {MIN_OBSERVED, band, count, ferryTag, ferryWhere, h, islandOf, longName, pct, plural, routeOrder, routeTitle} from "./lib.js";
 import {routeSummary} from "./map.js";
+import {wholeSelect} from "./select.js";
 
 const NAMES = {weekday: "weekday", saturday: "Saturday", sunday: "Sunday"};
 const said = (d, options) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", {timeZone: "UTC", ...options});
@@ -89,7 +90,7 @@ export function routeIndex(mapData, recent, {ferry, hrefFor, highlight = () => {
   // A phone and a tablet open on the six lowest (32:606, 32:695).
   more.addEventListener("click", () => { node.classList.add("open"); more.setAttribute("aria-expanded", "true"); rows[6]?.querySelector("a").focus(); });
   if (total <= 6) node.classList.add("open");
-  node.append(h("div", {class: "rx-head"}, h("label", {for: "route-filter", class: "visually-hidden"}, "Show routes"), h("span", {class: "rx-select"}, select), shown),
+  node.append(h("div", {class: "rx-head"}, h("label", {for: "route-filter", class: "visually-hidden"}, "Show routes"), wholeSelect(select), shown),
     h("p", {class: "rx-columns", "aria-hidden": "true"}, ...[0, 1].map(() => h("span", {}, h("span", {}, "Route"), h("span", {}, "Timed"), h("span", {}, "On time")))),
     h("nav", {class: "route-links", "aria-label": "Routes"}, ul), none, more,
     h("div", {class: "rx-foot"}, h("p", {}, "All directions together. Only timed departures count toward the share."), h("a", {href: "methods.html"}, "Methods & limits", h("span", {"aria-hidden": "true"}, " →"))));

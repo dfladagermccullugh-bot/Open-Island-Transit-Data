@@ -160,6 +160,8 @@ export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = nul
     under.addTo(casing);
     line.addTo(lines);
     hit.addTo(hits);
+    // Not a stop of the Tab key: the route picker and list are the keyboard's way.
+    hit.on("add", () => hit.getElement()?.setAttribute("tabindex", "-1"));
     layers[r.route_id] = {line, under, bounds: line.getBounds()};
   }
 
@@ -218,6 +220,9 @@ export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = nul
   // pictures, not a map, so none are fetched then.
   const styled = () => getComputedStyle(m.getPane("mapPane")).position === "absolute";
   let size = "", destroyed = false, themeWatch = null;
+  // Escape puts the open tip away.
+  const gone = new AbortController();
+  document.addEventListener("keydown", e => { if (e.key === "Escape") m.eachLayer(l => l.closeTooltip?.()); }, {signal: gone.signal});
   const afterLoad = start => {
     if (document.readyState === "complete") start();
     else addEventListener("load", start, {once: true});
@@ -256,6 +261,7 @@ export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = nul
   watcher.observe(node);
 
   function destroy() {
+    gone.abort();
     destroyed = true;
     watcher.disconnect();
     themeWatch?.disconnect();

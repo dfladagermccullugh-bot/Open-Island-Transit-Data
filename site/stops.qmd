@@ -21,7 +21,7 @@ window.OITD_ATLAS_LINKS = true;
 // Quarto draws a hidden note for each import with `md`. This plain one needs no
 // Markdown library from another server (tests/test_site_md.py).
 md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
-import {json, loadFailed, errorNote, pct, count, longDate, lateness, emptyNote, guard, h, band, bandIcon, splitBar, hourLabel, clock12, islandAt, routeTitle, chipGroup, MIN_OBSERVED, TOO_FEW, fmtShare, SOURCE_WORDS, RESULT_WORDS, sourceName, jumpLink} from "./lib.js"
+import {json, loadFailed, errorNote, pct, count, longDate, lateness, emptyNote, guard, h, band, bandIcon, splitBar, hourLabel, clock12, islandAt, routeTitle, chipGroup, MIN_OBSERVED, TOO_FEW, fmtShare, SOURCE_WORDS, RESULT_WORDS, sourceName, jumpLink, shortDate} from "./lib.js"
 import {makeCharts} from "./charts.js"
 import {wholeSelect} from "./select.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
@@ -242,7 +242,11 @@ viewof tripKey = {
   const select = h("select", {id: "trip-pick"}, ...days.map(day => h("optgroup", {label: longDate(day)},
     ...options.filter(r => r.service_date === day).map(r =>
       h("option", {value: depKey(r)}, `${clock12(r.scheduled)} · ${r.route} (trip ${r.trip_id})`)))));
-  const box = h("div", {class: "picker route-picker"}, h("label", {for: "trip-pick", class: "picker-label"}, linksOn ? "Pick a departure" : "Follow a trip"), wholeSelect(select));
+  const box = h("div", {class: "picker route-picker"}, h("label", {for: "trip-pick", class: "picker-label"}, linksOn ? "Pick a departure" : "Follow a trip"), wholeSelect(select, (text, key) => {
+    // The trip and its day stand under the box (Figma 105:5842).
+    const [, main, more, trip] = text.match(/^(.*?) · (.*) \(trip (.*)\)$/) ?? [null, text];
+    return trip ? {main, more, under: `${shortDate(key.split("|")[0])} / Trip\u00a0${trip}`} : {main};
+  }));
   if (!linksOn) {
     box.value = select.value;
     select.addEventListener("change", () => { box.value = select.value; box.dispatchEvent(new Event("input", {bubbles: true})); });

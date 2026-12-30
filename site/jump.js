@@ -82,7 +82,6 @@ export function jumpBox(root, items, {
     // panel stays until the link opens (some browsers do not focus a link
     // that is pressed). Tab still reaches the links.
     empty.addEventListener("mousedown", e => e.preventDefault());
-    empty.addEventListener("focusout", e => { if (!root.contains(e.relatedTarget)) close(); });
     list.after(empty);
   }
   const showEmpty = q => {
@@ -182,7 +181,9 @@ export function jumpBox(root, items, {
       else if (input.value) { e.preventDefault(); input.value = ""; if (status) status.textContent = ""; }
     }
   });
-  input.addEventListener("blur", e => { if (!root.contains(e.relatedTarget)) close(); });
+  // Tab leaves the box (a list that scrolls would take it), which closes it.
+  list.tabIndex = -1;
+  root.addEventListener("focusout", e => { if (!root.contains(e.relatedTarget)) close(); });
   input.disabled = false;
   root.classList.add("ready");
   return {input, list, open, close};

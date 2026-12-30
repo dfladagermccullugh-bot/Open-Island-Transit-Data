@@ -2136,21 +2136,40 @@ pixels each). Frames: 4:3, 4:13 and 65:3420.
 
 ## P2 and P6: what is picked, whole, and two audit findings (December 30)
 
-**A select box with large text** (Figma 75:4383, 75:4441, 75:4492). With text at
-200% on a phone, the native boxes on Stops and Replay cut their value ("7:35 PM ·
-R…"). `wholeSelect` (`site/select.js`) draws the same words over the native select,
-on as many lines as they need.
+**A select box shows the whole of what is picked** (Figma 105:5842, 105:5875, 105:5908,
+106:5887, 106:5971, 107:5969, 108:5977, 108:6029, 112:6449, 115:6528; EXTRA-V20,
+DUE-137). `wholeSelect` (`site/select.js`) measures whether the picked words fit. When
+they do not, or the text is 125% or larger, the box draws them once, on as many lines as
+they need, over the native select.
 
-- It follows the text's size, not the window's: a container query, 12em. At the
-  usual size nothing is drawn.
-- It also follows a value that the page's own code sets (Back, a link, a stop
-  that is loading), which sends no event.
-- The Replay bar puts one control on a line by the same measure. A rule on the
-  window's width missed 390 pixels.
-- Differences from the frames: the time is not bold, the box keeps its border, and
-  the trip stays in the box, since the option's own words are kept.
-- Not tried in Safari or on a phone. Routes and Compare have the same boxes and
-  still cut them.
+- The first version (this morning) moved the native words 200% of the window aside. A
+  longer name came back into view under the drawn one. They now move 1,000 letters
+  aside, and a test reads the box's pixels.
+- It is on the boxes that were measured to cut a value: Stops (stop, departure), Routes
+  (route, days, direction, the list's filter), Compare (all three), Replay (day, speed),
+  Predictions, Download data and Explore. Trends' and the stop list's sort boxes are
+  native: their words fit, but for one pixel at 320 with text at 200%.
+- A route's box says "Route 411W", and the destination stands in the heading (Routes) or
+  under the box (Compare). A departure's day and trip stand under its box.
+- Large text has the frames' look: the tinted ground, a line at the foot, bold words.
+- The select keeps its full options, name, keys and value. The drawn words are hidden
+  from screen readers.
+- The Replay bar puts one control on a line by the text's size.
+- Not tried in Safari, on a phone, or with real browser zoom.
+
+**Found by the review of December 30, checked against the code, and fixed:**
+
+- DUE-118: the Routes bars say what the first and last hold, and that a departure exactly
+  5 minutes late is on time but counts in the next bar. The counts did not change.
+- DUE-119: "Below the 50% line" ignored ties. The line is gone and the note says what the
+  rest were. The last stop is scored by its arrival, and the pages now say so.
+- DUE-122: the Overview's line speaks of "our daily checks" (`quality/notes.json`), not
+  of the publishing gate's consistency checks.
+- DUE-120: `scroll-padding-top` keeps the focus clear of the fixed header.
+- DUE-121: Tab leaves the search box, and its list closes.
+- DUE-90 (in part): an address that cannot be read no longer breaks Predictions and Compare.
+- DUE-103: the route lines on the street maps are no longer 17 unnamed stops of the Tab
+  key. DUE-104 (in part): Escape puts a map's tip away.
 
 **The audit of `e8cdb39`:**
 
@@ -2158,7 +2177,7 @@ on as many lines as they need.
   a lowercase `rec`. It now stands for any of the record's keys, in any letters,
   and asks for the address as it was written.
 - The camera's rise to the flat map waited for the camera without an end. It now
-  waits at most 240 drawn frames, so a slow device still has its whole rise. The
+  waits at most 240 drawn frames after its own move is over, so a slow device still has its whole rise. The
   endless wait was only seen with the easing stopped by the test.
 - A flat map given up before it arrives does not move the camera: `makeWorld`
   already refused it. A test now holds that.

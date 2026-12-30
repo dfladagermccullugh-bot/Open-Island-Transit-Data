@@ -906,7 +906,7 @@ test.describe("the home page headline", () => {
     await expect(head).toContainText("over the last 2 service days, through November 20, 2026");
     await expect(head).toContainText("A comparison with the previous period starts after 42 service days (28, plus 14 before them). So far: 2.");
     await expect(page.locator(".slot-headline .cell .ov-legend")).toContainText("On time");
-    await expect(head.locator(".trust")).toHaveText("The data through November 20, 2026 passed our automatic consistency checks.");
+    await expect(head.locator(".trust")).toHaveText("Our daily checks found nothing unusual in the data through November 20, 2026.");
     await expect(head.locator("a", {hasText: "How we measure"})).toHaveAttribute("href", "methods.html#on-time-performance");
     await expect(head.locator(".cell .counts")).toHaveText("That is 2,390 of the 3,492 timed departures, out of 3,929 scheduled.");
     // Two figures that the split bar and the counts do not already give.
@@ -1282,7 +1282,7 @@ test.describe("statistics", () => {
     await expect(fig).toContainText(/1–2 min ahead, the median bus left \d\.\d minutes after the predicted time/);
     expect(await fig.locator("svg circle").count()).toBe(6);
     // DUE-54: the 95% range whiskers are drawn (an undefined color token computes to no stroke).
-    const ranges = page.locator("figure", {hasText: "Share of predictions closer than the printed time"}).locator("g[stroke^='var(--'] line");
+    const ranges = page.locator("figure", {hasText: "Share of predictions closer than the scheduled time"}).locator("g[stroke^='var(--'] line");
     expect(await ranges.count()).toBeGreaterThan(1);
     for (const stroke of await ranges.evaluateAll(ls => ls.map(l => getComputedStyle(l).stroke))) {
       expect(stroke).not.toBe("none");
@@ -1814,7 +1814,7 @@ test.describe("page claims follow the published figures", () => {
 
   test("the route histogram says its end bars hold everything beyond", async ({page}) => {
     await open(page, "routes", {hash: "#60"});
-    await expect(page.locator("main")).toContainText("from 5 early to 20 late. The first bar also holds earlier ones, and the last bar later ones.");
+    await expect(page.locator("main")).toContainText("The first holds every departure more than 4 minutes early, and the last every one 20 minutes late or later.");
   });
 
   test("Compare gives each reason a sample was excluded", async ({page}) => {
@@ -2252,64 +2252,122 @@ test.describe("the plain Replay page's controls (EXTRA-V18; the select of Figma 
   });
 });
 
-// Figma 75:4383 (and 75:4441, 75:4492): with large text the picked departure
-// stands whole, on two lines, in its box.
-test.describe("a select box shows the whole of what is picked, with text at 200%", () => {
-  const look = page => page.locator("main .whole-value:visible").evaluateAll(all => all.map(n => {
-    const select = n.querySelector("select"), s = getComputedStyle(n, "::before"), pen = document.createElement("canvas").getContext("2d");
-    pen.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
-    const room = n.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), text = select.selectedOptions[0]?.text ?? "";
-    return {picked: text, drawn: s.content === "none" ? null : n.dataset.value.replaceAll("\n", " · ").replaceAll("\u00a0", " "), fits: Math.max(...text.split(" ").map(w => pen.measureText(w).width)) <= room + 1,
-      low: n.getBoundingClientRect().height < 5.5 * parseFloat(s.fontSize), filled: Math.abs(select.getBoundingClientRect().height - n.getBoundingClientRect().height) <= 1, spill: n.scrollWidth - n.clientWidth};
-  }));
-  const whole = async (page, count) => {
-    const all = await look(page);
-    expect(all).toHaveLength(count);
-    for (const n of all) expect(n).toEqual({picked: n.picked, drawn: n.picked, fits: true, low: true, filled: true, spill: 0});
-  };
+// Figma 105:5842, 106:5887, 107:5969, 108:5977 (select.js): the picked words
+// stand whole in their box, once, on as many lines as they need.
+test.describe("a select box shows the whole of what is picked, once", () => {
   const large = page => page.addStyleTag({content: "html { font-size: 200% !important; }"});
+  const boxes = page => page.locator("main .whole-value:visible");
+  const look = page => boxes(page).evaluateAll(all => all.map(n => {
+    const select = n.querySelector("select"), words = n.querySelector(".picked-words"), under = n.querySelector(".picked-under"), s = getComputedStyle(select), pen = document.createElement("canvas").getContext("2d");
+    pen.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    const text = select.selectedOptions[0]?.text ?? "", r = words.getBoundingClientRect(), q = select.getBoundingClientRect();
+    return {id: select.id, text, drawn: n.classList.contains("drawn"), main: words.firstChild.textContent.replaceAll("\u00a0", " "), more: words.lastChild.textContent, under: under.textContent.replaceAll("\u00a0", " "),
+      cut: pen.measureText(text).width > select.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight),
+      inside: r.top >= q.top - 1 && r.bottom <= q.bottom + 1 && words.scrollWidth <= words.clientWidth, hidden: words.getAttribute("aria-hidden") === "true" && under.getAttribute("aria-hidden") === "true"};
+  }));
+  const holds = async page => {
+    const all = await look(page);
+    expect(all.length).toBeGreaterThan(0);
+    for (const n of all) {
+      expect(n.hidden, n.id).toBe(true);
+      if (n.cut) expect(n.drawn, `${n.id}: "${n.text}" is cut`).toBe(true);
+      if (n.drawn) expect(n.inside, `${n.id}: the drawn words are in the box`).toBe(true);
+      if (n.text) expect(n.text.startsWith(n.main), n.id).toBe(true);
+    }
+    return Object.fromEntries(all.map(n => [n.id, n]));
+  };
+  // With the drawn words and the arrow out of sight, the box is one flat color: the native words are not in it.
+  const paintsOnce = async page => {
+    const hide = await page.addStyleTag({content: ".picked-words, .whole-value::after { visibility: hidden !important; }"});
+    for (const box of await boxes(page).filter({has: page.locator("select")}).all()) {
+      if (!await box.evaluate(n => n.classList.contains("drawn"))) continue;
+      // Clear of the page's fixed header.
+      await box.evaluate(n => n.scrollIntoView({block: "center"}));
+      const shot = (await box.locator("select").screenshot()).toString("base64");
+      const [id, colors] = await box.evaluate(async (n, data) => {
+        const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob()), c = document.createElement("canvas"), edge = Math.ceil(8 * devicePixelRatio), w = c.width = img.width - 2 * edge, h = c.height = img.height - 2 * edge, g = c.getContext("2d");
+        g.drawImage(img, -edge, -edge);
+        const d = g.getImageData(0, 0, w, h).data, seen = new Set();
+        for (let i = 0; i < d.length; i += 4) seen.add(`${d[i]},${d[i + 1]},${d[i + 2]}`);
+        return [n.querySelector("select").id, seen.size];
+      }, shot);
+      expect(colors, `${id}: nothing of the native words is painted`).toBe(1);
+    }
+    await hide.evaluate(n => n.remove());
+  };
 
-  for (const width of [320, 390]) {
-    test(`Replay at ${width} pixels: the day and the speed, by the keyboard too; nothing is drawn at the usual size`, async ({page}) => {
-      await page.setViewportSize({width, height: 900});
-      await open(page, "replay");
-      if (width === 390) expect((await look(page)).map(n => n.drawn)).toEqual([null, null]);
+  for (const [name, hash, id, main, more, under] of [
+    ["stops", "#178297", "stop-pick", "SW 6th Ave at Oak Harbor Intermediate School (1 route)", "", ""],
+    ["stops", "#178398", "stop-pick", "Harbor Station Transfer Center Bayshore Dr (8 routes)", "", ""],
+    ["routes", "#411w", "route-select", "Route 411W", "", ""],
+    ["routes", "#9431", "route-select", "NAS Whidbey, morning", "", ""],
+    ["routes", "", "route-filter", "All routes and connections", "", ""],
+    ["compare", "#two-routes", "route-b", "Route 60", "", "Freeland – Langley – Clinton"],
+    ["predictions", "", "prediction-stop", "All stops", "", ""],
+    ["data", "", "file-day", "November 20, 2026", "", ""],
+    ["explore", "", "explore-question", null, "", ""],
+    ["replay", "", "replay-speed", "5 minutes a second", "", ""],
+  ]) {
+    test(`${name}${hash}: large text at 320, 390 and 768 pixels`, async ({page}) => {
+      await page.setViewportSize({width: 320, height: 900});
+      await open(page, name, {hash});
+      await expect(page.locator(`#${id}`)).toBeVisible();
       await large(page);
-      await whole(page, 2);
-      const speed = page.getByRole("combobox", {name: "Speed"}), time = await page.locator(".replay-time").textContent();
-      await speed.focus();
-      await page.keyboard.press("ArrowDown");
-      await expect(speed).toHaveValue("900");
-      await whole(page, 2);
-      await expect(page.locator(".replay-time")).toHaveText(time);
-      // Set by the page's own code, which a browser does not announce.
-      await page.locator("#day-pick").evaluate(n => { n.value = n.options[n.options.length - 1].value; });
-      await whole(page, 2);
-    });
-
-    test(`Stops at ${width} pixels: the stop and the departure, also after Back`, async ({page}) => {
-      await page.setViewportSize({width, height: 900});
-      await open(page, "stops", {hash: "#178409"});
-      await expect(page.locator("#trip-pick")).toBeVisible();
-      if (width === 390) expect((await look(page)).map(n => n.drawn)).toEqual([null, null]);
-      await large(page);
-      await whole(page, 2);
-      const stop = page.locator("#stop-pick"), first = await stop.inputValue();
-      const other = await stop.evaluate(n => [...n.options].find(o => o.value !== n.value).value);
-      await page.evaluate(id => { location.hash = `#${id}`; }, other);
-      await expect(stop).toHaveValue(other);
-      expect((await look(page))[0]).toMatchObject({fits: true});
-      await expect.poll(async () => { const [s] = await look(page); return s.drawn === s.picked; }).toBe(true);
-      await page.goBack();
-      await expect(stop).toHaveValue(first);
-      await expect.poll(async () => { const [s] = await look(page); return s.drawn === s.picked; }).toBe(true);
-      const trip = page.locator("#trip-pick");
-      await expect(trip).toBeEnabled();
-      await trip.focus();
-      await page.keyboard.press("ArrowDown");
-      await expect.poll(async () => { const s = (await look(page)).at(-1); return s.drawn === s.picked; }).toBe(true);
+      for (const width of [320, 390, 768]) {
+        await page.setViewportSize({width, height: 900});
+        await page.waitForTimeout(100);
+        const seen = (await holds(page))[id];
+        expect(seen.drawn).toBe(true);
+        if (main) expect(seen).toMatchObject({main, more, under});
+        await paintsOnce(page);
+      }
     });
   }
+
+  test("at the usual size a value that fits is the native one, and a long one is whole", async ({page}) => {
+    await page.setViewportSize({width: 390, height: 900});
+    await open(page, "stops", {hash: "#178409"});
+    expect((await holds(page))["stop-pick"].drawn).toBe(false);
+    await page.locator("#stop-pick").selectOption("178398");
+    await expect.poll(async () => (await look(page))[0].drawn).toBe(true);
+    await holds(page);
+    await paintsOnce(page);
+  });
+
+  test("the departure: time and route in the box, day and trip under it; the keyboard, Back and the page's own picks keep it right", async ({page}) => {
+    await page.setViewportSize({width: 320, height: 900});
+    await open(page, "stops", {hash: "#178409"});
+    await large(page);
+    const trip = page.locator("#trip-pick"), said = async () => (await look(page)).find(n => n.id === "trip-pick");
+    await expect(trip).toBeEnabled();
+    const right = async () => { const n = await said(), [, time, route, id] = n.text.match(/^(.*) · (.*) \(trip (.*)\)$/); expect(n).toMatchObject({main: time, more: route}); expect(n.under).toMatch(new RegExp(`^Nov \\d+ / Trip ${id}$`)); };
+    await right();
+    const first = await trip.inputValue();
+    await trip.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(trip).not.toHaveValue(first);
+    await right();
+    await expect(page.getByRole("combobox", {name: "Pick a departure"})).toHaveValue(await trip.inputValue());
+    await page.evaluate(() => { location.hash = "#178398"; });
+    await expect(page.locator("#stop-pick")).toHaveValue("178398");
+    await expect.poll(async () => (await look(page))[0].main).toMatch(/^Harbor Station/);
+    await page.goBack();
+    await expect.poll(async () => (await look(page))[0].main).toMatch(/^Clinton Ferry/);
+  });
+
+  test("two routes: both keep their letter, and each destination follows its box", async ({page}) => {
+    await page.setViewportSize({width: 320, height: 900});
+    await open(page, "compare", {hash: "#two-routes"});
+    await large(page);
+    const pick = (id, label) => page.locator(`#${id}`).selectOption({label});
+    await pick("route-a2", "Route 411C · Mount Vernon / Camano Island");
+    await pick("route-b", "Route 411W · March Point Anacortes / Oak Harbor");
+    const pair = async () => { const s = await holds(page); return [s["route-a2"], s["route-b"]].map(n => `${n.main}: ${n.under}`); };
+    expect(await pair()).toEqual(["Route 411C: Mount Vernon / Camano Island", "Route 411W: March Point Anacortes / Oak Harbor"]);
+    await pick("route-b", "Route 411C · Mount Vernon / Camano Island");
+    await pick("route-a2", "Route 411W · March Point Anacortes / Oak Harbor");
+    expect(await pair()).toEqual(["Route 411W: March Point Anacortes / Oak Harbor", "Route 411C: Mount Vernon / Camano Island"]);
+  });
 });
 
 test("on a tablet no page is wider than its window with text at 200%, and the text keeps at least 500 pixels at the usual size", async ({page}, info) => {
@@ -2323,5 +2381,63 @@ test("on a tablet no page is wider than its window with text at 200%, and the te
     if (name === "replay") expect(await page.evaluate(() => Math.max(...getComputedStyle(document.querySelector("#quarto-content")).gridTemplateColumns.match(/[\d.]+(?=px)/g).map(Number)))).toBeGreaterThanOrEqual(500);
     await page.addStyleTag({content: "html { font-size: 200% !important; }"});
     expect(await wide(), `${name}, text at 200%`).toBeLessThanOrEqual(0);
+  }
+});
+
+// DUE-120, DUE-121 and DUE-90.
+test.describe("the keyboard and a damaged address", () => {
+  for (const name of ["index", "limits", "data", "predictions", "methods", "quality"]) {
+    test(`${name}: Shift+Tab never puts the focus behind the fixed header`, async ({page}, info) => {
+      test.skip(info.project.name !== "desktop-light", "the same header in every theme and on a phone");
+      await open(page, name);
+      await page.evaluate(() => { scrollTo(0, document.body.scrollHeight); [...document.querySelectorAll("footer a")].at(-1).focus(); });
+      const behind = [];
+      for (let i = 0; i < 60; i++) {
+        await page.keyboard.press("Shift+Tab");
+        const at = await page.evaluate(() => {
+          const a = document.activeElement, bar = document.querySelector("#quarto-header"), r = a.getBoundingClientRect();
+          return bar.contains(a) || a === document.body || a.matches(".visually-hidden-focusable") ? null : r.bottom > 0 && r.bottom <= bar.getBoundingClientRect().bottom ? a.outerHTML.slice(0, 80) : null;
+        });
+        if (at) behind.push(at);
+      }
+      expect(behind).toEqual([]);
+    });
+  }
+
+  for (const name of ["index", "methods"]) {
+    test(`${name}: Tab leaves the search box, and its list closes`, async ({page}) => {
+      await open(page, name);
+      const input = page.locator(".jump input:visible").first();
+      await input.focus();
+      await input.pressSequentially("route");
+      await expect(input).toHaveAttribute("aria-expanded", "true");
+      await page.keyboard.press("Tab");
+      await expect(input).toHaveAttribute("aria-expanded", "false");
+      expect(await page.evaluate(() => document.activeElement.closest(".jump") == null)).toBe(true);
+    });
+  }
+
+  for (const [name, hash] of [["replay", ""], ["routes", "#60"]]) {
+    test(`${name}: the street map's lines are no stop of the Tab key, and Escape puts a tip away (DUE-103, DUE-104)`, async ({page}, info) => {
+      test.skip(info.project.name.startsWith("phone"), "a keyboard's test");
+      await open(page, name, {hash});
+      const map = page.locator(".leaflet-container").first();
+      await expect(map.locator(".route-hit").first()).toBeAttached();
+      expect(await map.locator(".route-hit").evaluateAll(all => all.filter(n => n.tabIndex >= 0).length)).toBe(0);
+      const marker = map.locator(".leaflet-marker-icon").first();
+      await marker.focus();
+      await expect(page.locator(".leaflet-tooltip.map-tip")).toHaveCount(1);
+      await page.keyboard.press("Escape");
+      await expect(page.locator(".leaflet-tooltip.map-tip")).toHaveCount(0);
+      await expect(marker).toBeFocused();
+    });
+  }
+
+  for (const [name, what] of [["predictions", "#prediction-route"], ["compare", "#route-a"]]) {
+    test(`${name}: an address that cannot be read opens the page as usual`, async ({page, problems}) => {
+      await open(page, name, {hash: "#%E0%A4%A"});
+      await expect(page.locator(what)).toBeVisible();
+      await expectClean(page, problems);
+    });
   }
 });

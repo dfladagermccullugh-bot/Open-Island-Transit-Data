@@ -67,6 +67,7 @@ md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: St
 import {csvPlain, json, count, pct, megabytes, fileSize, longDate, emptyNote, guard, h, copyButton, REPO_URL, DATA_URL, DATA_RAW_URL, RELEASES_URL} from "./lib.js"
 // Tables only: no chart library on this page (d3 and Plot are never loaded).
 import {table} from "./charts.js"
+import {wholeSelect} from "./select.js"
 ch = ({table})
 raw = json("data/manifest/raw.json")
 files = csvPlain("data/files.csv")
@@ -214,7 +215,7 @@ show a CSV as plain text; you can save it from there.
 viewof fileDay = {
   const days = [...new Set(files.map(f => f.service_date instanceof Date ? f.service_date.toISOString().slice(0, 10) : String(f.service_date ?? "")))].filter(Boolean).sort().reverse();
   const select = h("select", {id: "file-day"}, ...days.map(d => h("option", {value: d}, longDate(d))));
-  const picker = h("div", {class: "route-picker"}, h("label", {for: "file-day"}, "Service day"), select);
+  const picker = h("div", {class: "route-picker"}, h("label", {for: "file-day"}, "Service day"), wholeSelect(select));
   if (days.length === 0) picker.hidden = true;
   Object.defineProperty(picker, "value", {get: () => select.value || null});
   return picker;

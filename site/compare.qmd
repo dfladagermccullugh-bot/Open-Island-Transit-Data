@@ -264,7 +264,7 @@ routePicker = (id, label, param, start) => {
   const list = Object.values(routesById).sort(routeOrder), known = v => list.find(r => slugOf(r) === String(v).toLowerCase() || r.route_id === String(v));
   const select = h("select", {id}, ...list.map(r => h("option", {value: r.route_id}, [routeTitle(r), routeSub(r)].filter(Boolean).join(" · "))));
   const fromAddress = () => (param && known(new URLSearchParams(location.search).get(param))) || known(start) || list[0];
-  const box = h("div", {class: "picker route-picker"}, h("label", {for: id, class: "picker-label"}, label), h("span", {class: "rx-select"}, select));
+  const box = h("div", {class: "picker route-picker"}, h("label", {for: id, class: "picker-label"}, label), wholeSelect(select, text => { const [main, under] = text.split(" · "); return {main, under}; }));
   select.value = fromAddress()?.route_id ?? "";
   // Without the routes there is nothing to choose: the note under it says why.
   box.hidden = !list.length;
@@ -397,6 +397,7 @@ guard(() => {
 md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
 import {json, pct, count, longDate, emptyNote, guard, h, hourLabel, plural, band, bandIcon, routeTitle, routeSub, routeOrder, plotLabel, lateness, shortDate, dateSpan, MIN_OBSERVED, TOO_FEW} from "./lib.js"
 import {makeCharts, placeLabels} from "./charts.js"
+import {wholeSelect} from "./select.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
 cmp = json("data/compare/summary.json")
@@ -615,7 +616,8 @@ We are also checking our own times against Island Transit's stop log.
     bar.scrollLeft = Math.max(0, tabs[i].offsetLeft - bar.offsetLeft + tabs[i].offsetWidth - bar.clientWidth);
   };
   const fromHash = () => {
-    const id = decodeURIComponent(location.hash.slice(1));
+    let id = "";
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* names nothing */ }
     const target = id && document.getElementById(id);
     return Math.max(0, target ? panels.findIndex(p => p.contains(target)) : 0);
   };

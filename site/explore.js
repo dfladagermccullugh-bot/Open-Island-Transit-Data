@@ -10,6 +10,7 @@
 
 import {SERIES, REASON_WORDS, count, h, hourLabel} from "./lib.js";
 import {responsive, table as dataTable} from "./charts.js";
+import {wholeSelect} from "./select.js";
 
 export const ENGINE = "vendor/duckdb-wasm-1.33.1-dev57.0/";
 export const MAX_ROWS = 500;
@@ -235,14 +236,14 @@ export function explorer({Plot, presets, index, stops, routes}) {
   const title = h("h2", {class: "explore-title"});
   const about = h("p", {class: "explore-about"});
 
-  const choose = h("select", {id: "explore-question", class: "form-select"},
+  const choose = h("select", {id: "explore-question"},
     ...presets.map(p => h("option", {value: p.id}, p.title)));
-  const stopPick = h("select", {id: "explore-stop", class: "form-select"},
+  const stopPick = h("select", {id: "explore-stop"},
     ...stops.map(s => h("option", {value: s.stop_id}, s.label)));
-  const routePick = h("select", {id: "explore-route", class: "form-select"},
+  const routePick = h("select", {id: "explore-route"},
     ...routes.map(r => h("option", {value: r.value}, r.label)));
-  const stopField = h("p", {class: "explore-picker"}, h("label", {for: "explore-stop"}, "Stop"), stopPick);
-  const routeField = h("p", {class: "explore-picker"}, h("label", {for: "explore-route"}, "Route"), routePick);
+  const stopField = h("p", {class: "explore-picker"}, h("label", {for: "explore-stop"}, "Stop"), wholeSelect(stopPick));
+  const routeField = h("p", {class: "explore-picker"}, h("label", {for: "explore-route"}, "Route"), wholeSelect(routePick));
 
   const current = () => presets.find(p => p.id === choose.value) ?? presets[0];
   const values = () => ({stop: stopPick.value, route: routePick.value});
@@ -377,7 +378,7 @@ export function explorer({Plot, presets, index, stops, routes}) {
     box,
     h("p", {class: "explore-buttons"}, reset));
   return h("div", {class: "explore card"},
-    h("p", {class: "explore-picker"}, h("label", {for: "explore-question"}, "Question"), choose),
+    h("p", {class: "explore-picker"}, h("label", {for: "explore-question"}, "Question"), wholeSelect(choose)),
     title, about, stopField, routeField, notice,
     h("p", {class: "explore-buttons explore-go"}, run),
     status, query, answer);
