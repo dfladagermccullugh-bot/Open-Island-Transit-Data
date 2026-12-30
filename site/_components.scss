@@ -2364,3 +2364,22 @@ button.hd-move[aria-disabled="true"]:is(:hover, :active, :focus) { color: var(--
 
 // A finger needs 44 pixels.
 @media (pointer: coarse) { .jump input, .chip, .period-switch button, .show-more, .btn-link { min-height: 44px; } }
+
+// The plain Replay page's controls in the look of the Stops page's (25:115): the
+// same select box and arrow, 48 pixels high. The native controls stay.
+.replay-bar .rx-select { flex: 0 1 14rem; max-width: none; }
+.replay-bar .rx-select select, #day-pick { appearance: none; width: 100%; min-height: 48px; padding: .4rem 2.4rem .4rem .8rem; border-radius: 2px; }
+.rx-select:has(> #day-pick) { flex: 1 1 100%; width: 100%; max-width: 23rem; }
+.replay-bar .replay-play { min-width: 7rem; min-height: 48px; border-radius: 3px; }
+.replay-bar .rx-select select:focus-visible { outline-offset: -3px; }
+// A phone or a tablet: the time over the slider, then Play beside the speed.
+@media (max-width: 991.98px) {
+  .replay-bar { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0 var(--sp-3); }
+  .replay-bar .replay-play { min-width: 0; }
+  .replay-bar .rx-select { max-width: 14rem; }
+  .replay-bar .replay-time { grid-area: 1 / 2; min-width: 0; text-align: right; }
+  .replay-bar input[type=range] { grid-area: 2 / 1 / auto / span 2; width: 100%; min-width: 0; min-height: 44px; margin: 0 0 var(--sp-2); }
+}
+@media (max-width: 575.98px) { .rx-select:has(> #day-pick), .replay-bar .rx-select { max-width: none; } }
+// Text at twice its size: one control to a line, so that no word is cut.
+@media (max-width: 22em) { .replay-bar { grid-template-columns: minmax(0, 1fr); row-gap: var(--sp-2); } .replay-bar :is(.replay-time, input[type=range]) { grid-area: auto; text-align: left; } }

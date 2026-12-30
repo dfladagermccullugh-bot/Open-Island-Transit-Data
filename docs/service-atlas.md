@@ -2112,6 +2112,11 @@ the failure stand in the same box at the same place. Under the failure come what
 still selected, a full-width Try again, and Browse all stops. The frame's "Check your
 connection" is left out, and a departure is named only when the address holds one.
 
+**The plain Replay page's controls** (EXTRA-V18): there is no frame for this page, so
+the day and the speed use the select box of the Stops page (25:115). On a phone and a
+tablet the time stands over the slider and Play beside the speed. The controls, their
+order for the keyboard and what they do are as before.
+
 ## Chart text, map names and widths between the frames (December 30)
 
 The frames draw 390, 768 and 1440 pixels. The pages were measured at widths from

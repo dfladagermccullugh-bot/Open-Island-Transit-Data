@@ -2221,3 +2221,33 @@ test.describe("a rider page whose files did not come (EXTRA-V14; Figma 65:3108, 
     }
   });
 });
+
+test.describe("the plain Replay page's controls (EXTRA-V18; the select of Figma 25:115)", () => {
+  test("day, time, Play and speed: one look, 48 pixels, no word cut, native keys in the same order", async ({page}) => {
+    await open(page, "replay");
+    const day = page.locator("#day-pick"), speed = page.locator("#replay-speed"), play = page.locator(".replay-play"), clock = page.locator("#replay-clock");
+    for (const c of [day, speed, play]) expect((await c.boundingBox()).height).toBeGreaterThanOrEqual(48);
+    for (const c of [day, speed]) {
+      const fits = await c.evaluate(n => {
+        const s = getComputedStyle(n), pen = document.createElement("canvas").getContext("2d");
+        pen.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+        const words = Math.max(...[...n.options].map(o => pen.measureText(o.text).width));
+        return n.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - words;
+      });
+      expect(fits).toBeGreaterThanOrEqual(-1);
+    }
+    const [p, s] = [await play.boundingBox(), await speed.boundingBox()];
+    expect(Math.abs(p.y - s.y)).toBeLessThanOrEqual(1);
+    // The keyboard: the slider, Play, the speed; each acts as a native control does.
+    await clock.focus();
+    const before = Number(await clock.inputValue());
+    await page.keyboard.press("ArrowRight");
+    expect(Number(await clock.inputValue())).toBeGreaterThan(before);
+    await page.keyboard.press("Tab");
+    await expect(play).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(speed).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(speed).toHaveValue("900");
+  });
+});
