@@ -21,7 +21,7 @@ window.OITD_ATLAS_LINKS = true;
 // Quarto draws a hidden note for each import with `md`. This plain one needs no
 // Markdown library from another server (tests/test_site_md.py).
 md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
-import {json, loadFailed, errorNote, pct, count, longDate, lateness, emptyNote, guard, h, band, bandIcon, splitBar, hourLabel, clock12, islandAt, routeTitle, chipGroup, MIN_OBSERVED, TOO_FEW, fmtShare, SOURCE_WORDS, RESULT_WORDS, sourceName} from "./lib.js"
+import {json, loadFailed, errorNote, pct, count, longDate, lateness, emptyNote, guard, h, band, bandIcon, splitBar, hourLabel, clock12, islandAt, routeTitle, chipGroup, MIN_OBSERVED, TOO_FEW, fmtShare, SOURCE_WORDS, RESULT_WORDS, sourceName, jumpLink} from "./lib.js"
 import {makeCharts} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
@@ -55,8 +55,8 @@ sourceKey = html`<ul class="note source-key">
 </ul>`
 ```
 
-<!-- The first screen (Service Atlas P6, Figma 4:6): the stop, its share on
-time and the departure picked, beside one part of a day's departures. Its
+<!-- The first screen (Service Atlas P6, Figma 4:6 and 69:3512): the stop and its
+share on time, beside the departure picked and one part of a day's departures. Its
 trip, the charts, every stop and every departure follow under it. -->
 :::::: {.overview .stop-screen .column-screen}
 ::::: {.overview-text .stop-card}
@@ -71,8 +71,9 @@ viewof stopId = {
   const start = stopList.some(s => s.stop_id === wanted) ? wanted : stopList[0].stop_id;
   const select = h("select", {id: "stop-pick"}, ...stopList.map(s =>
     h("option", {value: s.stop_id, selected: s.stop_id === start ? "" : null}, `${s.name} (${s.routes.length === 1 ? "1 route" : `${s.routes.length} routes`})`)));
-  const label = h("label", {for: "stop-pick", class: "picker-label"}, "Stop");
-  const box = h("div", {class: "picker route-picker"}, label, select);
+  // Its label is the page's heading over it, "Stops and trips" (25:115); a screen reader hears "Stop".
+  const label = h("label", {for: "stop-pick", class: "visually-hidden"}, "Stop");
+  const box = h("div", {class: "picker route-picker"}, label, h("span", {class: "rx-select"}, select));
   box.value = start;
   const show = id => {
     // With record links on, the departure picker and its link belong to the
@@ -140,9 +141,9 @@ guard(() => {
   const names = [...n.keys()].sort((a, b) => n.get(b) - n.get(a)).map(id => routeNames[id] ?? id);
   return h("div", {class: "stop-summary"},
     h("p", {class: "ov-eyebrow"}, h("span", {class: "ov-dot", "aria-hidden": "true"}), h("span", {}, `Stop ${info.stop_id}`), h("span", {class: "ov-sep", "aria-hidden": "true"}, "/"),
-      h("span", {}, islandAt(info.lon, info.lat)), h("span", {class: "ov-sep", "aria-hidden": "true"}, "/"), h("span", {}, covered)),
+      h("span", {}, islandAt(info.lon, info.lat))),
     h("h2", {class: "stop-name"}, info.name),
-    h("p", {class: "note"}, `Served by ${servedBy(names)}.`));
+    h("p", {class: "stop-served"}, h("span", {}, `Served by ${servedBy(names)}.`), " ", h("span", {}, covered)));
 }, "This stop")
 ```
 
@@ -177,11 +178,11 @@ guard(() => {
     h("div", {class: "rt-figure"},
       h("p", {class: "rt-big"}, rated ? pct(k("on_time") / n, 1) : "–"),
       h("p", {class: "rt-words"}, h("strong", {}, rated ? "on time" : TOO_FEW),
-        h("span", {}, shownRoute ?? (new Set(rows.map(r => r.route_id)).size > 1 ? "All routes combined" : "All departures")),
-        h("span", {}, `${count(k("on_time"))} of ${count(n)} timed departures`),
-        h("span", {}, `${count(shown.length - n)} of ${count(shown.length)} scheduled were untimed`))),
-    n ? splitBar(parts) : "",
-    h("p", {class: "stop-line"}, n ? html`${count(n)} timed · <span class="pill">Median: ${lateness(mid * 60)}</span>` : "No departure here has been timed yet."));
+        h("span", {}, shownRoute ?? (new Set(rows.map(r => r.route_id)).size > 1 ? "All routes combined" : "All departures")))),
+    h("p", {class: "stop-counts"}, h("strong", {}, `${count(k("on_time"))} of ${count(n)} timed departures`),
+      h("span", {}, `${count(shown.length - n)} of ${count(shown.length)} scheduled were untimed`)),
+    n ? stopParts(parts) : "",
+    h("p", {class: "stop-line"}, n ? `${count(n)} timed · Median: ${lateness(mid * 60)}` : "No departure here has been timed yet."));
 }, "This stop's figures")
 ```
 :::
@@ -193,7 +194,28 @@ shown = routePick === "all" ? rows : rows.filter(r => r.route_id === routePick)
 shownRoute = routePick === "all" ? null : (routeNames[routePick] ?? `Route ${routePick}`)
 ```
 
-::: {.slot-picker}
+```{ojs}
+//| echo: false
+// At a ferry terminal: how the buses there did over the headline's 28 days
+// (ontime/highlights.json, pipeline/periods.py).
+guard(() => {
+  const t = (high?.ferry_terminals ?? []).find(x => x.stop_id === stopId);
+  if (!t) return html``;
+  // Routes start, end and turn round here, so the rule is said by trip, not by route.
+  const how = "A trip that ends here is timed as it arrives, and an early arrival counts as on time. Every other trip is timed as it leaves.";
+  // The share on time is in the stop's summary just below, so the callout
+  // only says how the buses here are timed (the review of December 3).
+  return html`<div class="ferry-callout" role="note" aria-label="Ferry terminal">
+    <p><strong>Ferry terminal for the ${t.ferry_route} ferry.</strong> ${how}</p>
+    <p class="note">We measure buses against the bus timetable, not against ferry sailings.</p>
+  </div>`;
+}, "The ferry note")
+```
+
+:::::
+
+::::: {.stop-board}
+::: {.slot-picker .slot-departure}
 ```{ojs}
 //| echo: false
 viewof tripKey = {
@@ -215,7 +237,7 @@ viewof tripKey = {
   const select = h("select", {id: "trip-pick"}, ...days.map(day => h("optgroup", {label: longDate(day)},
     ...options.filter(r => r.service_date === day).map(r =>
       h("option", {value: depKey(r)}, `${clock12(r.scheduled)} · ${r.route} (trip ${r.trip_id})`)))));
-  const box = h("div", {class: "picker route-picker"}, h("label", {for: "trip-pick", class: "picker-label"}, linksOn ? "Pick a departure" : "Follow a trip"), select);
+  const box = h("div", {class: "picker route-picker"}, h("label", {for: "trip-pick", class: "picker-label"}, linksOn ? "Pick a departure" : "Follow a trip"), h("span", {class: "rx-select"}, select));
   if (!linksOn) {
     box.value = select.value;
     select.addEventListener("change", () => { box.value = select.value; box.dispatchEvent(new Event("input", {bubbles: true})); });
@@ -309,27 +331,6 @@ viewof tripKey = {
 ```
 :::
 
-```{ojs}
-//| echo: false
-// At a ferry terminal: how the buses there did over the headline's 28 days
-// (ontime/highlights.json, pipeline/periods.py).
-guard(() => {
-  const t = (high?.ferry_terminals ?? []).find(x => x.stop_id === stopId);
-  if (!t) return html``;
-  // Routes start, end and turn round here, so the rule is said by trip, not by route.
-  const how = "A trip that ends here is timed as it arrives, and an early arrival counts as on time. Every other trip is timed as it leaves.";
-  // The share on time is in the stop's summary just below, so the callout
-  // only says how the buses here are timed (the review of December 3).
-  return html`<div class="ferry-callout" role="note" aria-label="Ferry terminal">
-    <p><strong>Ferry terminal for the ${t.ferry_route} ferry.</strong> ${how}</p>
-    <p class="note">We measure buses against the bus timetable, not against ferry sailings.</p>
-  </div>`;
-}, "The ferry note")
-```
-
-:::::
-
-::::: {.stop-board}
 ::: {.slot-board}
 ```{ojs}
 //| echo: false
@@ -345,6 +346,12 @@ covered = {
 // "+0.8 min", "−3.3 min", and no sign on a zero.
 signed = m => { const v = Math.abs(m).toFixed(1); return `${v === "0.0" ? "" : m > 0 ? "+" : "−"}${v} min`; }
 timed = rs => rs.filter(r => r.minutes_late != null)
+// The bar of early, on time and late, with each share at its own end (25:115).
+stopParts = parts => {
+  const split = splitBar(parts);
+  split?.querySelector(".split-words")?.replaceChildren(...[["early", "early"], ["on_time", "on time"], ["late", "late"]].map(([k, words]) => h("span", {}, `${fmtShare(parts[`${k}_share_of_observed`])} ${words} `)));
+  return split;
+}
 share = t => t.length >= MIN_OBSERVED ? t.filter(r => r.result === "on_time").length / t.length : null
 // Pick one departure in the picker, where its record link and trip follow.
 pickDeparture = r => {
@@ -405,15 +412,21 @@ board = guard(() => {
         cell.addEventListener("click", () => pickDeparture(r));
       }
       return h("tr", {class: `result-${r.result}${chosen ? " on" : ""}`, "data-dep": depKey(r)},
-        h("th", {scope: "row"}, cell), several ? h("td", {}, r.route.replace(/^Route /, "")) : null,
+        h("th", {scope: "row"}, cell, h("span", {class: "board-under", "aria-hidden": "true"}, [several ? r.route : "", known ? signed(r.minutes_late) : ""].filter(Boolean).join(" · "))), several ? h("td", {class: "board-route"}, r.route.replace(/^Route /, "")) : null,
         h("td", {class: "board-diff"}, known ? signed(r.minutes_late) : "–"),
         h("td", {class: "board-result"}, RESULTS[r.result] ?? r.result),
         h("td", {class: "board-source"}, sourceName(r.report_source)));
     }));
   };
   const scroll = h("div", {class: "board-scroll"}, h("table", {class: "board-table"}, caption,
-    h("thead", {}, h("tr", {}, ...["Scheduled", several ? "Route" : null, "Difference", "Result", "Timed from"].filter(Boolean).map(t => h("th", {scope: "col"}, t)))), body));
-  const node = h("div", {class: "board"}, h("div", {class: "board-head"}, h("div", {}, title, day), h("div", {class: "board-steps"}, back, on)), scroll, early);
+    h("thead", {}, h("tr", {}, ...["Scheduled", several ? "Route" : null, "Difference", "Result", "Timed from"].filter(Boolean).map(t => h("th", {scope: "col", class: {Route: "board-route", Difference: "board-diff"}[t]}, t)))), body));
+  // The ways on (4:6, 68:4076): the route shown, or the stop's busiest, and every stop.
+  const n = new Map();
+  for (const r of shown) n.set(r.route_id, (n.get(r.route_id) ?? 0) + 1);
+  const route = [...n.keys()].sort((a, b) => n.get(b) - n.get(a))[0];
+  const ways = h("p", {class: "stop-ways"}, jumpLink("all-stops", "Browse all stops"),
+    route == null || !routeSlugs[route] ? "" : h("a", {href: `routes.html#${encodeURIComponent(routeSlugs[route])}`}, `See ${routeNames[route]}`, h("span", {"aria-hidden": "true"}, " →")));
+  const node = h("div", {class: "board"}, h("div", {class: "board-head"}, h("div", {}, title, day), h("div", {class: "board-steps"}, back, on)), scroll, early, ways);
   // mark(key): the departure picked elsewhere on the page; the board turns to it.
   node.mark = key => {
     picked = key;
@@ -421,10 +434,18 @@ board = guard(() => {
     const held = node.contains(document.activeElement) ? document.activeElement.closest("tr")?.dataset.dep : null;
     if (to >= 0) at = to;
     draw();
-    const row = body.querySelector("tr.on");
     if (held != null) [...body.rows].find(x => x.dataset.dep === held)?.querySelector("button")?.focus({preventScroll: true});
-    else if (row) scroll.scrollTop = Math.max(0, row.offsetTop - scroll.clientHeight / 2);
+    else place();
   };
+  // The picked row in the middle of the board, again when the rows change
+  // their height (a typeface that has just loaded, a turned screen).
+  const place = () => {
+    const row = body.querySelector("tr.on");
+    if (row && !node.contains(document.activeElement)) scroll.scrollTop = Math.max(0, row.offsetTop - scroll.clientHeight / 2);
+  };
+  const rowsSized = new ResizeObserver(place);
+  rowsSized.observe(body.parentElement);
+  invalidation.then(() => rowsSized.disconnect());
   draw();
   return node;
 }, "The departures")
@@ -436,6 +457,8 @@ board = guard(() => {
 { if (board?.mark) board.mark(tripKey); }
 ```
 :::
+
+:::::
 
 ::: {.slot-hours}
 ```{ojs}
@@ -463,7 +486,6 @@ guard(() => {
 }, "The hours")
 ```
 :::
-:::::
 ::::::
 
 ```{ojs}

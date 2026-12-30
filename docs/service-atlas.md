@@ -1861,6 +1861,30 @@ the header keep it beside Theme on a phone.
 
 Tests: `tests/site/header.spec.mjs`.
 
+## P6: Stops, closer to the frames (December 29)
+
+Figma 4:6 and 69:3512 at a desk; 25:115 and 25:207 below it; 68:4076, 75:4492 and
+94:5848 for the ways on and for large text.
+
+- **At a desk** the stop, its share, its counts and its hours stand on the left.
+  "Pick a departure", its one link and the board stand on the right (69:3512).
+  Below a desk the same parts follow each other in the page's own order.
+- **The figure** has its counts under it, then one bar with the share of early, on
+  time and late at its own end. The colors are those of Trends and Routes.
+- **The board** writes a late result in the accent. The picked row stays in view
+  when the rows change their height.
+- **Large text.** The 69-pixel overflow at 768 is gone. On a narrow board the
+  difference, and the route where a stop has several, stand under the time.
+- **The ways on**: the route shown, and every stop. "Browse all stops" keeps the
+  address, so the stop and the departure stay picked.
+
+What a pick does has not changed: the stop, the route, the departure, the record
+link, the address, Back and Try again are the code of F3 and F4.
+
+Changes from the frames: the board keeps its two arrows and its "Timed from"
+column. The picked row has a line at its left and no arrow, because its link is
+under the picker. The routes stay as buttons. The hours are not in the frames.
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open

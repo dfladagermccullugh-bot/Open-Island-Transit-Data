@@ -1689,21 +1689,43 @@ h2.rt-title { font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; marg
 .ov-quiet :is(.ov-badge, .ov-key-list .one) { display: none; }
 
 // --- Stops, the first screen (P6, Figma 4:6) ----------------------------------
-h1.stop-page { font-family: var(--bs-font-monospace); font-size: .75rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 var(--sp-3); }
+h1.stop-page { color: var(--link); font-family: var(--bs-font-monospace); font-size: .75rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 var(--sp-3); }
 .stop-screen .slot-picker .route-picker { margin: 0; }
-.stop-screen .slot-picker select { width: 100%; }
+.stop-screen .slot-picker select { width: 100%; max-width: 100%; min-height: 48px; border-radius: 2px; padding: .4rem 2.4rem .4rem .8rem; }
+.stop-screen .slot-picker .rx-select { flex: 1 1 100%; min-width: 0; max-width: none; }
+.stop-screen .slot-departure .picker-label { font-size: 1.05rem; font-weight: 600; }
 .stop-screen .stop-summary { margin-top: var(--sp-5); }
 .stop-screen .stop-summary .ov-eyebrow { margin-bottom: var(--sp-3); }
-.stop-screen .stop-summary .stop-name { font-size: clamp(1.9rem, 4.2vw, 2.75rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.1; margin: 0 0 var(--sp-3); padding: 0; border: 0; text-wrap: balance; }
+.stop-screen .stop-summary .stop-name { font-size: clamp(min(2rem, 13vw), 3.6vw, 3.25rem); overflow-wrap: break-word; font-weight: 400; letter-spacing: -.045em; line-height: 1.1; margin: 0 0 var(--sp-3); padding: 0; border: 0; text-wrap: balance; }
 .stop-screen .route-chips { margin: var(--sp-3) 0 0; }
 .stop-screen .rt-figure { border-bottom: 0; padding-bottom: 0; }
-.stop-screen .rt-big { font-size: clamp(4.2rem, 8vw, 6.6rem); font-weight: 500; }
-.stop-screen .stop-line { margin: var(--sp-3) 0 var(--sp-5); padding-bottom: var(--sp-5); border-bottom: 1px solid var(--border-strong); max-width: none; }
-.stop-screen .record-link { justify-content: space-between; gap: var(--sp-4); min-height: 50px; padding: 0 17px; border-radius: 3px; background: var(--ov-green-button); color: #ffffff; text-decoration: none; }
+.stop-screen .rt-big { font-size: clamp(min(4.4rem, 25vw), 8vw, 7rem); font-weight: 400; margin-left: -.04em; }
+.stop-screen .rt-figure { flex-wrap: wrap; align-items: center; gap: .3rem 1.6rem; margin: var(--sp-5) 0 var(--sp-3); }
+.stop-served { display: flex; flex-wrap: wrap; gap: .1rem 1.2rem; margin: 0; max-width: none; color: var(--text-secondary); }
+.stop-counts { display: grid; gap: .2rem; margin: 0 0 var(--sp-5); max-width: none; color: var(--text-secondary); }
+.stop-counts strong { font-size: 1.1rem; font-weight: 500; color: var(--text-primary); }
+.stop-screen :is(.split, .split-bar, .stop-figure) { max-width: none; }
+.stop-screen .split-bar { height: 9px; border-radius: 0; }
+.stop-screen .split-bar .early { background: var(--data-early); }
+.stop-screen .split-bar .on-time { background: var(--data-on-time); }
+.stop-screen .split-bar .late { background: var(--data-late); }
+.stop-screen .split-words { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-top: .55rem; max-width: none; font-size: .94rem; }
+.stop-screen .split-words span:nth-child(2) { color: var(--text-primary); }
+.stop-screen .stop-line { margin: var(--sp-4) 0 0; max-width: none; color: var(--text-secondary); }
+.stop-screen .record-link { justify-content: space-between; gap: var(--sp-4); width: 100%; min-height: 50px; padding: .4rem 14px; border-radius: 2px; background: var(--control-active-bg); color: var(--control-active-text); text-decoration: none; }
 .stop-screen .record-link:hover { filter: brightness(1.12); }
 .stop-screen .record-line { min-height: 50px; margin-top: var(--sp-3); }
 .stop-board { min-width: 0; padding-inline: var(--ov-margin); }
-.board-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-4); margin: 0 0 var(--sp-4); }
+.slot-departure { margin: 0 0 var(--sp-6); }
+.slot-departure:not(:has(.picker, .empty, .trip-failed)) { min-height: 8.75rem; }
+.slot-board { container: board / inline-size; }
+.stop-ways { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 2rem; margin: var(--sp-3) 0 0; max-width: none; }
+.stop-ways a { display: inline-flex; align-items: center; min-height: 44px; white-space: pre-wrap; font-weight: 600; color: var(--text-primary); text-decoration: none; }
+.stop-ways a:hover { text-decoration: underline; }
+.stop-screen .hour-strip .hour-bar { border-radius: 0; }
+.stop-screen .hour-strip .hour-bar > span { background: var(--data-on-time); border-radius: 0; }
+.board-under { display: none; }
+.board-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--sp-4); margin: 0 0 var(--sp-4); }
 h3.board-title { font-size: clamp(1.4rem, 2.2vw, 1.8rem); font-weight: 400; letter-spacing: -.03em; margin: 0; }
 .board-day { margin: .3rem 0 0; color: var(--text-secondary); }
 .board-steps { display: flex; gap: .4rem; }
@@ -1718,6 +1740,7 @@ h3.board-title { font-size: clamp(1.4rem, 2.2vw, 1.8rem); font-weight: 400; lett
 .board-table .board-diff { white-space: nowrap; }
 .board-table .board-result { font-weight: 600; color: var(--text-primary); }
 .board-table .result-on_time .board-result { color: var(--link); }
+.board-table :is(.result-late, .result-early) .board-result { color: var(--accent-text); }
 .board-table .board-source { color: var(--text-secondary); font-size: var(--fs-sm); }
 .board-table tr.on { background: var(--panel-accent); box-shadow: inset 4px 0 0 var(--accent); }
 .board-pick { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-decoration-color: var(--control-border); text-underline-offset: .25em; }
@@ -1725,16 +1748,20 @@ h3.board-title { font-size: clamp(1.4rem, 2.2vw, 1.8rem); font-weight: 400; lett
 .slot-board:not(:has(.board, .empty, .stop-failed)) { min-height: 38rem; }
 .board-note { margin: var(--sp-3) 0 0; }
 .board-note:empty { display: none; }
-.slot-hours { margin-top: var(--sp-6); }
+.slot-hours { container: hours / inline-size; min-width: 0; padding-inline: var(--ov-margin); }
 .slot-hours .hour-strip { padding-inline: .7rem; }
+.slot-hours .card-sub { margin-top: 0; }
 .stop-more { display: grid; gap: var(--sp-5) 48px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
 .stop-more .card-sub { margin-top: 0; }
 .slot-stop-more:not(:has(.stop-more, .empty, .stop-failed)) { min-height: 12rem; }
 .overview ~ section .directory-card { padding: 0; }
 .directory-card :is(.scorecard-head, .dir-tools, .chips) { padding-inline: 0; }
 @media (min-width: 992px) {
+  .slot-departure { padding-top: 0; }
   .overview.stop-screen { grid-template-columns: minmax(0, clamp(360px, 35.3vw, 508px)) minmax(0, 1fr); padding-left: var(--ov-margin); }
-  .stop-board { margin-top: 44px; padding: 0 var(--ov-margin) 0 48px; border-left: 1px solid var(--border-strong); }
+  .overview.stop-screen { grid-template-rows: auto 1fr; row-gap: var(--sp-6); }
+  .stop-screen .slot-hours { grid-column: 1; grid-row: 2; padding: var(--sp-5) 0 0; border-top: 1px solid var(--border-strong); align-self: start; }
+  .stop-board { grid-column: 2; grid-row: 1 / 3; margin-top: 44px; padding: 0 var(--ov-margin) 0 48px; border-left: 1px solid var(--border-strong); }
   .directory-card .stop-dir { max-height: 46rem; }
   .directory-card .dir-tools { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 }
@@ -1744,6 +1771,17 @@ h3.board-title { font-size: clamp(1.4rem, 2.2vw, 1.8rem); font-weight: 400; lett
   .board-table thead th { font-size: .64rem; letter-spacing: .02em; }
   .board-scroll { max-height: 28rem; }
 }
+// Text at twice its size on a phone: two columns, the difference (and the
+// route) under the time (94:5848).
+@container board (max-width: 16rem) {
+  .board-table :is(.board-diff, .board-route), .board-table tr > :last-child { display: none; }
+  .board-table .board-under { display: block; font-size: var(--fs-sm); font-weight: 400; color: var(--text-secondary); white-space: normal; }
+  .board-table tbody :is(th, td) { padding-block: .4rem; vertical-align: top; }
+  .board-table .board-result { padding-top: .75rem; text-align: right; overflow-wrap: anywhere; }
+}
+@container hours (max-width: 17rem) { .stop-screen .hour-strip li:not(:nth-child(5n + 1)) .hour-label { visibility: hidden; } }
+@media (max-width: 359.98px) { .stop-screen .record-link { padding-inline: 10px; gap: .3rem; font-size: .92rem; } }
+@container board (max-width: 27rem) { .board-table tr > :last-child { display: none; } }
 // What timed a departure is in the table of every departure, too: where the
 // board is narrow its column gives way.
 @media (max-width: 575.98px), (min-width: 992px) and (max-width: 1239.98px) { .board-table tr > :last-child { display: none; } }
@@ -1946,7 +1984,7 @@ h2.hour-title { font-size: clamp(1.5rem, 3vw, 2.6rem); font-weight: 400; letter-
   // Quarto's page grid keeps 500 pixels for the text and side columns that grow
   // with it: enlarged text then widens the page. This is its own phone form, one
   // column that gives way, in the first screen's margins.
-  #quarto-content:has(.trend-screen, .route-screen), main.content:has(.trend-screen, .route-screen) { min-width: 0; grid-template-columns: [screen-start] var(--ov-margin) [screen-start-inset page-start page-start-inset body-start-outset body-start body-content-start] minmax(0, 1fr) [body-content-end body-end body-end-outset page-end-inset page-end screen-end-inset] var(--ov-margin) [screen-end] !important; }
+  #quarto-content:has(.trend-screen, .route-screen, .stop-screen), main.content:has(.trend-screen, .route-screen, .stop-screen) { min-width: 0; grid-template-columns: [screen-start] var(--ov-margin) [screen-start-inset page-start page-start-inset body-start-outset body-start body-content-start] minmax(0, 1fr) [body-content-end body-end body-end-outset page-end-inset page-end screen-end-inset] var(--ov-margin) [screen-end] !important; }
   .hd-cell { height: 42px; }
   .hd-overall strong { display: block; margin: 0; }
   .hd-tools { display: grid; grid-template-columns: minmax(0, 1fr); }
