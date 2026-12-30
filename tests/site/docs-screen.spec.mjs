@@ -142,6 +142,66 @@ test.describe("the first screen of the data and docs pages", () => {
     await expect(page.locator("#collection")).toBeInViewport();
   });
 
+  // The long pages (EXTRA-V10).
+  test("the correction log gives each change its date, its problem across, and the figures before and after", async ({page, problems}, info) => {
+    const log = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../docs/corrections.md"), "utf8");
+    const want = log.split("\n").filter(l => l.startsWith("|")).length - 2;
+    await open(page, "limits", {hash: "#corrections"});
+    const table = page.locator(".corrections").getByRole("table");
+    await expect(table.getByRole("row")).toHaveCount(want + 1);
+    for (const name of ["Date", "Problem", "Before", "After", "Version"]) await expect(table.getByRole("columnheader", {name, exact: true})).toHaveCount(1);
+    const box = await table.locator("tbody tr").first().evaluate(r => [...r.cells].map(c => { const b = c.getBoundingClientRect(); return {x: b.x, y: b.y, w: b.width}; }));
+    const [date, problem, before, after] = box;
+    expect(problem.w, "the problem has a line's width").toBeGreaterThan(280);
+    if (info.project.name.startsWith("desktop")) {
+      expect(problem.x).toBeGreaterThan(date.x);
+      expect(before.y, "side by side").toBeCloseTo(after.y, 0);
+      expect(after.x).toBeGreaterThan(before.x + 100);
+    } else expect(after.y).toBeGreaterThan(before.y);
+    await expectClean(page, problems);
+  });
+
+  test("in the tables of Methods and the Codebook the meanings have the room", async ({page}, info) => {
+    for (const width of info.project.name.startsWith("phone") ? [320, 390] : [768, 1024, 1440]) {
+      await page.setViewportSize({width, height: 844});
+      for (const name of ["methods", "codebook"]) {
+        await open(page, name);
+        const seen = await page.evaluate(() => [...document.querySelectorAll(".doc-page table.table")].filter(t => /Meaning|Definition/.test(t.tHead.rows[0].lastElementChild.textContent)).map(t => {
+          const row = t.tBodies[0].rows[0], width = c => c.getBoundingClientRect().width;
+          return {last: width(row.lastElementChild), name: row.cells[0].textContent};
+        }));
+        expect(seen.length).toBeGreaterThan(3);
+        for (const s of seen) expect(s.last, `${name} at ${width}, ${s.name}`).toBeGreaterThan(200);
+        expect(await page.evaluate(w => document.documentElement.scrollWidth - w, width), `${name} at ${width}`).toBeLessThanOrEqual(0);
+      }
+    }
+  });
+
+  test("the list of sections stays in reach, closes on a choice, and leads to the part under it", async ({page}, info) => {
+    test.skip(!info.project.name.startsWith("phone"), "a desk has the list beside the text");
+    await open(page, "methods", {hash: "#validation"});
+    const fold = page.locator(".docs-toc-fold");
+    await expect(fold.locator("summary")).toBeInViewport();
+    await fold.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    await fold.getByRole("link", {name: "Step 5: Time each stop"}).click();
+    await expect(page).toHaveURL(/#step-5/);
+    await expect(fold).not.toHaveAttribute("open", "");
+    const heading = page.getByRole("heading", {name: "Step 5: Time each stop"});
+    await expect(heading).toBeInViewport();
+    await expect.poll(async () => (await heading.boundingBox()).y - (await fold.boundingBox()).y - (await fold.boundingBox()).height).toBeGreaterThanOrEqual(-1);
+  });
+
+  test("the long pages fit a small phone with text at twice its size", async ({page}, info) => {
+    test.skip(!info.project.name.startsWith("phone"), "a phone's width");
+    await page.setViewportSize({width: 320, height: 700});
+    for (const name of ["methods", "limits", "codebook", "glossary", "report-2026-11"]) {
+      await open(page, name);
+      await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - 320), name).toBeLessThanOrEqual(0);
+    }
+  });
+
   // The parts under the first screen (EXTRA-V9). (The window of an emulated phone
   // grows with what is too wide for it, so a width is held to 320, not to innerWidth.)
   test("the first four pages fit a small phone with text at twice its size", async ({page}, info) => {

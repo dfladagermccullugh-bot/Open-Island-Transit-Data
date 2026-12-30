@@ -1992,6 +1992,26 @@ under the checks says "The grades above", since the grades now come first.
 Not built: the phone's section list as one closed control (28:173, 30:531). Two
 tests hold today's row of links that scrolls sideways.
 
+## P9: the long pages (December 30)
+
+Figma 4:12, 4:16, 4:17 and 4:22, and 29:263 to 29:628. The first screens followed the
+frames. The bodies under them have no frame. They are up to 117,000 pixels long on a
+phone, and their text is unchanged:
+
+- **The list of sections** stays at the top of the window on a phone and a tablet. A
+  choice closes it, and the part stands under it. Methods lists the parts of its
+  sections too.
+- **The correction log** gives each change its date and version at the left, the
+  problem across, and the figures before and after side by side. In five equal
+  columns, a sentence had stood one word to a line.
+- **The tables** of Methods and the Codebook give a name its own width and the
+  meaning the rest. On a phone each row is a name over its meaning.
+- **The glossary** at a desk has the term at the left and its meaning beside it.
+- **Text at twice its size** at 320 pixels fits on all of these pages and on the
+  monthly report.
+
+The tables keep their headers and their roles for a screen reader.
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open

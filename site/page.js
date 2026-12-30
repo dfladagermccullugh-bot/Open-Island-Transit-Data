@@ -187,6 +187,17 @@ function markTabs() {
   // Below 1,240 pixels the list of sections has no room beside the text: it is
   // a fold over it (_docs-toc.qmd), a copy made when it is first opened.
   const fold = document.querySelector(".docs-toc-fold"), toc = document.querySelector("#TOC > ul");
+  // It stays at the top of the window while the page scrolls, so a pressed
+  // link closes it first: the section then stands under it, not behind it.
+  fold?.addEventListener("click", e => { if (e.target.closest?.("a")) fold.open = false; });
+  // The tables written in Markdown. On a phone each row is laid out as a short
+  // block (_components.scss): its cells carry their column's name, and the
+  // roles are written out, since a browser drops a table's own with its layout.
+  for (const table of fold || document.querySelector(".corrections") ? document.querySelectorAll("main table.table") : []) {
+    const heads = [...table.querySelectorAll("thead th")], roles = {TABLE: "table", THEAD: "rowgroup", TBODY: "rowgroup", TR: "row", TH: "columnheader", TD: "cell"};
+    for (const n of [table, ...table.querySelectorAll("thead, tbody, tr, th, td")]) n.setAttribute("role", roles[n.tagName]);
+    if (heads.length > 2) for (const td of table.querySelectorAll("td")) if (td.cellIndex) td.dataset.label = heads[td.cellIndex]?.textContent ?? "";
+  }
   fold?.addEventListener("toggle", () => { if (toc && !fold.querySelector("ul")) fold.querySelector("nav").append(toc.cloneNode(true)); });
 }
 
