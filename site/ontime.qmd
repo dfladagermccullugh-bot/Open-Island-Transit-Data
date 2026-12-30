@@ -115,15 +115,18 @@ hourGrid = {
       if (to) { focusOn(to.b); to.b.focus(); return; }
     }
   });
-  const head = h("tr", {class: "hd-bars"}, h("th", {scope: "row"}, ...[100, 75, 50, 25].map(v => h("span", {class: `hd-tick hd-at-${v}`, "aria-hidden": "true", style: `--at:${v}`}, `${v}%`)), "All day"), ...dates.map(d => {
+  const head = h("tr", {class: "hd-bars"}, h("th", {scope: "row"}, ...[100, 75, 50, 25, 0].map(v => h("span", {class: `hd-tick hd-at-${v}`, "aria-hidden": "true", style: `--at:${v}`}, `${v}%`)), h("span", {class: "visually-hidden"}, "All day")), ...dates.map(d => {
     const t = daily_.get(d);
     if (!t) return h("td", {class: "hd-closed"}, h("span", {class: "hd-no"}, "No service"));
     const bar = h("span", {class: "hd-bar", "aria-hidden": "true"}), n = h("span", {class: "hd-n"});
     bars.push({bar, n, t});
     return h("td", {title: say(d)}, h("span", {class: "hd-col"}, n, bar));
   }));
-  const months = h("tr", {class: "hd-dates"}, h("td", {}), ...dates.map((d, i) => h("th", {scope: "col", "aria-label": say(d)},
-    h("span", {class: "hd-month"}, i === 0 || d.endsWith("-01") ? new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", {month: "short", timeZone: "UTC"}) : ""), h("span", {}, d.slice(8)))));
+  // The month of the first day in view stands beside the dates (Figma 20:40); a month that begins later, over its first day.
+  const month = d => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", {month: "short", timeZone: "UTC"});
+  const railMonth = h("td", {"aria-hidden": "true"});
+  const months = h("tr", {class: "hd-dates"}, railMonth, ...dates.map((d, i) => h("th", {scope: "col", "aria-label": say(d)},
+    h("span", {class: "hd-month"}, i > 0 && d.endsWith("-01") ? month(d) : ""), h("span", {}, d.slice(8)))));
   const caption = h("caption", {class: "visually-hidden"});
   const table = h("table", {class: "hd-grid"}, caption, h("thead", {}, head, months), body);
   const scroll = h("div", {class: "hd-scroll"}, table);
@@ -133,10 +136,11 @@ hourGrid = {
   const span = h("p", {class: "hd-span"});
   const pager = h("div", {class: "hd-pager", role: "group", "aria-label": "Days in view", hidden: true}, earlier, span, newest);
   // The hours' column first, then as many whole days as the rest of the
-  // width holds, at least 44 pixels each, with what is left over shared out:
+  // width holds, at least 44 pixels each (more where the reader's text is
+  // larger, so that "100" keeps its cell), with what is left over shared out:
   // at rest no day is cut by the hours' column. Where a mouse can point and
   // every day fits at 36 pixels, all of them show.
-  const COL = 44, COL_ALL = 36;
+  const least = px => Math.max(px, 2.1 * parseFloat(getComputedStyle(document.documentElement).fontSize));
   let col = 0, shown = 0, first = 0, fitted = 0;
   // Where a smooth move is going, while it is under way: the places on the
   // way are not days that the reader chose.
@@ -146,7 +150,10 @@ hourGrid = {
     const d = dates.slice(first, first + shown);
     // The month once where both ends share it: "Dec 17 – 21" (Figma 20:347).
     const to = d.length && d[0].slice(0, 7) === d.at(-1).slice(0, 7) ? String(+d.at(-1).slice(8)) : d.length ? shortDay(d.at(-1)) : "";
+    railMonth.textContent = d.length ? month(d[0]) : "";
     span.textContent = d.length < 2 ? d.map(shortDay).join("") : `${shortDay(d[0])} – ${to}`;
+    // The dates stand over the two buttons where the three do not fit on a line, and stay there until a new width.
+    if (scroll.clientWidth && 2 * Math.max(earlier.offsetWidth, newest.offsetWidth) + span.scrollWidth + 24 > scroll.clientWidth) pager.classList.add("stacked");
     // Kept focusable at an end: a disabled button would lose the keyboard.
     earlier.setAttribute("aria-disabled", first <= 0 ? "true" : "false");
     newest.setAttribute("aria-disabled", first + shown >= dates.length ? "true" : "false");
@@ -166,6 +173,7 @@ hourGrid = {
     const width = scroll.clientWidth;
     if (!width) return;
     const free = width - rail(), every = free / dates.length;
+    const COL = least(44), COL_ALL = least(36);
     const wasNewest = !shown || first + shown >= dates.length;
     shown = every >= COL || (every >= COL_ALL && matchMedia("(pointer: fine)").matches) ? dates.length : Math.max(1, Math.floor(free / COL));
     col = free / Math.min(shown, dates.length);
@@ -173,6 +181,7 @@ hourGrid = {
     fitted = width;
     table.style.width = `${rail() + col * dates.length}px`;
     pager.hidden = shown >= dates.length;
+    pager.classList.remove("stacked");
     goTo(wasNewest ? dates.length - shown : first);
     if (picked) reveal(picked.d);
   };
@@ -226,7 +235,8 @@ hourGrid = {
       h("p", {class: "hd-overall"}, h("strong", {}, `${pct(total.observed ? total.on_time / total.observed : null, 1)} on time`),
         ` ${count(total.on_time)} of ${count(total.observed)} timed departures over ${gridDays.length} service days. ${count(total.scheduled - total.observed)} more were untimed.`),
       closed.length ? h("p", {class: "note"}, `${closed.map(shortDay).join(", ")} had no service.`) : ""),
-    h("div", {class: "hd-tools"}, mode, lead), pager, scroll, key, legend);
+    h("div", {class: "hd-tools"}, mode, lead), pager, scroll, h("div", {class: "hd-foot"}, h("div", {}, key, legend),
+      h("a", {class: "hd-next", href: "compare.html#routes"}, "Compare routes", h("span", {"aria-hidden": "true"}, "→"))));
   // Which hour is open, marked here; the panel under the grid shows it.
   node.mark = (d, hr) => {
     picked = d == null ? null : {d, hr: +hr};
@@ -241,6 +251,8 @@ hourGrid = {
   // The newest days are in view first, or the picked one; again at each width.
   const sized = new ResizeObserver(() => fit());
   sized.observe(scroll);
+  // Larger text moves the hours' column and the buttons without a new width.
+  sized.observe(earlier);
   invalidation.then(() => sized.disconnect());
   return node;
 }
@@ -289,7 +301,7 @@ openHour = async (day, hour, {stop = null, go = true, left = null} = {}) => {
     hourAddress(null, null, null);
     document.querySelector(`.hd-cell[data-day="${day}"][data-hour="${hour}"]`)?.focus();
   });
-  const title = h("h2", {class: "hour-title", tabindex: "-1"}, `${dayWords(day)}, ${hourSpanWords(hour)}`);
+  const title = h("h2", {class: "hour-title", tabindex: "-1"}, `${dayWords(day)}, `, h("span", {}, hourSpanWords(hour)));
   if (!file?.rows) {
     const again = h("button", {type: "button", class: "btn btn-sm btn-outline-secondary try-again"}, "Try again");
     again.addEventListener("click", () => location.reload());
@@ -309,10 +321,11 @@ openHour = async (day, hour, {stop = null, go = true, left = null} = {}) => {
     const r = map.routes.find(x => x.route_id === id);
     return `routes.html#${encodeURIComponent(r?.short_name ? r.short_name.toLowerCase() : id)}`;
   }, label: `Where departures ran late, ${longDate(day)}, ${hourSpanWords(hour)}. The list beside it gives the same counts.`, onStop: id => choose(id)});
+  const eyebrow = (...parts) => h("p", {class: "ov-eyebrow"}, ...parts.flatMap((t, i) => [i ? h("span", {class: "ov-sep", "aria-hidden": "true"}, "/") : "", h("span", {}, t)]));
   const list = h("ol", {class: "hour-stops"}), table = h("div", {class: "hour-records"});
   const items = at.map(x => {
     const b = h("button", {type: "button", "aria-pressed": "false", "data-stop": x.id}, h("span", {class: "hour-stop-name"}, x.name),
-      h("span", {class: "hour-stop-n"}, `${x.late} late`), h("span", {class: "note"}, `of ${x.timed} timed`));
+      h("span", {class: "hour-stop-of"}, h("span", {class: "hour-stop-n"}, `${x.late} late`), " ", h("span", {class: "note"}, `of ${x.timed} timed`)));
     b.addEventListener("click", () => choose(chosen === x.id ? null : x.id));
     list.append(h("li", {}, b));
     return {b, x};
@@ -325,7 +338,11 @@ openHour = async (day, hour, {stop = null, go = true, left = null} = {}) => {
     drawn?.setMarks(at.map(x => ({id: x.id, n: x.late, on: x.id === chosen, title: `${x.name}: ${x.late} late of ${x.timed} timed`})));
     const kept = late.filter(r => chosen == null || r.stop_id === chosen).sort((a, b) => b.minutes_late - a.minutes_late);
     const where = chosen == null ? "" : ` from ${stopsBy[chosen] ?? `stop ${chosen}`}`;
-    table.replaceChildren(h("h3", {}, `${plural(kept.length, "late departure")}${where}`), ch.table(kept, {
+    // One stop: its name leads, then its own count, never the hour's (Figma 63:1643 to 63:1768).
+    const one = at.find(x => x.id === chosen);
+    table.replaceChildren(...(one ? [eyebrow(`${new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", {weekday: "short", timeZone: "UTC"})} ${shortDay(day)}`, `${hourSpanWords(hour)} Pacific`), h("h3", {}, one.name),
+      h("p", {class: "hour-one"}, `${one.late} of ${plural(one.timed, "timed departure")} ran late.`)] : [h("h3", {}, plural(kept.length, "late departure"))]),
+    h("p", {class: "hour-hint"}, records.has(day) ? "Choose a scheduled time to open that departure at its stop." : "Choose a scheduled time to open its stop."), ch.table(kept, {
       caption: `Late departures${where}, ${longDate(day)}, ${hourSpanWords(hour)}`, pageSize: 12,
       columns: [
         {key: "scheduled", label: "Scheduled", format: (v, r) => {
@@ -333,20 +350,26 @@ openHour = async (day, hour, {stop = null, go = true, left = null} = {}) => {
           const dep = r.stop_sequence != null && records.has(day) ? `?dep=${day}~${encodeURIComponent(r.trip_id)}~${r.stop_sequence}` : "";
           const a = h("a", {href: `stops.html${dep}#${encodeURIComponent(r.stop_id)}`, "aria-label": `${clock12(v)}, ${routesBy[r.route_id] ?? r.route_id}, trip ${r.trip_id}: open ${dep ? "this departure" : "its stop"}`}, clock12(v));
           a.addEventListener("click", () => history.replaceState({...history.state, departure: {href: a.getAttribute("href"), top: Math.round(a.getBoundingClientRect().top)}}, ""));
-          return a;
+          // A column that has no room (a phone; larger text) gives its words to the line under the time.
+          return h("span", {}, a, h("span", {class: "hour-under hour-under-route"}, routesBy[r.route_id] ?? r.route_id), chosen == null ? h("span", {class: "hour-under hour-under-stop"}, stopsBy[r.stop_id] ?? r.stop_id) : "");
         }},
+        {key: "route_id", label: "Route", format: v => (routesBy[v] ?? v).replace(/^Route /, "")},
         {key: "minutes_late", label: "Minutes late", align: "right", format: v => v.toFixed(1)},
-        {key: "route_id", label: "Route", format: v => routesBy[v] ?? v},
         {key: "stop_id", label: "Stop", format: v => stopsBy[v] ?? v},
       ]}));
   };
-  const figure = (n, words, cls = "") => h("p", {class: `hour-n ${cls}`}, h("strong", {}, count(n)), h("span", {}, words));
-  panel.replaceChildren(h("div", {class: "hour-head"}, title, close),
-    h("div", {class: "hour-counts"}, figure(c.scheduled, "scheduled"), figure(c.observed, "timed"), figure(c.on_time, "on time"), figure(c.late, "late", "late"), figure(c.early, "early"), figure(c.scheduled - c.observed, "untimed")),
+  // What the hour came to: its late departures out of those timed, one bar, and each part (Figma 78:4570, 78:4709, 36:39).
+  const figure = (n, words, cls = "") => h("p", {class: `hour-n ${cls}`}, h("span", {}, words), h("strong", {}, count(n)));
+  const part = (n, cls) => n ? h("span", {class: `ov-part ${cls}`, style: `flex: ${n} 1 0`}) : "";
+  panel.replaceChildren(h("div", {class: "hour-head"}, h("div", {}, eyebrow("System", "Pacific time"), title), close),
+    h("div", {class: "hour-sum"},
+      h("div", {}, h("p", {class: "hour-lead"}, h("strong", {}, `${count(c.late)} of ${count(c.observed)}`), " timed departures ran late"),
+        h("p", {class: "note"}, `${count(c.observed)} of ${count(c.scheduled)} scheduled departures were timed.`)),
+      h("div", {}, h("div", {class: "ov-bar", "aria-hidden": "true"}, part(c.on_time, "on-time"), part(c.late, "late"), part(c.early, "early")),
+        h("div", {class: "hour-counts"}, figure(c.on_time, "on time", "on-time"), figure(c.late, "late", "late"), figure(c.early, "early", "early"), figure(c.scheduled - c.observed, "untimed")))),
     late.length === 0 ? h("p", {}, "No timed departure left late in this hour.") : h("div", {class: "hour-split"},
-      h("div", {}, h("h3", {}, "Where they ran late"), h("p", {class: "note"}, "Pick a stop in the list or on the map to see its departures. A bus that runs late is counted at each timetable stop that it leaves late."), list),
-      drawn?.node ?? emptyNote("unavailable", "The map")),
-    late.length === 0 ? "" : table);
+      h("div", {class: "hour-where"}, h("h3", {}, "Where they ran late"), h("p", {class: "note"}, "Pick a stop in the list or on the map to see its departures. A bus that runs late is counted at each timetable stop that it leaves late."), list),
+      table, h("div", {class: "hour-map"}, drawn?.node ?? emptyNote("unavailable", "The map"))));
   if (late.length) choose(stop);
   if (left?.at) {
     if (left.moved) return;

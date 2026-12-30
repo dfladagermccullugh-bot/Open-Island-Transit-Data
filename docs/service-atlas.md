@@ -1748,6 +1748,38 @@ Tests: `tests/site/atlas-recovery.spec.mjs`. The words are checked against the
 clock's own limits, the files' sizes and the site's menu, so they cannot drift
 apart again. No timing rule, published figure or address changed.
 
+## P7: Trends and its hour, closer to the frames, and at twice the text size (December 29)
+
+Figma 4:8 at a desk; 20:40, 20:347, 20:576 and 20:1140 for the hours; 63:1643 to
+63:1768 and 78:4570, 78:4709 for the hour; 74:4364 to 74:4439 and 75:4413,
+75:4545 for large text.
+
+- **The bars** are taller at a desk and stand on a scale from 0 to 100%. A day
+  without service is an empty column with its words, no longer hatched. The month
+  of the first day in view stands beside the dates, so a phone always shows it.
+  The good band has the teal of the bars. Under a rule: what a number means, the
+  legend, and "Compare routes".
+- **The hour** leads with its late departures out of those timed, then one bar and
+  its four parts. A picked stop has its own heading and its own count ("4 of 16
+  timed departures ran late"), never the hour's. Its departures follow the list
+  at once; on a phone the map comes after them. In the keyboard's order the
+  departures also come before the map.
+- **Columns that have no room give their words to the line under the time**: the
+  stop on a phone, and the route too when a phone's text is much larger. The
+  Route column cannot be sorted by there.
+- **Large text.** Quarto's page grid keeps 500 pixels for the text and side
+  columns that grow with it, which widened the page by 69 pixels at 768. Below
+  992 pixels Trends now uses the grid's own phone form. The stop list's counts go
+  under a name that needs the width. The day columns are at least 2.1 times the
+  text size wide, so fewer days show. The tests use twice the page's root size,
+  which stands in for a reader's own setting and is not a browser's zoom.
+- **Hover and focus.** Quarto's hover color for buttons left the two views' words
+  at a low contrast. They now stay ink.
+
+Open: the charts below the first screen still repeat part of it (the frames show
+"Which hours repeat each week?" as one closed line), and the site's header still
+wraps at 320 pixels with text at twice its size.
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open

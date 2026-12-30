@@ -65,9 +65,11 @@ test.describe("the first screen of Trends", () => {
     const panel = page.locator("#hour-panel");
     await expect(panel.locator(".hour-title")).toBeFocused();
     await expect(cell(page, worst)).toHaveAttribute("aria-pressed", "true");
-    for (const [word, n] of [["scheduled", worst.scheduled], ["timed", worst.observed], ["on time", worst.on_time], ["late", worst.late], ["early", worst.early], ["untimed", worst.scheduled - worst.observed]]) {
+    for (const [word, n] of [["on time", worst.on_time], ["late", worst.late], ["early", worst.early], ["untimed", worst.scheduled - worst.observed]]) {
       await expect(panel.locator(".hour-n", {has: page.locator("span", {hasText: new RegExp(`^${word}$`)})}).locator("strong")).toHaveText(count(n));
     }
+    await expect(panel.locator(".hour-lead")).toHaveText(`${count(worst.late)} of ${count(worst.observed)} timed departures ran late`);
+    await expect(panel.locator(".hour-sum")).toContainText(`${count(worst.observed)} of ${count(worst.scheduled)} scheduled departures were timed.`);
     // The stops' late departures add up to the hour's, in the list and on the map.
     const each = await panel.locator(".hour-stop-n").allTextContents();
     expect(each.reduce((t, x) => t + parseInt(x, 10), 0)).toBe(worst.late);
@@ -78,6 +80,8 @@ test.describe("the first screen of Trends", () => {
     await expect(first).toHaveAttribute("aria-pressed", "true");
     await expect(panel.locator(".hour-records tbody tr")).toHaveCount(n);
     await expect(panel.locator(".ov-mark.on")).toHaveCount(1);
+    // The stop's own count, never the hour's.
+    await expect(panel.locator(".hour-one")).toHaveText(new RegExp(`^${n} of \\d+ timed departures? ran late\\.$`));
     expect(Object.fromEntries(new URL(page.url()).searchParams)).toMatchObject({day: worst.d, hour: String(worst.hr), stop});
     // To the stop's page, and Back to the same hour and stop.
     await panel.locator(".hour-records tbody a").first().click();
@@ -319,6 +323,61 @@ test.describe("the first screen of Trends", () => {
     await page.getByRole("button", {name: "Close this hour"}).click();
     await expect(day).toBeFocused();
     await seen();
+  });
+
+  // Text at twice its size (the page's root size, as a stand-in for a reader's own setting): every word stays on the page,
+  // whole, with no sideways scroll of the page, and "100" keeps its cell.
+  for (const width of [320, 390, 768]) {
+    test(`text at twice its size, ${width} pixels wide: nothing is cut, and nothing runs off the page`, async ({page}) => {
+      await fourWeeks(page);
+      await page.route("**/data/views/trends/hours/*.json", async route => {
+        const res = await page.request.get(new URL(`data/views/trends/hours/${worst.d}.json`, page.url()).href);
+        return route.fulfill({json: await res.json()});
+      });
+      await page.setViewportSize({width, height: 900});
+      await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => document.documentElement.style.setProperty("font-size", "200%", "important")));
+      await open(page, "ontime", {query: `?day=2026-12-08&hour=${worst.hr}`});
+      await expect(page.locator(".hour-records tbody a").first()).toBeVisible();
+      const look = () => page.evaluate(() => {
+        const root = document.documentElement, out = [];
+        const say = (e, why) => out.push(`${why}: ${e.className || e.tagName} "${e.textContent.trim().slice(0, 30)}"`);
+        for (const e of document.querySelectorAll(".trend-screen :is(button, h1, h2, h3, p, a, li), .hd-n, .hd-dates th")) {
+          if (!e.getClientRects().length || e.closest("svg, .visually-hidden")) continue;
+          if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline") say(e, "cut");
+          if (!e.closest(".hd-scroll") && e.getBoundingClientRect().right > root.clientWidth + 1) say(e, "off the page");
+        }
+        return {page: root.scrollWidth - root.clientWidth, out};
+      });
+      expect(await look()).toEqual({page: 0, out: []});
+      await page.locator(".hour-stops button").first().click();
+      expect(await look()).toEqual({page: 0, out: []});
+      // A stop's name keeps whole words: no line of it is a letter or two.
+      const thin = await page.locator(".hour-stop-name").evaluateAll(ns => ns.filter(n => n.getBoundingClientRect().width < 100).length);
+      expect(thin).toBe(0);
+    });
+  }
+
+  test("the words of the two views and of the days' buttons stay readable under a pointer and with the focus", async ({page}) => {
+    await page.setViewportSize({width: 768, height: 900});
+    await fourWeeks(page);
+    await open(page, "ontime");
+    await page.addStyleTag({content: "* { transition: none !important; }"});
+    const ratio = b => b.evaluate(e => {
+      const ctx = Object.assign(document.createElement("canvas"), {width: 1, height: 1}).getContext("2d", {willReadFrequently: true});
+      const lum = c => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = getComputedStyle(document.body).backgroundColor; ctx.fillRect(0, 0, 1, 1); ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+      const s = getComputedStyle(e), [x, y] = [lum(s.color), lum(s.backgroundColor)].sort((a, b) => b - a);
+      return (x + .05) / (y + .05);
+    });
+    for (const name of ["Late departures", "Share on time", "Earlier"]) {
+      const b = page.getByRole("button", {name, exact: true});
+      await b.click();
+      await b.hover();
+      expect(await ratio(b), `${name}, pressed and pointed at`).toBeGreaterThanOrEqual(4.5);
+      await page.mouse.move(0, 0);
+      await b.focus();
+      expect(await ratio(b), `${name}, with the focus`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   test("the page does not scroll sideways, and the open hour fits", async ({page}) => {
