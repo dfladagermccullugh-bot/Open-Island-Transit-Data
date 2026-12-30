@@ -2069,6 +2069,29 @@ place of the two that held the row of links.
   address and by a jump inside the page. The header had covered the start of a part on
   Predictions.
 
+## Errors, empty states and old controls on the rider pages (December 30)
+
+Overview, Routes, Stops, Trends, Compare and Replay were opened at 390 and 1440
+pixels, once with their files and once with every data file refused. Only the
+gaps found that way were changed. Frames: 65:3108, 65:3162 and 66:2911.
+
+- **A part that did not load** is a plain sentence with "Try again →" on its own
+  line, 44 pixels high (`lib.errorNote`). It was slanted gray text with a small
+  dark button inside the sentence. Where a sentence goes on after the button, as
+  in the Stops status line, the button reads as a link and the words are as before.
+- **Routes:** the network's message has its Try again. The button was missing
+  before. The message keeps the page's margin on a phone.
+- **Stops:** when the list of stops does not come, the page says so once, where a
+  stop is picked. The two parts about one stop are left out. The page no longer
+  says "No trip from the last 7 days to follow" when files failed.
+- **Compare:** an empty route list is not shown.
+- **Controls:** corners are 3 pixels, a folded section has its + or – at the right
+  on every page, and chips, period buttons and the search box are 44 pixels high
+  for a finger. Before, folds had the browser's triangle outside the research pages.
+
+The frame says "couldn't load". The site keeps its one wording, "could not be
+loaded. Check your connection.", which the view and the tests share.
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open

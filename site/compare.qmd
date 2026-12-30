@@ -265,6 +265,8 @@ routePicker = (id, label, param, start) => {
   const fromAddress = () => (param && known(new URLSearchParams(location.search).get(param))) || known(start) || list[0];
   const box = h("div", {class: "picker route-picker"}, h("label", {for: id, class: "picker-label"}, label), h("span", {class: "rx-select"}, select));
   select.value = fromAddress()?.route_id ?? "";
+  // Without the routes there is nothing to choose: the note under it says why.
+  box.hidden = !list.length;
   Object.defineProperty(box, "value", {get: () => select.value || null});
   box.choose = v => {
     select.value = v;

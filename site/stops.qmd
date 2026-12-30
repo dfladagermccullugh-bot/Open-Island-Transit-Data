@@ -133,7 +133,8 @@ not be read, with Try again (A1, handoff sections 25 and 26). Empty otherwise. -
 //| echo: false
 // The picked stop: its name, its number and island, the days covered.
 guard(() => {
-  if (!info) return emptyNote("unavailable", "This stop");
+  // No list of stops: said once, where the stop is picked, and the parts about one stop are put away.
+  if (!info) return stopList.length ? emptyNote("unavailable", "This stop") : h("span", {class: "stop-failed no-stops"});
   // A stop file that could not be read: no figures; the status line says so, with Try again.
   if (stopFailed) return h("span", {class: "stop-failed"});
   const n = new Map();
@@ -230,6 +231,9 @@ viewof tripKey = {
   if (options.length === 0) {
     // With record links on, a stop file that could not be read: said once, by the stop control (A1); the address keeps its departure.
     if (stopFailed) return Object.assign(h("span", {class: "trip-failed"}), {value: null});
+    // Files that did not come are not "no trips": the page says which it is.
+    if (!stopList.length) return Object.assign(h("span", {class: "trip-failed"}), {value: null});
+    if (loadFailed()) return Object.assign(errorNote("The departures to follow"), {value: null});
     return Object.assign(h("p", {class: "empty"}, "No trip from the last 7 days to follow."), {value: null});
   }
   // One group of options per service day, newest first (DUE-55).
@@ -272,7 +276,7 @@ viewof tripKey = {
     if (!href) {
       // A row with a record, and a reader that could not be loaded: the link is withheld, and a reload (the address keeps the departure) tries again.
       if (marked(r) && !records) {
-        const again = h("button", {type: "button", class: "btn btn-sm btn-outline-secondary try-again"}, "Try again");
+        const again = h("button", {type: "button", class: "try-again"}, "Try again");
         again.addEventListener("click", () => location.reload());
         line.replaceChildren(h("span", {class: "load-failed"}, "The link to this record could not be loaded. Check your connection, then ", again, "."));
       } else line.replaceChildren();
@@ -611,7 +615,7 @@ stopStatus = kind => {
   if (kind === "loading") {
     if (!box.querySelector(".record-wait")) box.replaceChildren(h("p", {class: "note record-wait"}, "Loading departures…"));
   } else if (kind === "failed") {
-    const again = h("button", {type: "button", class: "btn btn-sm btn-outline-secondary btn-quarto try-again"}, "Try again");
+    const again = h("button", {type: "button", class: "try-again"}, "Try again");
     // A reload: the address keeps the stop, the route and the departure.
     again.addEventListener("click", () => location.reload());
     box.replaceChildren(h("p", {class: "load-failed"}, "This stop's departures could not be loaded. Check your connection, then ", again, "."));

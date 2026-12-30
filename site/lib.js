@@ -455,10 +455,10 @@ export function emptyNote(kind, what) {
 // Said in place of a part of a page whose data could not be loaded, with a
 // button that loads the page again.
 export function errorNote(what) {
-  const again = h("button", {type: "button", class: "btn btn-sm btn-outline-secondary try-again"}, "Try again");
+  const again = h("button", {type: "button", class: "try-again"}, "Try again");
   again.addEventListener("click", () => location.reload());
   return h("p", {class: "empty load-failed", role: "status"},
-    `${what ?? "These figures"} could not be loaded. Check your connection, then `, again, ".");
+    `${what ?? "These figures"} could not be loaded. Check your connection. `, again);
 }
 
 // Run a part of a page; if it cannot be drawn, say so in plain words in its

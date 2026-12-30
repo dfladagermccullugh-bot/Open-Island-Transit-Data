@@ -75,9 +75,7 @@ window.OITD_RECORD_PENDING = (on => {
     if (!help) return;
     const again = document.createElement("button");
     again.type = "button";
-    // As every Try again of the site: Quarto adds btn-quarto to the buttons
-    // that it renders, and a button made here comes after that step.
-    again.className = "btn btn-sm btn-outline-secondary try-again btn-quarto";
+    again.className = "try-again";
     again.textContent = "Try again";
     again.addEventListener("click", () => location.replace(record));
     help.replaceChildren("The stop record did not open within 10 seconds. Check your connection, then ", again, ".");
@@ -139,7 +137,7 @@ window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h
         ...(pick()?.value ? [" ", h("span", {"data-now": "day"}, `The 2D replay below shows ${longDate(pick().value)}.`)] : []));
       // A stop record's address is offered once more, as when it takes too long.
       if (asked) {
-        const again = h("button", {type: "button", class: "btn btn-sm btn-outline-secondary try-again btn-quarto"}, "Try again");
+        const again = h("button", {type: "button", class: "try-again"}, "Try again");
         again.addEventListener("click", () => location.replace(asked));
         help.append(" ", again);
       }

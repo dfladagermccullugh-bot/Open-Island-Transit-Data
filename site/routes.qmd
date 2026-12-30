@@ -60,7 +60,7 @@ Choose a route on the map or in the list to see its stops.
 ::::: {.overview-map}
 ```{ojs}
 //| echo: false
-net == null ? html`<div class="ov-failed">${emptyNote("unavailable", "The route network")}</div>` : net.node
+net == null ? html`<div class="net-failed">${emptyNote("unavailable", "The route network")}</div>` : net.node
 ```
 :::::
 ::::::

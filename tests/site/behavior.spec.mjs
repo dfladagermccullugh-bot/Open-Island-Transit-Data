@@ -2125,3 +2125,79 @@ test.describe("one vocabulary across pages (DUE-20)", () => {
     expect(got).toEqual(["Before 7 AM", "9 AM to 3 PM", "From 6 PM", "too few timed", "None of the days chosen is a weekday."]);
   });
 });
+
+test.describe("a rider page whose files did not come (EXTRA-V14; Figma 65:3108, 65:3162, 66:2911)", () => {
+  // The server answers, and refuses every data file.
+  const refuse = page => page.route("**/data/**", route => route.fulfill({status: 503, body: "unavailable", contentType: "text/plain"}));
+  for (const name of ["index", "routes", "stops", "ontime", "compare", "replay"]) {
+    test(`${name}: every failure is a plain sentence with one Try again under it, inside the page`, async ({page}, info) => {
+      await refuse(page);
+      await open(page, name);
+      const notes = page.locator("main .empty.load-failed:visible");
+      await expect(notes.first()).toBeVisible({timeout: 30_000});
+      await page.waitForTimeout(1500);
+      const wide = page.viewportSize().width;
+      const seen = await notes.evaluateAll(all => all.map(n => {
+        const b = n.querySelector(".try-again"), r = b.getBoundingClientRect(), words = document.createRange(), s = getComputedStyle(b);
+        words.selectNodeContents(n);
+        const p = words.getBoundingClientRect();
+        return {text: n.textContent, size: Math.round(r.height), left: Math.round(p.left), right: Math.round(p.right), under: r.top - p.top > 15, edge: s.borderTopWidth, slant: getComputedStyle(n).fontStyle};
+      }));
+      for (const n of seen) {
+        expect(n.text, n.text).toMatch(/^[A-Z][^.]* could not be loaded\. Check your connection\. Try again$/);
+        expect(n, n.text).toMatchObject({under: true, edge: "0px", slant: "normal"});
+        expect(n.size, n.text).toBeGreaterThanOrEqual(44);
+        expect(n.left, n.text).toBeGreaterThanOrEqual(12);
+        expect(n.right, n.text).toBeLessThanOrEqual(wide - 8);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      // A failed read is never told as an answer.
+      await expect(page.locator("main p:visible", {hasText: "No trip from the last 7 days"})).toHaveCount(0);
+      // The keyboard reaches it, sees it and uses it.
+      const again = notes.first().getByRole("button", {name: "Try again"});
+      await again.focus();
+      expect(await again.evaluate(b => getComputedStyle(b).outlineStyle !== "none" || getComputedStyle(b).boxShadow !== "none")).toBe(true);
+      await page.unroute("**/data/**");
+      await Promise.all([page.waitForEvent("load"), page.keyboard.press("Enter")]);
+      await expect(page.locator("main .load-failed:visible")).toHaveCount(0, {timeout: 30_000});
+      expect(info.errors).toEqual([]);
+    });
+  }
+
+  test("stops: the missing list is said where a stop is picked, and no heading stands over nothing", async ({page}) => {
+    await refuse(page);
+    await open(page, "stops");
+    await expect(page.locator(".stop-card .load-failed")).toHaveCount(1, {timeout: 30_000});
+    for (const id of ["trip", "at-stop"]) await expect(page.locator(`section#${id}`)).toBeHidden();
+    await expect(page.locator("section#all-stops")).toBeVisible();
+    const gap = await page.evaluate(() => document.querySelector("#all-stops").getBoundingClientRect().top - document.querySelector(".stop-card .load-failed").getBoundingClientRect().bottom);
+    expect(gap).toBeLessThan(260);
+  });
+
+  test("compare: without the routes there is no empty list to choose from", async ({page}) => {
+    await refuse(page);
+    await open(page, "compare");
+    await expect(page.locator("main .load-failed").first()).toBeVisible({timeout: 30_000});
+    expect(await page.locator("main select:visible").evaluateAll(all => all.filter(s => !s.options.length).length)).toBe(0);
+  });
+
+  test("the page's own controls are one family: small corners, a fold mark at the right, 44 pixels for a finger", async ({page}, info) => {
+    const phone = info.project.name.startsWith("phone");
+    for (const name of ["index", "routes", "stops", "ontime", "compare", "replay"]) {
+      await open(page, name);
+      await page.waitForTimeout(800);
+      const seen = await page.evaluate(() => [...document.querySelectorAll("main :is(.chip, .period-switch button, .show-more, .jump input, .replay-bar button, .slot-day-picker select, .try-again)")]
+        .filter(n => n.getClientRects().length).map(n => ({what: `${n.tagName} ${n.className} ${n.id}`, h: Math.round(n.getBoundingClientRect().height), corner: parseFloat(getComputedStyle(n).borderTopLeftRadius)})));
+      for (const c of seen) {
+        if (phone) expect(c.h, `${name}: ${c.what}`).toBeGreaterThanOrEqual(44);
+        if (!/chip/.test(c.what)) expect(c.corner, `${name}: ${c.what}`).toBeLessThanOrEqual(4);
+      }
+      const folds = page.locator("main details.more:not(.sure) > summary:visible");
+      for (const fold of await folds.all()) {
+        expect(await fold.evaluate(n => getComputedStyle(n, "::after").content), name).toContain("+");
+        const box = await fold.boundingBox();
+        expect(box.height).toBeGreaterThanOrEqual(44);
+      }
+    }
+  });
+});

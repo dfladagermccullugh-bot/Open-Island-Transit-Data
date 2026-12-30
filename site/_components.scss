@@ -71,7 +71,21 @@ main.content { min-height: 100vh; }
 details > summary { color: var(--text-primary); }
 
 .note { color: var(--text-secondary); font-size: var(--fs-sm); }
-.empty { color: var(--text-secondary); font-style: italic; }
+.empty { color: var(--text-secondary); }
+// A part that did not load (65:3162, 66:2911): a plain sentence, then Try again
+// on a line of its own. In a sentence that goes on, the button reads as a link.
+.load-failed { color: var(--text-primary); }
+.try-again { display: inline-block; padding: .55rem .15rem; margin-block: -.55rem; border: 0; background: none; color: var(--link); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.empty.load-failed > .try-again { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin: .2rem 0 0; padding: 0 .6rem 0 0; text-decoration: none; }
+.empty.load-failed > .try-again::after { content: "→"; content: "→" / ""; }
+.empty.load-failed > .try-again:hover { text-decoration: underline; }
+.overview-text .load-failed { margin-top: .9rem; }
+.net-failed { padding-inline: 21px; }
+@media (min-width: 992px) { .net-failed { padding-inline: 0; } }
+// No list of stops: the page says so once and leaves out the parts about one stop.
+main:has(.no-stops) :is(#trip, #at-stop) { display: none; }
+main:has(.no-stops) .slot-stop-summary { min-height: 0 !important; }
+.picker[hidden] { display: none !important; }
 .method-note { color: var(--text-secondary); font-size: var(--fs-sm); }
 
 // --- type and numbers ---------------------------------------------------------
@@ -250,14 +264,6 @@ main.content:has(.docs-bar) section > h2:not(.doc-question) { font-weight: 500; 
 main.content:has(.docs-bar) .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--sp-5) var(--sp-6); }
 main.content:has(.docs-bar) .stat { max-width: none; border-top: 1px solid var(--border-strong); padding-top: var(--sp-3); }
 main.content:has(.docs-bar) .stat .value { font-size: 2.1rem; font-weight: 500; letter-spacing: -.04em; white-space: nowrap; }
-// A folded section: the whole line opens it, with its mark at the right end
-// (at the left it hung over the rule beside the text).
-main.content:has(.docs-bar) details.more > summary { position: relative; list-style: none; padding-right: 2.2rem; min-height: 2.75rem; display: flow-root; line-height: 1.5; padding-block: .6rem; }
-main.content:has(.docs-bar) details.more > summary::-webkit-details-marker { display: none; }
-main.content:has(.docs-bar) details.more > summary::after { content: "+"; content: "+" / ""; position: absolute; right: .3rem; top: .35rem; font-size: 1.5rem; font-weight: 400; line-height: 1.4; color: var(--link); }
-main.content:has(.docs-bar) details.more[open] > summary::after { content: "–"; content: "–" / ""; }
-main.content:has(.docs-bar) details.more { padding: var(--sp-1) 0; }
-main.content:has(.docs-bar) details.more[open] { padding-bottom: var(--sp-4); }
 // The catalog is a ledger: what a table is at the left, its file at the right.
 main.content:has(.docs-bar) .catalog-list { grid-template-columns: minmax(0, 1fr); }
 main.content:has(.docs-bar) .btn-link { border-radius: 3px; justify-content: center; }
@@ -601,7 +607,7 @@ h3 { margin-top: var(--sp-6); }
 .band-legend { margin: var(--sp-2) 0 var(--sp-4); font-size: var(--fs-sm); color: var(--text-secondary); }
 .band-legend-title { margin: 0 0 var(--sp-1); font-weight: 600; color: var(--text-primary); }
 .band-legend ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-5); }
-.band-legend li { white-space: nowrap; }
+.band-legend li { max-width: 100%; }
 
 // --- route map -----------------------------------------------------------------
 // The height (--map-height) is set on the element by map.js, so the box is
@@ -623,7 +629,9 @@ h3 { margin-top: var(--sp-6); }
 .replay-bar input[type=range] { flex: 1 1 14rem; min-width: 10rem; accent-color: var(--series-1); }
 .replay-bar label { font-weight: 600; }
 .replay-time { font-variant-numeric: tabular-nums; min-width: 7.2em; font-weight: 600; }
-.replay-bar button, .replay-bar select { font: inherit; color: var(--text-primary); background: var(--card); border: 1px solid var(--control-border); border-radius: var(--radius-sm); padding: var(--sp-1) var(--sp-3); min-height: 44px; }
+.slot-day-picker select { font: inherit; color: var(--text-primary); background: var(--card); border: 1px solid var(--control-border); border-radius: var(--radius-sm); padding: var(--sp-1) var(--sp-3); min-height: 48px; }
+.replay-bar button, .replay-bar select { font: inherit; color: var(--text-primary); background: var(--card); border: 1px solid var(--control-border); border-radius: var(--radius-sm); padding: var(--sp-1) var(--sp-3); min-height: 48px; }
+.replay-bar .replay-play { min-width: 6rem; font-weight: 600; background: var(--control-active-bg); color: var(--control-active-text); }
 .replay-bar button:focus-visible, .replay-bar select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 // Replay: the way into the 3D view (site/atlas/). The block is in the page's
 // own markup, so it takes its place before any script runs.
@@ -717,7 +725,7 @@ h3.chart-title { margin: var(--sp-4) 0 var(--sp-1); }
 .data-table .sort-mark::after { content: "↕"; color: var(--text-muted); font-size: .85em; }
 .data-table th[aria-sort="ascending"] .sort-mark::after { content: "↑"; color: var(--text-primary); }
 .data-table th[aria-sort="descending"] .sort-mark::after { content: "↓"; color: var(--text-primary); }
-.show-more { font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--link); background: none; border: none; padding: var(--sp-2) 0; min-height: 1.75rem; cursor: pointer; }
+.show-more { border-radius: 3px; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--link); background: none; border: none; padding: var(--sp-2) 0; min-height: 1.75rem; cursor: pointer; }
 .show-more:hover { text-decoration: underline; }
 .show-more[hidden] { display: none; }
 // Tables written in Markdown (methods, codebook) scroll inside the page too.
@@ -734,6 +742,14 @@ details.more > summary .tse { display: inline-block; font-size: var(--fs-xs, .75
 .quiet-list { max-width: 44rem; padding-left: 1.2rem; }
 .quiet-list li { margin-bottom: var(--sp-2); }
 details.more[open] > summary { margin-bottom: var(--sp-3); }
+// A folded section: the whole line opens it, with its mark at the right end
+// (at the left it hung over the rule beside the text).
+main details.more:not(.sure) > summary { position: relative; list-style: none; padding-right: 2.2rem; min-height: 2.75rem; display: flow-root; line-height: 1.5; padding-block: .6rem; }
+main details.more:not(.sure) > summary::-webkit-details-marker { display: none; }
+main details.more:not(.sure) > summary::after { content: "+"; content: "+" / ""; position: absolute; right: .3rem; top: .35rem; font-size: 1.5rem; font-weight: 400; line-height: 1.4; color: var(--link); }
+main details.more:not(.sure)[open] > summary::after { content: "–"; content: "–" / ""; }
+main details.more:not(.sure) { padding: var(--sp-1) 0; }
+main details.more:not(.sure)[open] { padding-bottom: var(--sp-4); }
 details.as-table { margin: var(--sp-1) 0 0; }
 details.as-table > summary { cursor: pointer; font-size: var(--fs-sm); color: var(--text-secondary); min-height: 1.75rem; width: fit-content; }
 details.as-table > summary:hover { color: var(--text-primary); }
@@ -1250,8 +1266,6 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 .stop-status > p { margin: .5rem 0 0; min-height: 2.75rem; display: flex; align-items: center; flex-wrap: wrap; }
 .stop-status.over { height: 0; z-index: 1; }
 .stop-status.over > p { position: absolute; top: 0; left: 0; right: 0; }
-.stop-status .try-again { margin: 0 .25em; }
-.record-line .load-failed .try-again { margin: 0 .25em; }
 // Replay, a stop record's address (switch on): the page under the view is out
 // of sight until the view covers it (site/replay.qmd, OITD_RECORD_PENDING).
 html.atlas-record-pending #quarto-content { visibility: hidden; }
@@ -1397,7 +1411,7 @@ body.quarto-dark .ov-status { background: #0f2428; color: #ffffff; }
 .ov-ground { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; color: #4d6266; font-size: .95rem; }
 .ov-wait .ov-frame:not(.ov-land) .ov-status, .ov-wait .ov-land .ov-ground { display: none; }
 .ov-failed { position: relative; }
-.ov-failed .try-again { position: absolute; left: 1.25rem; bottom: 47px; min-height: 44px; padding: 0 1.1rem; border: 1px solid var(--control-border); border-radius: 2px; background: var(--control-active-bg); color: var(--control-active-text); font-weight: 600; }
+.ov-failed .try-again { position: absolute; text-decoration: none; margin: 0; left: 1.25rem; bottom: 47px; min-height: 44px; padding: 0 1.1rem; border: 1px solid var(--control-border); border-radius: 2px; background: var(--control-active-bg); color: var(--control-active-text); font-weight: 600; }
 .overview-map:has(.ov-map, .ov-failed, .empty) > .ov-wait { display: none; }
 .slot-days:has(> .cell .ov-eyebrow) > .days-static { display: none; }
 .ov-map { margin: 0; }
@@ -2325,3 +2339,6 @@ button.hd-move[aria-disabled="true"]:is(:hover, :active, :focus) { color: var(--
   .picked .picked-share strong { margin-right: .5rem; font-size: min(3.4rem, 19vw); font-weight: 400; letter-spacing: -.06em; line-height: 1.1; color: var(--link); }
 }
 @media (max-width: 575.98px) { .two-map .ov-frame { aspect-ratio: 390 / 312; } .ov-svg .ov-two { stroke-width: calc(6px / var(--ov-z)); } }
+
+// A finger needs 44 pixels.
+@media (pointer: coarse) { .jump input, .chip, .period-switch button, .show-more, .btn-link { min-height: 44px; } }
