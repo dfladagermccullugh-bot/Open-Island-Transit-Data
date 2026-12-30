@@ -2400,3 +2400,10 @@ button.hd-move[aria-disabled="true"]:is(:hover, :active, :focus) { color: var(--
   .whole-value > select { height: 100%; text-indent: -200vw; }
   .whole-value > select option { text-indent: 0; }
 }
+
+// A tablet's page grid keeps 500 pixels for the text, and its other columns grow
+// with the text: at twice the size a page was 21 to 69 pixels too wide. The text's
+// column now gives way. At the usual size its minimum stays 500 pixels, as in Quarto's own rule.
+@media (min-width: 768px) and (max-width: 991.98px) {
+  html body .page-columns { grid-template-columns: [screen-start] 1.5em [screen-start-inset page-start page-start-inset body-start-outset] 5fr [body-start] 1.5em [body-content-start] minmax(unquote("min(500px, max(0px, 100vw - 12em - 76px))"), calc(800px - 3em)) [body-content-end] 1.5em [body-end] 35px [body-end-outset] minmax(75px, 145px) [page-end-inset] 35px [page-end] 5fr [screen-end-inset] 1.5em [screen-end]; }
+}

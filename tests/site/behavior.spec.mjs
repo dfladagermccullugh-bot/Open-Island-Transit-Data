@@ -2311,3 +2311,17 @@ test.describe("a select box shows the whole of what is picked, with text at 200%
     });
   }
 });
+
+test("on a tablet no page is wider than its window with text at 200%, and the text keeps at least 500 pixels at the usual size", async ({page}, info) => {
+  test.skip(info.project.name !== "desktop-light", "the page grid is the same in both themes");
+  test.setTimeout(120_000);
+  await page.setViewportSize({width: 768, height: 900});
+  for (const name of [...PAGES, "404"]) {
+    await open(page, name);
+    const wide = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(await wide(), name).toBeLessThanOrEqual(0);
+    if (name === "replay") expect(await page.evaluate(() => Math.max(...getComputedStyle(document.querySelector("#quarto-content")).gridTemplateColumns.match(/[\d.]+(?=px)/g).map(Number)))).toBeGreaterThanOrEqual(500);
+    await page.addStyleTag({content: "html { font-size: 200% !important; }"});
+    expect(await wide(), `${name}, text at 200%`).toBeLessThanOrEqual(0);
+  }
+});

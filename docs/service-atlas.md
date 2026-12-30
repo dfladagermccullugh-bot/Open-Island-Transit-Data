@@ -2163,8 +2163,11 @@ on as many lines as they need.
 - A flat map given up before it arrives does not move the camera: `makeWorld`
   already refused it. A test now holds that.
 
-Found, not changed: with text at 200% at 768 pixels, plain Replay is 21 pixels too
-wide, and Data & docs and Methods 69.
+**Every page on a tablet with large text.** At 768 pixels with text at 200%, plain
+Replay was 21 pixels too wide, and the research pages, the monthly report and the 404
+page 69. Quarto's grid kept 500 pixels for the text while its other columns grew. That
+column now gives way. At the usual size nothing moved: on 18 pages at 768, 820, 900 and
+991 pixels, every element had the same place and size before and after.
 
 ## P8 to P10: the tracking comparison
 
