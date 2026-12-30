@@ -31,9 +31,9 @@ recent = json("data/ontime/recent.json")
 heat = json("data/views/trends/hour-weekday.json")
 ```
 
-<!-- The first screen (Service Atlas P7, Figma 4:8): each day's share on time,
-and under it, in the same columns, every hour of that day. An hour opens the
-stops and the departures behind it. -->
+<!-- The first screen (Service Atlas P7, Figma 4:8): each day's share on time.
+Every hour of each day stands in the same columns: one press away at a desk,
+at once on a phone (20:40). An hour opens the stops and the departures behind it. -->
 :::::: {.overview .trend-screen .column-screen}
 ::::: {.overview-text}
 ::: {.trend-days}
@@ -44,7 +44,7 @@ html`<p class="ov-eyebrow"><span class="ov-dot" aria-hidden="true"></span><span>
 ```
 :::
 
-# On time by day and hour []{#trends} {.ov-title}
+# [On time by service day]{.title-wide}[On time by day and hour]{.title-narrow} []{#trends} {.ov-title}
 
 ::: {.slot-grid}
 ```{ojs}
@@ -115,7 +115,8 @@ hourGrid = {
       if (to) { focusOn(to.b); to.b.focus(); return; }
     }
   });
-  const head = h("tr", {class: "hd-bars"}, h("th", {scope: "row"}, ...[100, 75, 50, 25, 0].map(v => h("span", {class: `hd-tick hd-at-${v}`, "aria-hidden": "true", style: `--at:${v}`}, `${v}%`)), h("span", {class: "visually-hidden"}, "All day")), ...dates.map(d => {
+  const ticks = [100, 75, 50, 25, 0].map(v => ({v, el: h("span", {class: `hd-tick hd-at-${v}`, "aria-hidden": "true", style: `--at:${v}`})}));
+  const head = h("tr", {class: "hd-bars"}, h("th", {scope: "row"}, ...ticks.map(t => t.el), h("span", {class: "visually-hidden"}, "All day")), ...dates.map(d => {
     const t = daily_.get(d);
     if (!t) return h("td", {class: "hd-closed"}, h("span", {class: "hd-no"}, "No service"));
     const bar = h("span", {class: "hd-bar", "aria-hidden": "true"}), n = h("span", {class: "hd-n"});
@@ -123,13 +124,32 @@ hourGrid = {
     return h("td", {title: say(d)}, h("span", {class: "hd-col"}, n, bar));
   }));
   // The month of the first day in view stands beside the dates (Figma 20:40); a month that begins later, over its first day.
-  const month = d => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", {month: "short", timeZone: "UTC"});
+  // At a desk the months stand under the dates, by name (4:8).
+  const month = (d, form = "short") => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", {month: form, timeZone: "UTC"});
   const railMonth = h("td", {"aria-hidden": "true"});
-  const months = h("tr", {class: "hd-dates"}, railMonth, ...dates.map((d, i) => h("th", {scope: "col", "aria-label": say(d)},
-    h("span", {class: "hd-month"}, i > 0 && d.endsWith("-01") ? month(d) : ""), h("span", {}, d.slice(8)))));
-  const caption = h("caption", {class: "visually-hidden"});
-  const table = h("table", {class: "hd-grid"}, caption, h("thead", {}, head, months), body);
-  const scroll = h("div", {class: "hd-scroll"}, table);
+  const months = h("tr", {class: "hd-dates"}, railMonth, ...dates.map((d, i) => h("th", {scope: "col", "aria-label": say(d)}, h("div", {class: "hd-date"},
+    i === 0 || d.endsWith("-01") ? h("span", {class: "hd-month-name"}, month(d, i > dates.length - 3 ? "short" : "long")) : "",
+    i > 0 && d.endsWith("-01") ? h("span", {class: "hd-month"}, month(d)) : "", h("span", {}, d.slice(8))))));
+  const caption = h("caption", {class: "visually-hidden"}), dayCaption = h("caption", {class: "visually-hidden"});
+  const table = h("table", {class: "hd-grid hd-days"}, dayCaption, h("colgroup", {}, h("col", {class: "hd-rail"})), h("tbody", {}, head), h("tfoot", {}, months));
+  const hoursTable = h("table", {class: "hd-grid hd-hours", id: "hd-hours"}, caption, h("colgroup", {}, h("col", {class: "hd-rail"})),
+    h("thead", {}, h("tr", {}, h("td", {}), ...dates.map(d => h("th", {scope: "col", "aria-label": say(d)}, d.slice(8))))), body);
+  // The way to the hours at a desk, between the two (56:1433 for its look). The address keeps it, so a link, a reload
+  // and Back find the hours as they were left; an address that names an hour opens them too.
+  const more = h("button", {type: "button", class: "hd-more fold-bar", "aria-controls": "hd-hours"}, "Every hour of each day");
+  const asked = new URLSearchParams(location.search);
+  let hoursOpen = asked.get("hours") === "open" || asked.has("hour") || history.state?.hours === true;
+  const showHours = (v, keep = true) => {
+    hoursOpen = v;
+    more.setAttribute("aria-expanded", v ? "true" : "false");
+    hoursTable.classList.toggle("hd-shut", !v);
+    if (!keep) return;
+    const u = new URL(location.href);
+    if (v) u.searchParams.set("hours", "open"); else u.searchParams.delete("hours");
+    history.replaceState({...history.state, hours: v}, "", u);
+  };
+  more.addEventListener("click", () => { showHours(!hoursOpen); draw(); });
+  const scroll = h("div", {class: "hd-scroll"}, table, more, hoursTable);
   // Which days are in view, with a step back and a way to the newest.
   const earlier = h("button", {type: "button", class: "hd-move"}, h("span", {"aria-hidden": "true"}, "← "), "Earlier");
   const newest = h("button", {type: "button", class: "hd-move"}, "Latest", h("span", {"aria-hidden": "true"}, " →"));
@@ -145,7 +165,8 @@ hourGrid = {
   // Where a smooth move is going, while it is under way: the places on the
   // way are not days that the reader chose.
   let aim = null;
-  const rail = () => head.firstElementChild.getBoundingClientRect().width;
+  // The hours' column as its style sets it: measured before the tables have their width, it is squeezed.
+  const rail = () => parseFloat(getComputedStyle(table.querySelector("col")).width);
   const span_ = () => {
     const d = dates.slice(first, first + shown);
     // The month once where both ends share it: "Dec 17 – 21" (Figma 20:347).
@@ -175,11 +196,13 @@ hourGrid = {
     const free = width - rail(), every = free / dates.length;
     const COL = least(44), COL_ALL = least(36);
     const wasNewest = !shown || first + shown >= dates.length;
-    shown = every >= COL || (every >= COL_ALL && matchMedia("(pointer: fine)").matches) ? dates.length : Math.max(1, Math.floor(free / COL));
+    shown = every >= COL || (every >= COL_ALL && matchMedia("(pointer: fine)").matches) ? dates.length : Math.max(1, Math.floor((free + .5) / COL));
     col = free / Math.min(shown, dates.length);
     shown = Math.min(shown, dates.length);
     fitted = width;
-    table.style.width = `${rail() + col * dates.length}px`;
+    const across = `${rail() + col * dates.length}px`;
+    table.style.width = hoursTable.style.width = across;
+    more.style.width = `${width}px`;
     pager.hidden = shown >= dates.length;
     pager.classList.remove("stacked");
     goTo(wasNewest ? dates.length - shown : first);
@@ -196,11 +219,15 @@ hourGrid = {
   const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
   earlier.addEventListener("click", () => { if (first > 0) goTo(first - shown, smooth()); });
   newest.addEventListener("click", () => { if (first + shown < dates.length) goTo(dates.length, smooth()); });
-  const key = h("p", {class: "note hd-key"});
+  const key = h("p", {class: "note hd-key"}), hoursKey = h("p", {class: "note hd-key hd-hours-key"}), busy = h("p", {class: "note hd-busy"}, "Busier days can have more late departures.");
   const legend = bandLegend();
+  // The counts' scale: a round number at or over the most late departures of a day.
+  const round = 10 ** Math.floor(Math.log10(mostDay)), top = [1, 2, 4, 5, 8, 10].map(k => k * round).find(k => k >= mostDay);
   const draw = () => {
     const share = show === "share";
     caption.textContent = share ? "Share of timed departures on time, by service day and the hour they were due" : "Late departures, by service day and the hour they were due";
+    dayCaption.textContent = share ? "Share of timed departures on time, each service day" : "Late departures, each service day";
+    for (const {v, el} of ticks) el.textContent = share ? `${v}%` : Number.isInteger(top * v / 100) ? count(top * v / 100) : "";
     for (const {b, c, d, hr} of cells) {
       const r = rate(c), k = band(r, c.observed).key;
       b.textContent = share ? (r == null ? "·" : pct(r).replace("%", "")) : c.observed ? c.late : "·";
@@ -210,15 +237,16 @@ hourGrid = {
       b.setAttribute("aria-label", `${say(d)}, ${hourLabel(hr)}: ${r == null ? "too few timed to rate" : `${pct(r)} on time`}, ${c.late} late, ${c.observed} of ${c.scheduled} timed`);
     }
     for (const {bar, n, t} of bars) {
-      const v = share ? rate(t) : t.late / mostDay;
+      const v = share ? rate(t) : t.observed ? t.late / top : null;
       bar.style.height = `${100 * (v ?? 0)}%`;
-      n.textContent = share ? (v == null ? "·" : pct(v).replace("%", "")) : count(t.late);
+      n.textContent = v == null ? "·" : share ? pct(v).replace("%", "") : count(t.late);
     }
     scroll.classList.toggle("late", !share);
     legend.hidden = !share;
-    key.textContent = share
-      ? `Each number is the percentage of timed departures that left on time. A dot marks fewer than ${MIN_OBSERVED} timed. A blank hour had none scheduled.`
-      : "Each number counts departures that left more than 5 minutes late. Busy hours have more departures, so compare the shares too. Untimed departures are not in the count.";
+    busy.hidden = share;
+    key.textContent = share ? "Each bar shows the percentage of timed departures that left on time." : "Each bar counts departures that left more than 5 minutes late.";
+    hoursKey.textContent = share ? `Each number is the percent on time. A dot means fewer than ${MIN_OBSERVED} timed. Blank hours had no scheduled departures.`
+      : "Each number counts late departures. A dot means none were timed. Blank hours had no scheduled departures.";
   };
   const mode = chipGroup([["share", "Share on time"], ["late", "Late departures"]], {label: "What each hour shows", value: show, look: "view-tab"});
   mode.addEventListener("input", e => { e.stopPropagation(); show = mode.value; draw();
@@ -235,17 +263,24 @@ hourGrid = {
       h("p", {class: "hd-overall"}, h("strong", {}, `${pct(total.observed ? total.on_time / total.observed : null, 1)} on time`),
         ` ${count(total.on_time)} of ${count(total.observed)} timed departures over ${gridDays.length} service days. ${count(total.scheduled - total.observed)} more were untimed.`),
       closed.length ? h("p", {class: "note"}, `${closed.map(shortDay).join(", ")} had no service.`) : ""),
-    h("div", {class: "hd-tools"}, mode, lead), pager, scroll, h("div", {class: "hd-foot"}, h("div", {}, key, legend),
+    h("div", {class: "hd-tools"}, mode, lead), pager, busy, scroll, h("div", {class: "hd-hours-foot"}, hoursKey, legend),
+    h("div", {class: "hd-foot"}, h("div", {}, key,
+        h("details", {class: "hd-about"}, h("summary", {}, "How to read these numbers"),
+          h("p", {}, "A departure is on time from 1 minute early to 5 minutes late. Only timed departures count. Untimed departures are in neither the share nor the late count."),
+          h("p", {}, "Busy hours and busy days have more departures, so they can have more late ones. Compare the shares too."),
+          h("p", {}, `A share needs at least ${MIN_OBSERVED} timed departures. An hour counts the departures that were due in it.`))),
       h("a", {class: "hd-next", href: "compare.html#routes"}, "Compare routes", h("span", {"aria-hidden": "true"}, "→"))));
   // Which hour is open, marked here; the panel under the grid shows it.
   node.mark = (d, hr) => {
     picked = d == null ? null : {d, hr: +hr};
+    if (picked) { showHours(true, false); history.replaceState({...history.state, hours: true}, ""); }
     draw();
     const at = cells.find(c => picked && c.d === picked.d && c.hr === picked.hr);
     if (at) { focusOn(at.b); reveal(at.d); }
   };
   node.reveal = reveal;
   node.has = (d, hr) => cells.some(c => c.d === d && c.hr === +hr);
+  showHours(hoursOpen, false);
   draw();
   focusOn(cells.at(-1).b);
   // The newest days are in view first, or the picked one; again at each width.
@@ -299,7 +334,9 @@ openHour = async (day, hour, {stop = null, go = true, left = null} = {}) => {
     hourGrid.mark(null);
     hourGrid.reveal(day);
     hourAddress(null, null, null);
-    document.querySelector(`.hd-cell[data-day="${day}"][data-hour="${hour}"]`)?.focus();
+    // The hour it was opened from; at a desk whose hours were closed meanwhile, the way to them.
+    const from = document.querySelector(`.hd-cell[data-day="${day}"][data-hour="${hour}"]`);
+    (from?.getClientRects().length ? from : document.querySelector(".hd-more"))?.focus();
   });
   const title = h("h2", {class: "hour-title", tabindex: "-1"}, `${dayWords(day)}, `, h("span", {}, hourSpanWords(hour)));
   if (!file?.rows) {
@@ -338,11 +375,14 @@ openHour = async (day, hour, {stop = null, go = true, left = null} = {}) => {
     drawn?.setMarks(at.map(x => ({id: x.id, n: x.late, on: x.id === chosen, title: `${x.name}: ${x.late} late of ${x.timed} timed`})));
     const kept = late.filter(r => chosen == null || r.stop_id === chosen).sort((a, b) => b.minutes_late - a.minutes_late);
     const where = chosen == null ? "" : ` from ${stopsBy[chosen] ?? `stop ${chosen}`}`;
+    const rowsTable = departures(kept, where), sorter = sortPicker(rowsTable, chosen == null);
     // One stop: its name leads, then its own count, never the hour's (Figma 63:1643 to 63:1768).
     const one = at.find(x => x.id === chosen);
     table.replaceChildren(...(one ? [eyebrow(`${new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", {weekday: "short", timeZone: "UTC"})} ${shortDay(day)}`, `${hourSpanWords(hour)} Pacific`), h("h3", {}, one.name),
       h("p", {class: "hour-one"}, `${one.late} of ${plural(one.timed, "timed departure")} ran late.`)] : [h("h3", {}, plural(kept.length, "late departure"))]),
-    h("p", {class: "hour-hint"}, records.has(day) ? "Choose a scheduled time to open that departure at its stop." : "Choose a scheduled time to open its stop."), ch.table(kept, {
+    h("p", {class: "hour-hint"}, records.has(day) ? "Choose a scheduled time to open that departure at its stop." : "Choose a scheduled time to open its stop."), sorter, rowsTable);
+  };
+  const departures = (kept, where) => ch.table(kept, {
       caption: `Late departures${where}, ${longDate(day)}, ${hourSpanWords(hour)}`, pageSize: 12,
       columns: [
         {key: "scheduled", label: "Scheduled", format: (v, r) => {
@@ -353,23 +393,42 @@ openHour = async (day, hour, {stop = null, go = true, left = null} = {}) => {
           // A column that has no room (a phone; larger text) gives its words to the line under the time.
           return h("span", {}, a, h("span", {class: "hour-under hour-under-route"}, routesBy[r.route_id] ?? r.route_id), chosen == null ? h("span", {class: "hour-under hour-under-stop"}, stopsBy[r.stop_id] ?? r.stop_id) : "");
         }},
-        {key: "route_id", label: "Route", format: v => (routesBy[v] ?? v).replace(/^Route /, "")},
+        {key: "route_id", label: "Route", sortValue: r => (routesBy[r.route_id] ?? r.route_id).replace(/^Route /, ""), format: v => (routesBy[v] ?? v).replace(/^Route /, "")},
         {key: "minutes_late", label: "Minutes late", align: "right", format: v => v.toFixed(1)},
-        {key: "stop_id", label: "Stop", format: v => stopsBy[v] ?? v},
-      ]}));
+        {key: "stop_id", label: "Stop", sortValue: r => stopsBy[r.stop_id] ?? r.stop_id, format: v => stopsBy[v] ?? v},
+      ]});
+  // Where a column gave its words to the line under the time, its header is not there to sort by: this is.
+  const ORDERS = {late: ["Minutes late", "minutes_late", true], time: ["Scheduled time", "scheduled", false], route: ["Route", "route_id", false], stop: ["Stop", "stop_id", false]};
+  const sortPicker = (of, stops) => {
+    const pick = h("select", {id: "hour-sort"}, ...Object.entries(ORDERS).filter(([k]) => stops || k !== "stop").map(([k, [words]]) => h("option", {value: k}, words)));
+    pick.addEventListener("change", () => of.sortBy(ORDERS[pick.value][1], ORDERS[pick.value][2]));
+    of.addEventListener("tablesort", e => { const k = Object.keys(ORDERS).find(k => ORDERS[k][1] === e.detail.key); if (k && [...pick.options].some(o => o.value === k)) pick.value = k; });
+    return h("p", {class: `hour-sort${stops ? " with-stops" : ""}`}, h("label", {for: "hour-sort"}, "Sort by"), " ", pick);
   };
   // What the hour came to: its late departures out of those timed, one bar, and each part (Figma 78:4570, 78:4709, 36:39).
   const figure = (n, words, cls = "") => h("p", {class: `hour-n ${cls}`}, h("span", {}, words), h("strong", {}, count(n)));
+  const untimed = c.scheduled - c.observed;
   const part = (n, cls) => n ? h("span", {class: `ov-part ${cls}`, style: `flex: ${n} 1 0`}) : "";
   panel.replaceChildren(h("div", {class: "hour-head"}, h("div", {}, eyebrow("System", "Pacific time"), title), close),
     h("div", {class: "hour-sum"},
-      h("div", {}, h("p", {class: "hour-lead"}, h("strong", {}, `${count(c.late)} of ${count(c.observed)}`), " timed departures ran late"),
-        h("p", {class: "note"}, `${count(c.observed)} of ${count(c.scheduled)} scheduled departures were timed.`)),
-      h("div", {}, h("div", {class: "ov-bar", "aria-hidden": "true"}, part(c.on_time, "on-time"), part(c.late, "late"), part(c.early, "early")),
-        h("div", {class: "hour-counts"}, figure(c.on_time, "on time", "on-time"), figure(c.late, "late", "late"), figure(c.early, "early", "early"), figure(c.scheduled - c.observed, "untimed")))),
-    late.length === 0 ? h("p", {}, "No timed departure left late in this hour.") : h("div", {class: "hour-split"},
+      h("div", {}, c.observed === 0 ? h("p", {class: "hour-lead none"}, "No departure was timed")
+          : h("p", {class: `hour-lead ${c.late ? "" : "none"}`}, h("strong", {}, `${count(c.late)} of ${count(c.observed)}`), ` timed ${c.observed === 1 ? "departure" : "departures"} ran late`),
+        h("p", {class: "hour-timed"}, untimed === 0 ? `All ${plural(c.scheduled, "scheduled departure")} ${c.scheduled === 1 ? "was" : "were"} timed.` : `${count(c.observed)} of ${plural(c.scheduled, "scheduled departure")} ${c.observed === 1 ? "was" : "were"} timed.`, untimed ? " " : "", untimed ? h("span", {}, `${count(untimed)} ${untimed === 1 ? "was" : "were"} untimed.`) : "")),
+      c.observed === 0 ? "" : h("div", {}, h("div", {class: "ov-bar", "aria-hidden": "true"}, part(c.on_time, "on-time"), part(c.late, "late"), part(c.early, "early")),
+        h("div", {class: "hour-counts"}, figure(c.on_time, "on time", "on-time"), figure(c.late, "late", "late"), figure(c.early, "early", "early")))),
+    late.length === 0 ? (c.observed ? h("p", {}, "No timed departure left late in this hour.") : "") : h("div", {class: "hour-split"},
       h("div", {class: "hour-where"}, h("h3", {}, "Where they ran late"), h("p", {class: "note"}, "Pick a stop in the list or on the map to see its departures. A bus that runs late is counted at each timetable stop that it leaves late."), list),
       table, h("div", {class: "hour-map"}, drawn?.node ?? emptyNote("unavailable", "The map"))));
+  // What is seen first comes first for the keyboard: at a desk the map stands beside the list, so it is before the
+  // departures; on a phone it is after them.
+  const split = panel.querySelector(".hour-split"), map_ = panel.querySelector(".hour-map"), desk = matchMedia("(min-width: 992px)");
+  const order = () => {
+    if (!split?.isConnected) return desk.removeEventListener("change", order);
+    const had = map_.contains(document.activeElement) ? document.activeElement : null;
+    if (desk.matches) split.insertBefore(map_, table); else split.append(map_);
+    had?.focus({preventScroll: true});
+  };
+  if (split) { order(); desk.addEventListener("change", order); }
   if (late.length) choose(stop);
   if (left?.at) {
     if (left.moved) return;
@@ -401,11 +460,68 @@ openHour = async (day, hour, {stop = null, go = true, left = null} = {}) => {
 }
 ```
 
-::: {.method-note}
+::: {.method-note .trend-estimate}
 These are our own estimates from the buses' live locations, not Island
 Transit's official figures. [Methods](methods.qmd) explains how.
-[Routes](routes.qmd) shows one route at a time.
 :::
+
+```{ojs}
+//| echo: false
+//| output: false
+// The charts under the first screen are closed until asked for: by a press, by
+// an address that names one ("#over-time") or its period, or by Back to a page
+// that was left with one open.
+{
+  const folds = [...document.querySelectorAll("details.trend-fold")], q = new URLSearchParams(location.search);
+  const named = () => {
+    let id = "";
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* names nothing */ }
+    const fold = id && document.getElementById(id)?.closest("details.trend-fold");
+    if (fold) fold.open = true;
+  };
+  for (const f of folds) if (history.state?.folds?.includes(f.id) || (f.id === "over-time" && q.has("period"))) f.open = true;
+  named();
+  const keep = () => history.replaceState({...history.state, folds: folds.filter(f => f.open).map(f => f.id)}, "");
+  addEventListener("hashchange", named);
+  for (const f of folds) f.addEventListener("toggle", keep);
+  invalidation.then(() => { removeEventListener("hashchange", named); for (const f of folds) f.removeEventListener("toggle", keep); });
+}
+```
+
+:::::: {.trend-folds .column-screen}
+<details class="trend-fold" id="on-time-by-hour-and-day-of-the-week"><summary><h2 class="no-anchor">Which hours repeat each week?</h2></summary>
+
+::::: {.trend-heat}
+The same weekday and hour, pooled over several weeks. A weak hour here is a
+pattern, not one bad day.
+
+```{ojs}
+//| echo: false
+// From the departures of the last 28 days with service (the stop views),
+// whatever the Daily summary's buttons say.
+guard(() => {
+  const cells = heat?.cells;
+  if (!cells || !Object.keys(cells).length) return emptyNote("unavailable", "This table");
+  const hoursSeen = [...new Set(Object.values(cells).flatMap(c => Object.keys(c).map(Number)))].sort((a, b) => a - b);
+  const rowsW = Object.keys(cells).map(Number).sort((a, b) => a - b);
+  const cell = c => {
+    if (!c || c.observed < MIN_OBSERVED) return html`<td class="heat band-none"><span class="visually-hidden">too few timed</span><span aria-hidden="true">–</span></td>`;
+    const s = c.on_time / c.observed, b = band(s, c.observed);
+    return html`<td class="heat band-${b.key}">${pct(s)}</td>`;
+  };
+  return html`${scopeTag(`The last ${heat.days.length} service days, through ${longDate(heat.days.at(-1))}`)}<div class="table-scroll" tabindex="0" role="region" aria-label="On time by hour and day of the week">
+    <table class="data-table heatmap"><caption class="visually-hidden">Share of departures on time by day of the week and the hour they were due</caption>
+    <thead><tr><th scope="col">Day</th>${hoursSeen.map(hr => html`<th scope="col" class="num">${hourLabel(hr)}</th>`)}</tr></thead>
+    <tbody>${rowsW.map(w => html`<tr><th scope="row">${heat.weekdays[w]}</th>${hoursSeen.map(hr => cell(cells[w]?.[hr]))}</tr>`)}</tbody>
+    </table></div>
+    <p class="note">A dash marks fewer than ${MIN_OBSERVED} timed departures.${firstDayNote(heat.days)}</p>`;
+}, "This table")
+```
+::::
+
+</details>
+
+<details class="trend-fold" id="over-time"><summary><h2 class="no-anchor">Is it getting better or worse?</h2></summary>
 
 ::::: {.trend-summary role="group" aria-label="Daily summary"}
 [Daily summary]{.summary-title}
@@ -481,10 +597,7 @@ guard(() => {
 :::
 :::::
 
-## Is it getting better or worse? {#over-time}
-
-The longer trend: each day, week or month as one share, and the hours of the
-day pooled.
+The chart shows each day, week or month as one share, or the hours of the day pooled.
 
 ::: {.slot-period}
 ```{ojs}
@@ -620,39 +733,11 @@ guard(() => {
 ```
 :::
 
-::::: {.card .trend-heat}
-## Which hours repeat each week? {#on-time-by-hour-and-day-of-the-week}
+</details>
 
-The same weekday and hour, pooled over several weeks. A weak hour here is a
-pattern, not one bad day.
+<details class="trend-fold" id="routes-best-to-worst"><summary><h2 class="no-anchor">Which routes run best?</h2></summary>
 
-```{ojs}
-//| echo: false
-// From the departures of the last 28 days with service (the stop views),
-// whatever the buttons above say.
-guard(() => {
-  const cells = heat?.cells;
-  if (!cells || !Object.keys(cells).length) return emptyNote("unavailable", "This table");
-  const hoursSeen = [...new Set(Object.values(cells).flatMap(c => Object.keys(c).map(Number)))].sort((a, b) => a - b);
-  const rowsW = Object.keys(cells).map(Number).sort((a, b) => a - b);
-  const cell = c => {
-    if (!c || c.observed < MIN_OBSERVED) return html`<td class="heat band-none"><span class="visually-hidden">too few timed</span><span aria-hidden="true">–</span></td>`;
-    const s = c.on_time / c.observed, b = band(s, c.observed);
-    return html`<td class="heat band-${b.key}">${pct(s)}</td>`;
-  };
-  return html`${scopeTag(`The last ${heat.days.length} service days, through ${longDate(heat.days.at(-1))}`, {follows: false})}<div class="table-scroll" tabindex="0" role="region" aria-label="On time by hour and day of the week">
-    <table class="data-table heatmap"><caption class="visually-hidden">Share of departures on time by day of the week and the hour they were due</caption>
-    <thead><tr><th scope="col">Day</th>${hoursSeen.map(hr => html`<th scope="col" class="num">${hourLabel(hr)}</th>`)}</tr></thead>
-    <tbody>${rowsW.map(w => html`<tr><th scope="row">${heat.weekdays[w]}</th>${hoursSeen.map(hr => cell(cells[w]?.[hr]))}</tr>`)}</tbody>
-    </table></div>
-    <p class="note">A dash marks fewer than ${MIN_OBSERVED} timed departures.${firstDayNote(heat.days)}</p>`;
-}, "This table")
-```
-::::
-
-::::: {.card .trend-routes}
-## Routes, best to worst
-
+::::: {.trend-routes}
 ```{ojs}
 //| echo: false
 guard(() => {
@@ -670,6 +755,10 @@ guard(() => {
 }, "The routes")
 ```
 :::::
+
+</details>
+
+::::::
 
 ## How these numbers are checked
 

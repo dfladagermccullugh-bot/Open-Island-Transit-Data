@@ -1762,11 +1762,9 @@ Figma 4:8 at a desk; 20:40, 20:347, 20:576 and 20:1140 for the hours; 63:1643 to
 - **The hour** leads with its late departures out of those timed, then one bar and
   its four parts. A picked stop has its own heading and its own count ("4 of 16
   timed departures ran late"), never the hour's. Its departures follow the list
-  at once; on a phone the map comes after them. In the keyboard's order the
-  departures also come before the map.
+  at once; on a phone the map comes after them.
 - **Columns that have no room give their words to the line under the time**: the
-  stop on a phone, and the route too when a phone's text is much larger. The
-  Route column cannot be sorted by there.
+  stop on a phone, and the route too when a phone's text is much larger.
 - **Large text.** Quarto's page grid keeps 500 pixels for the text and side
   columns that grow with it, which widened the page by 69 pixels at 768. Below
   992 pixels Trends now uses the grid's own phone form. The stop list's counts go
@@ -1776,9 +1774,37 @@ Figma 4:8 at a desk; 20:40, 20:347, 20:576 and 20:1140 for the hours; 63:1643 to
 - **Hover and focus.** Quarto's hover color for buttons left the two views' words
   at a low contrast. They now stay ink.
 
-Open: the charts below the first screen still repeat part of it (the frames show
-"Which hours repeat each week?" as one closed line), and the site's header still
-wraps at 320 pixels with text at twice its size.
+### Davin's seven decisions on Trends (December 29)
+
+- **The daily bars lead at a desk.** They are close to 400 pixels tall, as in 4:8,
+  with the months by name under the dates. "Every hour of each day" opens the
+  hours under them, in the same columns. `?hours=open` or an address with an hour
+  opens them too, and Back keeps them as they were. A phone still opens on the
+  hours (20:40).
+- **The later charts are three closed lines**: "Which hours repeat each week?", "Is
+  it getting better or worse?" and "Which routes run best?". Each keeps its old
+  address and its buttons. An address with its name or a period opens it.
+- **Short words stay in view**: the result and its counts, the key and the note
+  that these are estimates. The longer rules are in "How to read these numbers".
+- **A phone 390 pixels wide shows seven days.** With text at twice its size, 320
+  pixels shows three. A day's target never gets smaller to fit more days.
+- **An hour leads with late out of timed.** The next line gives timed out of
+  scheduled, and untimed. An hour with nothing timed says so and has no share.
+- **Shares keep one decimal.** Exact seconds stay in the departures and records.
+- **The keyboard follows the eye.** From 992 pixels the map comes before the
+  departures in both orders, and below that after them. No `tabindex` is
+  positive. The order of the page itself changes at that width.
+- **"Sort by" replaces the hidden column headers.** It appears only where columns
+  have given way, so a list can be sorted by route at any text size.
+
+Late counts have their own scale, in round numbers, and say that busier days can
+have more late departures.
+
+Changes from the frames: the closed lines and "Every hour of each day" have a
+border, so they read as controls, and the desk keeps "Hour with the most late
+departures" as a quiet link.
+
+Open: the site's header still wraps at 320 pixels with text at twice its size.
 
 ## P8 to P10: the tracking comparison
 

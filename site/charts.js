@@ -171,6 +171,7 @@ export function table(rows, {columns, caption, sort = null, pageSize = 25, wide 
     button.addEventListener("click", () => {
       order = {key: c.key, descending: order?.key === c.key ? !order.descending : c.numeric};
       fill();
+      wrap.dispatchEvent(new CustomEvent("tablesort", {detail: {...order}}));
     });
     th.append(button);
     return th;
@@ -226,6 +227,8 @@ export function table(rows, {columns, caption, sort = null, pageSize = 25, wide 
   // keyboard focus so it can be scrolled without a mouse.
   const scroller = h("div", {class: "table-scroll", role: "region", "aria-label": caption, tabindex: "0"}, el);
   const wrap = h("div", {class: "table-wrap"}, scroller, more);
+  // The same order from a control outside the table; a press on a header is told as "tablesort".
+  wrap.sortBy = (key, descending = false) => { order = {key, descending}; fill(); };
   if (live) {
     wrap.update = (next, {caption: text = null} = {}) => {
       rows = next;

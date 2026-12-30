@@ -443,10 +443,11 @@ test.describe("days that need special handling", () => {
     // chips above it drive; "Last 90 days" appears once there are 90 days.
     await useScenario(page, "long");
     await open(page, "ontime");
+    await page.locator("#over-time > summary").click();
     await expect(page.getByRole("button", {name: "Last 90 days"})).toBeVisible();
     await page.getByRole("button", {name: /^All time/}).click();
     await settle(page);
-    const overTime = page.locator("section#over-time details.as-table").first();
+    const overTime = page.locator("#over-time details.as-table").first();
     await overTime.locator("summary").click();
     await expect(overTime.locator(".show-more")).toContainText("120");
   });
@@ -756,6 +757,7 @@ test.describe("the download page", () => {
 test.describe("the period switch", () => {
   test("arrow keys move the choice, the chart follows, and the address keeps it", async ({page}) => {
     await open(page, "ontime");
+    await page.locator("#over-time > summary").click();
     const group = page.getByRole("radiogroup", {name: "Show the figures by"});
     await expect(group.getByRole("radio", {name: "Day"})).toHaveAttribute("aria-checked", "true");
     await group.getByRole("radio", {name: "Day"}).focus();
@@ -772,6 +774,8 @@ test.describe("the period switch", () => {
 
   test("a link with a period opens on it", async ({page}) => {
     await open(page, "ontime", {query: "?period=month"});
+    // The chart is closed until asked for; an address that names a period asks for it.
+    await expect(page.getByRole("radio", {name: "Month"})).toBeVisible();
     await expect(page.getByRole("radio", {name: "Month"})).toHaveAttribute("aria-checked", "true");
     await expect(page.locator("main")).toContainText("November 2026");
   });
@@ -1277,6 +1281,7 @@ test.describe("copy of December 3", () => {
     await open(page, "ontime");
     const card = page.locator(".three-cards .mini-card").first();
     await expect(card).toContainText("A comparison with the previous period starts after 42 service days (28, plus 14 before them). So far: 2.");
+    await page.locator("#over-time > summary").click();
     await page.getByRole("button", {name: "Weekdays only"}).click();
     await expect(card).not.toContainText("A comparison with the previous period");
   });
@@ -1758,6 +1763,7 @@ test.describe("failed loads (DUE-60)", () => {
 test.describe("Trends says which days each view covers (DUE-57)", () => {
   test("the buttons sit with the figures they change, and every view names its days", async ({page, problems}) => {
     await open(page, "ontime");
+    for (const id of ["on-time-by-hour-and-day-of-the-week", "over-time", "routes-best-to-worst"]) await page.locator(`#${id} > summary`).click();
     const panel = page.getByRole("group", {name: "Daily summary"});
     await expect(panel).toContainText("These buttons choose the days counted in the three figures below and in the Day view of the chart.");
     await expect(panel.getByRole("button", {name: "Weekdays only"})).toBeVisible();
@@ -1781,6 +1787,7 @@ test.describe("Trends says which days each view covers (DUE-57)", () => {
 
   test("days of a kind the range does not hold are said plainly, not as a failure (DUE-20)", async ({page}) => {
     await open(page, "ontime");
+    await page.locator("#over-time > summary").click();
     await page.getByRole("button", {name: "Weekends only"}).click();
     await expect(page.locator(".slot-trend-cards")).toContainText("None of the days chosen is a weekend day.");
     await expect(page.locator(".slot-trend-cards")).not.toContainText("can't be shown");

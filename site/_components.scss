@@ -1012,8 +1012,6 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 // Trends: the hour by weekday table across the page, so every hour shows,
 // then the routes in two columns on a desk (they stood beside the table,
 // which clipped it at 10 AM and left a gap under it).
-.trend-heat, .trend-routes { margin: var(--sp-5) 0; }
-.trend-heat h2, .trend-routes h2 { margin-top: 0; font-size: var(--fs-lg); }
 @media (min-width: 900px) { .trend-routes .route-rank { columns: 2; column-gap: var(--sp-7); } }
 .trend-routes .route-rank li { break-inside: avoid; }
 // Download: the catalog in two columns of cards, and the side card kept in
@@ -1065,7 +1063,7 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
     radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, .2), transparent) left center / .6rem 100% no-repeat scroll,
     radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, .2), transparent) right center / .6rem 100% no-repeat scroll; }
 .card .table-scroll { --scroll-bg: var(--card); }
-.slot-trend-cards + section h2, #over-time { margin-top: var(--sp-7); }
+.slot-trend-cards + section h2 { margin-top: var(--sp-7); }
 
 // The Explore page (session 6 of the December 10 plan): a question, its
 // picker, the query in a monospaced box, Run and Reset, then the answer.
@@ -1659,6 +1657,7 @@ h3.board-title { font-size: clamp(1.4rem, 2.2vw, 1.8rem); font-weight: 400; lett
 .hd-no { writing-mode: vertical-rl; transform: rotate(180deg); font-size: .8rem; color: var(--text-secondary); background: var(--bs-body-bg); padding: .4rem 0; margin-bottom: .6rem; }
 .hd-dates :is(th, td) { font-family: var(--bs-font-monospace); font-size: .78rem; color: var(--text-secondary); padding: .55rem 0 .8rem; vertical-align: bottom; }
 .hd-dates span { display: block; }
+.hd-dates .hd-date { display: flex; flex-direction: column; }
 .hd-dates .hd-month:empty { display: none; }
 .hd-dates .hd-month, .hd-grid .hd-dates td { color: var(--text-primary); text-transform: uppercase; }
 .hd-cell { display: block; width: 100%; height: 1.75rem; padding: 0; border: 0; border-radius: 2px; font: inherit; font-size: .8rem; color: var(--text-primary); background: color-mix(in srgb, var(--band) 26%, var(--card)); }
@@ -1671,11 +1670,37 @@ h3.board-title { font-size: clamp(1.4rem, 2.2vw, 1.8rem); font-weight: 400; lett
 // Under a rule: what a number means, and the way on (4:8).
 .hd-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-2) 48px; margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--border-strong); }
 .hd-foot > div { flex: 1 1 min(20rem, 100%); min-width: 0; }
-.hd-foot .band-legend li { white-space: normal; }
+.hd-rail { width: var(--rail); }
 .hd-key { margin: 0; max-width: 60rem; }
+.hd-busy { margin: 0 0 var(--sp-2); max-width: none; }
+.hd-hours-foot { margin-top: var(--sp-4); }
+.hd-hours-foot .band-legend { margin: var(--sp-2) 0 0; }
+.hd-hours-foot .band-legend li { white-space: normal; }
+.hd-about > summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 600; color: var(--link); list-style: none; }
+.hd-about > summary::-webkit-details-marker { display: none; }
+.hd-about > summary::after { content: "+"; content: "+" / ""; margin-left: .6rem; font-weight: 500; }
+.hd-about[open] > summary::after { content: "−"; content: "−" / ""; }
+.hd-about p { max-width: 46rem; margin: 0 0 var(--sp-2); color: var(--text-secondary); }
+// A bordered line that opens what is under it (56:1433, 58:1497, 58:1883): the
+// hours at a desk, and each chart under the first screen.
+.fold-bar, .trend-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); width: 100%; min-height: 52px; padding: .7rem 1rem;
+  border: 1px solid var(--control-border); border-radius: 3px; background: none; color: var(--text-primary); font: inherit; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; list-style: none; }
+.fold-bar { position: sticky; left: 0; }
+.trend-fold > summary::-webkit-details-marker { display: none; }
+.fold-bar::after, .trend-fold > summary::after { content: "+"; content: "+" / ""; flex: none; font-size: 1.25rem; font-weight: 500; line-height: 1; }
+.fold-bar[aria-expanded="true"]::after, .trend-fold[open] > summary::after { content: "−"; content: "−" / ""; }
+button.fold-bar:is(:hover, :active, :focus), .trend-fold > summary:hover { background: var(--panel); color: var(--text-primary); border-color: var(--control-border); }
+.overview ~ .trend-folds { grid-column: screen-start / screen-end; padding-inline: var(--ov-margin); margin-bottom: var(--sp-6); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+.trend-fold > summary h2 { margin: 0; padding: 0; border: 0; font: inherit; letter-spacing: 0; }
+.trend-fold[open] { padding-bottom: var(--sp-6); }
+.trend-fold[open] > summary { margin-bottom: var(--sp-5); }
+.trend-fold { margin: 0; }
+.trend-estimate { max-width: none; margin-bottom: var(--sp-5) !important; }
+.trend-estimate p { margin: 0; max-width: none; }
 .hd-next { display: inline-flex; align-items: center; gap: .7rem; min-height: 44px; color: var(--text-primary); font-weight: 600; text-decoration: none; }
 .hd-next:hover { text-decoration: underline; text-underline-offset: 4px; }
-.slot-grid:not(:has(.hd, .empty)) { min-height: 62rem; }
+.slot-grid:not(:has(.hd, .empty)) { min-height: 68rem; }
+@media (min-width: 992px) { .slot-grid:not(:has(.hd, .empty)) { min-height: calc(23rem + clamp(15rem, 41.2vh, 24.75rem)); } }
 #hour-panel { scroll-margin-top: 1rem; }
 #hour-panel:has(> *) { margin-top: var(--sp-6); padding-top: var(--sp-5); border-top: 3px solid var(--accent); }
 .hour-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--sp-3); }
@@ -1688,9 +1713,11 @@ h2.hour-title { font-size: clamp(1.5rem, 3vw, 2.6rem); font-weight: 400; letter-
 .hour-sum p { margin: 0; max-width: none; }
 .hour-lead { font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
 .hour-lead strong { display: block; font-size: clamp(min(3rem, 15vw), 6vw, 5rem); font-weight: 400; letter-spacing: -.065em; line-height: 1; margin-bottom: .1em; color: var(--accent-text); }
-.hour-sum .note { margin-top: var(--sp-2); }
+.hour-timed { margin-top: var(--sp-2) !important; color: var(--text-secondary); }
+.hour-timed span { white-space: nowrap; }
+.hour-lead.none, .hour-lead.none strong { color: var(--text-primary); }
 .hour-sum .ov-bar { max-width: none; height: 16px; gap: 2px; margin-bottom: var(--sp-3); }
-.hour-counts { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0 var(--sp-4); }
+.hour-counts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0 var(--sp-4); }
 .hour-n strong { display: block; font-size: 1.7rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .hour-n span { display: inline-block; color: var(--text-secondary); }
 .hour-n span::first-letter { text-transform: uppercase; }
@@ -1716,6 +1743,9 @@ h2.hour-title { font-size: clamp(1.5rem, 3vw, 2.6rem); font-weight: 400; letter-
 .hour-records tbody a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .6rem; margin-left: -.6rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .hour-records tbody a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .hour-records :is(th, td):nth-child(4) { padding-left: 2.5rem; }
+.hour-sort { display: none; align-items: center; gap: .6rem; margin: 0 0 var(--sp-3); }
+.hour-sort label { font-weight: 600; }
+.hour-sort select { min-height: 44px; min-width: 0; flex: 0 1 auto; max-width: 100%; padding: .3rem .6rem; border: 1px solid var(--control-border); border-radius: 3px; background: var(--card); color: var(--text-primary); font: inherit; }
 .hour-under { display: none; margin: -.45rem 0 .55rem; font-weight: 400; color: var(--text-secondary); font-size: var(--fs-sm); }
 // Where the text leaves the Stop column no room (a phone, or larger text on a tablet), the name stands under the
 // time. With larger text on a phone the route does too (75:4413).
@@ -1723,23 +1753,49 @@ h2.hour-title { font-size: clamp(1.5rem, 3vw, 2.6rem); font-weight: 400; letter-
 @container (max-width: 34em) {
   .hour-records :is(th, td):nth-child(4) { display: none; }
   .hour-under-stop { display: block; }
+  .hour-sort.with-stops { display: flex; }
 }
 @container (max-width: 13em) {
   .hour-records :is(th, td):nth-child(2) { display: none; }
   .hour-records .sort { white-space: normal; font-size: .85em; }
   .hour-records .data-table :is(th, td) { padding-inline: .15rem; }
   .hour-under-route { display: block; }
+  .hour-sort { display: flex; flex-wrap: wrap; }
 }
 .ov-svg .ov-mark { fill: #e94b20; fill-opacity: .72; stroke: #ffffff; stroke-width: 1.5px; cursor: pointer; }
 .ov-svg .ov-mark.on { fill-opacity: 1; stroke: #142f35; stroke-width: 4px; }
 .ov-key-list .late span { width: 12px; height: 12px; border-radius: 50%; background: #e94b20; }
 @media (min-width: 992px) {
   .hour-split, .hour-sum { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-  .hour-map { grid-area: 1 / 2; }
   .hour-records { grid-column: 1 / -1; }
-  .trend-screen h1.ov-title { font-size: clamp(2.6rem, 4.1vw, 3.7rem); letter-spacing: -.055em; }
+  .trend-screen h1.ov-title { font-size: clamp(2.6rem, 4.1vw, 3.75rem); letter-spacing: -.055em; }
+  .trend-screen .title-narrow { display: none; }
+  // The day bars are the first screen (4:8): 396 of its 960 pixels, on their
+  // scale, with the dates and the months under them. The hours wait one press away.
+  .hd { --rail: 4.55rem; --bars: clamp(15rem, 41.2vh, 24.75rem); }
+  .hd-head { margin: var(--sp-5) 0 var(--sp-2); }
+  .hd-tools { margin-bottom: var(--sp-5); }
+  .hd-tools .hd-worst { background: none; color: var(--text-primary) !important; padding-inline: 0; gap: .7rem; }
+  .hd-tools .hd-worst:hover { text-decoration: underline; text-underline-offset: 4px; filter: none; }
+  .hd-worst .ov-arrow { font-size: 1.1rem; }
+  .hd-days .hd-tick { right: auto; left: 0; }
+  .hd-n { font-size: .92rem; margin-bottom: .3rem; }
+  .hd-days .hd-dates :is(th, td) { padding: 1.1rem 0 0; vertical-align: top; }
+  .hd-days .hd-dates .hd-month, .hd-grid .hd-dates td { visibility: hidden; }
+  .hd-days .hd-dates .hd-month { display: none; }
+  .hd-days .hd-dates .hd-month-name { display: block; order: 2; margin-top: 1.35rem; text-align: left; white-space: nowrap; width: 0; overflow: visible; text-transform: uppercase; letter-spacing: .06em; }
+  .hd-more { margin-top: 2.2rem; }
+  .hd-shut { display: none; }
+  .hd:has(.hd-shut) .hd-hours-foot { display: none; }
+  .hd-hours { margin-top: var(--sp-4); }
+  .hd-hours .hd-cell { height: 2.25rem; }
+  .hd-hours thead :is(th, td) { font-family: var(--bs-font-monospace); font-size: .78rem; color: var(--text-secondary); padding: .5rem 0; }
 }
 @media (max-width: 991.98px) {
+  .trend-screen .title-wide { display: none; }
+  .hd-more, .hd-month-name { display: none !important; }
+  // One set of dates serves both tables: the hours' own is for a reader who listens.
+  .hd-hours thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .hd { --bars: 6rem; --step: .5; }
   .hd-at-75, .hd-at-25 { display: none; }
   .hd-grid tr > :first-child { text-align: right; padding-right: .6rem; }
@@ -1762,7 +1818,9 @@ h2.hour-title { font-size: clamp(1.5rem, 3vw, 2.6rem); font-weight: 400; letter-
 .hour-split .ov-readout { display: none; }
 @media (max-width: 575.98px) {
   .hour-split .ov-frame { aspect-ratio: 390 / 312; }
-  .hd { --rail: min(3.4rem, 27vw); }
+  // The phone frames' own margins, 16 pixels: with them seven whole days of 44 stand beside the hours at 390 (20:40).
+  body:has(.trend-screen) { --ov-margin: 16px; }
+  .hd { --rail: clamp(46px, 2.94rem, 27vw); }
   .hd-tools .hd-worst { max-width: none; font-size: .94rem; }
   // Each part on a line of its own, its count at the end (78:4570).
   .hour-counts { grid-template-columns: minmax(0, 1fr); }

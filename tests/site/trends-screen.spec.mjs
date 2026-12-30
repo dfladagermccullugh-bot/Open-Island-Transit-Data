@@ -37,12 +37,13 @@ test.describe("the first screen of Trends", () => {
     expect(wrong).toEqual([]);
     await page.getByRole("button", {name: "Late departures", exact: true}).click();
     await expect(cell(page, worst)).toHaveText(String(worst.late));
-    await expect(page.locator(".hd-key")).toContainText("Untimed departures are not in the count");
+    await expect(page.locator(".hd-key").first()).toContainText("Each number counts late departures.");
+    await expect(page.locator(".hd-about")).toContainText("Untimed departures are in neither the share nor the late count.");
     await expectClean(page, problems);
   });
 
   test("the grid is one Tab stop; the arrows move by hour and day", async ({page}) => {
-    await open(page, "ontime");
+    await open(page, "ontime", {query: "?hours=open"});
     await expect(page.locator('.hd-cell[tabindex="0"]')).toHaveCount(1);
     await cell(page, worst).focus();
     const before = all.filter(c => c.d === worst.d && c.hr < worst.hr).at(-1);
@@ -65,11 +66,11 @@ test.describe("the first screen of Trends", () => {
     const panel = page.locator("#hour-panel");
     await expect(panel.locator(".hour-title")).toBeFocused();
     await expect(cell(page, worst)).toHaveAttribute("aria-pressed", "true");
-    for (const [word, n] of [["on time", worst.on_time], ["late", worst.late], ["early", worst.early], ["untimed", worst.scheduled - worst.observed]]) {
+    for (const [word, n] of [["on time", worst.on_time], ["late", worst.late], ["early", worst.early]]) {
       await expect(panel.locator(".hour-n", {has: page.locator("span", {hasText: new RegExp(`^${word}$`)})}).locator("strong")).toHaveText(count(n));
     }
     await expect(panel.locator(".hour-lead")).toHaveText(`${count(worst.late)} of ${count(worst.observed)} timed departures ran late`);
-    await expect(panel.locator(".hour-sum")).toContainText(`${count(worst.observed)} of ${count(worst.scheduled)} scheduled departures were timed.`);
+    await expect(panel.locator(".hour-sum")).toContainText(worst.scheduled === worst.observed ? `All ${count(worst.scheduled)} scheduled departures were timed.` : `${count(worst.observed)} of ${count(worst.scheduled)} scheduled departures were timed. ${count(worst.scheduled - worst.observed)} `);
     // The stops' late departures add up to the hour's, in the list and on the map.
     const each = await panel.locator(".hour-stop-n").allTextContents();
     expect(each.reduce((t, x) => t + parseInt(x, 10), 0)).toBe(worst.late);
@@ -323,6 +324,139 @@ test.describe("the first screen of Trends", () => {
     await page.getByRole("button", {name: "Close this hour"}).click();
     await expect(day).toBeFocused();
     await seen();
+  });
+
+  const desk = info => info.project.name.startsWith("desktop");
+
+  test("at a desk the day bars stand alone; the hours are one press away, in the same columns, and the address, a reload and Back keep them", async ({page, problems}, info) => {
+    test.skip(!desk(info), "a phone shows the hours at once");
+    await fourWeeks(page);
+    await page.setViewportSize({width: 1440, height: 960});
+    await open(page, "ontime");
+    await expect(page.locator("h1.ov-title")).toHaveText("On time by service day", {useInnerText: true});
+    const more = page.getByRole("button", {name: "Every hour of each day"}), any = page.locator(".hd-cell").first();
+    await expect(any).toBeHidden();
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    // The bars have the frame's share of the window (396 of 960 pixels), and the way to the hours is in the first window.
+    const seen = await page.evaluate(() => ({bars: document.querySelector(".hd-bars").getBoundingClientRect().height, more: document.querySelector(".hd-more").getBoundingClientRect().top}));
+    expect(seen.bars).toBeGreaterThan(390);
+    expect(seen.more).toBeLessThan(940);
+    await more.focus();
+    await page.keyboard.press("Enter");
+    await expect(any).toBeVisible();
+    await expect(more).toHaveAttribute("aria-expanded", "true");
+    await expect(more).toBeFocused();
+    expect(new URL(page.url()).searchParams.get("hours")).toBe("open");
+    const columns = await page.evaluate(() => { const x = s => [...document.querySelectorAll(s)].map(e => Math.round(e.getBoundingClientRect().left)); return [x(".hd-days .hd-dates th"), x(".hd-hours thead th")]; });
+    expect(columns[1]).toEqual(columns[0]);
+    // The next Tab goes into the hours.
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".hd-cell:focus")).toHaveCount(1);
+    await page.reload();
+    await settle(page);
+    await expect(any).toBeVisible();
+    await page.locator(".hd-next").click();
+    await expect(page).toHaveURL(/compare\.html/);
+    await page.goBack();
+    await settle(page);
+    await expect(any).toBeVisible();
+    await more.click();
+    await expect(any).toBeHidden();
+    expect(new URL(page.url()).search).toBe("");
+    await expectClean(page, problems);
+  });
+
+  test("at 390 pixels seven whole days show, each 44 pixels wide, with the hours in view", async ({page}) => {
+    await fourWeeks(page);
+    await page.setViewportSize({width: 390, height: 844});
+    await open(page, "ontime");
+    await expect(page.locator("h1.ov-title")).toHaveText("On time by day and hour", {useInnerText: true});
+    await expect(page.locator(".hd-more")).toBeHidden();
+    await expect(page.locator(".hd-cell").last()).toBeVisible();
+    const v = await atRest(page);
+    expect(v.days).toEqual(["15", "16", "17", "18", "19", "20", "21"]);
+    expect(v.width).toBeGreaterThanOrEqual(43.9);
+    expect(v.cut).toEqual([]);
+  });
+
+  test("the late counts stand on a scale of their own, from 0 to a round number", async ({page}) => {
+    await open(page, "ontime", {query: "?show=late"});
+    const ticks = (await page.locator(".hd-tick").allTextContents()).filter(Boolean).map(t => +t.replace(/,/g, ""));
+    const most = Math.max(...DAYS.map(d => all.filter(c => c.d === d).reduce((t, c) => t + c.late, 0)));
+    expect(ticks[0]).toBeGreaterThanOrEqual(most);
+    expect(ticks.at(-1)).toBe(0);
+    await expect(page.locator(".hd-busy")).toBeVisible();
+    const tall = await page.locator(".hd-bar").evaluateAll(bs => bs.map(b => parseFloat(b.style.height)));
+    expect(Math.max(...tall)).toBeCloseTo(100 * most / ticks[0], 1);
+  });
+
+  test("the charts under the first screen are closed; a press, an address and Back open them", async ({page}) => {
+    await open(page, "ontime");
+    const names = ["Which hours repeat each week?", "Is it getting better or worse?", "Which routes run best?"];
+    await expect(page.locator(".trend-fold > summary h2")).toHaveText(names);
+    expect(await page.locator(".trend-fold").evaluateAll(fs => fs.map(f => f.open))).toEqual([false, false, false]);
+    await page.locator("#routes-best-to-worst > summary").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".route-rank")).toBeVisible();
+    await page.locator(".route-rank a").first().click();
+    await expect(page).toHaveURL(/routes\.html/);
+    await page.goBack();
+    await settle(page);
+    await expect(page.locator(".route-rank")).toBeVisible();
+    for (const [hash, inside] of [["over-time", ".slot-chart figure"], ["on-time-by-hour-and-day-of-the-week", ".heatmap"]]) {
+      await page.goto("about:blank");
+      await open(page, "ontime", {hash: `#${hash}`});
+      await expect(page.locator(inside).first()).toBeVisible();
+    }
+  });
+
+  test("an hour with none late, none timed or all timed says so plainly", async ({page}) => {
+    const d = DAYS.at(-1), at = {};
+    await page.route("**/data/views/trends/hour-date.json", route => {
+      const set = (hr, v) => { at[hr] = v; return [hr, GRID.columns.map(c => v[c] ?? 0)]; };
+      return route.fulfill({json: {...GRID, hours: {...GRID.hours, [d]: Object.fromEntries([set(9, {scheduled: 12, observed: 12, on_time: 12}), set(10, {scheduled: 3}), set(11, {scheduled: 5, observed: 1, late: 1})])}}});
+    });
+    const lead = page.locator(".hour-lead"), timed = page.locator(".hour-timed");
+    for (const [hour, a, b] of [[9, "0 of 12 timed departures ran late", "All 12 scheduled departures were timed."], [10, "No departure was timed", "0 of 3 scheduled departures were timed. 3 were untimed."], [11, "1 of 1 timed departure ran late", "1 of 5 scheduled departures was timed. 4 were untimed."]]) {
+      await open(page, "ontime", {query: `?day=${d}&hour=${hour}`});
+      await expect(lead).toHaveText(a);
+      await expect(timed).toHaveText(b);
+    }
+  });
+
+  test("the keyboard meets the hour's parts in the order they are seen: at a desk list, map, departures; on a phone list, departures, map", async ({page}) => {
+    await open(page, "ontime", {query: `?day=${worst.d}&hour=${worst.hr}`});
+    await expect(page.locator(".hour-records tbody a").first()).toBeAttached();
+    const order = () => page.evaluate(() => ({dom: [...document.querySelector(".hour-split").children].map(e => e.className.split(" ")[0]), odd: document.querySelectorAll("#hour-panel [tabindex]:not([tabindex='0'], [tabindex='-1'])").length,
+      seen: ["hour-where", "hour-map", "hour-records"].map(c => { const r = document.querySelector(`.${c}`).getBoundingClientRect(); return [c, Math.round(r.top), Math.round(r.left)]; }).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0])}));
+    for (const [width, want] of [[1440, ["hour-where", "hour-map", "hour-records"]], [390, ["hour-where", "hour-records", "hour-map"]], [992, ["hour-where", "hour-map", "hour-records"]]]) {
+      await page.setViewportSize({width, height: 900});
+      await expect.poll(async () => (await order()).dom, `at ${width}px`).toEqual(want);
+      expect(await order()).toEqual({dom: want, seen: want, odd: 0});
+    }
+  });
+
+  test("where a column has no room, a control sorts by it: by stop on a phone, by route too with larger text", async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await open(page, "ontime", {query: `?day=${worst.d}&hour=${worst.hr}`});
+    const sort = page.getByLabel("Sort by"), rows = sel => page.locator(`.hour-records tbody ${sel}`).allTextContents();
+    await expect(sort).toBeVisible();
+    await sort.selectOption("stop");
+    const stops = await rows(".hour-under-stop");
+    expect(stops).toEqual([...stops].sort((a, b) => a.localeCompare(b, "en", {numeric: true})));
+    // One stop: its own table has all its columns, so no control.
+    await page.locator(".hour-stops button").first().click();
+    await expect(sort).toBeHidden();
+    await page.locator(".hour-stops button").first().click();
+    await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
+    await expect(page.locator(".hour-records th", {hasText: "Route"}).first()).toBeHidden();
+    await sort.selectOption("route");
+    const routes = await rows(".hour-under-route");
+    expect(routes).toEqual([...routes].sort((a, b) => a.localeCompare(b, "en", {numeric: true})));
+    expect((await sort.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    // A header that is still there and the control say the same.
+    await page.locator(".hour-records th button", {hasText: "Minutes late"}).click();
+    await expect(sort).toHaveValue("late");
   });
 
   // Text at twice its size (the page's root size, as a stand-in for a reader's own setting): every word stays on the page,
