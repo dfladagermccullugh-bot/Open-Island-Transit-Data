@@ -921,16 +921,22 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     const again = page.locator(".stop-card #stop-status .try-again");
     await expect(again).toBeVisible();
     await expect(page.locator(".load-failed:visible")).toHaveCount(1);
-    await expect(page.locator("#stop-status")).toHaveText("This stop's departures couldn't load. Try again");
+    await expect(page.locator("#stop-status .stop-alert")).toHaveText("This stop's departures couldn't load.");
+    await expect(page.locator("#stop-status .stop-kept")).toHaveText("Your stop is still selected.");
+    await expect(page.locator("#stop-status").getByRole("link", {name: "Browse all stops"})).toBeVisible();
     expect(await again.evaluate(b => b.closest("[inert]") == null)).toBe(true);
     const box = await again.boundingBox(), card = await page.locator(".stop-card").boundingBox();
     expect(box.y).toBeGreaterThanOrEqual(card.y);
     expect(box.y + box.height).toBeLessThanOrEqual(card.y + card.height);
     expect(new URL(page.url()).hash).toBe("#S0");
     // The look of the frames (65:3162): the sentence, then Try again under it, 44 pixels high.
-    const line = await page.locator("#stop-status p").evaluate(n => { const t = document.createRange(); t.selectNode(n.firstChild); return t.getBoundingClientRect().bottom; });
+    const line = await page.locator("#stop-status .stop-alert").evaluate(n => n.getBoundingClientRect().bottom);
     expect(box.y).toBeGreaterThanOrEqual(line - 1);
-    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(48);
+    // One box for waiting and failed (25:299, 25:314): the button is as wide as the line over it, its words set in.
+    const alert = await page.locator("#stop-status .stop-alert").boundingBox();
+    expect(Math.abs(alert.width - box.width)).toBeLessThanOrEqual(1);
+    expect(parseFloat(await again.evaluate(b => getComputedStyle(b).paddingLeft))).toBeGreaterThanOrEqual(12);
     // No blank band and no heading over nothing under it.
     await expect(page.locator("#trip > h2")).toBeHidden();
     const next = await page.locator("#all-stops").boundingBox();

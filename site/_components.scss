@@ -76,9 +76,9 @@ details > summary { color: var(--text-primary); }
 // on a line of its own. In a sentence that goes on, the button reads as a link.
 .load-failed { color: var(--text-primary); }
 .try-again { display: inline-block; padding: .55rem .15rem; margin-block: -.55rem; border: 0; background: none; color: var(--link); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
-:is(.load-failed, #atlas-help) > .try-again { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin: .2rem 0 0; padding: 0 .6rem 0 0; text-decoration: none; }
-:is(.load-failed, #atlas-help) > .try-again::after { content: "→"; content: "→" / ""; }
-:is(.load-failed, #atlas-help) > .try-again:hover { text-decoration: underline; }
+.load-failed > .try-again, #atlas-help > .try-again { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin: .2rem 0 0; padding: 0 .6rem 0 0; text-decoration: none; }
+.load-failed > .try-again::after, #atlas-help > .try-again::after { content: "→"; content: "→" / ""; }
+.load-failed > .try-again:hover, #atlas-help > .try-again:hover { text-decoration: underline; }
 .overview-text .load-failed { margin-top: .9rem; }
 .net-failed { padding-inline: 21px; }
 @media (min-width: 992px) { .net-failed { padding-inline: 0; } }
@@ -86,7 +86,6 @@ details > summary { color: var(--text-primary); }
 // leaves out the parts about one stop.
 main:has(.no-stops) :is(#trip, #at-stop), main:has(.slot-stop-summary .stop-failed) :is(#trip, #at-stop) > h2 { display: none; }
 main:has(.no-stops) .slot-stop-summary { min-height: 0 !important; }
-.stop-status > p.load-failed { display: block; }
 .record-line .load-failed { display: flex; flex-wrap: wrap; align-items: center; column-gap: .9rem; }
 .record-line .load-failed > .try-again { margin: 0; }
 .picker[hidden] { display: none !important; }
@@ -1267,7 +1266,16 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 // The stop's one status line (A1): over the hidden summary while it loads,
 // so nothing moves; in its place, with Try again, when it could not be read.
 .stop-status { position: relative; }
-.stop-status > p { margin: .5rem 0 0; min-height: 2.75rem; display: flex; align-items: center; flex-wrap: wrap; }
+// Waiting and failed stand in one box at one place (25:299, 25:314).
+.stop-status :is(.record-wait, .stop-alert) { display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 1.5rem 0 0; padding: .4rem .8rem; border: 1px solid transparent; border-radius: 2px; background: color-mix(in srgb, var(--text-primary) 5%, var(--surface)); color: var(--text-primary); font-size: .9rem; text-align: center; }
+.stop-status .stop-alert { border-color: currentColor; color: var(--stop-alert); }
+.stop-status { --stop-alert: #b4182d; }
+body.quarto-dark .stop-status { --stop-alert: #ff9b8a; }
+.stop-kept { margin: 1rem 0 1.75rem; color: var(--text-secondary); }
+.stop-status .load-failed > .try-again { display: flex; justify-content: space-between; width: 100%; min-height: 48px; margin: 0; padding: 0 .8rem; border-radius: 3px; background: var(--ov-ink-button, #142f35); color: #ffffff; }
+.stop-status .load-failed > .try-again:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.stop-status .load-failed > a { display: flex; justify-content: space-between; align-items: center; min-height: 48px; margin: 2rem 0 0; padding-top: .6rem; border-top: 1px solid var(--border-strong); color: var(--link); font-weight: 600; text-decoration: none; }
+.stop-status .load-failed > a::after { content: "→"; content: "→" / ""; }
 .stop-status.over { height: 0; z-index: 1; }
 .stop-status.over > p { position: absolute; top: 0; left: 0; right: 0; }
 // Replay, a stop record's address (switch on): the page under the view is out

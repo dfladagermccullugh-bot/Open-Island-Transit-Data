@@ -635,7 +635,10 @@ stopStatus = kind => {
     const again = h("button", {type: "button", class: "try-again"}, "Try again");
     // A reload: the address keeps the stop, the route and the departure.
     again.addEventListener("click", () => tryAgain("stop"));
-    box.replaceChildren(h("p", {class: "empty load-failed"}, "This stop's departures couldn't load. ", again));
+    // The Stops failure frame (25:314). Only what the address still holds is said to be kept.
+    const kept = new URL(location.href).searchParams.get("dep") ? "Your stop and departure are" : "Your stop is";
+    box.replaceChildren(h("div", {class: "load-failed"}, h("p", {class: "stop-alert"}, "This stop's departures couldn't load."),
+      h("p", {class: "stop-kept"}, `${kept} still selected.`), again, jumpLink("all-stops", "Browse all stops")));
   } else box.replaceChildren();
 }
 // The parts of the page that show the picked stop's departures.

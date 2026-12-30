@@ -2107,6 +2107,11 @@ On a slow phone Compare and Stops moved while they loaded (layout shift 0.10 and
 0.07), because the space held for the chart and for the stop list was not their
 real size. Both are now 0.01, and a test loads them on a processor six times slower.
 
+**A stop that waits or fails** (EXTRA-V17; 25:299, 25:314): "Loading departures…" and
+the failure stand in the same box at the same place. Under the failure come what is
+still selected, a full-width Try again, and Browse all stops. The frame's "Check your
+connection" is left out, and a departure is named only when the address holds one.
+
 ## Chart text, map names and widths between the frames (December 30)
 
 The frames draw 390, 768 and 1440 pixels. The pages were measured at widths from
