@@ -1,0 +1,128 @@
+{
+ "service_date": "2026-12-29",
+ "agency_alerts_version": "agency-alerts/0.1.0",
+ "source": "Island Transit rider alerts (Simplify Transit, GTFS-Realtime)",
+ "fetches": {
+  "attempted": 288,
+  "parsed": 288,
+  "failed": 0,
+  "decode_errors": 0
+ },
+ "alerts_seen": 4,
+ "alerts_active": 4,
+ "alerts": [
+  {
+   "entity_id": "b96ee813-9011-4a4c-ba5c-459cfe55538c",
+   "header": "Whidbey Alert: Rt 6 NB/SB detour due to high tides and road obstruction - see details",
+   "description": "Due to high tides and water cresting onto Madrona the following deviation will be in effect for all RT6 NB and SB until the water recedes.\n \nRt 6 North Bound Detour:\n\nCoveland to Madrona\nMadrona to Broadway\nLeft on Broadway to SR20\nRight on SR20 to Libbey\nLeft on Libbey\nBack on Route\n \nRt 6 South Bound Detour: \n\nLibbey to SR20\nRight on SR20 to Broadway\nLeft on Broadway to Madrona\nRight on Madrona\nMadrona to Coveland\nBack on Route\n\nIf you need assistance, please contact your dispatchers at 360.678.7771",
+   "cause": "WEATHER",
+   "effect": "DETOUR",
+   "route_ids": [
+    "32482"
+   ],
+   "passio_route_ids": [
+    "7918"
+   ],
+   "routes": [
+    "6"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-29T17:12:33Z",
+     "end": "2026-12-29T18:12:36Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-29T17:25:00.173000Z",
+   "last_seen": "2026-12-29T18:10:00.154000Z",
+   "times_seen": 10,
+   "runs": 1
+  },
+  {
+   "entity_id": "fea4c68e-db2d-45d0-b2d5-627b1a94f431",
+   "header": "Whidbey Alert: Rt 6 is back to regular operations - returning to Madrona access. ",
+   "description": null,
+   "cause": "WEATHER",
+   "effect": "OTHER_EFFECT",
+   "route_ids": [
+    "32482"
+   ],
+   "passio_route_ids": [
+    "7918"
+   ],
+   "routes": [
+    "6"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-29T20:04:57Z",
+     "end": "2026-12-29T20:12:00Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-29T20:10:00.105000Z",
+   "last_seen": "2026-12-29T20:10:00.105000Z",
+   "times_seen": 1,
+   "runs": 1
+  },
+  {
+   "entity_id": "15947db2-8136-434c-a159-de6752376d6c",
+   "header": "Whidbey Alert: Accident Cleared - Rt back to regular service - Rt 1 Sb detour in Freeland due to accident - see details",
+   "description": "Accident Cleared - Rt 1 Sb back to regular service \n\nDue to an accident - the Rt 1 Sb will deviate at Main Street and Hwy 525, then turn left at Harbor Ave, then right at Main Street. The stop at Freeland Plaza will be missed. \n\n\nIf you need assiatnce, please contact dispatch at 360.678.7771",
+   "cause": "ACCIDENT",
+   "effect": "DETOUR",
+   "route_ids": [
+    "32474",
+    "32479"
+   ],
+   "passio_route_ids": [
+    "7922",
+    "9404"
+   ],
+   "routes": [
+    "1",
+    "60"
+   ],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-29T22:52:11Z",
+     "end": "2026-12-29T23:52:14Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-29T23:00:00.136000Z",
+   "last_seen": "2026-12-29T23:50:00.096000Z",
+   "times_seen": 11,
+   "runs": 2
+  },
+  {
+   "entity_id": "13183cdd-9185-44e1-94ab-151976b663be",
+   "header": "Public Meetings for proposed service changes in March 2027 - Rts 1, 2,, and 60",
+   "description": "Your voice matters! Please join us at a public meeting to ask questions, share your feedback, and make your voice heard on proposed service changes in March. \n\nMeeting Information: \n\nWHIDBEY: Monday, January 4 from 4-6 pm at the Freeland Library\n5495 Harbor Ave., Freeland, WA\n\nWHIDBEY: Tuesday, January 5 from 4-6 pm at the Oak Harbor Library\n1000 SE Regatta Dr., Oak Harbor WA\n\n No registration required – attendance is not required to submit public comments – people can call 360-678-7771; or email comments to communityengagement@islandtransit.org \n\nFor additional information you can visit the website or click on the image attached ",
+   "cause": "OTHER_CAUSE",
+   "effect": "OTHER_EFFECT",
+   "route_ids": [],
+   "passio_route_ids": [],
+   "routes": [],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-29T22:59:45Z",
+     "end": "2026-12-30T00:08:30Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2026-12-29T23:15:00.458000Z",
+   "last_seen": "2026-12-30T00:05:00.080000Z",
+   "times_seen": 11,
+   "runs": 1
+  }
+ ]
+}
