@@ -15,8 +15,8 @@ const kind = (page, k) => expect.poll(async () => (await state(page)).kind, {tim
 const full = page => page.locator('.atlas-root [data-key="sum-full"]:visible, .atlas-root [data-key="expand-flat"]:visible').first();
 const follow = page => page.locator('.atlas-root .atlas-cams button:visible:text("Follow bus"), .atlas-root button[aria-label="Follow the bus"]:visible').first();
 const model = page => page.locator('.atlas-root [data-kind="3d"]:visible, .atlas-root [data-key="to-3d"]:visible').first();
-async function openStory(page) {
-  await page.goto(`replay.html?story=${STORY}`);
+async function openStory(page, extra = "") {
+  await page.goto(`replay.html?story=${STORY}${extra}`);
   await ready(page);
 }
 async function ready(page) {
@@ -101,6 +101,74 @@ test.describe("from one map to another", () => {
     await expectClean(page, problems);
   });
 
+  // Back to the flat map (EXTRA-V13).
+  const flat = page => page.locator('.atlas-root [data-kind="flat"]:visible').first();
+  const open3d = async page => { await openStory(page, "&view=3d"); await kind(page, "3d"); await still(page); };
+  test("from the 3D model the camera rises to look straight down, and the flat map takes over with the bus in its place", async ({page, problems}) => {
+    await open3d(page);
+    const {second} = await state(page), length = await page.evaluate(() => history.length);
+    await note(page);
+    await flat(page).click();
+    await kind(page, "flat");
+    await still(page);
+    const all = await frames(page), up = all.filter(f => f.kind === "3d"), after = all.filter(f => f.kind === "flat");
+    expect(steps(up).length, "the camera passes through places on its way up").toBeGreaterThan(3);
+    expect(up.at(-1).cam.el, "it looks straight down").toBeGreaterThan(1.45);
+    expect(up.every(inside), "the bus is in the window all the way").toBe(true);
+    // The hand-over: the first drawn frames of the flat map have the bus where the model had it.
+    const last = up.at(-1), next = after.slice(0, 3).map(f => Math.hypot(f.bus[0] - last.bus[0], f.bus[1] - last.bus[1]));
+    expect(Math.min(...next), "the bus stays in its place").toBeLessThan(45);
+    expect(after.every(inside)).toBe(true);
+    expect([...new Set(all.map(f => f.second))]).toEqual([second]);
+    expect(await state(page)).toMatchObject({kind: "flat", cam: "follow", playing: false, second});
+    await expect(page).toHaveURL(/view=flat&t=\d+&cam=follow/);
+    expect(await page.evaluate(() => history.length), "no step of the history of its own").toBe(length);
+    await expectClean(page, problems);
+  });
+
+  test("on the way up, the 3D model asked for again keeps it, and a hand on the map brings the flat map at once", async ({page, problems}) => {
+    await open3d(page);
+    const home = await camera(page), {second} = await state(page);
+    // Pressed inside the page, in the middle of the rise: a press from outside can come after its end.
+    const midway = what => page.evaluate(act => new Promise(done => {
+      const root = document.querySelector(".atlas-root"), seen = n => n.getClientRects().length && getComputedStyle(n).visibility !== "hidden";
+      [...root.querySelectorAll('[data-kind="flat"]')].find(seen).click();
+      const look = () => {
+        const el = root.atlas.camera().el;
+        if (root.atlas.state().kind !== "3d") return done(`the flat map came first, at ${el}`);
+        if (el < .7) return requestAnimationFrame(look);
+        if (act === "3d") [...root.querySelectorAll('[data-kind="3d"]')].find(seen).click();
+        else [...root.querySelectorAll("canvas.atlas-canvas")].find(seen).dispatchEvent(new PointerEvent("pointerdown", {pointerId: 1, bubbles: true}));
+        done("pressed on the way up");
+      };
+      look();
+    }), what);
+    expect(await midway("3d")).toBe("pressed on the way up");
+    await still(page);
+    expect(await state(page)).toMatchObject({kind: "3d", cam: "follow", second});
+    const again = await camera(page);
+    for (const k of ["dist", "el", "az"]) expect(again[k], k).toBeCloseTo(home[k], 1);
+    expect(await page.locator("canvas.atlas-canvas").count()).toBe(1);
+    expect(await midway("hand")).toBe("pressed on the way up");
+    await kind(page, "flat");
+    expect(await state(page)).toMatchObject({kind: "flat", second});
+    expect(await page.locator("canvas.atlas-canvas").count()).toBe(1);
+    await expectClean(page, problems);
+  });
+
+  test("a flat map that does not come leaves the 3D model as it was", async ({page, problems}) => {
+    await open3d(page);
+    const home = await camera(page), {second} = await state(page);
+    await page.route("**/atlas/relief.js*", route => route.abort());
+    await page.route("**/atlas-relief-1/*.webp", route => route.abort());
+    await flat(page).click();
+    await expect(page.locator(".atlas-note")).toContainText(/flat map could not be loaded/i, {timeout: 60_000});
+    await still(page);
+    expect(await state(page)).toMatchObject({kind: "3d", second});
+    expect(await camera(page)).toEqual(home);
+    expect(problems.filter(p => !/relief|Failed to load resource|ERR_FAILED|could not be loaded/i.test(p))).toEqual([]);
+  });
+
   test("with reduced motion the new map is simply there", async ({page, problems}) => {
     await page.emulateMedia({reducedMotion: "reduce"});
     await openStory(page);
@@ -112,6 +180,14 @@ test.describe("from one map to another", () => {
     await kind(page, "3d");
     await still(page);
     expect(steps((await frames(page)).filter(f => f.kind === "3d")).length).toBe(1);
+    // And back: no rise, and the flat map at its own view.
+    await note(page);
+    await page.locator('.atlas-root [data-kind="flat"]:visible').first().click();
+    await kind(page, "flat");
+    await still(page);
+    const back = await frames(page);
+    expect(steps(back.filter(f => f.kind === "3d")).length).toBe(1);
+    expect(steps(back.filter(f => f.kind === "flat").slice(1)).length).toBe(1);
     await expectClean(page, problems);
   });
 

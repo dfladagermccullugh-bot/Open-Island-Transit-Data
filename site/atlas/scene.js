@@ -424,7 +424,7 @@ export async function createScene(T, canvas, geo, {dark = false, onLost = () => 
   function render(state, all, ms) {
     const {x, z, az, el, dist, offsetX = 0, offsetY = 0, network, bus} = state;
     terrain(x, z);
-    const y = state.towers ? 27 : elev(x, z), span = dist * Math.tan(35 * Math.PI / 360) * 2;
+    const y = state.towers ? 27 : elev(x, z), span = height = dist * Math.tan(35 * Math.PI / 360) * 2;
     camera.position.set(x + dist * Math.sin(az) * Math.cos(el), y + dist * Math.sin(el), z + dist * Math.cos(az) * Math.cos(el));
     camera.lookAt(x, y, z);
     camera.setViewOffset(canvas.clientWidth, canvas.clientHeight, -offsetX, -offsetY, canvas.clientWidth, canvas.clientHeight);
@@ -504,7 +504,51 @@ export async function createScene(T, canvas, geo, {dark = false, onLost = () => 
     return [0, Math.max(-85, Math.min(60, (above - below) / 2))];
   }
 
+  // Leave for the flat map: the camera rises until it looks straight down at
+  // about the flat map's scale, over the same place. The flat map can then
+  // take over with nothing out of its place (takeOff in atlas.js). Only
+  // `goal`, where the camera is asked to be, is set here: the view's own
+  // easing brings the camera after it. A hand on the map ends the rise at once, and
+  // the flat map comes. When the change is given up (`signal`), the camera is
+  // asked back to where it was to be.
+  let height = 1;
+  function leave(camera, goal, signal) {
+    const back = {...goal}, up = {az: 0, el: 1.5, dist: Math.max(goal.dist, distOf(2.1))};
+    // The short way round to north.
+    camera().az = back.az = Math.atan2(Math.sin(goal.az), Math.cos(goal.az));
+    return new Promise(done => {
+      const own = new AbortController();
+      let last = null, u = 0, raf = 0;
+      const end = () => {
+        own.abort();
+        cancelAnimationFrame(raf);
+        clearTimeout(late);
+        if (signal.aborted) Object.assign(goal, {az: back.az, el: back.el, dist: back.dist});
+        done(true);
+      };
+      // A window that draws nothing (another tab in front) does not hold the change up.
+      const late = setTimeout(end, 6000);
+      for (const act of ["wheel", "pointerdown", "keydown"]) canvas.addEventListener(act, end, {signal: own.signal, passive: true});
+      signal.addEventListener("abort", end, {signal: own.signal});
+      const step = ms => {
+        u = Math.min(1, u + (last == null ? 0 : Math.min(.25, (ms - last) / 1000)) / .9);
+        last = ms;
+        const e = u * u * (3 - 2 * u);
+        goal.dist = back.dist * (up.dist / back.dist) ** e;
+        for (const k of ["az", "el"]) goal[k] = back[k] + (up[k] - back[k]) * e;
+        const cam = camera();
+        if (u === 1 && Math.abs(cam.el - up.el) < .02 && Math.abs(cam.dist / up.dist - 1) < .02) end(); else raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    });
+  }
+
+  // The camera that shows every delay column of a story.
+  const columns = phone => (phone ? {x: 409, z: 464, az: .57, el: .88, dist: 920}
+    : {x: 409, z: 464, az: 2.13, el: .43, dist: Math.max(325, 1250 / (canvas.clientWidth / Math.max(1, canvas.clientHeight)))});
+
   return {
+    leave, columns, k: () => canvas.clientHeight / height,
     render, screen, distOf, shift, elev, resize, setNetwork, setFeatured, setPick, setStops, setPillars, setLook, dispose,
     details(v) { detail = v; },
     unitPerMinute: UNIT_PER_MIN,

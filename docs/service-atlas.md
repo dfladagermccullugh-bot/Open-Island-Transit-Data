@@ -1962,8 +1962,21 @@ the rail. The legend and the scale now stand over the camera buttons, and the no
 the foot have the window's width. Up to 980 pixels the controls along the top stand in
 two rows, with the view's own messages under them.
 
-Not changed: "Full replay" back to the opening screen, and the 3D model back to the flat
-map, are still cuts. The tests are `tests/site/atlas-motion.spec.mjs`.
+**From the 3D model back to the flat map** (EXTRA-V13). The camera first rises until it
+looks straight down, at about the flat map's scale. The flat map then takes over with
+the bus at the same place of the window, and moves to its own view.
+
+- The rise is in `site/atlas/scene.js`, which loads only with the 3D model. The first
+  opening of a story did not grow.
+- A hand on the map ends the rise, and the flat map comes at once. The 3D model asked
+  for again keeps it, and the camera goes back.
+- A flat map that cannot be loaded leaves the 3D model as it was. With reduced motion, by
+  Back, by an address, or when the 3D model stops, the flat map is simply there.
+- On a phone the map's box takes its size a moment after the change. A move on its
+  way is worked out again for the new box, so the bus does not step back.
+
+Not changed: "Full replay" back to the opening screen is a cut. The opening screen has
+one framing, and nothing in it eases. The tests are `tests/site/atlas-motion.spec.mjs`.
 
 ## P9: the hub and the first four research pages, under the first screen (December 30)
 

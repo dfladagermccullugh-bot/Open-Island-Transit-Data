@@ -591,7 +591,7 @@ export async function openAtlas(ctx) {
   };
   let cam = {x: 430, z: 400, az: .18, el: 1.13, dist: 925}, goal = {...cam};
   // The camera's move from the last map to a new one (takeOff); null: none.
-  let flight = null;
+  let flight;
   let dirty = true, all = [], last = 0, lastDraw = 0, lastPanel = "", map = null, fleetSeries = null, nudge = false;
   let projection = null, routeById = {}, routePaths = {}, labels = null;
   // The story, once loaded: its chart model, its timed stops, its bus's path.
@@ -870,14 +870,14 @@ export async function openAtlas(ctx) {
     return world.frame([Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)],
       {inset: side ? [S.towers ? 92 : 12, 58, 16 + barCover(), 58] : [S.towers ? 136 : 58, 0, 14 + barCover(), 0], pad: side ? 16 : 26});
   }
-  // The map's box changed: a flat map that shows the whole is framed again, at once. A move
-  // that has only begun begins again, before the browser shows the old box;
-  // one that is on its way goes on, to the new frame.
+  // The map's box changed: a flat map that shows the whole is framed again, at once.
+  // A move on its way is worked out again for the new box, before the browser
+  // shows it, and goes on from as far as it had come.
   function reframe() {
-    if (world?.kind !== "flat" || S.tracking || !S.zoomed) return;
-    Object.assign(goal, wholeFlat());
+    const whole = !S.tracking && S.zoomed;
+    if (world?.kind !== "flat" || !whole && !flight) return;
+    if (whole) Object.assign(goal, wholeFlat());
     if (!flight) cam = {...goal};
-    else if (flight.u > 0) flight.to = aim();
     else { takeOff(); cancelAnimationFrame(raf); render(last); }
   }
   // Where the camera is asked to go. (Following the bus, a bus that moves is no other place.)
@@ -891,6 +891,7 @@ export async function openAtlas(ctx) {
   //   k, p, x, y   the last map's scale, the bus, and its place in the window
   //   from, to, u  its first camera, where it goes, and how much of it is done
   function takeOff() {
+    world.resize();
     const {k, p, x, y} = flight, r = canvas.getBoundingClientRect(), [ox, oy] = shift(), px = x - r.left - r.width / 2, py = y - r.top - r.height / 2;
     cam = {...goal, dist: world.distOf(k), az: 0, el: 1.5};
     // A bus that was not in sight (a phone's page scrolled down to the button) has no place to keep.
@@ -900,7 +901,6 @@ export async function openAtlas(ctx) {
     }
     flight.from = cam;
     flight.to = aim();
-    flight.u = -1;
   }
   // How much of the foot of a phone's map the bar that stays in reach lies over.
   const barCover = () => (placed === "rail-phone" ? Math.max(0, stage.offsetTop + stage.offsetHeight + bar.offsetHeight - root.clientHeight) : 0);
@@ -945,8 +945,7 @@ export async function openAtlas(ctx) {
       if (v || thenFollow) { S.tracking = false; S.zoomed = true; Object.assign(goal, wholeFlat()); }
     } else if (v) {
       S.tracking = S.zoomed = false;
-      const sz = canvas.clientWidth / Math.max(1, canvas.clientHeight);
-      Object.assign(goal, {x: 409, z: 464, az: mobile() ? .57 : 2.13, el: mobile() ? .88 : .43, dist: mobile() ? 920 : Math.max(325, 1250 / sz)});
+      Object.assign(goal, world.columns(mobile()));
     } else if (S.mode === "story" && thenFollow) follow();
     cameraUI();
     drawLegend();
@@ -2099,7 +2098,9 @@ export async function openAtlas(ctx) {
     // given up: whoever asked (a reading of an address, the reader) goes on
     // without waiting for a download that nobody wants any more. What that
     // download brings later is freed where it arrives.
-    const loading = makeWorld(kind, mine.ctl.signal);
+    // (From the 3D model to the flat map: the camera rises first, scene.js. Given up like the load itself.)
+    const fly = () => !read && !why && S.mode === "story" && !calm.matches && all.find(b => b.id === S.focus)?.p;
+    const loading = makeWorld(kind, mine.ctl.signal).then(async made => (kind === "flat" && fly() && await world.leave?.(() => cam, goal, mine.ctl.signal), made));
     const givenUp = new Promise(done => mine.ctl.signal.addEventListener("abort", () => done(null), {once: true}));
     track(Promise.race([loading, givenUp]).catch(() => null));
     loading.then(late => { if (swap !== mine && world !== late.made) { late.made.dispose(); late.c.remove(); } }, () => {});
@@ -2134,9 +2135,9 @@ export async function openAtlas(ctx) {
     kinds.removeAttribute("aria-busy");
     const within = root.contains(document.activeElement), first = world.kind === "none";
     // (A story's reader who asked for this map: the camera starts from the last one.)
-    const p = !read && !why && S.mode === "story" && S.flat && kind !== "summary" && !calm.matches && all.find(b => b.id === S.focus)?.p;
+    const p = kind !== "summary" && fly();
     const {left, top} = canvas.getBoundingClientRect(), [x, y] = p ? world.screen(...p) : [];
-    flight = p ? {k: world.k(), p, x: left + x, y: top + y} : null;
+    flight = p && {u: -1, k: world.k(), p, x: left + x, y: top + y};
     world.dispose();
     canvas.remove();
     world = next.made;
@@ -2673,7 +2674,7 @@ export async function openAtlas(ctx) {
     }
     // The move is over, or something else asked for another view: the camera
     // eases on from where it is, and the frame is looked at once more.
-    if (flight && (flight.u === 1 || calm.matches || flight.to !== aim())) { flight = null; dirty = true; }
+    if (flight && (flight.u === 1 || calm.matches || flight.to !== aim())) { flight = 0; dirty = true; }
     if (dirty) {
       all = busesNow();
       const b = all.find(x => x.id === S.focus);
@@ -2724,7 +2725,7 @@ export async function openAtlas(ctx) {
       }
       speak = false;
     }
-    let moving = flight != null;
+    let moving = !!flight;
     if (flight) {
       // The first frame shows the start, however long the new map took to
       // load. The distance changes by equal parts, and the bus goes smoothly over the window.
