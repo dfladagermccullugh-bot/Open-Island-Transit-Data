@@ -115,7 +115,7 @@ guard(() => {
       ariaLabel: "Prediction error by minutes ahead: the median and the 10th to 90th percentile",
       ariaDescription: say,
       style: {background: "transparent", fontSize: "12px", overflow: "visible"},
-      width, height: 260, marginLeft: 44, marginBottom: 40,
+      width, height: 272, marginTop: 32, marginLeft: 44, marginBottom: 40,
       x: {domain: rows.map(r => r.label), tickFormat: bandTick(width), label: "Minutes before the bus left", padding: 0.4},
       y: {label: "Minutes later than predicted", grid: true},
       marks: [
@@ -124,7 +124,7 @@ guard(() => {
         Plot.dot(rows, {x: "label", y: "mid", r: 6, fill: "var(--series-1)", stroke: "var(--surface)"}),
         Plot.tip(rows, Plot.pointerX({x: "label", y: "mid", title: r => `${r.label} ahead: median ${num1(r.mid)} min; 8 in 10 between ${num1(r.lo)} and ${num1(r.hi)} min (${count(r.n)} predictions)`})),
       ],
-    }), {height: 260}),
+    }), {height: 272}),
     methods: "prediction-accuracy",
   });
 }, "The chart of errors by minutes ahead")
@@ -152,7 +152,7 @@ guard(() => {
       ariaLabel: "Share of predictions closer to the actual time than the timetable, by minutes ahead",
       ariaDescription: say,
       style: {background: "transparent", fontSize: "12px", overflow: "visible"},
-      width, height: 240, marginLeft: 44, marginBottom: 40,
+      width, height: 252, marginTop: 32, marginLeft: 44, marginBottom: 40,
       x: {domain: rows.map(r => r.label), tickFormat: bandTick(width), label: "Minutes before the bus left", padding: 0.3},
       y: {domain: [0, 100], label: "Closer than the timetable (%)", grid: true},
       marks: [
@@ -161,7 +161,7 @@ guard(() => {
         Plot.ruleY([50], {stroke: "var(--rule)", strokeDasharray: "4,3"}),
         Plot.tip(rows, Plot.pointerX({x: "label", y: "v", title: r => `${r.label} ahead: ${pct(r.beats_timetable_share)} closer than the timetable, ${pct(r.ties_timetable_share)} the same (${count(r.n)} predictions)`})),
       ],
-    }), {height: 240}),
+    }), {height: 252}),
     methods: "prediction-accuracy",
   });
 }, "The chart of predictions against the timetable")

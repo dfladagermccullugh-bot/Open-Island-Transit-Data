@@ -77,6 +77,7 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
   const draw = file => { const to = `vendor/atlas-relief-1/${encodeURIComponent(file)}`; if (picture.getAttribute("href") !== to) picture.setAttribute("href", to); };
   const points = selected != null && accent ? [...accent.paths, ...(other?.paths ?? [])].flat().map(([lon, lat]) => project(lon, lat)) : [];
   const span = points.length ? points.reduce(([a, b, c, d], [x, y]) => [Math.min(a, x), Math.min(b, y), Math.max(c, x), Math.max(d, y)], [Infinity, Infinity, -Infinity, -Infinity]) : null;
+  let names = 1;
   const crop = () => {
     const whole = phone.matches && !light ? WHOLE.phone : WHOLE.desk, view = span ? closer(span, whole) : whole;
     draw(light && small && phone.matches ? small.file : full.file);
@@ -85,14 +86,24 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
     svg.style.setProperty("--ov-z", z.toFixed(3));
     // A name that the crop would cut is left out.
     for (const g of svg.querySelectorAll("[data-box]")) {
-      const [x, y, w, tall] = g.dataset.box.split(" ").map(Number), grown = phone.matches ? 2.05 : tablet.matches && !light ? 1.6 : 1;
+      const [x, y, w, tall] = g.dataset.box.split(" ").map(Number), grown = phone.matches ? 2.05 : tablet.matches && !light ? 1.6 : g.classList.contains("ov-camano") ? 1 : names;
       const wide = w * grown / z, from = g.classList.contains("ov-west") ? x + w - wide : x, half = tall * grown / z / 2;
       g.classList.toggle("ov-cut", from < view[0] || from + wide > view[0] + view[2] || y + tall / 2 - half < view[1] || y + tall / 2 + half > view[1] + view[3]);
     }
   };
   crop();
   for (const size of [phone, tablet]) size.addEventListener("change", crop);
-  invalidation?.then(() => { for (const size of [phone, tablet]) size.removeEventListener("change", crop); });
+  // Names are 15 pixels on the frame's map, 840 pixels wide. On a narrower map
+  // they are drawn larger than the map, so that none is under 12 pixels.
+  const fit = new ResizeObserver(([entry]) => {
+    const wide = entry.contentRect.width, next = wide ? Math.max(1, 12 / 15 * 840 / wide) : 1;
+    if (Math.abs(next - names) < 0.005) return;
+    names = next;
+    svg.style.setProperty("--ov-n", names.toFixed(3));
+    crop();
+  });
+  fit.observe(art);
+  invalidation?.then(() => { fit.disconnect(); for (const size of [phone, tablet]) size.removeEventListener("change", crop); });
 
   // The stops of the accent route: a white dot at each.
   const mark = found => svg.querySelector(".ov-stops").replaceChildren(...found.map(s => {

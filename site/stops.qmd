@@ -754,7 +754,7 @@ guard(() => {
         ariaLabel: `Minutes from the timetable of each departure from ${info.name}${shownRoute ? ` on ${shownRoute}` : ""}, by day`,
         ariaDescription: say,
         style: {background: "transparent", fontSize: "12px", overflow: "visible"},
-        width, height: 260, marginLeft: 48, marginBottom: 34,
+        width, height: 272, marginTop: 32, marginLeft: 48, marginBottom: 34,
         x: {type: "utc", label: null, tickFormat: d => d.toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "UTC"}), ticks: 6},
         y: {label: "Minutes late (negative: early)", grid: true},
         marks: [
@@ -780,7 +780,7 @@ guard(() => {
       });
       plot.classList.add("follow-dots");
       return plot;
-    }, {height: 260}),
+    }, {height: 272}),
     methods: "arrival-and-departure-times",
   });
 }, "The stop chart")

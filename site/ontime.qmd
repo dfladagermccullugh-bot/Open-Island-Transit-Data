@@ -697,7 +697,7 @@ guard(() => {
       const wrap = h("div", {class: "stacked-charts"});
       wrap.append(Plot.plot({
         ariaLabel: "Share of departures on time, each selected day", style: {background: "transparent", fontSize: "12px", overflow: "visible"},
-        width, height: 220, marginLeft: 48, marginBottom: 24,
+        width, height: 232, marginTop: 32, marginLeft: 48, marginBottom: 24,
         x: {type: "utc", label: null, tickFormat: fmt, ticks: Math.min(6, rows.length)},
         y: {label: "On time", grid: true, domain: [0, 1], tickFormat: v => pct(v)},
         marks: [
@@ -710,13 +710,13 @@ guard(() => {
       }));
       wrap.append(Plot.plot({
         ariaLabel: "Departures timed each selected day", style: {background: "transparent", fontSize: "12px", overflow: "visible"},
-        width, height: 110, marginLeft: 48, marginBottom: 30,
+        width, height: 122, marginTop: 32, marginLeft: 48, marginBottom: 30,
         x: {type: "utc", label: null, tickFormat: fmt, ticks: Math.min(6, rows.length)},
         y: {label: "Timed", grid: true, ticks: 3},
         marks: [Plot.rectY(rows, {x1: d => new Date(+d.date - 2.9e7), x2: d => new Date(+d.date + 2.9e7), y: "observed", fill: "var(--range)", fillOpacity: 0.6})],
       }));
       return wrap;
-    }, {height: 340}),
+    }, {height: 364}),
     tableLabel: "Show the days as a table",
     table: ch.table([...rows].reverse(), {
       caption: "On time and departures timed, each selected day",

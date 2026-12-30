@@ -691,7 +691,7 @@ h3 { margin-top: var(--sp-6); }
 // Observable Plot draws its text at 10px inline; make every chart's text legible.
 // Its hover tips are filled with --plot-background, white unless set, which
 // left light text on a white box in the dark theme.
-svg[class^="plot-"], svg[class*=" plot-"] { font-size: 12px !important; --plot-background: var(--card); max-width: 100%; height: auto; }
+svg[class^="plot-"], svg[class*=" plot-"] { font-family: "DM Sans", system-ui, sans-serif; font-size: 12px !important; --plot-background: var(--card); max-width: 100%; height: auto; }
 figure.chart { margin: var(--sp-4) 0 var(--sp-5); }
 .chart-title { font-size: var(--fs-md); font-weight: 600; margin: 0 0 var(--sp-1); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--sp-4); }
 .chart-value { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1433,6 +1433,8 @@ body.quarto-dark .ov-status { background: #0f2428; color: #ffffff; }
 .ov-svg .ov-names, .ov-svg .ov-stop { pointer-events: none; }
 .ov-svg .ov-stop { fill: #ffffff; stroke: #142f35; r: calc(5px / var(--ov-z)); stroke-width: calc(2.5px / var(--ov-z)); }
 .ov-svg :is(.ov-plate, .ov-island) { transform-box: fill-box; transform-origin: left center; transform: scale(calc(1 / var(--ov-z))); }
+.ov-svg .ov-plate:not(.ov-camano) { transform: scale(calc(var(--ov-n, 1) / var(--ov-z))); }
+.ov-svg .ov-badge { transform-box: fill-box; transform-origin: center; transform: scale(var(--ov-n, 1)); }
 .ov-svg .ov-plate.ov-west { transform-origin: right center; }
 .ov-svg .ov-cut { display: none; }
 .ov-svg .ov-plate rect, .ov-svg .ov-camano rect { fill: #142f35; }
@@ -1446,6 +1448,7 @@ body.quarto-dark .ov-status { background: #0f2428; color: #ffffff; }
 .ov-north { position: absolute; right: 4%; top: 2.9%; margin: 0; color: #142f35; font-weight: 600; }
 .ov-key-list { position: absolute; left: 2.5%; bottom: 2.6%; margin: 0; list-style: none; display: flex; gap: 2.2rem; padding: .55rem 1rem; background: #142f35; color: #ffffff; font-size: .9rem; }
 .ov-key-list li { display: flex; align-items: center; gap: .6rem; }
+@media (min-width: 992px) and (max-width: 1159.98px) { .ov-key-list { font-size: .8rem; gap: 1.2rem; padding: .3rem .7rem; } }
 .ov-key-list span { display: inline-block; width: 22px; height: 3px; background: #a9b8b6; }
 .ov-key-list .one span { background: #e94b20; }
 .ov-readout { display: none; position: absolute; right: 2.5%; bottom: 2.6%; margin: 0; padding: .55rem 1rem; background: #f9f8f2; color: #142f35; font-size: .9rem; font-weight: 500; pointer-events: none; }
@@ -1936,7 +1939,8 @@ h3.board-title { font-size: clamp(1.4rem, 2.2vw, 1.8rem); font-weight: 400; lett
 @media (max-width: 575.98px) {
   .board-table :is(thead th, tbody th, tbody td) { padding-inline: .35rem; }
   .board-table tbody td { font-size: var(--fs-sm); }
-  .board-table thead th { font-size: .64rem; letter-spacing: .02em; }
+  .board-table thead th { font-size: .7rem; letter-spacing: 0; }
+  @media (max-width: 379.98px) { .board-table thead th { font-size: .64rem; } }
   .board-scroll { max-height: 28rem; }
 }
 // Text at twice its size on a phone: two columns, the difference (and the

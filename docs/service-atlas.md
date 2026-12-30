@@ -2092,6 +2092,27 @@ gaps found that way were changed. Frames: 65:3108, 65:3162 and 66:2911.
 The frame says "couldn't load". The site keeps its one wording, "could not be
 loaded. Check your connection.", which the view and the tests share.
 
+On a slow phone Compare and Stops moved while they loaded (layout shift 0.10 and
+0.07), because the space held for the chart and for the stop list was not their
+real size. Both are now 0.01, and a test loads them on a processor six times slower.
+
+## Chart text, map names and widths between the frames (December 30)
+
+The frames draw 390, 768 and 1440 pixels. The pages were measured at widths from
+480 to 1280 and at 200% zoom on a 1440-pixel window (720 pixels at two device
+pixels each). Frames: 4:3, 4:13 and 65:3420.
+
+- **Typeface.** Every chart drawn by Plot used the device's own font. They now use
+  DM Sans, as the frames do (`svg[class^="plot-"]` in `_components.scss`).
+- **Place names on the island maps** are 15 pixels on the frame's 840-pixel map.
+  From 992 to about 1280 pixels the map is narrower, and they shrank to 8 pixels.
+  `network.js` now measures the map and keeps them at 12 pixels or more (`--ov-n`).
+  At 992 to 1159 pixels the map's key is smaller, so that it leaves Freeland free.
+- **Compare** names every route from 480 pixels of chart up. At 1024 pixels only the
+  picked route had its name.
+- **Axis titles** stand clear of the top number on Compare, Predictions, Stops and
+  Trends. Each of these charts is 12 pixels taller, so the bars keep their height.
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open

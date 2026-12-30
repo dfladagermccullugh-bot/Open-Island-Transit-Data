@@ -286,3 +286,62 @@ test("native controls follow the theme, also after a switch", async ({page}, inf
   await page.locator(".quarto-color-scheme-toggle:visible").first().click();
   await expect.poll(scheme).toBe(dark ? "light" : "dark");
 });
+
+test.describe("text and names between the two frame sizes (EXTRA-V15; Figma 4:3, 4:13, 65:3420)", () => {
+  // The real size of a drawn letter: the type's size times every scale on it.
+  const sizes = (page, where) => page.locator(where).evaluateAll(all => all.filter(n => n.getClientRects().length)
+    .map(n => [n.textContent, parseFloat(getComputedStyle(n).fontSize) * n.getScreenCTM().a]));
+
+  test("a place name on the island maps is never under 11.9 pixels, and no name covers another", async ({page}) => {
+    test.slow();
+    for (const width of [576, 768, 992, 1024, 1160, 1280, 1440]) {
+      await page.setViewportSize({width, height: 900});
+      for (const [name, hash] of [["index", ""], ["routes", ""], ["routes", "#1"]]) {
+        await page.goto("about:blank");
+        await open(page, name, {hash});
+        await expect(page.locator(".ov-map .ov-svg").first()).toBeVisible({timeout: 30_000});
+        await page.waitForTimeout(300);
+        const where = `${name}${hash} at ${width}`, seen = await sizes(page, ".ov-map .ov-plate text, .ov-map .ov-badge text");
+        expect(seen.length, where).toBeGreaterThan(2);
+        for (const [text, size] of seen) expect(size, `${where}: ${text}`).toBeGreaterThanOrEqual(11.9);
+        const over = await page.locator(".ov-map .ov-plate:not(.ov-camano) rect").evaluateAll(all => {
+          const boxes = all.map(n => n.getBoundingClientRect()).filter(b => b.width);
+          return boxes.flatMap((a, i) => boxes.slice(i + 1).filter(b => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)).length;
+        });
+        expect(over, where).toBe(0);
+      }
+    }
+  });
+
+  test("chart text is the site's own typeface, and an axis title stands clear of the number under it", async ({page}) => {
+    for (const [name, hash] of [["compare", ""], ["compare", "#two-routes"], ["predictions", ""], ["stops", ""], ["ontime", ""]]) {
+      await page.goto("about:blank");
+      await open(page, name, {hash});
+      const chart = page.locator('main svg[class*="plot-"]');
+      await page.evaluate(() => document.querySelectorAll("main details").forEach(d => { d.open = true; }));
+      await expect(chart.first()).toBeAttached({timeout: 30_000});
+      await page.waitForTimeout(600);
+      const seen = await chart.evaluateAll(all => all.filter(s => s.getClientRects().length).map(s => {
+        const texts = [...s.querySelectorAll("text")].filter(t => t.textContent.trim()), title = texts.find(t => t.textContent.startsWith("↑"));
+        const box = title?.getBoundingClientRect();
+        const near = !box ? [] : texts.filter(t => t !== title).map(t => t.getBoundingClientRect()).filter(b => b.left < box.right && box.left < b.right && b.top < box.bottom && box.top < b.bottom);
+        return {type: getComputedStyle(s).fontFamily, near: near.length, title: title?.textContent};
+      }));
+      for (const s of seen) {
+        expect(s.type, name).toMatch(/^"?DM Sans/);
+        expect(s.near, `${name}${hash}: ${s.title}`).toBe(0);
+      }
+    }
+  });
+
+  test("Compare names every route it has room for from a tablet up", async ({page}) => {
+    for (const width of [768, 1024, 1440]) {
+      await page.setViewportSize({width, height: 900});
+      await page.goto("about:blank");
+      await open(page, "compare");
+      const chart = page.locator("svg.follow-dots");
+      await expect(chart).toBeVisible({timeout: 30_000});
+      for (const route of ["1C", "411W", "NAS AM", "60"]) await expect(chart.locator("text", {hasText: new RegExp(`^${route}$`)}), `${route} at ${width}`).toHaveCount(1);
+    }
+  });
+});

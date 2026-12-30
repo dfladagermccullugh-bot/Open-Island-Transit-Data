@@ -52,7 +52,7 @@ guard(() => {
   const xDomain = [Math.min(...lates) >= 0 ? 0 : Math.floor(Math.min(...lates) - span * 0.05), Math.ceil(Math.max(...lates) + span * 0.08)];
   // From the ten below the lowest route up to 100%: the axis says so.
   const low = Math.max(0, Math.floor(10 * Math.min(...rows.map(r => r.share), all ?? 1) - 1e-9) / 10);
-  const M = {top: 24, right: 24, bottom: 40, left: 48};
+  const M = {top: 32, right: 24, bottom: 40, left: 48};
   return ch.figure({
     title: "On time against median delay, every route",
     note: `The dashed line is all routes, ${pct(all)} on time. The scale starts at ${pct(low)}.`,
@@ -60,7 +60,8 @@ guard(() => {
       const height = narrow ? 340 : 440;
       const px = v => M.left + (v - xDomain[0]) / (xDomain[1] - xDomain[0]) * (width - M.left - M.right);
       const py = v => M.top + (1 - v) / (1 - low) * (height - M.top - M.bottom);
-      const labels = placeLabels((narrow ? one : rows).map(r => ({...r, px: px(r.late), py: py(r.share), text: plotLabel(r)}))).filter(d => !d.hidden);
+      // A phone has room for the picked route's name only.
+      const labels = placeLabels((width < 480 ? one : rows).map(r => ({...r, px: px(r.late), py: py(r.share), text: plotLabel(r)}))).filter(d => !d.hidden);
       // Plot's dx, dy and textAnchor are one value per mark, so each label is a mark.
       const text = d => Plot.text([d], {x: "late", y: "share", text: "text", dx: d.dx, dy: d.dy, textAnchor: d.anchor, fill: "currentColor"});
       const plot = Plot.plot({
@@ -311,7 +312,7 @@ pairChart = (rows, {title, what, note, first, counts = false}) => {
       ariaLabel: `Share on time of ${a} and ${b}, ${what}`,
       ariaDescription: rows.map(r => `${r.label}: ${a} ${r.a == null ? "no figure" : pct(r.a)}, ${b} ${r.b == null ? "no figure" : pct(r.b)}`).join("; "),
       style: {background: "transparent", fontSize: "12px", overflow: "visible"},
-      width, height: 240, marginLeft: 48, marginBottom: 30,
+      width, height: 252, marginTop: 32, marginLeft: 48, marginBottom: 30,
       x: {type: "linear", domain: [rows[0].x - 0.6, rows.at(-1).x + 0.6], label: null, ticks: rows.map(r => r.x).filter((_, i) => i % Math.max(1, Math.ceil(rows.length / (narrow ? 5 : 10))) === 0),
         tickFormat: v => rows.find(r => r.x === v)?.label ?? ""},
       y: {label: "On time", domain: [0, 1], grid: true, ticks: 5, tickFormat: v => pct(v)},
@@ -321,7 +322,7 @@ pairChart = (rows, {title, what, note, first, counts = false}) => {
         Plot.tip(rows, Plot.pointerX({x: "x", y: d => Math.max(d.a ?? 0, d.b ?? 0),
           title: d => `${d.label}\n${a}: ${pct(d.a)}${counts ? ` of ${count(d.na)} timed` : ""}\n${b}: ${pct(d.b)}${counts ? ` of ${count(d.nb)} timed` : ""}`})),
       ],
-    }), {height: 240, max: 1352}),
+    }), {height: 252, max: 1352}),
     tableLabel: `Show the ${first === "Hour" ? "hours" : "days"} as a table`,
     table: ch.table(rows, {caption: `Share on time of ${a} and ${b}, ${what}`, columns: [
       {key: "x", label: first, align: "left", format: (v, r) => r.label},
