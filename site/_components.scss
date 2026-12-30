@@ -52,24 +52,6 @@ main :is(p, li, dd, dt, blockquote) { max-width: var(--measure); }
 // A link's words never wrap: "Data & Docs" on three lines made the navbar
 // twice its height at laptop widths.
 .navbar .nav-link { white-space: nowrap; }
-// Between a tablet and a wide desk the navbar is tight: the pill keeps the
-// collector's state and the footer keeps the date; the pill hugs its words,
-// and the name, the mark and the links are a little smaller, so the navbar
-// stays one row (about 60 px) from 992 to 1,319 px (1,259 px until Replay
-// joined the navbar on December 3).
-@media (min-width: 992px) and (max-width: 1319.98px) {
-  .status-pill { min-width: 0; padding-inline: .6rem; }
-  .status-pill .status-date { display: none; }
-  .navbar .nav-link { padding-inline: .45rem !important; font-size: .95rem; }
-  .navbar .navbar-title { font-size: 1.05rem !important; gap: .45rem; }
-  .navbar .navbar-title::before { width: 1.5rem; height: 1.5rem; border-radius: 5px; }
-  .navbar .navbar-brand { margin-right: .5rem; }
-}
-// With Replay on the navbar (December 3) the narrowest of those widths is
-// about 30 px short, so the links there take a little less room again.
-@media (min-width: 992px) and (max-width: 1099.98px) {
-  .navbar .nav-link { padding-inline: .32rem !important; font-size: .92rem; }
-}
 @media (max-width: 991.98px) { .status-pill { min-width: 0; white-space: normal; } }
 
 // Code inside a sentence or a heading, in both themes.
@@ -1187,11 +1169,40 @@ html.atlas-record-pending #quarto-content { visibility: hidden; }
   color: var(--text-primary) !important; background: none; font-weight: 600; box-shadow: inset 0 -3px 0 var(--accent);
 }
 .navbar :focus-visible { outline-color: var(--focus); }
-.navbar .navbar-toggler { border-color: var(--control-border); }
-// The toggler's three lines are drawn in the bar's ink.
-.navbar .navbar-toggler-icon { filter: invert(1) brightness(.25); }
-// The collector's status, on the paper bar: an outlined pill in the ink.
-.navbar .status-pill { color: var(--text-primary); background: var(--panel); border: 1px solid var(--border-strong); box-shadow: none; }
+// The two controls are words (87:5462 to 87:5687): Theme, and Menu or Close.
+// page.js gives each a name that holds its word.
+.navbar { padding-block: 10px !important; }
+.navbar > .navbar-container { container: header / inline-size; flex: 1 1 100%; min-height: 54px; }
+.navbar .navbar-brand { display: flex; align-items: center; min-height: 44px; padding: 0; line-height: 1.2; }
+.navbar :is(.navbar-title, .quarto-navbar-tools) { padding: 0; margin: 0; line-height: 1.2; min-height: 0; }
+.navbar .status-pill .dot { width: .6em; height: .6em; }
+.navbar :is(.navbar-toggler, .quarto-color-scheme-toggle) { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0 .35rem !important; border: 0; border-radius: 2px; background: none; box-shadow: none; font-size: 1rem; line-height: 1.2; color: var(--text-secondary); white-space: nowrap; }
+.navbar :is(.navbar-toggler, .quarto-color-scheme-toggle):hover { color: var(--text-primary); text-decoration: underline; }
+.navbar :is(.navbar-toggler, .quarto-color-scheme-toggle):focus-visible { outline: 3px solid var(--focus); outline-offset: -1px; }
+.navbar :is(.navbar-toggler-icon, .quarto-color-scheme-toggle .bi) { display: none; }
+.navbar .navbar-toggler { font-weight: 650; color: var(--text-primary); }
+.navbar .navbar-toggler::after { content: "Menu"; }
+.navbar .navbar-toggler[aria-expanded="true"]::after { content: "Close"; }
+.navbar .quarto-color-scheme-toggle::after { content: "Theme"; }
+.navbar .menu-theme { display: none; }
+// A desk: every measure is held to a share of the width, so that the seven
+// sections stay on one line, and in view, with text at twice its size.
+@media (min-width: 992px) {
+  .navbar .navbar-toggler { display: none; }
+  .navbar .navbar-brand-container { flex: none; margin-inline: 0 !important; }
+  .navbar .navbar-brand { margin-right: min(.75rem, .8vw); }
+  .navbar .navbar-title { font-size: min(1.25rem, 1.8vw) !important; white-space: nowrap; }
+  .navbar .nav-link { position: relative; display: flex; align-items: center; min-height: 44px; font-size: min(1rem, 1.48vw); padding: 0 min(.75rem, .54vw) !important; }
+  .navbar .quarto-color-scheme-toggle { font-size: min(1rem, 1.48vw); font-weight: 600; color: var(--text-primary); }
+  .navbar .nav-link:has(.status-pill), .navbar .nav-link:has(.status-pill):hover { padding-block: 0 !important; line-height: 1.3; }
+  .navbar .status-pill { min-width: 0; padding: 0; gap: .5em; font-size: min(.94rem, 1.4vw); }
+  .navbar .nav-link:is(.active, [aria-current]) { box-shadow: none; }
+  .navbar .nav-link:is(.active, [aria-current]):not(:has(.status-pill))::after { content: ""; position: absolute; inset: auto min(.75rem, .54vw) -15px; height: 4px; background: var(--accent); }
+}
+@container header (max-width: 74rem) { .navbar .status-pill .status-date { display: none; } }
+// The collector's status, in words beside its dot, and a link to Data quality.
+.navbar .status-pill { color: var(--link); background: none; border: 0; box-shadow: none; padding-inline: 0; justify-content: flex-end; }
+.navbar .nav-link:hover .status-state { text-decoration: underline; }
 .navbar .status-pill .dot { background: var(--text-secondary); }
 .navbar .status-pill.ok .dot { background: var(--status-good); }
 .navbar .status-pill.down .dot { background: var(--accent); }
@@ -1368,7 +1379,7 @@ main.content:has(> .overview) > :not(.overview, .cell) { grid-column: screen-sta
 // a little at the top and bottom, never into a named place.
 @media (min-width: 1441px) {
   .overview { grid-template-columns: 508px minmax(0, 1fr); }
-  .ov-frame { aspect-ratio: auto; height: clamp(calc((100vw - 600px) * .74), calc(100vh - 66px), calc((100vw - 600px) * 760 / 840)); }
+  .ov-frame { aspect-ratio: auto; height: clamp(calc((100vw - 600px) * .74), calc(100vh - 75px), calc((100vw - 600px) * 760 / 840)); }
 }
 // A phone (Figma 4:18): one column, the map the width of the screen, the
 // two actions over it, and only the three named plates of the frame.
@@ -1396,13 +1407,47 @@ main.content:has(> .overview) > :not(.overview, .cell) { grid-column: screen-sta
   .navbar > .navbar-container { flex: 1 1 100%; justify-content: flex-start; }
   .navbar .navbar-brand-container { order: 0; flex: 1 1 auto; max-width: none; margin-inline: 0 !important; }
   .navbar .navbar-brand { margin: 0; }
-  .navbar .nav-action { display: inline-flex; align-items: center; gap: .35rem; order: 1; min-height: 2.4rem; padding: 0 .6rem; color: var(--link); font-weight: 600; text-decoration: none; }
+  .navbar .nav-action { display: inline-flex; align-items: center; gap: .35rem; order: 1; min-height: 44px; padding: 0 .6rem; color: var(--link); font-weight: 600; text-decoration: none; }
   .navbar .nav-action:hover { text-decoration: underline; }
   .navbar .quarto-navbar-tools { order: 2; margin: 0; }
-  .navbar .navbar-toggler { order: 3; margin: 0 0 0 .4rem; }
+  .navbar .navbar-toggler { order: 3; margin-right: -.35rem; }
   .navbar .navbar-collapse { order: 4; }
+  // Doubled text keeps the header on one row: its words stop growing at a
+  // share of the width, as in 79:4688.
+  .navbar .navbar-title { font-size: min(1.0625rem, 5.4vw) !important; white-space: nowrap; }
+  .navbar :is(.navbar-toggler, .quarto-color-scheme-toggle, .nav-action) { font-size: min(1rem, 5.8vw); }
+  // The open menu: a row for each section, a band and a word on the open one,
+  // then the collector. It scrolls when the window is short.
+  .navbar .navbar-collapse { max-height: calc(100dvh - 76px); overflow-y: auto; margin-inline: calc(-1 * var(--ov-margin)); padding: .7rem var(--ov-margin) .5rem; }
+  .navbar .navbar-collapse:not(.show, .collapsing) { padding-block: 0; }
+  .navbar .navbar-nav { max-height: none; overflow: visible; margin: 0; }
+  .navbar .navbar-nav:first-child { gap: 4px; }
+  .navbar .navbar-nav:first-child .nav-link { display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: .4rem 15px !important; border-radius: 2px; font-size: 1.15rem; color: var(--text-primary) !important; white-space: normal; }
+  .navbar .navbar-nav:first-child .nav-link:hover { background: var(--panel); }
+  .navbar .navbar-nav:first-child .nav-link:is(.active, [aria-current]) { background: var(--panel-accent); box-shadow: inset 4px 0 0 var(--accent); font-weight: 650; }
+  .navbar .navbar-nav:first-child .nav-link:is(.active, [aria-current])::after { content: "Current" / ""; font-family: var(--bs-font-monospace); font-size: .75rem; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--link); }
+  .navbar .navbar-nav:not(:first-child) { margin-top: 4px; border-top: 1px solid var(--control-border); }
+  .navbar .nav-link:has(.status-pill) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 1rem; min-height: 54px; padding: .4rem 15px !important; white-space: normal; }
+  .navbar .nav-link:has(.status-pill)::after { content: "Data quality →" / "Data quality"; font-weight: 650; color: var(--link); }
+  .navbar .status-pill { display: block; color: var(--text-primary); font-size: 1rem; }
+  .navbar .status-pill .dot { display: inline-block; margin-right: .6rem; vertical-align: .05em; }
+  .navbar .status-pill .status-date { display: inline; }
 }
-@media (max-width: 359.98px) { .navbar .nav-action { display: none; } }
+// Less room than the words need: Replay is in the menu already, and Theme
+// joins it.
+@media (max-width: 575.98px) { .navbar :is(.navbar-toggler, .quarto-color-scheme-toggle, .nav-action) { padding-inline: .2rem !important; font-size: min(.94rem, 5.6vw); gap: .2rem; } .navbar .navbar-toggler { margin-right: -.2rem; } .navbar .navbar-title { font-size: min(1rem, 5.4vw) !important; } }
+@container header (max-width: 20rem) { .navbar .nav-action { display: none; } }
+@container header (max-width: 14rem) {
+  .navbar .quarto-navbar-tools { display: none; }
+  .navbar .menu-theme { display: block; border-top: 1px solid var(--control-border); }
+  .navbar .menu-theme .quarto-color-scheme-toggle { justify-content: flex-start; width: 100%; min-height: 54px; padding: 0 15px !important; color: var(--text-primary); font-size: 1.15rem; }
+}
+// The sections spread out where the desk has room for it (87:5690).
+@media (min-width: 1320px) {
+  .navbar .navbar-nav:first-child { margin-left: clamp(0px, (100vw - 1320px) * .3, 66px); gap: clamp(0px, (100vw - 1320px) * .16, 24px); }
+}
+// The first stop of the Tab key (87:5636).
+#quarto-skip-link:focus { position: fixed !important; left: var(--ov-margin); top: 6px; z-index: 1050; display: inline-flex; align-items: center; min-height: 51px; padding: 0 14px; border: 3px solid var(--focus); border-radius: 3px; outline: 0; background: var(--surface); color: var(--link); font-weight: 650; text-decoration: none; }
 // The Overview below a desk (Figma 31:975 and 31:1075 on a phone, 31:1143 at
 // 320 pixels, 31:1211 and 31:1279 on a tablet): one column. The figure, its
 // parts on one line, Replay as the one action, then the whole map, up to 480

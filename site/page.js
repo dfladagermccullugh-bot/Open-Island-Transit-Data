@@ -233,8 +233,39 @@ function addHeaderAction() {
   brand.after(a);
 }
 
+// The header's two controls in words. Each name holds the word on the button
+// ("Theme", "Menu", "Close"; _components.scss draws them), and the state is
+// in aria-checked and aria-expanded. Escape closes the menu and puts the
+// keyboard back on its button. Where the header has no room, Theme is the
+// last row of the menu: a second switch, which Quarto keeps in step.
+function setUpHeader() {
+  const menu = document.querySelector(".navbar .navbar-toggler"), list = document.getElementById("navbarCollapse");
+  const theme = document.querySelector(".navbar .quarto-color-scheme-toggle");
+  if (theme) {
+    theme.setAttribute("aria-label", "Dark theme");
+    theme.title = "Dark theme";
+    if (list) {
+      const row = document.createElement("div"), copy = theme.cloneNode(true);
+      row.className = "menu-theme";
+      row.append(copy);
+      list.append(row);
+    }
+  }
+  if (!menu || !list) return;
+  const name = () => menu.setAttribute("aria-label", menu.getAttribute("aria-expanded") === "true" ? "Close menu" : "Menu");
+  name();
+  new MutationObserver(name).observe(menu, {attributes: true, attributeFilter: ["aria-expanded"]});
+  document.querySelector(".navbar").addEventListener("keydown", e => {
+    if (e.key !== "Escape" || !list.classList.contains("show")) return;
+    e.preventDefault();
+    menu.click();
+    menu.focus();
+  });
+}
+
 function start() {
   markWordmark();
+  setUpHeader();
   addHeaderAction();
   markTabs();
   startDocsSearch();

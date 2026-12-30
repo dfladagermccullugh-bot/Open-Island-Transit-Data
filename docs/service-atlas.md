@@ -1804,8 +1804,6 @@ Changes from the frames: the closed lines and "Every hour of each day" have a
 border, so they read as controls, and the desk keeps "Hour with the most late
 departures" as a quiet link.
 
-Open: the site's header still wraps at 320 pixels with text at twice its size.
-
 ## P5: Routes, closer to the frames, and an honest choice of days (December 29)
 
 Figma 4:4 and 4:7 at a desk; 32:606, 32:962 and 32:1041 below it; 65:1952 and
@@ -1837,6 +1835,31 @@ feed gives no "northbound". The dot chart of 65:2863 is not built.
 
 `lib.js` and `routes-screen.js` are now served without their comment lines, like
 `map.js`, so that the page stays inside its recorded size.
+
+## P3: the shared header, finished (December 29)
+
+Figma 87:5462, 87:5472, 87:5509, 87:5546, 87:5636 and 87:5687, the controls of
+27:173, and 79:4688 for large text.
+
+- **The controls are words**: "Theme", and "Menu" or "Close". Each is at least 44
+  pixels in both directions. Each has a name that holds its word, and says its
+  state to a screen reader ("Dark theme", on or off; "Menu", expanded or not).
+- **The open menu** has a row of 54 pixels for each section. The open page has a
+  band, an accent line and the word "Current". The collector's state and "Data
+  quality" close the list. Escape closes it and returns the keyboard to "Menu".
+- **One row at every width**, also at 320 pixels with text at twice its size. The
+  header's own words stop growing at a share of the window's width, as in 79:4688.
+  A browser's zoom still enlarges them. Where the row has no room, Replay stays in
+  the menu and Theme becomes its last row.
+- **At a desk** the sections spread out as in 87:5690, over a 4-pixel accent line.
+  The collector's state is a plain link beside its dot.
+
+Changes from the frames: the collector's words stay ("Collecting", the last day of
+the figures), where the frames have only "Collector". The header is 75 pixels
+high, not 76, for an older limit in the tests. Pages that have the Replay link in
+the header keep it beside Theme on a phone.
+
+Tests: `tests/site/header.spec.mjs`.
 
 ## P8 to P10: the tracking comparison
 
