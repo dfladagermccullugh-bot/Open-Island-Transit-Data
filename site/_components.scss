@@ -163,7 +163,7 @@ h3.doc-sub { font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em; margin
 .doc-extremes { font-size: 1.1rem; max-width: 46rem; }
 .doc-scope { color: var(--text-secondary); font-size: var(--fs-sm); margin: var(--sp-4) 0 0; }
 .doc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-6); margin: var(--sp-5) 0 var(--sp-6); max-width: none; }
-.doc-actions .ov-btn, .ov-btn.doc-btn { min-width: 16rem; }
+.doc-actions .ov-btn, .ov-btn.doc-btn { min-width: min(16rem, 100%); }
 .ov-btn.doc-btn { display: inline-flex; }
 .doc-more { display: inline-flex; align-items: center; min-height: 2.75rem; gap: .4rem; font-weight: 600; }
 section:is(#report, #all-files, #all, #about-these-methods, #about-this-codebook, #workspace) { margin-top: var(--sp-7); }
@@ -206,6 +206,30 @@ main.content:has(.docs-bar) .catalog-list { gap: 0 var(--sp-6); }
 main.content:has(.docs-bar) .catalog-item { background: none; border: 0; border-top: 1px solid var(--border-strong); border-radius: 0; box-shadow: none; padding: var(--sp-4) 0 var(--sp-5); }
 main.content:has(.docs-bar) :is(.health-banner, .cite-box) { border-radius: 0; }
 main.content:has(.docs-bar) section > h2:not(.doc-question) { font-weight: 500; letter-spacing: -.03em; }
+// The day's grades and the prediction figures: each under its own rule.
+main.content:has(.docs-bar) .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--sp-5) var(--sp-6); }
+main.content:has(.docs-bar) .stat { max-width: none; border-top: 1px solid var(--border-strong); padding-top: var(--sp-3); }
+main.content:has(.docs-bar) .stat .value { font-size: 2.1rem; font-weight: 500; letter-spacing: -.04em; white-space: nowrap; }
+// A folded section: the whole line opens it, with its mark at the right end
+// (at the left it hung over the rule beside the text).
+main.content:has(.docs-bar) details.more > summary { position: relative; list-style: none; padding-right: 2.2rem; min-height: 2.75rem; display: flow-root; line-height: 1.5; padding-block: .6rem; }
+main.content:has(.docs-bar) details.more > summary::-webkit-details-marker { display: none; }
+main.content:has(.docs-bar) details.more > summary::after { content: "+"; content: "+" / ""; position: absolute; right: .3rem; top: .35rem; font-size: 1.5rem; font-weight: 400; line-height: 1.4; color: var(--link); }
+main.content:has(.docs-bar) details.more[open] > summary::after { content: "–"; content: "–" / ""; }
+main.content:has(.docs-bar) details.more { padding: var(--sp-1) 0; }
+main.content:has(.docs-bar) details.more[open] { padding-bottom: var(--sp-4); }
+// The catalog is a ledger: what a table is at the left, its file at the right.
+main.content:has(.docs-bar) .catalog-list { grid-template-columns: minmax(0, 1fr); }
+main.content:has(.docs-bar) .btn-link { border-radius: 3px; justify-content: center; }
+@media (min-width: 576px) {
+  main.content:has(.docs-bar) .catalog-item { display: grid; grid-template-columns: minmax(0, 1fr) 9rem; gap: var(--sp-5); align-items: start; padding-bottom: var(--sp-4); }
+  main.content:has(.docs-bar) .catalog-item .btn-link { align-self: start; }
+}
+// A day, a time of day and a size stay in one line; the table scrolls when it must.
+main.content:has(.docs-bar) .data-table:not(.stack) tbody th { min-width: 8.6rem; }
+main.content:has(.docs-bar) .data-table .num { white-space: nowrap; }
+// A column's name is never broken in the middle of a word.
+#what-each-column-means td:first-child code { white-space: nowrap; }
 // A monthly report and the page for a wrong address (no frames).
 .doc-eyebrow { margin-top: 1.9rem; }
 // A month's report, the first screen (Figma 31:361 to 31:658; site_reports.py).
@@ -282,7 +306,8 @@ main.content:has(.docs-bar) h1.doc-title { font-size: clamp(1.9rem, 3.6vw, 2.95r
 h1.hub-title { font-size: clamp(2.4rem, 5vw, 3.7rem); font-weight: 400; letter-spacing: -.05em; line-height: 1.1; margin: 0 0 var(--sp-4); }
 .docs-hub .docs-search { max-width: 40rem; margin-bottom: var(--sp-6); }
 .docs-hub .docs-search [role=listbox] { left: 0; right: 0; width: auto; }
-.hub-list { list-style: none; counter-reset: hub; margin: 0 0 var(--sp-6); padding: 0; }
+.hub-through { min-height: 1.5em; margin: 0 0 var(--sp-6); }
+.hub-list { list-style: none; counter-reset: hub; margin: 0 0 var(--sp-5); padding: 0; }
 .hub-list li { counter-increment: hub; margin: 0; max-width: none; }
 .hub-list a { display: grid; grid-template-columns: 65px minmax(0, 1fr) auto; align-items: start; height: 100%; min-height: 8.9rem; padding: 1.1rem .5rem 1rem 0; border-top: 1px solid var(--border-strong); color: var(--text-primary); text-decoration: none; }
 .hub-list a::before { content: "0" counter(hub); padding-top: .6rem; font-family: var(--bs-font-monospace); font-size: .8rem; color: var(--accent-text); }
@@ -294,20 +319,42 @@ h1.hub-title { font-size: clamp(2.4rem, 5vw, 3.7rem); font-weight: 400; letter-s
 .hub-list a:hover strong { color: var(--link); }
 .hub-list a:hover .hub-arrow { transform: translateX(4px); }
 @media (prefers-reduced-motion: reduce) { .hub-arrow { transition: none; } }
+@media (min-width: 576px) and (max-width: 991.98px) { .hub-list a { min-height: 7rem; } }
 @media (min-width: 992px) { .hub-list { display: grid; grid-auto-flow: column; grid-template: repeat(4, auto) / repeat(2, minmax(0, 1fr)); column-gap: 72px; } }
 @media (max-width: 575.98px) {
-  .hub-list a { grid-template-columns: 42px minmax(0, 1fr) auto; min-height: 0; }
-  .hub-text strong { font-size: 1.45rem; }
-  .hub-text small[id] { min-height: 2.6em; }
-  .slot-months { min-height: 27rem; }
+  // The hub on a phone (30:335): the names lead, without their numbers.
+  .hub-list a { grid-template-columns: minmax(0, 1fr) auto; min-height: 0; padding: .95rem 0 1rem; }
+  .hub-list a::before { display: none; }
+  .hub-text { gap: .3rem; }
+  .hub-text strong { font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; }
+  .hub-text > span { font-size: .95rem; }
+  .hub-text small { font-family: inherit; font-size: .9rem; font-weight: 500; }
+  .hub-arrow { font-size: 1.15rem; color: var(--link); }
+  .slot-months { min-height: 19rem; }
   .doc-actions .ov-btn, .ov-btn.doc-btn { width: 100%; }
   .band-table th:first-child { width: 6.2rem; }
   .band-table :is(th, td):last-child { width: 5.4rem; }
   .band-table thead th { font-size: .68rem; letter-spacing: 0; vertical-align: bottom; }
   .band-cell { gap: .5rem; }
   .band-table tbody :is(th, td) { font-size: 1rem; }
-  .month-list li { grid-template-columns: max-content minmax(0, 1fr); }
-  .month-list .ov-btn { grid-column: 1 / -1; }
+  // A month on a phone (28:503): its name, its size, then the file and its checksum in one line.
+  .month-list li { grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-3) var(--sp-4); }
+  .month-list :is(h3, p) { grid-column: 1 / -1; }
+  .month-list p { font-size: var(--fs-sm); margin-top: calc(-1 * var(--sp-2)); }
+  .month-list p br { display: none; }
+  .month-list p small::before { content: " · "; }
+  .month-list .month-hash { order: 2; }
+  .month-list .ov-btn { max-width: 12rem; }
+  .ex-code { padding: 1.1rem 1rem; font-size: .84rem; }
+  main.content:has(.docs-bar) .stat-row { grid-template-columns: 1fr 1fr; gap: var(--sp-4) var(--sp-5); }
+  main.content:has(.docs-bar) .stat .value { font-size: 1.7rem; }
+  // charts.table({stack: true})
+  .data-table.stack, .data-table.stack :is(thead, tbody, th, td) { display: block; max-width: none; }
+  .data-table.stack tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.1rem; padding: var(--sp-3) 0; border-bottom: 1px solid var(--border); }
+  .data-table.stack :is(th, td) { padding: 0; border: 0; text-align: left; }
+  .data-table.stack tbody th { flex: 1 1 100%; font-size: var(--fs-md); overflow-wrap: anywhere; }
+  .data-table.stack tbody td { color: var(--text-secondary); }
+  .data-table.stack tbody td::before { content: attr(data-label) " "; font-weight: 600; }
   :is(.doc-steps, :is(.doc-05 #how-we-time-a-bus, .doc-07 #departures)) > ol > li { padding-left: 2.6rem; }
 }
 

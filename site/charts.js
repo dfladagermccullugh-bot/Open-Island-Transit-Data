@@ -149,7 +149,11 @@ export function splitLegend() {
 //            headers always sort, and the element's update(rows, {caption})
 //            refills the body in place, keeping the order the reader chose,
 //            "Show all" and the focus on a header (DUE-58).
-export function table(rows, {columns, caption, sort = null, pageSize = 25, wide = false, live = false}) {
+//   stack:   on a phone each row is a short block, the first column over the
+//            rest (a file's name, an alert's text), and the headers stay as
+//            the row of buttons that sort. The roles are written out, since a
+//            browser drops a table's own when its rows are laid out as blocks.
+export function table(rows, {columns, caption, sort = null, pageSize = 25, wide = false, live = false, stack = false}) {
   const cols = columns.filter(Boolean).map(c => {
     const sample = rows.map(r => r[c.key]).find(v => v != null);
     const numeric = c.align ? c.align === "right" : typeof sample === "number";
@@ -208,9 +212,11 @@ export function table(rows, {columns, caption, sort = null, pageSize = 25, wide 
       }
     });
     const shown = showAll ? sorted : sorted.slice(0, pageSize);
-    tbody.replaceChildren(...shown.map(r => h("tr", {}, ...cols.map((c, i) => {
+    tbody.replaceChildren(...shown.map(r => h("tr", {role: stack ? "row" : null}, ...cols.map((c, i) => {
       const cell = h(i === 0 && !c.numeric ? "th" : "td", {class: c.numeric ? "num" : null, scope: i === 0 && !c.numeric ? "row" : null});
       cell.append(c.format(r[c.key], r) ?? "–");
+      if (stack) cell.setAttribute("role", cell.tagName === "TH" ? "rowheader" : "cell");
+      if (stack && i > 0) cell.dataset.label = c.label;
       return cell;
     }))));
     more.hidden = showAll;
@@ -219,10 +225,12 @@ export function table(rows, {columns, caption, sort = null, pageSize = 25, wide 
   fill();
 
   const captionEl = h("caption", {class: "visually-hidden"}, caption);
-  const el = h("table", {class: wide ? "data-table wide" : "data-table"},
+  const el = h("table", {class: `data-table${wide ? " wide" : ""}${stack ? " stack" : ""}`},
     captionEl,
     h("thead", {}, h("tr", {}, ...headers)),
     tbody);
+  if (stack) for (const [sel, role] of [["thead, tbody", "rowgroup"], ["tr", "row"], ["thead th", "columnheader"]]) for (const n of el.querySelectorAll(sel)) n.setAttribute("role", role);
+  if (stack) el.setAttribute("role", "table");
   // A wide table scrolls sideways inside its own box; the box can take the
   // keyboard focus so it can be scrolled without a mouse.
   const scroller = h("div", {class: "table-scroll", role: "region", "aria-label": caption, tabindex: "0"}, el);

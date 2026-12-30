@@ -80,6 +80,31 @@ RULE_NAMES = ({
 })
 ```
 
+::: {.slot-stats}
+```{ojs}
+//| echo: false
+guard(() => {
+  const lq = days.at(-1);
+  if (lq == null) return noData();
+  const partial = latest?.scheduled_service?.trips_ended_before_collection > 0 && latest?.paradata?.observed_from;
+  const far = lq.prediction_over_30min_share_5min;
+  return html`<p class="note">These grades are for ${longDate(latestDate)}.${partial ? ` Collection began at ${pacificClock(latest.paradata.observed_from)} Pacific that day, so the grades cover only part of it.` : ""}</p>
+  ${stats([
+    {label: "Did every scheduled trip show up?", value: fmtShare(lq.trip_coverage),
+     note: `of ${count(lq.scheduled_trips)} scheduled trips appeared in the feed around their scheduled time`},
+    {label: "Did the collector keep running?", value: fmtShare(lq.vehicle_uptime),
+     note: "of 20-second checks got a good answer from the feed"},
+    {label: "How fresh are bus locations?", value: unit(lq.position_age_s_median, "second"),
+     note: "median age of a location when it first appears"},
+    {label: "How close are arrival predictions?", value: unit(lq.prediction_min_5min, "min", 1, "min"),
+     note: `median miss for predictions made 5 minutes ahead${far ? ` (${pct(far)} were off by more than 30 minutes)` : ""}`},
+    {label: "Do buses follow the route shape?", value: lq.off_shape_share == null ? "–" : fmtShare(1 - lq.off_shape_share),
+     note: "of tracked locations were within 100 meters (about 330 feet) of the route shape"},
+  ])}`;
+}, "The day's grades")
+```
+:::
+
 ::::: {.bento .health-band}
 :::: {.card .health-card}
 ::: {.slot-health}
@@ -92,7 +117,7 @@ guard(() => {
   const names = gate?.names ?? [];
   const head = gate
     ? html`<div class="health-banner ok" role="note"><span class="dot" aria-hidden="true"></span>
-        <div><strong>Consistency checks passed: ${gate.rules} of ${gate.rules}.</strong> Our processing of the data through ${longDate(gate.latest_service_date)} passed every automatic check${gate.notes ? `, with ${plural(gate.notes, "note")}` : ""}. These checks test our own arithmetic, files and tables, not the feed's accuracy. The grades below cover the feed. <a href="limits.html#gate">What the checks are</a></div></div>`
+        <div><strong>Consistency checks passed: ${gate.rules} of ${gate.rules}.</strong> Our processing of the data through ${longDate(gate.latest_service_date)} passed every automatic check${gate.notes ? `, with ${plural(gate.notes, "note")}` : ""}. These checks test our own arithmetic, files and tables, not the feed's accuracy. The grades above cover the feed. <a href="limits.html#gate">What the checks are</a></div></div>`
     : html`<div class="health-banner" role="note"><div>We publish new data only after our automatic checks pass. The latest report can't be shown right now. <a href="limits.html#gate">What the checks are</a></div></div>`;
   // In the rules' own order (I1, I2, ... I14, then Frictionless); each rule's
   // code is in the tile's tip, not on it (the review of December 3).
@@ -125,31 +150,6 @@ guard(() => {
 ```
 ::::
 :::::
-
-::: {.slot-stats}
-```{ojs}
-//| echo: false
-guard(() => {
-  const lq = days.at(-1);
-  if (lq == null) return noData();
-  const partial = latest?.scheduled_service?.trips_ended_before_collection > 0 && latest?.paradata?.observed_from;
-  const far = lq.prediction_over_30min_share_5min;
-  return html`<p class="note">These grades are for ${longDate(latestDate)}.${partial ? ` Collection began at ${pacificClock(latest.paradata.observed_from)} Pacific that day, so the grades cover only part of it.` : ""}</p>
-  ${stats([
-    {label: "Did every scheduled trip show up?", value: fmtShare(lq.trip_coverage),
-     note: `of ${count(lq.scheduled_trips)} scheduled trips appeared in the feed around their scheduled time`},
-    {label: "Did the collector keep running?", value: fmtShare(lq.vehicle_uptime),
-     note: "of 20-second checks got a good answer from the feed"},
-    {label: "How fresh are bus locations?", value: unit(lq.position_age_s_median, "second"),
-     note: "median age of a location when it first appears"},
-    {label: "How close are arrival predictions?", value: unit(lq.prediction_min_5min, "min", 1, "min"),
-     note: `median miss for predictions made 5 minutes ahead${far ? ` (${pct(far)} were off by more than 30 minutes)` : ""}`},
-    {label: "Do buses follow the route shape?", value: lq.off_shape_share == null ? "–" : fmtShare(1 - lq.off_shape_share),
-     note: "of tracked locations were within 100 meters (about 330 feet) of the route shape"},
-  ])}`;
-}, "The day's grades")
-```
-:::
 
 The details below follow the way survey researchers grade data, by five
 kinds of error:
@@ -820,7 +820,7 @@ guard(() => {
     first_day: a.first_day,
   }));
   return html`${intro}${ch.table(rows, {
-    caption: `Island Transit rider alerts ${span}`, wide: true, pageSize: 10,
+    caption: `Island Transit rider alerts ${span}`, wide: true, stack: true, pageSize: 10,
     sort: {key: "seen", descending: true},
     columns: [
       {key: "header", label: "Alert"},

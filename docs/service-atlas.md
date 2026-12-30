@@ -1965,6 +1965,33 @@ two rows, with the view's own messages under them.
 Not changed: "Full replay" back to the opening screen, and the 3D model back to the flat
 map, are still cuts. The tests are `tests/site/atlas-motion.spec.mjs`.
 
+## P9: the hub and the first four research pages, under the first screen (December 30)
+
+Figma 4:10, 4:11, 4:13 to 4:15; 28:173 to 28:538 and 30:335 to 30:384. The first
+screens already followed the frames. The parts under them had no frame and had not
+been finished:
+
+- **Hub on a phone** (30:335): the names lead, without numbers, and a last line says
+  the day that the data runs through.
+- **Tables of long text.** On a phone a file's name broke letter by letter, and an
+  alert's text one word to a line. Each row is now a short block
+  (`charts.table({stack: true})`). The headers stay, and still sort.
+- **Charts.** The six labels under each prediction chart no longer run into each other.
+- **The SQL example** is whole on a phone.
+- **Data quality** opens its report with the day's grades. The checks of our own work
+  follow them.
+- **The catalog** on Download data is a ledger: the table at the left, its file at
+  the right. A month on a phone follows 28:503.
+- **Folded sections** have their mark at the right end. It hung over the rule at the left.
+- **Text at twice its size** at 320 pixels fits on these pages. Download data was 213
+  pixels too wide.
+
+Every address, heading, link, file and note is still there. One word changed: the note
+under the checks says "The grades above", since the grades now come first.
+
+Not built: the phone's section list as one closed control (28:173, 30:531). Two
+tests hold today's row of links that scrolls sideways.
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open

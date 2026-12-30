@@ -230,7 +230,7 @@ guard(() => {
   const iso = d => d instanceof Date ? d.toISOString().slice(0, 10) : String(d);
   const rows = files.filter(f => iso(f.service_date) === fileDay);
   return ch.table(rows, {
-    caption: `Files for ${longDate(fileDay)}`, wide: true, pageSize: 40,
+    caption: `Files for ${longDate(fileDay)}`, wide: true, stack: true, pageSize: 40,
     columns: [
       {key: "name", label: "File", format: (v, f) => h("a", {href: f.url}, h("code", {}, v))},
       {key: "table", label: "Table"},

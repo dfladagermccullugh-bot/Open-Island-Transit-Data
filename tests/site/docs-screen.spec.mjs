@@ -142,12 +142,71 @@ test.describe("the first screen of the data and docs pages", () => {
     await expect(page.locator("#collection")).toBeInViewport();
   });
 
+  // The parts under the first screen (EXTRA-V9). (The window of an emulated phone
+  // grows with what is too wide for it, so a width is held to 320, not to innerWidth.)
+  test("the first four pages fit a small phone with text at twice its size", async ({page}, info) => {
+    test.skip(!info.project.name.startsWith("phone"), "a phone's width");
+    await page.setViewportSize({width: 320, height: 700});
+    for (const name of ["docs", "quality", "predictions", "explore", "data"]) {
+      await open(page, name);
+      await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - 320), name).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test("on a phone the files of a day and the rider alerts can be read, and still sort", async ({page, problems}, info) => {
+    test.skip(!info.project.name.startsWith("phone"), "a phone's layout");
+    for (const width of [390, 320]) {
+      await page.setViewportSize({width, height: 844});
+      await open(page, "data");
+      const table = page.getByRole("table", {name: /^Files for /});
+      await expect(table.getByRole("row")).toHaveCount(11);
+      // A file's name takes two lines at most, and its link is whole.
+      const tall = await table.locator("tbody th a").evaluateAll(l => Math.max(...l.map(a => a.getBoundingClientRect().height)));
+      expect(tall, `a file name at ${width}`).toBeLessThan(60);
+      expect(await table.evaluate(t => t.parentElement.scrollWidth - t.parentElement.clientWidth), "nothing is cut").toBeLessThanOrEqual(1);
+      const sizes = () => table.locator('td[data-label="Size"]').allTextContents();
+      const before = await sizes();
+      await table.getByRole("button", {name: "Size"}).click();
+      expect(await sizes()).not.toEqual(before);
+      await expect(table.getByRole("columnheader", {name: "Size"})).toHaveAttribute("aria-sort", "descending");
+    }
+    await open(page, "quality");
+    const alert = page.getByRole("table", {name: /rider alerts/}).locator("tbody th").first();
+    expect((await alert.boundingBox()).width, "an alert's text has the page's width").toBeGreaterThan(250);
+    await expectClean(page, problems);
+  });
+
+  test("the labels of the prediction charts stand clear of each other", async ({page}) => {
+    await open(page, "predictions");
+    const charts = page.locator('svg[aria-label*="minutes ahead"]');
+    await expect(charts).toHaveCount(2);
+    for (const chart of await charts.all()) {
+      const boxes = await chart.locator("text").evaluateAll(t => t.filter(n => /^\d+–\d+( min)?$/.test(n.textContent)).map(n => { const r = n.getBoundingClientRect(); return [r.left, r.right]; }));
+      expect(boxes).toHaveLength(6);
+      for (let i = 1; i < boxes.length; i++) expect(boxes[i][0], `label ${i + 1}`).toBeGreaterThan(boxes[i - 1][1]);
+    }
+  });
+
+  test("the example query is whole, and the day's grades open the quality report", async ({page}) => {
+    await open(page, "explore");
+    expect(await page.locator(".ex-code").evaluate(n => n.scrollWidth - n.clientWidth)).toBeLessThanOrEqual(1);
+    await open(page, "quality");
+    const top = async s => (await page.locator(s).first().boundingBox()).y;
+    expect(await top("#report .stat-row")).toBeLessThan(await top("#report .health-banner"));
+    // The whole line opens a folded section, by keyboard too.
+    const fold = page.locator("details.more").first();
+    await fold.locator("> summary").focus();
+    await page.keyboard.press("Enter");
+    await expect(fold).toHaveAttribute("open", "");
+  });
+
   test("no page is wider than a small phone", async ({page}, info) => {
     test.skip(!info.project.name.startsWith("phone"), "a phone's width");
     await page.setViewportSize({width: 320, height: 700});
     for (const name of ["docs", ...DOCS]) {
       await open(page, name);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBeLessThanOrEqual(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - 320), name).toBeLessThanOrEqual(0);
     }
   });
 });

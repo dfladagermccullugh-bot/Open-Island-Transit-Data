@@ -55,6 +55,8 @@ BANDS = summary?.bands ?? []
 COUNTS = summary?.counts ?? ["slots", "n", "other_day", "within_1min", "predicted_late_over_1min", "bus_early_too", "beats_timetable", "ties_timetable"]
 // "3–5 min" from the band named "3-5".
 bandLabel = name => `${name.replace("-", "–")} min`
+// On a phone the six labels stand clear of each other: the axis says that they are minutes.
+bandTick = width => label => width < 520 ? label.replace(" min", "") : label
 // A breakdown cell is a row of counts in COUNTS order.
 cell = row => Object.fromEntries(COUNTS.map((k, i) => [k, row?.[i] ?? 0]))
 MIN_SCORED = 20  // predictions a cell needs before its shares are shown
@@ -114,7 +116,7 @@ guard(() => {
       ariaDescription: say,
       style: {background: "transparent", fontSize: "12px", overflow: "visible"},
       width, height: 260, marginLeft: 44, marginBottom: 40,
-      x: {domain: rows.map(r => r.label), label: "Minutes before the bus left", padding: 0.4},
+      x: {domain: rows.map(r => r.label), tickFormat: bandTick(width), label: "Minutes before the bus left", padding: 0.4},
       y: {label: "Minutes later than predicted", grid: true},
       marks: [
         Plot.ruleY([0], {stroke: "var(--rule)"}),
@@ -151,7 +153,7 @@ guard(() => {
       ariaDescription: say,
       style: {background: "transparent", fontSize: "12px", overflow: "visible"},
       width, height: 240, marginLeft: 44, marginBottom: 40,
-      x: {domain: rows.map(r => r.label), label: "Minutes before the bus left", padding: 0.3},
+      x: {domain: rows.map(r => r.label), tickFormat: bandTick(width), label: "Minutes before the bus left", padding: 0.3},
       y: {domain: [0, 100], label: "Closer than the timetable (%)", grid: true},
       marks: [
         Plot.barY(rows, {x: "label", y: "v", fill: "var(--series-1)", fillOpacity: 0.8}),

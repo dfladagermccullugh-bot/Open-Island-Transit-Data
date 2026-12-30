@@ -26,15 +26,19 @@ live figure, filled in when its file has loaded. -->
 <li><a href="codebook.html"><span class="hub-text"><strong>Codebook</strong><span>Find a file, column or unit.</span></span><span class="hub-arrow" aria-hidden="true">→</span></a></li>
 <li><a href="glossary.html"><span class="hub-text"><strong>Glossary</strong><span>Look up transit and data terms.</span></span><span class="hub-arrow" aria-hidden="true">→</span></a></li>
 </ol>
+<p class="note hub-through" id="hub-through"></p>
 <script type="module">
-import {json, count, pct, plural} from "./lib.js";
+import {json, count, pct, plural, longDate} from "./lib.js";
 // A figure whose file is missing leaves its line empty: the row still says
 // what the page is for.
 const say = (id, text) => { if (text) document.getElementById(id).textContent = text; };
 const read = path => json(path).catch(() => null);
 read("data/ontime/headline.json").then(d => { const c = d?.current; if (c?.scheduled && Number.isFinite(c.observed)) say("hub-quality", `${pct(c.observed / c.scheduled, 1)} of scheduled departures timed`); });
 read("data/predictions/summary.json").then(d => { const b = d?.by_band?.["3-5"]; if (b?.n && Number.isFinite(b.within_1min_share)) say("hub-predictions", `${(100 * b.within_1min_share).toFixed(1)}% within 1 minute, 3 to 5 minutes ahead`); });
-read("data/explore/index.json").then(d => { if (d?.files?.length) say("hub-explore", `${count(d.files.reduce((n, f) => n + f.rows, 0))} scheduled departures`); });
+read("data/explore/index.json").then(d => {
+  if (d?.files?.length) say("hub-explore", `${count(d.files.reduce((n, f) => n + f.rows, 0))} scheduled departures`);
+  if (d?.last_service_date) say("hub-through", `Data through ${longDate(d.last_service_date)}`);
+});
 read("data/manifest/raw.json").then(d => { const n = Object.keys(d?.days ?? {}).length; if (n) say("hub-data", `${plural(n, "archived day")}`); });
 </script>
 ```
