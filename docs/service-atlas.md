@@ -1958,8 +1958,9 @@ What holds:
 
 **On a tablet** (761 to 1,050 pixels wide) the full replay's controls lay over each other:
 the date under the map's type, Follow bus under the legend, and "Oak Harbor" cut at
-the rail. The map's controls now stand in two rows, the legend and the scale stand over
-the camera buttons, and the notes at the foot have the window's width.
+the rail. The legend and the scale now stand over the camera buttons, and the notes at
+the foot have the window's width. Up to 980 pixels the controls along the top stand in
+two rows, with the view's own messages under them.
 
 Not changed: "Full replay" back to the opening screen, and the 3D model back to the flat
 map, are still cuts. The tests are `tests/site/atlas-motion.spec.mjs`.

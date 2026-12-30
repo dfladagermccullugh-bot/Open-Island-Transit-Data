@@ -129,15 +129,21 @@ test.describe("from one map to another", () => {
   });
 
   // The tablet's sizes: the map beside the rail is narrower than its controls in one row.
-  for (const [width, height] of [[768, 1024], [820, 1180], [1024, 768]]) {
+  for (const [width, height] of [[768, 1024], [820, 1180], [960, 900], [1000, 800], [1024, 768]]) {
     test(`${width} by ${height}: the controls on the flat map stand clear of each other, inside the map`, async ({page, problems}, testInfo) => {
       test.skip(testInfo.project.name.startsWith("phone"), "a tablet's window");
       await page.setViewportSize({width, height});
       await openStory(page);
       await expand(page);
+      // With the line that says the 3D model is on its way, which needs a place too.
+      let release;
+      const held = new Promise(r => { release = r; });
+      await page.route("**/atlas/scene.js*", async route => { await held; await route.continue(); });
+      await model(page).click();
+      await expect(page.locator(".atlas-note")).toContainText("Loading the 3D model");
       const wrong = await page.evaluate(() => {
         const box = n => n.getBoundingClientRect(), stage = document.querySelector(".atlas-stage"), s = box(stage), out = [];
-        const parts = [".atlas-modes", ".atlas-modes > :last-child", ".atlas-kinds", ".atlas-north", ".atlas-tray", ".atlas-cams", ".atlas-legend", ".atlas-scale"].map(q => [q, stage.querySelector(q)]).filter(([, n]) => n?.getClientRects().length);
+        const parts = [".atlas-modes", ".atlas-modes > :last-child", ".atlas-kinds", ".atlas-north", ".atlas-tray", ".atlas-tray + .atlas-tray", ".atlas-cams", ".atlas-legend", ".atlas-scale", ".atlas-note"].map(q => [q, stage.querySelector(q)]).filter(([, n]) => n?.getClientRects().length);
         parts.forEach(([name, n], i) => {
           const a = box(n);
           if (a.left < s.left || a.right > s.right || a.bottom > s.bottom) out.push(`${name} leaves the map`);
@@ -152,6 +158,8 @@ test.describe("from one map to another", () => {
         return out;
       });
       expect(wrong).toEqual([]);
+      await page.locator(".atlas-note button", {hasText: "Cancel"}).click();
+      release();
       await expectClean(page, problems);
     });
   }
