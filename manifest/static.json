@@ -66,7 +66,7 @@
     "feed_version": "20260917"
    },
    "first_seen": "2026-12-27T10:15:00.53+00:00",
-   "last_seen": "2026-12-28T16:30:00.467+00:00",
+   "last_seen": "2026-12-29T16:30:00.594+00:00",
    "first_day": "2026-12-27",
    "example": {
     "release_tag": "raw-2026-12",
@@ -77,7 +77,9 @@
     82,
     83,
     84,
-    86
+    86,
+    87,
+    88
    ]
   },
   "passio-86edda6a8de1": {
@@ -1604,6 +1606,34 @@
    "missing": [],
    "version": "passio-52e877de3e68",
    "content_sha256": "52e877de3e682b6152b9f7c4a49d5b768bebe6cf40087facb88630d201a6ddae"
+  },
+  "87": {
+   "static_fetch_id": 87,
+   "source": "passio",
+   "day": "2026-12-29",
+   "requested_at": "2026-12-29T10:15:00.959+00:00",
+   "release_tag": "raw-2026-12",
+   "file": "static-2026-12-29-passio-87.zip",
+   "sha256": "5bece6047453ae11cf078af2ce2d563751334b83b01925680e9e1693dadcd4e9",
+   "complete": true,
+   "problems": [],
+   "missing": [],
+   "version": "passio-52e877de3e68",
+   "content_sha256": "52e877de3e682b6152b9f7c4a49d5b768bebe6cf40087facb88630d201a6ddae"
+  },
+  "88": {
+   "static_fetch_id": 88,
+   "source": "passio",
+   "day": "2026-12-29",
+   "requested_at": "2026-12-29T16:30:00.594+00:00",
+   "release_tag": "raw-2026-12",
+   "file": "static-2026-12-29-passio-88.zip",
+   "sha256": "e82d06963bb8f43138cb5563fef5bd0a12bc8cd671332a6398ad9badd8b75e43",
+   "complete": true,
+   "problems": [],
+   "missing": [],
+   "version": "passio-52e877de3e68",
+   "content_sha256": "52e877de3e682b6152b9f7c4a49d5b768bebe6cf40087facb88630d201a6ddae"
   }
  },
  "days": {
@@ -2180,6 +2210,20 @@
    "trillium": {
     "version": "trillium-a4cf6ffeea6a",
     "basis": "complete download that day",
+    "changed_during_day": false
+   },
+   "crosswalk": "passio-52e877de3e68__trillium-a4cf6ffeea6a",
+   "timepoints": "passio-52e877de3e68__timetable-2026-12-27-36da438a"
+  },
+  "2026-12-29": {
+   "passio": {
+    "version": "passio-52e877de3e68",
+    "basis": "complete download that day",
+    "changed_during_day": false
+   },
+   "trillium": {
+    "version": "trillium-a4cf6ffeea6a",
+    "basis": "carried forward from 2026-12-28",
     "changed_during_day": false
    },
    "crosswalk": "passio-52e877de3e68__trillium-a4cf6ffeea6a",
