@@ -214,7 +214,7 @@ body.quarto-dark .atlas-stage { background: #0f2227; }
 .atlas-clock small { font-size: 16px; letter-spacing: 0; }
 .atlas-transport { display: flex; gap: 7px; align-items: center; margin-top: 6px; }
 .atlas-transport button { border-radius: 50%; width: 36px; height: 36px; }
-.atlas-transport .atlas-play { height: 44px; width: 44px; background: var(--a-fire-deep); color: #ffffff; }
+.atlas-transport .atlas-play { flex: none; height: 44px; width: 44px; background: var(--a-fire-deep); color: #ffffff; }
 .atlas-transport .atlas-play:hover { background: #a82f12; }
 body.quarto-dark .atlas-transport .atlas-play { background: #c43717; }
 .atlas-speed { font: 500 13px "Atlas Mono", ui-monospace, monospace; border: 1px solid var(--a-border); border-radius: 7px; padding: 8px 5px; margin-left: 6px; background: var(--a-bg); min-height: 36px; }
@@ -557,6 +557,18 @@ body.quarto-dark .atlas-legend .atlas-key-route, body.quarto-dark .atlas-legend 
 @media (max-height: 930px) and (min-width: 761px) { [data-layout="rail-desk"] .atlas-deck { display: none; } }
 @media (max-height: 800px) and (min-width: 761px) { [data-layout="rail-desk"] .atlas-next-stop { display: none; } }
 @media (max-width: 1100px) { .atlas-kinds .atlas-full-word { display: none; } }
+/* A tablet: the map beside the rail is narrower than its controls in one row. They stand in two, and the legend and the scale over the camera buttons. */
+@media (min-width: 761px) and (max-width: 1050px) {
+  [data-layout="rail-desk"] .atlas-modes { left: 8px; gap: 0; width: max-content; }
+  [data-layout="rail-desk"] .atlas-modes button { padding: 10px 7px; }
+  [data-layout="rail-desk"] .atlas-tools { top: 78px; }
+  [data-layout="rail-desk"] .atlas-cams { left: 20px; right: auto; bottom: 14px; }
+  [data-layout="rail-desk"] .atlas-cams svg { display: none; }
+  [data-layout="rail-desk"] .atlas-scale { bottom: 74px; }
+  [data-layout="rail-desk"] .atlas-legend { bottom: 102px; }
+  [data-layout="rail-desk"] .atlas-slot-acts, .atlas-foot { flex-wrap: wrap; }
+  .atlas-foot .atlas-fine { flex-basis: 100%; }
+}
 
 /* --- a trip story on a phone: one page --- */
 @media (max-width: 760px) {

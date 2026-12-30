@@ -492,8 +492,20 @@ export async function createScene(T, canvas, geo, {dark = false, onLost = () => 
     renderer.forceContextLoss();
   }
 
+  // The distance at which a scene unit is k pixels high in the middle of the picture (of a view from above).
+  const distOf = k => canvas.clientHeight / k / (Math.tan(35 * Math.PI / 360) * 2);
+  // How far the picture is shifted, in pixels right and down. At a desk the
+  // panel covers the left of it. On a phone the controls take the top of the
+  // map and the panel the bottom: the bus is kept in the middle of what is
+  // left between them.
+  function shift(phone, panel, modes, ride) {
+    if (!phone) return [panel.offsetWidth * .49, ride ? canvas.clientHeight * .105 : 0];
+    const above = modes.offsetTop + modes.offsetHeight, below = Math.min(panel.offsetHeight + 10, 180);
+    return [0, Math.max(-85, Math.min(60, (above - below) / 2))];
+  }
+
   return {
-    render, screen, elev, resize, setNetwork, setFeatured, setPick, setStops, setPillars, setLook, dispose,
+    render, screen, distOf, shift, elev, resize, setNetwork, setFeatured, setPick, setStops, setPillars, setLook, dispose,
     details(v) { detail = v; },
     unitPerMinute: UNIT_PER_MIN,
     // For tests and measurements: what the drawing context holds.

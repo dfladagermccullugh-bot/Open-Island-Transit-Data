@@ -283,10 +283,6 @@ export function readAddress(url = location.href) {
     evidence: num("evidence"), etrip: q.get("etrip"), gps: q.get("gps") === "1",
   };
 }
-// True when the address asks for the Atlas. `flat` says whether the flat
-// map is switched on: without it, view=flat asks for nothing.
-export const wantsAtlas = (url = location.href, flat = true) => { const a = readAddress(url); return a.kind === "3d" || (flat && a.kind === "flat") || a.story != null || a.rec === true; };
-
 // The story's bus along its route shape. `reports` are [{t, x, z}] made under
 // the story's trip; `path` the shape in scene coordinates. Each report is
 // matched to the nearest point of the shape at or after the one before it, so
@@ -594,6 +590,8 @@ export async function openAtlas(ctx) {
     flat: false, summary: false, reports: want.gps,
   };
   let cam = {x: 430, z: 400, az: .18, el: 1.13, dist: 925}, goal = {...cam};
+  // The camera's move from the last map to a new one (takeOff); null: none.
+  let flight = null;
   let dirty = true, all = [], last = 0, lastDraw = 0, lastPanel = "", map = null, fleetSeries = null, nudge = false;
   let projection = null, routeById = {}, routePaths = {}, labels = null;
   // The story, once loaded: its chart model, its timed stops, its bus's path.
@@ -872,6 +870,38 @@ export async function openAtlas(ctx) {
     return world.frame([Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)],
       {inset: side ? [S.towers ? 92 : 12, 58, 16 + barCover(), 58] : [S.towers ? 136 : 58, 0, 14 + barCover(), 0], pad: side ? 16 : 26});
   }
+  // The map's box changed: a flat map that shows the whole is framed again, at once. A move
+  // that has only begun begins again, before the browser shows the old box;
+  // one that is on its way goes on, to the new frame.
+  function reframe() {
+    if (world?.kind !== "flat" || S.tracking || !S.zoomed) return;
+    Object.assign(goal, wholeFlat());
+    if (!flight) cam = {...goal};
+    else if (flight.u > 0) flight.to = aim();
+    else { takeOff(); cancelAnimationFrame(raf); render(last); }
+  }
+  // Where the camera is asked to go. (Following the bus, a bus that moves is no other place.)
+  const aim = () => [goal.dist, goal.az, goal.el, S.tracking || [goal.x, goal.z]].join();
+  // A reader who opens the full replay, or the 3D model, looks at a map with
+  // the bus on it. The new map starts as that one was: the bus at the same
+  // place of the window, at the same scale, seen from above. The camera then
+  // moves to its own view, so that the bus is never lost (Figma 40:114, "Fly
+  // down only on request"). Only the camera moves: the second, the pause, the
+  // stop and the address do not. With reduced motion there is no move.
+  //   k, p, x, y   the last map's scale, the bus, and its place in the window
+  //   from, to, u  its first camera, where it goes, and how much of it is done
+  function takeOff() {
+    const {k, p, x, y} = flight, r = canvas.getBoundingClientRect(), [ox, oy] = shift(), px = x - r.left - r.width / 2, py = y - r.top - r.height / 2;
+    cam = {...goal, dist: world.distOf(k), az: 0, el: 1.5};
+    // A bus that was not in sight (a phone's page scrolled down to the button) has no place to keep.
+    if (Math.abs(px) < r.width / 2 && Math.abs(py) < r.height / 2) {
+      cam.x = p[0] - (px - ox) / k;
+      cam.z = p[1] - (py - oy) / k;
+    }
+    flight.from = cam;
+    flight.to = aim();
+    flight.u = -1;
+  }
   // How much of the foot of a phone's map the bar that stays in reach lies over.
   const barCover = () => (placed === "rail-phone" ? Math.max(0, stage.offsetTop + stage.offsetHeight + bar.offsetHeight - root.clientHeight) : 0);
   function follow() {
@@ -885,6 +915,8 @@ export async function openAtlas(ctx) {
     cameraUI();
     dirty = true;
   }
+  // How far the picture is shifted from the middle of the canvas, in pixels right and down (the 3D model's: scene.js).
+  const shift = () => world.shift?.(mobile(), panel, modes, S.ride) ?? [0, 0];
   // The flat map has no ride camera. The reader is told so, with one press to the 3D model.
   function rideNeedsModel() {
     const go = h("button", {type: "button", class: "atlas-text-btn"}, canDraw() ? `Open the 3D model (${MODEL_SIZE})` : "");
@@ -959,11 +991,6 @@ export async function openAtlas(ctx) {
   }
   const wideBtn = (text, k, onClick, cls = "atlas-dark") => {
     const b = h("button", {type: "button", class: `atlas-wide ${cls}`, "data-key": k}, text, ic("next"));
-    b.addEventListener("click", onClick);
-    return b;
-  };
-  const textBtn = (text, k, onClick) => {
-    const b = h("button", {type: "button", class: "atlas-text-btn", "data-key": k}, `${text} →`);
     b.addEventListener("click", onClick);
     return b;
   };
@@ -2106,6 +2133,10 @@ export async function openAtlas(ctx) {
     modelLoad = null;
     kinds.removeAttribute("aria-busy");
     const within = root.contains(document.activeElement), first = world.kind === "none";
+    // (A story's reader who asked for this map: the camera starts from the last one.)
+    const p = !read && !why && S.mode === "story" && S.flat && kind !== "summary" && !calm.matches && all.find(b => b.id === S.focus)?.p;
+    const {left, top} = canvas.getBoundingClientRect(), [x, y] = p ? world.screen(...p) : [];
+    flight = p ? {k: world.k(), p, x: left + x, y: top + y} : null;
     world.dispose();
     canvas.remove();
     world = next.made;
@@ -2134,9 +2165,13 @@ export async function openAtlas(ctx) {
     labels.clear();
     drawModes();
     drawChart();
-    // The same camera by name; the two do not share distances, so it is set, not eased.
+    // The same camera by name; the two do not share distances, so it is set, not eased (or flown to, takeOff).
     if (S.mode === "fleet") { if (was === "follow" && all.some(b => b.id === S.focus)) follow(); else overview(); } else if (first && S.mode === "record") frameRecord(); else if (!S.summary) applyCam(was);
     cam = {...goal};
+    if (flight) {
+      if (S.tracking) [goal.x, goal.z] = p;
+      takeOff();
+    }
     lastPanel = "";
     railSig = {};
     dirty = true;
@@ -2636,6 +2671,9 @@ export async function openAtlas(ctx) {
       if (S.t >= hi) { S.t = hi; playPause(false); }
       dirty = true;
     }
+    // The move is over, or something else asked for another view: the camera
+    // eases on from where it is, and the frame is looked at once more.
+    if (flight && (flight.u === 1 || calm.matches || flight.to !== aim())) { flight = null; dirty = true; }
     if (dirty) {
       all = busesNow();
       const b = all.find(x => x.id === S.focus);
@@ -2647,13 +2685,13 @@ export async function openAtlas(ctx) {
         if (S.tracking) {
           goal.x = b.p[0] - (placed === "float" && !mobile() ? panel.offsetWidth * .49 / world.k() : 0);
           goal.z = b.p[1];
-        } else if (S.playing || nudge) {
+        } else if ((S.playing || nudge) && !flight) {
           // Only a bus that is leaving what shows of the map: one that is inside it, however near the edge, moves nothing.
           const side = sideTools();
           const [sx, sy] = world.screen(b.p[0], b.p[1]), m = 12, left = placed === "float" && !mobile() ? panel.offsetWidth + 40 : side ? 58 : m, top = placed === "rail-phone" && !side ? 54 : m;
           if (sx < left || sx > canvas.clientWidth - (side ? 58 : m) || sy < top || sy > canvas.clientHeight - m - barCover()) { goal.x = b.p[0] - (left - m) / 2 / world.k(); goal.z = b.p[1]; S.zoomed = false; cameraUI(); }
         }
-        nudge = false;
+        nudge = flight && nudge;
       } else if (S.tracking && b) {
         goal.x = b.p[0];
         goal.z = b.p[1];
@@ -2662,14 +2700,9 @@ export async function openAtlas(ctx) {
           if (me) { const a = me.wide - Math.PI / 2 + .64; goal.az = cam.az + Math.atan2(Math.sin(a - cam.az), Math.cos(a - cam.az)); }
         }
       }
-      if (S.mode === "fleet") {
-        const r = b?.routeId ?? null;
-        if (r !== pickedRoute) { pickedRoute = r; world.setPick(r != null ? routePaths[r] : null); }
-      } else if (S.mode === "record") {
-        // A stop record: the record's own route, whatever its bus was reporting.
-        const r = S.record?.result.selected.route_id ?? null;
-        if (r !== pickedRoute) { pickedRoute = r; world.setPick(r != null ? routePaths[r] ?? null : null); }
-      } else if (pickedRoute != null) { pickedRoute = null; world.setPick(null); }
+      // The fleet: the picked bus's route. A stop record: the record's own route, whatever its bus was reporting.
+      const r = (S.mode === "fleet" ? b?.routeId : S.mode === "record" ? S.record?.result.selected.route_id : null) ?? null;
+      if (r !== pickedRoute) { pickedRoute = r; world.setPick(routePaths[r] ?? null); }
       const sig = S.mode === "story"
         ? `s${current()}${chapterNow()}${S.list}${S.towers}${panel.classList.contains("atlas-folded")}${caveatOpen()}`
         : `f${fleet.day}${S.focus}${all.map(v => `${v.id}${v.r}${v.trip}${v.held}${v.last?.[1] ?? ""}`).join("")}${panel.classList.contains("atlas-folded")}`;
@@ -2691,8 +2724,16 @@ export async function openAtlas(ctx) {
       }
       speak = false;
     }
-    let moving = false;
-    for (const k in cam) {
+    let moving = flight != null;
+    if (flight) {
+      // The first frame shows the start, however long the new map took to
+      // load. The distance changes by equal parts, and the bus goes smoothly over the window.
+      const {from} = flight, u = flight.u = flight.u < 0 ? 0 : Math.min(1, flight.u + Math.min(.25, elapsed) / (S.flat ? .8 : 1.6)), left = 1 - u * u * (3 - 2 * u);
+      const dist = goal.dist * (from.dist / goal.dist) ** left;
+      cam = {};
+      for (const k in goal) cam[k] = goal[k] + (from[k] - goal[k]) * left * (k === "x" || k === "z" ? dist / from.dist : 1);
+      cam.dist = dist;
+    } else for (const k in cam) {
       const delta = goal[k] - cam[k];
       if (Math.abs(delta) > .0002 && !calm.matches) {
         moving = true;
@@ -2703,7 +2744,6 @@ export async function openAtlas(ctx) {
     // that moves by itself: it is drawn again only when something changed.
     if (moving || dirty || (!S.flat && ms - lastDraw > 90)) {
       lastDraw = ms;
-      const phone = mobile();
       if (S.summary) {
         // One framing: the design's window, where the map's box now is. Nothing eases.
         Object.assign(goal, front.camera(canvas.clientWidth, canvas.clientHeight, world.distOf));
@@ -2717,11 +2757,7 @@ export async function openAtlas(ctx) {
         placeHandles();
         drawScale();
       } else {
-        const offsetX = phone ? 0 : panel.offsetWidth * .49;
-        // On a phone the controls take the top of the map and the panel the
-        // bottom: the bus is kept in the middle of what is left between them.
-        const above = modes.offsetTop + modes.offsetHeight, below = Math.min(panel.offsetHeight + 10, 180);
-        const offsetY = phone ? clamp((above - below) / 2, -85, 60) : S.ride ? canvas.clientHeight * .105 : 0;
+        const [offsetX, offsetY] = shift();
         world.render({...cam, offsetX, offsetY, network: S.mode === "fleet", bus: S.focus, towers: S.towers, ride: S.ride, mark: S.mode === "record"}, all, calm.matches ? 0 : ms);
         needle.style.transform = `rotate(${cam.az}rad)`;
       }
@@ -2972,12 +3008,12 @@ export async function openAtlas(ctx) {
         if (S.towers) elevation(true);
       }
       // The whole flat map stays whole when its box changes size.
-      if (S.flat && !S.tracking && S.zoomed) { Object.assign(goal, wholeFlat()); cam = {...goal}; }
+      reframe();
       drawChart();
       dirty = true;
     });
     on(root, "scroll", placeNote, {passive: true});
-    on(shortScreen, "change", () => { root.dataset.tools = sideTools() ? "side" : "row"; if (S.flat && world?.kind === "flat" && !S.tracking && S.zoomed) { Object.assign(goal, wholeFlat()); cam = {...goal}; } dirty = true; });
+    on(shortScreen, "change", () => { root.dataset.tools = sideTools() ? "side" : "row"; reframe(); dirty = true; });
     on(chooser, "keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeChooser({focus: true}); } });
     on(chooser, "focusout", e => { if (!chooser.contains(e.relatedTarget) && e.relatedTarget !== chosen?.b) closeChooser(); });
     // Keys work inside the Atlas only, and never take a key from a field.
@@ -3010,7 +3046,7 @@ export async function openAtlas(ctx) {
       root.style.setProperty("--a-cover", `${barCover()}px`);
       root.dataset.tools = sideTools() ? "side" : "row";
       placeNote();
-      if (placed === "rail-phone" && S.flat && world?.kind === "flat" && !S.tracking && S.zoomed) { Object.assign(goal, wholeFlat()); cam = {...goal}; }
+      if (placed === "rail-phone") reframe();
       dirty = true;
     });
     sizes.observe(panel);
@@ -3023,7 +3059,7 @@ export async function openAtlas(ctx) {
       const now = `${stage.clientWidth}x${stage.clientHeight}`;
       if (now === stageBox) return;
       stageBox = now;
-      if (S.flat && world?.kind === "flat" && !S.tracking && S.zoomed) { Object.assign(goal, wholeFlat()); cam = {...goal}; }
+      reframe();
       dirty = true;
     });
     boxed.observe(stage);
@@ -3099,7 +3135,8 @@ export async function openAtlas(ctx) {
         if (S.mode !== "story" || S.story?.id !== a.story) {
           if (!await showStory(a.story, {t: a.t, cam: a.cam, read: true}) || stale()) return;
         } else {
-          ticket += 1;  // a file still on its way for another view is not wanted any more
+          // A file still on its way for another view is not wanted any more.
+          ticket += 1;
           if (a.t != null && a.t !== sec()) jump(a.t, {save: false});
           if (a.cam && !S.summary && a.cam !== camName()) applyCam(a.cam);
         }

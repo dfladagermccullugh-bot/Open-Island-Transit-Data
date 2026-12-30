@@ -1925,6 +1925,45 @@ ranges, scale and order have not changed.
 Changes from the frames: marks keep the shape of their on-time band, as in 24:687.
 The second chart, by service day, the map of both routes and the ranking stay.
 
+## P2: from one map of the story to the next (December 30)
+
+Figma 4:5, 4:19, 39:38 to 39:43 and the interaction study 40:114: "Fly down only on
+request. Preserve the selected second. With reduced motion, cut straight to the new
+view." Follow bus, Next stop and Ride along already eased. Two changes of the map
+were cuts, and the bus jumped to another place of the window:
+
+- **The opening screen to the full replay.** The full map now starts at the opening
+  screen's scale, with the bus at the same place of the window. The camera then
+  moves to the whole route in 0.8 seconds. At a desk the two maps have nearly one
+  scale, so the bus hardly moves.
+- **The flat map to the 3D model.** The model starts from above, at the flat map's
+  scale and with the bus at the same place. It then tilts and goes down to the view
+  that was asked for in 1.6 seconds. When the reader followed the bus, that is the bus.
+
+What holds:
+
+- Only the camera moves. The second, the pause, the stop and the address stay.
+- With reduced motion the new map is simply there. So it is for Back, Forward, a
+  reload, an address, and the flat map that takes over when the 3D model stops.
+- The wheel, a finger, the arrow keys or another camera ends the move, and the reader has
+  the map from where it is.
+- The 3D model still loads only when a reader asks. Without WebGL the flat map says
+  so and keeps working.
+- On a phone the full map had one frame in the wrong size before its own. It is now
+  drawn again before the browser shows it.
+- No file is added, and the full replay still asks for no code of its own. The first
+  opening of a story stays inside its 60 KB of script, with almost nothing to spare. The
+  room came from two unused functions, one repeated rule, and a rule of the 3D camera
+  that now loads with the 3D model.
+
+**On a tablet** (761 to 1,050 pixels wide) the full replay's controls lay over each other:
+the date under the map's type, Follow bus under the legend, and "Oak Harbor" cut at
+the rail. The map's controls now stand in two rows, the legend and the scale stand over
+the camera buttons, and the notes at the foot have the window's width.
+
+Not changed: "Full replay" back to the opening screen, and the 3D model back to the flat
+map, are still cuts. The tests are `tests/site/atlas-motion.spec.mjs`.
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open
