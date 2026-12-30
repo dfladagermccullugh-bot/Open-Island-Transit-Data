@@ -1857,6 +1857,7 @@ h2.rt-title { font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; marg
 
 // --- Stops, the first screen (P6, Figma 4:6) ----------------------------------
 h1.stop-page { color: var(--link); font-family: var(--bs-font-monospace); font-size: .75rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 var(--sp-3); }
+.stop-screen .slot-picker:not(:has(select, .empty)) { min-height: 48px; }
 .stop-screen .slot-picker .route-picker { margin: 0; }
 .stop-screen .slot-picker select { width: 100%; max-width: 100%; min-height: 48px; border-radius: 2px; padding: .4rem 2.4rem .4rem .8rem; }
 .stop-screen .slot-picker .rx-select { flex: 1 1 100%; min-width: 0; max-width: none; }
@@ -2291,6 +2292,11 @@ button.hd-move[aria-disabled="true"]:is(:hover, :active, :focus) { color: var(--
 .tab-panel .route-picker select { width: 100%; min-height: 48px; padding: .4rem 2.4rem .4rem .8rem; border-radius: 2px; }
 .picked-next { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-weight: 600; text-decoration: none; }
 .picked-next:hover { text-decoration: underline; }
+// The chart's own height, held until it is drawn, so that the line under it
+// does not leave the screen of a slow phone.
+.pick-split > .slot-chart > .cell:first-child:not(:has(figure, .empty)) { min-height: 28.35rem; }
+@media (max-width: 480px) { .pick-split > .slot-chart > .cell:first-child:not(:has(figure, .empty)) { min-height: 29.7rem; } }
+@media (min-width: 700px) and (max-width: 991.98px), (min-width: 1060px) { .pick-split > .slot-chart > .cell:first-child:not(:has(figure, .empty)) { min-height: 34.2rem; } }
 .compare-about { margin-top: var(--sp-3); }
 .compare-about p { max-width: 40rem; color: var(--text-secondary); }
 .two-pickers, .two-sides { display: grid; gap: var(--sp-4) 48px; }

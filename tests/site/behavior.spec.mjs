@@ -659,6 +659,26 @@ test.describe("loading", () => {
   }
 });
 
+test.describe("loading on a slow device", () => {
+  // The layout shift of a processor six times slower, where each part is drawn
+  // in a frame of its own (EXTRA-V14: Compare moved by 0.10 and Stops by 0.07).
+  for (const name of ["compare", "stops"]) {
+    test(`${name} does not jump while its figures arrive, a part at a time`, async ({page}) => {
+      const client = await page.context().newCDPSession(page);
+      await client.send("Emulation.setCPUThrottlingRate", {rate: 6});
+      await page.addInitScript(() => {
+        window.__shift = 0;
+        new PerformanceObserver(list => {
+          for (const e of list.getEntries()) if (!e.hadRecentInput) window.__shift += e.value;
+        }).observe({type: "layout-shift", buffered: true});
+      });
+      await open(page, name);
+      await page.waitForTimeout(500);
+      expect(await page.evaluate(() => window.__shift), `layout shift on ${name}`).toBeLessThan(0.05);
+    });
+  }
+});
+
 test.describe("narrow screens", () => {
   test.beforeEach(phoneOnly);
   for (const name of PAGES) {
