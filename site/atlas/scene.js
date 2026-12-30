@@ -526,11 +526,14 @@ export async function createScene(T, canvas, geo, {dark = false, onLost = () => 
         if (signal.aborted) Object.assign(goal, {az: back.az, el: back.el, dist: back.dist});
         done(true);
       };
-      // A window that draws nothing (another tab in front) does not hold the change up.
-      const late = setTimeout(end, 6000);
+      // A window that draws nothing (another tab in front) does not hold the
+      // change up. A slow device, which still draws, has the time it needs.
+      let late = setTimeout(end, 5000);
       for (const act of ["wheel", "pointerdown", "keydown"]) canvas.addEventListener(act, end, {signal: own.signal, passive: true});
       signal.addEventListener("abort", end, {signal: own.signal});
       const step = ms => {
+        clearTimeout(late);
+        late = setTimeout(end, 5000);
         u = Math.min(1, u + (last == null ? 0 : Math.min(.25, (ms - last) / 1000)) / .9);
         last = ms;
         const e = u * u * (3 - 2 * u);
