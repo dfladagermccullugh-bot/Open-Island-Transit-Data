@@ -206,10 +206,16 @@ function markTabs() {
 // part had then moved by up to a screen. It is held in its place until the page
 // stands still, or until the reader does anything.
 function holdPart() {
-  if (!document.querySelector(".docs-nav") || location.hash.length < 2 || performance.getEntriesByType("navigation")[0]?.type !== "navigate") return;
-  let part = null;
-  try { part = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) { /* names nothing */ }
-  const main = document.querySelector("main");
+  if (!document.querySelector(".docs-nav")) return;
+  const named = () => { try { return document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) { return null; } };
+  // A jump inside the page stands where a new address stands. Quarto moves it
+  // on by the header's height, which the part's own margin already leaves free
+  // (_components.scss). Back and Forward keep the reader's place.
+  let how = "";
+  window.navigation?.addEventListener("navigate", e => { how = e.navigationType; });
+  addEventListener("hashchange", () => { if (how !== "traverse") requestAnimationFrame(() => named()?.scrollIntoView({block: "start", behavior: "instant"})); });
+  if (location.hash.length < 2 || performance.getEntriesByType("navigation")[0]?.type !== "navigate") return;
+  const part = named(), main = document.querySelector("main");
   if (!part || !main) return;
   const seen = new ResizeObserver(() => part.scrollIntoView({block: "start", behavior: "instant"})), over = new AbortController();
   const stop = () => { seen.disconnect(); over.abort(); };

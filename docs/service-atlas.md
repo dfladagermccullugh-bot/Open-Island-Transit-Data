@@ -1989,8 +1989,7 @@ been finished:
 Every address, heading, link, file and note is still there. One word changed: the note
 under the checks says "The grades above", since the grades now come first.
 
-Not built: the phone's section list as one closed control (28:173, 30:531). Two
-tests hold today's row of links that scrolls sideways.
+The phone's section list became one closed menu later the same day (below).
 
 ## P9: the long pages (December 30)
 
@@ -2039,6 +2038,23 @@ Figma 65:3840, and 65:3974 to 65:4271 (the first day of a new schedule); 42:384 
 One difference from 65:4271: "Usually 92.9% over five similar days" is not shown. No
 published file keeps that figure once the day has passed. The page gives the share for
 the days of the Overview's figure instead.
+
+## P9: the section menu on a phone and a tablet (December 30)
+
+Figma 27:173, 28:173, 28:200, 28:227 and 30:531. Davin approved it, with new tests in
+place of the two that held the row of links.
+
+- **One closed menu** names the open page. It opens to all eight pages, and the open
+  page says "Current". On a tablet it stands beside the search.
+- **Keyboard.** Enter and Space open it, and the links follow it. Escape closes it and gives
+  the focus back. Back from a page that the menu opened finds it closed, with the
+  keyboard on it.
+- **One list of links.** The desk's list, the menu and the row are the same links. A
+  small script beside them makes the menu before the page is drawn, so nothing moves.
+  Without scripts the row of links stays.
+- **A named part** stands clear of the site's header and the list of sections, by a new
+  address and by a jump inside the page. The header had covered the start of a part on
+  Predictions.
 
 ## P8 to P10: the tracking comparison
 

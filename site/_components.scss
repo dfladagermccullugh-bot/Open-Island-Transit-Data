@@ -103,7 +103,8 @@ h1, h2, h3 { letter-spacing: -.015em; }
 // beside it, the page's number and name in mono, one question, and its answer.
 // _docs-nav.qmd holds the list and the docs search (docs-search.js). On a
 // narrow screen the list is a row that scrolls sideways; the search sits
-// outside it, so its results are never clipped.
+// outside it, so its results are never clipped. With scripts the row is one
+// closed menu there, as in 28:173 and 30:531.
 .docs-search { margin: var(--sp-2) 0 var(--sp-3); }
 .docs-search input { min-height: 2.75rem; font-size: var(--fs-sm); border-radius: 3px; }
 .docs-search .jump-kind { min-width: 0; }
@@ -117,6 +118,31 @@ h1, h2, h3 { letter-spacing: -.015em; }
 .docs-nav a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 .85rem; border-radius: 2px; color: var(--text-secondary); font-weight: 500; text-decoration: none; white-space: nowrap; }
 .docs-nav a:hover { color: var(--text-primary); background: var(--panel); }
 .docs-nav a.active { color: var(--link); font-weight: 600; background: var(--docs-active); }
+.docs-pick { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3rem; padding: .5rem .85rem; border: 0; border-radius: 3px; background: var(--docs-active); color: var(--text-primary); font: inherit; font-weight: 600; text-align: left; }
+.docs-pick::after { content: "↓"; content: "↓" / ""; }
+.docs-pick[aria-expanded="true"]::after { content: "↑"; content: "↑" / ""; }
+.docs-pick[hidden] { display: none; }
+@media (max-width: 991.98px) {
+  .docs-nav.picked { display: none; overflow: visible; border: 0; }
+  .docs-nav.picked.open { display: block; margin-top: var(--sp-2); }
+  .docs-nav.picked ul { display: block; padding: 0; }
+  .docs-nav.picked a { justify-content: space-between; gap: 0 1rem; min-height: 3.4rem; padding: .5rem .85rem; border-top: 1px solid var(--border-strong); border-radius: 0; color: var(--text-primary); white-space: normal; }
+  .docs-nav.picked li:last-child a { border-bottom: 1px solid var(--border-strong); }
+  .docs-nav.picked a::after { content: "→"; content: "→" / ""; color: var(--text-secondary); }
+  .docs-nav.picked a.active { flex-wrap: wrap; background: none; color: var(--link); }
+  .docs-nav.picked a[aria-current="page"]::after { content: "Current"; content: "Current" / ""; font-size: var(--fs-sm); font-weight: 400; }
+}
+@media (min-width: 576px) and (max-width: 991.98px) {
+  // A tablet (28:200): the menu and the search side by side, the open list under both.
+  .docs-side:has(.picked) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 1.25rem; align-items: start; }
+  .docs-side:has(.picked) :is(.docs-back, .docs-nav) { grid-column: 1 / -1; }
+  .docs-side:has(.picked) .docs-back { justify-self: start; }
+  .docs-side:has(.picked) .docs-nav { grid-row: 3; }
+  .docs-side:has(.picked) .docs-search { grid-column: 2; grid-row: 2; margin: 0; }
+  .docs-side:has(.picked) .docs-search input { min-height: 3rem; }
+}
+@media (min-width: 992px) { .docs-pick { display: none; } }
+@media print { .docs-pick { display: none; } }
 main.content:has(.docs-bar, .docs-hub) { grid-column: screen-start / screen-end !important; padding-inline: var(--ov-margin); position: relative; max-width: none; }
 #quarto-margin-sidebar { display: none; }
 @media (min-width: 992px) {
@@ -137,15 +163,16 @@ main.content:has(.docs-bar, .docs-hub) { grid-column: screen-start / screen-end 
   #quarto-content:has(.docs-toc-fold) #quarto-margin-sidebar { display: block; grid-column: screen-start / screen-end; justify-self: end; width: 230px; margin-right: var(--ov-margin); padding-top: 1.6rem; z-index: 1; }
   #quarto-margin-sidebar :is(a, code) { overflow-wrap: anywhere; white-space: normal; }
 }
+// A part that an address names stands under the site's header, which may be there or not.
+main.content:has(.docs-bar) :is(section, h2, h3, h4)[id] { scroll-margin-top: 5rem; }
 @media (max-width: 1239.98px) {
   .docs-toc-fold { position: sticky; top: 0; z-index: 5; background: var(--surface); }
   .docs-toc-fold nav { max-height: 65vh; overflow-y: auto; }
-  main.content:has(.docs-toc-fold) :is(section, h2, h3, h4)[id] { scroll-margin-top: 4rem; }
+  main.content:has(.docs-toc-fold) :is(section, h2, h3, h4)[id] { scroll-margin-top: 7.8rem; }
   // The site's header comes back when the page scrolls up: the list then stands under it.
   .docs-toc-fold { transition: top .2s; }
   body:has(#quarto-header.headroom--pinned.headroom--not-top) .docs-toc-fold { top: 75px; }
 }
-@media (min-width: 1240px) { main.content:has(.docs-toc-fold) :is(section, h2, h3, h4)[id] { scroll-margin-top: 1.5rem; } }
 @media (min-width: 992px) { body:has(#quarto-header.headroom--pinned.headroom--not-top) .docs-side { top: calc(75px + 1rem); } }
 @media (prefers-reduced-motion: reduce) { .docs-toc-fold { transition: none; } }
 // (Quarto folds the parts of a section in the list beside the text. Here all show.)

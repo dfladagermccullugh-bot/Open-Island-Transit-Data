@@ -166,26 +166,123 @@ test.describe("the navbar and the data and docs tabs", () => {
     await expectClean(page, problems);
   });
 
-  test("on a phone the tabs keep their width and the row scrolls sideways", async ({page}, info) => {
+  // On a phone and a tablet the list is one closed menu (Figma 28:173, 28:200, 30:531).
+  const PAGES = [["quality", "Data quality"], ["predictions", "Predictions"], ["explore", "Explore with SQL"], ["data", "Download data"], ["methods", "Methods"],
+                 ["limits", "Limits & corrections"], ["codebook", "Codebook"], ["glossary", "Glossary"]];
+  const picker = page => page.getByRole("button", {name: /^Data and docs page: /});
+  const links = page => page.locator("nav.docs-nav a");
+
+  test("on a phone the menu is closed, names the open page, and leads to every page and back to itself", async ({page, problems}, info) => {
     phoneOnly({}, info);
-    await open(page, "explore");
-    const boxes = await page.locator("nav.docs-nav a").evaluateAll(links => links.map(a => {
-      const r = a.getBoundingClientRect();
-      return {left: r.left, right: r.right, fits: a.scrollWidth <= a.clientWidth + 1};
-    }));
-    for (let i = 1; i < boxes.length; i++) expect(boxes[i].left).toBeGreaterThanOrEqual(boxes[i - 1].right - 0.5);
-    expect(boxes.every(b => b.fits), "a tab's words spill out of it").toBe(true);
-    // The last tab is reached by scrolling the row, and is then on screen.
-    await page.locator("nav.docs-nav a", {hasText: "Glossary"}).scrollIntoViewIfNeeded();
-    await expect(page.locator("nav.docs-nav a", {hasText: "Glossary"})).toBeInViewport();
+    test.setTimeout(90_000);
+    await open(page, "quality");
+    for (const [i, [, name]] of PAGES.entries()) {
+      const [next, nextName] = PAGES[(i + 1) % PAGES.length];
+      await expect(picker(page)).toHaveAccessibleName(`Data and docs page: ${name}`);
+      await expect(picker(page)).toHaveAttribute("aria-expanded", "false");
+      await expect(links(page).first()).toBeHidden();
+      await picker(page).tap();
+      await expect(picker(page)).toHaveAttribute("aria-expanded", "true");
+      await expect(page.getByRole("navigation", {name: "Data and docs"}).getByRole("link")).toHaveText(TABS);
+      await expect(page.locator('nav.docs-nav a[aria-current="page"]')).toHaveText(name);
+      await links(page).filter({hasText: nextName}).tap();
+      await expect(page).toHaveURL(new RegExp(`/${next}\\.html$`));
+      // The page opens at its top.
+      expect(await page.evaluate(() => scrollY)).toBe(0);
+    }
+    await expectClean(page, problems);
   });
 
-  test("a tab is reached with a tap on a phone", async ({page, problems}, info) => {
+  test("the menu works by keyboard: it opens, Escape gives the focus back, and Back returns to it", async ({page, problems}, info) => {
     phoneOnly({}, info);
-    await open(page, "quality");
-    await page.locator("nav.docs-nav a", {hasText: "Glossary"}).tap();
-    await expect(page).toHaveURL(/glossary\.html$/);
+    await open(page, "methods");
+    await picker(page).focus();
+    await page.keyboard.press("Enter");
+    // The links follow the menu, in order, and are all reached.
+    for (const [, name] of PAGES) { await page.keyboard.press("Tab"); await expect(links(page).filter({hasText: name})).toBeFocused(); }
+    await page.keyboard.press("Escape");
+    await expect(picker(page)).toBeFocused();
+    await expect(picker(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(links(page).first()).toBeHidden();
+    // Closed, the keyboard goes past it to the search.
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#docs-search-input")).toBeFocused();
+    await picker(page).focus();
+    await page.keyboard.press(" ");
+    await links(page).filter({hasText: "Codebook"}).focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/codebook\.html$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/methods\.html$/);
+    await expect(picker(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(picker(page)).toBeFocused();
+    await expect(picker(page)).toBeInViewport();
+    await page.goForward();
+    await expect(picker(page)).toHaveAccessibleName(/Codebook$/);
     await expectClean(page, problems);
+  });
+
+  for (const [width, text] of [[320, "100%"], [320, "200%"], [390, "100%"], [768, "100%"], [991, "100%"]]) {
+    test(`at ${width} pixels with text at ${text} no name in the menu is cut, and each is large enough to press`, async ({page}, info) => {
+      phoneOnly({}, info);
+      await page.setViewportSize({width, height: 844});
+      await open(page, "limits");
+      await page.evaluate(size => document.documentElement.style.setProperty("font-size", size, "important"), text);
+      await picker(page).click();
+      const parts = await page.locator(".docs-pick, nav.docs-nav a").evaluateAll(all => all.map(n => {
+        const r = n.getBoundingClientRect(), words = document.createRange();
+        words.selectNodeContents(n.lastChild);
+        const w = words.getBoundingClientRect();
+        return {name: n.textContent, left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: r.height, inside: w.left >= r.left && w.right <= r.right + .5 && w.top >= r.top && w.bottom <= r.bottom, spill: n.scrollWidth - n.clientWidth};
+      }));
+      expect(parts).toHaveLength(9);
+      for (const [i, p] of parts.entries()) {
+        expect(p.left, p.name).toBeGreaterThanOrEqual(0);
+        expect(p.right, p.name).toBeLessThanOrEqual(width);
+        expect(p.height, p.name).toBeGreaterThanOrEqual(44);
+        expect(p.inside, `${p.name} is whole`).toBe(true);
+        expect(p.spill, p.name).toBeLessThanOrEqual(1);
+        if (i > 1) expect(p.top, `${p.name} under the one before`).toBeGreaterThanOrEqual(parts[i - 1].bottom - 1);
+      }
+      expect(await page.evaluate(w => document.documentElement.scrollWidth - w, width)).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test("on a phone an address or a choice in the list of sections puts the part right under what stays at the top", async ({page}, info) => {
+    phoneOnly({}, info);
+    // The part's own top, and the lowest edge of what covers the top of the window (the header, the list of sections).
+    const gap = id => page.evaluate(id_ => {
+      const cover = [document.querySelector("#quarto-header"), document.querySelector(".docs-toc-fold")].filter(Boolean).map(n => n.getBoundingClientRect()).filter(r => r.top <= 80 && r.bottom > 0 && r.top >= -5);
+      return document.getElementById(id_).getBoundingClientRect().top - Math.max(0, ...cover.map(r => r.bottom));
+    }, id);
+    const right = async (id, what) => {
+      await expect.poll(async () => { const a = await gap(id); await page.waitForTimeout(250); return Math.abs(a - await gap(id)) < 1; }, what).toBe(true);
+      const g = await gap(id);
+      expect(g, `${what}: not covered`).toBeGreaterThanOrEqual(-1);
+      expect(g, `${what}: not far below`).toBeLessThanOrEqual(90);
+    };
+    for (const [name, id] of [["quality", "rider-alerts"], ["predictions", "by-route-and-stop"], ["explore", "workspace"], ["data", "files-for-one-day"], ["methods", "validation"],
+                              ["limits", "corrections"], ["codebook", "parsed-tables"], ["glossary", "all"]]) {
+      await open(page, name, {hash: `#${id}`});
+      await right(id, `${name}#${id}`);
+    }
+    await open(page, "methods");
+    await page.locator(".docs-toc-fold > summary").tap();
+    await page.locator(".docs-toc-fold").getByRole("link", {name: "7. Prediction accuracy"}).tap();
+    await expect(page).toHaveURL(/#prediction-accuracy$/);
+    await right("prediction-accuracy", "a choice in the list");
+  });
+
+  test("without scripts the list stays a row of links, each whole and pressable", async ({browser, baseURL}, info) => {
+    phoneOnly({}, info);
+    const context = await browser.newContext({javaScriptEnabled: false, viewport: {width: 390, height: 844}, baseURL}), page = await context.newPage();
+    await page.goto("quality.html");
+    await expect(page.locator(".docs-pick")).toBeHidden();
+    await expect(links(page)).toHaveText(TABS);
+    await links(page).last().scrollIntoViewIfNeeded();
+    await links(page).last().click();
+    await expect(page).toHaveURL(/glossary\.html$/);
+    await context.close();
   });
 });
 

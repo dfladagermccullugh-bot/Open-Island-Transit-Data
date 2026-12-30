@@ -2,7 +2,8 @@
 <div class="docs-bar">
 <div class="docs-side">
 <a class="docs-back" href="docs.html"><span aria-hidden="true">←</span> Data &amp; docs</a>
-<nav class="docs-nav" aria-label="Data and docs">
+<button type="button" class="docs-pick" aria-expanded="false" aria-controls="docs-list" hidden></button>
+<nav class="docs-nav" id="docs-list" aria-label="Data and docs">
 <ul>
 <li><a href="quality.html">Data quality</a></li>
 <li><a href="predictions.html">Predictions</a></li>
@@ -14,6 +15,37 @@
 <li><a href="glossary.html">Glossary</a></li>
 </ul>
 </nav>
+<script>
+// On a phone and a tablet the list is one closed menu that names the open page
+// (Figma 28:173, 30:531). It is made here, before the page is first drawn, so
+// nothing moves. Without this script the list stays a row of links.
+(() => {
+  const nav = document.getElementById("docs-list"), pick = nav.previousElementSibling, here = location.pathname.split("/").pop().replace(/(\.html)?$/, ".html");
+  const own = [...nav.querySelectorAll("a")].find(a => a.getAttribute("href").replace("./", "") === (here.startsWith("report-") ? "data.html" : here));
+  if (!own) return;
+  pick.textContent = own.textContent;
+  pick.setAttribute("aria-label", `Data and docs page: ${own.textContent}`);
+  pick.hidden = false;
+  nav.classList.add("picked");
+  const show = open => { pick.setAttribute("aria-expanded", open); nav.classList.toggle("open", open); };
+  pick.addEventListener("click", () => show(!nav.classList.contains("open")));
+  nav.parentElement.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || !nav.classList.contains("open") || !(pick === e.target || nav.contains(e.target))) return;
+    show(false);
+    pick.focus();
+  });
+  // Back from a page that the menu opened finds it closed, with the keyboard on it.
+  nav.addEventListener("click", e => { if (e.target.closest("a")) history.replaceState({...history.state, docsPick: true}, ""); });
+  const back = () => {
+    if (!history.state?.docsPick) return;
+    history.replaceState({...history.state, docsPick: undefined}, "");
+    show(false);
+    pick.focus({preventScroll: true});
+  };
+  if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") back();
+  addEventListener("pageshow", e => { if (e.persisted) back(); });
+})();
+</script>
 ```
 
 {{< include _docs-search.qmd >}}
