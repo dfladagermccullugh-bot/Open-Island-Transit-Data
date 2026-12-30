@@ -13,7 +13,7 @@
   --a-bg: #f8f7f1; --a-text: #132d34; --a-muted: #53696b; --a-line: #ced4cf; --a-teal: #006c67; --a-teal-hover: #005954;
   --s-hot: #db4827; --s-late: #b63a20; --s-early: #8a5a00; --s-plate: #132d34; --s-plate-text: #ffffff; --s-cue: #f1ede1; --s-cue-line: #d9cfb4;
   display: grid; grid-template-columns: calc(var(--r) * 600) calc(var(--r) * 840);
-  grid-template-rows: calc(var(--r) * 88) calc(var(--r) * 760) calc(var(--r) * 41) minmax(55px, calc(var(--r) * 71));
+  --map: calc(var(--r) * 760); grid-template-rows: calc(var(--r) * 88) auto calc(var(--r) * 41) minmax(55px, calc(var(--r) * 71));
   justify-content: center; align-content: start; overflow: auto; font-weight: 500; line-height: 1.22;
 }
 body.quarto-dark .atlas-root[data-layout="record"] { --s-hot: #ff7a52; --s-late: #ff9f7f; --s-early: #f2c46b; --s-plate: #f3f6f1; --s-plate-text: #142f35; --s-cue: #1c3238; --s-cue-line: #3c5559; }
@@ -114,6 +114,7 @@ body.quarto-dark .atlas-root[data-layout="record"] { --s-hot: #ff7a52; --s-late:
 
 /* --- a record that cannot be shown: one card, in the column's own type --- */
 .atlas-rec-card { margin-top: calc(var(--r) * 18) !important; display: grid; gap: calc(var(--r) * 12); }
+.atlas-rec-card > :not(.atlas-rec-card-acts) { margin: 0; }
 .atlas-rec-card-title { font-size: max(15px, calc(var(--r) * 22)); font-weight: 700; }
 .atlas-rec-card-text { font-size: max(14px, calc(var(--r) * 17)); line-height: 1.45; color: var(--a-text); max-width: 34em; }
 .atlas-rec-card-acts { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--r) * 12) calc(var(--r) * 24); margin-top: calc(var(--r) * 6); }
@@ -122,7 +123,8 @@ body.quarto-dark .atlas-root[data-layout="record"] { --s-hot: #ff7a52; --s-late:
 [data-rec-state="record-card"] .atlas-rec-card .atlas-rec-primary { height: 44px; min-width: 0; }
 
 /* --- the map, and what stands on it --- */
-[data-layout="record"] > .atlas-stage { grid-column: 2; grid-row: 2; background: #254856; }
+/* A card and a notice can make the column longer than the map: the row grows, the map keeps its size. */
+[data-layout="record"] > .atlas-stage { grid-column: 2; grid-row: 2; align-self: start; height: var(--map); background: #254856; }
 body.quarto-dark [data-layout="record"] > .atlas-stage { background: #071920; }
 /* On the map: the way to draw, the zoom, the names and the note. Nothing else of the expanded view. */
 [data-layout="record"] .atlas-stage > :not(.atlas-canvas, .atlas-labels, .atlas-tools, .atlas-rec-over, .atlas-note, .atlas-scale, .atlas-mapless) { display: none; }
@@ -171,7 +173,7 @@ body.quarto-dark [data-layout="record"] > .atlas-stage { background: #071920; }
   /* Every section link stays in the header (handoff section 21): the links share the room between the wordmark and
      "Street map", never less than 18 pixels from either, and at least 12 from each other at 761 pixels, and the map takes the window's height under them. */
   .atlas-root[data-layout="record"] { --r: .08333333vw; grid-template-columns: calc(var(--r) * 600) minmax(0, 1fr); justify-content: stretch;
-    grid-template-rows: 56px max(420px, calc(100svh - 56px - calc(var(--r) * 41) - 55px)) calc(var(--r) * 41) 55px; }
+    --map: max(420px, calc(100svh - 56px - calc(var(--r) * 41) - 55px)); grid-template-rows: 56px auto calc(var(--r) * 41) 55px; }
   [data-layout="record"] > .atlas-header { justify-content: space-between; padding: 0 12px 0 16px; gap: 18px; }
   [data-layout="record"] .atlas-brand { width: auto; font-size: clamp(16px, 2.1vw, 22px); }
   /* "Street map" as on a phone: a plain word with its mark, so the section links keep their room. */

@@ -1093,7 +1093,7 @@ export async function openAtlas(ctx) {
       // why it has none; another day comes only when the reader asks for it.
       const wanted = S.wantedDay ?? fleet.day, newest = ctx.days.at(-1), n = ctx.days.length;
       const kept = n === 1 ? "only the newest day" : `the last ${n} days`;
-      const why = fleet.failed ? `The buses of ${longDate(fleet.day)} could not be loaded. Check your connection, then try again.`
+      const why = fleet.failed ? `The buses of ${longDate(fleet.day)} couldn't load.`
         : wanted && !ctx.days.includes(wanted)
           ? (n && wanted < ctx.days[0] ? `The fleet replay keeps ${kept}. It no longer has ${longDate(wanted)}.` : `The fleet replay does not have ${longDate(wanted)}.`)
         : fleet.day ? `No bus positions were recorded on ${longDate(fleet.day)}.` : "No replay day is available right now.";
@@ -1263,7 +1263,7 @@ export async function openAtlas(ctx) {
             h("span", {}, failed ? "Try the 3D model again" : "Open the 3D model", h("small", {}, canDraw() ? ` · ${MODEL_SIZE}` : " · not in this browser")), ic("next"));
           model.addEventListener("click", () => { modelRow = model.getBoundingClientRect().height; if (canDraw()) setKind("3d"); else say(NO_GL); });
         }
-        const error = modelLoad === "failed" ? h("p", {class: "atlas-fine atlas-model-error", id: "atlas-model-error"}, "The 3D model could not be loaded. Check your connection.") : null;
+        const error = modelLoad === "failed" ? h("p", {class: "atlas-fine atlas-model-error", id: "atlas-model-error"}, "The 3D model couldn't load.") : null;
         const top = h("button", {type: "button", class: "atlas-text-btn", "data-key": "to-map"}, "↑ Back to the map");
         top.addEventListener("click", () => root.scrollTo({top: 0, behavior: calm.matches ? "auto" : "smooth"}));
         return [h("div", {class: "atlas-pair"}, listBtn("atlas-wide atlas-inline"), evidenceBtn("atlas-wide atlas-inline")), model, error,
@@ -2040,7 +2040,7 @@ export async function openAtlas(ctx) {
     } else if (v === "failed") {
       const again = h("button", {type: "button", class: "atlas-text-btn", "data-key": "model-retry"}, "Try again");
       again.addEventListener("click", () => setKind("3d"));
-      say("The 3D model could not be loaded. Check your connection.", {action: again});
+      say("The 3D model couldn't load.", {action: again});
     } else say("");
   }
   // Give up the way to draw that is on its way, if any: by a later request,
@@ -2125,7 +2125,7 @@ export async function openAtlas(ctx) {
         // With no map on screen the words stand in the map's place (retryMap).
         const again = h("button", {type: "button", class: "atlas-text-btn", "data-key": "flat-retry"}, "Try again");
         again.addEventListener("click", () => setKind("flat"));
-        if (world.kind !== "none") say("The flat map could not be loaded. Check your connection.", {action: again});
+        if (world.kind !== "none") say("The flat map couldn't load.", {action: again});
       }
       return false;
     }
@@ -2341,7 +2341,7 @@ export async function openAtlas(ctx) {
         // The opening screen is a story's: the fleet needs the whole flat map.
         if (S.summary && (!await setKind("flat", {read}) || closed || my !== ticket)) return false;
         const shown = await showFleet(ctx.day() ?? ctx.days.at(-1) ?? null, {read: read && turn === asked});
-        if (shown && !closed) say("This trip story could not be loaded.");
+        if (shown && !closed) say("This trip story couldn't load.");
         return false;
       }
       useStory(found);

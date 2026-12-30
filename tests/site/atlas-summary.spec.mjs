@@ -602,7 +602,7 @@ test.describe("a trip story's opening screen", () => {
     };
     await go();
     const note = root(page).locator(".atlas-note");
-    await expect(note).toContainText("The flat map could not be loaded. Check your connection.");
+    await expect(note).toContainText("The flat map couldn't load.");
     await expect(note.getByRole("button", {name: "Try again"})).toBeVisible();
     await expect(note).toBeInViewport({ratio: 1});
     await settled(page);
@@ -968,7 +968,7 @@ test.describe("Play, then the short screen", () => {
     await expect(root(page).locator(".atlas-caveat")).toBeVisible();
     await root(page).getByRole("button", {name: "Flat map"}).click();
     const note = root(page).locator(".atlas-note");
-    await expect(note).toHaveText("The flat map could not be loaded. Check your connection. Try again");
+    await expect(note).toHaveText("The flat map couldn't load. Try again");
     expect(await uncovered(note), "nothing lies over the line").toBe(true);
     expect(await uncovered(root(page).locator(".atlas-caveat")), "the caveat is still there to read").toBe(true);
     expect((await state(page)).kind).toBe("3d");

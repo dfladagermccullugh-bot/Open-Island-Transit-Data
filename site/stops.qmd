@@ -277,8 +277,8 @@ viewof tripKey = {
       // A row with a record, and a reader that could not be loaded: the link is withheld, and a reload (the address keeps the departure) tries again.
       if (marked(r) && !records) {
         const again = h("button", {type: "button", class: "try-again"}, "Try again");
-        again.addEventListener("click", () => location.reload());
-        line.replaceChildren(h("span", {class: "load-failed"}, "The link to this record could not be loaded. Check your connection, then ", again, "."));
+        again.addEventListener("click", () => tryAgain("departure"));
+        line.replaceChildren(h("span", {class: "load-failed"}, "The link to this record couldn't load. ", again));
       } else line.replaceChildren();
       return;
     }
@@ -604,6 +604,23 @@ clearDeparture = () => {
   if (select) { select.disabled = true; select.selectedIndex = -1; }
   document.querySelector(".record-line")?.replaceChildren();
 }
+// Try again loads the page anew; its step remembers which part was asked for,
+// so that the keyboard comes back to it and not to the top of the page: to the
+// answer, or to Try again when it failed once more.
+tryAgain = part => {
+  history.replaceState({...(history.state ?? {}), oitdStopsAgain: part}, "");
+  location.reload();
+}
+keepPlace = () => {
+  const {oitdStopsAgain: part, ...rest} = history.state ?? {};
+  if (!part) return;
+  history.replaceState(rest, "");
+  requestAnimationFrame(() => {
+    if (document.activeElement && document.activeElement !== document.body) return;
+    const at = part === "stop" ? ["#stop-status .try-again", "#stop-pick"] : [".record-line a", ".record-line .try-again", "#trip-pick", "#stop-status .try-again"];
+    at.map(q => document.querySelector(q)).find(n => n?.getClientRects().length)?.focus();
+  });
+}
 // The one status line by the stop control: "loading" (over the hidden summary,
 // so nothing moves), "failed" (with Try again, in the summary's place, which
 // is empty), or nothing. The line is kept in the page, so a screen reader
@@ -617,8 +634,8 @@ stopStatus = kind => {
   } else if (kind === "failed") {
     const again = h("button", {type: "button", class: "try-again"}, "Try again");
     // A reload: the address keeps the stop, the route and the departure.
-    again.addEventListener("click", () => location.reload());
-    box.replaceChildren(h("p", {class: "load-failed"}, "This stop's departures could not be loaded. Check your connection, then ", again, "."));
+    again.addEventListener("click", () => tryAgain("stop"));
+    box.replaceChildren(h("p", {class: "empty load-failed"}, "This stop's departures couldn't load. ", again));
   } else box.replaceChildren();
 }
 // The parts of the page that show the picked stop's departures.
@@ -662,7 +679,8 @@ returning = {
   // departure can be checked: the address keeps all it asked for until a
   // reading of the file can (handoff section 24). The status by the stop
   // control says so, with Try again (A1).
-  if (stopFailed) { stopStatus("failed"); return; }
+  if (stopFailed) { stopStatus("failed"); keepPlace(); return; }
+  keepPlace();
   const u = new URL(location.href), [d, t, s] = (tripKey ?? "").split("|");
   if (s != null && t) u.searchParams.set("dep", `${d}~${t}~${s}`);
   // A trip of a file from before the stop position names no departure.

@@ -458,7 +458,7 @@ export function errorNote(what) {
   const again = h("button", {type: "button", class: "try-again"}, "Try again");
   again.addEventListener("click", () => location.reload());
   return h("p", {class: "empty load-failed", role: "status"},
-    `${what ?? "These figures"} could not be loaded. Check your connection. `, again);
+    `${what ?? "These figures"} couldn't load. `, again);
 }
 
 // Run a part of a page; if it cannot be drawn, say so in plain words in its

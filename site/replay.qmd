@@ -78,7 +78,9 @@ window.OITD_RECORD_PENDING = (on => {
     again.className = "try-again";
     again.textContent = "Try again";
     again.addEventListener("click", () => location.replace(record));
-    help.replaceChildren("The stop record did not open within 10 seconds. Check your connection, then ", again, ".");
+    help.replaceChildren("The stop record did not open within 10 seconds. ", again);
+    // The line stands under the page's text, off a phone's first screen.
+    if (document.activeElement === document.body) { again.focus({preventScroll: true}); help.scrollIntoView({block: "center"}); }
   }, 10000);
   let ended = false;
   end = () => {
@@ -133,7 +135,7 @@ window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h
       if (record(url.searchParams)) for (const k of [...url.searchParams.keys()]) if (["rec", "stop", "fp", "rv"].includes(k.toLowerCase())) url.searchParams.delete(k);
       url.hash = pick()?.value ? `#${pick().value}` : "";
       history.replaceState(null, "", url);
-      help.replaceChildren(`The ${flat ? "map" : "3D"} view could not be loaded. Check your connection, then try again.`,
+      help.replaceChildren(`The ${flat ? "map" : "3D"} view couldn't load.`,
         ...(pick()?.value ? [" ", h("span", {"data-now": "day"}, `The 2D replay below shows ${longDate(pick().value)}.`)] : []));
       // A stop record's address is offered once more, as when it takes too long.
       if (asked) {

@@ -705,7 +705,7 @@ test.describe("the 3D view", () => {
   test("a story that does not exist, or a file that fails: a plain message, no other day in its place", async ({page, problems}) => {
     await page.goto("replay.html?story=2026-01-01-none");
     await ready(page);
-    await expect(page.locator(".atlas-note")).toContainText("This trip story could not be loaded.");
+    await expect(page.locator(".atlas-note")).toContainText("This trip story couldn't load.");
     expect(await state(page)).toMatchObject({mode: "fleet", story: null, day: "2026-11-20"});
     await unfold(page);
     await expect(panel(page)).toContainText("Fleet / Nov 20, 2026");
@@ -977,7 +977,7 @@ test.describe("the 3D view", () => {
       await page.route("**/atlas/atlas.js*", r => (++asked === 1 ? r.abort() : r.fallback()));
       await open(page, "replay", {query: `?story=${STORY}&t=${COUPEVILLE}`});
       await closed(page);
-      await expect(page.locator("#atlas-help")).toHaveText("The 3D view could not be loaded. Check your connection, then try again. The address asks for December 14, 2026 at 9:22:49 AM. The 2D replay keeps the last 2 days and no longer has that day. The replay now shows December 16, 2026 at 8:00 AM.");
+      await expect(page.locator("#atlas-help")).toHaveText("The 3D view couldn't load. The address asks for December 14, 2026 at 9:22:49 AM. The 2D replay keeps the last 2 days and no longer has that day. The replay now shows December 16, 2026 at 8:00 AM.");
       await expect(page).toHaveURL(/replay\.html#2026-12-16$/);
       // The story link still works: the second request for the code succeeds.
       await page.locator("#atlas-story").click();
@@ -1119,7 +1119,7 @@ test.describe("the 3D view", () => {
         await expect(page).toHaveURL(/#2026-11-19$/);
         await expect(page.locator("#day-pick")).toHaveValue("2026-11-19");
         await expect(page.locator(".atlas-note")).toBeHidden();
-        await expect(panel(page)).not.toContainText("could not be loaded");
+        await expect(panel(page)).not.toContainText("couldn't load");
         expect(withoutNetworkNoise(problems)).toEqual([]);
       });
     }
@@ -1158,7 +1158,7 @@ test.describe("the 3D view", () => {
       await page.locator(".atlas-day").selectOption("2026-11-19");
       await expect(panel(page)).toContainText("No fleet replay for November 19, 2026", {timeout: 15_000});
       await unfold(page);
-      await expect(panel(page)).toContainText("The buses of November 19, 2026 could not be loaded. Check your connection, then try again.");
+      await expect(panel(page)).toContainText("The buses of November 19, 2026 couldn't load.");
       expect(asked).toBe(3);  // the first request and the loader's two retries
       await expect(page).toHaveURL(/#2026-11-19$/);
       await key(page, "fleet-retry").click();
@@ -1169,10 +1169,10 @@ test.describe("the 3D view", () => {
   });
 
   test.describe("R5: after a failed download, the next try asks the server again", () => {
-    const SAME = "The 3D view could not be loaded. Check your connection, then try again. The 2D replay below is at the same day and time: November 20, 2026 at 8:00 AM.";
+    const SAME = "The 3D view couldn't load. The 2D replay below is at the same day and time: November 20, 2026 at 8:00 AM.";
     for (const [what, pattern, times, wanted, says = SAME] of [
       // Without the page's own part of the view, the line says only what is certain: the day the page shows.
-      ["the page's side of the view", "**/atlas/host.js*", 1, 2, "The 3D view could not be loaded. Check your connection, then try again. The 2D replay below shows November 20, 2026."],
+      ["the page's side of the view", "**/atlas/host.js*", 1, 2, "The 3D view couldn't load. The 2D replay below shows November 20, 2026."],
       ["the stylesheet", "**/atlas/atlas.css", 1, 2],
       ["the view's code", "**/atlas/atlas.js*", 1, 2],
       ["the drawing library", "**/vendor/three-0.187.0/three.js*", 1, 2],

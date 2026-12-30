@@ -536,7 +536,7 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     await page.goto(link);
     await expect(page.locator(".page-head h1")).toBeVisible({timeout: 15_000});
     expect(await page.evaluate(() => document.documentElement.classList.contains("atlas-record-pending"))).toBe(false);
-    await expect(page.locator("#atlas-help")).toContainText("could not be loaded");
+    await expect(page.locator("#atlas-help")).toContainText("couldn't load");
     // The failure itself is the case under test: its console lines are expected.
     problems.length = 0;
     await expectClean(page, problems);
@@ -638,7 +638,7 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     await page.route(gone, route => route.abort("internetdisconnected"));
     await page.goto("about:blank");
     await stops(page, "stops.html?dep=2026-11-24~T3~3#S2");
-    const failed = page.locator(".load-failed", {hasText: "This stop's departures could not be loaded"});
+    const failed = page.locator(".load-failed", {hasText: "This stop's departures couldn't load"});
     await expect(failed).toBeVisible();
     await expect(page.locator('a[href*="rec="]')).toHaveCount(0);
     expect(address(page)).toEqual({dep: "2026-11-24~T3~3", route: null, hash: "#S2"});
@@ -725,7 +725,7 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     expect(address(page)).toEqual({dep: "2026-11-24~T2~3", route: null, hash: "#S2"});
     await expect(page.locator('a[href*="rec="]')).toHaveCount(0);
     const failed = page.locator(".record-line .load-failed");
-    await expect(failed).toHaveText("The link to this record could not be loaded. Check your connection, then Try again.");
+    await expect(failed).toHaveText("The link to this record couldn't load. Try again");
     // The other older departures are listed too, as with the reader: by their day and mark.
     const values = await pick(page).locator("option").evaluateAll(os => os.map(o => o.value));
     expect(values.filter(v => v.startsWith("2026-11-24|"))).toEqual(["2026-11-24|T4|3", "2026-11-24|T3|3", "2026-11-24|T2|3", "2026-11-24|T1|3"]);
@@ -733,6 +733,8 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     await page.unroute(reader);
     await Promise.all([page.waitForEvent("load"), failed.getByRole("button", {name: "Try again"}).click()]);
     await settle(page);
+    // The keyboard is on the link that came (EXTRA-V16).
+    await expect(page.locator(".record-line a")).toBeFocused();
     await expect(pick(page)).toHaveValue("2026-11-24|T2|3");
     await expect(link(page)).toHaveAttribute("href", expected(io.stops, "S2", ROW("2026-11-24", "T2")));
     // A departure that the list does not have (a day that has left it): no
@@ -800,7 +802,7 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     await page.route(gone, route => route.abort("internetdisconnected"));
     await page.goto("about:blank");
     await stops(page, asked);
-    const failed = page.locator(".load-failed", {hasText: "This stop's departures could not be loaded"});
+    const failed = page.locator(".load-failed", {hasText: "This stop's departures couldn't load"});
     await expect(failed).toBeVisible();
     const broken = await shownNow(page);
     // The whole selection is kept: the route too, though no rows came to check it.
@@ -855,7 +857,7 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     const gone = /\/data\/views\/stops\/S0\.json(\?.*)?$/;
     await page.route(gone, route => route.abort("internetdisconnected"));
     await page.locator('.dir-link[href="#S0"]').click();
-    await expect(page.locator(".load-failed", {hasText: "This stop's departures could not be loaded"})).toBeVisible();
+    await expect(page.locator(".load-failed", {hasText: "This stop's departures couldn't load"})).toBeVisible();
     await settle(page);
     await expect(page.locator("[data-stop-wait]")).toHaveCount(0);
     await expect(loadingLines(page)).toHaveCount(0);
@@ -919,18 +921,33 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     const again = page.locator(".stop-card #stop-status .try-again");
     await expect(again).toBeVisible();
     await expect(page.locator(".load-failed:visible")).toHaveCount(1);
-    await expect(page.locator("#stop-status")).toHaveText("This stop's departures could not be loaded. Check your connection, then Try again.");
+    await expect(page.locator("#stop-status")).toHaveText("This stop's departures couldn't load. Try again");
     expect(await again.evaluate(b => b.closest("[inert]") == null)).toBe(true);
     const box = await again.boundingBox(), card = await page.locator(".stop-card").boundingBox();
     expect(box.y).toBeGreaterThanOrEqual(card.y);
     expect(box.y + box.height).toBeLessThanOrEqual(card.y + card.height);
     expect(new URL(page.url()).hash).toBe("#S0");
+    // The look of the frames (65:3162): the sentence, then Try again under it, 44 pixels high.
+    const line = await page.locator("#stop-status p").evaluate(n => { const t = document.createRange(); t.selectNode(n.firstChild); return t.getBoundingClientRect().bottom; });
+    expect(box.y).toBeGreaterThanOrEqual(line - 1);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    // No blank band and no heading over nothing under it.
+    await expect(page.locator("#trip > h2")).toBeHidden();
+    const next = await page.locator("#all-stops").boundingBox();
+    expect(next.y - (box.y + box.height)).toBeLessThan(330);
+    // Failed once more, by the keyboard: the keyboard is on Try again.
+    await again.focus();
+    await Promise.all([page.waitForEvent("load"), page.keyboard.press("Enter")]);
+    await settle(page);
+    await expect(again).toBeFocused();
     // Try again (the network back) comes to that stop, with its figures.
     await page.unroute(gone);
     await Promise.all([page.waitForEvent("load"), again.click()]);
     await settle(page);
     await expect(page.locator("#stop-status")).toHaveText("");
     await expect(page.locator(".slot-stop-summary")).toContainText("Harbor Station");
+    // The keyboard comes back to the stop control, not to the top of the page (EXTRA-V16).
+    await expect(page.locator("#stop-pick")).toBeFocused();
     problems.length = 0;
     await expectClean(page, problems);
   });
@@ -1006,7 +1023,10 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     await page.goto(record);
     await expect(opening).toHaveText("Opening stop record…");
     const help = page.locator("#atlas-help");
-    await expect(help).toContainText("The stop record did not open within 10 seconds. Check your connection, then Try again.", {timeout: 15_000});
+    await expect(help).toContainText("The stop record did not open within 10 seconds. Try again", {timeout: 15_000});
+    // The keyboard is on Try again, and the line is on the screen (EXTRA-V16).
+    await expect(help.getByRole("button", {name: "Try again"})).toBeFocused();
+    await expect(help.getByRole("button", {name: "Try again"})).toBeInViewport();
     await expect(page.locator(".page-head h1")).toBeVisible();
     await expect(opening).toHaveCount(0);
     expect(new URL(page.url()).searchParams.get("rec")).toBeNull();

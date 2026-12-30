@@ -2089,8 +2089,19 @@ gaps found that way were changed. Frames: 65:3108, 65:3162 and 66:2911.
   on every page, and chips, period buttons and the search box are 44 pixels high
   for a finger. Before, folds had the browser's triangle outside the research pages.
 
-The frame says "couldn't load". The site keeps its one wording, "could not be
-loaded. Check your connection.", which the view and the tests share.
+The site says "couldn't load", as the frames do, and no longer tells the reader to
+check the connection: a page cannot know that the connection was the cause.
+
+**From Stops to Replay and back** (EXTRA-V16):
+
+- Every failure on the way has the same line and "Try again →" button.
+- Try again on Stops loads the page anew. The keyboard then comes back to the stop
+  picker, to the record's link, or to Try again if it failed once more.
+- When a record takes over 10 seconds, the page comes to the message and the keyboard
+  is on Try again. On a phone the message was below the first screen.
+- In Replay, a card and a notice together made the record's column longer than its row,
+  and Play lay over the foot. The row now grows and the map keeps its size.
+- A stop whose departures did not come leaves no blank area and no empty heading.
 
 On a slow phone Compare and Stops moved while they loaded (layout shift 0.10 and
 0.07), because the space held for the chart and for the stop list was not their

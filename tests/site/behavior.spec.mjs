@@ -1783,7 +1783,7 @@ test.describe("the Explore page's states", () => {
     await open(page, "explore");
     await page.locator(".explore-run").click();
     const error = page.locator(".explore-error");
-    await expect(error).toContainText("The query engine or its tables could not be loaded.", {timeout: 60_000});
+    await expect(error).toContainText("The query engine or its tables couldn't load.", {timeout: 60_000});
     await expect(error).not.toContainText("The query has an error");
     await page.unroute("**/data/explore/departures-*.csv");
     await error.locator("button", {hasText: "Try again"}).click();
@@ -1856,7 +1856,7 @@ test.describe("failed loads (DUE-60)", () => {
     await useScenario(page, "server-error");
     await open(page, "quality");
     const main = page.locator("main");
-    await expect(main.locator(".load-failed").first()).toContainText("could not be loaded");
+    await expect(main.locator(".load-failed").first()).toContainText("couldn't load");
     await expect(main).not.toContainText("No day has been processed yet");
     const again = main.locator(".load-failed button.try-again").first();
     await expect(again).toBeVisible();
@@ -2113,7 +2113,7 @@ test.describe("the home page's search (DUE-63)", () => {
     await useScenario(page, "jump-data-fails");
     await open(page, "index");
     const help = page.locator("#jump-help");
-    await expect(help).toContainText("The routes and stops could not be loaded.", {timeout: 15_000});
+    await expect(help).toContainText("The routes and stops couldn't load.", {timeout: 15_000});
     await expect(help.getByRole("button", {name: "Try again"})).toBeVisible();
     await expect(help.getByRole("link", {name: "all routes"})).toHaveAttribute("href", "routes.html");
     await expect(page.getByRole("combobox", {name: "Find a route or a stop"})).toBeDisabled();
@@ -2164,7 +2164,7 @@ test.describe("a rider page whose files did not come (EXTRA-V14; Figma 65:3108, 
         return {text: n.textContent, size: Math.round(r.height), left: Math.round(p.left), right: Math.round(p.right), under: r.top - p.top > 15, edge: s.borderTopWidth, slant: getComputedStyle(n).fontStyle};
       }));
       for (const n of seen) {
-        expect(n.text, n.text).toMatch(/^[A-Z][^.]* could not be loaded\. Check your connection\. Try again$/);
+        expect(n.text, n.text).toMatch(/^[A-Z][^.]* couldn't load\. Try again$/);
         expect(n, n.text).toMatchObject({under: true, edge: "0px", slant: "normal"});
         expect(n.size, n.text).toBeGreaterThanOrEqual(44);
         expect(n.left, n.text).toBeGreaterThanOrEqual(12);

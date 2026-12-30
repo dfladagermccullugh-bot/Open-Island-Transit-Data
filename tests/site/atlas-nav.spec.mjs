@@ -473,7 +473,7 @@ test.describe("the address, the 3D model and touch", () => {
       await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
       expect(await over(), `the loading line at ${size.width}`).toMatchObject({hit: [], inside: true});
       release();
-      await expect(note.locator(".atlas-note-text")).toHaveText("The 3D model could not be loaded. Check your connection.");
+      await expect(note.locator(".atlas-note-text")).toHaveText("The 3D model couldn't load.");
       await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
       expect(await over(), `the failure line at ${size.width}`).toMatchObject({hit: [], inside: true});
       fail = false;
@@ -775,14 +775,14 @@ test.describe("the address, the 3D model and touch", () => {
         // A slow connection, then the download fails.
         await page.waitForTimeout(500);
         release();
-        await expect(note.locator(".atlas-note-text")).toHaveText("The 3D model could not be loaded. Check your connection.");
+        await expect(note.locator(".atlas-note-text")).toHaveText("The 3D model couldn't load.");
         await inReach(page, note, "the line that says it failed");
         const retry = await inReach(page, note.locator("button", {hasText: "Try again"}), "Try again");
         expect(await page.evaluate(() => document.querySelector(".atlas-root").scrollTop), "nothing scrolled").toBe(place);
         // The same at the button that asked: it now tries again, and the line under it says why.
         await expect(trigger).toHaveText(/Try the 3D model again · about 3\.3 MB/);
         await inReach(page, trigger, "the button that asked");
-        await expect(page.locator(".atlas-model-error")).toHaveText("The 3D model could not be loaded. Check your connection.");
+        await expect(page.locator(".atlas-model-error")).toHaveText("The 3D model couldn't load.");
         expect(await state(page)).toMatchObject({kind: "flat", second: COUPEVILLE, layout: "rail-phone"});
         await expect(page).not.toHaveURL(/view=3d/);
         // Try again, by a finger, with the connection back: the model opens at the same second.

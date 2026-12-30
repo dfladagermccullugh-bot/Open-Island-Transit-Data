@@ -302,7 +302,7 @@ export function explorer({Plot, presets, index, stops, routes}) {
       const again = h("button", {type: "button", class: "btn btn-sm btn-outline-secondary explore-retry"}, "Try again");
       again.addEventListener("click", go);
       return h("div", {class: "explore-error", role: "alert"},
-        h("p", {}, h("strong", {}, "The query engine or its tables could not be loaded. "),
+        h("p", {}, h("strong", {}, "The query engine or its tables couldn't load. "),
           "Check the connection, then try again."),
         h("p", {}, again),
         h("details", {}, h("summary", {}, "Details"), h("code", {}, message)));

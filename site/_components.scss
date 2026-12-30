@@ -76,15 +76,19 @@ details > summary { color: var(--text-primary); }
 // on a line of its own. In a sentence that goes on, the button reads as a link.
 .load-failed { color: var(--text-primary); }
 .try-again { display: inline-block; padding: .55rem .15rem; margin-block: -.55rem; border: 0; background: none; color: var(--link); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
-.empty.load-failed > .try-again { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin: .2rem 0 0; padding: 0 .6rem 0 0; text-decoration: none; }
-.empty.load-failed > .try-again::after { content: "→"; content: "→" / ""; }
-.empty.load-failed > .try-again:hover { text-decoration: underline; }
+:is(.load-failed, #atlas-help) > .try-again { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin: .2rem 0 0; padding: 0 .6rem 0 0; text-decoration: none; }
+:is(.load-failed, #atlas-help) > .try-again::after { content: "→"; content: "→" / ""; }
+:is(.load-failed, #atlas-help) > .try-again:hover { text-decoration: underline; }
 .overview-text .load-failed { margin-top: .9rem; }
 .net-failed { padding-inline: 21px; }
 @media (min-width: 992px) { .net-failed { padding-inline: 0; } }
-// No list of stops: the page says so once and leaves out the parts about one stop.
-main:has(.no-stops) :is(#trip, #at-stop) { display: none; }
+// No list of stops, or no departures of the picked one: the page says so once and
+// leaves out the parts about one stop.
+main:has(.no-stops) :is(#trip, #at-stop), main:has(.slot-stop-summary .stop-failed) :is(#trip, #at-stop) > h2 { display: none; }
 main:has(.no-stops) .slot-stop-summary { min-height: 0 !important; }
+.stop-status > p.load-failed { display: block; }
+.record-line .load-failed { display: flex; flex-wrap: wrap; align-items: center; column-gap: .9rem; }
+.record-line .load-failed > .try-again { margin: 0; }
 .picker[hidden] { display: none !important; }
 .method-note { color: var(--text-secondary); font-size: var(--fs-sm); }
 
@@ -562,7 +566,7 @@ h3 { margin-top: var(--sp-6); }
   .slot-files:not(:has(table, .empty)) { min-height: 32rem; }
   .slot-days:not(:has(table, .empty)) { min-height: 10rem; }
 }
-.slot-chart:not(:has(figure, .empty)) { min-height: 20rem; }
+.slot-chart:not(:has(figure, .empty, .stop-failed)) { min-height: 20rem; }
 .slot-table:not(:has(table, .empty, p)) { min-height: 12rem; }
 
 // The collector pill's dot pulses while it is collecting.
@@ -1046,7 +1050,7 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 .hour-strip .hour-bar > span { display: block; width: 100%; background: var(--band); border-radius: 2px 2px 0 0; }
 .hour-strip .hour-label { font-size: var(--fs-xs); color: var(--text-secondary); white-space: nowrap; overflow: visible; }
 .slot-directory:not(:has(.stop-dir, .empty)) { min-height: 46rem; }
-.slot-stop-summary:not(:has(.stop-summary, .empty)) { min-height: 26rem; }
+.slot-stop-summary:not(:has(.stop-summary, .empty, .stop-failed)) { min-height: 26rem; }
 
 // --- trends page (plan of December 2, A5) ---------------------------------------
 .slot-trend-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); align-items: center; margin: var(--sp-3) 0; }

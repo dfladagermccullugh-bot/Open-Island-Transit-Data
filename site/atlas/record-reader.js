@@ -353,7 +353,7 @@ export async function readPair(date, io, {maxTries = MAX_TRIES, fresh = false, h
     const reload = fresh || tries > 1;
     const got = asIndex(await io.index({...io_, reload, revalidate: true}), reload, Date.now()), index = got?.index;
     if (!alive()) return SUPERSEDED();
-    if (!index) { last = fail("index_unavailable", "The list of replay days could not be loaded.", {retry: true}); continue; }
+    if (!index) { last = fail("index_unavailable", "The list of replay days couldn't load.", {retry: true}); continue; }
     onIndex?.(got);
     // How long what this index says may be used without asking again, if the index cannot be read then: its own HTTP
     // lifetime, from this confirmation. Never more, and nothing for a copy that the server did not confirm.
@@ -371,7 +371,7 @@ export async function readPair(date, io, {maxTries = MAX_TRIES, fresh = false, h
     if (!reload && sameFiles(held, entry)) return {...held, ok: true, tries, entry, fresh: got.confirmed, confirmed: got.confirmed, validUntil: got.confirmed ? validUntil : held.validUntil ?? null, reused: true};
     const [dayBytes, recBytes] = await Promise.all([io.day(date, {...io_, reload}), io.records(date, {...io_, reload})]);
     if (!alive()) return SUPERSEDED();
-    if (!dayBytes || !recBytes) { last = fail("file_unavailable", `The ${!dayBytes ? "replay day" : "stop records"} of ${date} could not be loaded.`, {retry: true}); continue; }
+    if (!dayBytes || !recBytes) { last = fail("file_unavailable", `The ${!dayBytes ? "replay day" : "stop records"} of ${date} couldn't load.`, {retry: true}); continue; }
     const [a, b] = await Promise.all([io.sha256(dayBytes), io.sha256(recBytes)]);
     if (!alive()) return SUPERSEDED();
     if (a !== entry.replay?.sha256 || b !== entry.records?.sha256) {
@@ -605,7 +605,7 @@ const TITLES = new Map([
   ["bad_link/malformed_binding", "This link is damaged"], ["bad_link/duplicate_key", "This link is damaged"], ["bad_link/key_case", "This link is damaged"],
   ["bad_link/no_record", "This link is not whole"],
   ["day_not_in_replay", "The replay does not hold this day"],
-  ["index_unavailable", "The replay could not be loaded"], ["file_unavailable", "The stop records could not be loaded"],
+  ["index_unavailable", "The replay couldn't load"], ["file_unavailable", "The stop records couldn't load"],
   ["no_records_in_this_copy", "This copy of the replay has no stop records"], ["files_do_not_agree", "The replay's files do not agree"],
   ["no_such_record", "There is no such stop record"], ["no_service", "This day had no service"], ["excluded", "This stop is left out of the counts"],
   ["stop_changed", "This link was made at another stop"], ["record_changed", "This record was built again"], ["unknown_revision", "This link cannot be checked here"],

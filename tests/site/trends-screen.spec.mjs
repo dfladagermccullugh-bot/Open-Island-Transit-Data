@@ -152,7 +152,7 @@ test.describe("the first screen of Trends", () => {
   test("an hour whose departures cannot be read says so, and the address keeps it", async ({page}) => {
     await page.route("**/data/views/trends/hours/*.json", route => route.abort("internetdisconnected"));
     await open(page, "ontime", {query: `?day=${worst.d}&hour=${worst.hr}`});
-    await expect(page.locator("#hour-panel")).toContainText("This hour's departures could not be loaded.");
+    await expect(page.locator("#hour-panel")).toContainText("This hour's departures couldn't load.");
     await expect(page.locator("#hour-panel .try-again")).toBeVisible();
     expect(new URL(page.url()).searchParams.get("day")).toBe(worst.d);
   });

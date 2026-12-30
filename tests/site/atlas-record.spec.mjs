@@ -293,7 +293,14 @@ test.describe("a stop record in Replay (F2)", () => {
     await settled(page);
     let r = await rec(page);
     expect([r.card, r.shown.trip]).toEqual(["index_unavailable", "T1"]);
-    await expect(page.locator(".atlas-rec-card")).toContainText("The replay could not be loaded");
+    await expect(page.locator(".atlas-rec-card")).toContainText("The replay couldn't load");
+    // The card and the notice make the column longer: the row grows, and Play never lies over the foot (EXTRA-V16).
+    const clear = await page.evaluate(() => {
+      const box = q => document.querySelector(q).getBoundingClientRect();
+      return {gap: box(".atlas-rec-foot").top - box(".atlas-rec-foot-group").bottom, strip: box(".atlas-rec-strip").top - box(".atlas-rec-body").bottom};
+    });
+    expect(clear.gap).toBeGreaterThanOrEqual(0);
+    expect(clear.strip).toBeGreaterThanOrEqual(0);
     // Try again while still offline: the card again, never the saved answer of the day that was read.
     await page.locator(".atlas-rec-card button", {hasText: "Try again"}).click();
     await settled(page);

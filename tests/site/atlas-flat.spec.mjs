@@ -516,8 +516,8 @@ test.describe("the flat map", () => {
     await openStory(page, `&t=${COUPEVILLE}`);
     await page.locator('.atlas-kinds [data-kind="3d"]').click();
     // The line now ends before its own "Try again" button (after the review of commits A to D): both are checked.
-    await expect(page.locator(".atlas-note .atlas-note-text")).toHaveText("The 3D model could not be loaded. Check your connection.");
-    await expect(page.locator(".atlas-note")).toHaveText("The 3D model could not be loaded. Check your connection. Try again");
+    await expect(page.locator(".atlas-note .atlas-note-text")).toHaveText("The 3D model couldn't load.");
+    await expect(page.locator(".atlas-note")).toHaveText("The 3D model couldn't load. Try again");
     await expect(page.locator(".atlas-note").getByRole("button", {name: "Try again"})).toBeVisible();
     expect(await state(page)).toMatchObject({kind: "flat", second: COUPEVILLE});
     fail = false;

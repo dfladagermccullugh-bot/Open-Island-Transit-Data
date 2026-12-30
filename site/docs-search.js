@@ -59,7 +59,7 @@ export function setUpDocsSearch(root = document.getElementById("docs-search")) {
       .catch(() => {
         loading = null;
         if (status) {
-          status.textContent = "The search could not be loaded. Try again.";
+          status.textContent = "The search couldn't load. Try again.";
           status.classList.remove("visually-hidden");
         }
       });

@@ -28,7 +28,7 @@ const dropParams = url => {
 const WHAT = {
   "no-webgl": "This browser cannot draw the 3D view (it needs WebGL 2).",
   lost: "The 3D view stopped working.",
-  failed: "The 3D view could not be loaded. Check your connection, then try again.",
+  failed: "The 3D view couldn't load.",
 };
 
 // A real calendar date written as 2026-12-14, or null.
@@ -59,7 +59,7 @@ export function without(days, d) {
 export function report({failure = null, opened = false, day = null, t = null, restored = false, days = [], shown = null, flat = false} = {}) {
   const moment = (d, s) => `${longDate(d)}${s != null ? ` at ${clockExact(d, s)}` : ""}`;
   const here = shown?.day ? `The replay now shows ${moment(shown.day, shown.t)}.` : "The 2D replay has no day to show.";
-  const fixed = failure ? [flat && failure === "failed" ? "The map view could not be loaded. Check your connection, then try again." : WHAT[failure]] : [];
+  const fixed = failure ? [flat && failure === "failed" ? "The map view couldn't load." : WHAT[failure]] : [];
   let now = null;
   if (day == null || (restored && t == null)) {
     if (!failure) return null;

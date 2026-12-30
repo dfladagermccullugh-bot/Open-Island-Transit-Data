@@ -162,7 +162,7 @@ test.describe("from one map to another", () => {
     await page.route("**/atlas/relief.js*", route => route.abort());
     await page.route("**/atlas-relief-1/*.webp", route => route.abort());
     await flat(page).click();
-    await expect(page.locator(".atlas-note")).toContainText(/flat map could not be loaded/i, {timeout: 60_000});
+    await expect(page.locator(".atlas-note")).toContainText(/flat map couldn't load/i, {timeout: 60_000});
     await still(page);
     expect(await state(page)).toMatchObject({kind: "3d", second});
     expect(await camera(page)).toEqual(home);

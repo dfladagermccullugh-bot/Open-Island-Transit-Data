@@ -255,7 +255,7 @@ test.describe("the Overview's first screen", () => {
     free();
     const failed = page.locator(".ov-failed"), plate = failed.locator(".ov-status"), again = failed.locator(".try-again");
     await expect(plate).toHaveText("No route lines · Explore routes →");
-    await expect(said).toHaveText("The route lines could not be loaded.");
+    await expect(said).toHaveText("The route lines couldn't load.");
     await same("after the failure");
     // The island stays, and the plate is whole over it.
     const map = await box(page, ".ov-failed .ov-frame"), at = await plate.boundingBox();
@@ -279,7 +279,7 @@ test.describe("the Overview's first screen", () => {
     await expect(page.locator('.ov-link[tabindex="0"]')).toBeFocused();
     await same("after the recovery");
     await expect(said).toHaveText("");
-    const wait = "Loading the routes…", lost = "The route lines could not be loaded.";
+    const wait = "Loading the routes…", lost = "The route lines couldn't load.";
     expect(await page.evaluate(() => window.heard)).toEqual([wait, lost, wait, lost, wait]);
     // The search box takes the routes in as well.
     await page.locator("#jump-input").fill("58");
