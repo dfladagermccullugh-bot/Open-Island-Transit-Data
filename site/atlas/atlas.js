@@ -170,7 +170,7 @@ const NO_GL = "This browser cannot draw the 3D model (it needs WebGL 2).";
 const ISLANDS = [["Whidbey", 150, 258, false], ["Camano", 462, 318, true]];
 const EST = "Estimated from GPS";
 const NAV = [["Overview", "index.html"], ["Routes", "routes.html"], ["Stops", "stops.html"], ["Trends", "ontime.html"],
-  ["Compare", "compare.html"], ["Replay", "replay.html"], ["Data & docs", "quality.html"]];
+  ["Compare", "compare.html"], ["Replay", "replay.html"], ["Data & docs", "docs.html"]];
 
 // The 3D scene's code, loaded with the 3D model and never for the flat map;
 // and the flat map's code, loaded with the flat map and never for the 3D
@@ -211,13 +211,33 @@ function loadSummary() {
 let recordTries = 0;
 function loadRecordCode() {
   const q = recordTries ? `?retry=${recordTries}` : "";
-  return Promise.all([import(`./record-view.js${q}`), import(`./record-nav.js${q}`), import("./record-io.js"), import("./record-reader.js"), loadSheet(RECORD_CSS)])
+  return Promise.all([import(`./record-view.js${q}`), import(`./record-nav.js${q}`), import(`./record-io.js${q}`), import("./record-reader.js"), loadSheet(RECORD_CSS)])
     .then(([view, nav, io, reader]) => ({view, nav, io, reader}), e => { recordTries += 1; throw e; });
 }
 // The four keys of a stop record's address (record-reader.js), in any letters:
 // an address with one of them asks for a record, also when it is damaged.
 const RECORD_KEYS = ["rec", "stop", "fp", "rv"];
 const linksOn = () => window.OITD_ATLAS_LINKS === true;
+// What a stop record's address names, read without the record's own code (it
+// may be what did not load): {date, trip, seq, stop}, or null when `rec` is not
+// date~trip~stop position. Shown as the request, never as a checked record.
+export function requestedRecord(href) {
+  const q = new URL(href).searchParams, [date, trip, seq, more] = (q.get("rec") ?? "").split("~"), day = new Date(`${date}T12:00:00Z`);
+  if (more != null || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(+day) || day.toISOString().slice(0, 10) !== date) return null;
+  if (!/^[A-Za-z0-9_.:-]{1,64}$/.test(trip ?? "") || !/^\d{1,4}$/.test(seq ?? "")) return null;
+  const stop = q.get("stop");
+  return {date, trip, seq: +seq, stop: /^[A-Za-z0-9_.:-]{1,64}$/.test(stop ?? "") ? stop : null};
+}
+// The map that is not there: a stop record stays readable when no map could be
+// loaded, so the view goes on with this in the map's place. It draws nothing,
+// and every place falls on one point. "Try the map again" puts a map here.
+const NOWHERE = {project: () => [0, 0], metersPerUnit: 1};
+function noWorld() {
+  const nothing = () => {}, still = () => ({x: 0, z: 0, dist: 1});
+  return {kind: "none", render: nothing, resize: nothing, setLook: nothing, dispose: nothing, setNetwork: nothing, setFeatured: nothing, setPick: nothing,
+    setStops: nothing, setPillars: nothing, setReports: nothing, details: nothing, loseContext: nothing, screen: () => [0, 0, false], frame: still, fit: still,
+    k: () => 1, kOf: () => 1, distOf: () => 1, maxK: 1, unitPerMinute: 1, spread: at => at, scaleLength: () => ({px: 0, meters: 0, label: ""}), info: () => ({kind: "none"})};
+}
 // The drawing library. A browser may remember a module that failed to load
 // under its address, so a retry asks under a new one.
 let threeTries = 0;
@@ -392,6 +412,8 @@ export async function openAtlas(ctx) {
     const [lo, hi] = bounds();
     const t = hi > lo && Number.isFinite(S.t) ? sec() : S.askedT ?? pre?.t ?? null;
     const held = day != null && ctx.days.includes(day);
+    // A stop record that did not open is offered again under the 3D button.
+    const again = failure && readAddress().rec ? location.href : null;
     if (!fromHistory) {
       const url = new URL(location.href);
       for (const k of ["view", "story", "t", "bus", "cam", "evidence", "etrip", "gps"]) url.searchParams.delete(k);
@@ -410,7 +432,7 @@ export async function openAtlas(ctx) {
     // the page's clock may still wait for its day's file.
     const back = opener instanceof HTMLElement && opener.isConnected && opener !== document.body && !opener.disabled ? opener : document.getElementById("atlas-open");
     if (back) { back.disabled = false; back.focus({preventScroll: true}); }
-    await ctx.handBack?.(leave, {failure, opened, day, t, held});
+    await ctx.handBack?.(leave, {failure, opened, day, t, held, again});
   }
   ctx.signal?.addEventListener("abort", () => close({abandoned: true}), {once: true});
 
@@ -502,7 +524,16 @@ export async function openAtlas(ctx) {
   const scaleBar = h("div", {class: "atlas-scale", hidden: true, role: "img"}, h("i", {}), h("span", {}));
   // Where several stops share one target (a phone): the list to choose from.
   const chooser = h("div", {class: "atlas-chooser atlas-paper", role: "group", "aria-label": "Stops here", hidden: true});
-  const stage = h("div", {class: "atlas-stage", role: "main", "aria-label": "Map"}, labelLayer, handleLayer, tools, cams, modes, panel, note, caveat, legend, scaleBar, chooser);
+  // A stop record whose map did not load (Figma 70:6434 to 70:6701): what stands in the map's place.
+  const maplessText = h("p", {role: "status"}), mapAgain = h("button", {type: "button", class: "atlas-text-btn", "data-key": "map-retry"});
+  const mapless = h("div", {class: "atlas-mapless", hidden: true}, h("div", {class: "atlas-mapless-say"}, h("h2", {}, "Map unavailable"), maplessText, mapAgain));
+  const stage = h("div", {class: "atlas-stage", role: "main", "aria-label": "Map"}, labelLayer, handleLayer, tools, cams, modes, panel, note, caveat, legend, scaleBar, chooser, mapless);
+  // A stop record whose code did not load (Figma 71:4204 to 71:4318): what the
+  // link asks for, and the same request once more. Made here, with this file's
+  // own styles, because the record's column is part of what is missing.
+  const lostTitle = h("h2", {tabindex: "-1"}), lostText = h("p", {}), lostAgain = h("button", {type: "button", class: "atlas-lost-again", "data-key": "record-retry"}, "Try again");
+  const lostAsked = h("div", {class: "atlas-lost-asked"}), lostDay = h("a", {class: "atlas-lost-day", "data-key": "record-day"});
+  const lostBox = h("div", {class: "atlas-lost", role: "main", "aria-label": "Stop record"}, lostAsked, h("div", {class: "atlas-lost-say"}, h("div", {role: "status"}, lostTitle, lostText), lostAgain, lostDay));
 
   // The clock shows the whole second: hours and minutes large, seconds beside them.
   const clockMain = document.createTextNode(""), clockSec = h("span", {class: "atlas-clock-sec"});
@@ -1220,10 +1251,11 @@ export async function openAtlas(ctx) {
   // changes, never while one of them is in use.
   function place() {
     const rail = flatOn && S.flat && S.mode === "story" && S.story != null;
-    const want = S.mode === "record" ? "record" : !rail ? "float" : S.summary ? "summary" : !mobile() ? "rail-desk" : PHONE_STORY ? "rail-phone" : "float";
+    const want = S.mode === "record" ? (recView ? "record" : "lost") : !rail ? "float" : S.summary ? "summary" : !mobile() ? "rail-desk" : PHONE_STORY ? "rail-phone" : "float";
     if (want === placed) return false;
     if (placed === "summary") front.unmount();
     if (placed === "record") recView.unmount();
+    if (placed === "lost") lostBox.remove();
     placed = want;
     root.dataset.layout = want;
     root.dataset.tools = sideTools() ? "side" : "row";
@@ -1245,6 +1277,9 @@ export async function openAtlas(ctx) {
       // A stop record has its own column and foot (record-view.js), in either way to draw.
       for (const n of [panel, dock, bar, storyBox, foot]) n.remove();
       recView.mount();
+    } else if (want === "lost") {
+      for (const n of [panel, dock, bar, storyBox, foot]) n.remove();
+      root.insertBefore(lostBox, stage);
     } else if (want === "summary") {
       // The opening screen has its own column, strip and foot (summary.js); the
       // expanded view's parts wait, off the page, for the reader to ask.
@@ -1291,7 +1326,7 @@ export async function openAtlas(ctx) {
     if (S.reports) rows.push(
       h("div", {class: "atlas-legend-row"}, h("i", {class: "atlas-key-report"}), "GPS report: where the bus said it was"),
       h("div", {class: "atlas-legend-row"}, h("i", {class: "atlas-key-bus"}), "Bus mark: placed on the route between reports"),
-      h("div", {class: "atlas-legend-row"}, h("i", {class: "atlas-key-held"}), "Dashed ring: no new report for 2 minutes"));
+      h("div", {class: "atlas-legend-row"}, h("i", {class: "atlas-key-held"}), "Dashed ring: held at the last GPS report"));
     if (S.towers) rows.push(h("div", {class: "atlas-legend-row"}, h("i", {class: "atlas-key-mark"}), "Delay mark: minutes behind, orange past 5"));
     legend.replaceChildren(...rows);
   }
@@ -1606,7 +1641,8 @@ export async function openAtlas(ctx) {
       const url = new URL(location.href);
       if (!S.record) return url;
       url.searchParams.set("t", sec());
-      const kind = as ?? (S.flat ? "flat" : "3d");
+      // With no map on screen the address keeps the way to draw that it names.
+      const kind = as ?? (world?.kind === "none" ? url.searchParams.get("view") : S.flat ? "flat" : "3d");
       if (kind === "3d") url.searchParams.set("view", "3d");
       else if (url.searchParams.get("view") !== "flat") url.searchParams.delete("view");
       // Written again, the query keeps "~" as the Stops page writes it (record-reader.js, recordAddress).
@@ -1860,6 +1896,24 @@ export async function openAtlas(ctx) {
     box.addEventListener("change", () => { setPref(box.checked ? "3d" : null); saveAddress(); });
     return h("p", {class: "atlas-check"}, box, h("label", {for: "atlas-start-3d"}, `Start trip stories in the 3D model on this device (it loads ${MODEL_SIZE} each time). A link that names the flat map still opens the flat map.`));
   }
+  // Where a bus is drawn (Figma 72:4304 to 72:4493), after the replay clock's
+  // own rules (replay-clock.js: INTERPOLATE_S, HOLD_S). The times are examples.
+  function whereIsTheBus() {
+    const line = held => {
+      const span = h("span", {class: "atlas-where-line", "aria-hidden": "true"});
+      span.innerHTML = `<svg viewBox="0 0 280 28" focusable="false"><path d="M14 14H266"/><circle class="r" cx="14" cy="14" r="5"/>${held ? '<circle class="m h" cx="14" cy="14" r="11"/>' : '<circle class="r" cx="266" cy="14" r="5"/><circle class="m" cx="140" cy="14" r="11"/>'}</svg>`;
+      return span;
+    };
+    const part = (title, text, held, end, now) => h("div", {}, h("h4", {}, title), h("p", {}, text), line(held),
+      h("p", {class: "atlas-where-ends"}, h("span", {}, "10:00"), h("span", {}, end)), h("p", {class: "atlas-where-now"}, now));
+    return h("div", {class: "atlas-where"}, h("h3", {}, "Where's the bus?"),
+      h("p", {}, "In these examples, dots are GPS reports and the ring marks the bus."),
+      h("div", {class: "atlas-where-two"},
+        part("Between reports", `On the same trip, reports up to ${INTERPOLATE_S / 60} minutes apart let us estimate a position between them.`, false, "10:02", "10:01 · Estimated position"),
+        part("At the last report", "If the gap is longer, the trip changes or there is no next report, the bus stays at its last reported position.", true, "No next report", "10:01 · Last GPS position")),
+      h("p", {}, `A dashed ring marks a bus held at its last report. The bus disappears once that report is more than ${HOLD_S / 60} minutes old. In a trip story, the story's bus moves along its route between its reports.`,
+        flatOn ? " On the flat map you can show each of its reports as a dot." : ""));
+  }
   function openAbout() {
     playPause(false);
     const closeBtn = h("button", {type: "button", class: "atlas-round", "aria-label": "Close"}, ic("close"));
@@ -1868,18 +1922,17 @@ export async function openAtlas(ctx) {
       h("div", {class: "atlas-row"}, h("h2", {id: "atlas-about-title"}, "About this map"), closeBtn),
       h("p", {}, flatOn ? "Whidbey and Camano Islands with Island Transit's buses, replayed from their saved GPS reports, on a flat relief map or on a 3D model. These are independent estimates, not Island Transit's records."
         : "A model of Whidbey and Camano Islands with Island Transit's buses, replayed from their saved GPS reports. These are independent estimates, not Island Transit's records."),
+      whereIsTheBus(),
       flatOn ? h("p", {}, h("b", {}, "Flat map or 3D model. "), `A trip story opens on the flat map. It is to scale, north is up, and it loads little. The 3D model shows the same buses at the same places and loads ${MODEL_SIZE}. Ride along is in the 3D model only.`) : null,
       flatOn ? startIn3d() : null,
       h("p", {}, h("b", {}, "Moving around. "), flatOn ? "On the flat map, drag to move it. In the 3D model, drag to turn it, and drag with Shift, or with the right button, to slide it. Scroll or pinch to zoom. The buttons at the right do the same."
         : "Drag to turn the model. Drag with Shift, or with the right button, to slide it. Scroll or pinch to zoom. The buttons at the right do the same."),
       h("p", {}, h("b", {}, "Keys. "), "With the model or the panel in focus: Space plays or pauses, the left and right arrows go to the previous or next stop (5 minutes in Fleet), and F follows the bus. On the time slider, arrows move 20 seconds and Page Up and Page Down 5 minutes."),
-      h("p", {}, h("b", {}, "Where a bus is drawn. "), "A bus is at its last GPS report. Between two reports less than 2 minutes apart on the same trip, it moves between them. After a longer gap it stays put, and after 5 minutes without a report it is not drawn. In a trip story, the story's bus moves along its route between its reports.",
-        flatOn ? " On the flat map you can show each of its GPS reports as a dot: the dots are what the bus sent, and the bus mark is a place worked out from them." : ""),
       h("p", {}, h("b", {}, "On time "), "means 1 minute early to 5 minutes late at a timetable stop. The last stop of a trip is timed by arrival, and an early arrival counts as on time. A late departure shows when a delay was visible. It does not show the cause."),
       h("p", {}, h("b", {}, "The model is a picture. "), flatOn ? "Heights are exaggerated about 5 times. Buses and road widths change with the zoom. Trees and buildings show scale only. The flat map is to scale, and its shading shows the shape of the land only. For streets, use the street map."
         : "Heights are exaggerated about 5 times. Buses and road widths change with the zoom. Trees and buildings show scale only. For a street map, use the 2D view."),
       h("p", {class: "atlas-fine"}, "Elevation: Mapzen terrain tiles. Shoreline and roads: U.S. Census Bureau, 2024. Routes and stops: Island Transit, through Open Island Transit Data. ",
-        h("a", {href: "methods.html"}, "Methods"), " · ", h("a", {href: "limits.html"}, "Limits"), " · three.js"));
+        h("a", {href: "docs.html"}, "Data & docs"), " · ", h("a", {href: "methods.html"}, "Methods"), " · ", h("a", {href: "limits.html"}, "Limits"), " · three.js"));
     about.showModal();
   }
 
@@ -1921,7 +1974,7 @@ export async function openAtlas(ctx) {
         const [meta, code, opening] = await Promise.all([reliefMeta, loadRelief(), kind === "summary" ? loadSummary() : null]);
         if (!meta?.projection) { reliefMeta = null; throw new Error("the map could not be loaded"); }
         givenUp();
-        projection ??= makeProjection(meta.projection);
+        if (!projection || projection === NOWHERE) projection = makeProjection(meta.projection);
         if (opening) front ??= opening.createSummary(summaryApi);
         made = await code.createRelief(c, {meta, base: RELIEF}, {dark: isDark(), phone: mobile(), signal, front: kind === "summary", onDetail: () => { dirty = true; }});
       } else {
@@ -1929,7 +1982,7 @@ export async function openAtlas(ctx) {
         if (!geoScene?.projection) throw new Error("the terrain could not be loaded");
         // The terrain (about 3 MB) is not asked for when nobody waits for it any more.
         givenUp();
-        projection ??= makeProjection(geoScene.projection);
+        if (!projection || projection === NOWHERE) projection = makeProjection(geoScene.projection);
         made = await sceneCode.createScene(three, c, {scene: geoScene, texture: `${GEO}earth.jpg`, heights: `${GEO}earth.png`},
           {dark: isDark(), onLost: () => lost(made), signal});
         made.kind = "3d";
@@ -2050,14 +2103,20 @@ export async function openAtlas(ctx) {
         const again = h("button", {type: "button", class: "atlas-text-btn", "data-key": "summary-retry"}, "Try again");
         again.addEventListener("click", () => setKind("summary", {push}));
         say("The trip summary couldn't load.", {action: again});
-      } else { modelStatus(null); say("The flat map could not be loaded. Check your connection, then try again."); }
+      } else {
+        modelStatus(null);
+        // With no map on screen the words stand in the map's place (retryMap).
+        const again = h("button", {type: "button", class: "atlas-text-btn", "data-key": "flat-retry"}, "Try again");
+        again.addEventListener("click", () => setKind("flat"));
+        if (world.kind !== "none") say("The flat map could not be loaded. Check your connection.", {action: again});
+      }
       return false;
     }
     if (closed || swap !== mine) return false;
     swap = null;
     modelLoad = null;
     kinds.removeAttribute("aria-busy");
-    const within = root.contains(document.activeElement);
+    const within = root.contains(document.activeElement), first = world.kind === "none";
     world.dispose();
     canvas.remove();
     world = next.made;
@@ -2070,6 +2129,7 @@ export async function openAtlas(ctx) {
     // way stops here: the short screen never shows a clock that runs, and the
     // address written below has the second it shows.
     if (S.summary && S.playing) toggle(false);
+    if (first) { placeAll(); drawMapless(); }
     world.setNetwork(Object.values(routePaths).flat());
     S.ride = S.towers = false;
     place();
@@ -2086,7 +2146,7 @@ export async function openAtlas(ctx) {
     drawModes();
     drawChart();
     // The same camera by name; the two do not share distances, so it is set, not eased.
-    if (S.mode === "fleet") { if (was === "follow" && all.some(b => b.id === S.focus)) follow(); else overview(); } else if (!S.summary) applyCam(was);
+    if (S.mode === "fleet") { if (was === "follow" && all.some(b => b.id === S.focus)) follow(); else overview(); } else if (first && S.mode === "record") frameRecord(); else if (!S.summary) applyCam(was);
     cam = {...goal};
     lastPanel = "";
     railSig = {};
@@ -2098,6 +2158,39 @@ export async function openAtlas(ctx) {
     if (within && (!root.contains(now) || now === document.body || now.getClientRects().length === 0)) { if (S.summary) front.focus(); else canvas.focus({preventScroll: true}); }
     saveAddress(push);
     return true;
+  }
+  // Everything placed by the map's own projection: the routes, and (once a map
+  // takes the place of none) the buses of the record's day.
+  function placeAll() {
+    routePaths = Object.fromEntries((ctx.mapData?.routes ?? []).map(r => [r.route_id, (r.paths ?? []).map(p => simplify(p.map(q => projection.project(q[0], q[1]))))]));
+    dayFiles.clear();
+    if (S.record) {
+      const day = S.record.result.selected.date;
+      fleet = placeDay(day, S.record.result.day);
+      dayFiles.set(day, Promise.resolve(fleet));
+      fleetSeries = null;
+      all = busesNow();
+    }
+    pickedRoute = null;
+  }
+  // The map's place while there is none: what is missing, what still holds, and the map alone once more.
+  function drawMapless(tried = false) {
+    const none = world.kind === "none", busy_ = mapAgain.getAttribute("aria-disabled") === "true";
+    mapless.hidden = !none;
+    if (none) root.dataset.map = "none"; else delete root.dataset.map;
+    const sel = S.record?.result.selected, what = sel?.measure === "arrival" ? "arrival" : "departure";
+    const still = sel ? `You can still check this ${what}.` : "";
+    maplessText.textContent = busy_ ? "Loading the map…" : tried ? `The map still couldn't load. ${still}` : still;
+    mapAgain.textContent = "Try the map again";
+    recView?.placeTools();
+  }
+  async function retryMap() {
+    if (mapAgain.getAttribute("aria-disabled") === "true") return;
+    mapAgain.setAttribute("aria-disabled", "true");
+    drawMapless();
+    await setKind("flat");
+    mapAgain.removeAttribute("aria-disabled");
+    if (!closed) drawMapless(true);
   }
   // From the opening screen to the expanded view, at the same second and
   // stop: one new step, which Back undoes. Evidence that is open closes
@@ -2386,8 +2479,27 @@ export async function openAtlas(ctx) {
     }
     const [lo, hi] = bounds(), ref = recordRef();
     S.t = clamp(st.view.t ?? ref, lo, hi);
-    if (changed) { applyMode(); cam = {...goal}; }
+    if (changed) { applyMode(); cam = {...goal}; if (world.kind === "none") drawMapless(); }
     else dirty = true;
+  }
+  // The record's code did not load: what the link asks for, in words, and the
+  // same request again. `state` is "failed" or "opening" (the retry on its way).
+  function drawLost(state, href) {
+    const k = requestedRecord(href), held = k != null && ctx.days.includes(k.date), date = k ? `${shortDate(k.date)}, ${k.date.slice(0, 4)}` : "";
+    lostAsked.replaceChildren(...[h("p", {class: "atlas-micro"}, h("span", {}, "Requested record"), date ? [h("i", {"aria-hidden": "true"}, "/"), h("span", {}, date)] : null), h("h1", {}, k ? `Trip ${k.trip}` : "Stop record"),
+      k ? h("p", {}, h("span", {}, `Stop ${k.seq} of the trip`), k.stop ? [h("i", {"aria-hidden": "true"}, "/"), h("span", {}, `Stop ID ${k.stop}`)] : null) : null].filter(Boolean));
+    lostTitle.textContent = state === "opening" ? "Opening the record…" : "The record couldn't load";
+    lostText.textContent = state === "opening" ? "Your link stays the same." : "Try again to open the same record. Your link is unchanged.";
+    if (state === "opening") lostAgain.setAttribute("aria-disabled", "true"); else lostAgain.removeAttribute("aria-disabled");
+    // Only the day that the link names, and only while the replay holds it: no other day stands in.
+    lostDay.hidden = !held;
+    if (held) { lostDay.href = `replay.html#${k.date}`; lostDay.textContent = `Open the replay for ${shortDate(k.date)}`; }
+  }
+  async function retryRecord() {
+    if (lostAgain.getAttribute("aria-disabled") === "true") return;
+    const within = lostBox.contains(document.activeElement);
+    drawLost("opening", location.href);
+    if (await showRecord(location.href) && !closed && placed === "record") { if (within) recView.focus(); saveAddress(); }
   }
   // A stop record by its address (`href`): read by the navigation owner, at
   // most once for the same record, and shown when it is still the latest
@@ -2402,12 +2514,27 @@ export async function openAtlas(ctx) {
     try { await recordCode(); } catch (e) {
       if (closed || my !== ticket) return false;
       console.warn("the stop record's code could not be loaded:", e);
-      say("The stop record could not be loaded. Check your connection, then try again.");
+      // The request stays on screen as it was asked, with the same request once
+      // more: no other day and no empty fleet stand in for it.
+      const k = requestedRecord(href);
+      if (S.mode !== "record" || placed !== "lost") {
+        S.mode = "record";
+        S.record = null;
+        S.focus = "";
+        fleet = EMPTY;
+        fleetSeries = null;
+        S.day = null;
+        S.wantedDay = k?.date ?? null;
+        S.askedT = readAddress(new URL(href, location.href).href).t;
+        S.askedBus = null;
+        applyMode();
+      }
+      drawLost("failed", href);
       return false;
     }
     if (closed || my !== ticket) return false;
     // Into record mode at once: the column says that the record is being checked, and nothing else stands in for it.
-    if (S.mode !== "record") { S.mode = "record"; S.record = null; S.focus = ""; fleet = EMPTY; fleetSeries = null; applyMode(); }
+    if (S.mode !== "record" || placed === "lost") { S.mode = "record"; S.record = null; S.focus = ""; fleet = EMPTY; fleetSeries = null; applyMode(); }
     const going = recNav.open(href, {fresh});
     recBusy = recNav.busy();
     dirty = true;
@@ -2420,7 +2547,7 @@ export async function openAtlas(ctx) {
     if (st.shown && (out.state === "shown" || out.state === "same")) useRecord(st);
     else if (st.shown && S.record !== st.shown) useRecord(st);
     // A way to draw named by the address of the same record (N3); a choice the reader made on the way stays theirs.
-    if (st.view.kind && !byHand && flatOn && st.view.kind !== (S.flat ? "flat" : "3d") && (st.view.kind !== "3d" || canDraw())) await setKind(st.view.kind, {read: true});
+    if (st.view.kind && !byHand && flatOn && opened && world.kind !== "none" && st.view.kind !== (S.flat ? "flat" : "3d") && (st.view.kind !== "3d" || canDraw())) await setKind(st.view.kind, {read: true});
     if (out.state === "card" && st.card?.reason === "day_not_in_replay" && !S.record) say("");
     railSig = {};
     dirty = true;
@@ -2555,6 +2682,7 @@ export async function openAtlas(ctx) {
       // The opening screen draws its own parts, and so does the rail of a story on the flat map.
       if (placed === "summary") front.draw();
       else if (placed === "record") recView.draw();
+      else if (placed === "lost") { /* drawn when it changes (drawLost) */ }
       else if (placed !== "float" && S.story) drawRail();
       // A choice in progress in the bus list is not drawn over.
       else if (sig !== lastPanel && !(document.activeElement?.dataset?.key === "bus-pick" && S.playing)) {
@@ -2794,6 +2922,8 @@ export async function openAtlas(ctx) {
     on(B.back, "click", () => stopStep(-1));
     on(B.forward, "click", () => stopStep(1));
     on(aboutBtn, "click", openAbout);
+    on(mapAgain, "click", retryMap);
+    on(lostAgain, "click", retryRecord);
     on(exitBtn, "click", () => close());
     on(C.ride, "click", () => { rideAlong(); saveAddress(); });
     on(T.follow, "click", () => { if (S.tracking) overview(); else follow(); saveAddress(); });
@@ -2957,10 +3087,13 @@ export async function openAtlas(ctx) {
       const kind = kindFor(a);
       // A story's opening screen is made for a story that is there: its file comes first, so that no frame shows anything else on that screen's map.
       if (kind === "summary" && S.story?.id !== a.story) { await fetchStory(a.story); if (stale()) return; }
-      if (kind !== "3d" || canDraw()) { await setKind(kind, {read: true}); if (stale()) return; }
+      // A record with no map stays readable, and asks for its map when the reader does; anything else needs one.
+      if (world.kind === "none" && a.rec) dropSwap();
+      else if (kind !== "3d" || canDraw()) { await setKind(kind, {read: true}); if (stale()) return; }
       // A stop record that names the 3D model, in a browser that cannot draw it: the flat map, and a line that says why.
       else if (a.rec && flatOn) { await setKind("flat", {read: true}); if (stale()) return; say(`${NO_GL} The record is on the flat map.`); }
       else dropSwap();
+      if (world.kind === "none" && !a.rec) return close({failure: "failed"});
       // A stop record: the navigation owner reads it (record-nav.js), at most once for the same record.
       if (a.rec) { await showRecord(location.href, {read: true}); return; }
       // Any other address leaves the record, and gives up a read on its way (V3).
@@ -3009,6 +3142,7 @@ export async function openAtlas(ctx) {
   // What the address asks for, as a day and a time, for the 2D page to take
   // over when the view cannot start.
   async function askedMoment() {
+    if (want.rec) return {day: requestedRecord(location.href)?.date ?? null, t: want.t};
     if (!want.story) return {day: hashDay() ?? ctx.day() ?? null, t: want.t};
     const index = await json(`${STORIES}index.json`);
     return {day: index?.stories?.find(x => x.id === want.story)?.service_date ?? null, t: want.t};
@@ -3029,7 +3163,20 @@ export async function openAtlas(ctx) {
     if (closed) return null;
     mount();
     sayLoading(kind !== "3d" ? "Loading the map…" : "Loading the islands…");
-    const first = await makeWorld(kind);
+    // A stop record is read also when its map does not come: the 3D model gives
+    // way to the flat map, and the flat map to the record without a map.
+    let first = null, noModel = false;
+    try { first = await makeWorld(kind); } catch (e) {
+      if (closed) return null;
+      if (!(want.rec && flatOn)) throw e;
+      console.warn("the record's map could not be loaded:", e);
+      if (kind === "3d") { noModel = true; kind = "flat"; first = await makeWorld(kind).catch(() => null); if (closed) { first?.made.dispose(); return null; } }
+      if (!first) {
+        projection ??= NOWHERE;
+        first = {made: noWorld(), c: newCanvas("flat")};
+        stage.prepend(first.c);
+      }
+    }
     if (closed) { first.made.dispose(); return null; }
     world = first.made;
     canvas = first.c;
@@ -3038,7 +3185,8 @@ export async function openAtlas(ctx) {
     S.summary = kind === "summary";
     const routes = ctx.mapData?.routes ?? [];
     routeById = Object.fromEntries(routes.map(r => [r.route_id, r]));
-    routePaths = Object.fromEntries(routes.map(r => [r.route_id, (r.paths ?? []).map(p => simplify(p.map(q => projection.project(q[0], q[1]))))]));
+    placeAll();
+    if (world.kind === "none") drawMapless();
     world.setNetwork(Object.values(routePaths).flat());
     // A name is never put over a control, and never over a stop's target: a
     // target that shows can always be pressed. (A target counts at its own
@@ -3048,10 +3196,11 @@ export async function openAtlas(ctx) {
       ...(placed === "record" && recView ? recView.plates() : [])]);
     wire();
     // An address of this story that cannot have the 3D model it names shows the flat map.
-    await restore(noGl ? {...want, kind: "flat"} : want);
+    await restore(noGl || noModel ? {...want, kind: "flat"} : want);
     if (closed) return null;
     opened = true;
     if (noGl && want.rec) say(`${NO_GL} The record is on the flat map.`);
+    if (noModel && world.kind !== "none") modelStatus("failed");
     cam = {...goal};
     loading.remove();
     root.classList.remove("atlas-starting");
@@ -3059,7 +3208,7 @@ export async function openAtlas(ctx) {
     raf = requestAnimationFrame(render);
     // The view's own address, in place; a mark on the entry (the evidence opened over the story) stays.
     if (address().href !== location.href || !history.state?.atlas) history.replaceState({...(history.state ?? {}), atlas: true}, "", address());
-    if (S.summary) front.focus(); else if (placed === "record") recView.focus(); else exitBtn.focus({preventScroll: true});
+    if (S.summary) front.focus(); else if (placed === "record") recView.focus(); else if (placed === "lost") lostTitle.focus({preventScroll: true}); else exitBtn.focus({preventScroll: true});
   } catch (e) {
     // An opening that was given up has nothing to report.
     if (closed) return null;

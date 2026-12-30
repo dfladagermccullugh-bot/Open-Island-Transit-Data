@@ -178,7 +178,7 @@ test.describe("the flat map", () => {
     await open(page, "replay", {query: "?view=flat&t=28800"});
     // view=flat asks for nothing: the 2D page, with the help line of before.
     await closed(page);
-    await expect(page.locator("#atlas-help")).toHaveText("The 3D view shows the same buses on a model of the islands. It loads about 3.4 MB when you open it.");
+    await expect(page.locator("#atlas-help")).toHaveText("The 3D view shows the same buses on a model of the islands. It loads about 3.3 MB when you open it.");
     await page.locator("#atlas-story").click();
     await ready(page);
     expect(await state(page)).toMatchObject({mode: "story", kind: "3d", layout: "float"});
@@ -740,7 +740,7 @@ test.describe("the flat map", () => {
     const legend = page.locator(".atlas-legend");
     await expect(legend).toContainText("GPS report: where the bus said it was");
     await expect(legend).toContainText("Bus mark: placed on the route between reports");
-    await expect(legend).toContainText("Dashed ring: no new report for 2 minutes");
+    await expect(legend).toContainText("Dashed ring: held at the last GPS report");
     await page.reload();
     await ready(page);
     expect(await state(page)).toMatchObject({reports: true, second: COUPEVILLE});

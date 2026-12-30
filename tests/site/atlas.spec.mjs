@@ -841,7 +841,7 @@ test.describe("the 3D view", () => {
       await page.route(`**/data/views/replay/${d}.json`, r => r.fulfill({body: fixtureDay().replace('"2026-11-20"', `"${d}"`), contentType: "application/json"}));
     }
   }
-  const USUAL = "The 3D view shows the same buses on a model of the islands. It loads about 3.4 MB when you open it.";
+  const USUAL = "The 3D view shows the same buses on a model of the islands. It loads about 3.3 MB when you open it.";
   const idle = page => page.evaluate(() => document.querySelector(".atlas-root").atlas.idle());
   const loads = page => page.evaluate(() => document.querySelector(".atlas-root").atlas.loads());
   // What the 2D page says about one bus: on its marker, and in its row of the table.

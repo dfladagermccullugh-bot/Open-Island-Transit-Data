@@ -673,3 +673,44 @@ body.quarto-dark .atlas-legend .atlas-key-route, body.quarto-dark .atlas-legend 
 @media (forced-colors: active) { .atlas-legend, .atlas-handle.moved::before, .atlas-island.atlas-plate { border: 1px solid CanvasText; } }
 /* From the expanded story, the way back to its opening screen (summary.js). */
 .atlas-root .atlas-to-summary { gap: 2px; border-right: 1px solid var(--a-line); border-radius: 6px 0 0 6px; margin-right: 2px; }
+
+/* --- a stop record whose code did not load (Figma 71:4204 to 71:4318): the request, and the same request again ---
+   Here and not in record.css, which may be what is missing. */
+.atlas-root[data-layout="lost"] { grid-template-rows: var(--a-header) minmax(0, 1fr); overflow: auto; font-weight: 500; }
+[data-layout="lost"] > .atlas-stage { display: none; }
+.atlas-lost { width: min(1150px, 100%); margin: 0 auto; padding: clamp(46px, 12vh, 124px) 44px 48px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 366px); gap: 32px 60px; align-content: start; }
+.atlas-lost .atlas-micro { margin: 0; display: flex; flex-wrap: wrap; gap: 0 clamp(8px, 3vw, 20px); color: var(--a-green); font-size: 13px; letter-spacing: .3px; }
+.atlas-lost h1 { margin: 22px 0 0; font-size: clamp(34px, 4.1vw, 58px); line-height: 1.12; letter-spacing: -.045em; font-weight: 500; overflow-wrap: anywhere; }
+.atlas-lost h2 { margin: 0; font-size: clamp(25px, 2.2vw, 31px); line-height: 1.2; letter-spacing: -.035em; font-weight: 500; }
+.atlas-root .atlas-lost h2:focus, .atlas-root .atlas-lost h2:focus-visible { outline: none; box-shadow: none; }
+.atlas-lost p { margin: 26px 0 0; font-size: 16px; line-height: 1.4; }
+.atlas-lost-asked p:last-child { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.atlas-lost-asked i { font-style: normal; }
+.atlas-root .atlas-lost-again { width: 100%; min-height: 50px; margin-top: 40px; padding: 0 14px; justify-content: space-between; border-radius: 3px; background: var(--a-active-bg); color: var(--a-active-text); font-size: 16px; font-weight: 700; }
+.atlas-root .atlas-lost-again:hover { background: var(--a-active-hover); }
+.atlas-root .atlas-lost-again[aria-disabled="true"], .atlas-root .atlas-mapless [aria-disabled="true"] { cursor: default; opacity: .6; }
+.atlas-lost-again::after, .atlas-lost-day::after { content: "→"; font-weight: 500; }
+.atlas-root .atlas-lost-day { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 28px; font-size: 16px; font-weight: 700; text-decoration: none; }
+.atlas-root .atlas-lost-day:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 991.98px) {
+  .atlas-lost { grid-template-columns: minmax(0, 1fr); padding-inline: 65px; gap: 60px; }
+  .atlas-lost-say { max-width: 288px; }
+}
+@media (max-width: 760px) { .atlas-lost { padding: 46px 20px 40px; gap: 52px; } .atlas-lost-say { max-width: none; } }
+@media (max-width: 359.98px) { .atlas-lost { padding-inline: 16px; } }
+
+/* --- About: where a bus is drawn (Figma 72:4304 to 72:4493) --- */
+.atlas-where { margin: 20px 0; padding: 18px 0; border-block: 1px solid var(--a-line); }
+.atlas-where h3 { margin: 0; font-size: 22px; letter-spacing: -.03em; font-weight: 600; }
+.atlas-where h4 { margin: 0; font-size: 16px; font-weight: 700; }
+.atlas-where h4 + p { margin-top: 6px; }
+.atlas-where-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 28px; margin-top: 18px; }
+.atlas-where-two > div { display: flex; flex-direction: column; }
+.atlas-where-line { display: block; margin-top: auto; padding-top: 14px; }
+.atlas-where-line svg { display: block; width: 100%; height: auto; fill: none; stroke: var(--a-muted); stroke-width: 1.6; }
+.atlas-where-line .r { fill: var(--a-text); stroke: none; }
+.atlas-where-line .m { stroke: var(--a-green); stroke-width: 3; }
+.atlas-where-line .h { stroke-dasharray: 3 2.6; }
+.atlas-dialog .atlas-where-ends { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; color: var(--a-muted); font-size: 14px; }
+.atlas-dialog .atlas-where-now { margin-top: 4px; color: var(--a-green); font-size: 14px; font-weight: 700; }
+@media (max-width: 520px) { .atlas-where-two { grid-template-columns: minmax(0, 1fr); } }

@@ -125,7 +125,7 @@ body.quarto-dark .atlas-root[data-layout="record"] { --s-hot: #ff7a52; --s-late:
 [data-layout="record"] > .atlas-stage { grid-column: 2; grid-row: 2; background: #254856; }
 body.quarto-dark [data-layout="record"] > .atlas-stage { background: #071920; }
 /* On the map: the way to draw, the zoom, the names and the note. Nothing else of the expanded view. */
-[data-layout="record"] .atlas-stage > :not(.atlas-canvas, .atlas-labels, .atlas-tools, .atlas-rec-over, .atlas-note, .atlas-scale) { display: none; }
+[data-layout="record"] .atlas-stage > :not(.atlas-canvas, .atlas-labels, .atlas-tools, .atlas-rec-over, .atlas-note, .atlas-scale, .atlas-mapless) { display: none; }
 /* The way to draw, and the tray with the zoom and the frame of the record. */
 [data-layout="record"] .atlas-tools > :not(.atlas-kinds, .atlas-tray:has(.atlas-fit)) { display: none; }
 [data-layout="record"] .atlas-tools .atlas-fit { display: inline-flex !important; }
@@ -227,3 +227,28 @@ body.quarto-dark [data-layout="record"] > .atlas-stage { background: #071920; }
 @media (forced-colors: active) { .atlas-rec-chip, .atlas-rec-legend, .atlas-rec-primary, .atlas-rec-cue { border: 1px solid CanvasText; } }
 /* On a phone the small map keeps its plates to one: the legend's words are in the status above it. */
 @media (max-width: 760px) { [data-layout="record"] .atlas-rec-legend, [data-layout="record"] .atlas-scale { display: none; } }
+
+/* --- the record with no map (Figma 70:6434 to 70:6701): the record's column stays, and its two times, the evidence
+   and the map's own Try again stand in the map's place: beside the column at a desk, under it on a phone. --- */
+.atlas-root[data-layout="record"][data-map="none"] > .atlas-stage { background: none; }
+.atlas-root[data-map="none"] > .atlas-stage > :not(.atlas-mapless) { display: none !important; }
+[data-map="none"] .atlas-rec-strip, [data-map="none"] .atlas-rec-phone-tools, [data-map="none"] .atlas-rec-credits { display: none !important; }
+.atlas-mapless { padding: calc(var(--r) * 150) calc(var(--r) * 44) calc(var(--r) * 40) calc(var(--r) * 230); }
+.atlas-mapless .atlas-rec-facts { display: grid !important; margin: 0 !important; }
+.atlas-root .atlas-mapless .atlas-rec-acts { display: flex !important; margin: calc(var(--r) * 34) 0 0 !important; max-width: max(288px, calc(var(--r) * 392)); }
+.atlas-root .atlas-mapless .atlas-rec-primary { flex: 1; background: var(--s-plate); color: var(--s-plate-text); border-radius: 3px; }
+.atlas-root .atlas-mapless .atlas-rec-primary:hover { background: var(--a-teal-hover); color: var(--a-teal-text, #fff); }
+.atlas-mapless-say { max-width: max(288px, calc(var(--r) * 392)); }
+.atlas-mapless .atlas-rec-acts:not([hidden]) + .atlas-mapless-say { margin-top: calc(var(--r) * 46); padding-top: calc(var(--r) * 40); border-top: 1px solid var(--a-line); }
+.atlas-mapless h2 { margin: 0; font-size: max(20px, calc(var(--r) * 20)); font-weight: 700; letter-spacing: -.01em; }
+.atlas-mapless p { margin: 12px 0 0; font-size: max(15px, calc(var(--r) * 15)); line-height: 1.4; min-height: 1.4em; }
+.atlas-root .atlas-mapless .atlas-text-btn { min-height: 44px; margin-top: 14px !important; font-size: 16px; font-weight: 700; color: var(--a-teal) !important; }
+.atlas-mapless .atlas-text-btn::after { content: "→"; font-weight: 500; }
+@media (min-width: 761px) and (max-width: 1065px) { .atlas-mapless { padding: calc(var(--r) * 90) calc(var(--r) * 56) 32px calc(var(--r) * 40); } }
+@media (max-width: 760px) {
+  .atlas-root[data-layout="record"][data-map="none"] > .atlas-stage { height: auto; margin-top: 0; }
+  .atlas-mapless { padding: 26px 20px 40px; }
+  .atlas-root .atlas-mapless .atlas-rec-acts { max-width: none; margin-top: 26px !important; }
+  .atlas-root .atlas-mapless .atlas-rec-primary { height: 50px; font-size: 16px; }
+  .atlas-mapless-say { max-width: none; }
+}

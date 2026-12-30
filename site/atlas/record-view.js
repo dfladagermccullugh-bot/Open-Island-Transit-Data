@@ -169,8 +169,13 @@ export function createRecordView(api) {
   const phoneTools = h("div", {class: "atlas-rec-phone-tools"});
   const phone = matchMedia("(max-width: 760px)");
   function placeTools() {
-    if (phone.matches) { if (strip.parentNode !== phoneTools) phoneTools.append(strip, acts); }
-    else if (strip.parentNode !== group) group.append(strip, acts);
+    // With no map (atlas.js, drawMapless) the times and the evidence lead what stands in its place, and nothing asks for a map.
+    const none = root.dataset.map === "none", place = stage.querySelector(".atlas-mapless");
+    dayBtn.hidden = none;
+    if (none && place) { place.prepend(facts, acts); return; }
+    if (facts.parentNode !== body) body.append(facts);
+    const home_ = phone.matches ? phoneTools : group;
+    if (strip.parentNode !== home_ || acts.parentNode !== home_) home_.append(strip, acts);
   }
   const credits = h("p", {class: "atlas-rec-credits atlas-micro"}, "Mapzen  /  U.S. Census  /  Island Transit");
   const foot = h("div", {class: "atlas-rec-foot"}, h("span", {}, "One stop record, as published. Times are estimates from GPS reports."),
@@ -219,7 +224,7 @@ export function createRecordView(api) {
       const words = dated(cardData.message);
       card.replaceChildren(h(sel ? "h2" : "p", {class: "atlas-rec-card-title"}, cardData.title), h("p", {class: "atlas-rec-card-text"}, words), h("div", {class: "atlas-rec-card-acts"}, ...actions));
     } else card.replaceChildren();
-    body.hidden = group.hidden = phoneTools.hidden = !sel;
+    body.hidden = group.hidden = phoneTools.hidden = facts.hidden = acts.hidden = !sel;
     if (!sel) {
       title.textContent = cardData ? cardData.title : busy ? "Checking the stop record…" : "No stop record";
       // The card's own title is the page's heading when nothing else is shown.
@@ -301,8 +306,9 @@ export function createRecordView(api) {
       placeTools();
       built = null;
     },
-    unmount() { phone.removeEventListener("change", placeTools); for (const n of [region, home, column, over, phoneTools, credits, foot]) n.remove(); },
+    unmount() { phone.removeEventListener("change", placeTools); for (const n of [region, home, column, over, phoneTools, credits, foot]) n.remove(); if (acts.closest(".atlas-mapless")) { body.append(facts); group.append(acts); } },
     draw() { const k = built; draw(); if (k !== built) overlay(); },
+    placeTools,
     focus() { title.focus({preventScroll: true}); },
     // The plates on the map, [chip, legend]: no tag lies over them, and the record is framed clear of them.
     plates: () => [...over.children].filter(n => n.matches(".atlas-rec-chip, .atlas-rec-legend")),

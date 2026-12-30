@@ -146,9 +146,17 @@ export function makeHost({button, help, usual, mapData, days, noService, handoff
   // The line under the button. The part that says where the replay stands
   // now (data-now) is taken away by the page once the reader moves the clock
   // or the day (handoff.touched, site/replay.qmd).
-  function say(text) {
+  // `again`: the address of a stop record that did not open, asked for once
+  // more by its button (a new load of the page: the view's own code may be
+  // what is missing, and a browser may remember that).
+  function say(text, again = null) {
     if (text == null) { help.textContent = usual; return; }
     help.replaceChildren(text.fixed, ...(text.now ? [text.fixed ? " " : "", h("span", {"data-now": ""}, text.now)] : []), text.after ? ` ${text.after}` : "");
+    if (again) {
+      const b = h("button", {type: "button", class: "btn btn-sm btn-outline-secondary try-again btn-quarto"}, "Try again");
+      b.addEventListener("click", () => location.replace(again));
+      help.append(" ", b);
+    }
   }
 
   // The view now opening or open: {signal, cancel, atlas, pushed}. `leaves`
@@ -174,10 +182,10 @@ export function makeHost({button, help, usual, mapData, days, noService, handoff
       onLeave: () => { if (session === s) session = null; button.disabled = false; return ++leaves; },
       // What the page then does, and says: only for the latest view to leave,
       // and not under a view that has opened since.
-      handBack: async (leave, {failure = null, opened = false, day = null, t = null, held = false} = {}) => {
+      handBack: async (leave, {failure = null, opened = false, day = null, t = null, held = false, again = null} = {}) => {
         const restored = held ? await show(day, t) : (await settled(), false);
         if (leave !== leaves || session) return;
-        say(report({failure, opened, day, t, restored, days, shown: shownNow(), flat}));
+        say(report({failure, opened, day, t, restored, days, shown: shownNow(), flat}), again);
       },
     };
   }
@@ -226,7 +234,7 @@ export function makeHost({button, help, usual, mapData, days, noService, handoff
       const asked = await askedMoment().catch(() => ({day: null, t: null}));
       if (leave !== leaves || session) return;
       const held = asked.day != null && days.includes(asked.day);
-      const url = new URL(location.href);
+      const url = new URL(location.href), again = window.OITD_ATLAS_LINKS === true && url.searchParams.has("rec") ? url.href : null;
       dropParams(url);
       if (!held && asked.day != null) url.hash = picked() ? `#${picked()}` : "";
       history.replaceState(null, "", url);
@@ -234,7 +242,7 @@ export function makeHost({button, help, usual, mapData, days, noService, handoff
       if (byHand) button.focus({preventScroll: true});
       const restored = held ? await show(asked.day, asked.t) : (await settled(), false);
       if (leave !== leaves || session) return;
-      say(report({failure: "failed", ...asked, restored, days, shown: shownNow(), flat}));
+      say(report({failure: "failed", ...asked, restored, days, shown: shownNow(), flat}), again);
     }
   }
 

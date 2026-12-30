@@ -454,7 +454,7 @@ with its scheduled time and without its result.
 - Two layers are on request. **GPS reports:** each dot is one report of the
   story's bus, where the bus said it was; the bus mark is a place on the
   route line worked out from them, and the legend says so; a dashed ring
-  means no new report for 2 minutes. **Delay marks:** one for each stop, its
+  means the bus is held at its last GPS report. **Delay marks:** one for each stop, its
   length by the minutes behind schedule, orange past 5.
 - A scale bar (true: the map is to scale) and a north mark.
 - The flat map is drawn again only when something changed. While the clock
@@ -1707,6 +1707,39 @@ the rest of the evidence does (the frames: "am").
   its old place (300 pixels in the measured case). The reader's move now ends
   it. Test: "a reader who scrolls before Compare has loaded again".
 
+
+## P2: a stop record survives a part that does not load (December 29)
+
+DUE-136 and DUE-135. A stop record's address names one record. Until now two
+failures lost it: without the record's code the view showed an empty fleet and
+offered another day, and without the map the view closed and took the record out
+of the address.
+
+- **The record's code does not load** (`drawLost` in `atlas.js`; Figma 71:4204
+  to 71:4318). The view shows what the link names (trip, stop position, stop ID,
+  date), read from the address and shown as the request, not as a checked record.
+  Try again asks for the same record without a reload. The one other link is the
+  replay of the same day, and only while the replay holds it. Its styles are in
+  `atlas.css`, because `record.css` may be what is missing.
+- **The map does not load** (`noWorld`, `drawMapless`; Figma 70:6434 to
+  70:6701). The record is still read and checked. Its times and its evidence
+  stay, and "Try the map again" asks for the map only. When it comes, the bus
+  and the stop are placed again by its projection, at the same second. The
+  slider and "Whole day" wait for a map.
+- **A 3D model that does not load** gives way to the flat map, with Try again.
+- **The view's own code does not load** (`host.js`, `replay.qmd`): the page
+  under it offers the same record again. This one is a new load of the page.
+- **The flat map does not load beside a 3D model**: the note has Try again.
+- **Words.** A bus is held as soon as it cannot be placed between two reports,
+  not after 2 minutes, so the legend now says "held at the last GPS report".
+  About shows both cases (Figma 72:4304 to 72:4493): reports up to 2 minutes
+  apart on the same trip, and removal after 5 minutes. The 3D model is 3.27 MB
+  as sent (text compressed), so both pages say "about 3.3 MB". "Data & docs"
+  opens `docs.html`, as on every other page.
+
+Tests: `tests/site/atlas-recovery.spec.mjs`. The words are checked against the
+clock's own limits, the files' sizes and the site's menu, so they cannot drift
+apart again. No timing rule, published figure or address changed.
 
 ## P8 to P10: the tracking comparison
 
