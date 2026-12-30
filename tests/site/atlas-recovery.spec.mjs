@@ -172,6 +172,25 @@ test.describe("a stop record survives a part that does not load (DUE-136)", () =
     });
   }
 
+  // A link with only some of a record's keys, or in other letters, is no
+  // record, but the reader's link: the retry asks for it as it was written,
+  // and the view then says what is wrong with it.
+  for (const file of ["atlas", "host"]) for (const query of ["REC=2026-11-25~T2~3&t=23281", "stop=S3"]) {
+    test(`${file}.js fails for ?${query.split("=")[0]}=: Try again asks for the same address`, async ({page}, info) => {
+      await serve(page);
+      const gate = await broken(page, new RegExp(`/atlas/${file}\\.js`));
+      await page.goto(`replay.html?${query}`);
+      const again = page.locator("#atlas-help .try-again"), asked = page.url();
+      await expect(again).toBeVisible({timeout: 20_000});
+      await expect(page).not.toHaveURL(asked);
+      gate.open = true;
+      const [request] = await Promise.all([page.waitForRequest(r => r.isNavigationRequest() && r.frame() === page.mainFrame()), press(page, again, info)]);
+      expect(request.url()).toBe(asked);
+      await ready(page);
+      expect((await st(page)).record?.shown ?? null).toBe(null);
+    });
+  }
+
   test("the flat map fails beside a 3D model: Try again in the note", async ({page}, info) => {
     test.skip(info.project.name !== "desktop-light", "one window type is enough");
     await serve(page);

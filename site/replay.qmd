@@ -219,6 +219,7 @@ import {decodeDay, sampleBus, lastTimed, dayFile} from "./replay-clock.js"
 import {clockShort, clockExact as pacificExact, elapsedAt} from "./pacific.js"
 // Tables only: this page draws no chart, so it loads no chart library.
 import {table} from "./charts.js"
+import {wholeSelect} from "./select.js"
 ch = ({table})
 L = require(new URL("vendor/leaflet-1.9.4/leaflet.js", document.baseURI).href)
 recent = json("data/ontime/recent.json")
@@ -269,7 +270,7 @@ viewof day = {
   const start = replayDays.includes(wanted) ? wanted : replayDays.at(-1);
   const select = h("select", {id: "day-pick"}, ...[...replayDays].reverse().map(d =>
     h("option", {value: d, selected: d === start ? "" : null}, noService.has(d) ? `${longDate(d)} (no service)` : longDate(d))));
-  const box = h("div", {class: "picker route-picker"}, h("label", {for: "day-pick"}, "Day"), h("span", {class: "rx-select"}, select));
+  const box = h("div", {class: "picker route-picker"}, h("label", {for: "day-pick"}, "Day"), wholeSelect(select));
   box.value = start;
   select.addEventListener("change", () => {
     if (!handoff.own) handoff.touched(true);
@@ -352,7 +353,7 @@ viewof clock = {
     h("option", {value: "60"}, "1 minute a second"),
     h("option", {value: "300", selected: ""}, "5 minutes a second"),
     h("option", {value: "900"}, "15 minutes a second"));
-  const box = h("div", {class: "replay-bar"}, h("label", {for: "replay-clock"}, "Time"), input, shown, play, h("span", {class: "rx-select"}, speed));
+  const box = h("div", {class: "replay-bar"}, h("label", {for: "replay-clock"}, "Time"), input, shown, play, wholeSelect(speed));
   box.value = first;
   const set = s => {
     box.value = Math.max(lo, Math.min(hi, s));

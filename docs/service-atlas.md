@@ -2134,6 +2134,38 @@ pixels each). Frames: 4:3, 4:13 and 65:3420.
 - **Axis titles** stand clear of the top number on Compare, Predictions, Stops and
   Trends. Each of these charts is 12 pixels taller, so the bars keep their height.
 
+## P2 and P6: what is picked, whole, and two audit findings (December 30)
+
+**A select box with large text** (Figma 75:4383, 75:4441, 75:4492). With text at
+200% on a phone, the native boxes on Stops and Replay cut their value ("7:35 PM ·
+R…"). `wholeSelect` (`site/select.js`) draws the same words over the native select,
+on as many lines as they need.
+
+- It follows the text's size, not the window's: a container query, 12em. At the
+  usual size nothing is drawn.
+- It also follows a value that the page's own code sets (Back, a link, a stop
+  that is loading), which sends no event.
+- The Replay bar puts one control on a line by the same measure. A rule on the
+  window's width missed 390 pixels.
+- Differences from the frames: the time is not bold, the box keeps its border, and
+  the trip stays in the box, since the option's own words are kept.
+- Not tried in Safari or on a phone. Routes and Compare have the same boxes and
+  still cut them.
+
+**The audit of `e8cdb39`:**
+
+- When the view's own code failed, Try again was offered only for an address with
+  a lowercase `rec`. It now stands for any of the record's keys, in any letters,
+  and asks for the address as it was written.
+- The camera's rise to the flat map waited for the camera without an end. It now
+  waits at most 240 drawn frames, so a slow device still has its whole rise. The
+  endless wait was only seen with the easing stopped by the test.
+- A flat map given up before it arrives does not move the camera: `makeWorld`
+  already refused it. A test now holds that.
+
+Found, not changed: with text at 200% at 768 pixels, plain Replay is 21 pixels too
+wide, and Data & docs and Methods 69.
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open

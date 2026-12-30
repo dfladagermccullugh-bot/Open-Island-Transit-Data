@@ -156,6 +156,38 @@ test.describe("from one map to another", () => {
     await expectClean(page, problems);
   });
 
+  test("a flat map given up before it came does not move the camera when it arrives", async ({page, problems}) => {
+    await open3d(page);
+    const home = await camera(page), {second} = await state(page);
+    let release, asked = 0;
+    const held = new Promise(done => { release = done; });
+    await page.route("**/atlas/relief.js*", async route => { asked += 1; await held; await route.fallback(); });
+    await flat(page).click();
+    await expect.poll(() => asked, {timeout: 60_000}).toBeGreaterThan(0);
+    await model(page).click();
+    await note(page);
+    release();
+    await page.waitForFunction(() => window.noted.length > 40, null, {timeout: 60_000});
+    await page.waitForTimeout(1500);
+    await still(page);
+    const all = await frames(page);
+    expect(Math.max(...all.map(f => f.cam.el)), "the camera stays down").toBeCloseTo(home.el, 1);
+    expect(await state(page)).toMatchObject({kind: "3d", second});
+    expect(await page.locator("canvas.atlas-canvas").count()).toBe(1);
+    await expectClean(page, problems);
+  });
+
+  test("a camera that never gets there does not hold the flat map up", async ({page, problems}) => {
+    await open3d(page);
+    const {second} = await state(page);
+    // The view's easing (atlas.js) stands still, and the map goes on drawing.
+    await page.evaluate(() => { const real = Math.exp; Math.exp = x => (x <= 0 ? 1 : real(x)); });
+    await flat(page).click();
+    await kind(page, "flat");
+    expect(await state(page)).toMatchObject({kind: "flat", second});
+    await expectClean(page, problems);
+  });
+
   test("a flat map that does not come leaves the 3D model as it was", async ({page, problems}) => {
     await open3d(page);
     const home = await camera(page), {second} = await state(page);

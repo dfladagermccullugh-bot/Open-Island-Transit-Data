@@ -78,6 +78,7 @@ FILES = (
     "explore.js",
     "explore-presets.json",
     "jump.js",
+    "select.js",
     "docs-search.js",
     "docs-search.json",
     "replay-clock.js",

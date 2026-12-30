@@ -2383,3 +2383,20 @@ button.hd-move[aria-disabled="true"]:is(:hover, :active, :focus) { color: var(--
 @media (max-width: 575.98px) { .rx-select:has(> #day-pick), .replay-bar .rx-select { max-width: none; } }
 // Text at twice its size: one control to a line, so that no word is cut.
 @media (max-width: 22em) { .replay-bar { grid-template-columns: minmax(0, 1fr); row-gap: var(--sp-2); } .replay-bar :is(.replay-time, input[type=range]) { grid-area: auto; text-align: left; } }
+
+// The same where only the page's text is large: by the bar's own width in its text's size.
+@media (max-width: 991.98px) { .replay-bar { container: bar / inline-size; } }
+@container bar (max-width: 12em) { .replay-bar > * { grid-column: 1 / -1; } .replay-bar > .whole-value { margin-top: var(--sp-2); } .replay-bar :is(.replay-time, input[type=range]) { grid-area: auto / 1 / auto / -1; text-align: left; } }
+
+// The whole value of a select, on as many lines as it needs (select.js; Figma
+// 75:4383): only where the box holds few words of the text size in use, so on a
+// phone with large text. The native words are moved aside, not made clear, so
+// that their contrast stays as it is.
+.whole-value { display: grid; container-type: inline-size; }
+.whole-value > select { grid-area: 1 / 1; }
+@container (max-width: 12em) {
+  .whole-value::before { content: attr(data-value); content: attr(data-value) / ""; grid-area: 1 / 1; z-index: 1; align-self: center; padding: .4rem min(2.4rem, 42px) .4rem min(.8rem, 13px); line-height: 1.25; white-space: pre-line; overflow-wrap: anywhere; color: var(--text-primary); pointer-events: none; }
+  .whole-value::after { right: 12px; z-index: 1; }
+  .whole-value > select { height: 100%; text-indent: -200vw; }
+  .whole-value > select option { text-indent: 0; }
+}

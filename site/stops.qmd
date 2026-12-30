@@ -23,6 +23,7 @@ window.OITD_ATLAS_LINKS = true;
 md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
 import {json, loadFailed, errorNote, pct, count, longDate, lateness, emptyNote, guard, h, band, bandIcon, splitBar, hourLabel, clock12, islandAt, routeTitle, chipGroup, MIN_OBSERVED, TOO_FEW, fmtShare, SOURCE_WORDS, RESULT_WORDS, sourceName, jumpLink} from "./lib.js"
 import {makeCharts} from "./charts.js"
+import {wholeSelect} from "./select.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
 ch = makeCharts({Plot})
 index = json("data/views/stops/index.json")
@@ -73,7 +74,7 @@ viewof stopId = {
     h("option", {value: s.stop_id, selected: s.stop_id === start ? "" : null}, `${s.name} (${s.routes.length === 1 ? "1 route" : `${s.routes.length} routes`})`)));
   // Its label is the page's heading over it, "Stops and trips" (25:115); a screen reader hears "Stop".
   const label = h("label", {for: "stop-pick", class: "visually-hidden"}, "Stop");
-  const box = h("div", {class: "picker route-picker"}, label, h("span", {class: "rx-select"}, select));
+  const box = h("div", {class: "picker route-picker"}, label, wholeSelect(select));
   box.value = start;
   const show = id => {
     // With record links on, the departure picker and its link belong to the
@@ -241,7 +242,7 @@ viewof tripKey = {
   const select = h("select", {id: "trip-pick"}, ...days.map(day => h("optgroup", {label: longDate(day)},
     ...options.filter(r => r.service_date === day).map(r =>
       h("option", {value: depKey(r)}, `${clock12(r.scheduled)} · ${r.route} (trip ${r.trip_id})`)))));
-  const box = h("div", {class: "picker route-picker"}, h("label", {for: "trip-pick", class: "picker-label"}, linksOn ? "Pick a departure" : "Follow a trip"), h("span", {class: "rx-select"}, select));
+  const box = h("div", {class: "picker route-picker"}, h("label", {for: "trip-pick", class: "picker-label"}, linksOn ? "Pick a departure" : "Follow a trip"), wholeSelect(select));
   if (!linksOn) {
     box.value = select.value;
     select.addEventListener("change", () => { box.value = select.value; box.dispatchEvent(new Event("input", {bubbles: true})); });

@@ -21,9 +21,9 @@ const PARAMS = ["view", "story", "t", "bus", "cam", "evidence", "etrip", "gps"];
 // A stop record's keys (F2): taken out with the view's own when the page's
 // switch for records is on, in any letters. Off, the address keeps them, as before.
 const RECORD = ["rec", "stop", "fp", "rv"];
+const recordKeys = url => [...url.searchParams.keys()].filter(k => window.OITD_ATLAS_LINKS === true && RECORD.includes(k.toLowerCase()));
 const dropParams = url => {
-  for (const k of PARAMS) url.searchParams.delete(k);
-  if (window.OITD_ATLAS_LINKS === true) for (const k of [...url.searchParams.keys()]) if (RECORD.includes(k.toLowerCase())) url.searchParams.delete(k);
+  for (const k of [...PARAMS, ...recordKeys(url)]) url.searchParams.delete(k);
 };
 const WHAT = {
   "no-webgl": "This browser cannot draw the 3D view (it needs WebGL 2).",
@@ -234,7 +234,7 @@ export function makeHost({button, help, usual, mapData, days, noService, handoff
       const asked = await askedMoment().catch(() => ({day: null, t: null}));
       if (leave !== leaves || session) return;
       const held = asked.day != null && days.includes(asked.day);
-      const url = new URL(location.href), again = window.OITD_ATLAS_LINKS === true && url.searchParams.has("rec") ? url.href : null;
+      const url = new URL(location.href), again = recordKeys(url).length ? url.href : null;
       dropParams(url);
       if (!held && asked.day != null) url.hash = picked() ? `#${picked()}` : "";
       history.replaceState(null, "", url);

@@ -518,7 +518,7 @@ export async function createScene(T, canvas, geo, {dark = false, onLost = () => 
     camera().az = back.az = Math.atan2(Math.sin(goal.az), Math.cos(goal.az));
     return new Promise(done => {
       const own = new AbortController();
-      let last = null, u = 0, raf = 0;
+      let last = null, u = 0, raf = 0, over = 0;
       const end = () => {
         own.abort();
         cancelAnimationFrame(raf);
@@ -527,7 +527,8 @@ export async function createScene(T, canvas, geo, {dark = false, onLost = () => 
         done(true);
       };
       // A window that draws nothing (another tab in front) does not hold the
-      // change up. A slow device, which still draws, has the time it needs.
+      // change up. A slow device, which still draws, has the time it needs:
+      // the wait for the camera is counted in drawn frames (240 at most).
       let late = setTimeout(end, 5000);
       for (const act of ["wheel", "pointerdown", "keydown"]) canvas.addEventListener(act, end, {signal: own.signal, passive: true});
       signal.addEventListener("abort", end, {signal: own.signal});
@@ -540,7 +541,7 @@ export async function createScene(T, canvas, geo, {dark = false, onLost = () => 
         goal.dist = back.dist * (up.dist / back.dist) ** e;
         for (const k of ["az", "el"]) goal[k] = back[k] + (up[k] - back[k]) * e;
         const cam = camera();
-        if (u === 1 && Math.abs(cam.el - up.el) < .02 && Math.abs(cam.dist / up.dist - 1) < .02) end(); else raf = requestAnimationFrame(step);
+        if (u === 1 && (++over > 240 || Math.abs(cam.el - up.el) < .02 && Math.abs(cam.dist / up.dist - 1) < .02)) end(); else raf = requestAnimationFrame(step);
       };
       raf = requestAnimationFrame(step);
     });

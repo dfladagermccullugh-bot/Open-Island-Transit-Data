@@ -2251,3 +2251,63 @@ test.describe("the plain Replay page's controls (EXTRA-V18; the select of Figma 
     await expect(speed).toHaveValue("900");
   });
 });
+
+// Figma 75:4383 (and 75:4441, 75:4492): with large text the picked departure
+// stands whole, on two lines, in its box.
+test.describe("a select box shows the whole of what is picked, with text at 200%", () => {
+  const look = page => page.locator("main .whole-value:visible").evaluateAll(all => all.map(n => {
+    const select = n.querySelector("select"), s = getComputedStyle(n, "::before"), pen = document.createElement("canvas").getContext("2d");
+    pen.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    const room = n.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), text = select.selectedOptions[0]?.text ?? "";
+    return {picked: text, drawn: s.content === "none" ? null : n.dataset.value.replaceAll("\n", " · ").replaceAll("\u00a0", " "), fits: Math.max(...text.split(" ").map(w => pen.measureText(w).width)) <= room + 1,
+      low: n.getBoundingClientRect().height < 5.5 * parseFloat(s.fontSize), filled: Math.abs(select.getBoundingClientRect().height - n.getBoundingClientRect().height) <= 1, spill: n.scrollWidth - n.clientWidth};
+  }));
+  const whole = async (page, count) => {
+    const all = await look(page);
+    expect(all).toHaveLength(count);
+    for (const n of all) expect(n).toEqual({picked: n.picked, drawn: n.picked, fits: true, low: true, filled: true, spill: 0});
+  };
+  const large = page => page.addStyleTag({content: "html { font-size: 200% !important; }"});
+
+  for (const width of [320, 390]) {
+    test(`Replay at ${width} pixels: the day and the speed, by the keyboard too; nothing is drawn at the usual size`, async ({page}) => {
+      await page.setViewportSize({width, height: 900});
+      await open(page, "replay");
+      if (width === 390) expect((await look(page)).map(n => n.drawn)).toEqual([null, null]);
+      await large(page);
+      await whole(page, 2);
+      const speed = page.getByRole("combobox", {name: "Speed"}), time = await page.locator(".replay-time").textContent();
+      await speed.focus();
+      await page.keyboard.press("ArrowDown");
+      await expect(speed).toHaveValue("900");
+      await whole(page, 2);
+      await expect(page.locator(".replay-time")).toHaveText(time);
+      // Set by the page's own code, which a browser does not announce.
+      await page.locator("#day-pick").evaluate(n => { n.value = n.options[n.options.length - 1].value; });
+      await whole(page, 2);
+    });
+
+    test(`Stops at ${width} pixels: the stop and the departure, also after Back`, async ({page}) => {
+      await page.setViewportSize({width, height: 900});
+      await open(page, "stops", {hash: "#178409"});
+      await expect(page.locator("#trip-pick")).toBeVisible();
+      if (width === 390) expect((await look(page)).map(n => n.drawn)).toEqual([null, null]);
+      await large(page);
+      await whole(page, 2);
+      const stop = page.locator("#stop-pick"), first = await stop.inputValue();
+      const other = await stop.evaluate(n => [...n.options].find(o => o.value !== n.value).value);
+      await page.evaluate(id => { location.hash = `#${id}`; }, other);
+      await expect(stop).toHaveValue(other);
+      expect((await look(page))[0]).toMatchObject({fits: true});
+      await expect.poll(async () => { const [s] = await look(page); return s.drawn === s.picked; }).toBe(true);
+      await page.goBack();
+      await expect(stop).toHaveValue(first);
+      await expect.poll(async () => { const [s] = await look(page); return s.drawn === s.picked; }).toBe(true);
+      const trip = page.locator("#trip-pick");
+      await expect(trip).toBeEnabled();
+      await trip.focus();
+      await page.keyboard.press("ArrowDown");
+      await expect.poll(async () => { const s = (await look(page)).at(-1); return s.drawn === s.picked; }).toBe(true);
+    });
+  }
+});
