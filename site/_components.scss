@@ -1313,7 +1313,34 @@ body.quarto-dark .ov-status { background: #0f2428; color: #ffffff; }
 .ov-readout small { font-size: .78rem; font-weight: 400; color: #536969; }
 .ov-svg .ov-small, .ov-discover { display: none; }
 .ov-credit { margin: .6rem 0 0; text-align: right; font-family: var(--bs-font-monospace); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-secondary); }
+.ov-story { margin: .7rem 0 0; max-width: 506px; font-size: .94rem; line-height: 1.4; color: var(--text-secondary); }
+.ov-periods { margin: .4rem 0 0; max-width: 506px; }
+.ov-periods > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-size: .94rem; font-weight: 600; color: var(--link); list-style: none; }
+.ov-periods > summary::-webkit-details-marker { display: none; }
+.ov-periods > summary::after { content: "↓" / ""; margin-left: .5rem; }
+.ov-periods[open] > summary::after { content: "↑" / ""; }
+.ov-periods > summary:hover { text-decoration: underline; }
+.ov-periods p { margin: 0 0 var(--sp-3); max-width: none; }
+.ov-periods .ov-eyebrow { color: var(--link); }
+.ov-periods strong { display: block; font-size: 1.5rem; font-weight: 500; letter-spacing: -.03em; }
+.ov-foot { display: none; }
+@media (min-width: 992px) {
+  .ov-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 3rem; margin: 0 var(--ov-margin) 0 0; padding-top: 1.1rem; border-top: 1px solid var(--border-strong); color: var(--text-secondary); }
+  .ov-foot p { margin: 0; max-width: none; }
+  .ov-foot a { font-weight: 600; color: var(--text-primary); text-decoration: none; }
+  .ov-foot a:hover { text-decoration: underline; }
+  .overview:has(.slot-headline) { row-gap: 24px; }
+  .overview:has(.slot-headline) :is(.ov-actions, .ov-missed) { margin-top: 1.5rem; }
+}
 .overview-find { margin: 0 0 var(--sp-6); }
+// Text at twice its size (P4): the figure ends at the window's edge, and its
+// parts and the way on take the lines that they need.
+.slot-headline { container: figure / inline-size; }
+@container figure (max-width: 14rem) {
+  body .overview:has(.slot-headline) .ov-figure .big { font-size: 27vw; }
+  body .overview:has(.slot-headline) .ov-legend { display: grid; grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+  body .overview:has(.slot-headline) :is(.ov-actions .ov-btn, .ov-missed a) { white-space: normal; padding-block: .5rem; gap: .5rem; }
+}
 .overview-find .jump.search { max-width: 44rem; }
 // Below the first screen the page keeps the header's margins, and its parts
 // stand on the paper under a rule each, not in boxes.
@@ -1984,7 +2011,7 @@ h2.hour-title { font-size: clamp(1.5rem, 3vw, 2.6rem); font-weight: 400; letter-
   // Quarto's page grid keeps 500 pixels for the text and side columns that grow
   // with it: enlarged text then widens the page. This is its own phone form, one
   // column that gives way, in the first screen's margins.
-  #quarto-content:has(.trend-screen, .route-screen, .stop-screen, .compare-screen), main.content:has(.trend-screen, .route-screen, .stop-screen, .compare-screen) { min-width: 0; grid-template-columns: [screen-start] var(--ov-margin) [screen-start-inset page-start page-start-inset body-start-outset body-start body-content-start] minmax(0, 1fr) [body-content-end body-end body-end-outset page-end-inset page-end screen-end-inset] var(--ov-margin) [screen-end] !important; }
+  #quarto-content:has(.trend-screen, .route-screen, .stop-screen, .compare-screen, .slot-headline), main.content:has(.trend-screen, .route-screen, .stop-screen, .compare-screen, .slot-headline) { min-width: 0; grid-template-columns: [screen-start] var(--ov-margin) [screen-start-inset page-start page-start-inset body-start-outset body-start body-content-start] minmax(0, 1fr) [body-content-end body-end body-end-outset page-end-inset page-end screen-end-inset] var(--ov-margin) [screen-end] !important; }
   .hd-cell { height: 42px; }
   .hd-overall strong { display: block; margin: 0; }
   .hd-tools { display: grid; grid-template-columns: minmax(0, 1fr); }

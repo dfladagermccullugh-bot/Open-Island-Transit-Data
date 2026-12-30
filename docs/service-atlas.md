@@ -1885,6 +1885,23 @@ Changes from the frames: the board keeps its two arrows and its "Timed from"
 column. The picked row has a line at its left and no arrow, because its link is
 under the picker. The routes stay as buttons. The hours are not in the frames.
 
+## P4: the Overview's opening, what was missing (December 29)
+
+Figma 4:3, 4:18, 31:975 and 31:1211; 65:3490, 65:3680 and 65:3840 for two schedules.
+
+- **Two schedules.** When the days of the figure have more than one timetable, a line
+  beside it says so. It opens to the first day of the newest schedule and the figure
+  of its own days. The two periods differ in length and in days of the week, so the
+  page never sets one against the other.
+- **The way into the story** has one sentence with its date: "On December 14, 2026,
+  one Route 1 bus left Coupeville with eleven seconds to spare."
+- **At a desk** a last line gives the on-time window and the way to the methods (4:3).
+- **Large text.** The 69-pixel overflow at 768 is gone. At 320 the figure, its parts
+  and the button are whole.
+
+The composition, the figure, its counts and its days have not changed.
+`scripts/prerender.py` prints the same lines, so nothing moves when the page runs.
+
 ## P8: Compare, the tabs and the two route screens (December 29)
 
 Figma 4:9, 69:4647, 69:4957 and 24:687 for the routes; 24:210 and 24:388 for two

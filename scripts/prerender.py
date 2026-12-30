@@ -130,7 +130,19 @@ def figure(head: dict[str, Any] | None) -> dict[str, Any] | None:
             if c.get(f"{name}_share_of_observed") is not None
         ],
         "missed": max(0, c["scheduled"] - c["observed"]),
+        "schedules": schedules(head),
     }
+
+
+def schedules(head: dict[str, Any]) -> tuple[int, str, int] | None:
+    """How many timetables the figure's days have, the first day of the newest
+    one and the number of days, or None for one timetable (``twoSchedules`` of
+    site/index.qmd)."""
+    tables = head.get("timetables") or []
+    first, last = head.get("first_service_date"), head["last_service_date"]
+    if len(tables) < 2 or not first or not first < tables[-1] <= last:
+        return None
+    return len(tables), tables[-1], head["current"]["days"]
 
 
 ARROW = '<span class="ov-arrow" aria-hidden="true">→</span>'
@@ -140,6 +152,8 @@ ACTIONS = (
     '<a class="ov-btn ov-green" href="replay.html?story=2026-12-14-1155179">'
     '<span class="ov-wide">Replay a morning</span>'
     f'<span class="ov-narrow">Replay the 8:35 from Clinton</span>{ARROW}</a></p>'
+    '<p class="ov-story">On December 14, 2026, one Route 1 bus left Coupeville with '
+    "eleven seconds to spare.</p>"
 )
 
 
@@ -173,11 +187,24 @@ def split(parts: list[tuple[str, str, float]]) -> str:
     )
 
 
+def periods_block(fig: dict[str, Any]) -> str:
+    """The closed line about two timetables, with its first paragraph."""
+    if fig.get("schedules") is None:
+        return ""
+    n, began, days = fig["schedules"]
+    return (
+        f'<details class="ov-periods"><summary>{"Two" if n == 2 else n} schedules in this figure'
+        f"</summary><div><p>This figure counts {count(days)} service days. The newest schedule "
+        f"began on {long_date(began)}. Routes starts counting again from that day.</p></div>"
+        "</details>"
+    )
+
+
 def static_block(fig: dict[str, Any]) -> str:
     """The plain copy of the headline, in the same markup the cell draws, so
     it looks the same and the page does not move when the cell replaces it."""
     missed = (
-        f'<p class="ov-missed">Tracking missed {count(fig["missed"])} scheduled departures. '
+        f'<p class="ov-missed">{count(fig["missed"])} scheduled departures were untimed. '
         '<a href="limits.html#untimed">See how that affects the estimate'
         '<span aria-hidden="true"> →</span></a></p>'
         if fig["missed"]
@@ -188,7 +215,7 @@ def static_block(fig: dict[str, Any]) -> str:
         f'<div class="headline">'
         f'<div class="big">{escape(fig["big"])}</div>'
         f'<div class="big-text"><p class="big-label">{escape(fig["were"])}</p></div>'
-        f"</div>{split(fig['parts'])}{missed}{ACTIONS}</div>{STATIC_END}"
+        f"</div>{split(fig['parts'])}{missed}{periods_block(fig)}{ACTIONS}</div>{STATIC_END}"
     )
 
 

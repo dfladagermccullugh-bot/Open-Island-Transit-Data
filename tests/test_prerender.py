@@ -122,3 +122,21 @@ def test_no_headline_leaves_the_pages_alone(tmp_path):
     assert prerender.prerender(tmp_path) == 0
     assert (tmp_path / "index.html").read_text(encoding="utf-8") == PAGE
     assert check_site.prerender_problems(tmp_path) == []
+
+
+def test_two_timetables_are_said_beside_the_figure() -> None:
+    """The printed copy of ``twoSchedules`` (site/index.qmd): only when the
+    newest timetable began inside the days of the figure."""
+    head = {
+        "first_service_date": "2026-11-30",
+        "last_service_date": "2026-12-28",
+        "timetables": ["2026-09-27", "2026-12-27"],
+        "current": {"days": 28, "scheduled": 10, "observed": 8, "on_time": 6, "early": 0},
+    }
+    head["current"]["on_time_share_of_observed"] = 0.75
+    block = prerender.static_block(prerender.figure(head))
+    assert "Two schedules in this figure" in block
+    assert "counts 28 service days. The newest schedule began on December 27, 2026." in block
+    for other in (["2026-12-27"], ["2026-06-01", "2026-09-27"], []):
+        head["timetables"] = other
+        assert "ov-periods" not in prerender.static_block(prerender.figure(head))

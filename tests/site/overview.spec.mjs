@@ -1,5 +1,6 @@
 // The Overview's first screen (Service Atlas P4, DUE-128): the map's crop and
 // links, the figure column at every width, and the way into the routes.
+import fs from "node:fs";
 import {test, expect, open, settle, expectClean} from "./fixtures.mjs";
 
 const box = (page, selector) => page.locator(selector).locator("visible=true").first().evaluate(n => {
@@ -130,6 +131,81 @@ test.describe("the Overview's first screen", () => {
     await expect(page.locator(".slot-days .cell .ov-eyebrow")).toContainText("Dec 8, 2026 – Jan 4, 2027");
     expect((await box(page, ".slot-days .cell .ov-eyebrow > span:last-child")).right).toBeLessThanOrEqual(320);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+
+  // Two timetables in the figure's days, and `days` of the newest one (published on December 28, 2026).
+  const twoTables = async (page, {own = true} = {}) => {
+    await page.route("**/data/ontime/headline.json", async route => { const res = await route.fetch(), head = await res.json(); return route.fulfill({response: res, json: {...head, first_service_date: "2026-11-30", last_service_date: "2026-12-28", timetables: ["2026-09-27", "2026-12-27"]}}); });
+    await page.route("**/data/ontime/recent.json", async route => {
+      const res = await route.fetch(), recent = await res.json();
+      Object.assign(recent, own ? {first_service_date: "2026-12-27", last_service_date: "2026-12-28", days: 2, schedule_change: {effective: "2026-12-27"}} : {});
+      Object.assign(recent.overall, {scheduled: 3884, observed: 3487, on_time: 2902});
+      return route.fulfill({response: res, json: recent});
+    });
+  };
+
+  test("two schedules in the figure are said beside it, opened by keyboard, and never set against each other", async ({page, problems}) => {
+    await twoTables(page);
+    await page.setViewportSize({width: 390, height: 844});
+    await open(page, "index");
+    const fold = page.locator(".slot-headline .cell .ov-periods"), summary = fold.locator("summary"), big = await page.locator(".slot-headline .cell .big").textContent();
+    await expect(summary).toHaveText("Two schedules in this figure");
+    expect((await summary.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await expect(fold.locator("strong")).toBeHidden();
+    await summary.focus();
+    await page.keyboard.press("Enter");
+    await expect(fold).toContainText("The newest schedule began on December 27, 2026.");
+    await expect(fold).toContainText("Dec 27 – Dec 28, 2026");
+    await expect(fold.locator("strong")).toHaveText("83.2% on time");
+    await expect(fold).toContainText("2,902 of 3,487 timed departures. 397 of 3,884 scheduled were untimed.");
+    await expect(fold).toContainText("the two figures do not show a change");
+    await expect(fold).not.toContainText(/percentage points|better|worse|improv/i);
+    await expect(summary).toBeFocused();
+    // The figure is the one it was.
+    await expect(page.locator(".slot-headline .cell .big")).toHaveText(big);
+    await expectClean(page, problems);
+  });
+
+  test("one timetable has no such line, and other days than the newest schedule's are not given as its own", async ({page}) => {
+    await open(page, "index");
+    await expect(page.locator(".ov-periods")).toHaveCount(0);
+    await twoTables(page, {own: false});
+    await open(page, "index");
+    await expect(page.locator(".slot-headline .cell .ov-periods")).toHaveCount(1);
+    await expect(page.locator(".slot-headline .cell .ov-periods strong")).toHaveCount(0);
+  });
+
+  test("the way into the story says what it is, and opens it", async ({page}) => {
+    await open(page, "index");
+    const story = JSON.parse(fs.readFileSync(new URL("../../site/atlas/stories/2026-12-14-1155179.json", import.meta.url), "utf8"));
+    // The sentence is the story's own: its day, its route and its chapter at Coupeville.
+    expect(story.service_date).toBe("2026-12-14");
+    expect(JSON.stringify(story.chapters.find(c => c.stop_id === "178316").text)).toMatch(/11 seconds.*inside the five-minute limit/);
+    await expect(page.locator(".slot-headline .cell .ov-story")).toHaveText("On December 14, 2026, one Route 1 bus left Coupeville with eleven seconds to spare.");
+    await page.locator(".slot-headline .cell .ov-green").click();
+    await expect(page).toHaveURL(/replay\.html\?story=2026-12-14-1155179/);
+    await expect(page.locator(".atlas-sum h1")).toBeVisible();
+    await page.goBack();
+    await expect(page.locator(".slot-headline .cell .big")).toBeVisible();
+  });
+
+  test("text at twice its size: the figure, its parts and the way on are whole", async ({page}) => {
+    await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => document.documentElement.style.setProperty("font-size", "200%", "important")));
+    await twoTables(page);
+    await open(page, "index");
+    for (const width of [320, 390, 768]) {
+      await page.setViewportSize({width, height: 900});
+      await page.waitForTimeout(100);
+      const m = await page.evaluate(() => {
+        const wide = document.documentElement.clientWidth, seen = e => e.getClientRects().length && !e.closest("svg, .visually-hidden, .ov-frame");
+        const parts = [...document.querySelectorAll(".slot-headline .cell .ov-legend li")].map(n => n.getBoundingClientRect());
+        const words = document.createRange(); words.selectNodeContents(document.querySelector(".slot-headline .cell .big"));
+        return {spill: document.documentElement.scrollWidth - wide, big: words.getBoundingClientRect().right <= wide,
+          past: [...document.querySelectorAll(".overview *, .overview-find *")].filter(e => seen(e) && e.getBoundingClientRect().right > wide + 1).map(e => e.className || e.tagName),
+          over: parts.slice(1).filter((b, i) => b.left < parts[i].right - 1 && b.top < parts[i].bottom - 1).length};
+      });
+      expect(m, `at ${width}px`).toEqual({spill: 0, big: true, past: [], over: 0});
+    }
   });
 
   test("at a desk the map runs from the header's rule to the window's edge", async ({page}) => {
