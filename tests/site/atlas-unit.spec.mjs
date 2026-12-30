@@ -323,7 +323,7 @@ test.describe("the line under the 3D button, after the view has gone", () => {
 
   test("before the view had opened, the address is what is named; a page with no day says so", () => {
     expect(report({failure: "no-webgl", day: "2026-12-14", t: 33769, days, shown}).fixed).toContain("The address asks for December 14, 2026 at 9:22:49 AM.");
-    expect(text(report({failure: "failed", days: [], shown: {day: null, t: null}}))).toBe("The 3D view couldn't load. The 2D replay has no day to show.");
+    expect(text(report({failure: "failed", days: [], shown: {day: null, t: null}}))).toBe("The 3D view couldn't load. You can try again. The 2D replay has no day to show.");
     // A day with no clock is named without a time.
     expect(report({failure: "lost", opened: true, day: "2026-12-14", t: 33769, days, shown: {day: "2026-11-20", t: null}}).now).toBe("The replay now shows November 20, 2026.");
   });
@@ -406,8 +406,8 @@ test.describe("the line under the button, with the flat map on", () => {
   test("a view that could not be loaded is not called the 3D view: it may have been the flat map", () => {
     const off = report({failure: "failed", day: "2026-11-20", t: 28800, restored: true, days, shown: {day: "2026-11-20", t: 28800}});
     const on = report({failure: "failed", day: "2026-11-20", t: 28800, restored: true, days, shown: {day: "2026-11-20", t: 28800}, flat: true});
-    expect(off.fixed).toBe("The 3D view couldn't load.");
-    expect(on.fixed).toBe("The map view couldn't load.");
+    expect(off.fixed).toBe("The 3D view couldn't load. You can try again.");
+    expect(on.fixed).toBe("The map view couldn't load. You can try again.");
     expect(on.now).toBe(off.now);
   });
   test("a browser without WebGL is told so in the same words, with or without the flat map", () => {

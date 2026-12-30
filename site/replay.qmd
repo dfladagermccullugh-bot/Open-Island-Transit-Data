@@ -135,7 +135,7 @@ window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h
       if (record(url.searchParams)) for (const k of [...url.searchParams.keys()]) if (["rec", "stop", "fp", "rv"].includes(k.toLowerCase())) url.searchParams.delete(k);
       url.hash = pick()?.value ? `#${pick().value}` : "";
       history.replaceState(null, "", url);
-      help.replaceChildren(`The ${flat ? "map" : "3D"} view couldn't load.`,
+      help.replaceChildren(`The ${flat ? "map" : "3D"} view couldn't load.${asked ? "" : " You can try again."}`,
         ...(pick()?.value ? [" ", h("span", {"data-now": "day"}, `The 2D replay below shows ${longDate(pick().value)}.`)] : []));
       // A stop record's address is offered once more, as when it takes too long.
       if (asked) {
