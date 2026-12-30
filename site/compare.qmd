@@ -622,16 +622,14 @@ We are also checking our own times against Island Transit's stop log.
     return Math.max(0, target ? panels.findIndex(p => p.contains(target)) : 0);
   };
   tabs.forEach((t, i) => {
-    t.addEventListener("click", () => {
-      show(i);
-      history.replaceState(history.state, "", NAMES[i] || location.pathname + location.search);
-    });
+    const choose = (k, focus) => { show(k, focus); history.replaceState(history.state, "", NAMES[k] || location.pathname + location.search); };
+    t.addEventListener("click", () => choose(i));
     t.addEventListener("keydown", e => {
       // Large text stacks the tabs (80:4916): there the up and down arrows move too.
       const stacked = getComputedStyle(t.parentElement).flexDirection === "column", n = tabs.length;
       const k = e.key === "ArrowRight" || (stacked && e.key === "ArrowDown") ? (i + 1) % n : e.key === "ArrowLeft" || (stacked && e.key === "ArrowUp") ? (i + n - 1) % n
         : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : null;
-      if (k != null) { e.preventDefault(); show(k, true); }
+      if (k != null) { e.preventDefault(); choose(k, true); }
     });
   });
   // An address that names a whole tab opens it from the page's top; the

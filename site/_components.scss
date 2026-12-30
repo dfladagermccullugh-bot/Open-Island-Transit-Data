@@ -1787,9 +1787,13 @@ h2.rt-title { font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; marg
 // Text at twice its size on a small phone: the number over the name.
 @container rx (max-width: 17rem) {
   .rx-row { grid-template: "name" auto "timed" auto "share" auto / minmax(0, 1fr); padding: 1rem 0; }
-  .rx-row .score-link { flex-direction: column; gap: 0; }
+  .rx-row .score-link { flex-direction: column; gap: .3rem; }
   .rx-row .score-timed { padding: 0; }
-  .rx-row .score-value { justify-self: start; }
+  .rx-row .score-value { align-self: start; font-weight: 700; line-height: 1.1; }
+  // The share stands beside the route's number, over the name (Figma 107:5969).
+  .rx-row { grid-template: "name share" auto "timed timed" auto / minmax(0, 1fr) auto; }
+  .rx-row .score-link:has(.rx-number) { grid-column: 1 / -1; }
+  .rx-row .rx-number + .rx-name { color: var(--text-secondary); font-weight: 400; }
 }
 @media (min-width: 992px) {
   .all-view .overview-text { grid-column: 1 / -1; padding-right: var(--ov-margin); }
@@ -2397,7 +2401,7 @@ button.hd-move[aria-disabled="true"]:is(:hover, :active, :focus) { color: var(--
 .whole-value > :is(select, .picked-words) { grid-area: 1 / 1; min-width: 0; }
 .picked-words, .picked-under { display: none; }
 .whole-value.drawn > select { height: 100%; text-indent: -1000em; option { text-indent: 0; } }
-.whole-value.drawn > .picked-words { display: block; z-index: 1; align-self: center; padding: .4rem min(2.4rem, 52px) .4rem min(.8rem, 14px); line-height: 1.25; color: var(--text-primary); overflow-wrap: anywhere; pointer-events: none; }
+.whole-value.drawn > .picked-words { display: block; z-index: 1; align-self: center; padding: .4rem min(2.4rem, 40px) .4rem min(.8rem, 14px); line-height: 1.25; color: var(--text-primary); overflow-wrap: anywhere; pointer-events: none; }
 .picked-words > * { display: block; font-weight: inherit; }
 .whole-value.drawn > .picked-under:not(:empty) { display: block; margin-top: var(--sp-2); color: var(--text-secondary); line-height: 1.3; }
 .whole-value::after { position: static; grid-area: 1 / 1; z-index: 1; place-self: center end; margin-right: .9rem; transform: none; }

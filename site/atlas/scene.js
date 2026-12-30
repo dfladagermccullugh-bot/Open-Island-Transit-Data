@@ -528,20 +528,24 @@ export async function createScene(T, canvas, geo, {dark = false, onLost = () => 
       };
       // A window that draws nothing (another tab in front) does not hold the
       // change up. A slow device, which still draws, has the time it needs:
-      // the wait for the camera is counted in drawn frames (240 at most).
+      // the wait for the camera is counted as the view's easing counts (at most
+      // .09 s a frame, atlas.js), and ends after 2 s of that: about 25 frames
+      // of a slow device, 120 of a quick one.
       let late = setTimeout(end, 5000);
       for (const act of ["wheel", "pointerdown", "keydown"]) canvas.addEventListener(act, end, {signal: own.signal, passive: true});
       signal.addEventListener("abort", end, {signal: own.signal});
       const step = ms => {
         clearTimeout(late);
         late = setTimeout(end, 5000);
-        u = Math.min(1, u + (last == null ? 0 : Math.min(.25, (ms - last) / 1000)) / .9);
+        const gone = last == null ? 0 : (ms - last) / 1000;
+        if (u === 1) over += Math.min(.09, gone);
+        u = Math.min(1, u + Math.min(.25, gone) / .9);
         last = ms;
         const e = u * u * (3 - 2 * u);
         goal.dist = back.dist * (up.dist / back.dist) ** e;
         for (const k of ["az", "el"]) goal[k] = back[k] + (up[k] - back[k]) * e;
         const cam = camera();
-        if (u === 1 && (++over > 240 || Math.abs(cam.el - up.el) < .02 && Math.abs(cam.dist / up.dist - 1) < .02)) end(); else raf = requestAnimationFrame(step);
+        if (u === 1 && (over > 2 || Math.abs(cam.el - up.el) < .02 && Math.abs(cam.dist / up.dist - 1) < .02)) end(); else raf = requestAnimationFrame(step);
       };
       raf = requestAnimationFrame(step);
     });

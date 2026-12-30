@@ -2433,6 +2433,20 @@ test.describe("the keyboard and a damaged address", () => {
     });
   }
 
+  test("Compare's tabs by the arrow keys, and a new route in the address of Predictions, are kept and followed", async ({page}) => {
+    await open(page, "compare");
+    await page.locator("#tab-routes, [role=tab]").first().focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page).toHaveURL(/#two-routes$/);
+    await page.reload();
+    await expect(page.locator("#tab-two")).toHaveAttribute("aria-selected", "true");
+    await open(page, "predictions");
+    const route = page.locator("#prediction-route"), id = await route.evaluate(n => n.options[2].value);
+    await page.evaluate(h => { location.hash = `#${h}`; }, id);
+    await expect(route).toHaveValue(id);
+    await expect(page.locator(".slot-table").first()).toContainText((await route.evaluate(n => n.selectedOptions[0].text)).split(" · ")[0]);
+  });
+
   for (const [name, what] of [["predictions", "#prediction-route"], ["compare", "#route-a"]]) {
     test(`${name}: an address that cannot be read opens the page as usual`, async ({page, problems}) => {
       await open(page, name, {hash: "#%E0%A4%A"});

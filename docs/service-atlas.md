@@ -2151,6 +2151,8 @@ they need, over the native select.
   native: their words fit, but for one pixel at 320 with text at 200%.
 - A route's box says "Route 411W", and the destination stands in the heading (Routes) or
   under the box (Compare). A departure's day and trip stand under its box.
+- In the route list with large text on a phone, the share stands beside the route's
+  number, over the name (107:5969, 107:6016). The ferry mark stays after the name.
 - Large text has the frames' look: the tinted ground, a line at the foot, bold words.
 - The select keeps its full options, name, keys and value. The drawn words are hidden
   from screen readers.
@@ -2167,7 +2169,9 @@ they need, over the native select.
   of the publishing gate's consistency checks.
 - DUE-120: `scroll-padding-top` keeps the focus clear of the fixed header.
 - DUE-121: Tab leaves the search box, and its list closes.
-- DUE-90 (in part): an address that cannot be read no longer breaks Predictions and Compare.
+- DUE-90: an address that cannot be read no longer breaks Predictions and Compare.
+  Compare's arrow keys write the tab into the address. Predictions follows a route typed
+  after the "#". (Replay already reads its address safely; it does not follow a new one.)
 - DUE-103: the route lines on the street maps are no longer 17 unnamed stops of the Tab
   key. DUE-104 (in part): Escape puts a map's tip away.
 
@@ -2176,9 +2180,11 @@ they need, over the native select.
 - When the view's own code failed, Try again was offered only for an address with
   a lowercase `rec`. It now stands for any of the record's keys, in any letters,
   and asks for the address as it was written.
-- The camera's rise to the flat map waited for the camera without an end. It now
-  waits at most 240 drawn frames after its own move is over, so a slow device still has its whole rise. The
-  endless wait was only seen with the easing stopped by the test.
+- The camera's rise to the flat map waited for the camera without an end. The wait now
+  ends after 2 seconds of the view's own easing time (at most 0.09 s a frame), so a slow
+  device has its whole rise in about 25 frames. A first limit of 240 frames took over 90
+  seconds on a slow CI machine. The endless wait was only seen with the easing stopped by
+  the test.
 - A flat map given up before it arrives does not move the camera: `makeWorld`
   already refused it. A test now holds that.
 
