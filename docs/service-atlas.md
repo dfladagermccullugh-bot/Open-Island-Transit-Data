@@ -2032,6 +2032,10 @@ Figma 65:3840, and 65:3974 to 65:4271 (the first day of a new schedule); 42:384 
   not built. A new part, "What can we check today?", leads to the checks, the share
   timed, the schedule change and the correction log.
 
+- **An address that names a part** now opens at it on every research page. The charts
+  above had taken their size after the browser went there. The correction log had
+  opened 749 pixels too low at a desk. The page lets go when the reader does anything.
+
 One difference from 65:4271: "Usually 92.9% over five similar days" is not shown. No
 published file keeps that figure once the day has passed. The page gives the share for
 the days of the Overview's figure instead.

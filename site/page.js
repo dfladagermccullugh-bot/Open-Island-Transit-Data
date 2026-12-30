@@ -201,6 +201,23 @@ function markTabs() {
   fold?.addEventListener("toggle", () => { if (toc && !fold.querySelector("ul")) fold.querySelector("nav").append(toc.cloneNode(true)); });
 }
 
+// An address that names a part of a data and docs page opens at that part.
+// The charts and tables above it take their size as their files come, and the
+// part had then moved by up to a screen. It is held in its place until the page
+// stands still, or until the reader does anything.
+function holdPart() {
+  if (!document.querySelector(".docs-nav") || location.hash.length < 2 || performance.getEntriesByType("navigation")[0]?.type !== "navigate") return;
+  let part = null;
+  try { part = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) { /* names nothing */ }
+  const main = document.querySelector("main");
+  if (!part || !main) return;
+  const seen = new ResizeObserver(() => part.scrollIntoView({block: "start", behavior: "instant"})), over = new AbortController();
+  const stop = () => { seen.disconnect(); over.abort(); };
+  for (const act of ["wheel", "touchstart", "pointerdown", "keydown", "hashchange", "popstate"]) addEventListener(act, stop, {signal: over.signal, passive: true, capture: true});
+  seen.observe(main);
+  addEventListener("load", () => setTimeout(stop, 4000), {signal: over.signal});
+}
+
 // --- the status pill -----------------------------------------------------------
 
 async function startStatusPill() {
@@ -279,6 +296,7 @@ function start() {
   setUpHeader();
   addHeaderAction();
   markTabs();
+  holdPart();
   startDocsSearch();
   startStatusPill();
   showDataThrough();

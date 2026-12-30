@@ -142,6 +142,24 @@ test.describe("the first screen of the data and docs pages", () => {
     await expect(page.locator("#collection")).toBeInViewport();
   });
 
+  test("an address that names a part opens at it, also when the page above fills in late, and lets go when the reader moves", async ({page}) => {
+    // The files come late: the page above the part grows after the browser has gone to it.
+    await page.route("**/data/**", async route => { await new Promise(r => setTimeout(r, 400)); await route.continue(); });
+    const top = id => page.locator(id).evaluate(n => n.getBoundingClientRect().top);
+    for (const [name, hash] of [["limits", "#corrections"], ["limits", "#checks"], ["quality", "#schedule-change"], ["quality", "#rider-alerts"]]) {
+      await open(page, name, {hash});
+      await expect.poll(() => top(hash), `${name}${hash}`).toBeLessThan(150);
+      expect(await top(hash), `${name}${hash}`).toBeGreaterThanOrEqual(-2);
+    }
+    await page.mouse.move(400, 400);
+    await page.mouse.wheel(0, -600);
+    await expect.poll(() => top("#rider-alerts")).toBeGreaterThan(300);
+    const at = await page.evaluate(() => scrollY);
+    await page.evaluate(() => document.querySelector("main").append(Object.assign(document.createElement("p"), {textContent: "late"})));
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => scrollY), "the reader's place").toBe(at);
+  });
+
   // The first day of a new schedule (EXTRA-V11; Figma 65:3974 to 65:4271).
   test("a new schedule's first day is told from the published files, without a cause; one schedule says so", async ({page, problems}) => {
     const rows = file => { const [head, ...lines] = fs.readFileSync(path.join(DATA, file), "utf8").trim().split("\n").map(l => l.split(",")); return lines.map(l => Object.fromEntries(head.map((k, i) => [k, l[i]]))); };
