@@ -123,13 +123,23 @@ test.describe("the comparison screens", () => {
     const tab = await page.getByRole("tab", {name: "Other agencies"}).boundingBox();
     expect(tab.height).toBeGreaterThanOrEqual(44);
     expect(tab.x + tab.width).toBeLessThanOrEqual(390);
-    // At 320 pixels the row of tabs scrolls, with the open one whole.
+    // At 320 pixels every tab is whole, and nothing of the row is scrolled away (62:2140).
     await page.setViewportSize({width: 320, height: 844});
     await page.reload();
     await settle(page);
-    const narrow = await page.getByRole("tab", {name: "Other agencies"}).boundingBox();
-    expect(narrow.x).toBeGreaterThanOrEqual(0);
-    expect(narrow.x + narrow.width).toBeLessThanOrEqual(320);
+    for (const name of ["Our routes", "Two routes", "Other agencies"]) {
+      const narrow = await page.getByRole("tab", {name}).boundingBox();
+      expect(narrow.x, name).toBeGreaterThanOrEqual(0);
+      expect(narrow.x + narrow.width, name).toBeLessThanOrEqual(320);
+      expect(narrow.height, name).toBeGreaterThanOrEqual(44);
+    }
+    expect(await page.locator(".tabbar").evaluate(n => n.scrollWidth - n.clientWidth)).toBeLessThanOrEqual(0);
+    // The focus ring stands clear of the words and of the window's edge (62:2140).
+    await page.getByRole("tab", {name: "Two routes"}).focus();
+    await page.keyboard.press("ArrowRight");
+    const ring = await page.getByRole("tab", {name: "Other agencies"}).evaluate(n => { const c = getComputedStyle(n), out = parseFloat(c.outlineOffset) + parseFloat(c.outlineWidth); return {off: parseFloat(c.outlineOffset), right: n.getBoundingClientRect().right + out}; });
+    expect(ring.off).toBeGreaterThan(0);
+    expect(ring.right).toBeLessThanOrEqual(320);
     await page.setViewportSize({width: 390, height: 844});
     // One name for the panel, and its links reach the methods under it.
     await expect(page.locator("#panel-agencies").getByRole("heading", {name: "Other agencies"})).toHaveCount(0);
@@ -196,6 +206,62 @@ test.describe("the comparison screens", () => {
     await expect(b.locator(".us.pair-value")).toHaveText("Not ready yet");
     await expect(b.locator(".pair-dot.us")).toHaveCount(0);
     await expect(page.locator(".pair-key")).toContainText("appears the night after the latest sample");
+  });
+
+  test("each tab says what it counts and its own days", async ({page}) => {
+    const {dateSpan} = await import("../../site/lib.js");
+    await open(page, "compare");
+    const line = panel => page.locator(`${panel} .pair-eyebrow`);
+    // The routes' figures cover the days of the route file; the agencies' line gives no such days.
+    for (const [panel, words] of [["#panel-routes", "Our routes"], ["#panel-two", `${RECENT.days} service days`]]) {
+      await expect(line(panel)).toContainText(words);
+      await expect(line(panel)).toContainText(RECENT.last_service_date.slice(0, 4));
+      await expect(line(panel)).toContainText(dateSpan(RECENT.first_service_date, RECENT.last_service_date));
+    }
+    await expect(line("#panel-agencies")).toHaveText(/Same weekdays\s*\/\s*Same hours/);
+  });
+
+  test("a route with too few timed departures has no share and is never compared", async ({page}) => {
+    const [id] = named("60");
+    await page.route("**/data/ontime/recent.json", async route => {
+      const res = await route.fetch(), recent = await res.json();
+      Object.assign(recent.routes[id], {scheduled: 12, observed: 9, on_time: 8, on_time_share_of_observed: 8 / 9, observed_share: 9 / 12});
+      return route.fulfill({response: res, json: recent});
+    });
+    await open(page, "compare", {query: "?route=60&with=1"});
+    await expect(page.locator(".picked-share")).not.toContainText("%");
+    await expect(page.locator(".picked")).toContainText("8 of 9 timed departures");
+    await page.getByRole("link", {name: "Compare it with another"}).click();
+    await expect(page.locator(".two-side.one .rt-big")).toHaveText("–");
+    await expect(page.locator(".two-say")).toContainText("so they are not compared");
+    await expect(page.locator(".two-say")).not.toContainText("percentage points");
+  });
+
+  test("text at twice its size: whole tabs in a list, the arrows move in it, and nothing is cut", async ({page}) => {
+    await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => document.documentElement.style.setProperty("font-size", "200%", "important")));
+    for (const hash of ["", "#two-routes", "#agencies"]) {
+      await open(page, "compare", {query: "?route=1&with=60", hash});
+      for (const width of [320, 390, 768]) {
+        await page.setViewportSize({width, height: 900});
+        await page.waitForTimeout(150);
+        const m = await page.evaluate(() => {
+          const wide = document.documentElement.clientWidth, seen = e => e.getClientRects().length && !e.closest("svg, .table-scroll, .visually-hidden");
+          return {spill: document.documentElement.scrollWidth - wide, tabs: [...document.querySelectorAll("[role=tab]")].filter(t => { const b = t.getBoundingClientRect(); return b.left < 0 || b.right > wide || t.scrollWidth > t.clientWidth + 1; }).length,
+            past: [...document.querySelectorAll("main *")].filter(e => seen(e) && e.getBoundingClientRect().right > wide + 1).map(e => e.className || e.tagName)};
+        });
+        expect(m.spill, `${hash} at ${width}px`).toBeLessThanOrEqual(1);
+        expect({tabs: m.tabs, past: m.past}, `${hash} at ${width}px`).toEqual({tabs: 0, past: []});
+      }
+    }
+    await page.setViewportSize({width: 320, height: 900});
+    await page.getByRole("tab", {name: "Other agencies"}).focus();
+    await page.keyboard.press("ArrowUp");
+    await expect(page.getByRole("tab", {name: "Two routes"})).toBeFocused();
+    await expect(page.locator("#panel-two")).toBeVisible();
+    await page.keyboard.press("Home");
+    await expect(page.getByRole("tab", {name: "Our routes"})).toHaveAttribute("aria-selected", "true");
+    // One tab is the page's stop for the Tab key.
+    await expect(page.locator('[role="tab"][tabindex="0"]')).toHaveCount(1);
   });
 
   test("nothing spills from 320 pixels to a wide desk", async ({page}) => {

@@ -21,10 +21,16 @@ route is the same in the first two, and the address keeps it. -->
 ::::::
 
 :::: {#panel-routes .tab-panel role="tabpanel" aria-labelledby="tab-routes"}
+::: {.slot-span}
+```{ojs}
+//| echo: false
+spanLine("Our routes")
+```
+:::
+
 ## Which routes run closest to schedule? {#routes}
 
-Higher means more departures were on time. Farther right means a longer
-median delay. Pick a mark, or a route in the list beside the chart.
+[Higher means more departures were on time. Farther right means a longer median delay.]{.pair-lede}
 
 :::: {.pick-split}
 ::: {.slot-chart}
@@ -49,7 +55,7 @@ guard(() => {
   const M = {top: 24, right: 24, bottom: 40, left: 48};
   return ch.figure({
     title: "On time against median delay, every route",
-    note: `Each mark is one route, shaped by its on-time band. The ring marks the picked route. The scale starts at ${pct(low)}. The dashed line is all buses (${pct(all)}). Routes with fewer than ${MIN_OBSERVED} timed departures are not shown. The ranking below lists every route.`,
+    note: `The dashed line is all routes, ${pct(all)} on time. The scale starts at ${pct(low)}.`,
     chart: ch.responsive((width, narrow) => {
       const height = narrow ? 340 : 440;
       const px = v => M.left + (v - xDomain[0]) / (xDomain[1] - xDomain[0]) * (width - M.left - M.right);
@@ -85,6 +91,13 @@ guard(() => {
   });
 }, "The route comparison")
 ```
+
+```{ojs}
+//| echo: false
+h("details", {class: "hd-about compare-about"}, h("summary", {}, "How to read this chart"),
+  h("p", {}, "Each mark is one route, shaped by its on-time band. The ring marks the picked route. A click on a mark picks its route, as the list does."),
+  h("p", {}, `Routes with fewer than ${MIN_OBSERVED} timed departures are not shown. The ranking below lists every route.`))
+```
 :::
 
 ::: {.slot-picked}
@@ -102,12 +115,12 @@ guard(() => {
   return h("div", {class: "picked"},
     r.short_name ? h("p", {class: "picked-number"}, r.short_name) : "",
     h("p", {class: "picked-name"}, r.short_name ? routeSub(r) || routeTitle(r) : routeTitle(r)),
-    h("p", {class: "picked-share"}, rated ? `${pct(rateOf(r), 1)} on time` : TOO_FEW),
+    h("p", {class: "picked-share"}, ...(rated ? [h("strong", {}, pct(rateOf(r), 1)), " on time"] : [TOO_FEW])),
     h("p", {}, `Median departure: ${lateness(r.deviation_s_median)}`),
     h("p", {class: "note"}, `${count(r.on_time)} of ${count(r.observed)} timed departures. ${count(r.scheduled)} were scheduled, so ${pct(r.observed_share)} were timed.`),
     h("p", {class: "ov-actions"},
       h("a", {class: "ov-btn ov-ink", href: `routes.html#${encodeURIComponent(slugOf(r))}`}, `Inspect ${routeTitle(r)}`, h("span", {class: "ov-arrow", "aria-hidden": "true"}, "→")),
-      h("a", {class: "ov-btn ov-green", href: "#two-routes"}, "Compare it with another", h("span", {class: "ov-arrow", "aria-hidden": "true"}, "→"))));
+      h("a", {class: "picked-next", href: "#two-routes"}, "Compare it with another", h("span", {"aria-hidden": "true"}, "→"))));
 }, "The route")
 ```
 :::
@@ -128,6 +141,13 @@ guard(() => {
 ::::
 
 :::: {#panel-two .tab-panel role="tabpanel" aria-labelledby="tab-two"}
+::: {.slot-span}
+```{ojs}
+//| echo: false
+spanLine(recent == null ? "" : plural(recent.days, "service day"))
+```
+:::
+
 ## Two routes, the same days {#two-routes}
 
 ::: {.two-pickers}
@@ -156,8 +176,9 @@ guard(() => {
   const rated = r => r.observed >= MIN_OBSERVED, side = (r, cls) => h("div", {class: `two-side ${cls}`},
     h("p", {class: "eyebrow"}, h("span", {class: "two-key", "aria-hidden": "true"}), routeTitle(r)),
     h("p", {class: "rt-big"}, rated(r) ? pct(rateOf(r), 1) : "–"),
-    h("p", {}, rated(r) ? "on time" : TOO_FEW, `, median ${lateness(r.deviation_s_median)}`),
-    h("p", {class: "note"}, `${count(r.on_time)} of ${count(r.observed)} timed. ${pct(r.observed_share)} of ${count(r.scheduled)} scheduled were timed.`));
+    h("p", {class: "two-words"}, rated(r) ? "on time" : TOO_FEW),
+    h("p", {class: "two-counts"}, h("span", {}, `${count(r.on_time)} of ${count(r.observed)} timed`), h("span", {}, `Median ${lateness(r.deviation_s_median)}`),
+      h("span", {}, `${pct(r.observed_share)} of ${count(r.scheduled)} scheduled were timed`)));
   let say = "At least one of the two has too few timed departures to rate, so they are not compared.";
   if (rated(a) && rated(b)) {
     // The gap between the two figures as they are shown.
@@ -166,7 +187,7 @@ guard(() => {
     say = gap === "0.0" ? `${routeTitle(a)} and ${routeTitle(b)} were on time equally often.` : `${routeTitle(up)} was on time more often than ${routeTitle(down)}, by ${gap} percentage points.`;
   }
   return h("div", {class: "two"}, h("div", {class: "two-sides"}, side(a, "one"), side(b, "other")), h("p", {class: "two-say"}, say),
-    h("p", {class: "note"}, `Both cover the ${recent.days} service days from ${longDate(recent.first_service_date)} through ${longDate(recent.last_service_date)}. Routes differ in roads, hours and stops, so a gap does not say why one runs later.`));
+    h("p", {class: "note"}, "Both cover the same service days. Routes differ in roads, hours and stops, so a gap does not say why one runs later."));
 }, "The two routes")
 ```
 
@@ -231,6 +252,9 @@ guard(() => {
 // From the counts, as on the Routes page: the published share is itself rounded,
 // and rounding it again can move the last digit.
 rateOf = r => r.observed ? r.on_time / r.observed : null
+// The line over a tab's title: what it counts, and the days it covers.
+spanLine = words => h("p", {class: "ov-eyebrow pair-eyebrow"}, h("span", {}, words || "–"), h("span", {class: "ov-sep", "aria-hidden": "true"}, "/"),
+  h("span", {}, recent?.first_service_date && recent.last_service_date ? recent.days === 1 ? `${dateSpan(recent.last_service_date, recent.last_service_date).split(" – ")[1]} only` : dateSpan(recent.first_service_date, recent.last_service_date) : "–"))
 slugOf = r => r.short_name ? r.short_name.toLowerCase() : r.route_id
 routesById = Object.fromEntries(Object.entries(recent?.routes ?? {}).filter(([, r]) => r.observed > 0).map(([id, r]) => [id, {...r, route_id: id}]))
 // A route picker whose choice is in the address under `param` (none: it
@@ -239,7 +263,7 @@ routePicker = (id, label, param, start) => {
   const list = Object.values(routesById).sort(routeOrder), known = v => list.find(r => slugOf(r) === String(v).toLowerCase() || r.route_id === String(v));
   const select = h("select", {id}, ...list.map(r => h("option", {value: r.route_id}, [routeTitle(r), routeSub(r)].filter(Boolean).join(" · "))));
   const fromAddress = () => (param && known(new URLSearchParams(location.search).get(param))) || known(start) || list[0];
-  const box = h("div", {class: "picker route-picker"}, h("label", {for: id, class: "picker-label"}, label), select);
+  const box = h("div", {class: "picker route-picker"}, h("label", {for: id, class: "picker-label"}, label), h("span", {class: "rx-select"}, select));
   select.value = fromAddress()?.route_id ?? "";
   Object.defineProperty(box, "value", {get: () => select.value || null});
   box.choose = v => {
@@ -295,7 +319,7 @@ pairChart = (rows, {title, what, note, first, counts = false}) => {
         Plot.tip(rows, Plot.pointerX({x: "x", y: d => Math.max(d.a ?? 0, d.b ?? 0),
           title: d => `${d.label}\n${a}: ${pct(d.a)}${counts ? ` of ${count(d.na)} timed` : ""}\n${b}: ${pct(d.b)}${counts ? ` of ${count(d.nb)} timed` : ""}`})),
       ],
-    }), {height: 240}),
+    }), {height: 240, max: 1352}),
     tableLabel: `Show the ${first === "Hour" ? "hours" : "days"} as a table`,
     table: ch.table(rows, {caption: `Share on time of ${a} and ${b}, ${what}`, columns: [
       {key: "x", label: first, align: "left", format: (v, r) => r.label},
@@ -559,8 +583,13 @@ and weekends. Each agency picks its own timepoints, and routes on a small
 island run under different conditions than routes in a city. Treat these
 numbers as a fair check against the neighbors, not as a ranking.
 
+::: {.track-card}
+[Island Transit]{.pair-kicker}
+
 We are also checking our own times against Island Transit's stop log.
-[How accurate is our tracking?](tracking.qmd){#to-tracking}
+
+[How accurate is our tracking? [→]{aria-hidden="true"}](tracking.qmd){#to-tracking}
+:::
 ::::
 
 ```{=html}
@@ -593,7 +622,10 @@ We are also checking our own times against Island Transit's stop log.
       history.replaceState(history.state, "", NAMES[i] || location.pathname + location.search);
     });
     t.addEventListener("keydown", e => {
-      const k = e.key === "ArrowRight" ? (i + 1) % tabs.length : e.key === "ArrowLeft" ? (i + tabs.length - 1) % tabs.length : null;
+      // Large text stacks the tabs (80:4916): there the up and down arrows move too.
+      const stacked = getComputedStyle(t.parentElement).flexDirection === "column", n = tabs.length;
+      const k = e.key === "ArrowRight" || (stacked && e.key === "ArrowDown") ? (i + 1) % n : e.key === "ArrowLeft" || (stacked && e.key === "ArrowUp") ? (i + n - 1) % n
+        : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : null;
       if (k != null) { e.preventDefault(); show(k, true); }
     });
   });

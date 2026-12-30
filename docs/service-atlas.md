@@ -1885,6 +1885,29 @@ Changes from the frames: the board keeps its two arrows and its "Timed from"
 column. The picked row has a line at its left and no arrow, because its link is
 under the picker. The routes stay as buttons. The hours are not in the frames.
 
+## P8: Compare, the tabs and the two route screens (December 29)
+
+Figma 4:9, 69:4647, 69:4957 and 24:687 for the routes; 24:210 and 24:388 for two
+routes; 16:39, 16:106, 62:2108, 62:2140, 62:2148 and 80:4916 for other agencies.
+
+- **Tabs.** All three are whole at 320 pixels. With text at twice its size they are
+  a list, and the up and down arrows move in it too.
+- **Our routes** and **Two routes** have a line over the title with the days that
+  they cover. The other agencies keep "Same weekdays / Same hours", since each
+  agency has its own samples.
+- **Our routes**: a short sentence, the chart, then "How to read this chart". On a
+  phone the share of the picked route leads its panel.
+- **Two routes** stand side by side on a phone too. The hours have the page's
+  width. A route with too few timed departures has no share, and then the two are
+  not compared.
+- **The tracking check** is one bordered link (62:2108). It gives no result.
+
+The screen of the other agencies already followed 16:39 and 16:106: its figures,
+ranges, scale and order have not changed.
+
+Changes from the frames: marks keep the shape of their on-time band, as in 24:687.
+The second chart, by service day, the map of both routes and the ranking stay.
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open
