@@ -293,7 +293,7 @@ export function markScoreRows(id) {
   for (const li of document.querySelectorAll(".score-row[data-route]")) li.classList.toggle("map-on", li.dataset.route === id);
 }
 
-export function routeScorecard(mapData, recent, {ferry, hrefFor, highlight = () => {}, title = "Route scorecard", level = 3, timed = false}) {
+export function routeScorecard(mapData, recent, {ferry, hrefFor, highlight = () => {}, title = "Route scorecard", level = 3}) {
   const stats = r => recent?.routes?.[r.route_id];
   const key = r => {
     const st = stats(r);
@@ -311,7 +311,6 @@ export function routeScorecard(mapData, recent, {ferry, hrefFor, highlight = () 
     const li = h("li", {class: `score-row band-${b.key}`, "data-route": r.route_id, "data-island": islandOf(r),
                         "data-ferry": terminals ? "yes" : "no", "data-under60": b.key === "critical" ? "yes" : "no"},
       a, h("span", {class: "score-name"}, r.short_name ? longName(r.long_name) || "" : ""),
-      timed ? h("span", {class: "score-timed"}, `${count(st?.observed ?? 0)} timed`) : null,
       h("span", {class: "score-value"}, value),
       h("span", {class: "score-bar", "aria-hidden": "true"},
         h("span", {style: `width:${b.key === "none" ? 0 : 100 * st.on_time_share_of_observed}%`})));

@@ -18,7 +18,7 @@ test.describe("the first screen of Routes", () => {
     expect(await rows.count()).toBe(await page.locator(".ov-link").count());
     for (const row of await rows.all()) {
       const stats = recent.routes[await row.getAttribute("data-route")];
-      await expect(row.locator(".score-timed")).toHaveText(`${count(stats?.observed ?? 0)} timed`);
+      await expect(row.locator(".score-timed")).toHaveText(stats?.scheduled ? `${count(stats.observed)} of ${count(stats.scheduled)} timed` : "No departures scheduled");
     }
     await expect(page.locator(".route-links")).toHaveCount(1);
     await expect(page.locator("h1")).toHaveText("All routes");
@@ -37,8 +37,8 @@ test.describe("the first screen of Routes", () => {
     expect(await page.locator(".ov-svg").getAttribute("viewBox")).not.toBe(whole);
     const id = await page.locator("#route-select").inputValue(), stats = read("ontime/recent.json").routes[id];
     await expect(page.locator(".rt-big")).toHaveText(`${(100 * stats.on_time_share_of_observed).toFixed(1)}%`);
-    await expect(page.locator(".rt-words")).toContainText(`${count(stats.on_time)} of ${count(stats.observed)} timed departures`);
-    await expect(page.locator(".rt-words")).toContainText(`${count(stats.scheduled)} scheduled`);
+    await expect(page.locator(".rt-counts")).toContainText(`${count(stats.on_time)} of ${count(stats.observed)} timed departures`);
+    await expect(page.locator(".rt-counts")).toContainText(`${count(stats.scheduled)} scheduled · ${count(stats.scheduled - stats.observed)} untimed`);
     await page.goBack();
     await expect(page.locator("h1")).toHaveText("All routes");
     await expect(page.locator(".route-screen .score-row").first()).toBeVisible();
@@ -52,7 +52,7 @@ test.describe("the first screen of Routes", () => {
     const shown = async i => {
       const d = view.directions[i];
       await expect(page.locator(".rt-stops a")).toHaveText(d.stops.map(s => s.name));
-      await expect(page.locator(".rt-timed").first()).toHaveText(`${count(d.stops[0].observed)} of ${count(d.stops[0].scheduled)}`);
+      await expect(page.locator(".rt-timed").first()).toHaveText(`${count(d.stops[0].observed)} of ${count(d.stops[0].scheduled)} timed`);
       await expect(page.locator(".ov-stop")).toHaveCount(new Set(d.stops.map(s => s.stop_id)).size);
       await expect(page.locator(".rt-spread-direction")).toContainText(`${d.from} to ${d.to}.`);
       await expect(page.locator("#direction-select")).toHaveValue(String(i));
@@ -97,17 +97,17 @@ test.describe("the first screen of Routes", () => {
     await withSaturday(page);
     await open(page, "routes", {hash: "#60"});
     const id = await page.locator("#route-select").inputValue(), view = read(`views/routes/${id}.json`);
-    const day = k => page.locator(`.day-chips [data-day="${k}"]`);
-    await day("saturday").focus();
-    await page.keyboard.press("Enter");
-    // The button keeps the keyboard, and the direction that ran is shown.
-    await expect(day("saturday")).toBeFocused();
-    await expect(day("saturday")).toHaveAttribute("aria-pressed", "true");
+    const days = page.locator("#day-select");
+    await days.focus();
+    await days.selectOption("saturday");
+    // The menu keeps the keyboard, and the direction that ran is shown.
+    await expect(days).toBeFocused();
+    await expect(days).toHaveValue("saturday");
     await expect(page.locator(".rt-big")).toHaveText("80.0%");
-    await expect(page.locator(".rt-words")).toContainText("24 of 30 timed departures");
+    await expect(page.locator(".rt-counts")).toContainText("24 of 30 timed departures");
     await expect(page.locator("#direction-select")).toHaveValue("1");
     await expect(page.locator(".rt-stops li")).toHaveCount(2);
-    await expect(page.locator(".rt-timed").first()).toHaveText("15 of 20");
+    await expect(page.locator(".rt-timed").first()).toHaveText("15 of 20 timed");
     await expect(page.locator("#route-side")).toContainText("saturdays");
     await expect(page).toHaveURL(/\?days=saturday#60$/);
     // A direction without departures says so.
@@ -124,12 +124,12 @@ test.describe("the first screen of Routes", () => {
     await page.locator("#route-select").selectOption({index: 1});
     await expect(page).toHaveURL(/\?days=saturday#/);
     await expect(page).not.toHaveURL(/direction=/);
-    await day("all").click();
+    await days.selectOption("all");
     await expect(page).not.toHaveURL(/days=/);
     await page.goBack();
-    await expect(day("saturday")).toHaveAttribute("aria-pressed", "true");
+    await expect(days).toHaveValue("saturday");
     await expect(page.locator(".rt-none")).toContainText("Saturdays");
-    await day("weekday").click();
+    await days.selectOption("weekday");
     await expect(page.locator(".rt-stops li")).toHaveCount(view.directions[0].stops.length);
     await expectClean(page, problems);
   });
@@ -164,6 +164,154 @@ test.describe("the first screen of Routes", () => {
       expect(m.spill, `sideways scroll at ${width}px`).toBeLessThanOrEqual(1);
       expect(m.lines, `the figure's lines at ${width}px`).toBeLessThan(1.5);
       expect(m.cut, `plates cut at ${width}px`).toBe(0);
+    }
+  });
+
+  // The first day of a new schedule: one Sunday is the whole window, as on
+  // December 27, 2026. Each stop has `timed` of its 10 departures timed.
+  const oneSunday = async (page, {timed = 9, byDay = true} = {}) => {
+    await page.route("**/data/ontime/recent.json", async route => {
+      const res = await route.fetch(), recent = await res.json();
+      Object.assign(recent, {first_service_date: "2026-12-27", last_service_date: "2026-12-27", days: 1, days_without_service: [], schedule_change: {effective: "2026-12-27"}});
+      return route.fulfill({response: res, json: recent});
+    });
+    await page.route("**/data/views/routes/*.json", async route => {
+      const res = await route.fetch(), view = await res.json(), {weekday} = view.by_day_type;
+      view.by_day_type = {sunday: {...weekday, scheduled: 250, observed: 219, on_time: 181, early: 0, late: 38}};
+      for (const d of view.directions) for (const s of d.stops) {
+        const c = {scheduled: 10, observed: timed, on_time: timed - 1};
+        Object.assign(s, c, {by_day_type: {sunday: c}});
+        if (!byDay) delete s.by_day_type;
+      }
+      return route.fulfill({response: res, json: view});
+    });
+  };
+
+  for (const byDay of [true, false]) test(`on a window of one Sunday, Sundays lists the same stops as all days (${byDay ? "counts by day" : "no counts by day"})`, async ({page, problems}) => {
+    await oneSunday(page, {byDay});
+    await open(page, "routes", {hash: "#60"});
+    await expect(page.locator("#route-crumb")).toContainText(/New schedule \/ Dec 27, 2026 only/i);
+    const stops = page.locator(".rt-stops li"), all = await stops.allInnerTexts();
+    expect(all.length).toBeGreaterThan(0);
+    await page.locator("#day-select").selectOption("sunday");
+    await expect(page.locator(".rt-big")).toHaveText("82.6%");
+    await expect(page.locator(".rt-counts")).toContainText("181 of 219 timed departures");
+    await expect(page.locator(".rt-counts")).toContainText("250 scheduled · 31 untimed");
+    expect(await stops.allInnerTexts()).toEqual(all);
+    // A stop with 9 timed departures has its count and no share.
+    await expect(page.locator(".rt-timed").first()).toHaveText("9 of 10 timed");
+    await expect(page.locator(".rt-share").first()).toContainText("too few");
+    await expect(page.locator(".rt-stops li").first().locator(".rt-meter .on")).toHaveCount(9);
+    await expect(page.locator(".rt-stops")).not.toContainText("%");
+    await expect(page.locator(".rt-few-note")).toBeVisible();
+    await expectClean(page, problems);
+  });
+
+  test("a choice of days that the period does not have says so, and Show all days returns to the same direction", async ({page, problems}) => {
+    await oneSunday(page);
+    await open(page, "routes", {hash: "#60"});
+    await page.locator("#direction-select").selectOption("1");
+    const url = page.url(), names = await page.locator(".rt-stops a").allInnerTexts();
+    await page.locator("#day-select").selectOption("weekday");
+    await expect(page.locator(".rt-empty")).toHaveText(/No weekdays in this period\s*Dec 27 was a Sunday\./);
+    for (const part of [".rt-big", ".rt-below", ".rt-among"]) await expect(page.locator(part)).toBeHidden();
+    // The line stays on the map.
+    await expect(page.locator(".ov-link-one")).toHaveCount(1);
+    await page.locator(".rt-back").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#day-select")).toBeFocused();
+    await expect(page.locator("#day-select")).toHaveValue("all");
+    await expect(page.locator("#direction-select")).toHaveValue("1");
+    expect(await page.locator(".rt-stops a").allInnerTexts()).toEqual(names);
+    expect(page.url()).toBe(url);
+    await expectClean(page, problems);
+  });
+
+  test("stops whose counts are not kept by day show neither every day's figures nor a claim of no service", async ({page}) => {
+    await page.route("**/data/views/routes/*.json", async route => {
+      const res = await route.fetch(), view = await res.json();
+      view.by_day_type.sunday = {...view.by_day_type.weekday};
+      for (const d of view.directions) for (const s of d.stops) delete s.by_day_type;
+      return route.fulfill({response: res, json: view});
+    });
+    await open(page, "routes", {hash: "#60"});
+    await page.locator("#day-select").selectOption("weekday");
+    await expect(page.locator(".rt-none")).toContainText("No weekday breakdown");
+    await expect(page.locator(".rt-none")).toContainText("can't separate them by day of the week");
+    await expect(page.locator(".rt-stops li")).toHaveCount(0);
+    await expect(page.locator(".route-screen")).not.toContainText("No departures were scheduled in this direction");
+    await page.locator(".rt-none .rt-back").click();
+    expect(await page.locator(".rt-stops li").count()).toBeGreaterThan(0);
+  });
+
+  test("the filter keeps the lowest share first, and an empty group clears the map and offers all routes", async ({page, problems}) => {
+    await page.route("**/data/ontime/recent.json", async route => {
+      const res = await route.fetch(), recent = await res.json();
+      Object.values(recent.routes).forEach((r, i) => { if (r.observed >= 10) { r.on_time = Math.ceil(r.observed * (0.7 + i / 100)); r.on_time_share_of_observed = r.on_time / r.observed; } });
+      return route.fulfill({response: res, json: recent});
+    });
+    await open(page, "routes");
+    const total = await page.locator(".score-row").count(), more = page.locator(".rx-more");
+    const shares = (await page.locator(".score-value").allTextContents()).filter(t => t.includes("%")).map(parseFloat);
+    expect(shares).toEqual([...shares].sort((a, b) => a - b));
+    if (await more.isVisible()) {
+      await expect(page.locator(".score-row:visible")).toHaveCount(6);
+      await more.click();
+      await expect(page.locator(".score-row").nth(6).locator("a")).toBeFocused();
+    }
+    await expect(page.locator(".score-row:visible")).toHaveCount(total);
+    const filter = page.locator("#route-filter");
+    await filter.selectOption("Camano");
+    const some = await page.locator(".score-row:visible").count();
+    expect(some).toBeGreaterThan(0);
+    expect(some).toBeLessThan(total);
+    await expect(page.locator(".score-count")).toHaveText(new RegExp(`^${some} routes? of ${total}$`));
+    await filter.selectOption("under60");
+    await expect(page.locator(".score-row:visible")).toHaveCount(0);
+    await expect(page.locator(".rx-none")).toContainText("No rated route is under 60%");
+    await expect(page.locator(".ov-frame")).toHaveClass(/ov-quiet/);
+    await page.locator(".rx-none button").click();
+    await expect(filter).toBeFocused();
+    await expect(page.locator(".score-row:visible")).toHaveCount(total);
+    await expect(page.locator(".ov-frame")).not.toHaveClass(/ov-quiet/);
+    await expectClean(page, problems);
+  });
+
+  test("the map stands between the figure and the stops below a desk, for the keyboard too", async ({page}) => {
+    await open(page, "routes", {hash: "#60"});
+    for (const [width, inside] of [[1440, false], [768, true], [390, true], [1440, false]]) {
+      await page.setViewportSize({width, height: 900});
+      await expect(page.locator(".rt-map-slot .ov-map")).toHaveCount(inside ? 1 : 0);
+      const m = await page.evaluate(() => {
+        const [map, stops] = [document.querySelector(".ov-map"), document.querySelector(".rt-stops")];
+        return {first: !!(map.compareDocumentPosition(stops) & Node.DOCUMENT_POSITION_FOLLOWING), above: map.getBoundingClientRect().bottom <= stops.getBoundingClientRect().top};
+      });
+      expect(m, `at ${width}px`).toEqual({first: inside, above: inside});
+    }
+    // Another route brings its own map, and all routes put it back in its place.
+    await page.setViewportSize({width: 390, height: 900});
+    await page.locator("#route-select").selectOption({index: 1});
+    await expect(page.locator(".rt-map-slot .ov-map")).toHaveCount(1);
+    await page.locator("#route-select").selectOption("");
+    await expect(page.locator(".route-screen > .overview-map .ov-map")).toHaveCount(1);
+  });
+
+  test("text at twice its size keeps every word inside the page", async ({page}) => {
+    await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => document.documentElement.style.setProperty("font-size", "200%", "important")));
+    for (const hash of ["", "#60"]) {
+      await open(page, "routes", {hash});
+      for (const width of [320, 390, 768]) {
+        await page.setViewportSize({width, height: 900});
+        await page.waitForTimeout(100);
+        const m = await page.evaluate(() => {
+          const wide = document.documentElement.clientWidth, seen = e => e.getClientRects().length && !e.closest("svg, .visually-hidden, .ov-map");
+          return {spill: document.documentElement.scrollWidth - wide,
+            past: [...document.querySelectorAll(".route-screen *")].filter(e => seen(e) && e.getBoundingClientRect().right > wide + 1).map(e => e.className),
+            narrow: [...document.querySelectorAll(".rx-name, .rt-stops a, .rt-timed, .score-timed")].filter(e => seen(e) && e.getBoundingClientRect().width < 60 && e.textContent.length > 6).map(e => e.textContent)};
+        });
+        expect(m, `${hash || "all routes"} at ${width}px`).toEqual({spill: expect.any(Number), past: [], narrow: []});
+        expect(m.spill).toBeLessThanOrEqual(1);
+      }
     }
   });
 

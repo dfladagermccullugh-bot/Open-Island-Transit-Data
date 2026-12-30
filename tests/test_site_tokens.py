@@ -167,7 +167,8 @@ CONTROL_RULES = (".jump input {", ".replay-bar button, .replay-bar select {",
                  ".dir-tools input, .dir-tools select {", ".explore .explore-sql {",
                  ".period-switch button {", ".form-select, .form-control {",
                  ".atlas-entry .atlas-open {",
-                 ".fold-bar, .trend-fold > summary {", ".hour-sort select {")  # fmt: skip
+                 ".fold-bar, .trend-fold > summary {", ".hour-sort select {",
+                 ".rx-select select {", ".rx-more {")  # fmt: skip
 
 
 @pytest.mark.parametrize("theme", THEMES)

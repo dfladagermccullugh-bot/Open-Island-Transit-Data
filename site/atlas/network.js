@@ -30,7 +30,7 @@ export function closer([x0, y0, x1, y1], whole, most = CLOSEST) {
   return [keep((x0 + x1) / 2, w, wx, ww), keep((y0 + y1) / 2, high, wy, wh), w, high];
 }
 
-// networkMap({data, relief, recent, hrefFor, invalidation, ...}) -> {node, highlight(id), setStops(ids)}
+// networkMap({data, relief, recent, hrefFor, invalidation, ...}) -> {node, highlight(id), quiet(on), setStops(ids)}
 //   selected  the route in the accent and in view; null shows the network with Route 1 in the accent
 //   stops     names of the stops to mark on the accent route
 //   tag       words for the plate at the top left; label: the figure's name
@@ -72,7 +72,7 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
 
   // A phone shows the frame's crop; it follows the window when it is turned
   // or resized. --ov-z keeps lines, stops and plates at one size.
-  const phone = matchMedia("(max-width: 575.98px)");
+  const phone = matchMedia("(max-width: 575.98px)"), tablet = matchMedia("(max-width: 991.98px)");
   const picture = svg.querySelector("image"), {pictures: [full], small} = relief.front;
   const draw = file => { const to = `vendor/atlas-relief-1/${encodeURIComponent(file)}`; if (picture.getAttribute("href") !== to) picture.setAttribute("href", to); };
   const points = selected != null && accent ? [...accent.paths, ...(other?.paths ?? [])].flat().map(([lon, lat]) => project(lon, lat)) : [];
@@ -85,14 +85,14 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
     svg.style.setProperty("--ov-z", z.toFixed(3));
     // A name that the crop would cut is left out.
     for (const g of svg.querySelectorAll("[data-box]")) {
-      const [x, y, w, tall] = g.dataset.box.split(" ").map(Number), grown = phone.matches ? 2.05 : 1;
+      const [x, y, w, tall] = g.dataset.box.split(" ").map(Number), grown = phone.matches ? 2.05 : tablet.matches && !light ? 1.6 : 1;
       const wide = w * grown / z, from = g.classList.contains("ov-west") ? x + w - wide : x, half = tall * grown / z / 2;
       g.classList.toggle("ov-cut", from < view[0] || from + wide > view[0] + view[2] || y + tall / 2 - half < view[1] || y + tall / 2 + half > view[1] + view[3]);
     }
   };
   crop();
-  phone.addEventListener("change", crop);
-  invalidation?.then(() => phone.removeEventListener("change", crop));
+  for (const size of [phone, tablet]) size.addEventListener("change", crop);
+  invalidation?.then(() => { for (const size of [phone, tablet]) size.removeEventListener("change", crop); });
 
   // The stops of the accent route: a white dot at each.
   const mark = found => svg.querySelector(".ov-stops").replaceChildren(...found.map(s => {
@@ -154,6 +154,8 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
   return {
     node,
     highlight: id => { for (const [k, a] of byId) a.classList.toggle("ov-on", k === id); },
+    // No route in the accent, while a choice on the page leaves none.
+    quiet: on => { art.parentElement.classList.toggle("ov-quiet", on); },
     setMarks: marks => {
       const most = Math.max(1, ...marks.map(m => m.n));
       svg.querySelector(".ov-marks").replaceChildren(...marks.map(m => ({m, s: known.find(t => t.stop_id === m.id)})).filter(x => x.s)

@@ -1806,6 +1806,38 @@ departures" as a quiet link.
 
 Open: the site's header still wraps at 320 pixels with text at twice its size.
 
+## P5: Routes, closer to the frames, and an honest choice of days (December 29)
+
+Figma 4:4 and 4:7 at a desk; 32:606, 32:962 and 32:1041 below it; 65:1952 and
+65:2358 for one Sunday; 65:2863, 67:2786 and 68:3122 for what is missing; 79:4688,
+79:4751, 79:4824 and 79:4906 for large text.
+
+- **All routes** is the two-column index of 4:7 at a desk, with the network under
+  it. The lowest share comes first, as in 32:606 and 68:3122. Each row gives timed
+  departures out of scheduled. A phone and a tablet open on six routes, then "Show
+  all 17 routes".
+- **One route** has two parts under separate rules. The first counts the whole
+  route. The second counts the stops of one direction, and each stop gives its own
+  timed departures. Below a desk the map stands between the two, in the keyboard's
+  order too.
+- **Days.** When one Sunday is the whole period, "Sundays" lists the same stops as
+  "All days", also when a file has no counts by day. A period without weekdays says
+  so, and "Show all days" returns to the same direction. Where other days are mixed
+  in and a stop has no counts by day, the page says that it cannot separate them.
+- **Small samples.** A stop with fewer than 10 timed departures has no share. Ten
+  blocks show how many it has.
+- **An empty filter** takes the accent off the map, gives the range of the rated
+  routes, and offers all of them.
+- **Menus** replace the rows of buttons for days and groups.
+
+Changes from the frames: the map stays on the all-routes page at a desk (4:7 has
+none), because each of its lines is a link. The place among the other routes stays
+under the stops. A direction has the names of its first and last stops, since the
+feed gives no "northbound". The dot chart of 65:2863 is not built.
+
+`lib.js` and `routes-screen.js` are now served without their comment lines, like
+`map.js`, so that the page stays inside its recorded size.
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open

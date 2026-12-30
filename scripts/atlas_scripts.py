@@ -57,6 +57,9 @@ FILES = (
     # both pages load with it: the same step keeps those pages in their budget.
     "atlas/network.js",
     "map.js",
+    # The first screen of Routes, and the helpers that every page loads.
+    "routes-screen.js",
+    "lib.js",
     "atlas/timeline.js",
     "atlas/summary.js",
     # The stop-record reader (Service Atlas P2, F1), the Pacific clock of the

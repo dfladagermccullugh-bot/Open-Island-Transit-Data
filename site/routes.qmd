@@ -6,11 +6,15 @@ include-in-header:
   - _leaflet.html
 ---
 
-<!-- The first screen (Service Atlas P5): all routes, ranked, beside the
-island network (Figma 4:7), or the picked route, its direction and its stops
-beside its line on the map (Figma 4:4). The street map and the full record
-follow under it. -->
+<!-- The first screen (Service Atlas P5): all routes, ranked, in two columns with
+the island network under them (Figma 4:7), or the picked route, its days, its
+direction and its stops beside its line on the map (Figma 4:4, 65:1952). The
+street map and the full record follow under it. -->
 :::::: {.overview .route-screen .column-screen}
+```{=html}
+<script>document.currentScript.closest(".route-screen").classList.toggle("all-view", location.hash.length < 2)</script>
+```
+
 ::::: {.overview-text}
 ::: {.slot-picker}
 ```{ojs}
@@ -23,9 +27,9 @@ viewof routeId = {
     h("option", {value: ""}, "All routes"),
     ...routeList.map(r => h("option", {value: r.route_id}, name(r))));
   select.value = routeFromHash(routeList) ?? "";
-  const crumb = h("p", {class: "crumb eyebrow", id: "route-crumb"}, "Routes");
+  const crumb = h("p", {class: "crumb eyebrow", id: "route-crumb"}, h("span", {class: "ov-dot", "aria-hidden": "true"}), h("span", {}, "Routes"));
   const picker = h("div", {class: "route-picker topbar"}, crumb,
-    h("div", {class: "topbar-row"}, h("label", {for: "route-select"}, "Route"), select));
+    h("label", {for: "route-select", class: "visually-hidden"}, "Route"), h("span", {class: "rx-select"}, select));
   Object.defineProperty(picker, "value", {
     get: () => select.value || null,
     set: id => { select.value = id ?? ""; },
@@ -43,6 +47,14 @@ viewof routeId = {
 guard(() => routeId == null || selected == null ? allRoutes() : oneRoute(selected, selected.stats, routeView, viewof dayType), "The route figures")
 ```
 :::
+:::::
+
+::::: {.route-side}
+## The network {.no-anchor}
+
+Choose a route on the map or in the list to see its stops.
+
+[See route comparisons [→]{.ov-arrow aria-hidden="true"}](compare.qmd){.ov-btn .ov-ink}
 :::::
 
 ::::: {.overview-map}
@@ -70,7 +82,8 @@ a whole day, open [Replay a day](replay.qmd).
 // Markdown library from another server (tests/test_site_md.py).
 md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
 import {json, pct, count, band, routeTitle, routeSub, routeOrder, routeSlug, routeFromHash, isPageAnchor, jumpLink, lateness, plural, longDate, routeMap, withDates, bandIcon, bandTag, bandLegend, emptyNote, guard, stats, h, MIN_OBSERVED, DATA_URL, DATA_RAW_URL, ferryRoutes, ferryTag, ferryWhere, splitBar, fmtShare, hourLabel, scopeTag} from "./lib.js"
-import {drawRouteMap, routeSummary, routeScorecard} from "./map.js"
+import {drawRouteMap, routeSummary} from "./map.js"
+import {serviceDays, dayScope, noDays, stopOn, routeIndex} from "./routes-screen.js"
 import {networkMap} from "./atlas/network.js"
 import {makeCharts} from "./charts.js"
 import {Plot} from "./vendor/plot-0.6.11/plot.js"
@@ -115,6 +128,8 @@ daysInAddress = () => {
 }
 DAY_TYPES = [["all", "All days"], ["weekday", "Weekdays"], ["saturday", "Saturdays"], ["sunday", "Sundays"]]
 dayWords = Object.fromEntries(DAY_TYPES)
+// The service days that the figures cover, by the kind of day.
+windowDays = serviceDays(recent)
 mapView = {
   if (routeList.length === 0) return null;
   const view = drawRouteMap(L, mapData, recent, {onSelect: pick, onStop: id => {
@@ -180,7 +195,7 @@ bandLegend({title: recent == null ? "Departures on time" : `Departures on time${
   mapView?.setSelected(routeId);
   const r = routeId == null ? null : byId[routeId];
   const crumb = document.getElementById("route-crumb");
-  if (crumb) crumb.textContent = [r == null ? "Route index" : routeTitle(r), covered].filter(Boolean).join(" / ");
+  if (crumb) crumb.lastElementChild.textContent = [r == null ? "Route index" : routeTitle(r), recent?.schedule_change ? "New schedule" : "", covered && recent.days === 1 ? `${covered} only` : covered].filter(Boolean).join(" / ");
   const heading = document.querySelector(".route-screen h1");
   // The heading shows the places; its number is on the line above, and in the
   // heading for a screen reader.
@@ -224,16 +239,16 @@ guard(() => {
 // This route's departures counted by day type, hour, minutes late and
 // direction (scripts/site_views.py, built with the site).
 routeView = routeId == null ? null : json(`data/views/routes/${encodeURIComponent(routeId)}.json`)
-// The day buttons on the first screen: which days the figures count.
+// The day menu on the first screen: which days the figures count.
 viewof dayType = {
-  const group = h("div", {class: "chips day-chips", role: "group", "aria-label": "Days counted"});
+  const select = h("select", {id: "day-select"}, ...DAY_TYPES.map(([k, text]) =>
+    h("option", {value: k}, k === "all" || !windowDays.all.length || windowDays[k].length ? text : `${text} (none in this period)`)));
+  const group = h("div", {class: "rt-days"}, h("label", {for: "day-select", class: "visually-hidden"}, "Days counted"), h("span", {class: "rx-select"}, select));
   let value = daysInAddress();
-  const show = () => { for (const o of group.children) o.setAttribute("aria-pressed", o.dataset.day === value ? "true" : "false"); };
-  for (const [k, text] of DAY_TYPES) {
-    const b = h("button", {type: "button", class: "chip", "data-day": k}, text);
-    b.addEventListener("click", () => group.choose(k, true));
-    group.append(b);
-  }
+  const show = () => { select.value = value; };
+  // The page's readers wait for this group's own event, not the menu's.
+  select.addEventListener("input", e => e.stopPropagation());
+  select.addEventListener("change", () => group.choose(select.value, true));
   // choose(days, write): show these days; write puts them in the address.
   group.choose = (k, write = false) => {
     if (k === value) return;
@@ -282,21 +297,34 @@ net = networkMap({data: mapData, relief, recent, invalidation, selected: selecte
   hrefFor: id => `routes.html#${routeSlug(byId[id], id)}`, onPick: pick,
   tag: selected == null ? "Route network" : routeTitle(selected),
   label: selected == null ? "The island network. Each route links to its figures." : `${routeTitle(selected)} on the island map. The other routes are drawn in gray.`})
+// Below a desk's width the map stands between a route's figure and its stops
+// (32:962), in the page's own order too, so that the keyboard follows the eye.
+mapPlace = {
+  const screen = document.querySelector(".route-screen"), box = screen.querySelector(".overview-map"), narrow = matchMedia("(max-width: 991.98px)");
+  const place = {slot: null, put(slot = place.slot) {
+    place.slot = slot;
+    screen.classList.toggle("all-view", slot == null);
+    const to = slot != null && narrow.matches ? slot : screen;
+    if (box.parentElement !== to) to.append(box);
+  }};
+  const turned = () => place.put();
+  narrow.addEventListener("change", turned);
+  invalidation.then(() => narrow.removeEventListener("change", turned));
+  return place;
+}
 allRoutes = () => {
+  mapPlace.put(null);
   if (routeList.length === 0) return emptyNote("unavailable", "The list of routes");
-  return routeScorecard(mapData, recent, {ferry, hrefFor: id => `#${routeSlug(byId[id], id)}`, timed: true,
-    title: "Lowest on-time share first", level: 2,
-    highlight: id => { net?.highlight(id); mapView?.highlight?.(id); }});
+  return routeIndex(mapData, recent, {ferry, hrefFor: id => `#${routeSlug(byId[id], id)}`,
+    highlight: id => { net?.highlight(id); mapView?.highlight?.(id); }, quiet: on => net?.quiet(on)});
 }
 // A direction is named in the address by its first and last timed stops, so a
 // shared link and the Back button from a stop's page open the same one.
 directionKey = d => `${d.stops[0]?.stop_id}-${d.stops.at(-1)?.stop_id}`
-// A stop's counts on the days picked, or null when nothing was scheduled.
-onDays = (stop, day) => { const b = day === "all" ? stop : stop.by_day_type?.[day]; return b?.scheduled ? b : null; }
-runs = (d, day) => d.stops.some(x => onDays(x, day))
+runs = (view, d, day) => d.stops.some(x => stopOn(view, x, day) !== null)
 // The direction shown before a reader picks one: the busiest that ran on
 // those days (the view lists the busiest first).
-firstDirection = (view, day) => Math.max(0, (view?.directions ?? []).findIndex(d => runs(d, day)))
+firstDirection = (view, day) => Math.max(0, (view?.directions ?? []).findIndex(d => runs(view, d, day)))
 directionInAddress = (view, day) => {
   const wanted = new URLSearchParams(location.search).get("direction");
   const at = (view?.directions ?? []).findIndex(d => directionKey(d) === wanted);
@@ -345,41 +373,64 @@ oneRoute = (r, s, view, days) => {
     document.getElementById("route-select")?.focus();
   });
   const story = r.short_name === "1";
-  const figure = h("div", {class: "rt-figure"}), list = h("ol", {class: "rt-stops"}), none = h("p", {class: "note rt-none", role: "status"});
-  const columns = h("p", {class: "rt-columns", "aria-hidden": "true"}, h("span", {}, "Stop"), h("span", {}, "On time"), h("span", {}, "Timed"));
+  const top = h("div", {class: "rt-top"}), slot = h("div", {class: "rt-map-slot"}), list = h("ol", {class: "rt-stops"}), none = h("div", {class: "rt-none", role: "status"});
+  const few = h("p", {class: "note rt-few-note"}, `A stop needs at least ${MIN_OBSERVED} timed departures for an on-time share. Each block is one timed departure of those ${MIN_OBSERVED}.`);
   const choose = h("select", {id: "direction-select"}, ...directions.map((d, i) => h("option", {value: i}, directionName(d))));
-  // A phone's select cuts a long name, so the whole name stands under it.
+  // A narrow select cuts a long name, so the whole name stands under it.
   const whole = h("span", {class: "rt-whole", "aria-hidden": "true"});
   let at = directionInAddress(view, days.value);
   // The direction a reader picked, or that the address names, stays when the
   // days change; otherwise the busiest of those days is shown.
   let picked = new URLSearchParams(location.search).has("direction");
+  const back = () => {
+    const b = h("button", {type: "button", class: "ov-btn ov-ink rt-back"}, "Show all days", h("span", {class: "ov-arrow", "aria-hidden": "true"}, "→"));
+    b.addEventListener("click", () => { days.choose("all", true); document.getElementById("day-select")?.focus(); });
+    return b;
+  };
   const show = () => {
     const day = days.value, on = dayWords[day];
     const b = day === "all" ? s : view?.by_day_type?.[day];
     const share = b?.observed ? b.on_time / b.observed : null, rated = band(share, b?.observed).key !== "none";
-    figure.replaceChildren(
-      h("p", {class: "rt-big"}, rated ? pct(share, 1) : "–"),
-      h("p", {class: "rt-words"}, h("strong", {}, rated ? "on time" : b?.scheduled ? "too few timed" : "no departures"),
-        h("span", {}, several ? "All directions combined" : "All departures"),
-        b?.scheduled ? h("span", {}, `${count(b.on_time)} of ${count(b.observed)} timed departures`) : "",
-        b?.scheduled ? h("span", {}, `${count(b.scheduled)} scheduled`) : ""));
+    // Nothing to count: the period has no such day, or the route none on it.
+    const empty = view != null && day !== "all" && view.by_day_type != null && !b?.scheduled;
+    node.classList.toggle("no-days", empty);
+    if (empty) {
+      const [title, why] = noDays(windowDays, day, on, routeTitle(r));
+      top.replaceChildren(h("div", {class: "rt-empty", role: "status"}, h("h2", {}, title), h("p", {}, why)), back());
+    } else {
+      const med = day === "all" ? view?.minutes_late_median : b?.minutes_late_median;
+      top.replaceChildren(
+        h("div", {class: "rt-figure"}, h("p", {class: "rt-big"}, rated ? pct(share, 1) : "–"),
+          h("p", {class: "rt-words"}, h("strong", {}, rated ? "on time" : b?.scheduled ? "too few timed" : b == null && day !== "all" ? "not available" : "no departures"),
+            h("span", {}, several ? "All directions together" : "All departures"))),
+        b?.scheduled ? h("p", {class: "rt-counts"}, h("strong", {}, `${count(b.on_time)} of ${count(b.observed)} timed departures`),
+          h("span", {}, `${count(b.scheduled)} scheduled · ${count(b.scheduled - b.observed)} untimed`),
+          med == null || !rated ? "" : h("span", {}, `Median departure · ${lateness(med * 60)}`),
+          day === "all" ? "" : h("span", {class: "rt-scope"}, dayScope(windowDays, day, on))) : "");
+    }
     if (!directions.length) return;
     choose.value = String(at);
     whole.textContent = directionName(directions[at]);
-    directions.forEach((d, i) => { choose.options[i].textContent = `${directionName(d)}${runs(d, day) ? "" : ` (none on ${on})`}`; });
-    const stops = directions[at].stops.map(d => ({...d, on: onDays(d, day)})).filter(d => d.on);
-    net?.setStops(stops.map(d => d.stop_id));
-    columns.hidden = !stops.length;
-    none.textContent = stops.length ? "" : `No departures were scheduled in this direction on ${on}.`;
-    list.replaceChildren(...stops.map(({on: c, ...d}) => {
+    directions.forEach((d, i) => { choose.options[i].textContent = `${directionName(d)}${runs(view, d, day) ? "" : ` (none on ${on})`}`; });
+    const stops = directions[at].stops.map(d => ({...d, on: stopOn(view, d, day)}));
+    // The counts of these stops are not kept by day: say so, and show neither
+    // the figures of every day nor a claim that no bus ran.
+    const unknown = stops.some(d => d.on === undefined), shown = unknown ? [] : stops.filter(d => d.on);
+    net?.setStops((shown.length ? shown : stops).map(d => d.stop_id));
+    none.replaceChildren(...(unknown ? [h("h3", {}, `No ${on.toLowerCase().replace(/s$/, "")} breakdown`), h("p", {}, "We have timings for these stops, but can't separate them by day of the week."), back()]
+      : shown.length || empty ? [] : [h("p", {}, `No departures were scheduled in this direction on ${on}.`)]));
+    let small = 0;
+    list.replaceChildren(...shown.map(({on: c, ...d}) => {
       const rate = c.observed ? c.on_time / c.observed : null, key = band(rate, c.observed).key, known = key !== "none";
+      if (!known) small++;
       return h("li", {class: `band-${key}`},
         h("a", {href: `stops.html#${encodeURIComponent(d.stop_id)}`}, d.name),
-        h("span", {class: "score-bar", "aria-hidden": "true"}, h("span", {style: `width:${known ? 100 * rate : 0}%`})),
-        h("span", {class: "rt-share"}, known ? pct(rate) : "too few", h("span", {class: "visually-hidden"}, known ? " on time" : " timed")),
-        h("span", {class: "rt-timed"}, `${count(c.observed)} of ${count(c.scheduled)}`));
+        h("span", {class: "rt-timed"}, `${count(c.observed)} of ${count(c.scheduled)} timed`),
+        known ? h("span", {class: "score-bar", "aria-hidden": "true"}, h("span", {style: `width:${100 * rate}%`}))
+          : h("span", {class: "rt-meter", "aria-hidden": "true"}, ...Array.from({length: MIN_OBSERVED}, (_, i) => h("span", {class: i < c.observed ? "on" : ""}))),
+        h("span", {class: "rt-share"}, known ? pct(rate, 1) : "too few", h("span", {class: "visually-hidden"}, known ? " on time" : " timed")));
     }));
+    few.hidden = !small;
   };
   const turn = i => {
     at = i;
@@ -389,15 +440,17 @@ oneRoute = (r, s, view, days) => {
   };
   choose.addEventListener("change", () => { picked = true; turn(+choose.value); });
   const node = h("div", {class: "rt-head"},
-    view == null ? "" : days, figure,
-    directions.length ? h("h2", {class: "rt-title"}, `${routeTitle(r)}: leaving each stop on time`) : "",
-    several ? h("p", {class: "rt-direction"}, h("label", {for: "direction-select"}, "Direction"), choose, whole)
-      : directions.length ? h("p", {class: "rt-direction rt-only"}, directionName(directions[0])) : "",
-    directions.length ? columns : emptyNote("unavailable", "The stops of this route"),
-    directions.length ? list : "", none, amongRoutes(r),
+    view == null ? "" : days, top, slot,
+    h("section", {class: "rt-below"},
+      directions.length ? h("h2", {class: "rt-title"}, h("span", {class: "visually-hidden"}, `${routeTitle(r)}: `), several ? "Stops in this direction" : "Stops on this route") : "",
+      several ? h("p", {class: "rt-direction"}, h("label", {for: "direction-select"}, "Direction"), h("span", {class: "rx-select"}, choose), whole)
+        : directions.length ? h("p", {class: "rt-direction rt-only"}, directionName(directions[0])) : emptyNote("unavailable", "The stops of this route"),
+      directions.length ? list : "", few, none),
+    amongRoutes(r),
     h("p", {class: "ov-actions"}, all,
       h("a", {class: "ov-btn ov-green", href: story ? "replay.html?story=2026-12-14-1155179" : "replay.html"}, story ? "Follow the 8:35 bus" : "Replay a day", h("span", {class: "ov-arrow", "aria-hidden": "true"}, "→"))));
-  // The day buttons outlive this route: a screen that has been replaced no
+  mapPlace.put(slot);
+  // The day menu outlives this route: a screen that has been replaced no
   // longer follows them.
   const follow = () => {
     if (!node.isConnected) { days.removeEventListener("input", follow); return; }
