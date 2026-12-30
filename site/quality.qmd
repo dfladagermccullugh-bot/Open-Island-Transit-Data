@@ -314,6 +314,56 @@ guard(() => {
 ```
 :::
 
+## When the schedule changes {#schedule-change}
+
+A new schedule can change which stops and trips we can time. Here is how the
+tracking did on the newest schedule's first day. The figures alone do not
+show a cause.
+
+::: {.slot-change}
+```{ojs}
+//| echo: false
+//| output: false
+ontimeDaily = csv(d3, "data/ontime/daily.csv")
+```
+
+```{ojs}
+//| echo: false
+// The first day of the newest schedule (Service Atlas P9, Figma 65:3974 to
+// 65:4271), from the same published files as the rest of this page. The
+// Overview leads here when its figure has two schedules.
+guard(() => {
+  if (headline?.current == null) return emptyNote("unavailable", "The schedule's first day");
+  const tables = headline.timetables ?? [], began = tables.at(-1);
+  if (tables.length < 2 || !(began > headline.first_service_date && began <= headline.last_service_date))
+    return html`<p class="note">Every day in the Overview's on-time figure has the same schedule, so there is no change to show.</p>`;
+  const i = days.findIndex(d => d.day >= began), q = days[i], before = days[i - 1];
+  const o = withDates(ontimeDaily).find(d => d.day === q?.day);
+  if (!o?.scheduled) return emptyNote("unavailable", "The schedule's first day");
+  const missing = o.scheduled - o.observed;
+  const by_reason = Object.fromEntries(UNTIMED_REASONS.map(r => [r, q[`untimed_${r}`] ?? 0]));
+  // The reasons are drawn only when they add up to the departures without a time.
+  const bars = Object.values(by_reason).reduce((a, b) => a + b, 0) === missing ? reasonBars({by_reason}) : null;
+  const names = q.timepoint_names_resolved_share, was = before?.timepoint_names_resolved_share;
+  return html`<div class="change">
+    <p class="ov-eyebrow"><span>Tracking</span><span class="ov-sep" aria-hidden="true">/</span><span>${longDate(q.day)}</span></p>
+    <p class="change-say">The newest schedule began on ${longDate(began)}. We don't know whether it changed how many departures we could time.</p>
+    <div class="change-grid"><div>
+      <h3>${pct(o.observed / o.scheduled, 1)} timed</h3>
+      <p>${count(o.observed)} of ${count(o.scheduled)} scheduled departures. Over the ${count(headline.current.days)} service days of the Overview's figure, ${pct(headline.current.observed / headline.current.scheduled, 1)} were timed.</p>
+      ${names == null ? "" : html`<h3>Matching stop names</h3>
+      <p>We matched ${pct(names, 1)} of the printed timepoint names to stops${was == null ? "" : `. On ${longDate(before.day)}, with the schedule before, it was ${pct(was, 1)}`}.</p>`}
+    </div><div>
+      <h3>${plural(missing, "missing time")}</h3>
+      ${bars ?? ""}
+      <p>A missing time doesn't tell us whether the bus was late or the trip was canceled.</p>
+    </div></div>
+    <p><a class="doc-more" href="index.html"><span aria-hidden="true">← </span>Back to the on-time figure</a></p>
+  </div>`;
+}, "The schedule's first day")
+```
+:::
+
 ## Details
 
 ```{ojs}

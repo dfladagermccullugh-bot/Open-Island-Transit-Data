@@ -2012,6 +2012,30 @@ phone, and their text is unchanged:
 
 The tables keep their headers and their roles for a screen reader.
 
+## P9: what changed in tracking, and what can be checked (December 30)
+
+Figma 65:3840, and 65:3974 to 65:4271 (the first day of a new schedule); 42:384 and
+42:354 (the comparison that is not shown yet).
+
+- **"What changed in tracking?"** is in the Overview's line about two schedules, as in
+  65:3840. It opens "When the schedule changes" on Data quality. The brief calls it
+  content for an existing page, not a page of its own. Back finds the line open, with
+  the keyboard on the link.
+- **The figures** are for the newest schedule's first day: the share timed, the
+  matched stop names, and the reasons for each missing time. They come from
+  `ontime/daily.csv`, `quality/daily.csv` and `ontime/headline.json`. The reasons are
+  drawn only when they add up to the departures without a time.
+- **No cause is given.** The page says that we do not know whether the schedule
+  changed how many departures we could time.
+- **"How accurate is our tracking?"** still shows no comparison with Island Transit's
+  log. The first screen of 42:39 has figures from a match that is not verified, so it is
+  not built. A new part, "What can we check today?", leads to the checks, the share
+  timed, the schedule change and the correction log.
+
+One difference from 65:4271: "Usually 92.9% over five similar days" is not shown. No
+published file keeps that figure once the day has passed. The page gives the share for
+the days of the Overview's figure instead.
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open

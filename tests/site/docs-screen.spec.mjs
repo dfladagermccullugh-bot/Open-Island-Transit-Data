@@ -142,6 +142,28 @@ test.describe("the first screen of the data and docs pages", () => {
     await expect(page.locator("#collection")).toBeInViewport();
   });
 
+  // The first day of a new schedule (EXTRA-V11; Figma 65:3974 to 65:4271).
+  test("a new schedule's first day is told from the published files, without a cause; one schedule says so", async ({page, problems}) => {
+    const rows = file => { const [head, ...lines] = fs.readFileSync(path.join(DATA, file), "utf8").trim().split("\n").map(l => l.split(",")); return lines.map(l => Object.fromEntries(head.map((k, i) => [k, l[i]]))); };
+    await open(page, "quality");
+    const part = page.locator("#schedule-change");
+    await expect(part).toContainText("has the same schedule, so there is no change to show");
+    await page.route("**/data/ontime/headline.json", async route => { const res = await route.fetch(), head = await res.json(); return route.fulfill({response: res, json: {...head, first_service_date: "2026-11-19", last_service_date: "2026-11-20", timetables: ["2026-09-27", "2026-11-20"]}}); });
+    await open(page, "quality");
+    const o = rows("ontime/daily.csv").find(r => r.service_date === "2026-11-20"), q = rows("quality/daily.csv"), day = q.find(r => r.service_date === "2026-11-20"), before = q.find(r => r.service_date === "2026-11-19");
+    const missing = o.scheduled - o.observed;
+    await expect(part.getByRole("heading", {name: `${one(o.observed / o.scheduled)} timed`})).toBeVisible();
+    await expect(part).toContainText(`${count(+o.observed)} of ${count(+o.scheduled)} scheduled departures.`);
+    await expect(part.getByRole("heading", {name: `${count(missing)} missing times`})).toBeVisible();
+    await expect(part).toContainText(`We matched ${one(+day.timepoint_names_resolved_share)}`);
+    await expect(part).toContainText(`it was ${one(+before.timepoint_names_resolved_share)}`);
+    const bars = await part.locator(".reason-count").allTextContents();
+    expect(bars.reduce((n, t) => n + parseInt(t.replace(/,/g, ""), 10), 0), "the reasons add up").toBe(missing);
+    await expect(part).toContainText("We don't know whether it changed how many departures we could time.");
+    await expect(part).not.toContainText(/because|better|worse|improv/i);
+    await expectClean(page, problems);
+  });
+
   // The long pages (EXTRA-V10).
   test("the correction log gives each change its date, its problem across, and the figures before and after", async ({page, problems}, info) => {
     const log = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../docs/corrections.md"), "utf8");

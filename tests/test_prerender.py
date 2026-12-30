@@ -136,6 +136,7 @@ def test_two_timetables_are_said_beside_the_figure() -> None:
     head["current"]["on_time_share_of_observed"] = 0.75
     block = prerender.static_block(prerender.figure(head))
     assert "Two schedules in this figure" in block
+    assert 'href="quality.html#schedule-change">What changed in tracking?' in block
     assert "counts 28 service days. The newest schedule began on December 27, 2026." in block
     for other in (["2026-12-27"], ["2026-06-01", "2026-09-27"], []):
         head["timetables"] = other

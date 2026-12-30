@@ -455,11 +455,19 @@ twoSchedules = () => {
   if (n < 2 || !(began > head.first_service_date && began <= head.last_service_date)) return "";
   const r = recent?.overall, own = recent?.first_service_date >= began && recent.last_service_date === head.last_service_date && r?.observed > 0;
   const dates = own ? recent.days === 1 ? `${longDate(recent.last_service_date)} only` : dateSpan(recent.first_service_date, recent.last_service_date) : "";
-  return html`<details class="ov-periods"><summary>${n === 2 ? "Two" : n} schedules in this figure</summary><div>
+  const box = html`<details class="ov-periods"><summary>${n === 2 ? "Two" : n} schedules in this figure</summary><div>
     <p>This figure counts ${count(nDays)} service days. The newest schedule began on ${longDate(began)}. Routes starts counting again from that day.</p>
     ${own ? html`<p class="ov-eyebrow"><span>${dates}</span><span class="ov-sep" aria-hidden="true">/</span><span>All routes</span></p>
     <p><strong>${pct(r.on_time / r.observed, 1)} on time</strong> ${count(r.on_time)} of ${count(r.observed)} timed departures. ${count(r.scheduled - r.observed)} of ${count(r.scheduled)} scheduled were untimed.</p>
-    <p class="note">This is a shorter period with other days of the week, so the two figures do not show a change.</p>` : ""}</div></details>`;
+    <p class="note">This is a shorter period with other days of the week, so the two figures do not show a change.</p>` : ""}
+    <p><a class="ov-changed" href="quality.html#schedule-change">What changed in tracking?<span aria-hidden="true"> →</span></a></p></div></details>`;
+  // Back from Data quality finds the line as it was left, with the keyboard on its link.
+  const link = box.querySelector(".ov-changed"), keep = v => history.replaceState({...history.state, periods: v}, ""), left = history.state?.periods;
+  box.open = !!left;
+  box.addEventListener("toggle", () => keep(box.open));
+  link.addEventListener("click", () => keep("link"));
+  if (left === "link") requestAnimationFrame(() => link.focus({preventScroll: true}));
+  return box;
 }
 overviewActions = () => html`<p class="ov-actions"><a class="ov-btn ov-ink" href="routes.html">Explore routes<span class="ov-arrow" aria-hidden="true">→</span></a><a class="ov-btn ov-green" href="replay.html?story=2026-12-14-1155179"><span class="ov-wide">Replay a morning</span><span class="ov-narrow">Replay the 8:35 from Clinton</span><span class="ov-arrow" aria-hidden="true">→</span></a></p><p class="ov-story">On December 14, 2026, one Route 1 bus left Coupeville with eleven seconds to spare.</p>`
 overviewFigure = (data, relief, options) => {

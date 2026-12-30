@@ -166,6 +166,22 @@ test.describe("the Overview's first screen", () => {
     await expectClean(page, problems);
   });
 
+  test("the line about two schedules leads to how the tracking did, and Back finds it open with the keyboard on the link", async ({page, problems}) => {
+    await twoTables(page);
+    await open(page, "index");
+    const fold = page.locator(".slot-headline .cell .ov-periods"), link = fold.getByRole("link", {name: "What changed in tracking?"});
+    await fold.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/quality\.html#schedule-change$/);
+    await expect(page.getByRole("heading", {name: "When the schedule changes"})).toBeInViewport();
+    await page.goBack();
+    await expect(fold).toHaveAttribute("open", "");
+    await expect(link).toBeFocused();
+    await expectClean(page, problems);
+  });
+
   test("one timetable has no such line, and other days than the newest schedule's are not given as its own", async ({page}) => {
     await open(page, "index");
     await expect(page.locator(".ov-periods")).toHaveCount(0);

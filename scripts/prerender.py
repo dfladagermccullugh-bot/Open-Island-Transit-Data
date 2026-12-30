@@ -195,8 +195,9 @@ def periods_block(fig: dict[str, Any]) -> str:
     return (
         f'<details class="ov-periods"><summary>{"Two" if n == 2 else n} schedules in this figure'
         f"</summary><div><p>This figure counts {count(days)} service days. The newest schedule "
-        f"began on {long_date(began)}. Routes starts counting again from that day.</p></div>"
-        "</details>"
+        f"began on {long_date(began)}. Routes starts counting again from that day.</p>"
+        '<p><a class="ov-changed" href="quality.html#schedule-change">What changed in tracking?'
+        '<span aria-hidden="true"> →</span></a></p></div></details>'
     )
 
 

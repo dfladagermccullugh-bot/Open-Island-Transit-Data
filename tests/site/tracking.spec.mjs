@@ -105,6 +105,18 @@ test.describe("the tracking comparison", () => {
     await expect(page.locator('#navbarCollapse a.nav-link[aria-current="true"]')).toHaveText(/Compare/);
   });
 
+  test("leads to what can be checked today: each link opens a part that is there", async ({page, problems}) => {
+    await open(page, "tracking");
+    const links = await page.locator("#today .hub-list a").evaluateAll(l => l.map(a => a.href.split("/").at(-1)));
+    expect(links).toEqual(["limits.html#checks", "quality.html", "quality.html#schedule-change", "limits.html#corrections"]);
+    for (const href of links.filter(h => h.includes("#"))) {
+      const [name, hash] = href.split(".html");
+      await open(page, name, {hash});
+      await expect(page.locator(hash)).toBeInViewport();
+    }
+    await expectClean(page, problems);
+  });
+
   for (const width of [320, 390, 768, 992, 1440]) {
     test(`fits a window ${width} pixels wide, with large targets`, async ({page}) => {
       await page.setViewportSize({width, height: 844});

@@ -267,6 +267,13 @@ main.content:has(.docs-bar) table.table col { width: auto !important; }
   main.content:has(.docs-bar) .glossary :is(dt, dd) { border-top: 1px solid var(--border); margin: 0; padding: var(--sp-3) 0; }
   main.content:has(.docs-bar) .glossary dt { padding-right: var(--sp-5); }
 }
+// The first day of a new schedule (65:3974 to 65:4271).
+.change { border-top: 1px solid var(--border-strong); padding-top: var(--sp-4); }
+.change-say { max-width: 46rem; color: var(--text-secondary); }
+.change-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0 var(--sp-7); }
+.change-grid h3 { margin: var(--sp-5) 0 var(--sp-2); font-size: 1.3rem; font-weight: 600; letter-spacing: -.02em; }
+.change-grid > div:first-child > h3:first-child { font-size: 2.1rem; font-weight: 500; letter-spacing: -.045em; }
+.ov-periods .ov-changed { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 // A monthly report and the page for a wrong address (no frames).
 .doc-eyebrow { margin-top: 1.9rem; }
 // A month's report, the first screen (Figma 31:361 to 31:658; site_reports.py).
@@ -357,7 +364,7 @@ h1.hub-title { font-size: clamp(2.4rem, 5vw, 3.7rem); font-weight: 400; letter-s
 .hub-list a:hover .hub-arrow { transform: translateX(4px); }
 @media (prefers-reduced-motion: reduce) { .hub-arrow { transition: none; } }
 @media (min-width: 576px) and (max-width: 991.98px) { .hub-list a { min-height: 7rem; } }
-@media (min-width: 992px) { .hub-list { display: grid; grid-auto-flow: column; grid-template: repeat(4, auto) / repeat(2, minmax(0, 1fr)); column-gap: 72px; } }
+@media (min-width: 992px) { .hub-list { display: grid; grid-auto-flow: column; grid-template: repeat(4, auto) / repeat(2, minmax(0, 1fr)); column-gap: 72px; } .tracking-screen .hub-list { grid-template-rows: repeat(2, auto); } }
 @media (max-width: 575.98px) {
   // The hub on a phone (30:335): the names lead, without their numbers.
   .hub-list a { grid-template-columns: minmax(0, 1fr) auto; min-height: 0; padding: .95rem 0 1rem; }
