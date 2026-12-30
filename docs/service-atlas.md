@@ -1720,19 +1720,26 @@ of the address.
   date), read from the address and shown as the request, not as a checked record.
   Try again asks for the same record without a reload. The one other link is the
   replay of the same day, and only while the replay holds it. Its styles are in
-  `atlas.css`, because `record.css` may be what is missing.
+  `lost.css`, asked for with the record: `record.css` may be what is missing.
 - **The map does not load** (`noWorld`, `drawMapless`; Figma 70:6434 to
   70:6701). The record is still read and checked. Its times and its evidence
   stay, and "Try the map again" asks for the map only. When it comes, the bus
   and the stop are placed again by its projection, at the same second. The
   slider and "Whole day" wait for a map.
 - **A 3D model that does not load** gives way to the flat map, with Try again.
+- **A failure that a browser remembers.** An import that failed inside another
+  one can stay failed for the life of the page, so the record reader is fetched
+  before anything imports it. After three failed tries the button loads the page
+  again at the same address.
+- **Back from a departure to its hour on Trends** (Figma 63:1643 to 63:1768).
+  The departure's link comes back at the same height with the focus, not the
+  hour's heading. A reader who moves first keeps their place.
 - **The view's own code does not load** (`host.js`, `replay.qmd`): the page
   under it offers the same record again. This one is a new load of the page.
 - **The flat map does not load beside a 3D model**: the note has Try again.
 - **Words.** A bus is held as soon as it cannot be placed between two reports,
   not after 2 minutes, so the legend now says "held at the last GPS report".
-  About shows both cases (Figma 72:4304 to 72:4493): reports up to 2 minutes
+  About shows both cases (`about.js`, Figma 72:4304 to 72:4493): reports up to 2 minutes
   apart on the same trip, and removal after 5 minutes. The 3D model is 3.27 MB
   as sent (text compressed), so both pages say "about 3.3 MB". "Data & docs"
   opens `docs.html`, as on every other page.

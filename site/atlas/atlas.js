@@ -82,7 +82,7 @@ const THREE = new URL("three-0.187.0/three.js", VENDOR).href;
 const GEO = new URL("atlas-geo-1/", VENDOR).href;
 const RELIEF = new URL("atlas-relief-1/", VENDOR).href;
 const STORIES = new URL("stories/", import.meta.url).href;
-const CSS = new URL("atlas.css", import.meta.url).href, SUMMARY_CSS = new URL("summary.css", import.meta.url).href, RECORD_CSS = new URL("record.css", import.meta.url).href;
+const CSS = new URL("atlas.css", import.meta.url).href, SUMMARY_CSS = new URL("summary.css", import.meta.url).href, RECORD_CSS = new URL("record.css", import.meta.url).href, ABOUT_CSS = new URL("about.css", import.meta.url).href, LOST_CSS = new URL("lost.css", import.meta.url).href;
 export const DEFAULT_STORY = "2026-12-14-1155179";
 
 const clamp = (a, lo, hi) => Math.max(lo, Math.min(a, hi));
@@ -208,10 +208,14 @@ function loadSummary() {
 // requests, the navigation owner, the record's own column and its styles,
 // loaded with a record only. The reader is one module for the view and the
 // navigator (no retry address for it: a second copy would keep a second memory).
+// It is therefore fetched before anything imports it: a browser may remember
+// an import that failed, and Try again could then never succeed in place. It
+// was a second step before, under the files that import it, so nothing waits longer.
 let recordTries = 0;
 function loadRecordCode() {
   const q = recordTries ? `?retry=${recordTries}` : "";
-  return Promise.all([import(`./record-view.js${q}`), import(`./record-nav.js${q}`), import(`./record-io.js${q}`), import("./record-reader.js"), loadSheet(RECORD_CSS)])
+  return fetch(new URL("record-reader.js", import.meta.url)).then(r => { if (!r.ok) throw new Error("the record reader could not be loaded"); })
+    .then(() => Promise.all([import(`./record-view.js${q}`), import(`./record-nav.js${q}`), import(`./record-io.js${q}`), import("./record-reader.js"), loadSheet(RECORD_CSS)]))
     .then(([view, nav, io, reader]) => ({view, nav, io, reader}), e => { recordTries += 1; throw e; });
 }
 // The four keys of a stop record's address (record-reader.js), in any letters:
@@ -222,21 +226,17 @@ const linksOn = () => window.OITD_ATLAS_LINKS === true;
 // may be what did not load): {date, trip, seq, stop}, or null when `rec` is not
 // date~trip~stop position. Shown as the request, never as a checked record.
 export function requestedRecord(href) {
-  const q = new URL(href).searchParams, [date, trip, seq, more] = (q.get("rec") ?? "").split("~"), day = new Date(`${date}T12:00:00Z`);
-  if (more != null || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(+day) || day.toISOString().slice(0, 10) !== date) return null;
-  if (!/^[A-Za-z0-9_.:-]{1,64}$/.test(trip ?? "") || !/^\d{1,4}$/.test(seq ?? "")) return null;
-  const stop = q.get("stop");
-  return {date, trip, seq: +seq, stop: /^[A-Za-z0-9_.:-]{1,64}$/.test(stop ?? "") ? stop : null};
+  const q = new URL(href).searchParams, [, date, trip, seq] = /^([^~]+)~([\w.:-]{1,64})~(\d{1,4})$/.exec(q.get("rec")) ?? [];
+  return realDay(date) ? {date, trip, seq: +seq, stop: /^[\w.:-]{1,64}$/.exec(q.get("stop") ?? "")?.[0] ?? null} : null;
 }
 // The map that is not there: a stop record stays readable when no map could be
 // loaded, so the view goes on with this in the map's place. It draws nothing,
 // and every place falls on one point. "Try the map again" puts a map here.
 const NOWHERE = {project: () => [0, 0], metersPerUnit: 1};
 function noWorld() {
-  const nothing = () => {}, still = () => ({x: 0, z: 0, dist: 1});
-  return {kind: "none", render: nothing, resize: nothing, setLook: nothing, dispose: nothing, setNetwork: nothing, setFeatured: nothing, setPick: nothing,
-    setStops: nothing, setPillars: nothing, setReports: nothing, details: nothing, loseContext: nothing, screen: () => [0, 0, false], frame: still, fit: still,
-    k: () => 1, kOf: () => 1, distOf: () => 1, maxK: 1, unitPerMinute: 1, spread: at => at, scaleLength: () => ({px: 0, meters: 0, label: ""}), info: () => ({kind: "none"})};
+  const each = (names, f) => Object.fromEntries(names.split(" ").map(k => [k, f]));
+  return {kind: "none", maxK: 1, unitPerMinute: 1, ...each("render resize setLook dispose setNetwork setFeatured setPick setStops setPillars setReports details loseContext info", () => {}),
+    ...each("k kOf distOf", () => 1), ...each("frame fit", () => ({x: 0, z: 0, dist: 1})), screen: () => [0, 0, false], spread: at => at, scaleLength: () => ({px: 0, meters: 0, label: ""})};
 }
 // The drawing library. A browser may remember a module that failed to load
 // under its address, so a retry asks under a new one.
@@ -244,13 +244,17 @@ let threeTries = 0;
 function loadThree() {
   return import(threeTries ? `${THREE}?retry=${threeTries}` : THREE).catch(e => { threeTries += 1; throw e; });
 }
+// Whether a text is a date of the calendar: "2026-12-14".
+const realDay = text => {
+  const d = new Date(`${text}T12:00:00Z`);
+  return /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(+d) && d.toISOString().slice(0, 10) === text;
+};
 // The day an address names after "#", or null: "2026-12-14".
 // A part after "#" that cannot be decoded ("#%") names no day.
 const hashDay = () => {
   let text = "";
   try { text = decodeURIComponent(location.hash.slice(1)); } catch (e) { return null; }
-  const d = new Date(`${text}T12:00:00Z`);
-  return /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(+d) && d.toISOString().slice(0, 10) === text ? text : null;
+  return realDay(text) ? text : null;
 };
 
 // What the address asks for: {story, view, kind, t, bus, cam, evidence, etrip, gps}.
@@ -530,8 +534,8 @@ export async function openAtlas(ctx) {
   const stage = h("div", {class: "atlas-stage", role: "main", "aria-label": "Map"}, labelLayer, handleLayer, tools, cams, modes, panel, note, caveat, legend, scaleBar, chooser, mapless);
   // A stop record whose code did not load (Figma 71:4204 to 71:4318): what the
   // link asks for, and the same request once more. Made here, with this file's
-  // own styles, because the record's column is part of what is missing.
-  const lostTitle = h("h2", {tabindex: "-1"}), lostText = h("p", {}), lostAgain = h("button", {type: "button", class: "atlas-lost-again", "data-key": "record-retry"}, "Try again");
+  // styles of its own (lost.css), because the record's column is part of what is missing.
+  const lostTitle = h("h2", {tabindex: "-1"}), lostText = h("p", {}), lostAgain = h("button", {type: "button", class: "atlas-lost-again atlas-dark", "data-key": "record-retry"}, "Try again");
   const lostAsked = h("div", {class: "atlas-lost-asked"}), lostDay = h("a", {class: "atlas-lost-day", "data-key": "record-day"});
   const lostBox = h("div", {class: "atlas-lost", role: "main", "aria-label": "Stop record"}, lostAsked, h("div", {class: "atlas-lost-say"}, h("div", {role: "status"}, lostTitle, lostText), lostAgain, lostDay));
 
@@ -1896,33 +1900,17 @@ export async function openAtlas(ctx) {
     box.addEventListener("change", () => { setPref(box.checked ? "3d" : null); saveAddress(); });
     return h("p", {class: "atlas-check"}, box, h("label", {for: "atlas-start-3d"}, `Start trip stories in the 3D model on this device (it loads ${MODEL_SIZE} each time). A link that names the flat map still opens the flat map.`));
   }
-  // Where a bus is drawn (Figma 72:4304 to 72:4493), after the replay clock's
-  // own rules (replay-clock.js: INTERPOLATE_S, HOLD_S). The times are examples.
-  function whereIsTheBus() {
-    const line = held => {
-      const span = h("span", {class: "atlas-where-line", "aria-hidden": "true"});
-      span.innerHTML = `<svg viewBox="0 0 280 28" focusable="false"><path d="M14 14H266"/><circle class="r" cx="14" cy="14" r="5"/>${held ? '<circle class="m h" cx="14" cy="14" r="11"/>' : '<circle class="r" cx="266" cy="14" r="5"/><circle class="m" cx="140" cy="14" r="11"/>'}</svg>`;
-      return span;
-    };
-    const part = (title, text, held, end, now) => h("div", {}, h("h4", {}, title), h("p", {}, text), line(held),
-      h("p", {class: "atlas-where-ends"}, h("span", {}, "10:00"), h("span", {}, end)), h("p", {class: "atlas-where-now"}, now));
-    return h("div", {class: "atlas-where"}, h("h3", {}, "Where's the bus?"),
-      h("p", {}, "In these examples, dots are GPS reports and the ring marks the bus."),
-      h("div", {class: "atlas-where-two"},
-        part("Between reports", `On the same trip, reports up to ${INTERPOLATE_S / 60} minutes apart let us estimate a position between them.`, false, "10:02", "10:01 · Estimated position"),
-        part("At the last report", "If the gap is longer, the trip changes or there is no next report, the bus stays at its last reported position.", true, "No next report", "10:01 · Last GPS position")),
-      h("p", {}, `A dashed ring marks a bus held at its last report. The bus disappears once that report is more than ${HOLD_S / 60} minutes old. In a trip story, the story's bus moves along its route between its reports.`,
-        flatOn ? " On the flat map you can show each of its reports as a dot." : ""));
-  }
   function openAbout() {
     playPause(false);
     const closeBtn = h("button", {type: "button", class: "atlas-round", "aria-label": "Close"}, ic("close"));
     closeBtn.addEventListener("click", () => about.close());
+    // The rule in one paragraph; about.js then draws it in this one's place.
+    const where = h("p", {}, h("b", {}, "Where's the bus? "), `Between two reports up to ${INTERPOLATE_S / 60} minutes apart on the same trip, a bus moves between them. Otherwise it stays at its last report, and it disappears once that report is more than ${HOLD_S / 60} minutes old.`);
     about.replaceChildren(
       h("div", {class: "atlas-row"}, h("h2", {id: "atlas-about-title"}, "About this map"), closeBtn),
       h("p", {}, flatOn ? "Whidbey and Camano Islands with Island Transit's buses, replayed from their saved GPS reports, on a flat relief map or on a 3D model. These are independent estimates, not Island Transit's records."
         : "A model of Whidbey and Camano Islands with Island Transit's buses, replayed from their saved GPS reports. These are independent estimates, not Island Transit's records."),
-      whereIsTheBus(),
+      where,
       flatOn ? h("p", {}, h("b", {}, "Flat map or 3D model. "), `A trip story opens on the flat map. It is to scale, north is up, and it loads little. The 3D model shows the same buses at the same places and loads ${MODEL_SIZE}. Ride along is in the 3D model only.`) : null,
       flatOn ? startIn3d() : null,
       h("p", {}, h("b", {}, "Moving around. "), flatOn ? "On the flat map, drag to move it. In the 3D model, drag to turn it, and drag with Shift, or with the right button, to slide it. Scroll or pinch to zoom. The buttons at the right do the same."
@@ -1934,6 +1922,7 @@ export async function openAtlas(ctx) {
       h("p", {class: "atlas-fine"}, "Elevation: Mapzen terrain tiles. Shoreline and roads: U.S. Census Bureau, 2024. Routes and stops: Island Transit, through Open Island Transit Data. ",
         h("a", {href: "docs.html"}, "Data & docs"), " · ", h("a", {href: "methods.html"}, "Methods"), " · ", h("a", {href: "limits.html"}, "Limits"), " · three.js"));
     about.showModal();
+    Promise.all([import("./about.js"), loadSheet(ABOUT_CSS)]).then(([m]) => where.replaceWith(m.whereIsTheBus(flatOn)), () => {});
   }
 
   // --- the way to draw: flat map or 3D model ----------------------------------------------
@@ -2486,8 +2475,8 @@ export async function openAtlas(ctx) {
   // same request again. `state` is "failed" or "opening" (the retry on its way).
   function drawLost(state, href) {
     const k = requestedRecord(href), held = k != null && ctx.days.includes(k.date), date = k ? `${shortDate(k.date)}, ${k.date.slice(0, 4)}` : "";
-    lostAsked.replaceChildren(...[h("p", {class: "atlas-micro"}, h("span", {}, "Requested record"), date ? [h("i", {"aria-hidden": "true"}, "/"), h("span", {}, date)] : null), h("h1", {}, k ? `Trip ${k.trip}` : "Stop record"),
-      k ? h("p", {}, h("span", {}, `Stop ${k.seq} of the trip`), k.stop ? [h("i", {"aria-hidden": "true"}, "/"), h("span", {}, `Stop ID ${k.stop}`)] : null) : null].filter(Boolean));
+    lostAsked.replaceChildren(...[h("p", {class: "atlas-micro"}, h("span", {}, "Requested record"), date ? [h("span", {"aria-hidden": "true"}, "/"), h("span", {}, date)] : null), h("h1", {}, k ? `Trip ${k.trip}` : "Stop record"),
+      k ? h("p", {}, h("span", {}, `Stop ${k.seq} of the trip`), k.stop ? [h("span", {"aria-hidden": "true"}, "/"), h("span", {}, `Stop ID ${k.stop}`)] : null) : null].filter(Boolean));
     lostTitle.textContent = state === "opening" ? "Opening the record…" : "The record couldn't load";
     lostText.textContent = state === "opening" ? "Your link stays the same." : "Try again to open the same record. Your link is unchanged.";
     if (state === "opening") lostAgain.setAttribute("aria-disabled", "true"); else lostAgain.removeAttribute("aria-disabled");
@@ -2497,6 +2486,8 @@ export async function openAtlas(ctx) {
   }
   async function retryRecord() {
     if (lostAgain.getAttribute("aria-disabled") === "true") return;
+    // Several tries in place failed: the same address once more, as a new load of the page.
+    if (recordTries > 2) return location.reload();
     const within = lostBox.contains(document.activeElement);
     drawLost("opening", location.href);
     if (await showRecord(location.href) && !closed && placed === "record") { if (within) recView.focus(); saveAddress(); }
@@ -2511,7 +2502,10 @@ export async function openAtlas(ctx) {
     closeRecordEvidence();
     if (!read) asked += 1;
     toggle(false);
+    // The styles of "the record couldn't load" come with the request, while the connection may still be there (lost.css).
+    const styles = recCode ? null : loadSheet(LOST_CSS).catch(() => {});
     try { await recordCode(); } catch (e) {
+      await styles;
       if (closed || my !== ticket) return false;
       console.warn("the stop record's code could not be loaded:", e);
       // The request stays on screen as it was asked, with the same request once

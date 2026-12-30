@@ -65,6 +65,7 @@ FILES = (
     "atlas/record-io.js",
     "atlas/record-nav.js",
     "atlas/record-view.js",
+    "atlas/about.js",
 )
 
 
@@ -138,7 +139,13 @@ def served(text: str) -> str:
     return "\n".join(out)
 
 
-STYLES = ("atlas/atlas.css", "atlas/summary.css", "atlas/record.css")
+STYLES = (
+    "atlas/atlas.css",
+    "atlas/summary.css",
+    "atlas/record.css",
+    "atlas/about.css",
+    "atlas/lost.css",
+)
 HOW = "run scripts/atlas_scripts.py after the render"
 
 

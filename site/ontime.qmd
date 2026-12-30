@@ -257,7 +257,16 @@ hourAddress = (day, hour, stop) => {
   for (const [k, v] of [["day", day], ["hour", hour], ["stop", stop]]) if (v == null) u.searchParams.delete(k); else u.searchParams.set(k, v);
   history.replaceState(history.state, "", u);
 }
-openHour = async (day, hour, {stop = null, go = true} = {}) => {
+// The departure that the reader left by, once Back returns here: {href, top}
+// from the history entry (openHour writes it), or null. A reader who scrolls,
+// taps or types before the hour is on screen keeps the place they chose.
+hourLeft = {
+  const at = performance.getEntriesByType("navigation")[0]?.type === "back_forward" ? history.state?.departure ?? null : null;
+  const left = {at, moved: false}, ends = ["wheel", "touchstart", "pointerdown", "keydown"];
+  if (at) for (const e of ends) addEventListener(e, () => { left.moved = true; left.stop?.(); }, {capture: true, passive: true, once: true});
+  return left;
+}
+openHour = async (day, hour, {stop = null, go = true, left = null} = {}) => {
   const panel = document.getElementById("hour-panel");
   hourGrid.mark(day, hour);
   hourAddress(day, hour, stop);
@@ -322,7 +331,9 @@ openHour = async (day, hour, {stop = null, go = true} = {}) => {
         {key: "scheduled", label: "Scheduled", format: (v, r) => {
           // A day that the replay holds opens at the exact departure; an older one at its stop.
           const dep = r.stop_sequence != null && records.has(day) ? `?dep=${day}~${encodeURIComponent(r.trip_id)}~${r.stop_sequence}` : "";
-          return h("a", {href: `stops.html${dep}#${encodeURIComponent(r.stop_id)}`, "aria-label": `${clock12(v)}, ${routesBy[r.route_id] ?? r.route_id}, trip ${r.trip_id}: open ${dep ? "this departure" : "its stop"}`}, clock12(v));
+          const a = h("a", {href: `stops.html${dep}#${encodeURIComponent(r.stop_id)}`, "aria-label": `${clock12(v)}, ${routesBy[r.route_id] ?? r.route_id}, trip ${r.trip_id}: open ${dep ? "this departure" : "its stop"}`}, clock12(v));
+          a.addEventListener("click", () => history.replaceState({...history.state, departure: {href: a.getAttribute("href"), top: Math.round(a.getBoundingClientRect().top)}}, ""));
+          return a;
         }},
         {key: "minutes_late", label: "Minutes late", align: "right", format: v => v.toFixed(1)},
         {key: "route_id", label: "Route", format: v => routesBy[v] ?? v},
@@ -337,6 +348,25 @@ openHour = async (day, hour, {stop = null, go = true} = {}) => {
       drawn?.node ?? emptyNote("unavailable", "The map")),
     late.length === 0 ? "" : table);
   if (late.length) choose(stop);
+  if (left?.at) {
+    if (left.moved) return;
+    const find = () => [...table.querySelectorAll("a")].find(a => a.getAttribute("href") === left.at.href);
+    if (!find()) [...table.querySelectorAll("button")].find(b => b.textContent.startsWith("Show all"))?.click();
+    const link = find();
+    if (link) {
+      // What is above it may still be loading: it is held at its height until the page is still or the reader moves.
+      const place = () => scrollBy({top: link.getBoundingClientRect().top - left.at.top, behavior: "instant"});
+      const watch = new ResizeObserver(place);
+      left.stop = () => watch.disconnect();
+      history.scrollRestoration = "manual";
+      addEventListener("pagehide", () => { history.scrollRestoration = "auto"; }, {once: true});
+      place();
+      link.focus({preventScroll: true});
+      watch.observe(document.body);
+      setTimeout(left.stop, 5000);
+      return;
+    }
+  }
   if (go) { panel.scrollIntoView({block: "start"}); title.focus({preventScroll: true}); }
 }
 // An address that names an hour opens it.
@@ -344,7 +374,7 @@ openHour = async (day, hour, {stop = null, go = true} = {}) => {
   if (!hourGrid) return;
   hourLink.open = openHour;
   const q = new URLSearchParams(location.search), day = q.get("day"), hour = q.get("hour");
-  if (day && hour && hourGrid.has(day, hour)) openHour(day, +hour, {stop: q.get("stop")});
+  if (day && hour && hourGrid.has(day, hour)) openHour(day, +hour, {stop: q.get("stop"), left: hourLeft});
 }
 ```
 

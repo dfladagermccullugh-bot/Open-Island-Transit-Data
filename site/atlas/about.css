@@ -1,0 +1,16 @@
+/* --- About: where a bus is drawn (Figma 72:4304 to 72:4493) ---
+   Loaded when About opens, so that the first opening of a story does not carry it. */
+.atlas-where { margin: 20px 0; padding: 18px 0; border-block: 1px solid var(--a-line); }
+.atlas-where h3 { margin: 0; font-size: 22px; letter-spacing: -.03em; font-weight: 600; }
+.atlas-where h4 { margin: 0; font-size: 16px; font-weight: 700; }
+.atlas-where h4 + p { margin-top: 6px; }
+.atlas-where-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 28px; margin-top: 18px; }
+.atlas-where-two > div { display: flex; flex-direction: column; }
+.atlas-where-line { display: block; margin-top: auto; padding-top: 14px; }
+.atlas-where-line svg { display: block; width: 100%; height: auto; fill: none; stroke: var(--a-muted); stroke-width: 1.6; }
+.atlas-where-line .r { fill: var(--a-text); stroke: none; }
+.atlas-where-line .m { stroke: var(--a-green); stroke-width: 3; }
+.atlas-where-line .h { stroke-dasharray: 3 2.6; }
+.atlas-dialog .atlas-where-ends { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; color: var(--a-muted); font-size: 14px; }
+.atlas-dialog .atlas-where-now { margin-top: 4px; color: var(--a-green); font-size: 14px; font-weight: 700; }
+@media (max-width: 520px) { .atlas-where-two { grid-template-columns: minmax(0, 1fr); } }

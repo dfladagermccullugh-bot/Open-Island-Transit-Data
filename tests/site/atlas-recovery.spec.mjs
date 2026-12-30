@@ -213,6 +213,8 @@ test.describe("what the view says about itself (DUE-135)", () => {
     const about = page.locator(".atlas-where");
     await expect(about).toContainText("reports up to 2 minutes apart");
     await expect(about).toContainText("more than 5 minutes old");
+    await expect(about.locator(".atlas-where-line")).toHaveCount(2);
+    for (const line of await about.locator(".atlas-where-line").all()) await expect(line).toBeVisible();
     await scan(page);
   });
 });

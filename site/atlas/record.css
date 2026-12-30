@@ -243,6 +243,7 @@ body.quarto-dark [data-layout="record"] > .atlas-stage { background: #071920; }
 .atlas-mapless h2 { margin: 0; font-size: max(20px, calc(var(--r) * 20)); font-weight: 700; letter-spacing: -.01em; }
 .atlas-mapless p { margin: 12px 0 0; font-size: max(15px, calc(var(--r) * 15)); line-height: 1.4; min-height: 1.4em; }
 .atlas-root .atlas-mapless .atlas-text-btn { min-height: 44px; margin-top: 14px !important; font-size: 16px; font-weight: 700; color: var(--a-teal) !important; }
+.atlas-root .atlas-mapless [aria-disabled="true"] { cursor: default; opacity: .6; }
 .atlas-mapless .atlas-text-btn::after { content: "→"; font-weight: 500; }
 @media (min-width: 761px) and (max-width: 1065px) { .atlas-mapless { padding: calc(var(--r) * 90) calc(var(--r) * 56) 32px calc(var(--r) * 40); } }
 @media (max-width: 760px) {

@@ -93,6 +93,43 @@ test.describe("the first screen of Trends", () => {
     await expectClean(page, problems);
   });
 
+  for (const way of ["still", "moved"]) {
+    test(`Back from a departure: ${way === "still" ? "the same link at the same height, with the focus" : "a reader who moves before the hour is there keeps their place"}`, async ({page}, info) => {
+      await open(page, "ontime", {query: `?day=${worst.d}&hour=${worst.hr}`});
+      const links = page.locator("#hour-panel .hour-records tbody a"), n = Math.min(3, await links.count() - 1), link = links.nth(n);
+      await expect(page.locator(".hour-title")).toBeFocused();
+      await link.evaluate(a => scrollBy({top: a.getBoundingClientRect().top - 333, behavior: "instant"}));
+      const href = await link.getAttribute("href"), top = () => page.evaluate(h => [...document.querySelectorAll("#hour-panel .hour-records a")].find(a => a.getAttribute("href") === h)?.getBoundingClientRect().top ?? null, href);
+      const before = await top();
+      if (info.project.name.startsWith("phone")) await link.tap(); else { await link.evaluate(a => a.focus({preventScroll: true})); await page.keyboard.press("Enter"); }
+      await expect(page).toHaveURL(/stops\.html/);
+      let release = () => {};
+      if (way === "moved") {
+        const held = new Promise(done => { release = done; });
+        await page.route("**/data/views/trends/hours/*.json", async route => { await held; return route.continue(); });
+      }
+      await page.goBack({waitUntil: way === "moved" ? "commit" : "load"});
+      if (way === "moved") {
+        await expect(page.locator(".hd-cell").first()).toBeVisible();
+        await page.keyboard.press("Shift");
+        const y = await page.evaluate(() => { scrollTo({top: 40, behavior: "instant"}); return scrollY; });
+        release();
+        await expect(links.first()).toBeAttached();
+        await page.waitForTimeout(600);
+        expect(await page.evaluate(() => scrollY)).toBe(y);
+        expect(await page.evaluate(() => document.querySelector("#hour-panel").contains(document.activeElement))).toBe(false);
+        return;
+      }
+      await settle(page);
+      await expect(links.nth(n)).toBeFocused();
+      await page.waitForTimeout(600);
+      expect(Math.abs(await top() - before)).toBeLessThanOrEqual(2);
+      // The next Tab goes on from there, and Close goes back to the hour's cell.
+      await page.getByRole("button", {name: "Close this hour"}).click();
+      await expect(cell(page, worst)).toBeFocused();
+    });
+  }
+
   test("a day that the replay holds opens at the exact departure", async ({page}) => {
     await page.route("**/data/views/trends/hours/*.json", async route => {
       const res = await route.fetch(), day = await res.json();
@@ -275,7 +312,8 @@ test.describe("the first screen of Trends", () => {
     await expect(page).toHaveURL(/stops\.html/);
     await page.goBack();
     await settle(page);
-    await expect(page.locator(".hour-title")).toBeFocused();
+    // Back to the departure that was opened, not to the hour's heading.
+    await expect(page.locator(".hour-records tbody a").first()).toBeFocused();
     await seen();
     await expect(page.getByRole("button", {name: "Late departures", exact: true})).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("button", {name: "Close this hour"}).click();
