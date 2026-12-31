@@ -334,9 +334,10 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     await pick(page).selectOption("2026-11-24|T3|3");
     await settle(page);
     // Somewhere in the page, as a reader would stand.
-    await link(page).scrollIntoViewIfNeeded();
-    await page.evaluate(() => scrollBy(0, -120));
+    // The link is on the screen: a press on one that is not makes the test's browser scroll first.
+    await link(page).evaluate(n => n.scrollIntoView({block: "start"}));
     const y = await page.evaluate(() => Math.round(scrollY));
+    expect(y).toBeGreaterThan(0);
     const href = await link(page).getAttribute("href");
     // By keyboard on a desk, by touch on a phone.
     if (phone(info)) await link(page).tap(); else { await link(page).focus(); await page.keyboard.press("Enter"); }

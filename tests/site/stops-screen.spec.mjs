@@ -98,7 +98,7 @@ test.describe("the first screen of Stops", () => {
     await other.click();
     await expect(page.locator(".stop-name")).toHaveText(name);
     await expect(page.locator("#stop-pick")).toBeFocused();
-    await expect(page.locator(".stop-name")).toBeInViewport();
+    await expect(page.locator(".as-title")).toBeInViewport();
     await expectClean(page, problems);
   });
 

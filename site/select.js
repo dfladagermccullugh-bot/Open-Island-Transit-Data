@@ -9,10 +9,11 @@ let pen = null;
 // {main, more, under}: the first line, the line after it, and the line below the box.
 const split = text => { const [main, ...more] = text.split(" · "); return {main, more: more.join(" · ")}; };
 
-export function wholeSelect(select, parts = split) {
+// `lead`: the picked value is the page's own heading, so the box always draws it.
+export function wholeSelect(select, parts = split, {lead = false} = {}) {
   const main = h("b"), more = h("span"), under = h("span", {class: "picked-under", "aria-hidden": "true"});
   const drawn = h("span", {class: "picked-words", "aria-hidden": "true"}, main, more);
-  const box = h("span", {class: "rx-select whole-value"}, select, drawn, under);
+  const box = h("span", {class: `rx-select whole-value${lead ? " as-title drawn" : ""}`}, select, drawn, under);
   const fit = () => {
     if (!select.clientWidth) return;
     const s = getComputedStyle(select), size = parseFloat(s.fontSize);
@@ -20,12 +21,13 @@ export function wholeSelect(select, parts = split) {
     pen.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
     const room = select.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
     box.classList.toggle("large", size >= LARGE);
-    box.classList.toggle("drawn", size >= LARGE || pen.measureText(select.selectedOptions[0]?.text ?? "").width > room);
+    box.classList.toggle("drawn", lead || size >= LARGE || pen.measureText(select.selectedOptions[0]?.text ?? "").width > room);
   };
   const say = () => {
     const option = select.selectedOptions[0], said = option ? parts(option.text, option.value) : {};
-    // Words in brackets stay together: "(10 routes)".
-    main.textContent = (said.main ?? "").replace(/\([^()]*\)$/, words => words.replaceAll(" ", "\u00a0"));
+    // A short count in brackets stays together: "(10 routes)".
+    const [, name, tail] = (said.main ?? "").match(/^(.*?)( \([^()]{1,12}\))?$/);
+    main.replaceChildren(name, tail ? h("span", {class: "picked-count"}, ` ${tail.slice(1).replaceAll(" ", "\u00a0")}`) : "");
     more.textContent = said.more ?? "";
     under.textContent = said.under ?? "";
     fit();

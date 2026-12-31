@@ -2229,6 +2229,30 @@ page 69. Quarto's grid kept 500 pixels for the text while its other columns grew
 column now gives way. At the usual size nothing moved: on 18 pages at 768, 820, 900 and
 991 pixels, every element had the same place and size before and after.
 
+## P6 and P9: what is picked is seen once (December 30, evening)
+
+Figma 4:6, 105:5842, 115:6528, 115:6562, 115:6597, 82:5265, 4:14 and 28:416 (brief of December
+30, item 3). The picked stop stood in its box and again as a heading, and so did Explore's
+question.
+
+- **Stops: the picker is the title.** At the usual size the stop's name has a heading's type,
+  with a rule and the arrow. With large text it is the tinted box of the frames. It is still
+  the native select (`wholeSelect(..., {lead: true})`), with its keys and its full option.
+- **The heading stays** for a screen reader (`h2.stop-name`, `h2.explore-title`).
+- The number of routes is in the title only with large text, as in 105:5842. "Served by" says
+  the routes at every size.
+- With large text the route and the days have the frames' look at a stop of one or two routes.
+- A departure drawn in its box says its day under it, so the link says "View record in Replay"
+  alone. Its accessible name keeps the day.
+- The chart of departures was titled with the stop's name alone. It now says what it shows.
+- Only a short count in brackets is kept on one line. A long list of routes broke in the
+  middle of a word.
+- One line of the title is held while the list of stops loads. A long name moved the page by
+  0.77 on a phone before, and 0.07 now.
+
+**Different from older frames.** 25:115 to 25:253 have a small box and a large name at the
+usual size. The brief asks for one, as 4:6 has.
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open

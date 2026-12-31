@@ -72,9 +72,11 @@ viewof stopId = {
   const start = stopList.some(s => s.stop_id === wanted) ? wanted : stopList[0].stop_id;
   const select = h("select", {id: "stop-pick"}, ...stopList.map(s =>
     h("option", {value: s.stop_id, selected: s.stop_id === start ? "" : null}, `${s.name} (${s.routes.length === 1 ? "1 route" : `${s.routes.length} routes`})`)));
+  // The box is the stop's name on the page, seen once (Figma 4:6, 105:5842,
+  // 115:6528); the heading of the part under it is there for a screen reader.
   // Its label is the page's heading over it, "Stops and trips" (25:115); a screen reader hears "Stop".
   const label = h("label", {for: "stop-pick", class: "visually-hidden"}, "Stop");
-  const box = h("div", {class: "picker route-picker"}, label, wholeSelect(select));
+  const box = h("div", {class: "picker route-picker"}, label, wholeSelect(select, undefined, {lead: true}));
   box.value = start;
   const show = id => {
     // With record links on, the departure picker and its link belong to the
@@ -144,8 +146,8 @@ guard(() => {
   return h("div", {class: "stop-summary"},
     h("p", {class: "ov-eyebrow"}, h("span", {class: "ov-dot", "aria-hidden": "true"}), h("span", {}, `Stop ${info.stop_id}`), h("span", {class: "ov-sep", "aria-hidden": "true"}, "/"),
       h("span", {}, islandAt(info.lon, info.lat))),
-    h("h2", {class: "stop-name"}, info.name),
-    h("p", {class: "stop-served"}, h("span", {}, `Served by ${servedBy(names)}.`), " ", h("span", {}, covered)));
+    h("h2", {class: "stop-name visually-hidden"}, info.name),
+    h("p", {class: `stop-served${names.length < 3 ? " few" : ""}`}, h("span", {}, `Served by ${servedBy(names)}.`), " ", h("span", {}, covered)));
 }, "This stop")
 ```
 
@@ -296,7 +298,7 @@ viewof tripKey = {
     const day = `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][mo - 1]} ${dd}`;
     const a = h("a", {href, id: "record-link", class: "record-link",
       "aria-label": `View record in Replay · ${day}: the ${clock12(r.scheduled)} departure on ${longDate(r.service_date)}, ${r.route}, trip ${r.trip_id}${untimed ? ", untimed" : ""}`},
-      `View record in Replay · ${day}`, h("span", {class: "record-arrow", "aria-hidden": "true"}, " →"));
+      h("span", {}, "View record in Replay", h("span", {class: "record-day"}, ` · ${day}`)), h("span", {class: "record-arrow", "aria-hidden": "true"}, " →"));
     // Followed in this tab (not a new tab or a copy): remember the departure
     // and where the page stood, so that Back comes to the same place.
     a.addEventListener("click", e => {
@@ -773,7 +775,7 @@ guard(() => {
   const say = timed.length ? `${pct(onTime / timed.length)} of ${what} ${count(timed.length)} timed departures were on time. ${count(shown.length - timed.length)} were untimed.` : "No departure here has been timed yet.";
   const follow = timed.some(canFollow) ? " Click or tap a dot from the last 7 days to follow its trip." : "";
   return ch.figure({
-    title: shownRoute ? `${info.name} · ${shownRoute}` : info.name,
+    title: `Minutes from the timetable, by day${shownRoute ? ` · ${shownRoute}` : ""}`,
     note: `${say} Each dot is one departure. The shaded band is the on-time window, 1 minute early to 5 minutes late.${follow}`,
     chart: ch.responsive((width) => {
       const plot = Plot.plot({

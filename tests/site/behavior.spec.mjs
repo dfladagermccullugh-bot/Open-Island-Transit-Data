@@ -2326,13 +2326,18 @@ test.describe("a select box shows the whole of what is picked, once", () => {
     });
   }
 
-  test("at the usual size a value that fits is the native one, and a long one is whole", async ({page}) => {
+  test("at the usual size a value that fits is the native one, and a long one is whole; the stop is always the page's title", async ({page}) => {
     await page.setViewportSize({width: 390, height: 900});
     await open(page, "stops", {hash: "#178409"});
-    expect((await holds(page))["stop-pick"].drawn).toBe(false);
+    const seen = await holds(page);
+    expect([seen["stop-pick"].drawn, seen["trip-pick"].drawn]).toEqual([true, false]);
     await page.locator("#stop-pick").selectOption("178398");
-    await expect.poll(async () => (await look(page))[0].drawn).toBe(true);
+    await expect.poll(async () => (await look(page))[0].main).toMatch(/^Harbor Station/);
     await holds(page);
+    await paintsOnce(page);
+    await page.setViewportSize({width: 320, height: 900});
+    await open(page, "explore");
+    expect((await holds(page))["explore-stop"].drawn).toBe(true);
     await paintsOnce(page);
   });
 
@@ -2456,4 +2461,69 @@ test.describe("the keyboard and a damaged address", () => {
       await expectClean(page, problems);
     });
   }
+});
+
+// The brief of December 30, item 3 (Figma 4:6, 105:5842, 115:6528, 82:5265): what is picked is
+// seen once, in its own box; the heading stays for a screen reader.
+test.describe("a picked stop and a picked question are seen once", () => {
+  // Every place where `words` can be seen, but for the native select and its options.
+  const places = (page, words) => page.evaluate(words => {
+    const plain = t => t.replace(/\s+/g, " ").trim(), found = [];
+    for (const n of document.querySelectorAll("main *")) {
+      if (n.closest("select, .leaflet-container, table, .stop-dir, [hidden]") || ![...n.childNodes].some(c => c.nodeType === 3 && plain(c.data).startsWith(words))) continue;
+      const r = n.getBoundingClientRect();
+      if (r.width > 2 && r.height > 2 && n.checkVisibility({visibilityProperty: true, contentVisibilityAuto: true}) && !n.closest(".visually-hidden")) found.push(n.closest("[class]").className);
+    }
+    return found;
+  }, words);
+  const STOPS = {178297: "SW 6th Ave at Oak Harbor Intermediate School", 178398: "Harbor Station Transfer Center Bayshore Dr"};
+
+  for (const [width, large] of [[320, true], [390, false], [390, true], [768, false], [768, true], [1440, false], [1440, true]]) {
+    test(`${width} pixels${large ? ", text at 200%" : ""}`, async ({page}) => {
+      await page.setViewportSize({width, height: 900});
+      for (const [id, name] of Object.entries(STOPS)) {
+        await open(page, "stops", {hash: `#${id}`});
+        if (large) await page.addStyleTag({content: "html { font-size: 200% !important; }"});
+        await expect(page.locator(".rt-big")).toBeVisible();
+        expect(await places(page, name), name).toEqual(["picked-words"]);
+        await expect(page.getByRole("heading", {name, exact: true})).toHaveCount(1);
+        await expect(page.getByRole("combobox", {name: "Stop", exact: true})).toHaveValue(id);
+        // The routes, the days and how many were timed are still said.
+        await expect(page.locator(".stop-served")).toContainText(/Served by routes? .*Nov 19 – Nov 20, 2026/);
+        await expect(page.locator(".stop-counts")).toContainText(/\d+ of \d+ timed departures.*scheduled/s);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      }
+      await open(page, "explore");
+      if (large) await page.addStyleTag({content: "html { font-size: 200% !important; }"});
+      const question = page.getByRole("combobox", {name: "Question"});
+      for (const k of [0, 1]) {
+        await question.selectOption({index: k});
+        const title = await question.evaluate(n => n.selectedOptions[0].text);
+        // The box itself, or the native select when the words fit in it.
+        expect((await places(page, title.split(" · ")[0])).filter(c => c !== "picked-words"), title).toEqual([]);
+        await expect(page.getByRole("heading", {name: title, exact: true})).toHaveCount(1);
+        await expect(page.locator(".explore-about")).toBeVisible();
+      }
+    });
+  }
+
+  test("the title is the native control: the keyboard changes the stop, Back restores it, and the day is said once under a drawn departure", async ({page}) => {
+    await page.setViewportSize({width: 390, height: 900});
+    await open(page, "stops", {hash: "#178398"});
+    const stop = page.locator("#stop-pick"), title = page.locator(".as-title .picked-words");
+    await stop.focus();
+    await expect(stop).toBeFocused();
+    expect(parseFloat(await stop.evaluate(n => getComputedStyle(n).outlineWidth))).toBeGreaterThanOrEqual(2);
+    await page.keyboard.press("ArrowDown");
+    await expect(stop).not.toHaveValue("178398");
+    const name = (await stop.evaluate(n => n.selectedOptions[0].text)).replace(/ \(\d+ routes?\)$/, "");
+    await expect(title).toContainText(name);
+    await expect(page.locator("h2.stop-name")).toHaveText(name);
+    await page.evaluate(() => { location.hash = "#178297"; });
+    await expect(title).toContainText(STOPS[178297]);
+    await page.goBack();
+    await expect(title).toContainText(name);
+    await page.addStyleTag({content: "html { font-size: 200% !important; }"});
+    if (await page.locator("#record-link").count()) await expect(page.locator("#record-link .record-day")).toBeHidden();
+  });
 });

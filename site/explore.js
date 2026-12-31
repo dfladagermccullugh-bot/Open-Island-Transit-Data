@@ -233,7 +233,8 @@ export function explorer({Plot, presets, index, stops, routes}) {
     autocapitalize: "off", autocomplete: "off", "aria-label": "Query (SQL)"});
   const run = h("button", {type: "button", class: "btn btn-primary explore-run"}, "Run");
   const reset = h("button", {type: "button", class: "btn btn-outline-secondary explore-reset"}, "Reset");
-  const title = h("h2", {class: "explore-title"});
+  // The question is seen in its box; the heading is there for a screen reader.
+  const title = h("h2", {class: "explore-title visually-hidden"});
   const about = h("p", {class: "explore-about"});
 
   const choose = h("select", {id: "explore-question"},

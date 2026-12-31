@@ -1029,8 +1029,6 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 .dir-share .band-icon { margin-right: .3em; }
 .dir-row.band-none .dir-share { color: var(--text-secondary); font-weight: 500; }
 .stop-card .route-picker { margin-top: 0; }
-.stop-summary .stop-name { margin: var(--sp-3) 0 0; font-size: var(--fs-xl); }
-.stop-summary .stop-name .note { font-weight: 500; margin-left: var(--sp-2); }
 .stop-line { margin: var(--sp-2) 0; font-variant-numeric: tabular-nums; }
 .pill { display: inline-block; padding: 0 var(--sp-2); border: 1px solid var(--border-strong); border-radius: 999px; font-size: var(--fs-sm); }
 .card-sub { font-size: var(--fs-md); font-weight: 700; margin: var(--sp-4) 0 var(--sp-2); }
@@ -1197,7 +1195,6 @@ details.more.sure .sure-list li { margin-bottom: var(--sp-2); }
 // Bootstrap's own selects and inputs use the same token as ours.
 .form-select, .form-control { border-color: var(--control-border); }
 .explore .explore-picker .rx-select { max-width: 100%; flex: 1 1 18rem; }
-.explore .explore-title { font-size: var(--fs-lg); margin: var(--sp-4) 0 var(--sp-2); }
 .explore .explore-sql { display: block; width: 100%; font-family: var(--bs-font-monospace); font-size: 0.85rem; line-height: 1.45;
   padding: var(--sp-3); border: 1px solid var(--control-border); border-radius: var(--radius-md); background: var(--card); color: inherit; resize: vertical; }
 .explore .explore-buttons { margin: var(--sp-3) 0; }
@@ -1871,14 +1868,25 @@ h2.rt-title { font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; marg
 
 // --- Stops, the first screen (P6, Figma 4:6) ----------------------------------
 h1.stop-page { color: var(--link); font-family: var(--bs-font-monospace); font-size: .75rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 var(--sp-3); }
-.stop-screen .slot-picker:not(:has(select, .empty)) { min-height: 48px; }
+// One line of the stop's name, held until the list of stops is there.
+.stop-screen .slot-picker:not(:has(select, .empty)) { min-height: calc(clamp(min(2rem, 13vw), 3.6vw, 3.25rem) * 1.1 + .8rem + 2px); }
 .stop-screen .slot-picker .route-picker { margin: 0; }
 .stop-screen .slot-picker select { width: 100%; max-width: 100%; min-height: 48px; border-radius: 2px; padding: .4rem 2.4rem .4rem .8rem; }
 .stop-screen .slot-picker .rx-select { flex: 1 1 100%; min-width: 0; max-width: none; }
 .stop-screen .slot-departure .picker-label { font-size: 1.05rem; font-weight: 600; }
 .stop-screen .stop-summary { margin-top: var(--sp-5); }
 .stop-screen .stop-summary .ov-eyebrow { margin-bottom: var(--sp-3); }
-.stop-screen .stop-summary .stop-name { font-size: clamp(min(2rem, 13vw), 3.6vw, 3.25rem); overflow-wrap: break-word; font-weight: 400; letter-spacing: -.045em; line-height: 1.1; margin: 0 0 var(--sp-3); padding: 0; border: 0; text-wrap: balance; }
+// The stop's name is its picker (4:6): the type of a heading, a rule and the arrow.
+// With large text it has the look of every other box (105:5842, 115:6528).
+.stop-screen .as-title:not(.large) {
+  > select { border-width: 0 0 2px; border-radius: 0; background: none; }
+  > .picked-words { padding: .1rem 3rem .7rem 0; font-size: clamp(min(2rem, 13vw), 3.6vw, 3.25rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.1; text-wrap: balance; }
+  &::after { margin-right: .3rem; font-size: 1.6rem; }
+  .picked-count { display: none; }
+}
+.stop-screen:has(.as-title.large) .stop-served.few { flex-direction: column; > :first-child { color: var(--link); font-weight: 700; } > :last-child { color: var(--link); font-family: var(--bs-font-monospace); font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; } }
+// The day stands under the box already (105:5842).
+.slot-departure:has(.drawn > .picked-under:not(:empty)) .record-day { display: none; }
 .stop-screen .route-chips { margin: var(--sp-3) 0 0; }
 .stop-screen .rt-figure { border-bottom: 0; padding-bottom: 0; }
 .stop-screen .rt-big { font-size: clamp(min(4.4rem, 25vw), 8vw, 7rem); font-weight: 400; margin-left: -.04em; }
