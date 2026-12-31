@@ -134,6 +134,52 @@ test.describe("the first screen of Routes", () => {
     await expectClean(page, problems);
   });
 
+  // The audit of December 31, check 1: the box draws the option's words over the native select.
+  test("the drawn direction says when no bus runs that way on the days picked, and drops it again", async ({page, problems}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await withSaturday(page);
+    await open(page, "routes", {hash: "#60"});
+    await page.addStyleTag({content: "html { font-size: 200%; }"});
+    const select = page.locator("#direction-select"), drawn = page.locator(".whole-value", {has: select}).locator(".picked-words");
+    const option = () => select.evaluate(n => n.selectedOptions[0].text);
+    await select.selectOption("1");
+    await select.selectOption("0");
+    await page.locator("#day-select").selectOption("saturday");
+    await expect.poll(option).toMatch(/ \(none on Saturdays\)$/);
+    await expect(drawn).toHaveText(await option());
+    await page.locator("#day-select").selectOption("all");
+    await expect.poll(option).not.toMatch(/none on/);
+    await expect(drawn).toHaveText(await option());
+    await expectClean(page, problems);
+  });
+
+  // The page is short until its data comes, so the browser's own way back landed up to 700 pixels off.
+  for (const [hash, y] of [["#60", 700], ["#60", 1500], ["#1", 300], ["", 500]]) {
+    test(`a reload of ${hash || "all routes"} at ${y} pixels, and Back from another page, stay there`, async ({page, problems}) => {
+      await open(page, "routes", {hash});
+      const at = () => page.evaluate(() => Math.round(scrollY));
+      await page.evaluate(top => scrollTo({top, behavior: "instant"}), y);
+      await page.waitForTimeout(400);
+      for (let i = 0; i < 2; i++) {
+        await page.reload();
+        await settle(page);
+        await expect.poll(at).toBe(y);
+      }
+      await page.goto("glossary.html");
+      await page.goBack();
+      await settle(page);
+      await expect.poll(at).toBe(y);
+      // The reader's own move is never undone, also while the page still settles.
+      await page.mouse.move(200, 300);
+      await page.mouse.wheel(0, 240);
+      await expect.poll(at).toBeGreaterThan(y + 100);
+      await page.setViewportSize({width: page.viewportSize().width, height: page.viewportSize().height - 60});
+      await page.waitForTimeout(300);
+      expect(await at()).toBeGreaterThan(y + 100);
+      await expectClean(page, problems);
+    });
+  }
+
   test("a route is placed among the others, and the next one is a link", async ({page, problems}) => {
     await open(page, "routes", {hash: "#60"});
     const id = await page.locator("#route-select").inputValue(), recent = read("ontime/recent.json");

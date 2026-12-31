@@ -2452,6 +2452,16 @@ test.describe("the keyboard and a damaged address", () => {
     await page.evaluate(h => { location.hash = `#${h}`; }, id);
     await expect(route).toHaveValue(id);
     await expect(page.locator(".slot-table").first()).toContainText((await route.evaluate(n => n.selectedOptions[0].text)).split(" · ")[0]);
+    // Back to the address without a route is all routes again: the picker, its box and the figures.
+    await page.goBack();
+    await expect(page).toHaveURL(/predictions\.html$/);
+    await expect(route).toHaveValue("");
+    await expect(page.locator(".whole-value", {has: route}).locator(".picked-words")).toHaveText("All routes");
+    await expect(page.locator(".slot-table").first()).toContainText("Every route and stop");
+    // An address that names a part of the page keeps the route that is picked.
+    await route.selectOption(id);
+    await page.evaluate(() => { location.hash = "#by-route-and-stop"; });
+    await expect(route).toHaveValue(id);
   });
 
   for (const [name, what] of [["predictions", "#prediction-route"], ["compare", "#route-a"]]) {

@@ -38,7 +38,8 @@ export function wholeSelect(select, parts = split, {lead = false} = {}) {
     const own = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, key);
     Object.defineProperty(select, key, {configurable: true, get() { return own.get.call(this); }, set(v) { own.set.call(this, v); say(); }});
   }
-  new MutationObserver(say).observe(select, {childList: true});
+  // An option can also change its words while it stays picked (a direction with no bus that day).
+  new MutationObserver(say).observe(select, {childList: true, subtree: true, characterData: true});
   new ResizeObserver(fit).observe(select);
   document.fonts?.ready.then(fit);
   say();

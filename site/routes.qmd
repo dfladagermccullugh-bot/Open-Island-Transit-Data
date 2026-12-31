@@ -83,7 +83,7 @@ a whole day, open [Replay a day](replay.qmd).
 md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
 import {json, pct, count, band, routeTitle, routeSub, routeOrder, routeSlug, routeFromHash, isPageAnchor, jumpLink, lateness, plural, longDate, routeMap, withDates, bandIcon, bandTag, bandLegend, emptyNote, guard, stats, h, MIN_OBSERVED, DATA_URL, DATA_RAW_URL, ferryRoutes, ferryTag, ferryWhere, splitBar, fmtShare, hourLabel, scopeTag} from "./lib.js"
 import {drawRouteMap, routeSummary} from "./map.js"
-import {serviceDays, dayScope, noDays, stopOn, routeIndex} from "./routes-screen.js"
+import {serviceDays, dayScope, noDays, stopOn, routeIndex, keepPlace} from "./routes-screen.js"
 import {networkMap} from "./atlas/network.js"
 import {makeCharts} from "./charts.js"
 import {wholeSelect} from "./select.js"
@@ -168,6 +168,7 @@ bandLegend({title: recent == null ? "Departures on time" : `Departures on time${
 // Follow the address: a link to another route on this page (routes.html#60),
 // or the Back button.
 {
+  keepPlace();
   // An address that names a part of this page (#route-detail), not a route,
   // keeps the route that is picked.
   const follow = () => {

@@ -181,7 +181,7 @@ viewof routeId = {
   const routes = Object.entries(summary?.by_route ?? {});
   if (!ready || routes.length === 0) return Object.assign(noData(), {value: null});
   routes.sort((a, b) => routeOrder(a[1], b[1]));
-  const named = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; } }, wanted = named();
+  const named = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return null; } }, wanted = named();
   const select = h("select", {id: "prediction-route"},
     h("option", {value: ""}, "All routes"),
     ...routes.map(([id, r]) => h("option", {value: id, selected: id === wanted ? true : null}, routeName(r))));
@@ -194,7 +194,8 @@ viewof routeId = {
   });
   const follow = () => {
     const id = named();
-    if (id === select.value || !routes.some(([k]) => k === id)) return;
+    // An address without a route is all routes; one that names a part of the page changes nothing.
+    if (id === select.value || (id !== "" && !routes.some(([k]) => k === id))) return;
     select.value = box.value = id;
     box.dispatchEvent(new Event("input", {bubbles: true}));
   };

@@ -108,3 +108,31 @@ export function routeIndex(mapData, recent, {ferry, hrefFor, highlight = () => {
   show();
   return node;
 }
+
+// A reload, or Back from another page, finds the place it was left at. The page
+// is short until its data comes, so the browser alone lands somewhere else. The
+// place is kept in the history entry when the scrolling ends, and held until
+// the page is still or the reader moves.
+export function keepPlace() {
+  const y = history.state?.y, ends = ["wheel", "touchstart", "pointerdown", "keydown", "popstate"];
+  let holding = y != null && performance.getEntriesByType("navigation")[0]?.type !== "navigate", still;
+  addEventListener("scroll", () => {
+    clearTimeout(still);
+    still = setTimeout(() => { if (!holding) history.replaceState({...history.state, y: Math.round(scrollY)}, ""); }, 200);
+  }, {passive: true});
+  if (!holding) return;
+  const place = () => { if (holding) scrollTo({top: y, behavior: "instant"}); }, watch = new ResizeObserver(place);
+  const stop = () => {
+    holding = false;
+    watch.disconnect();
+    // Back between two routes is the browser's own again.
+    history.scrollRestoration = "auto";
+    for (const e of ends) removeEventListener(e, stop, true);
+  };
+  history.scrollRestoration = "manual";
+  for (const e of ends) addEventListener(e, stop, {capture: true, passive: true});
+  addEventListener("pagehide", stop, {once: true});
+  watch.observe(document.body);
+  const last = () => { requestAnimationFrame(place); setTimeout(stop, 5000); };
+  if (document.readyState === "complete") last(); else addEventListener("load", last, {once: true});
+}

@@ -2293,13 +2293,25 @@ once at 320, 390 and 768 pixels with doubled text. These points were not as they
 **Different from the frames.** Page titles keep the site's light weight. The number and its
 mark keep the link color on a phone and a tablet. "Show all days" is one line high.
 
-**Still open.** A reload of a route's page on a phone lands about 43 pixels lower each time.
-
 **P7, Back after a reload of the fleet's 3D model** (`atlas-nav`, "a story opened over ...",
 which sometimes failed on GitHub at this step). The 3D model draws its water all the time. It
 did so also while Back loaded the flat map that replaces it, and held that load up. It now
 rests during such a load. With the processor slowed six times, Back took 2.1 to 2.8 seconds
 before and 0.8 to 1.2 after. The test itself is unchanged.
+
+## P5 and P9: what is picked, and the place, on Routes and Predictions (December 31)
+
+No change of look. Figma 4:4, 32:962, 106:5887, 4:13 and 28:362 were opened to check that.
+
+- **Routes, a reload or Back from another page** landed up to 700 pixels from where the reader
+  was, on a phone and at a desk. The page is short until its data comes, so the browser's own
+  way back missed. `keepPlace` (`site/routes-screen.js`) keeps the place in the history entry,
+  as Compare does, and holds it until the page is still, for at most 5 seconds after it has
+  loaded, or until the reader moves. Back between two routes stays the browser's own.
+- **Routes, the direction in its drawn box** missed "(none on Saturdays)" after a change of
+  days, though the select under it had it. The box now follows an option that changes its words.
+- **Predictions, Back to the address without a route** kept the old route's figures. It is
+  "All routes" again. An address that names a part of the page still changes nothing.
 
 ## P8 to P10: the tracking comparison
 
