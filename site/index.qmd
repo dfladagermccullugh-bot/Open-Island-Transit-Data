@@ -254,7 +254,8 @@ guard(() => {
 // Markdown library from another server (tests/test_site_md.py).
 md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
 import {json, pct, count, lateness, longDate, dateSpan, comparisonWait, changeLine, routeMap, routeSlug, routeOrder, routeTitle, routeSub, band, bandIcon, bandLegend, emptyNote, errorNote, guard, stats, h, sparkline, splitBar, fmtShare, longName, reasonBars, ferryRoutes, ferryTag, ferryWhere, sinceLine, timeOfDay} from "./lib.js"
-import {drawRouteMap, routeScorecard} from "./map.js"
+import {drawRouteMap} from "./map.js"
+import {routeScorecard} from "./scorecard.js"
 import {jumpBox, jumpItems} from "./jump.js"
 high = json("data/ontime/highlights.json")
 stopIndex = json("data/views/stops/index.json")

@@ -2164,6 +2164,9 @@ tip waits where the pointer met the line, and moves when the pointer is 140 pixe
 along. Escape closes it, and no other tip opens until the pointer moves. Picking another
 route closes it. On a touch screen nothing changed.
 
+The home page's list of routes moved from `map.js` to `scorecard.js`, so that Routes and
+Replay no longer load it. Routes is smaller than before the change by about 650 bytes.
+
 Tests: `tests/site/replay-screen.spec.mjs`.
 
 ## P2 and P6: what is picked, whole, and two audit findings (December 30)

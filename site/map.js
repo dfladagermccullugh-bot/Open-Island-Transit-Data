@@ -11,7 +11,7 @@
 // window or turning a phone neither rebuilds it nor undoes the reader's
 // zooming, and `destroy()` takes it down cleanly.
 
-import {MIN_OBSERVED, NO_BAND, band, bandIcon, bandIconHTML, count, esc, ferryTag, ferryWhere, h, islandOf, lateness, longName, pct, plural, routeOrder, routeSub, routeTitle} from "./lib.js";
+import {MIN_OBSERVED, NO_BAND, band, bandIconHTML, esc, lateness, pct, plural, routeSub, routeTitle} from "./lib.js";
 
 // CARTO's light and dark basemaps (Positron and Dark Matter): quiet grays that
 // let the route colors stand out, with OpenStreetMap's data. Since September
@@ -65,38 +65,25 @@ function routeTip(r, stats) {
 // goes when the pointer has left both for a moment (WCAG 1.4.13, DUE-104).
 // One tip at a time. A route's tip opens where the pointer met the line and
 // waits there; it moves only when the pointer has gone far along the route.
-const TIP_WAIT = 300, TIP_FAR = 140;
-let held = null;
-// After Escape no tip opens under a pointer that has not moved: the mark or
-// the route below the closed tip would put up its own at once.
-let hushed = null;
-const listen = () => {
-  hushed = false;
-  addEventListener("keydown", e => { hushed = e.key === "Escape"; }, true);
-  addEventListener("pointermove", e => { if (e.movementX || e.movementY) hushed = false; }, true);
-};
+// After Escape no tip opens under a pointer that has not moved: the mark or the
+// route below the closed tip would put up its own at once (`hushed`).
+let held, hushed;
 export function holdTip(layer) {
-  if (hushed === null) listen();
   const tip = layer.getTooltip();
-  let timer = null, at = null;
-  const stay = () => { clearTimeout(timer); timer = null; };
-  const go = () => { stay(); timer = setTimeout(() => layer.closeTooltip(), TIP_WAIT); };
-  layer.off("mouseout", layer.closeTooltip).off("mousemove", layer._moveTooltip).off("mouseover", layer._openTooltip);
-  layer.on("mouseover", e => { stay(); at = e.containerPoint; if (!hushed) layer._openTooltip(e); });
-  layer.on("mousemove", e => {
-    if (!tip.options.sticky || !tip.isOpen() || !at || e.containerPoint.distanceTo(at) < TIP_FAR) return;
-    at = e.containerPoint;
-    tip.setLatLng(e.latlng);
+  let timer, at;
+  const stay = () => clearTimeout(timer);
+  const go = () => { stay(); timer = setTimeout(() => layer.closeTooltip(), 300); };
+  layer.off({mouseover: layer._openTooltip, mouseout: layer.closeTooltip, mousemove: layer._moveTooltip}).on({
+    mouseover(e) { stay(); at = e.containerPoint; if (!hushed) layer._openTooltip(e); },
+    mousemove(e) { if (tip.options.sticky && e.containerPoint.distanceTo(at) > 140) { at = e.containerPoint; tip.setLatLng(e.latlng); } },
+    mouseout: go,
+    tooltipopen() {
+      if (held !== layer) held?.closeTooltip();
+      held = layer;
+      Object.assign(tip.getElement(), {onmouseenter: stay, onmouseleave: go});
+    },
+    tooltipclose: stay,
   });
-  layer.on("mouseout", go);
-  layer.on("tooltipopen", () => {
-    if (held && held !== layer) held.closeTooltip();
-    held = layer;
-    const box = tip.getElement();
-    if (box) { box.onmouseenter = stay; box.onmouseleave = go; }
-  });
-  layer.on("tooltipclose", () => { stay(); if (held === layer) held = null; });
-  return layer;
 }
 
 // drawRouteMap(L, mapData, recent, {onSelect, linkFor, onStop})
@@ -137,13 +124,14 @@ export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = nul
 
   const [w, s, e, n] = mapData.bbox;
   const all = L.latLngBounds([[s, w], [n, e]]);
-  let view = {bounds: all, padding: [8, 8], maxZoom: 12};
+  const whole = {bounds: all, padding: [8, 8], maxZoom: 12};
+  let view = whole;
   // True once the reader has zoomed or moved the map themselves. From then
   // on a change in the map's size keeps their view instead of refitting.
   let moved = false, fitting = false;
   const fit = () => {
     fitting = true;
-    m.fitBounds(view.bounds, {paddingTopLeft: view.padding, paddingBottomRight: [view.padding[0], view.padding[1] + foot], maxZoom: view.maxZoom, animate: false});
+    m.fitBounds(view.bounds, {padding: view.padding, paddingBottomRight: [view.padding[0], view.padding[1] + foot], maxZoom: view.maxZoom, animate: false});
     fitting = false;
     moved = false;
   };
@@ -219,7 +207,7 @@ export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = nul
     markers = {};
     restyle();
     if (selected == null) {
-      view = {bounds: all, padding: [8, 8], maxZoom: 12};
+      view = whole;
       if (tiles) fit();
       return;
     }
@@ -265,7 +253,8 @@ export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = nul
   let size = "", destroyed = false, themeWatch = null;
   // Escape puts the open tip away.
   const gone = new AbortController();
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closeTips(); }, {signal: gone.signal});
+  document.addEventListener("keydown", e => { hushed = e.key === "Escape"; if (hushed) closeTips(); }, {signal: gone.signal});
+  node.addEventListener("pointermove", e => { if (e.movementX || e.movementY) hushed = false; });
   const afterLoad = start => {
     if (document.readyState === "complete") start();
     else addEventListener("load", start, {once: true});
@@ -329,60 +318,9 @@ export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = nul
   return {node, map: m, setSelected, highlight, highlightStop, destroy};
 }
 
-// The route scorecard beside a map (home page and Routes): one row per route,
-// worst first (routes with too few departures timed last), each a link to the
-// route with its band's shape and color, its share and a bar, and filters for
-// the island, the ferry links and the routes under 60%. Pointing at a row
-// calls `highlight(id)`, and leaving it `highlight(null)`, so a map can show
-// the same route. `ferry` is lib.js ferryRoutes(); `hrefFor(id)` the link.
-// The other way round: a route under the pointer on the map marks its row in
-// the scorecard beside it (Neon's review, December 2). One map per page, so
+// A route under the pointer on the map marks its row in
+// the scorecard beside it (scorecard.js; Neon's review, December 2). One map per page, so
 // the rows are found by their route id.
 export function markScoreRows(id) {
   for (const li of document.querySelectorAll(".score-row[data-route]")) li.classList.toggle("map-on", li.dataset.route === id);
-}
-
-export function routeScorecard(mapData, recent, {ferry, hrefFor, highlight = () => {}, title = "Route scorecard", level = 3}) {
-  const stats = r => recent?.routes?.[r.route_id];
-  const key = r => {
-    const st = stats(r);
-    return band(st?.on_time_share_of_observed, st?.observed).key === "none" ? 2 : st.on_time_share_of_observed;
-  };
-  const sorted = [...mapData.routes].sort((a, b) => key(a) - key(b) || routeOrder(a, b));
-  const rows = sorted.map(r => {
-    const st = stats(r);
-    const terminals = ferry?.get(r.route_id);
-    const b = band(st?.on_time_share_of_observed, st?.observed);
-    const a = h("a", {href: hrefFor(r.route_id), class: "score-link", "aria-label": `${routeTitle(r)}: ${routeSummary(st)}${terminals ? `. Stops ${ferryWhere(terminals)}` : ""}`},
-      bandIcon(b), r.short_name || longName(r.long_name) || r.route_id,
-      ferryTag(terminals, {iconOnly: true}));
-    const value = b.key === "none" ? "too few timed" : pct(st.on_time_share_of_observed);
-    const li = h("li", {class: `score-row band-${b.key}`, "data-route": r.route_id, "data-island": islandOf(r),
-                        "data-ferry": terminals ? "yes" : "no", "data-under60": b.key === "critical" ? "yes" : "no"},
-      a, h("span", {class: "score-name"}, r.short_name ? longName(r.long_name) || "" : ""),
-      h("span", {class: "score-value"}, value),
-      h("span", {class: "score-bar", "aria-hidden": "true"},
-        h("span", {style: `width:${b.key === "none" ? 0 : 100 * st.on_time_share_of_observed}%`})));
-    for (const on of ["mouseenter", "focusin"]) li.addEventListener(on, () => highlight(r.route_id));
-    for (const off of ["mouseleave", "focusout"]) li.addEventListener(off, () => highlight(null));
-    return li;
-  });
-  const shown = h("span", {class: "score-count", role: "status"}, `${rows.length} routes showing`);
-  const filters = [["all", "All routes"], ["Whidbey", "Whidbey"], ["Camano", "Camano"], ["ferry", "Ferry links"], ["under60", "Under 60%"]];
-  const keep = (li, f) => f === "all" || li.dataset.island === f || (f === "ferry" && li.dataset.ferry === "yes") || (f === "under60" && li.dataset.under60 === "yes");
-  const buttons = filters.map(([f, text]) => {
-    const btn = h("button", {type: "button", class: "chip", "aria-pressed": f === "all" ? "true" : "false", "data-filter": f}, text);
-    btn.addEventListener("click", () => {
-      for (const other of buttons) other.setAttribute("aria-pressed", other === btn ? "true" : "false");
-      let n = 0;
-      for (const li of rows) { li.hidden = !keep(li, f); n += !li.hidden; }
-      shown.textContent = `${n} ${n === 1 ? "route" : "routes"} showing`;
-    });
-    return btn;
-  });
-  const id = `scorecard-title-${Math.random().toString(36).slice(2, 8)}`;
-  return h("section", {class: "card scorecard", "aria-labelledby": id},
-    h("div", {class: "scorecard-head"}, h(`h${level}`, {id, class: "card-title"}, title), shown),
-    h("div", {class: "chips", role: "group", "aria-label": "Show routes"}, ...buttons),
-    h("nav", {class: "route-links", "aria-label": "Routes"}, h("ul", {}, ...rows)));
 }

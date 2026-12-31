@@ -57,6 +57,7 @@ FILES = (
     # both pages load with it: the same step keeps those pages in their budget.
     "atlas/network.js",
     "map.js",
+    "scorecard.js",
     # The first screen of Routes, and the helpers that every page loads.
     "routes-screen.js",
     "lib.js",

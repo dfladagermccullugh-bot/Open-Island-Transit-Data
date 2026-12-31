@@ -73,6 +73,7 @@ FILES = (
     "lib.js",
     "charts.js",
     "map.js",
+    "scorecard.js",
     "routes-screen.js",
     "page.js",
     "explore.js",
