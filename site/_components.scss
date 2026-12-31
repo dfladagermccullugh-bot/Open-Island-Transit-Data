@@ -2438,6 +2438,9 @@ main.content:has(> .replay-screen) > #title-block-header h1 { margin: 0; line-he
 .replay-slash { margin: 0 .6em; }
 // The day's buses did not come, or it has none: no empty clock, key or map between the words and the day (118:6741).
 .replay-grid:has(.slot-controls :is(.empty, .replay-none)) :is(.replay-time, .replay-count, .replay-key, .slot-speed) { display: none; }
+.replay-side .slot-controls .load-failed { font-size: 1.15rem; margin: var(--sp-2) 0 var(--sp-5); }
+.replay-side .slot-controls .load-failed > .try-again { display: flex; justify-content: center; width: 100%; min-height: 52px; margin: var(--sp-3) 0 0; padding: 0 .8rem; border-radius: 3px; background: var(--control-active-bg); color: var(--control-active-text); }
+.replay-side .slot-controls .load-failed > .try-again:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 // The lines held until the first drawing.
 .replay-side > .slot-controls:not(:has(.replay-bar, .empty, .replay-none)) { min-height: 5.84rem; }
 .replay-side > :is(.slot-picker, .slot-speed):not(:has(select, .empty)) { min-height: 60px; }
@@ -2489,7 +2492,7 @@ section:has(> .slot-bus-list .no-list) { display: none; }
   // "3D view" stands beside Play, over the rule.
   .replay-side .atlas-entry { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; border: 0; }
   .replay-side .atlas-entry .atlas-open { justify-self: start; margin-bottom: var(--sp-5); min-height: 56px; }
-  .replay-side .atlas-entry .atlas-story-link { padding-top: var(--sp-3); border-top: 1px solid var(--border-strong); }
+  .replay-side .atlas-entry .atlas-story-link { justify-self: stretch; padding-top: var(--sp-3); border-top: 1px solid var(--border-strong); }
   .replay-side:not(:has(.slot-controls :is(.empty, .replay-none))) .atlas-entry { margin-top: -56px; pointer-events: none; }
   .replay-side:not(:has(.slot-controls :is(.empty, .replay-none))) .atlas-entry > * { pointer-events: auto; }
   .replay-side:not(:has(.slot-controls :is(.empty, .replay-none))) .atlas-entry .atlas-open { margin-left: 235px; }

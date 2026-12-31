@@ -492,7 +492,7 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     await page.addInitScript(() => {
       const log = window.__frames = [];
       const tick = () => {
-        const head = document.querySelector(".page-head h1"), root = document.querySelector(".atlas-root");
+        const head = document.querySelector("h1.stop-page"), root = document.querySelector(".atlas-root");
         const seen = head && head.getBoundingClientRect().height > 0 && getComputedStyle(head).visibility !== "hidden" && !(root && getComputedStyle(root).position === "fixed");
         log.push({seen: !!seen, view: !!root, pending: document.documentElement.classList.contains("atlas-record-pending")});
         if (log.length < 600) requestAnimationFrame(tick);
@@ -508,7 +508,7 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     expect(frames.some(f => f.view)).toBe(true);
     // Street map: the ordinary page, in sight.
     await page.locator(".atlas-rec-region, .atlas-actions a, .atlas-actions button").filter({hasText: /Street map/}).first().click();
-    await expect(page.locator(".page-head h1")).toBeVisible();
+    await expect(page.locator("h1.stop-page")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.classList.contains("atlas-record-pending"))).toBe(false);
     // A story's address with the switch on: as before, the class is never set.
     await page.goto("replay.html?story=2026-12-14-1155179");
@@ -525,7 +525,7 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     await switchOn(page, false);
     await page.goto(link);
     await page.waitForLoadState("networkidle");
-    await expect(page.locator(".page-head h1")).toBeVisible();
+    await expect(page.locator("h1.stop-page")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.classList.contains("atlas-record-pending"))).toBe(false);
     await page.unroute(/\/(stops|replay)\.html(\?.*)?$/);
     await switchOn(page);
@@ -534,7 +534,7 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     // A new page (the same address with "#" would be a jump within the page that is open).
     await page.goto("about:blank");
     await page.goto(link);
-    await expect(page.locator(".page-head h1")).toBeVisible({timeout: 15_000});
+    await expect(page.locator("h1.stop-page")).toBeVisible({timeout: 15_000});
     expect(await page.evaluate(() => document.documentElement.classList.contains("atlas-record-pending"))).toBe(false);
     await expect(page.locator("#atlas-help")).toContainText("couldn't load");
     // The failure itself is the case under test: its console lines are expected.
@@ -997,7 +997,7 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     await expect(opening).toHaveText("Opening stop record…");
     await expect(opening).toBeVisible();
     await expect(opening).toHaveAttribute("role", "status");
-    await expect(page.locator(".page-head h1")).toBeHidden();
+    await expect(page.locator("h1.stop-page")).toBeHidden();
     await page.waitForTimeout(1500);
     release();
     await recordShown(page);
@@ -1033,7 +1033,7 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     // The keyboard is on Try again, and the line is on the screen (EXTRA-V16).
     await expect(help.getByRole("button", {name: "Try again"})).toBeFocused();
     await expect(help.getByRole("button", {name: "Try again"})).toBeInViewport();
-    await expect(page.locator(".page-head h1")).toBeVisible();
+    await expect(page.locator("h1.stop-page")).toBeVisible();
     await expect(opening).toHaveCount(0);
     expect(new URL(page.url()).searchParams.get("rec")).toBeNull();
     // Try again can be read: text against its own fill, or the page behind it (WCAG 4.5 to 1).
@@ -1077,7 +1077,7 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     await page.goto(record);
     const help = page.locator("#atlas-help");
     await expect(help).toContainText("The stop record did not open within 10 seconds.", {timeout: 15_000});
-    await expect(page.locator(".page-head h1")).toBeVisible();
+    await expect(page.locator("h1.stop-page")).toBeVisible();
     release();
     await page.waitForTimeout(2500);
     await expect(page.locator(".atlas-root")).toHaveCount(0);
@@ -1095,7 +1095,7 @@ test.describe("a departure's record from the Stops page (F3)", () => {
     release();
     await page.waitForTimeout(2500);
     await expect(page.locator(".atlas-root")).toHaveCount(0);
-    await expect(page.locator(".page-head h1")).toBeVisible();
+    await expect(page.locator("h1.stop-page")).toBeVisible();
     await page.unroute(sheet);
     // The record's own file is held past the limit, after the view has put
     // its loading screen up (with Cancel): the view is left to finish.

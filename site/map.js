@@ -69,10 +69,14 @@ const TIP_WAIT = 300, TIP_FAR = 140;
 let held = null;
 // After Escape no tip opens under a pointer that has not moved: the mark or
 // the route below the closed tip would put up its own at once.
-let hushed = false;
-addEventListener("keydown", e => { hushed = e.key === "Escape"; }, true);
-addEventListener("pointermove", e => { if (e.movementX || e.movementY) hushed = false; }, true);
+let hushed = null;
+const listen = () => {
+  hushed = false;
+  addEventListener("keydown", e => { hushed = e.key === "Escape"; }, true);
+  addEventListener("pointermove", e => { if (e.movementX || e.movementY) hushed = false; }, true);
+};
 export function holdTip(layer) {
+  if (hushed === null) listen();
   const tip = layer.getTooltip();
   let timer = null, at = null;
   const stay = () => { clearTimeout(timer); timer = null; };
