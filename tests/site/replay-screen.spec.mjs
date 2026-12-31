@@ -258,3 +258,78 @@ test.describe("a map tip can be reached, read and put away (DUE-104)", () => {
     await expect(tips(page)).toHaveCount(0);
   });
 });
+
+// Figma 109:6076, 109:6134 and 109:6192: where the five columns do not fit, each bus is a block.
+test.describe("every bus at this time, in a narrow list", () => {
+  const list = page => page.locator(".replay-list").evaluate(n => {
+    const box = n.getBoundingClientRect(), seen = c => { const r = c.getBoundingClientRect(); return r.width > 2 && r.height > 2; };
+    return {spill: n.querySelector(".table-scroll").scrollWidth - n.querySelector(".table-scroll").clientWidth, page: document.documentElement.scrollWidth - innerWidth,
+      blocks: getComputedStyle(n.querySelector("tbody tr")).display === "block",
+      rows: [...n.querySelectorAll("tbody tr")].map(tr => {
+        const cells = [...tr.children], tops = cells.map((c, i) => [...c.getClientRects()].at(i === 2 ? -1 : 0).top), day = getComputedStyle(cells[4], "::before");
+        return {text: cells.map(c => c.textContent.replaceAll("\u00a0", " ")), seen: cells.map(seen), label: day.content.includes("Routes that day") || day.content.includes("data-label"),
+          whole: cells.filter(seen).every(c => [...c.getClientRects()].every(r => r.left >= box.left - 1 && r.right <= box.right + 1)),
+          // The bus and its route, under them the last timed stop, under that the day.
+          inOrder: Math.abs(tops[0] - tops[1]) < 60 && tops[2] > tops[0] && tops[4] > tops[2],
+          lead: [getComputedStyle(cells[0], "::before").content, getComputedStyle(cells[1], "::before").content]};
+      })};
+  });
+
+  for (const [width, big] of [[320, true], [390, true], [768, true], [320, false], [390, false]]) {
+    test(`${width} pixels${big ? ", text at 200%" : ""}: each bus says its route, last timed stop, result and day, whole and once`, async ({page, problems}) => {
+      await page.setViewportSize({width, height: 900});
+      await open(page, "replay", {hash: "#2026-11-20"});
+      if (big) await large(page);
+      for (const [s, time] of [[28800, "8:00 AM"], [43200, "12:00 PM"], [61200, "5:00 PM"]]) {
+        await seek(page, s);
+        await expect(page.locator(".replay-list caption")).toHaveText(`Buses at ${time}`);
+        const {rows, spill, page: over, blocks} = await list(page);
+        expect([spill, over, blocks]).toEqual([0, 0, true]);
+        expect(rows.length).toBeGreaterThan(5);
+        for (const r of rows) {
+          const [bus, route, last, status, day] = r.text;
+          expect(r, bus).toMatchObject({whole: true, inOrder: true, label: true, lead: ['"Bus "', '" · "']});
+          expect(route).toMatch(/^(Route \S+|NAS Whidbey, \w+|No trip)$/);
+          expect(day).toMatch(/\S/);
+          // The result is the site's window, 1 minute early to 5 minutes late, and is seen beside the time.
+          const m = last.match(/^([\d.]+) min (late|early)$/), late = m && (m[2] === "late" ? 1 : -1) * m[1];
+          if (last === "Not timed yet") expect([status, r.seen[3]]).toEqual(["Not timed", false]);
+          else {
+            expect(r.seen[3], `${bus}: ${status}`).toBe(true);
+            if (last === "On schedule" || (late > -1 && late < 5)) expect(status, `${bus}: ${last}`).toBe("On time");
+            else if (late > 5) expect(status, `${bus}: ${last}`).toBe("Late");
+            else if (late < -1) expect(["Early", "On time"], `${bus}: ${last}`).toContain(status);
+          }
+        }
+        // The rows are the buses that the sentence over them counts.
+        const said = (await page.locator(".replay-summary").textContent()).match(/we saw (\d+) bus(?:es)?: (\d+) on time, (\d+) early, (\d+) late and (\d+) not timed/).slice(1).map(Number);
+        const of = w => rows.filter(r => r.text[3] === w).length;
+        expect([rows.length, of("On time"), of("Early"), of("Late"), of("Not timed")]).toEqual(said);
+      }
+      await expectClean(page, problems);
+    });
+  }
+
+  test("it is still a table: its headers sort by the keyboard and keep the focus and the order as the clock moves; a wide list has its columns", async ({page}) => {
+    await page.setViewportSize({width: 320, height: 900});
+    await open(page, "replay", {hash: "#2026-11-20"});
+    await large(page);
+    const table = page.getByRole("table", {name: /^Buses at / });
+    await expect(table.getByRole("columnheader")).toHaveCount(5);
+    await expect(table.getByRole("rowheader").first()).toBeAttached();
+    expect(await table.getByRole("row").nth(1).getByRole("cell").count()).toBe(4);
+    const sort = table.getByRole("button", {name: "Bus"});
+    await sort.focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
+    await expect(table.getByRole("columnheader").first()).toHaveAttribute("aria-sort", "descending");
+    await seek(page, 43200);
+    await expect(page.locator(".replay-list caption")).toHaveText("Buses at 12:00 PM");
+    await expect(sort).toBeFocused();
+    const ids = (await list(page)).rows.map(r => r.text[0]);
+    expect(ids).toEqual([...ids].sort((a, b) => b.localeCompare(a, "en", {numeric: true})));
+    await page.setViewportSize({width: 1440, height: 900});
+    await expect.poll(async () => (await list(page)).blocks).toBe(false);
+    await expect(sort).toBeFocused();
+  });
+});

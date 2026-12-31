@@ -664,17 +664,21 @@ busList = guard(() => {
   if (!raw || buses.length === 0) return h("span", {class: "no-list"});
   const summary = h("p", {class: "replay-summary"});
   const list = ch.table([], {
-    live: true,
+    live: true, stack: true,
     caption: "Buses",
     columns: [
       {key: "bus", label: "Bus", align: "left"},
       {key: "route", label: "Route", align: "left"},
       {key: "late", label: "Last timed stop", align: "left", format: v => v == null ? "Not timed yet" : lateness(v).replace(/^o/, "O")},
-      {key: "state", label: "Status", format: v => v.short[0].toUpperCase() + v.short.slice(1), sortValue: r => r.state.key},
+      {key: "state", label: "Status", // In a narrow list the last timed stop says "Not timed yet" already.
+       format: v => { const word = v.short[0].toUpperCase() + v.short.slice(1); return v.key === "none" ? h("span", {class: "said"}, word) : word; }, sortValue: r => r.state.key},
       // Short route names in the order the bus ran them, a repeat in a row
       // shown once ("411W → 2 → 10 → 2").
-      {key: "runs", label: "Routes that day", format: v => v.map(r => routeById[r.route] ? plotLabel(routeById[r.route]) : String(r.route ?? ""))
-        .filter((x, i, xs) => x && x !== xs[i - 1]).join(" → ") || "–", sortValue: r => r.runs.length},
+      {key: "runs", label: "Routes that day", format: v => {
+        const names = v.map(r => routeById[r.route] ? plotLabel(routeById[r.route]) : String(r.route ?? "")).filter((x, i, xs) => x && x !== xs[i - 1]);
+        // An arrow starts a line rather than ends one, and "NAS PM" stays whole.
+        return names.length === 1 ? h("span", {class: "one"}, names[0]) : names.map(x => x.replaceAll(" ", "\u00a0")).join(" →\u00a0") || "–";
+      }, sortValue: r => r.runs.length},
     ],
   });
   const box = h("div", {class: "replay-list"}, summary, list);

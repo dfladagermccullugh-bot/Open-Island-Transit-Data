@@ -2253,6 +2253,24 @@ question.
 **Different from older frames.** 25:115 to 25:253 have a small box and a large name at the
 usual size. The brief asks for one, as 4:6 has.
 
+## P2: every bus at this time, in a narrow list (December 30, night)
+
+Figma 109:6076, 109:6134 and 109:6192. The list under Replay has five columns that need
+about 30 letters' width. A phone has 9 to 20 and a tablet with large text 22, so the
+result and the day's routes were cut off, and long days left empty rows.
+
+- Where the columns do not fit (under 34em, a container query), each bus is a block: "Bus
+  132 · Route 411W", its last timed stop with the result, and "Routes that day".
+- It is the same table (`charts.table({live: true, stack: true})`): its roles, its headers
+  that sort, "Show all" and the focus stay as the clock moves.
+- An arrow starts a line rather than ends one, and "NAS PM" is not broken, at every width.
+
+**Different from the frames.** The result stands beside the minutes ("3.2 min late · On
+time"), because up to 5 minutes late is on time. A bus without a timed stop says "Not timed
+yet" once. A bus with one route all day has it beside the label. The counts stay in the
+sentence over the list, since the page's key has them in rows already. The headers stay as
+"Sort by". The usual size on a phone has the blocks too; no frame draws it.
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open

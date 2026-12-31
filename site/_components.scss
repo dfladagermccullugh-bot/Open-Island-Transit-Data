@@ -2454,6 +2454,28 @@ main.content:has(> .replay-screen) > #title-block-header h1 { margin: 0; line-he
 .replay-side > :is(.slot-picker, .slot-speed):not(:has(select, .empty)) { min-height: 60px; }
 .replay-key ul:empty { min-height: 7.7rem; }
 .slot-bus-list:not(:has(.replay-list, .empty, .no-list)) { min-height: 44rem; }
+// Where the five columns do not fit, a phone or large text, each bus is a block
+// (109:6076, 109:6134, 109:6192): the bus and its route, its last timed stop with
+// the result, then its day. It is the same table, and its headers still sort.
+.replay-list { container: buses / inline-size; }
+@container buses (max-width: 34em) {
+  .replay-list .stack, .replay-list .stack :is(thead, tbody, tr, th, td) { display: block; min-width: 0; max-width: none; padding: 0; border: 0; text-align: left; }
+  .replay-list .stack thead tr { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.1rem; padding: 0 0 var(--sp-3); }
+  @media (pointer: coarse) { .replay-list .stack .sort { min-height: 44px; } }
+  .replay-list .stack tbody tr { padding: 1rem 0 1.1rem; border-top: 1px solid var(--control-border); }
+  .replay-list .stack tbody :is(th, td:nth-child(-n + 4)) { display: inline; }
+  .replay-list .stack thead tr::before { content: "Sort by"; content: "Sort by" / ""; color: var(--text-secondary); }
+  .replay-list .stack tbody td { color: var(--text-secondary); }
+  .replay-list .stack tbody :is(th, td:nth-child(2)) { font-size: 1.08em; font-weight: 700; color: var(--text-primary); }
+  .replay-list .stack tbody th::before { content: "Bus "; }
+  .replay-list .stack tbody td:is(:nth-child(2), :nth-child(4))::before { content: " · "; font-weight: inherit; }
+  .replay-list .stack tbody td:nth-child(3)::before { content: "\A"; white-space: pre; }
+  .replay-list .stack tbody td:has(.said) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .replay-list .stack tbody td:nth-child(5) { margin-top: .7rem; }
+  .replay-list .stack tbody td:nth-child(5)::before { content: attr(data-label); display: block; margin-bottom: .15rem; color: var(--link); font-family: var(--bs-font-monospace); font-size: .75rem; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
+  // One route all day: beside its label.
+  .replay-list .stack tbody td:has(.one)::before { display: inline; margin-right: .7rem; }
+}
 section:has(> .slot-bus-list .no-list) { display: none; }
 @container replay (max-width: 43.99rem) {
   .replay-grid:has(.slot-controls :is(.empty, .replay-none)) > .slot-map { display: none; }
