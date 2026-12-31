@@ -61,11 +61,46 @@ function routeTip(r, stats) {
   return `<strong>${esc(routeTitle(r))}</strong>${sub ? `<br>${esc(sub)}` : ""}<br>${esc(routeSummary(stats))}`;
 }
 
+// holdTip(layer): the layer's tip stays while the pointer crosses onto it, and
+// goes when the pointer has left both for a moment (WCAG 1.4.13, DUE-104).
+// One tip at a time. A route's tip opens where the pointer met the line and
+// waits there; it moves only when the pointer has gone far along the route.
+const TIP_WAIT = 300, TIP_FAR = 140;
+let held = null;
+// After Escape no tip opens under a pointer that has not moved: the mark or
+// the route below the closed tip would put up its own at once.
+let hushed = false;
+addEventListener("keydown", e => { hushed = e.key === "Escape"; }, true);
+addEventListener("pointermove", e => { if (e.movementX || e.movementY) hushed = false; }, true);
+export function holdTip(layer) {
+  const tip = layer.getTooltip();
+  let timer = null, at = null;
+  const stay = () => { clearTimeout(timer); timer = null; };
+  const go = () => { stay(); timer = setTimeout(() => layer.closeTooltip(), TIP_WAIT); };
+  layer.off("mouseout", layer.closeTooltip).off("mousemove", layer._moveTooltip).off("mouseover", layer._openTooltip);
+  layer.on("mouseover", e => { stay(); at = e.containerPoint; if (!hushed) layer._openTooltip(e); });
+  layer.on("mousemove", e => {
+    if (!tip.options.sticky || !tip.isOpen() || !at || e.containerPoint.distanceTo(at) < TIP_FAR) return;
+    at = e.containerPoint;
+    tip.setLatLng(e.latlng);
+  });
+  layer.on("mouseout", go);
+  layer.on("tooltipopen", () => {
+    if (held && held !== layer) held.closeTooltip();
+    held = layer;
+    const box = tip.getElement();
+    if (box) { box.onmouseenter = stay; box.onmouseleave = go; }
+  });
+  layer.on("tooltipclose", () => { stay(); if (held === layer) held = null; });
+  return layer;
+}
+
 // drawRouteMap(L, mapData, recent, {onSelect, linkFor, onStop})
 //   onStop(stopId)     called when a stop marker of the picked route is pointed
 //                      at or focused, and with null when it no longer is
 //   plain              draw every line in one neutral color, named but
 //                      without figures (a page that draws its own marks)
+//   foot               pixels kept free over the credits, for marks near the south end
 //   label              the map's name for screen readers
 //   onSelect(routeId)  called when a route line is clicked or tapped
 //   linkFor(routeId)   if given, a tap on a touch screen opens a small card
@@ -73,7 +108,7 @@ function routeTip(r, stats) {
 //                      onSelect, so a finger resting on the map never leaves
 //                      the page by accident
 // Returns {node, map, setSelected(id), highlight(id), destroy()}.
-export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = null, onStop = null, plain = false, label = null} = {}) {
+export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = null, onStop = null, plain = false, label = null, foot = 0} = {}) {
   const node = document.createElement("div");
   node.className = "route-map";
   node.setAttribute("role", "region");
@@ -104,7 +139,7 @@ export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = nul
   let moved = false, fitting = false;
   const fit = () => {
     fitting = true;
-    m.fitBounds(view.bounds, {padding: view.padding, maxZoom: view.maxZoom, animate: false});
+    m.fitBounds(view.bounds, {paddingTopLeft: view.padding, paddingBottomRight: [view.padding[0], view.padding[1] + foot], maxZoom: view.maxZoom, animate: false});
     fitting = false;
     moved = false;
   };
@@ -143,6 +178,7 @@ export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = nul
     const line = L.polyline(latlngs, {className: `route-line band-${b.key}`, weight: LINE, interactive: false});
     const hit = L.polyline(latlngs, {className: "route-hit", weight: HIT, opacity: 0});
     hit.bindTooltip(plain ? `<strong>${esc(routeTitle(r))}</strong>` : routeTip(r, st), {sticky: true, className: "map-tip"});
+    holdTip(hit);
     hit.on("mouseover", () => { hovered = r.route_id; restyle(); markScoreRows(r.route_id); });
     hit.on("mouseout", () => { hovered = null; restyle(); markScoreRows(null); });
     hit.on("click", ev => {
@@ -171,7 +207,9 @@ export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = nul
 
   // The picked route's stop markers, by stop id, for highlightStop.
   let markers = {};
+  const closeTips = () => m.eachLayer(l => l.closeTooltip?.());
   function setSelected(id) {
+    closeTips();
     selected = id != null && layers[id] ? id : null;
     stopLayer.clearLayers();
     markers = {};
@@ -191,6 +229,7 @@ export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = nul
         icon: L.divIcon({className: "stop-marker", html: bandIconHTML(b, 18), iconSize: [28, 28]}),
         keyboard: true, riseOnHover: true,
       }).bindTooltip(`<strong>${esc(s.name)}</strong><br>${esc(stopSummary(s))}`, {className: "map-tip", direction: "auto", offset: [0, -10]});
+      holdTip(marker);
       marker.on("add", () => marker.getElement()?.setAttribute("aria-label", `${s.name}: ${stopSummary(s)}`));
       for (const on of ["mouseover", "focus"]) marker.on(on, () => onStop?.(s.stop_id));
       for (const off of ["mouseout", "blur"]) marker.on(off, () => onStop?.(null));
@@ -222,7 +261,7 @@ export function drawRouteMap(L, mapData, recent, {onSelect = null, linkFor = nul
   let size = "", destroyed = false, themeWatch = null;
   // Escape puts the open tip away.
   const gone = new AbortController();
-  document.addEventListener("keydown", e => { if (e.key === "Escape") m.eachLayer(l => l.closeTooltip?.()); }, {signal: gone.signal});
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeTips(); }, {signal: gone.signal});
   const afterLoad = start => {
     if (document.readyState === "complete") start();
     else addEventListener("load", start, {once: true});

@@ -6,26 +6,182 @@ include-in-header:
   - _leaflet.html
 ---
 
-::: {.page-head}
-[Replay]{.eyebrow}
+<!-- The first screen (Figma 111:6196 at a desk, 111:6575 on a tablet, 111:6457 and
+111:6339 on a phone): the clock, the buses and the map together, with the controls
+in reach. The list of buses and the notes follow under it. -->
+:::::: {.overview .replay-screen .column-screen}
+::::: {.replay-grid}
+:::: {.replay-lead #replay-lead}
+# Replay a day {.stop-page}
 
-# Replay a day
+```{=html}
+<p class="replay-day" id="replay-day"></p>
+<output class="replay-time" id="replay-time" for="replay-clock" aria-live="off"></output>
+<p class="replay-count" id="replay-count">Loading bus positions…</p>
+```
+::::
 
-[Every bus we saw, minute by minute, on one of the last 14 days in the archive.]{.lede}
+::: {.slot-map}
+```{ojs}
+//| echo: false
+mapView == null ? emptyNote("unavailable", "The map") : mapView.node
+```
 :::
 
-Pick a day, then move the slider or press Play. Each bus takes the color and
-shape of its last timed stop: on time (1 minute early to 5 minutes late),
-early or late. A ring marks a bus that has not reached a timed stop on its
-trip yet, or is not running a trip. Point at a bus, or tap it, to see its
-route and every route it ran that day. Buses often change routes during the
-day. Buses at the same place, such as several at a transfer center, are
-drawn side by side. Times are Pacific.
+:::: {.replay-side}
+```{=html}
+<div class="replay-key">
+  <p class="replay-key-title" id="replay-key-title">At the last timed stop</p>
+  <div class="replay-key-box">
+    <ul id="replay-counts" class="replay-quiet" aria-labelledby="replay-key-title"></ul>
+    <p id="replay-says"></p>
+  </div>
+  <p class="replay-ring">A ring means no timed stop yet on this trip or no active trip.</p>
+</div>
+```
+
+::: {.slot-picker}
+```{ojs}
+//| echo: false
+viewof day = {
+  if (replayDays.length === 0) return Object.assign(emptyNote("unavailable", "The list of days"), {value: null});
+  const wanted = (() => { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; } })();
+  const start = replayDays.includes(wanted) ? wanted : replayDays.at(-1);
+  const select = h("select", {id: "day-pick"}, ...[...replayDays].reverse().map(d =>
+    h("option", {value: d, selected: d === start ? "" : null}, noService.has(d) ? `${longDate(d)} (no service)` : longDate(d))));
+  const box = h("div", {class: "picker route-picker"}, h("label", {for: "day-pick"}, "Day"), wholeSelect(select));
+  box.value = start;
+  // The select's own "input", sent just before "change", would read here as the
+  // day shown until now, picked again, and draw it once more.
+  select.addEventListener("input", e => e.stopPropagation());
+  select.addEventListener("change", () => {
+    if (!handoff.own) handoff.touched(true);
+    box.value = select.value;
+    // Not while the view over this page is open: it owns the address then (atlas/host.js, setDay).
+    if (!handoff.quiet) history.replaceState(history.state, "", `#${select.value}`);
+    lead.wait(select.value);
+    box.dispatchEvent(new Event("input", {bubbles: true}));
+  });
+  return box;
+}
+```
+:::
+
+::: {.slot-speed}
+```{ojs}
+//| echo: false
+speedBox = h("div", {class: "picker route-picker"}, h("label", {for: "replay-speed"}, h("span", {class: "replay-wide"}, "Playback "), "speed"),
+  wholeSelect(h("select", {id: "replay-speed"},
+    h("option", {value: "60"}, "1 minute a second"),
+    h("option", {value: "300", selected: ""}, "5 minutes a second"),
+    h("option", {value: "900"}, "15 minutes a second"))))
+```
+:::
+
+::: {.slot-controls}
+```{ojs}
+//| echo: false
+viewof clock = {
+  speedBox;  // Play reads it
+  // A day with no bus positions (a holiday, or a day the feed was silent)
+  // says so, with a button to the nearest day that has them, in place of a
+  // slider stuck at midnight (DUE-58).
+  const none = node => {
+    handoff.seek = null;
+    const mine = handoff.shown = {day, input: null};
+    handoff.pause = () => {};
+    handoff.ready();
+    invalidation.then(() => { if (handoff.shown === mine) handoff.shown = null; });
+    return Object.assign(node, {value: null});
+  };
+  if (!raw) { lead.empty(day); return none(day ? emptyNote("unavailable", "This day's buses") : h("span")); }
+  if (buses.length === 0) { lead.empty(day); return none(noBuses()); }
+  // Whole minutes at both ends. The clock's value is a whole second, so it can
+  // stand at the exact second of a stop (the 3D view hands its time over to
+  // the second). A drag, a tap, an arrow key and Play move it in steps of 20
+  // seconds, to times ending in :00, :20 or :40. It starts at 8 AM, when
+  // most buses are out, or at the second the 3D view hands over (handoff.seek).
+  const STEP = 20;
+  const lo = Math.floor(span[0] / 60) * 60, hi = Math.ceil(span[1] / 60) * 60;
+  const asked = handoff.seek?.day === day ? handoff.seek.t : null;
+  handoff.seek = null;
+  // 8 AM is 8 AM on the Pacific clock of this day (elapsedAt): 32,400 seconds on
+  // November 1, 2026, 25,200 on March 14, 2027, 28,800 on any other day.
+  const eight = elapsedAt(day, 8 * 3600);
+  const first = asked != null ? Math.max(lo, Math.min(hi, Math.floor(asked))) : eight != null && lo <= eight && eight <= hi ? eight : lo;
+  const input = h("input", {type: "range", id: "replay-clock", min: lo, max: hi, step: 1, value: first, "aria-valuetext": clockExact(first)});
+  // The clock itself stands at the top of the page, over the map on a phone.
+  const shown = lead.time;
+  const filled = () => input.style.setProperty("--done", `${hi > lo ? 100 * (box.value - lo) / (hi - lo) : 0}%`);
+  const play = h("button", {type: "button", class: "replay-play", "aria-pressed": "false"}, "Play");
+  const speed = document.getElementById("replay-speed");
+  const box = h("div", {class: "replay-bar"}, ...tabOrder.bar(
+    h("div", {class: "replay-slide"}, h("label", {for: "replay-clock", class: "visually-hidden"}, "Time"), input,
+      h("p", {class: "replay-ends", "aria-hidden": "true"}, h("span", {}, clockExact(lo)), h("span", {}, clockExact(hi)))),
+    play));
+  box.value = first;
+  shown.textContent = clockExact(first);
+  filled();
+  const set = s => {
+    box.value = Math.max(lo, Math.min(hi, s));
+    input.value = box.value;
+    shown.textContent = clockExact(box.value);
+    filled();
+    input.setAttribute("aria-valuetext", clockExact(box.value));
+    box.dispatchEvent(new Event("input", {bubbles: true}));
+  };
+  let timer = null;
+  const stop = () => { clearInterval(timer); timer = null; play.textContent = "Play"; play.setAttribute("aria-pressed", "false"); };
+  // Moving the slider by hand pauses Play (DUE-58), and lands on a 20-second step.
+  input.addEventListener("input", () => { if (timer) stop(); set(Math.round(+input.value / STEP) * STEP); handoff.touched(); });
+  // The keys move in steps too: an arrow goes to the next or the previous
+  // 20-second step, Page Up and Page Down move 5 minutes. Home and End go to
+  // the ends, as on any slider.
+  input.addEventListener("keydown", e => {
+    const way = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key], page = {PageUp: 300, PageDown: -300}[e.key];
+    if (way == null && page == null) return;
+    e.preventDefault();
+    if (timer) stop();
+    set(way != null ? (way > 0 ? Math.floor(box.value / STEP) + 1 : Math.ceil(box.value / STEP) - 1) * STEP : box.value + page);
+    handoff.touched();
+  });
+  // The 3D view puts the clock at a whole second, never rounded up.
+  input.addEventListener("replay:seek", e => { if (timer) stop(); if (Number.isFinite(+e.detail)) set(Math.floor(+e.detail)); });
+  // Play moves in whole steps of the slider (20 seconds), a few times a
+  // second: 20 s every third of a second at 1 minute a second, 40 s at 5
+  // minutes, 100 s at 15 minutes. A tab out of sight does not move the clock.
+  const start = () => {
+    const step = playStep(+speed.value);
+    timer = setInterval(() => {
+      if (document.hidden) return;
+      set(Math.floor(box.value / STEP) * STEP + step.seconds);
+      if (box.value >= hi) stop();
+    }, step.ms);
+  };
+  play.addEventListener("click", () => {
+    handoff.touched();
+    if (timer) return stop();
+    if (box.value >= hi) set(lo);
+    play.textContent = "Pause";
+    play.setAttribute("aria-pressed", "true");
+    start();
+  });
+  const pace = () => { if (timer) { clearInterval(timer); start(); } };
+  speed.addEventListener("change", pace);
+  if (lo === hi) { input.disabled = true; play.disabled = true; }
+  const mine = handoff.shown = {day, input};
+  handoff.pause = () => { if (timer) stop(); };
+  handoff.ready();
+  invalidation.then(() => { stop(); speed.removeEventListener("change", pace); if (handoff.shown === mine) { handoff.shown = null; handoff.pause = () => {}; } });
+  return box;
+}
+```
+:::
 
 ```{=html}
 <div class="atlas-entry" id="atlas-entry">
   <button type="button" class="atlas-open" id="atlas-open" disabled>3D view</button>
-  <a class="atlas-story-link" id="atlas-story" href="replay.html?story=2026-12-14-1155179">Trip story: one Route 1 bus on December 14, 2026</a>
+  <a class="atlas-story-link" id="atlas-story" href="replay.html?story=2026-12-14-1155179"><span>Trip story</span> <span class="replay-story"><span class="replay-slash" aria-hidden="true">/</span> Route 1 on December 14</span></a>
   <p class="note" id="atlas-help" role="status">The trip story opens on a relief map of the islands. The 3D view shows the same buses on a model of the islands. It loads about 3.3 MB when you open it.</p>
 </div>
 <script>
@@ -103,6 +259,15 @@ else if (!window.OITD_ATLAS_FLAT) document.getElementById("atlas-help").textCont
 window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h, gone}) => {
   const button = document.getElementById("atlas-open"), story = document.getElementById("atlas-story"), help = document.getElementById("atlas-help");
   if (!button || !help) { window.OITD_RECORD_PENDING(); return null; }
+  // The line under the button also says why an address showed something else.
+  // It then stands at the top of the page (118:6709), and goes back with its usual words.
+  const entry = help.parentNode, lead = document.getElementById("replay-lead");
+  let byAddress = false;
+  const back = new MutationObserver(() => {
+    const to = byAddress && lead && help.textContent !== usual ? lead : entry;
+    if (help.parentNode !== to) to.append(help);
+  });
+  back.observe(help, {childList: true, characterData: true, subtree: true});
   const usual = help.textContent, pick = () => document.getElementById("day-pick");
   const flat = window.OITD_ATLAS_FLAT !== false;
   // With stop records switched on, an address with any of their four keys (in any letters) asks for the view.
@@ -119,6 +284,7 @@ window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h
     if (host?.live()) return;
     const my = ++run, byHand = from != null;
     hand = from;
+    byAddress = !byHand && !address;
     button.disabled = true;
     handoff.pause();
     if (address) history.pushState({atlas: true}, "", address);
@@ -188,6 +354,7 @@ window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h
     story?.removeEventListener("click", onStory);
     removeEventListener("popstate", onPop);
     host?.stop();
+    back.disconnect();
   });
   // A part after "#" that cannot be decoded ("#%") names no day.
   const asked = (() => { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; } })();
@@ -198,6 +365,7 @@ window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h
   // An address that names a day the replay does not have: the page shows
   // its newest day, and says so.
   else if (!window.OITD_RECORD_PENDING.timedOut && real(asked) && replayDays.length && !replayDays.includes(asked) && pick()?.value) {
+    byAddress = true;
     help.replaceChildren(`This address asks for the replay of ${longDate(asked)}. The replay ${asked < replayDays[0] ? `keeps ${replayDays.length === 1 ? "only the newest day" : `the last ${replayDays.length} days`} and no longer has that day` : "has no such day"}.`,
       " ", h("span", {"data-now": "day"}, `The page shows ${longDate(pick().value)}.`));
   }
@@ -205,6 +373,10 @@ window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h
 };
 </script>
 ```
+::::
+
+:::::
+::::::
 
 ```{ojs}
 //| echo: false
@@ -213,7 +385,7 @@ window.OITD_ATLAS_START = ({mapData, replayDays, noService, handoff, longDate, h
 // Markdown library from another server (tests/test_site_md.py).
 md = (s, ...v) => Object.assign(document.createElement("span"), {textContent: String.raw(s, ...v)})
 import {json, routeMap, routeTitle, plotLabel, longDate, lateness, emptyNote, guard, h, BANDS, NO_BAND, bandIconHTML, bandIcon, plural} from "./lib.js"
-import {drawRouteMap} from "./map.js"
+import {drawRouteMap, holdTip} from "./map.js"
 import {decodeDay, sampleBus, lastTimed, dayFile} from "./replay-clock.js"
 // Clock labels are the Pacific wall clock of the day picked (pacific.js).
 import {clockShort, clockExact as pacificExact, elapsedAt} from "./pacific.js"
@@ -261,28 +433,62 @@ handoff = ({seek: null, shown: null, own: false, quiet: false, pause() {}, ready
   }})
 ```
 
-::: {.slot-picker}
 ```{ojs}
 //| echo: false
-viewof day = {
-  if (replayDays.length === 0) return Object.assign(emptyNote("unavailable", "The list of days"), {value: null});
-  const wanted = (() => { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; } })();
-  const start = replayDays.includes(wanted) ? wanted : replayDays.at(-1);
-  const select = h("select", {id: "day-pick"}, ...[...replayDays].reverse().map(d =>
-    h("option", {value: d, selected: d === start ? "" : null}, noService.has(d) ? `${longDate(d)} (no service)` : longDate(d))));
-  const box = h("div", {class: "picker route-picker"}, h("label", {for: "day-pick"}, "Day"), wholeSelect(select));
-  box.value = start;
-  select.addEventListener("change", () => {
-    if (!handoff.own) handoff.touched(true);
-    box.value = select.value;
-    // Not while the view over this page is open: it owns the address then (atlas/host.js, setDay).
-    if (!handoff.quiet) history.replaceState(history.state, "", `#${select.value}`);
-    box.dispatchEvent(new Event("input", {bubbles: true}));
-  });
-  return box;
+//| output: false
+// The head of the page (Figma 111:6196, 111:6457): the day, the clock, how many
+// buses, and the four counts, which are also the map's key.
+lead = {
+  const at = id => document.getElementById(id);
+  const date = at("replay-day"), time = at("replay-time"), count = at("replay-count"), says = at("replay-says"), list = at("replay-counts");
+  const numbers = new Map(STATES.map(s => [s.key, h("b", {}, "0")]));
+  list.replaceChildren(...STATES.map(s => h("li", {"data-state": s.key}, bandIcon(s), h("span", {}, numbers.get(s.key), ` ${s.short}`,
+    s.key === "none" ? h("span", {class: "replay-more"}, " yet or not on a trip") : null))));
+  let timer = null;
+  const head = d => { clearTimeout(timer); date.textContent = d ? longDate(d) : ""; };
+  const say = words => { says.textContent = words; list.classList.toggle("replay-quiet", words !== ""); };
+  return {time,
+    // Another day is on its way: said only if it takes a while (118:6768).
+    wait(d) { clearTimeout(timer); timer = setTimeout(() => { date.textContent = longDate(d); time.textContent = ""; count.textContent = "Loading bus positions…"; say("You can still choose another day."); }, 300); },
+    // A day whose buses did not come, or that has none.
+    empty(d) { head(d); time.textContent = ""; count.textContent = ""; say(" "); },
+    show(buses, clock, day, first, routeName) {
+      if (clock == null) return;
+      head(day);
+      for (const [key, n] of numbers) n.textContent = buses.filter(b => b.state.key === key).length;
+      count.textContent = buses.length ? plural(buses.length, "bus", "buses") : "No bus positions";
+      const one = buses.length === 1 ? buses[0] : null;
+      say(one ? `Bus ${one.bus}, ${one.trip ? routeName(one.trip.route_id) : "not running a trip"}. ${one.late != null ? `${lateness(one.late).replace(/^o/, "O")} at its last timed stop.` : "Not timed yet on this trip."}`
+        : buses.length ? "" : clock <= first + 60 ? "Move the slider forward to see when the first buses appear." : "Move the slider to see the buses at another time.");
+    }};
+}
+// The Tab key follows the picture: at a desk the day, the speed, the slider and
+// Play, then the map; in a narrow column Play first, and the map before them.
+tabOrder = {
+  const grid = document.querySelector(".replay-grid"), side = grid.querySelector(".replay-side"), map = grid.querySelector(".slot-map");
+  const [key, days, speeds, controls] = [".replay-key", ".slot-picker", ".slot-speed", ".slot-controls"].map(q => side.querySelector(q));
+  const layout = () => getComputedStyle(grid).getPropertyValue("--layout").trim();
+  // Play and the slider, in the order that the layout draws them.
+  const bar = (slide, play) => layout() === "desk" ? [slide, play] : [play, slide];
+  let was = "";
+  const fit = () => {
+    const now = layout();
+    if (now === was) return;
+    was = now;
+    const on = document.activeElement, box = side.querySelector(".replay-bar");
+    side.prepend(...(now === "desk" ? [key, days, speeds, controls] : [controls, days, speeds, key]));
+    if (now === "stack") grid.querySelector(".replay-lead").after(map); else grid.append(map);
+    box?.append(...bar(box.querySelector(".replay-slide"), box.querySelector(".replay-play")));
+    if (on !== document.activeElement && grid.contains(on)) on.focus({preventScroll: true});
+  };
+  const watch = new ResizeObserver(fit);
+  watch.observe(grid);
+  fit();
+  invalidation.then(() => watch.disconnect());
+  return {bar};
 }
 ```
-:::
+
 
 ```{ojs}
 //| echo: false
@@ -316,105 +522,13 @@ noBuses = () => {
 span = buses.length ? [Math.min(...buses.map(b => b.t[0])), Math.max(...buses.map(b => b.t.at(-1)))] : [0, 0]
 ```
 
-::: {.replay-controls .slot-controls}
-```{ojs}
-//| echo: false
-viewof clock = {
-  // A day with no bus positions (a holiday, or a day the feed was silent)
-  // says so, with a button to the nearest day that has them, in place of a
-  // slider stuck at midnight (DUE-58).
-  const none = node => {
-    handoff.seek = null;
-    const mine = handoff.shown = {day, input: null};
-    handoff.pause = () => {};
-    handoff.ready();
-    invalidation.then(() => { if (handoff.shown === mine) handoff.shown = null; });
-    return Object.assign(node, {value: null});
-  };
-  if (!raw) return none(h("span"));
-  if (buses.length === 0) return none(noBuses());
-  // Whole minutes at both ends. The clock's value is a whole second, so it can
-  // stand at the exact second of a stop (the 3D view hands its time over to
-  // the second). A drag, a tap, an arrow key and Play move it in steps of 20
-  // seconds, to times ending in :00, :20 or :40. It starts at 8 AM, when
-  // most buses are out, or at the second the 3D view hands over (handoff.seek).
-  const STEP = 20;
-  const lo = Math.floor(span[0] / 60) * 60, hi = Math.ceil(span[1] / 60) * 60;
-  const asked = handoff.seek?.day === day ? handoff.seek.t : null;
-  handoff.seek = null;
-  // 8 AM is 8 AM on the Pacific clock of this day (elapsedAt): 32,400 seconds on
-  // November 1, 2026, 25,200 on March 14, 2027, 28,800 on any other day.
-  const eight = elapsedAt(day, 8 * 3600);
-  const first = asked != null ? Math.max(lo, Math.min(hi, Math.floor(asked))) : eight != null && lo <= eight && eight <= hi ? eight : lo;
-  const input = h("input", {type: "range", id: "replay-clock", min: lo, max: hi, step: 1, value: first, "aria-valuetext": clockExact(first)});
-  const shown = h("output", {for: "replay-clock", class: "replay-time"}, clockExact(first));
-  const play = h("button", {type: "button", class: "replay-play", "aria-pressed": "false"}, "Play");
-  const speed = h("select", {id: "replay-speed", "aria-label": "Speed"},
-    h("option", {value: "60"}, "1 minute a second"),
-    h("option", {value: "300", selected: ""}, "5 minutes a second"),
-    h("option", {value: "900"}, "15 minutes a second"));
-  const box = h("div", {class: "replay-bar"}, h("label", {for: "replay-clock"}, "Time"), input, shown, play, wholeSelect(speed));
-  box.value = first;
-  const set = s => {
-    box.value = Math.max(lo, Math.min(hi, s));
-    input.value = box.value;
-    shown.textContent = clockExact(box.value);
-    input.setAttribute("aria-valuetext", clockExact(box.value));
-    box.dispatchEvent(new Event("input", {bubbles: true}));
-  };
-  let timer = null;
-  const stop = () => { clearInterval(timer); timer = null; play.textContent = "Play"; play.setAttribute("aria-pressed", "false"); };
-  // Moving the slider by hand pauses Play (DUE-58), and lands on a 20-second step.
-  input.addEventListener("input", () => { if (timer) stop(); set(Math.round(+input.value / STEP) * STEP); handoff.touched(); });
-  // The keys move in steps too: an arrow goes to the next or the previous
-  // 20-second step, Page Up and Page Down move 5 minutes. Home and End go to
-  // the ends, as on any slider.
-  input.addEventListener("keydown", e => {
-    const way = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key], page = {PageUp: 300, PageDown: -300}[e.key];
-    if (way == null && page == null) return;
-    e.preventDefault();
-    if (timer) stop();
-    set(way != null ? (way > 0 ? Math.floor(box.value / STEP) + 1 : Math.ceil(box.value / STEP) - 1) * STEP : box.value + page);
-    handoff.touched();
-  });
-  // The 3D view puts the clock at a whole second, never rounded up.
-  input.addEventListener("replay:seek", e => { if (timer) stop(); if (Number.isFinite(+e.detail)) set(Math.floor(+e.detail)); });
-  // Play moves in whole steps of the slider (20 seconds), a few times a
-  // second: 20 s every third of a second at 1 minute a second, 40 s at 5
-  // minutes, 100 s at 15 minutes. A tab out of sight does not move the clock.
-  const start = () => {
-    const step = playStep(+speed.value);
-    timer = setInterval(() => {
-      if (document.hidden) return;
-      set(Math.floor(box.value / STEP) * STEP + step.seconds);
-      if (box.value >= hi) stop();
-    }, step.ms);
-  };
-  play.addEventListener("click", () => {
-    handoff.touched();
-    if (timer) return stop();
-    if (box.value >= hi) set(lo);
-    play.textContent = "Pause";
-    play.setAttribute("aria-pressed", "true");
-    start();
-  });
-  speed.addEventListener("change", () => { if (timer) { clearInterval(timer); start(); } });
-  if (lo === hi) { input.disabled = true; play.disabled = true; }
-  const mine = handoff.shown = {day, input};
-  handoff.pause = () => { if (timer) stop(); };
-  handoff.ready();
-  invalidation.then(() => { stop(); if (handoff.shown === mine) { handoff.shown = null; handoff.pause = () => {}; } });
-  return box;
-}
-```
-:::
 
 ```{ojs}
 //| echo: false
 //| output: false
 mapView = {
   if (!mapData?.routes) return null;
-  const view = drawRouteMap(L, mapData, null, {plain: true,
+  const view = drawRouteMap(L, mapData, null, {plain: true, foot: 20,
     label: "Map of Island Transit's buses at the time picked, on the route lines. The same buses are listed under the map."});
   view.buses = L.layerGroup().addTo(view.map);
   invalidation.then(() => view.destroy());
@@ -438,13 +552,6 @@ now = {
   return out;
 }
 ```
-
-::: {.slot-map}
-```{ojs}
-//| echo: false
-mapView == null ? emptyNote("unavailable", "The map") : mapView.node
-```
-:::
 
 ```{ojs}
 //| echo: false
@@ -518,6 +625,7 @@ markers = {
     if (!m) {
       m = L.marker([b.lat, b.lon], {keyboard: true, icon: L.divIcon({className: "bus-marker", html: "", iconSize: [28, 28]})})
         .bindTooltip("", {className: "map-tip", direction: "top", offset: [0, -10]});
+      holdTip(m);
       m.state = null;
       // Leaflet makes the marker's element only once the map shows it.
       m.on("add", () => m.getElement()?.setAttribute("aria-label", m.label));
@@ -543,18 +651,17 @@ markers = {
 }
 ```
 
-```{ojs}
-//| echo: false
-h("div", {class: "band-legend"}, h("ul", {}, ...STATES.map(s => h("li", {}, bandIcon(s), s.label))))
-```
 
+## Every bus at this time {#buses}
+
+::: {.slot-bus-list}
 ```{ojs}
 //| echo: false
 // The list of buses is drawn once a day and filled in place as the clock
 // moves, so a sort, "Show all" and the keyboard focus stay put (DUE-58).
 busList = guard(() => {
-  if (!raw) return emptyNote("unavailable", "This day's buses");
-  if (buses.length === 0) return html``;
+  // Said once, in the place of the controls.
+  if (!raw || buses.length === 0) return h("span", {class: "no-list"});
   const summary = h("p", {class: "replay-summary"});
   const list = ch.table([], {
     live: true,
@@ -573,7 +680,7 @@ busList = guard(() => {
   const box = h("div", {class: "replay-list"}, summary, list);
   box.show = (buses, at) => {
     const n = k => buses.filter(b => b.state.key === k).length;
-    summary.textContent = buses.length === 0 ? `No bus was out at ${clockExact(at)} on ${longDate(day)}.`
+    summary.textContent = buses.length === 0 ? `No bus positions at ${clockExact(at)} on ${longDate(day)}.`
       : `At ${clockExact(at)} on ${longDate(day)}, we saw ${plural(buses.length, "bus", "buses")}: ${n("good")} on time, ${n("warning")} early, ${n("critical")} late and ${n("none")} not timed yet or not on a trip.`;
     list.hidden = buses.length === 0;
     list.update(buses.map(b => ({...b, route: b.trip ? routeName(b.trip.route_id) : "No trip"})), {caption: `Buses at ${clockExact(at)}`});
@@ -581,11 +688,18 @@ busList = guard(() => {
   return box;
 }, "The list of buses")
 ```
+:::
 
 ```{ojs}
 //| echo: false
 //| output: false
 busList?.show?.(now, clock)
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+lead.show(now, clock, day, span[0], routeName)
 ```
 
 ```{ojs}
@@ -597,6 +711,19 @@ busList?.show?.(now, clock)
 // clock (replay-clock.js), and hands the page back at the same moment.
 atlas = window.OITD_ATLAS ? window.OITD_ATLAS_START({mapData, replayDays, noService, handoff, longDate, h, gone: invalidation}) : null
 ```
+
+## About this replay {#about}
+
+Pick a day, then move the slider or press Play. The replay keeps the last 14
+days in the archive. Times are Pacific.
+
+Each bus takes the color and shape of its last timed stop: on time (1 minute
+early to 5 minutes late), early or late. A ring marks a bus that has not
+reached a timed stop on its trip yet, or is not running a trip.
+
+Point at a bus, or tap it, to see its route and every route it ran that day.
+Buses often change routes during the day. Buses at the same place, such as
+several at a transfer center, are drawn side by side.
 
 Bus positions come from the live feed every 20 seconds, with GPS glitches
 removed as they are for the on-time results. Between GPS reports on the same

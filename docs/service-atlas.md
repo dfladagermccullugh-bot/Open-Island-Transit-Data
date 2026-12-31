@@ -2112,10 +2112,8 @@ the failure stand in the same box at the same place. Under the failure come what
 still selected, a full-width Try again, and Browse all stops. The frame's "Check your
 connection" is left out, and a departure is named only when the address holds one.
 
-**The plain Replay page's controls** (EXTRA-V18): there is no frame for this page, so
-the day and the speed use the select box of the Stops page (25:115). On a phone and a
-tablet the time stands over the slider and Play beside the speed. The controls, their
-order for the keyboard and what they do are as before.
+**The plain Replay page's controls** (EXTRA-V18): replaced later that day by the page's
+own frames, below.
 
 ## Chart text, map names and widths between the frames (December 30)
 
@@ -2133,6 +2131,40 @@ pixels each). Frames: 4:3, 4:13 and 65:3420.
   picked route had its name.
 - **Axis titles** stand clear of the top number on Compare, Predictions, Stops and
   Trends. Each of these charts is 12 pixels taller, so the bars keep their height.
+
+## P2: the plain Replay page's first screen, and map tips (December 30, PM)
+
+**The clock, the buses and the map come first** (Figma 111:6196, 111:6575, 111:6457,
+111:6339; 108:6133 to 108:6233 with large text; states 118:6709 to 119:6810). The long
+text before the controls moved under the list, to "About this replay".
+
+- Three layouts by the page's width in its text's size (a container query in rem), so
+  that doubled text takes the narrower one: `desk`, `side` (a tablet) and `stack`.
+  `--layout` names the one in use. `tabOrder` in `replay.qmd` then puts the parts in the
+  same order in the page, so that the Tab key follows the picture: at a desk the day,
+  the speed, the slider, Play, the map; on a phone the map, Play, the slider, the day,
+  the speed.
+- The four counts are also the map's key. They, the map and the table read one list.
+- The speed is a control of its own now, so another day keeps it.
+- No positions at a time is said as that, not as "no bus was out". One bus is named.
+- A day that takes over 0.3 seconds says that it is loading. A day that does not come
+  leaves its date, the sentence and Try again over the day's box, without an empty map
+  on a phone. An address with a day that has left the replay says so at the top.
+- The day select's own "input" event drew the old day once more before the new one
+  (as on Stops); it no longer does.
+
+Not as the frames draw it: the clock says "8:00 AM", as everywhere on the site; early
+buses keep their shape at zero; the street tiles, their credits, the zoom buttons and
+the line on the 3D view's size stay; the map has no caption of its own; with large text
+the map stands before the controls, as at the usual size.
+
+**A map tip can be reached** (DUE-104, `holdTip` in `map.js`): a tip stays while the
+pointer crosses onto it, and goes 0.3 seconds after the pointer has left both. A route's
+tip waits where the pointer met the line, and moves when the pointer is 140 pixels
+along. Escape closes it, and no other tip opens until the pointer moves. Picking another
+route closes it. On a touch screen nothing changed.
+
+Tests: `tests/site/replay-screen.spec.mjs`.
 
 ## P2 and P6: what is picked, whole, and two audit findings (December 30)
 

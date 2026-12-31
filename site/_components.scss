@@ -630,14 +630,7 @@ h3 { margin-top: var(--sp-6); }
 .bus-marker { display: grid; place-items: center; background: none; border: none; }
 .bus-marker .band-icon { margin: 0; filter: drop-shadow(0 0 1.5px var(--card)) drop-shadow(0 0 1.5px var(--card)); }
 .bus-marker .band-icon.band-none circle { fill: var(--card); }
-.replay-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin: var(--sp-3) 0; }
-.replay-bar input[type=range] { flex: 1 1 14rem; min-width: 10rem; accent-color: var(--series-1); }
-.replay-bar label { font-weight: 600; }
-.replay-time { font-variant-numeric: tabular-nums; min-width: 7.2em; font-weight: 600; }
 .slot-day-picker select { font: inherit; color: var(--text-primary); background: var(--card); border: 1px solid var(--control-border); border-radius: var(--radius-sm); padding: var(--sp-1) var(--sp-3); min-height: 48px; }
-.replay-bar button, .replay-bar select { font: inherit; color: var(--text-primary); background: var(--card); border: 1px solid var(--control-border); border-radius: var(--radius-sm); padding: var(--sp-1) var(--sp-3); min-height: 48px; }
-.replay-bar .replay-play { min-width: 6rem; font-weight: 600; background: var(--control-active-bg); color: var(--control-active-text); }
-.replay-bar button:focus-visible, .replay-bar select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 // Replay: the way into the 3D view (site/atlas/). The block is in the page's
 // own markup, so it takes its place before any script runs.
 .atlas-entry { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); margin: var(--sp-3) 0 var(--sp-4); }
@@ -660,6 +653,8 @@ h3 { margin-top: var(--sp-6); }
 .route-map .leaflet-bar a:hover, .route-map .leaflet-bar a:focus { background: var(--panel); color: var(--text-primary); }
 .route-map .leaflet-tooltip.map-tip { background: var(--card); color: var(--text-primary); border: 1px solid var(--border); font-size: var(--fs-sm); box-shadow: var(--shadow-sm); }
 .route-map .leaflet-tooltip.map-tip::before { display: none; }
+// The pointer can cross onto a tip and read it (map.js, holdTip). A finger never needs to.
+@media (hover: hover) { .route-map .leaflet-tooltip.map-tip { pointer-events: auto; cursor: default; } }
 .route-map .map-card .leaflet-popup-content-wrapper, .route-map .map-card .leaflet-popup-tip { background: var(--card); color: var(--text-primary); box-shadow: var(--shadow-md); }
 .route-map .map-card .leaflet-popup-content { font-size: var(--fs-sm); line-height: 1.5; margin: var(--sp-3) var(--sp-4); }
 .route-map .map-card .leaflet-popup-content a { font-weight: 600; }
@@ -2368,28 +2363,138 @@ button.hd-move[aria-disabled="true"]:is(:hover, :active, :focus) { color: var(--
 // A finger needs 44 pixels.
 @media (pointer: coarse) { .jump input, .chip, .period-switch button, .show-more, .btn-link { min-height: 44px; } }
 
-// The plain Replay page's controls in the look of the Stops page's (25:115): the
-// same select box and arrow, 48 pixels high. The native controls stay.
-.replay-bar .rx-select { flex: 0 1 14rem; max-width: none; }
-.replay-bar .rx-select select, #day-pick { appearance: none; width: 100%; min-height: 48px; padding: .4rem 2.4rem .4rem .8rem; border-radius: 2px; }
-.rx-select:has(> #day-pick) { flex: 1 1 100%; width: 100%; max-width: 23rem; }
-.replay-bar .replay-play { min-width: 7rem; min-height: 48px; border-radius: 3px; }
-.replay-bar .rx-select select:focus-visible { outline-offset: -3px; }
-// A phone or a tablet: the time over the slider, then Play beside the speed.
-@media (max-width: 991.98px) {
-  .replay-bar { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0 var(--sp-3); }
-  .replay-bar .replay-play { min-width: 0; }
-  .replay-bar .rx-select { max-width: 14rem; }
-  .replay-bar .replay-time { grid-area: 1 / 2; min-width: 0; text-align: right; }
-  .replay-bar input[type=range] { grid-area: 2 / 1 / auto / span 2; width: 100%; min-width: 0; min-height: 44px; margin: 0 0 var(--sp-2); }
+// --- Replay, the first screen (Figma 111:6196, 111:6575, 111:6457, 111:6339) ----
+// Three layouts by the page's width in its text's size, so that doubled text
+// takes the narrower one (108:6133 to 108:6233): "desk", "side", "stack".
+// --layout tells the page's script which one it is (replay.qmd, tabOrder).
+.overview.replay-screen { display: block; container: replay / inline-size; padding: 0; margin-top: 0; }
+.replay-grid { --layout: stack; --replay-map: clamp(340px, calc(100svh - 340px), 130vw); display: grid; grid-template-columns: minmax(0, 1fr); padding: 1.4rem var(--ov-margin) 0; }
+.replay-grid p { margin: 0; max-width: none; }
+.replay-lead { order: 1; min-width: 0; }
+.replay-grid > .slot-map { order: 2; min-width: 0; margin: var(--sp-4) calc(-1 * var(--ov-margin)) 0; --map-height: var(--replay-map); }
+.replay-grid > .slot-map :is(.cell, .cell-output, .route-map) { margin: 0; }
+.replay-grid > .slot-map .route-map { border-radius: 0; }
+.replay-grid > .slot-map .empty { padding: var(--sp-4) var(--ov-margin); }
+// The frames' colors, lines and ring: each shape keeps its state.
+.replay-screen .band-good { --band: var(--data-on-time); }
+.replay-screen .band-critical { --band: var(--data-late); }
+.replay-screen .band-warning { --band: var(--data-early); }
+.replay-screen .band-icon.band-none { --band: var(--text-primary); }
+.replay-screen .route-line { stroke: #6b837d; stroke-width: 3px; }
+.replay-screen .route-casing { stroke: var(--card); stroke-width: 5px; }
+.replay-grid > .slot-map:not(:has(.route-map, .empty)) { min-height: var(--replay-map); background: var(--panel); }
+.replay-side { order: 3; min-width: 0; display: flex; flex-direction: column; }
+.replay-side > .slot-controls { order: 1; }
+.replay-side > .slot-picker { order: 2; }
+.replay-side > .slot-speed { order: 3; }
+.replay-side > .replay-key { order: 4; }
+.replay-side > .atlas-entry { order: 5; }
+// Quarto lifts the page's title out of the column: it is drawn over the room that the column keeps for it.
+main.content:has(> .replay-screen) > #title-block-header { height: 0; margin: 0; position: relative; z-index: 1; }
+main.content:has(> .replay-screen) > #title-block-header h1 { margin: 0; line-height: 1.3; }
+.replay-day { min-height: 1.5em; padding-top: .2rem; color: var(--text-secondary); }
+.replay-time { display: block; min-height: 1em; margin: .08em 0 .12em -.05em; font-size: clamp(3rem, 6vw, 4.4rem); font-weight: 400; letter-spacing: -.055em; line-height: 1; font-variant-numeric: tabular-nums; }
+// A line held while it is empty.
+:is(.replay-day, .replay-time):empty::before { content: "\00a0"; }
+.replay-count { font-size: 1.15rem; font-weight: 600; }
+.replay-lead #atlas-help { margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--border-strong); color: var(--text-primary); }
+.replay-bar { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: start; gap: 0 1.5rem; margin: var(--sp-4) 0 var(--sp-3); }
+.replay-bar button, .replay-bar select { font: inherit; color: var(--text-primary); background: var(--card); border: 1px solid var(--control-border); border-radius: 3px; padding: var(--sp-1) var(--sp-3); min-height: 48px; }
+.replay-bar .replay-play { font-weight: 600; background: var(--control-active-bg); color: var(--control-active-text); }
+.replay-bar button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+// The slider: the part gone by in teal, 44 pixels to touch.
+.replay-slide input { --track: 4px; appearance: none; display: block; width: 100%; height: 48px; margin: 0; cursor: pointer; background: linear-gradient(to right, var(--link) var(--done, 0%), var(--control-border) var(--done, 0%)) center / 100% var(--track) no-repeat; }
+.replay-slide input::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--link); }
+.replay-slide input::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--link); }
+.replay-slide input:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+.replay-slide input:disabled { cursor: default; opacity: .6; }
+@media (forced-colors: active) { .replay-slide input { appearance: auto; } }
+.replay-ends { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-sm); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.replay-side .route-picker { display: grid; grid-template-columns: 3.9rem minmax(0, 1fr); align-items: center; gap: 0; margin: 0 0 var(--sp-3); }
+.replay-side .route-picker label { font-family: var(--bs-font-monospace); font-size: .75rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+.replay-side .route-picker .rx-select { max-width: none; width: 100%; }
+.replay-side .route-picker select { appearance: none; width: 100%; min-height: 48px; padding: .4rem 2.4rem .4rem .8rem; background: var(--panel); border: 0; border-bottom: 1.5px solid var(--control-border); border-radius: 2px 2px 0 0; }
+.replay-side .route-picker select:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+.replay-wide { display: none; }
+.replay-key { margin: var(--sp-2) 0 var(--sp-4); }
+.replay-key-title { color: var(--link); font-size: 1.05rem; font-weight: 500; }
+.replay-key-box { display: grid; align-items: start; }
+.replay-key-box > * { grid-area: 1 / 1; }
+.replay-key ul { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; gap: .3rem; }
+.replay-key li { display: flex; align-items: center; gap: .6rem; min-height: 1.7rem; font-variant-numeric: tabular-nums; }
+.replay-key li b { font-weight: inherit; }
+.replay-key li svg { flex: none; width: 17px; height: 17px; }
+.replay-quiet { visibility: hidden; }
+#replay-says { padding-top: var(--sp-2); }
+.replay-ring { display: none; font-size: var(--fs-sm); color: var(--text-secondary); }
+.replay-side .atlas-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; justify-items: start; align-items: center; gap: var(--sp-2) var(--sp-4); margin: 0; padding-top: var(--sp-3); border-top: 1px solid var(--border-strong); }
+.replay-side .atlas-entry .atlas-open { min-height: 44px; padding: 0; border: 0; background: none; color: var(--text-primary); font-weight: 600; }
+.replay-side .atlas-entry .atlas-story-link { color: var(--text-primary); text-decoration: none; }
+.replay-side .atlas-entry :is(.atlas-open, .atlas-story-link):hover { text-decoration: underline; }
+.replay-side .atlas-entry :is(.atlas-open, .atlas-story-link)::after { content: "\2192"; content: "\2192" / ""; margin-left: .6em; }
+.replay-side .atlas-entry .note { grid-column: 1 / -1; }
+.replay-story { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.replay-side .atlas-story-link { position: relative; }
+.replay-slash { margin: 0 .6em; }
+// The day's buses did not come, or it has none: no empty clock, key or map between the words and the day (118:6741).
+.replay-grid:has(.slot-controls :is(.empty, .replay-none)) :is(.replay-time, .replay-count, .replay-key, .slot-speed) { display: none; }
+// The lines held until the first drawing.
+.replay-side > .slot-controls:not(:has(.replay-bar, .empty, .replay-none)) { min-height: 5.84rem; }
+.replay-side > :is(.slot-picker, .slot-speed):not(:has(select, .empty)) { min-height: 60px; }
+.replay-key ul:empty { min-height: 7.7rem; }
+.slot-bus-list:not(:has(.replay-list, .empty, .no-list)) { min-height: 44rem; }
+section:has(> .slot-bus-list .no-list) { display: none; }
+@container replay (max-width: 43.99rem) {
+  .replay-grid:has(.slot-controls :is(.empty, .replay-none)) > .slot-map { display: none; }
 }
-@media (max-width: 575.98px) { .rx-select:has(> #day-pick), .replay-bar .rx-select { max-width: none; } }
-// Text at twice its size: one control to a line, so that no word is cut.
-@media (max-width: 22em) { .replay-bar { grid-template-columns: minmax(0, 1fr); row-gap: var(--sp-2); } .replay-bar :is(.replay-time, input[type=range]) { grid-area: auto; text-align: left; } }
-
-// The same where only the page's text is large: by the bar's own width in its text's size.
-@media (max-width: 991.98px) { .replay-bar { container: bar / inline-size; } }
-@container bar (max-width: 12em) { .replay-bar > * { grid-column: 1 / -1; } .replay-bar > .whole-value { margin-top: var(--sp-2); } .replay-bar :is(.replay-time, input[type=range]) { grid-area: auto / 1 / auto / -1; text-align: left; } }
+// Doubled text on a phone: one control to a line, each label over its box.
+@container replay (max-width: 15rem) {
+  .replay-bar { grid-template-columns: minmax(0, 1fr); row-gap: var(--sp-2); }
+  .replay-side .route-picker { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
+  .replay-side .route-picker label { font: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--link); }
+  .replay-side .route-picker label::first-letter { text-transform: uppercase; }
+  .replay-time { font-size: min(3rem, 19vw); }
+  .replay-grid { --replay-map: clamp(440px, calc(100svh - 340px), 150vw); }
+  .replay-side .atlas-entry { grid-template-columns: minmax(0, 1fr); }
+}
+// A tablet: the words and controls at the left, the map to the window's edge.
+@container replay (min-width: 44rem) {
+  .replay-grid { --layout: side; --replay-map: clamp(480px, calc(100svh - 190px), 640px); grid-template-columns: minmax(0, 300fr) minmax(0, 370fr); grid-template-rows: auto 1fr; column-gap: 48px; padding-right: 0; }
+  .replay-lead { grid-area: 1 / 1; }
+  .replay-side { grid-area: 2 / 1; margin-top: var(--sp-4); }
+  .replay-grid > .slot-map { grid-area: 1 / 2 / span 2 / auto; margin: 0; }
+}
+// A desk (111:6196).
+@container replay (min-width: 58rem) {
+  .replay-grid { --layout: desk; --replay-map: clamp(600px, calc(100svh - 75px), 880px); grid-template-columns: minmax(0, 508px) minmax(0, 1fr); column-gap: 48px; margin-top: -31px; padding-top: 0; }
+  .replay-lead { padding-top: calc(31px + 1.6rem); }
+  .replay-count { font-size: 1.5rem; }
+  .replay-side { display: grid; grid-template-columns: minmax(0, 237fr) minmax(0, 223fr); column-gap: 20px; align-content: start; padding-right: 28px; }
+  .replay-side > * { grid-column: 1 / -1; }
+  .replay-side > .replay-key { order: 0; margin: 0 0 var(--sp-5); padding-bottom: var(--sp-5); border-bottom: 1px solid var(--border-strong); }
+  .replay-side > .slot-controls { order: 4; }
+  .replay-side > .slot-picker { grid-column: 1; }
+  .replay-side > .slot-speed { grid-column: 2; }
+  .replay-side .route-picker { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .replay-wide { display: inline; }
+  .replay-more { display: none; }
+  .replay-ring { display: block; margin-top: var(--sp-2); }
+  .replay-key ul { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: .5rem; }
+  .replay-key ul:empty { min-height: 1.7rem; }
+  .replay-bar { grid-template-columns: 192px; gap: var(--sp-5); margin: 0; }
+  .replay-bar .replay-slide { width: 460px; max-width: calc(100cqw - 2 * var(--ov-margin)); }
+  .replay-bar .replay-play { min-height: 56px; position: relative; z-index: 1; }
+  .replay-side > .slot-controls:not(:has(.replay-bar, .empty, .replay-none)) { min-height: 151px; }
+  .replay-side > :is(.slot-picker, .slot-speed):not(:has(select, .empty)) { min-height: 86px; }
+  // "3D view" stands beside Play, over the rule.
+  .replay-side .atlas-entry { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; border: 0; }
+  .replay-side .atlas-entry .atlas-open { justify-self: start; margin-bottom: var(--sp-5); min-height: 56px; }
+  .replay-side .atlas-entry .atlas-story-link { padding-top: var(--sp-3); border-top: 1px solid var(--border-strong); }
+  .replay-side:not(:has(.slot-controls :is(.empty, .replay-none))) .atlas-entry { margin-top: -56px; pointer-events: none; }
+  .replay-side:not(:has(.slot-controls :is(.empty, .replay-none))) .atlas-entry > * { pointer-events: auto; }
+  .replay-side:not(:has(.slot-controls :is(.empty, .replay-none))) .atlas-entry .atlas-open { margin-left: 235px; }
+  .replay-story { position: static; width: auto; height: auto; clip-path: none; }
+}
 
 // The whole value of a select, drawn once, on as many lines as it needs
 // (select.js; Figma 105:5842, 106:5887, 108:5977): `drawn` when it does not fit

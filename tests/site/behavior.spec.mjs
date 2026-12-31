@@ -661,8 +661,8 @@ test.describe("loading", () => {
 
 test.describe("loading on a slow device", () => {
   // The layout shift of a processor six times slower, where each part is drawn
-  // in a frame of its own (EXTRA-V14: Compare moved by 0.10 and Stops by 0.07).
-  for (const name of ["compare", "stops"]) {
+  // in a frame of its own (EXTRA-V14: Compare moved by 0.10 and Stops by 0.07; Replay since its first screen).
+  for (const name of ["compare", "stops", "replay"]) {
     test(`${name} does not jump while its figures arrive, a part at a time`, async ({page}) => {
       const client = await page.context().newCDPSession(page);
       await client.send("Emulation.setCPUThrottlingRate", {rate: 6});
@@ -2223,7 +2223,7 @@ test.describe("a rider page whose files did not come (EXTRA-V14; Figma 65:3108, 
 });
 
 test.describe("the plain Replay page's controls (EXTRA-V18; the select of Figma 25:115)", () => {
-  test("day, time, Play and speed: one look, 48 pixels, no word cut, native keys in the same order", async ({page}) => {
+  test("day, time, Play and speed: one look, 48 pixels, no word cut, native keys in the order they are drawn", async ({page}, info) => {
     await open(page, "replay");
     const day = page.locator("#day-pick"), speed = page.locator("#replay-speed"), play = page.locator(".replay-play"), clock = page.locator("#replay-clock");
     for (const c of [day, speed, play]) expect((await c.boundingBox()).height).toBeGreaterThanOrEqual(48);
@@ -2236,17 +2236,19 @@ test.describe("the plain Replay page's controls (EXTRA-V18; the select of Figma 
       });
       expect(fits).toBeGreaterThanOrEqual(-1);
     }
-    const [p, s] = [await play.boundingBox(), await speed.boundingBox()];
-    expect(Math.abs(p.y - s.y)).toBeLessThanOrEqual(1);
-    // The keyboard: the slider, Play, the speed; each acts as a native control does.
+    // Figma 111:6196: day and speed in one row, the slider, Play. 111:6457: Play and the slider, the day, the speed.
+    const order = info.project.name.startsWith("phone") ? [play, clock, day, speed] : [day, speed, clock, play];
+    await order[0].focus();
+    for (const next of order.slice(1)) {
+      await page.keyboard.press("Tab");
+      await expect(next).toBeFocused();
+    }
+    // Each acts as a native control does.
     await clock.focus();
     const before = Number(await clock.inputValue());
     await page.keyboard.press("ArrowRight");
     expect(Number(await clock.inputValue())).toBeGreaterThan(before);
-    await page.keyboard.press("Tab");
-    await expect(play).toBeFocused();
-    await page.keyboard.press("Tab");
-    await expect(speed).toBeFocused();
+    await speed.focus();
     await page.keyboard.press("ArrowDown");
     await expect(speed).toHaveValue("900");
   });
