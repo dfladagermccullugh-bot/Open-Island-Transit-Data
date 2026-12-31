@@ -2743,7 +2743,8 @@ export async function openAtlas(ctx) {
     }
     // The 3D model draws its water all the time. The flat map has nothing
     // that moves by itself: it is drawn again only when something changed.
-    if (moving || dirty || (!S.flat && ms - lastDraw > 90)) {
+    // (A model that is on its way out is not drawn again for its own sake: that would hold up the map that takes its place.)
+    if (moving || dirty || (!S.flat && !swap && ms - lastDraw > 90)) {
       lastDraw = ms;
       if (S.summary) {
         // One framing: the design's window, where the map's box now is. Nothing eases.

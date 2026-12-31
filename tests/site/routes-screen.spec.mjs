@@ -277,6 +277,39 @@ test.describe("the first screen of Routes", () => {
     await expectClean(page, problems);
   });
 
+  test("Back from a route finds the list as it was left: its filter and the route that was opened", async ({page, problems}) => {
+    await open(page, "routes");
+    const filter = page.locator("#route-filter"), rows = page.locator(".score-row:visible");
+    await filter.selectOption("ferry");
+    await expect(rows).toHaveCount(4);
+    // The ferry mark stands on the number's own line, before the name.
+    for (const row of await rows.all()) expect(await row.evaluate(li => {
+      const [n, m, name] = [".rx-number", ".ferry-tag", ".rx-name"].map(s => li.querySelector(s).getBoundingClientRect());
+      return m.left > n.left && m.right <= n.right + 1 && (m.right <= name.left || n.bottom <= name.top + 1);
+    })).toBe(true);
+    const link = rows.nth(2).locator("a"), to = await link.getAttribute("href");
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(filter).toHaveCount(0);
+    await page.goBack();
+    await expect(filter).toHaveValue("ferry");
+    await expect(rows).toHaveCount(4);
+    await expect(page.locator(`.score-row a[href="${to}"]`)).toBeFocused();
+    await page.reload();
+    await expect(filter).toHaveValue("ferry");
+    // A route low in the whole list, which a phone folds, is shown again too.
+    await filter.selectOption("all");
+    const more = page.locator(".rx-more");
+    if (await more.isVisible()) await more.click();
+    const last = page.locator(".score-row").nth(8).locator("a"), low = await last.getAttribute("href");
+    await last.focus();
+    await page.keyboard.press("Enter");
+    await expect(filter).toHaveCount(0);
+    await page.goBack();
+    await expect(page.locator(`.score-row a[href="${low}"]`)).toBeFocused();
+    await expectClean(page, problems);
+  });
+
   test("the map stands between the figure and the stops below a desk, for the keyboard too", async ({page}) => {
     await open(page, "routes", {hash: "#60"});
     for (const [width, inside] of [[1440, false], [768, true], [390, true], [1440, false]]) {

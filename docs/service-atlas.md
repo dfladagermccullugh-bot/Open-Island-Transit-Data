@@ -2271,6 +2271,36 @@ yet" once. A bus with one route all day has it beside the label. The counts stay
 sentence over the list, since the page's key has them in rows already. The headers stay as
 "Sort by". The usual size on a phone has the blocks too; no frame draws it.
 
+## P5 and P8: what is picked on Routes and Compare, and the way back (December 30, late)
+
+Figma 106:5929, 108:6081, 109:6250, 109:6286, 109:6322, 112:6488, 112:6527, 113:6486,
+113:6518, 113:6550, 116:6652 and 116:6742. Every picked value was already whole and shown
+once at 320, 390 and 768 pixels with doubled text. These points were not as they should be:
+
+- **Compare, the ring of the focus** was cut off at the left and right of each picker, by a
+  scrolling box around it.
+- **Compare, one route picked twice.** The request to pick another stood in gray against the
+  destination over it. It now stands under a rule and in bold, as in the frames.
+- **Compare, the first route by the keyboard.** An arrow key drew the picker again, and the
+  focus fell to the page. The picker is now built once and follows the first tab's.
+- **Compare, a reload or Back from another page** opened the second and third tab at the
+  top. The place is kept in the history entry and held while the charts arrive.
+- **Routes, the ferry mark** did not grow with the text and could take a line of its own. It
+  stands beside the route's number at every size.
+- **Routes, Back from a route** lost the list's filter. The filter is kept in the history
+  entry, not in the address. The route that was opened takes the focus back.
+
+**Different from the frames.** Page titles keep the site's light weight. The number and its
+mark keep the link color on a phone and a tablet. "Show all days" is one line high.
+
+**Still open.** A reload of a route's page on a phone lands about 43 pixels lower each time.
+
+**P7, Back after a reload of the fleet's 3D model** (`atlas-nav`, "a story opened over ...",
+which sometimes failed on GitHub at this step). The 3D model draws its water all the time. It
+did so also while Back loaded the flat map that replaces it, and held that load up. It now
+rests during such a load. With the processor slowed six times, Back took 2.1 to 2.8 seconds
+before and 0.8 to 1.2 after. The test itself is unchanged.
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open

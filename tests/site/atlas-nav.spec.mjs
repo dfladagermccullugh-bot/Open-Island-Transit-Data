@@ -194,6 +194,36 @@ test.describe("the address, the 3D model and touch", () => {
     await expectClean(page, problems);
   });
 
+  test("the 3D model is not drawn again while Back loads the flat map that takes its place", async ({page}, testInfo) => {
+    test.skip(isPhone(testInfo), "the fleet's 3D model is the desk's path here");
+    await page.addInitScript(() => {
+      window.drawn = 0;
+      for (const f of ["drawElements", "drawArrays", "drawElementsInstanced"]) {
+        const was = WebGL2RenderingContext.prototype[f];
+        WebGL2RenderingContext.prototype[f] = function (...a) { window.drawn += 1; return was.apply(this, a); };
+      }
+    });
+    await openStory(page, `&t=${COUPEVILLE}#${FIXTURE_DAY}`);
+    await page.locator(".atlas-modes button", {hasText: "Fleet"}).click();
+    await mode(page, "fleet");
+    await page.locator('.atlas-kinds [data-kind="3d"]').click();
+    await kind(page, "3d");
+    await page.reload();
+    await ready(page);
+    const during = ms => page.evaluate(async ms => { const n = window.drawn; await new Promise(r => setTimeout(r, ms)); return window.drawn - n; }, ms);
+    // Alone on the screen, the model draws by itself.
+    await expect.poll(() => during(600)).toBeGreaterThan(0);
+    // The flat map's file is held, as on a slow line.
+    let release;
+    const held = new Promise(r => { release = r; });
+    await page.route("**/atlas-relief-1/relief.json", async route => { await held; await route.continue(); });
+    await page.goBack();
+    await expect.poll(() => during(600), {message: "the model rests while the map loads"}).toBe(0);
+    release();
+    await mode(page, "story");
+    await kind(page, "flat");
+  });
+
   // --- A2: the day under a story ---------------------------------------------------------------
 
   for (const [name, hash] of [["a day the replay has", `#${FIXTURE_DAY}`], ["no day", ""], ["a day the replay does not have", "#2026-11-01"]]) {

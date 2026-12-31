@@ -58,10 +58,10 @@ export function routeIndex(mapData, recent, {ferry, hrefFor, highlight = () => {
   const sorted = [...mapData.routes].sort((a, b) => (rated(b) - rated(a)) || (rated(a) ? share(a) - share(b) : 0) || routeOrder(a, b));
   const known = sorted.filter(rated), total = sorted.length;
   const rows = sorted.map(r => {
-    const st = stats(r), ok = rated(r), terminals = ferry?.get(r.route_id), name = longName(r.long_name) || r.route_id;
+    const st = stats(r), ok = rated(r), terminals = ferry?.get(r.route_id), name = longName(r.long_name) || r.route_id, mark = ferryTag(terminals, {iconOnly: true});
     const li = h("li", {class: `score-row rx-row band-${band(share(r), st?.observed).key}`, "data-route": r.route_id},
       h("a", {href: hrefFor(r.route_id), class: "score-link", "aria-label": `${routeTitle(r)}${r.short_name ? ` ${name}` : ""}: ${routeSummary(st)}${terminals ? `. Stops ${ferryWhere(terminals)}` : ""}`},
-        r.short_name ? h("span", {class: "rx-number"}, r.short_name) : "", " ", h("span", {class: "rx-name"}, name, ferryTag(terminals, {iconOnly: true}))),
+        r.short_name ? h("span", {class: "rx-number"}, r.short_name, mark) : "", " ", h("span", {class: "rx-name"}, name, r.short_name ? "" : mark)),
       h("span", {class: "score-timed"}, st?.scheduled ? [`${count(st.observed)} of ${count(st.scheduled)}`, h("span", {class: "rx-word"}, " timed")] : "No departures scheduled"),
       h("span", {class: "score-value"}, ok ? pct(share(r), 1) : "Not rated"),
       h("span", {class: "score-bar", "aria-hidden": "true"}, h("span", {style: `width:${ok ? 100 * share(r) : 0}%`})));
@@ -82,11 +82,22 @@ export function routeIndex(mapData, recent, {ferry, hrefFor, highlight = () => {
     shown.textContent = f !== "all" ? `${plural(fit.length, "route")} of ${total}` : `${left ? `${known.length} rated, ${left} not rated` : `${total} routes`} · Lowest on-time share first`;
     if (fit.length) { none.replaceChildren(); return; }
     const reset = h("button", {type: "button", class: "ov-btn ov-ink rt-back"}, `Show all ${total} routes`, h("span", {class: "ov-arrow", "aria-hidden": "true"}, "→"));
-    reset.addEventListener("click", () => { select.value = "all"; show(); select.focus(); });
+    reset.addEventListener("click", () => { select.value = "all"; show(); keep({f: "all"}); select.focus(); });
     none.replaceChildren(h("h2", {}, f === "under60" ? "No rated route is under 60%" : "No routes in this group"),
       h("p", {}, f === "under60" && known.length ? `${plural(known.length, "route")} had at least ${MIN_OBSERVED} timed departures. Their on-time shares ran from ${pct(share(known[0]), 1)} to ${pct(share(known.at(-1)), 1)}.` : ""), reset);
   };
-  select.addEventListener("change", show);
+  // The list as it was left is kept in the history entry: its filter, and the
+  // route that was opened, which takes the focus back.
+  const keep = left => history.replaceState({...history.state, list: left}, ""), left = history.state?.list;
+  if (left) select.value = left.f;
+  select.addEventListener("change", () => { show(); keep({f: select.value}); });
+  ul.addEventListener("click", e => { const li = e.target.closest("li"); if (li && e.target.closest("a")) keep({f: select.value, at: li.dataset.route}); });
+  const at = left?.at ? rows.findIndex(li => li.dataset.route === left.at) : -1;
+  if (at >= 0) {
+    if (at > 5) node.classList.add("open");
+    keep({f: left.f});
+    requestAnimationFrame(() => setTimeout(() => rows[at].querySelector("a").focus()));
+  }
   // A phone and a tablet open on the six lowest (32:606, 32:695).
   more.addEventListener("click", () => { node.classList.add("open"); more.setAttribute("aria-expanded", "true"); rows[6]?.querySelector("a").focus(); });
   if (total <= 6) node.classList.add("open");

@@ -84,8 +84,55 @@ test.describe("the comparison screens", () => {
   test("the same route twice asks for another, and a shared address opens at the top", async ({page}) => {
     await open(page, "compare", {query: "?route=60&with=60", hash: "#two-routes"});
     await expect(page.locator("#panel-two")).toContainText("Pick two different routes to compare them.");
+    // Under a rule and apart from the destination over it (Figma 109:6250).
+    const [note, picker] = await Promise.all([".two-same", "#route-b"].map(s => page.locator(s).evaluate(n => ({top: n.getBoundingClientRect().top, rule: parseFloat(getComputedStyle(n).borderTopWidth), under: n.closest(".two-pickers")?.getBoundingClientRect().bottom}))));
+    expect(note.rule).toBeGreaterThan(0);
+    expect(note.top - picker.under).toBeGreaterThanOrEqual(12);
     expect(await page.evaluate(() => scrollY)).toBe(0);
     await expect(page.locator("#panel-two h2").first()).toBeInViewport();
+  });
+
+  test("two routes by the keyboard: whole focus ring, focus kept, and the place kept on a reload", async ({page, problems}) => {
+    await open(page, "compare", {query: "?route=60&with=6", hash: "#two-routes"});
+    const first = page.locator("#route-a2"), number = page.locator(".two-side.one .eyebrow");
+    // Nothing around a picker cuts the ring drawn outside it.
+    for (const id of ["route-a2", "route-b"]) expect(await page.locator(`#${id}`).evaluate(n => {
+      for (let e = n.parentElement; e.id !== "panel-two"; e = e.parentElement) if (getComputedStyle(e).overflowX !== "visible") return e.className;
+      return "";
+    }), id).toBe("");
+    await first.focus();
+    const was = await first.inputValue();
+    await page.keyboard.press("ArrowUp");
+    await expect(first).not.toHaveValue(was);
+    await expect(number).toHaveText(`Route ${RECENT.routes[await first.inputValue()].short_name}`);
+    await expect(first).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(first).toBeFocused();
+    const now = await first.inputValue();
+    await expect(page).toHaveURL(new RegExp(`route=${RECENT.routes[now].short_name}&with=6#two-routes$`, "i"));
+    // The first tab's picker, changed later, is followed here.
+    await page.getByRole("tab", {name: "Our routes"}).click();
+    await page.locator("#route-a").selectOption(named("1")[0]);
+    await page.getByRole("tab", {name: "Two routes"}).click();
+    await expect(first).toHaveValue(named("1")[0]);
+    await expect(number).toHaveText("Route 1");
+    // A reload stays where the reader was, not at the tab's top.
+    await settle(page);
+    await page.locator(".two-say").evaluate(n => scrollTo({top: scrollY + n.getBoundingClientRect().top - 120, behavior: "instant"}));
+    const y = await page.evaluate(() => Math.round(scrollY));
+    expect(y).toBeGreaterThan(0);
+    await expect.poll(() => page.evaluate(() => history.state?.y)).toBe(y);
+    const there = async () => {
+      await settle(page);
+      await expect.poll(async () => Math.abs(await page.evaluate(() => scrollY) - y)).toBeLessThan(3);
+      await expect(first).toHaveValue(named("1")[0]);
+    };
+    await page.reload();
+    await there();
+    await page.goto("glossary.html");
+    await page.goBack();
+    await there();
+    await expectClean(page, problems);
   });
 
   test("the map's code is not loaded before the tab is opened", async ({page}) => {

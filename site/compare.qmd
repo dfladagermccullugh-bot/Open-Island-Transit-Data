@@ -155,9 +155,12 @@ spanLine(recent == null ? "" : plural(recent.days, "service day"))
 ```{ojs}
 //| echo: false
 // The first tab's route, by the same picker: both controls hold one route.
+// It is built once, so a pick by the keyboard keeps the focus here.
 twinA = {
-  const box = routePicker("route-a2", "First route", null, routeA);
-  box.addEventListener("input", e => { e.stopPropagation(); (viewof routeA).choose(box.value); document.getElementById("route-a2")?.focus(); });
+  const one = viewof routeA, box = routePicker("route-a2", "First route", null, one.value), follow = () => { box.querySelector("select").value = one.value; };
+  box.addEventListener("input", e => { e.stopPropagation(); one.choose(box.value); });
+  one.addEventListener("input", follow);
+  invalidation.then(() => one.removeEventListener("input", follow));
   return box;
 }
 ```
@@ -173,7 +176,7 @@ viewof routeB = routePicker("route-b", "Second route", "with", "60")
 guard(() => {
   const a = routesById[routeA], b = routesById[routeB];
   if (!a || !b) return emptyNote("unavailable", "The two routes");
-  if (a === b) return h("p", {class: "empty"}, "Pick two different routes to compare them.");
+  if (a === b) return h("p", {class: "empty two-same"}, "Pick two different routes to compare them.");
   const rated = r => r.observed >= MIN_OBSERVED, side = (r, cls) => h("div", {class: `two-side ${cls}`},
     h("p", {class: "eyebrow"}, h("span", {class: "two-key", "aria-hidden": "true"}), routeTitle(r)),
     h("p", {class: "rt-big"}, rated(r) ? pct(rateOf(r), 1) : "–"),
@@ -657,24 +660,35 @@ We are also checking our own times against Island Transit's stop log.
   };
   const left = leftAt();
   show(fromHash());
-  if (left != null && !link.closest('[role="tabpanel"]').hidden) {
-    // The charts above the link come in after it: it is held in place until
-    // the page is still or the reader moves.
-    const place = () => {
-      scrollBy({top: link.getBoundingClientRect().top - left, behavior: "instant"});
-      // The browser's own jump to #agencies takes the focus off the link.
-      if (document.activeElement === document.body) link.focus({preventScroll: true});
-    };
+  // The charts above the reader's place come in after it: it is held until
+  // the page is still or the reader moves.
+  const hold = place => {
     const watch = new ResizeObserver(place), ends = ["wheel", "touchstart", "pointerdown", "keydown"];
     // Once the reader moves, a load that ends later moves nothing either.
     let over = false;
     const stop = () => { over = true; watch.disconnect(); for (const e of ends) removeEventListener(e, stop, true); };
     history.scrollRestoration = "manual";
-    link.focus({preventScroll: true});
     watch.observe(document.body);
     for (const e of ends) addEventListener(e, stop, {capture: true, passive: true});
     addEventListener("load", () => { requestAnimationFrame(() => { if (!over) place(); }); setTimeout(stop, 5000); }, {once: true});
-    addEventListener("pagehide", () => { history.scrollRestoration = "auto"; }, {once: true});
+  };
+  addEventListener("pagehide", () => { history.scrollRestoration = "auto"; });
+  // A reload, or Back from another page, finds the place it was left at. It is
+  // kept when the scrolling ends: a reload drops what is written as it leaves.
+  const y = history.state?.y;
+  let still;
+  addEventListener("scroll", () => { clearTimeout(still); still = setTimeout(() => history.replaceState({...history.state, y: Math.round(scrollY)}, ""), 200); }, {passive: true});
+  if (left != null && !link.closest('[role="tabpanel"]').hidden) {
+    link.focus({preventScroll: true});
+    hold(() => {
+      scrollBy({top: link.getBoundingClientRect().top - left, behavior: "instant"});
+      // The browser's own jump to #agencies takes the focus off the link.
+      if (document.activeElement === document.body) link.focus({preventScroll: true});
+    });
+    return;
+  }
+  if (y != null && performance.getEntriesByType("navigation")[0]?.type !== "navigate") {
+    if (NAMES.indexOf(location.hash) > 0) hold(() => scrollTo({top: y, behavior: "instant"}));
     return;
   }
   top();
