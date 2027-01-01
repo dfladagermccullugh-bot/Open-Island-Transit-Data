@@ -88,10 +88,14 @@ guard(() => {
   if (lq == null) return noData();
   const partial = latest?.scheduled_service?.trips_ended_before_collection > 0 && latest?.paradata?.observed_from;
   const far = lq.prediction_over_30min_share_5min;
-  return html`<p class="note">These grades are for ${longDate(latestDate)}.${partial ? ` Collection began at ${pacificClock(latest.paradata.observed_from)} Pacific that day, so the grades cover only part of it.` : ""}</p>
+  // Trips and departures are two counts with two rules (docs/methods.md): each
+  // names its own population and how many are missing from it.
+  const trips = latest?.coverage, timed = latest?.events?.stop_coverage?.timepoints;
+  const unseen = trips ? trips.scheduled_trips - trips.observed_scheduled_trips : null;
+  return html`<p class="note">These grades are for ${longDate(latestDate)}.${timed ? ` That day we timed ${count(timed.observed)} of ${count(timed.scheduled)} scheduled timetable departures. The other ${count(timed.scheduled - timed.observed)} are untimed.` : ""}${partial ? ` Collection began at ${pacificClock(latest.paradata.observed_from)} Pacific that day, so the grades cover only part of it.` : ""}</p>
   ${stats([
     {label: "Did every scheduled trip show up?", value: fmtShare(lq.trip_coverage),
-     note: `of ${count(lq.scheduled_trips)} scheduled trips appeared in the feed around their scheduled time`},
+     note: `of ${count(lq.scheduled_trips)} scheduled trips appeared in the feed around their scheduled time.${unseen ? ` ${unseen === 1 ? "One did" : `${count(unseen)} did`} not. A trip we did not see may still have run.` : ""}`},
     {label: "Did the collector keep running?", value: fmtShare(lq.vehicle_uptime),
      note: "of 20-second checks got a good answer from the feed"},
     {label: "How fresh are bus locations?", value: unit(lq.position_age_s_median, "second"),

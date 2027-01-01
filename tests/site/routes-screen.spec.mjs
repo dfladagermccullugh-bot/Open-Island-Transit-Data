@@ -253,6 +253,29 @@ test.describe("the first screen of Routes", () => {
     await expectClean(page, problems);
   });
 
+  // The card beside the street map names both of its populations, and gives no
+  // share or median below 10 timed departures, as the figure at the top does.
+  for (const [timed, onTime] of [[0, 0], [1, 1], [9, 8], [10, 9]]) test(`the route's card with ${timed} timed departures`, async ({page, problems}) => {
+    await page.route("**/data/views/routes/*.json", async route => {
+      const res = await route.fetch(), view = await res.json();
+      Object.assign(view, {scheduled: 12, observed: timed, on_time: onTime, early: 0, late: timed - onTime});
+      return route.fulfill({response: res, json: view});
+    });
+    await open(page, "routes", {hash: "#60"});
+    const cards = page.locator(".route-cards .mini-card"), rated = timed >= 10;
+    await expect(cards.nth(0).locator(".mini-big")).toHaveText(rated ? "90%" : "–");
+    await expect(cards.nth(0).locator(".note")).toContainText(`${onTime} on time out of ${timed} timed, all directions together.`);
+    await expect(cards.nth(0).locator(".split")).toHaveCount(rated ? 1 : 0);
+    await expect(cards.nth(0)).not.toContainText("departures timed");
+    if (rated) await expect(cards.nth(1).locator(".mini-big")).not.toContainText("–");
+    else {
+      await expect(cards.nth(0)).toContainText("A share needs at least 10 timed departures.");
+      await expect(cards.nth(1).locator(".mini-big")).toContainText("–");
+    }
+    await expect(cards.nth(2)).toContainText(`${12 - timed} of 12 scheduled departures were untimed.`);
+    await expectClean(page, problems);
+  });
+
   test("a choice of days that the period does not have says so, and Show all days returns to the same direction", async ({page, problems}) => {
     await oneSunday(page);
     await open(page, "routes", {hash: "#60"});

@@ -2313,6 +2313,21 @@ No change of look. Figma 4:4, 32:962, 106:5887, 4:13 and 28:362 were opened to c
 - **Predictions, Back to the address without a route** kept the old route's figures. It is
   "All routes" again. An address that names a part of the page still changes nothing.
 
+## P5 and P9: each figure names what it counts (December 31)
+
+Figma 4:11; 4:4, 32:962, 106:5887, 67:2656 and 113:6486. Words only: the layout is
+the same.
+
+- **Data quality**, the day's grades. The line with the date also says how many
+  timetable departures were timed that day and how many were not. The card on
+  scheduled trips says how many did not appear in the feed, and that a trip we did
+  not see may still have run. Trips and departures are two counts with two rules, so
+  each has its own total.
+- **Routes**, the card beside the street map. "251 of 589 departures timed" read as if
+  251 departures had been timed. It now says "251 on time out of 589 timed, all
+  directions together". With fewer than 10 timed departures it gives the counts and no
+  share, bar or median, as the figure at the top of the page does.
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open

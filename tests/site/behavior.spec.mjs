@@ -510,6 +510,13 @@ test.describe("days that need special handling", () => {
     });
   }
 
+  test("the day's grades say how many trips and departures are missing, each of its own total", async ({page}) => {
+    await open(page, "quality");
+    const grades = page.locator(".slot-stats");
+    await expect(grades).toContainText("we timed 2,435 of 2,725 scheduled timetable departures. The other 290 are untimed.");
+    await expect(grades.locator(".stat").first()).toContainText("of 341 scheduled trips appeared in the feed around their scheduled time. 10 did not. A trip we did not see may still have run.");
+  });
+
   test("a missing figure is shown as missing, never as 100%", async ({page}) => {
     await useScenario(page, "long");
     await page.route("**/data/quality/daily.csv", async route => {

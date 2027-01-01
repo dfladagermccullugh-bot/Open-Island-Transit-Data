@@ -531,6 +531,7 @@ detail = (r, s) => {
 
 // The three figures beside the map for the picked route: on time, typical
 // departure, and how many could not be timed, for the days the chips pick.
+// Like the figure at the top, they give no share or median below MIN_OBSERVED.
 routeCards = (view, day) => {
   const b = view == null ? null : day === "all" ? view : view.by_day_type?.[day] ?? null;
   const cards = h("div", {class: "route-cards"});
@@ -545,13 +546,14 @@ routeCards = (view, day) => {
   const hist = b.minutes_late, top = Math.max(1, ...hist.counts);
   const spark = h("span", {class: "mini-hist", "aria-hidden": "true"},
     ...hist.counts.map((c, i) => h("span", {class: hist.from + i >= -1 && hist.from + i < 5 ? "in" : "", style: `height:${(100 * c) / top}%`})));
-  const missed = b.scheduled - b.observed;
+  const missed = b.scheduled - b.observed, rated = b.observed >= MIN_OBSERVED;
   cards.append(
     h("div", {class: "card mini-card"}, h("span", {class: "eyebrow"}, "On time"),
-      h("p", {class: "mini-big"}, pct(share)),
-      h("p", {class: "note"}, `${count(b.on_time)} of ${count(b.observed)} departures timed`), splitBar(parts)),
+      h("p", {class: "mini-big"}, rated ? pct(share) : "–"),
+      h("p", {class: "note"}, `${count(b.on_time)} on time out of ${count(b.observed)} timed${view.directions?.length > 1 ? ", all directions together" : ""}.${rated ? "" : ` A share needs at least ${MIN_OBSERVED} timed departures.`}`),
+      rated ? splitBar(parts) : ""),
     h("div", {class: "card mini-card"}, h("span", {class: "eyebrow"}, "Median departure"),
-      h("p", {class: "mini-big"}, b.minutes_late_median == null ? "–" : lateness(b.minutes_late_median * 60), spark),
+      h("p", {class: "mini-big"}, !rated || b.minutes_late_median == null ? "–" : lateness(b.minutes_late_median * 60), spark),
       h("p", {class: "note"}, `Each bar counts the timed departures of one minute. The first holds every departure more than ${-hist.from - 1} minutes early, and the last every one ${hist.to} minutes late or later. The darker bars are the on-time window. A departure exactly 5 minutes late is on time too, but counts in the next bar.`)),
     h("div", {class: "card mini-card"}, h("span", {class: "eyebrow"}, "Untimed"),
       h("p", {class: "mini-big"}, fmtShare(missed / b.scheduled)),
