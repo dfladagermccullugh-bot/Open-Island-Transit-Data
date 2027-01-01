@@ -673,6 +673,30 @@
    "release_tag": "parsed-2026-12",
    "built_at": "2026-12-31T08:41:46+00:00",
    "code_sha": "63c98444e35d7cca2c5364f0a76f8cbbd3ca5e53"
+  },
+  "2026-12-31": {
+   "service_date": "2026-12-31",
+   "agency_alerts_version": "agency-alerts/0.1.0",
+   "rows": 1,
+   "fetches": {
+    "attempted": 288,
+    "parsed": 288,
+    "failed": 0,
+    "decode_errors": 0
+   },
+   "files": [
+    {
+     "name": "agency-alerts-2026-12-31.parquet",
+     "bytes": 8213,
+     "sha256": "828ce1823251ac6b8cc958c796d76474d701aa75248b1c9aee990e68905eda9b",
+     "asset": "agency-alerts-2026-12-31-828ce182.parquet"
+    }
+   ],
+   "raw_sha256": "33e9641db9176a8e994952ec2b997370a06f573d377deead6c0a74ce97cde067",
+   "crosswalk": "passio-52e877de3e68__trillium-a4cf6ffeea6a",
+   "release_tag": "parsed-2026-12",
+   "built_at": "2027-01-01T08:41:35+00:00",
+   "code_sha": "63c98444e35d7cca2c5364f0a76f8cbbd3ca5e53"
   }
  }
 }
