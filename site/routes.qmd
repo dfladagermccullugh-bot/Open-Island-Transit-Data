@@ -37,6 +37,10 @@ viewof routeId = {
   return picker;
 }
 ```
+
+```{=html}
+<div id="day-place"></div>
+```
 :::
 
 # All routes []{#routes} {.ov-title}
@@ -301,13 +305,23 @@ net = networkMap({data: mapData, relief, recent, invalidation, selected: selecte
   label: selected == null ? "The island network. Each route links to its figures." : `${routeTitle(selected)} on the island map. The other routes are drawn in gray.`})
 // Below a desk's width the map stands between a route's figure and its stops
 // (32:962), in the page's own order too, so that the keyboard follows the eye.
+// At a desk the day menu stands beside the route's, and the two links onward
+// under the map, so that the column at the left is left to the stops (4:4).
 mapPlace = {
   const screen = document.querySelector(".route-screen"), box = screen.querySelector(".overview-map"), narrow = matchMedia("(max-width: 991.98px)");
-  const place = {slot: null, put(slot = place.slot) {
-    place.slot = slot;
+  const move = (node, to) => {
+    if (node == null || node.parentElement === to) return;
+    const held = node.contains(document.activeElement) ? document.activeElement : null;
+    to.append(node);
+    held?.focus({preventScroll: true});
+  };
+  // parts: [the node, its place below a desk's width, its place at a desk].
+  const place = {slot: null, parts: [], put(slot = place.slot, parts = place.parts) {
+    for (const [node] of place.parts) if (!parts.some(([kept]) => kept === node)) node.remove();
+    Object.assign(place, {slot, parts});
     screen.classList.toggle("all-view", slot == null);
-    const to = slot != null && narrow.matches ? slot : screen;
-    if (box.parentElement !== to) to.append(box);
+    move(box, slot != null && narrow.matches ? slot : screen);
+    for (const [node, under, beside] of parts) move(node, narrow.matches ? under : beside);
   }};
   const turned = () => place.put();
   narrow.addEventListener("change", turned);
@@ -315,7 +329,7 @@ mapPlace = {
   return place;
 }
 allRoutes = () => {
-  mapPlace.put(null);
+  mapPlace.put(null, []);
   if (routeList.length === 0) return emptyNote("unavailable", "The list of routes");
   return routeIndex(mapData, recent, {ferry, hrefFor: id => `#${routeSlug(byId[id], id)}`,
     highlight: id => { net?.highlight(id); mapView?.highlight?.(id); }, quiet: on => net?.quiet(on)});
@@ -438,17 +452,20 @@ oneRoute = (r, s, view, days) => {
     linked.direction?.(i);
   };
   choose.addEventListener("change", () => { picked = true; turn(+choose.value); });
+  const daySlot = h("div", {class: "rt-day-slot"}), onward = h("div", {class: "rt-onward"});
+  const actions = h("p", {class: "ov-actions"}, all,
+    h("a", {class: "ov-btn ov-green", href: story ? "replay.html?story=2026-12-14-1155179" : "replay.html"}, story ? "Follow the 8:35 bus" : "Replay a day", h("span", {class: "ov-arrow", "aria-hidden": "true"}, "→")));
   const node = h("div", {class: "rt-head"},
-    view == null ? "" : days, top, slot,
+    daySlot, top, slot,
     h("section", {class: "rt-below"},
       directions.length ? h("h2", {class: "rt-title"}, h("span", {class: "visually-hidden"}, `${routeTitle(r)}: `), several ? "Stops in this direction" : "Stops on this route") : "",
-      several ? h("p", {class: "rt-direction"}, h("label", {for: "direction-select"}, "Direction"), wholeSelect(choose))
+      several ? h("p", {class: "rt-direction"}, h("label", {for: "direction-select", class: "visually-hidden"}, "Direction"), wholeSelect(choose))
         : directions.length ? h("p", {class: "rt-direction rt-only"}, directionName(directions[0])) : emptyNote("unavailable", "The stops of this route"),
       directions.length ? list : "", few, none),
-    amongRoutes(r),
-    h("p", {class: "ov-actions"}, all,
-      h("a", {class: "ov-btn ov-green", href: story ? "replay.html?story=2026-12-14-1155179" : "replay.html"}, story ? "Follow the 8:35 bus" : "Replay a day", h("span", {class: "ov-arrow", "aria-hidden": "true"}, "→"))));
-  mapPlace.put(slot);
+    amongRoutes(r), onward);
+  const screen = document.querySelector(".route-screen");
+  mapPlace.put(slot, [...(view == null ? [] : [[days, daySlot, document.getElementById("day-place")]]),
+    [actions, onward, screen.querySelector(".overview-map")]]);
   // The day menu outlives this route: a screen that has been replaced no
   // longer follows them.
   const follow = () => {

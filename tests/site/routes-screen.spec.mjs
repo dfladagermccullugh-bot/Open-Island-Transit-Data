@@ -253,6 +253,82 @@ test.describe("the first screen of Routes", () => {
     await expectClean(page, problems);
   });
 
+  // Figma 4:4 and the long route of 106:5887: the menus and the gaps had left
+  // one of 411W's stops in view at a desk, and the links onward far below.
+  test("at a desk a long route shows its stops and its two links onward on the first screen", async ({page, problems}, info) => {
+    test.skip(!info.project.name.startsWith("desktop"), "a desk's layout");
+    await page.setViewportSize({width: 1440, height: 960});
+    await open(page, "routes", {hash: "#411w"});
+    await expect(page.locator(".rt-stops li").first()).toBeVisible();
+    await page.waitForTimeout(300);
+    const at = async s => page.locator(s).evaluate(e => { const r = e.getBoundingClientRect(); return {left: r.left, right: r.right, top: r.top, bottom: r.bottom}; });
+    const route = await at("#route-select"), day = await at("#day-select"), links = await at(".route-screen .ov-actions"), column = await at(".rt-stops"), map = await at(".ov-frame");
+    expect(Math.abs(day.top - route.top), "the day menu is beside the route menu").toBeLessThan(2);
+    expect(day.left).toBeGreaterThan(route.right);
+    expect(links.bottom, "the links onward are on the first screen").toBeLessThanOrEqual(960);
+    expect(links.top, "they cover no part of the map").toBeGreaterThanOrEqual(map.bottom);
+    expect(links.left, "nor of the stops").toBeGreaterThanOrEqual(column.right);
+    expect(await page.locator(".rt-stops li").evaluateAll(all => all.filter(e => e.getBoundingClientRect().bottom <= 960).length)).toBeGreaterThanOrEqual(4);
+    // The line over the menus is whole: no box around it cuts its end.
+    expect(await page.locator("#route-crumb > :last-child").evaluate(e => {
+      const words = document.createRange();
+      words.selectNodeContents(e);
+      const end = words.getBoundingClientRect().right;
+      for (let box = e.parentElement; box; box = box.parentElement) if (getComputedStyle(box).overflowX !== "visible" && box.getBoundingClientRect().right < end) return box.className;
+      return "whole";
+    })).toBe("whole");
+    // The keyboard goes route, days, direction, first stop.
+    await page.locator("#route-select").focus();
+    for (const next of ["#day-select", "#direction-select", ".rt-stops a >> nth=0"]) {
+      await page.keyboard.press("Tab");
+      await expect(page.locator(next)).toBeFocused();
+    }
+    // A narrower window puts the menu under the name and the links after the
+    // stops; the keyboard stays where it was.
+    await page.locator("#day-select").focus();
+    await page.setViewportSize({width: 768, height: 960});
+    await expect(page.locator(".rt-head #day-select")).toBeFocused();
+    await expect(page.locator(".rt-head .ov-actions")).toHaveCount(1);
+    await page.setViewportSize({width: 1440, height: 960});
+    await expect(page.locator("#day-place #day-select")).toBeFocused();
+    await expect(page.locator(".route-screen .ov-actions")).toHaveCount(1);
+    // Another route brings its own links, and the list of all routes has neither.
+    await page.locator("#route-select").selectOption({label: "Route 1 · Clinton / Oak Harbor"});
+    await expect(page.locator(".route-screen .ov-actions")).toHaveCount(1);
+    await expect(page.locator(".route-screen .ov-actions")).toContainText("Follow the 8:35 bus");
+    await page.locator(".route-screen .ov-actions").getByRole("link", {name: /^All \d+ routes/}).click();
+    await expect(page.locator(".rx-index")).toBeVisible();
+    await expect(page.locator(".route-screen").locator("#day-select, .overview-map .ov-actions")).toHaveCount(0);
+    await page.goBack();
+    await expect(page.locator("#day-place #day-select")).toBeVisible();
+    await expect(page.locator(".route-screen .ov-actions")).toContainText("Follow the 8:35 bus");
+    await expectClean(page, problems);
+  });
+
+  test("text at twice its size on a small phone breaks no stop's name, and the words stand beside the number at the usual size", async ({page, problems}, info) => {
+    test.skip(!info.project.name.startsWith("phone"), "a phone's layout");
+    await page.setViewportSize({width: 390, height: 844});
+    await open(page, "routes", {hash: "#411w"});
+    const side = await page.evaluate(() => [".rt-big", ".rt-words"].map(s => document.querySelector(s).getBoundingClientRect()).map(r => [r.left, r.right, r.top, r.bottom]));
+    expect(side[1][0], "the words are beside the number").toBeGreaterThanOrEqual(side[0][1]);
+    await page.setViewportSize({width: 320, height: 844});
+    await page.addStyleTag({content: "html { font-size: 200% !important; }"});
+    await page.waitForTimeout(300);
+    const broken = await page.locator(".rt-stops a").evaluateAll(links => links.flatMap(a => {
+      const text = a.firstChild, out = [];
+      for (const m of text.data.matchAll(/[A-Za-z]+/g)) {
+        const range = document.createRange();
+        range.setStart(text, m.index);
+        range.setEnd(text, m.index + m[0].length);
+        if (new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1) out.push(m[0]);
+      }
+      return out;
+    }));
+    expect(broken, "words cut in two").toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    await expectClean(page, problems);
+  });
+
   // The card beside the street map names both of its populations, and gives no
   // share or median below 10 timed departures, as the figure at the top does.
   for (const [timed, onTime] of [[0, 0], [1, 1], [9, 8], [10, 9]]) test(`the route's card with ${timed} timed departures`, async ({page, problems}) => {

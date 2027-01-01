@@ -428,7 +428,8 @@ h1.hub-title { font-size: clamp(2.4rem, 5vw, 3.7rem); font-weight: 400; letter-s
   .month-list .month-hash { order: 2; }
   .month-list .ov-btn { max-width: 12rem; }
   .ex-code { padding: 1.1rem 1rem; font-size: .84rem; }
-  main.content:has(.docs-bar) .stat-row { grid-template-columns: 1fr 1fr; gap: var(--sp-4) var(--sp-5); }
+  // Two columns where both fit; one when the text is large.
+  main.content:has(.docs-bar) .stat-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: var(--sp-4) var(--sp-5); }
   main.content:has(.docs-bar) .stat .value { font-size: 1.7rem; }
   // The tables written in Markdown: a name over its meaning (page.js gives the labels).
   main.content:has(.docs-bar) table.table:not(.corrections *, .report-table *), main.content:has(.docs-bar) table.table:not(.corrections *, .report-table *) :is(tbody, tr, td) { display: block; }
@@ -1810,6 +1811,7 @@ h2.rt-title { font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; marg
 // stops of one direction with theirs.
 .rt-head { container: rt / inline-size; }
 .rt-days { margin: var(--sp-5) 0; }
+#day-place:empty { display: none; }
 .rt-top .rt-figure { flex-wrap: wrap; align-items: center; gap: .4rem 2rem; margin: 0 0 var(--sp-3); padding: 0; border: 0; }
 .route-screen .rt-big { font-size: clamp(min(4rem, 24vw), 6.2vw, 5.4rem); }
 // The map runs to both edges of a phone.
@@ -1838,12 +1840,43 @@ h2.rt-title { font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; marg
 .rt-few-note { margin: var(--sp-3) 0 0; max-width: none; }
 .rt-few-note[hidden] { display: none; }
 .no-days :is(.rt-below, .rt-among) { display: none; }
-.no-days > .rt-days { margin-bottom: 0; }
+.no-days .rt-days { margin-bottom: 0; }
 @container rt (max-width: 27rem) {
   .rt-stops li { grid-template: "name share" auto "timed share" auto / minmax(0, 1fr) auto; min-height: 60px; padding: .6rem 0; border-top: 1px solid var(--border-strong); }
   .rt-stops .score-bar { display: none; }
   .rt-stops .band-none { grid-template: "name name" auto "timed share" auto "bar bar" auto / minmax(0, 1fr) auto; row-gap: .3rem; }
   .rt-stops a { font-weight: 600; color: var(--link); }
+}
+// Text at twice its size on a phone: a stop's name has the whole line, and its
+// count and share stand under it, so that no word is broken (79:4615).
+@container rt (max-width: 15rem) {
+  .rt-stops li { grid-template: "name name" auto "timed share" auto / minmax(0, 1fr) auto; }
+}
+// At a desk (4:4): the two menus in one row over the name, the figure and its
+// counts close together, and a stop's name on one line where it fits.
+@media (min-width: 992px) {
+  .route-screen .slot-picker:has(#day-place > *) { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3); margin-bottom: var(--sp-5); }
+  .slot-picker:has(#day-place > *) > :not(#day-place) { flex: 99 1 11rem; min-width: 0; margin: 0; }
+  .slot-picker:has(#day-place > *) .topbar { margin: 0; }
+  .slot-picker:has(#day-place > *) .rx-select { max-width: none; }
+  #day-place { flex: 1 1 10.5rem; }
+  // The line over the menus keeps the whole width of the column.
+  .route-screen .slot-picker { container: rtmenus / inline-size; }
+  .route-screen .slot-picker .cell-output-display { overflow: visible; }
+  #day-place .rt-days { margin: 0; }
+  .rt-top .rt-figure { margin-top: var(--sp-4); }
+  .rt-counts { display: flex; flex-wrap: wrap; gap: .1rem .8rem; }
+  .rt-counts strong { flex: 1 0 100%; }
+  .rt-below { margin-top: var(--sp-5); padding-top: var(--sp-4); }
+  .route-screen h2.rt-title { margin-bottom: var(--sp-3); }
+  .rt-stops { margin-top: var(--sp-3); }
+  .overview-map > .ov-actions { margin: var(--sp-3) var(--ov-margin) 0 0; }
+}
+@container rtmenus (min-width: 22.3rem) { #day-place { min-width: 10.5rem; } .slot-picker:has(#day-place > *) .crumb { margin-right: calc(-10.5rem - var(--sp-3)); } }
+@media (min-width: 992px) {
+  @container rt (min-width: 27.01rem) {
+    .rt-stops li { grid-template-columns: minmax(0, 1fr) minmax(3rem, 17%) 3.6rem; column-gap: 1rem; padding: .15rem 0; }
+  }
 }
 @media (max-width: 991.98px) {
   .route-screen .overview-text { padding-top: var(--sp-4); }
@@ -1861,6 +1894,9 @@ h2.rt-title { font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; marg
   .all-view .route-side .ov-btn { max-width: none; }
 }
 @media (max-width: 575.98px) {
+  // "on time" stands beside the number, and under it only where the text is large.
+  .rt-top .rt-figure { column-gap: 1rem; }
+  .rt-top .rt-words { flex: 1 1 7rem; min-width: 0; }
   .rt-map-slot .overview-map { width: calc(100% + 2 * var(--ov-margin)); max-width: none; margin-inline: calc(-1 * var(--ov-margin)); }
   .route-screen .ov-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
 }

@@ -2328,6 +2328,30 @@ the same.
   directions together". With fewer than 10 timed departures it gives the counts and no
   share, bar or median, as the figure at the top of the page does.
 
+## P5: room for the stops of a long route (December 31, night)
+
+Figma 4:4, 106:5887 to 106:5971, 32:962 to 32:1199, and the other frames of one
+route (65:x, 67:x, 68:3325 to 68:3718, 79:x, 112:x, 113:x). At 1440 by 960 pixels,
+Route 411W showed one of its seven stops, and its two links onward began 560 pixels
+below the window. It now shows five stops and both links. Route 1 went from two
+stops to seven.
+
+- **At a desk** the day menu stands beside the route menu, over the name. The counts
+  take two lines. A stop's name has more of its row, and the bar less.
+- **The two links onward** stand under the map at a desk, where nothing is covered.
+  In 4:4 they are under the list, which has seven short rows there. Ours has up to
+  eleven. On a phone and a tablet they follow the stops, as before.
+- **The word "Direction"** over that menu is now for screen readers only, as in
+  32:962 and 65:1952. The heading over it says the same.
+- **On a phone** "on time" stands beside the number, as in 32:962.
+- **Text at twice its size** on a small phone: a stop's name has the whole line, with
+  its count and share under it. Words had been cut in two ("Whisperi-ng").
+- **Data quality**, the day's grades: one column where two do not fit. The second had
+  been cut off at 320 pixels with text at twice its size.
+
+The keyboard goes from the route to the days, the direction and the stops. When the
+window changes width, the menu in use keeps the keyboard. Every count is still there.
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open

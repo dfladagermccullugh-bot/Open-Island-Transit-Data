@@ -242,6 +242,18 @@ test.describe("the first screen of the data and docs pages", () => {
     }
   });
 
+  // The page does not scroll sideways, so what is too wide is cut, not wide.
+  test("each of the day's grades is whole on a small phone with text at twice its size", async ({page}, info) => {
+    test.skip(!info.project.name.startsWith("phone"), "a phone's width");
+    await page.setViewportSize({width: 390, height: 700});
+    await open(page, "quality");
+    const edges = () => page.locator(".slot-stats .stat").evaluateAll(all => all.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.ceil(Math.max(r.right, ...[...e.children].map(c => r.left + c.scrollWidth)))]; }));
+    expect(new Set((await edges()).map(([left]) => left)).size, "two columns at the usual size").toBe(2);
+    await page.setViewportSize({width: 320, height: 700});
+    await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
+    await expect.poll(async () => Math.max(...(await edges()).map(([, right]) => right))).toBeLessThanOrEqual(320);
+  });
+
   // The parts under the first screen (EXTRA-V9). (The window of an emulated phone
   // grows with what is too wide for it, so a width is held to 320, not to innerWidth.)
   test("the first four pages fit a small phone with text at twice its size", async ({page}, info) => {
