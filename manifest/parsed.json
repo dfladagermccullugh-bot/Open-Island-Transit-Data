@@ -2941,6 +2941,76 @@
    "release_tag": "parsed-2026-12",
    "built_at": "2026-12-31T08:41:36+00:00",
    "code_sha": "63c98444e35d7cca2c5364f0a76f8cbbd3ca5e53"
+  },
+  "2026-12-31": {
+   "service_date": "2026-12-31",
+   "tables_version": "tables/0.2.0",
+   "rows": {
+    "vehicles": 43629,
+    "trip-updates": 18529,
+    "trip-update-stops": 309969,
+    "alerts": 0
+   },
+   "fetches": {
+    "serviceAlerts": {
+     "attempted": 288,
+     "parsed": 288,
+     "failed": 0,
+     "decode_errors": 0,
+     "standby_used": 0
+    },
+    "tripUpdates": {
+     "attempted": 4310,
+     "parsed": 4310,
+     "failed": 0,
+     "decode_errors": 0,
+     "standby_used": 0
+    },
+    "vehiclePositions": {
+     "attempted": 4310,
+     "parsed": 4308,
+     "failed": 2,
+     "decode_errors": 0,
+     "standby_used": 0
+    }
+   },
+   "duplicate_keys": {
+    "vehicles": 0,
+    "trip-updates": 215,
+    "trip-update-stops": 4684,
+    "alerts": 0
+   },
+   "files": [
+    {
+     "name": "vehicles-2026-12-31.parquet",
+     "bytes": 699761,
+     "sha256": "c71f5b0f9cb669272c98ae20f7ab91a8f8a94e36658465a6692f5ae420e5242f",
+     "asset": "vehicles-2026-12-31-c71f5b0f.parquet"
+    },
+    {
+     "name": "trip-updates-2026-12-31.parquet",
+     "bytes": 133114,
+     "sha256": "860f625b614c31bc6446927db66222343586f9c882acf1490e6d0d14c4b1a7a9",
+     "asset": "trip-updates-2026-12-31-860f625b.parquet"
+    },
+    {
+     "name": "trip-update-stops-2026-12-31.parquet",
+     "bytes": 1806857,
+     "sha256": "4f8e40812915d8773041e1dc22b27b3e555e25d57ac18a7d0e33d2d7a8606434",
+     "asset": "trip-update-stops-2026-12-31-4f8e4081.parquet"
+    },
+    {
+     "name": "alerts-2026-12-31.parquet",
+     "bytes": 3621,
+     "sha256": "6b396e0f41886e3e60f75ee5e9a694585a285c1e7328562b619d0a241ab6adc3",
+     "asset": "alerts-2026-12-31-6b396e0f.parquet"
+    }
+   ],
+   "raw_sha256": "1bb38ac75f7ce62dca1f67c1e41f7dbd383f085005071bfbdde77b241c56e491",
+   "standby_sha256": null,
+   "release_tag": "parsed-2026-12",
+   "built_at": "2027-01-01T08:41:25+00:00",
+   "code_sha": "63c98444e35d7cca2c5364f0a76f8cbbd3ca5e53"
   }
  }
 }
