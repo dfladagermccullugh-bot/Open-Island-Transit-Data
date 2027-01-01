@@ -352,6 +352,40 @@ test.describe("the Overview's first screen", () => {
     await expect(page.locator(".days-static")).toBeHidden();
   });
 
+  // The readout had covered the key: at 1240 pixels while a route was pointed at, and at any
+  // desk with large text (up to all of it).
+  for (const [name, hash] of [["index", ""], ["routes", "#1"], ["routes", "#411w"]])
+    test(`the map's readout never covers its key, whatever route is pointed at (${name}${hash})`, async ({page}) => {
+      await page.setViewportSize({width: 1240, height: 900});
+      await open(page, name, {hash});
+      await expect(page.locator(".ov-map .ov-link").first()).toBeAttached();
+      for (const [width, text] of [[1240, 100], [1280, 200], [1440, 100], [1440, 150], [1440, 200], [1920, 200]]) {
+        await page.setViewportSize({width, height: 900});
+        await page.evaluate(size => { document.documentElement.style.setProperty("font-size", size === 100 ? "" : `${size}%`, "important"); }, text);
+        await page.waitForTimeout(100);
+        const seen = await page.evaluate(() => {
+          const map = document.querySelector(".ov-map"), at = s => map.querySelector(s).getBoundingClientRect(), tall = map.offsetHeight, bad = [];
+          const look = name => {
+            const k = at(".ov-key-list"), r = at(".ov-readout"), f = at(".ov-frame");
+            if (!k.width || !r.width) bad.push(`${name}: not shown`);
+            if (Math.abs(k.left - f.left - .025 * f.width) > 2 || Math.abs(f.bottom - k.bottom - .025 * f.width) > 4) bad.push(`${name}: the key is not in its corner`);
+            if (k.left < r.right && r.left < k.right && k.top < r.bottom && r.top < k.bottom) bad.push(`${name}: covers the key`);
+            if (r.right > f.right + 1 || r.left < f.left - 1 || k.left < f.left || k.bottom > f.bottom) bad.push(`${name}: outside the map's width`);
+            if (Math.abs(map.offsetHeight - tall) > 1) bad.push(`${name}: moves the page`);
+          };
+          look("at rest");
+          for (const a of map.querySelectorAll(".ov-link")) { a.dispatchEvent(new MouseEvent("mouseenter")); look(a.getAttribute("aria-label")); a.dispatchEvent(new MouseEvent("mouseleave")); }
+          return bad;
+        });
+        expect(seen, `${width} pixels, text at ${text}%`).toEqual([]);
+      }
+      // Below a desk the map names its one route at the top, and has no readout.
+      await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
+      await page.setViewportSize({width: 768, height: 900});
+      await expect(page.locator(".ov-map .ov-key-list .one")).toBeVisible();
+      await expect(page.locator(".ov-map .ov-readout")).toBeHidden();
+    });
+
   test("each route on the map is a link named with its figure, one Tab stop with arrow keys", async ({page, problems}) => {
     await open(page, "index");
     const links = page.locator(".ov-link");

@@ -158,7 +158,9 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
   const node = h("figure", {class: `ov-map${light ? " ov-whole" : ""}`, "aria-label": label},
     h("div", {class: "ov-frame"}, art,
       h("p", {class: "ov-tag"}, h("span", {}, "01"), slash(), h("span", {}, tag)),
-      h("p", {class: "ov-north", "aria-hidden": "true"}, "N ↑"),
+      h("p", {class: "ov-north", "aria-hidden": "true"}, "N ↑")),
+    // The key and the readout share one row, so neither is drawn over the other.
+    h("div", {class: "ov-over"},
       h("ul", {class: "ov-key-list"}, accent ? key("one", routeTitle(accent)) : "", other ? key("two", routeTitle(other)) : "", plain ? key("late", "Late at a stop") : "", key(null, plain ? "Routes" : "Other routes")),
       readout),
     h("figcaption", {class: "ov-credit"}, "Mapzen ", slash(), " U.S. Census ", slash(), " Island Transit"));

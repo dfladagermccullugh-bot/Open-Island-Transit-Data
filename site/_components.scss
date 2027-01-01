@@ -1421,7 +1421,7 @@ body.quarto-dark .ov-status { background: #0f2428; color: #ffffff; }
 .ov-failed .try-again { position: absolute; text-decoration: none; margin: 0; left: 1.25rem; bottom: 47px; min-height: 44px; padding: 0 1.1rem; border: 1px solid var(--control-border); border-radius: 2px; background: var(--control-active-bg); color: var(--control-active-text); font-weight: 600; }
 .overview-map:has(.ov-map, .ov-failed, .empty) > .ov-wait { display: none; }
 .slot-days:has(> .cell .ov-eyebrow) > .days-static { display: none; }
-.ov-map { margin: 0; }
+.ov-map { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; container: ovmap / inline-size; }
 .ov-frame { position: relative; aspect-ratio: 840 / 760; overflow: hidden; background: #e6e3d8; }
 .ov-art, .ov-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ov-svg { --ov-z: 1; }
@@ -1460,6 +1460,9 @@ body.quarto-dark .ov-status { background: #0f2428; color: #ffffff; }
 .ov-key-list .one span { background: #e94b20; }
 .ov-readout { display: none; position: absolute; right: 2.5%; bottom: 2.6%; margin: 0; padding: .55rem 1rem; background: #f9f8f2; color: #142f35; font-size: .9rem; font-weight: 500; pointer-events: none; }
 .ov-readout > * { display: block; }
+// The key and the readout lie over the map's own box.
+.ov-map > .ov-frame, .ov-map > .ov-over { grid-area: 1 / 1; }
+.ov-over { position: relative; pointer-events: none; > .ov-key-list { pointer-events: auto; } }
 .ov-readout small { font-size: .78rem; font-weight: 400; color: #536969; }
 .ov-svg .ov-small, .ov-discover { display: none; }
 .ov-credit { margin: .6rem 0 0; text-align: right; font-family: var(--bs-font-monospace); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-secondary); }
@@ -1552,6 +1555,17 @@ main.content:has(> .overview) > :not(.overview, .cell) { grid-column: screen-sta
 @media (min-width: 992px) { .overview:has(.slot-headline) .overview-map:not(:has(.ov-map, .ov-failed, .empty)) { min-height: calc((100vw - 600px) * 760 / 840 + 28px); } }
 // Room for the readout beside the legend.
 @media (min-width: 700px) and (max-width: 991.98px), (min-width: 1240px) { .ov-readout { display: block; } }
+// The readout takes the room that the key leaves and breaks its lines there. Where that
+// is too narrow (large text), it stands under the map, in a space held for its longest words.
+@media (min-width: 1240px) {
+  .ov-over { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 0 2.5% 2.4%;
+    > * { position: static; } > .ov-key-list { flex: none; } > .ov-readout { min-width: 0; } }
+  @container ovmap (max-width: 38rem) {
+    .ov-over { display: contents; }
+    .ov-over > .ov-key-list { grid-area: 1 / 1; place-self: end start; margin: 0 0 2.4% 2.5%; z-index: 1; }
+    .ov-over > .ov-readout { grid-area: 2 / 1; min-height: 5rem; padding: .4rem 2.5% 0; background: none; color: var(--text-primary); small { color: var(--text-secondary); } }
+  }
+}
 // A wide desk: the map keeps the window's edge and grows with it. It is cut
 // a little at the top and bottom, never into a named place.
 @media (min-width: 1441px) {
@@ -1903,7 +1917,7 @@ h2.rt-title { font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; marg
 @media (min-width: 576px) and (max-width: 991.98px) { .route-screen .ov-svg .ov-plate.ov-keep { transform: scale(calc(1.6 / var(--ov-z))); } .all-view .overview-map { width: 100%; max-width: 480px; margin-inline: auto; } }
 .ov-quiet .ov-svg .ov-one { stroke: #2f5359; stroke-width: calc(1.5px / var(--ov-z)); }
 .ov-quiet .ov-svg .ov-link-one:not(:hover, :focus-visible) .ov-lift { opacity: 0; }
-.ov-quiet :is(.ov-badge, .ov-key-list .one) { display: none; }
+.ov-quiet .ov-badge, .ov-quiet + .ov-over .one { display: none; }
 
 // --- Stops, the first screen (P6, Figma 4:6) ----------------------------------
 h1.stop-page { color: var(--link); font-family: var(--bs-font-monospace); font-size: .75rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 var(--sp-3); }

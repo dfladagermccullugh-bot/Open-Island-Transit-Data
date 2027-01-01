@@ -2366,6 +2366,23 @@ Figma 4:11 and 65:3974 to 65:4271. Words only: the layout is the same.
 - **When the schedule changes** treats a first day without a timed count as
   unavailable, in place of "missing times" for every departure.
 
+## P4 and P5: the map's key is never covered (January 1)
+
+Figma 4:3, 4:4, 65:1952, 65:2358, 65:3490, 65:3840 and 67:2786. In each of them the key
+stands whole in the map's lower left corner. None of them has our readout, the line that
+gives the name and the figure of the route pointed at.
+
+- **The fault.** The readout was drawn over the key. With text at twice its size, the
+  prompt covered up to 374 pixels of the key at a desk, and a route's figure covered all
+  of it. At 1240 pixels a route's figure covered part of it at the usual size too.
+- **Now** the two share a row, and the readout breaks its lines beside the key. Where the
+  room is too narrow for that, the readout stands under the map. A space is held there for
+  its longest words, so that the page does not move while routes are pointed at.
+- **Unchanged** at the usual size: the readout's place at 1440 pixels, and the map on a
+  tablet and a phone.
+- **Still open:** with text at twice its size the key itself covers part of a place name
+  near the map's lower edge, for example Clinton at 1280 pixels.
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open
