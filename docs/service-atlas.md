@@ -2352,6 +2352,20 @@ stops to seven.
 The keyboard goes from the route to the days, the direction and the stops. When the
 window changes width, the menu in use keeps the keyboard. Every count is still there.
 
+## P9: an unknown count is not a missing trip (January 1)
+
+Figma 4:11 and 65:3974 to 65:4271. Words only: the layout is the same.
+
+- **Data quality**, the day's grades. When the day's file gave no count of the trips
+  seen or the departures timed, the page took it as zero and called every trip and
+  departure missing. It now says that the count is not available. The published files
+  have both counts, so no reader is known to have seen this.
+- The share of trips, its total and the number not seen now come from one file, the
+  day's own. The total had come from the daily table.
+- None missing and one missing have their own words.
+- **When the schedule changes** treats a first day without a timed count as
+  unavailable, in place of "missing times" for every departure.
+
 ## P8 to P10: the tracking comparison
 
 Private work in progress. This section holds the method and the open

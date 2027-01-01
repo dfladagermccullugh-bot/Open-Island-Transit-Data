@@ -182,6 +182,19 @@ test.describe("the first screen of the data and docs pages", () => {
     await expectClean(page, problems);
   });
 
+  test("a first day whose timed count is not given is not told as all missing", async ({page}) => {
+    await page.route("**/data/ontime/headline.json", async route => { const res = await route.fetch(), head = await res.json(); return route.fulfill({response: res, json: {...head, first_service_date: "2026-11-19", last_service_date: "2026-11-20", timetables: ["2026-09-27", "2026-11-20"]}}); });
+    await page.route("**/data/ontime/daily.csv", async route => {
+      const [head, ...lines] = (await (await route.fetch()).text()).trim().split("\n").map(l => l.split(","));
+      for (const l of lines) if (l[head.indexOf("service_date")] === "2026-11-20") l[head.indexOf("observed")] = "";
+      return route.fulfill({contentType: "text/csv", body: [head, ...lines].map(l => l.join(",")).join("\n")});
+    });
+    await open(page, "quality");
+    const part = page.locator(".cell", {hasText: "The schedule's first day"}).last();
+    await expect(part).toBeVisible();
+    await expect(page.locator("main")).not.toContainText("missing times");
+  });
+
   // The long pages (EXTRA-V10).
   test("the correction log gives each change its date, its problem across, and the figures before and after", async ({page, problems}, info) => {
     const log = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../docs/corrections.md"), "utf8");

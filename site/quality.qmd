@@ -55,6 +55,9 @@ minutes = s => s == null ? null : s / 60
 days = withDates(serviceDays(daily)).map(d => ({...d, prediction_min_5min: minutes(d.prediction_median_abs_s_5min)}))
 latestDate = days.length ? days.at(-1).day : null
 latest = latestDate ? json(`data/quality/days/${latestDate}.json`) : null
+// How many of a total are missing. Null when either count is not given: an
+// unknown count is not zero, and nothing is called missing because of it.
+lacking = (total, part) => Number.isFinite(total) && Number.isFinite(part) && part >= 0 && part <= total ? total - part : null
 noData = () => days.length === 0 ? emptyNote("no-days") : emptyNote("unavailable", `The details for ${longDate(latestDate)}`)
 ev = latest?.events ?? null
 qperiods = json("data/quality/periods.json")
@@ -91,11 +94,15 @@ guard(() => {
   // Trips and departures are two counts with two rules (docs/methods.md): each
   // names its own population and how many are missing from it.
   const trips = latest?.coverage, timed = latest?.events?.stop_coverage?.timepoints;
-  const unseen = trips ? trips.scheduled_trips - trips.observed_scheduled_trips : null;
-  return html`<p class="note">These grades are for ${longDate(latestDate)}.${timed ? ` That day we timed ${count(timed.observed)} of ${count(timed.scheduled)} scheduled timetable departures. The other ${count(timed.scheduled - timed.observed)} are untimed.` : ""}${partial ? ` Collection began at ${pacificClock(latest.paradata.observed_from)} Pacific that day, so the grades cover only part of it.` : ""}</p>
+  const unseen = lacking(trips?.scheduled_trips, trips?.observed_scheduled_trips);
+  const untimed = lacking(timed?.scheduled, timed?.observed);
+  // The share, its total and the trips missing from it come from one file.
+  const tripShare = trips ? trips.trip_coverage : lq.trip_coverage;
+  const tripTotal = trips ? trips.scheduled_trips : lq.scheduled_trips;
+  return html`<p class="note">These grades are for ${longDate(latestDate)}.${untimed != null ? ` That day we timed ${count(timed.observed)} of ${count(timed.scheduled)} scheduled timetable departures.${untimed ? ` The other ${untimed === 1 ? "one is" : `${count(untimed)} are`} untimed.` : ""}` : " We can't say how many departures were timed that day, because a count is not available."}${partial ? ` Collection began at ${pacificClock(latest.paradata.observed_from)} Pacific that day, so the grades cover only part of it.` : ""}</p>
   ${stats([
-    {label: "Did every scheduled trip show up?", value: fmtShare(lq.trip_coverage),
-     note: `of ${count(lq.scheduled_trips)} scheduled trips appeared in the feed around their scheduled time.${unseen ? ` ${unseen === 1 ? "One did" : `${count(unseen)} did`} not. A trip we did not see may still have run.` : ""}`},
+    {label: "Did every scheduled trip show up?", value: fmtShare(tripShare),
+     note: `of ${count(tripTotal)} scheduled trips appeared in the feed around their scheduled time.${unseen ? ` ${unseen === 1 ? "One did" : `${count(unseen)} did`} not. A trip we did not see may still have run.` : unseen == null ? " The number that did not is not available." : ""}`},
     {label: "Did the collector keep running?", value: fmtShare(lq.vehicle_uptime),
      note: "of 20-second checks got a good answer from the feed"},
     {label: "How fresh are bus locations?", value: unit(lq.position_age_s_median, "second"),
@@ -343,8 +350,8 @@ guard(() => {
     return html`<p class="note">Every day in the Overview's on-time figure has the same schedule, so there is no change to show.</p>`;
   const i = days.findIndex(d => d.day >= began), q = days[i], before = days[i - 1];
   const o = withDates(ontimeDaily).find(d => d.day === q?.day);
-  if (!o?.scheduled) return emptyNote("unavailable", "The schedule's first day");
-  const missing = o.scheduled - o.observed;
+  const missing = lacking(o?.scheduled, o?.observed);
+  if (!o?.scheduled || missing == null) return emptyNote("unavailable", "The schedule's first day");
   const by_reason = Object.fromEntries(UNTIMED_REASONS.map(r => [r, q[`untimed_${r}`] ?? 0]));
   // The reasons are drawn only when they add up to the departures without a time.
   const bars = Object.values(by_reason).reduce((a, b) => a + b, 0) === missing ? reasonBars({by_reason}) : null;

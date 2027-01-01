@@ -517,6 +517,53 @@ test.describe("days that need special handling", () => {
     await expect(grades.locator(".stat").first()).toContainText("of 341 scheduled trips appeared in the feed around their scheduled time. 10 did not. A trip we did not see may still have run.");
   });
 
+  // What the grades say when the day's file gives these counts.
+  const gradesWith = async (page, change) => {
+    await page.route("**/data/quality/days/2026-11-20.json", async route => {
+      const day = await (await route.fetch()).json();
+      change(day.coverage, day.events.stop_coverage.timepoints);
+      await route.fulfill({json: day});
+    });
+    await open(page, "quality");
+    const grades = page.locator(".slot-stats");
+    return {note: grades.locator("p.note").first(), trips: grades.locator(".stat").first()};
+  };
+
+  for (const [name, gone] of [["null", o => { o.observed = null; }], ["left out", o => { delete o.observed; }]]) {
+    test(`an unknown count is never read as missing trips or departures (${name})`, async ({page}) => {
+      const {note, trips} = await gradesWith(page, (coverage, timed) => {
+        gone(timed);
+        if (name === "null") coverage.observed_scheduled_trips = null;
+        else delete coverage.observed_scheduled_trips;
+      });
+      await expect(note).toContainText("We can't say how many departures were timed that day");
+      await expect(note).not.toContainText("untimed");
+      await expect(note).not.toContainText("2,725");
+      await expect(trips).toContainText("The number that did not is not available.");
+      await expect(trips).not.toContainText("341 did not");
+    });
+  }
+
+  test("none missing and one missing are said as such", async ({page}) => {
+    const {note, trips} = await gradesWith(page, (coverage, timed) => {
+      coverage.observed_scheduled_trips = coverage.scheduled_trips;
+      coverage.trip_coverage = 1;
+      timed.observed = timed.scheduled - 1;
+    });
+    await expect(note).toContainText("we timed 2,724 of 2,725 scheduled timetable departures. The other one is untimed.");
+    await expect(trips.locator(".value")).toHaveText("100.0%");
+    await expect(trips).toContainText("of 341 scheduled trips appeared");
+    await expect(trips).not.toContainText(/did not|available/);
+  });
+
+  test("a trip share, its total and its missing trips come from the same file", async ({page}) => {
+    const {trips} = await gradesWith(page, coverage => {
+      Object.assign(coverage, {scheduled_trips: 200, observed_scheduled_trips: 199, trip_coverage: 0.995});
+    });
+    await expect(trips.locator(".value")).toHaveText("99.5%");
+    await expect(trips).toContainText("of 200 scheduled trips appeared in the feed around their scheduled time. One did not.");
+  });
+
   test("a missing figure is shown as missing, never as 100%", async ({page}) => {
     await useScenario(page, "long");
     await page.route("**/data/quality/daily.csv", async route => {
