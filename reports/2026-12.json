@@ -1,0 +1,716 @@
+{
+ "report_version": "monthly/0.4.0",
+ "month": "2026-12",
+ "computed_at": "2027-01-01T08:45:07+00:00",
+ "code_sha": "63c98444e35d7cca2c5364f0a76f8cbbd3ca5e53",
+ "inputs_digest": "f9c831cd46ef2bc15cfd5553c91fff48caf67589ef4cfccb3d9c97a27d1b0eaf",
+ "period": {
+  "days_in_month": 31,
+  "first_service_date": "2026-12-01",
+  "last_service_date": "2026-12-31",
+  "days_archived": 31,
+  "days_missing": [],
+  "days_without_quality": [],
+  "days_without_ontime": [],
+  "days_without_service": [
+   "2026-12-25"
+  ],
+  "partial_days": []
+ },
+ "collection": {
+  "vehiclePositions": {
+   "slots_expected": 133920,
+   "slots_ok": 133607,
+   "uptime": 0.997663,
+   "attempted": 133658,
+   "failed": 43,
+   "failure_rate": 0.000322,
+   "uptime_by_day": {
+    "days": 31,
+    "min": 0.99537,
+    "min_date": "2026-12-04",
+    "median": 0.997917,
+    "max": 0.99838,
+    "max_date": "2026-12-07"
+   }
+  },
+  "tripUpdates": {
+   "slots_expected": 133920,
+   "slots_ok": 133635,
+   "uptime": 0.997872,
+   "attempted": 133658,
+   "failed": 15,
+   "failure_rate": 0.000112,
+   "uptime_by_day": {
+    "days": 31,
+    "min": 0.996528,
+    "min_date": "2026-12-04",
+    "median": 0.997917,
+    "max": 0.99838,
+    "max_date": "2026-12-07"
+   }
+  },
+  "serviceAlerts": {
+   "slots_expected": 8928,
+   "slots_ok": 8902,
+   "uptime": 0.997088,
+   "attempted": 8926,
+   "failed": 24,
+   "failure_rate": 0.002689,
+   "uptime_by_day": {
+    "days": 31,
+    "min": 0.989583,
+    "min_date": "2026-12-16",
+    "median": 0.996528,
+    "max": 1.0,
+    "max_date": "2026-12-02"
+   }
+  }
+ },
+ "coverage": {
+  "scheduled_trips": 8826,
+  "observed_scheduled_trips": 8470,
+  "trip_coverage": 0.959665,
+  "trip_coverage_by_day": {
+   "days": 30,
+   "min": 0.879056,
+   "min_date": "2026-12-30",
+   "median": 0.958333,
+   "max": 0.994135,
+   "max_date": "2026-12-03"
+  },
+  "routes_never_reporting_on_some_day": []
+ },
+ "ontime": {
+  "definition": {
+   "window_s": [
+    -60,
+    300
+   ],
+   "measured": "departure at timepoints; arrival at the last stop",
+   "timepoints": "stops printed in Island Transit's timetables"
+  },
+  "scheduled": 68701,
+  "observed": 63315,
+  "on_time": 47455,
+  "early": 706,
+  "late": 15154,
+  "observed_share": 0.921602,
+  "on_time_share_of_observed": 0.749506,
+  "early_share_of_observed": 0.011151,
+  "late_share_of_observed": 0.239343,
+  "on_time_share_by_day": {
+   "days": 30,
+   "min": 0.6538,
+   "min_date": "2026-12-15",
+   "median": 0.74415,
+   "max": 0.9037,
+   "max_date": "2026-12-13"
+  },
+  "deviation_s_median_by_day": {
+   "days": 30,
+   "min": 89.8,
+   "min_date": "2026-12-24",
+   "median": 157.4,
+   "max": 195.8,
+   "max_date": "2026-12-15"
+  },
+  "by_route": {
+   "9404": {
+    "short_name": "1",
+    "long_name": "Clinton / Oak Harbor",
+    "scheduled": 15134,
+    "observed": 14334,
+    "on_time": 10599,
+    "early": 117,
+    "late": 3618,
+    "observed_share": 0.947139,
+    "on_time_share_of_observed": 0.739431
+   },
+   "6737": {
+    "short_name": "1C",
+    "long_name": "West Camano Shuttle",
+    "scheduled": 3115,
+    "observed": 2118,
+    "on_time": 1819,
+    "early": 2,
+    "late": 297,
+    "observed_share": 0.679936,
+    "on_time_share_of_observed": 0.858829
+   },
+   "7920": {
+    "short_name": "2",
+    "long_name": "Ault Field Rd/ Oak Harbor",
+    "scheduled": 3900,
+    "observed": 3777,
+    "on_time": 3149,
+    "early": 1,
+    "late": 627,
+    "observed_share": 0.968462,
+    "on_time_share_of_observed": 0.83373
+   },
+   "7914": {
+    "short_name": "2C",
+    "long_name": "East Camano",
+    "scheduled": 3727,
+    "observed": 2994,
+    "on_time": 2090,
+    "early": 2,
+    "late": 902,
+    "observed_share": 0.803327,
+    "on_time_share_of_observed": 0.698063
+   },
+   "7913": {
+    "short_name": "3C",
+    "long_name": "Stanwood/ Camano Island",
+    "scheduled": 2570,
+    "observed": 2364,
+    "on_time": 2151,
+    "early": 14,
+    "late": 199,
+    "observed_share": 0.919844,
+    "on_time_share_of_observed": 0.909898
+   },
+   "7924": {
+    "short_name": "4",
+    "long_name": "Deception Pass/ Oak Harbor",
+    "scheduled": 200,
+    "observed": 190,
+    "on_time": 179,
+    "early": 2,
+    "late": 9,
+    "observed_share": 0.95,
+    "on_time_share_of_observed": 0.942105
+   },
+   "7918": {
+    "short_name": "6",
+    "long_name": "Oak Harbor/ Coupeville Ferry",
+    "scheduled": 4816,
+    "observed": 4477,
+    "on_time": 3704,
+    "early": 66,
+    "late": 707,
+    "observed_share": 0.92961,
+    "on_time_share_of_observed": 0.82734
+   },
+   "6743": {
+    "short_name": "9",
+    "long_name": "West Oak Harbor",
+    "scheduled": 3630,
+    "observed": 3493,
+    "on_time": 2178,
+    "early": 4,
+    "late": 1311,
+    "observed_share": 0.962259,
+    "on_time_share_of_observed": 0.623533
+   },
+   "6744": {
+    "short_name": "10",
+    "long_name": "Central Oak Harbor",
+    "scheduled": 8160,
+    "observed": 7898,
+    "on_time": 6995,
+    "early": 46,
+    "late": 857,
+    "observed_share": 0.967892,
+    "on_time_share_of_observed": 0.885667
+   },
+   "7923": {
+    "short_name": "58",
+    "long_name": "Clinton Ferry/ Scatchet Head",
+    "scheduled": 2560,
+    "observed": 2036,
+    "on_time": 1265,
+    "early": 10,
+    "late": 761,
+    "observed_share": 0.795312,
+    "on_time_share_of_observed": 0.621316
+   },
+   "7922": {
+    "short_name": "60",
+    "long_name": "Freeland - Langley - Clinton",
+    "scheduled": 11232,
+    "observed": 10618,
+    "on_time": 6617,
+    "early": 160,
+    "late": 3841,
+    "observed_share": 0.945335,
+    "on_time_share_of_observed": 0.623187
+   },
+   "7915": {
+    "short_name": "411C",
+    "long_name": "Mount Vernon/ Camano Island",
+    "scheduled": 2054,
+    "observed": 1937,
+    "on_time": 1719,
+    "early": 23,
+    "late": 195,
+    "observed_share": 0.943038,
+    "on_time_share_of_observed": 0.887455
+   },
+   "7919": {
+    "short_name": "411W",
+    "long_name": "March Point Anacortes/ Oak Harbor",
+    "scheduled": 3743,
+    "observed": 3617,
+    "on_time": 2373,
+    "early": 8,
+    "late": 1236,
+    "observed_share": 0.966337,
+    "on_time_share_of_observed": 0.656069
+   },
+   "7916": {
+    "short_name": "412",
+    "long_name": "Everett/ Camano Island",
+    "scheduled": 1320,
+    "observed": 1032,
+    "on_time": 570,
+    "early": 41,
+    "late": 421,
+    "observed_share": 0.781818,
+    "on_time_share_of_observed": 0.552326
+   },
+   "9430": {
+    "short_name": "",
+    "long_name": "Naswi Wkend",
+    "scheduled": 560,
+    "observed": 549,
+    "on_time": 455,
+    "early": 36,
+    "late": 58,
+    "observed_share": 0.980357,
+    "on_time_share_of_observed": 0.82878
+   },
+   "9431": {
+    "short_name": "",
+    "long_name": "Naswi Am",
+    "scheduled": 1100,
+    "observed": 1065,
+    "on_time": 956,
+    "early": 70,
+    "late": 39,
+    "observed_share": 0.968182,
+    "on_time_share_of_observed": 0.897653
+   },
+   "9432": {
+    "short_name": "",
+    "long_name": "Naswi Pm",
+    "scheduled": 880,
+    "observed": 816,
+    "on_time": 636,
+    "early": 104,
+    "late": 76,
+    "observed_share": 0.927273,
+    "on_time_share_of_observed": 0.779412
+   }
+  }
+ },
+ "daily_headline": {
+  "scheduled_trips": {
+   "days": 30,
+   "min": 163.0,
+   "min_date": "2026-12-05",
+   "median": 341.0,
+   "max": 341.0,
+   "max_date": "2026-12-01"
+  },
+  "trip_coverage": {
+   "days": 30,
+   "min": 0.879056,
+   "min_date": "2026-12-30",
+   "median": 0.958333,
+   "max": 0.994135,
+   "max_date": "2026-12-03"
+  },
+  "vehicle_uptime": {
+   "days": 30,
+   "min": 0.99537,
+   "min_date": "2026-12-04",
+   "median": 0.997917,
+   "max": 0.99838,
+   "max_date": "2026-12-07"
+  },
+  "trip_update_uptime": {
+   "days": 30,
+   "min": 0.996528,
+   "min_date": "2026-12-04",
+   "median": 0.997917,
+   "max": 0.99838,
+   "max_date": "2026-12-07"
+  },
+  "vehicle_fetch_failure_rate": {
+   "days": 30,
+   "min": 0.0,
+   "min_date": "2026-12-02",
+   "median": 0.000232,
+   "max": 0.002551,
+   "max_date": "2026-12-04"
+  },
+  "empty_in_service_rate": {
+   "days": 30,
+   "min": 0.0,
+   "min_date": "2026-12-02",
+   "median": 0.00126,
+   "max": 0.011582,
+   "max_date": "2026-12-28"
+  },
+  "stale_in_service_rate": {
+   "days": 30,
+   "min": 0.0,
+   "min_date": "2026-12-01",
+   "median": 0.0,
+   "max": 0.0,
+   "max_date": "2026-12-01"
+  },
+  "longest_gap_s_median": {
+   "days": 30,
+   "min": 28.0,
+   "min_date": "2026-12-01",
+   "median": 28.0,
+   "max": 40.0,
+   "max_date": "2026-12-04"
+  },
+  "position_age_s_median": {
+   "days": 30,
+   "min": 3.8,
+   "min_date": "2026-12-02",
+   "median": 4.1,
+   "max": 4.3,
+   "max_date": "2026-12-16"
+  },
+  "position_age_s_p95": {
+   "days": 30,
+   "min": 7.6,
+   "min_date": "2026-12-20",
+   "median": 8.1,
+   "max": 8.5,
+   "max_date": "2026-12-07"
+  },
+  "impossible_jumps": {
+   "days": 30,
+   "min": 0.0,
+   "min_date": "2026-12-05",
+   "median": 1.0,
+   "max": 6.0,
+   "max_date": "2026-12-04"
+  },
+  "timepoint_coverage": {
+   "days": 30,
+   "min": 0.828528,
+   "min_date": "2026-12-30",
+   "median": 0.925733,
+   "max": 0.962519,
+   "max_date": "2026-12-17"
+  },
+  "stop_coverage": {
+   "days": 30,
+   "min": 0.827982,
+   "min_date": "2026-12-26",
+   "median": 0.919297,
+   "max": 0.952017,
+   "max_date": "2026-12-09"
+  },
+  "off_shape_share": {
+   "days": 30,
+   "min": 0.018401,
+   "min_date": "2026-12-05",
+   "median": 0.028361,
+   "max": 0.07161,
+   "max_date": "2026-12-21"
+  },
+  "prediction_mae_s_5min": {
+   "days": 30,
+   "min": 489.8,
+   "min_date": "2026-12-24",
+   "median": 634.8,
+   "max": 965.7,
+   "max_date": "2026-12-26"
+  },
+  "prediction_median_abs_s_5min": {
+   "days": 30,
+   "min": 124.4,
+   "min_date": "2026-12-13",
+   "median": 147.1,
+   "max": 157.6,
+   "max_date": "2026-12-21"
+  },
+  "prediction_over_30min_share_5min": {
+   "days": 30,
+   "min": 0.018014,
+   "min_date": "2026-12-06",
+   "median": 0.023511,
+   "max": 0.05097,
+   "max_date": "2026-12-31"
+  },
+  "prediction_within_60s_5min": {
+   "days": 30,
+   "min": 0.159993,
+   "min_date": "2026-12-09",
+   "median": 0.192933,
+   "max": 0.251971,
+   "max_date": "2026-12-24"
+  },
+  "jitter_m_p95": {
+   "days": 30,
+   "min": 5.5,
+   "min_date": "2026-12-27",
+   "median": 6.75,
+   "max": 8.9,
+   "max_date": "2026-12-11"
+  },
+  "unassignable_trip_ids": {
+   "days": 30,
+   "min": 0.0,
+   "min_date": "2026-12-01",
+   "median": 0.0,
+   "max": 11.0,
+   "max_date": "2026-12-04"
+  },
+  "vehicles_missing_vs_30d": {
+   "days": 30,
+   "min": 18.0,
+   "min_date": "2026-12-02",
+   "median": 26.5,
+   "max": 41.0,
+   "max_date": "2026-12-19"
+  },
+  "trip_id_match_rate": {
+   "days": 30,
+   "min": 0.977831,
+   "min_date": "2026-12-04",
+   "median": 1.0,
+   "max": 1.0,
+   "max_date": "2026-12-01"
+  },
+  "over_coverage_share": {
+   "days": 30,
+   "min": 0.0,
+   "min_date": "2026-12-01",
+   "median": 0.0,
+   "max": 0.083066,
+   "max_date": "2026-12-26"
+  },
+  "vehicle_latency_ms_median": {
+   "days": 30,
+   "min": 283.0,
+   "min_date": "2026-12-27",
+   "median": 290.5,
+   "max": 338.0,
+   "max_date": "2026-12-04"
+  },
+  "vehicles_seen": {
+   "days": 30,
+   "min": 12.0,
+   "min_date": "2026-12-05",
+   "median": 26.0,
+   "max": 33.0,
+   "max_date": "2026-12-02"
+  },
+  "timepoint_names_resolved_share": {
+   "days": 30,
+   "min": 0.9861,
+   "min_date": "2026-12-27",
+   "median": 0.9932,
+   "max": 0.9932,
+   "max_date": "2026-12-01"
+  },
+  "canceled_trips": {
+   "days": 30,
+   "min": 0.0,
+   "min_date": "2026-12-01",
+   "median": 0.0,
+   "max": 0.0,
+   "max_date": "2026-12-01"
+  },
+  "trip_coverage_excluding_canceled": {
+   "days": 30,
+   "min": 0.879056,
+   "min_date": "2026-12-30",
+   "median": 0.958333,
+   "max": 0.994135,
+   "max_date": "2026-12-03"
+  },
+  "trip_update_changed_share": {
+   "days": 30,
+   "min": 0.244573,
+   "min_date": "2026-12-27",
+   "median": 0.266656,
+   "max": 0.276187,
+   "max_date": "2026-12-03"
+  },
+  "trip_update_interval_s_median": {
+   "days": 30,
+   "min": 57.0,
+   "min_date": "2026-12-28",
+   "median": 59.5,
+   "max": 64.0,
+   "max_date": "2026-12-05"
+  },
+  "glitch_reports_removed": {
+   "days": 30,
+   "min": 0.0,
+   "min_date": "2026-12-01",
+   "median": 0.0,
+   "max": 0.0,
+   "max_date": "2026-12-01"
+  },
+  "unresolved_jumps": {
+   "days": 30,
+   "min": 0.0,
+   "min_date": "2026-12-05",
+   "median": 1.0,
+   "max": 6.0,
+   "max_date": "2026-12-04"
+  },
+  "first_stop_timepoint_coverage": {
+   "days": 30,
+   "min": 0.801325,
+   "min_date": "2026-12-27",
+   "median": 0.885962,
+   "max": 0.941718,
+   "max_date": "2026-12-09"
+  },
+  "middle_stop_timepoint_coverage": {
+   "days": 30,
+   "min": 0.825823,
+   "min_date": "2026-12-30",
+   "median": 0.935347,
+   "max": 0.968547,
+   "max_date": "2026-12-17"
+  },
+  "last_stop_timepoint_coverage": {
+   "days": 30,
+   "min": 0.807229,
+   "min_date": "2026-12-27",
+   "median": 0.90651,
+   "max": 0.964392,
+   "max_date": "2026-12-29"
+  },
+  "between_trips_share": {
+   "days": 30,
+   "min": 0.047267,
+   "min_date": "2026-12-30",
+   "median": 0.076655,
+   "max": 0.145197,
+   "max_date": "2026-12-26"
+  },
+  "between_trips_unassigned_share": {
+   "days": 30,
+   "min": 0.0,
+   "min_date": "2026-12-03",
+   "median": 0.000939,
+   "max": 0.065614,
+   "max_date": "2026-12-06"
+  },
+  "untimed_gap": {
+   "days": 30,
+   "min": 27.0,
+   "min_date": "2026-12-06",
+   "median": 57.5,
+   "max": 117.0,
+   "max_date": "2026-12-21"
+  },
+  "untimed_skipped": {
+   "days": 30,
+   "min": 0.0,
+   "min_date": "2026-12-27",
+   "median": 11.0,
+   "max": 17.0,
+   "max_date": "2026-12-02"
+  },
+  "untimed_not_reached": {
+   "days": 30,
+   "min": 17.0,
+   "min_date": "2026-12-29",
+   "median": 40.5,
+   "max": 63.0,
+   "max_date": "2026-12-22"
+  },
+  "untimed_no_reports": {
+   "days": 30,
+   "min": 4.0,
+   "min_date": "2026-12-03",
+   "median": 42.0,
+   "max": 336.0,
+   "max_date": "2026-12-30"
+  },
+  "untimed_past_when_first_seen": {
+   "days": 30,
+   "min": 0.0,
+   "min_date": "2026-12-05",
+   "median": 9.5,
+   "max": 25.0,
+   "max_date": "2026-12-21"
+  },
+  "untimed_not_near": {
+   "days": 30,
+   "min": 0.0,
+   "min_date": "2026-12-10",
+   "median": 2.0,
+   "max": 7.0,
+   "max_date": "2026-12-30"
+  }
+ },
+ "releases": {
+  "parsed-2026-12": {
+   "files": 218,
+   "bytes": 106145879,
+   "checksums_file": "SHA256SUMS-parsed-2026-12.txt",
+   "checksums_bytes": 23160,
+   "checksums_sha256": "b8b3ffb58ff86a47f1b40633e7b8a15c6a08370c640935da72f919b0ec280cca"
+  },
+  "raw-2026-12": {
+   "files": 189,
+   "bytes": 209874415,
+   "checksums_file": "SHA256SUMS-raw-2026-12.txt",
+   "checksums_bytes": 18205,
+   "checksums_sha256": "e0abe67458808e413a11be4363faf8ffc10f928d4708c0eda85d0de0bfc691ae"
+  }
+ },
+ "tides": {
+  "tides": "v1.0",
+  "release_tag": "parsed-2026-12",
+  "note": "Arrival and departure times are inferred from the bus positions in Island Transit's public GTFS-Realtime feed by Open Island Transit Data (https://islandtransitdata.org/methods.html). They are not Island Transit's AVL records.",
+  "files": [
+   {
+    "name": "tides-stop-visits-2026-12-31.csv.gz",
+    "rows": 266695,
+    "bytes": 6171989,
+    "sha256": "5d3b3e0024e3a6ce0bb9c55747351b62b1e3815170851934632d02137c86c82e"
+   },
+   {
+    "name": "tides-trips-performed-2026-12-31.csv.gz",
+    "rows": 8554,
+    "bytes": 247823,
+    "sha256": "8c72ff3dfda1605ef2a258a8fd657fccdb51f51c4b2f70cf396e10067c103a39"
+   },
+   {
+    "name": "tides-vehicle-locations-2026-12-31.csv.gz",
+    "rows": 1199043,
+    "bytes": 24060206,
+    "sha256": "29349730e85b59754fbded01f480dad4943110034f9113581dedaf60c33e5f14"
+   }
+  ]
+ },
+ "versions": {
+  "collector": [
+   "collect/0.3.0",
+   "collect/0.3.1",
+   "collect/0.4.0",
+   "collect/0.5.0",
+   "scheduler"
+  ],
+  "tables": [
+   "tables/0.2.0"
+  ],
+  "events": [
+   "events/0.17.0"
+  ],
+  "quality": [
+   "quality/0.13.0"
+  ],
+  "ontime": [
+   "ontime/0.10.0"
+  ]
+ }
+}

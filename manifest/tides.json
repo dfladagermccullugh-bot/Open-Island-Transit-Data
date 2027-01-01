@@ -32,6 +32,37 @@
      "asset": "tides-vehicle-locations-2026-11-30.csv-e9813c0e.gz"
     }
    ]
+  },
+  "2026-12-31": {
+   "month": "2026-12",
+   "release_tag": "parsed-2026-12",
+   "tides": "v1.0",
+   "made_by": "monthly/0.4.0",
+   "inputs_digest": "405c85b9a845bc35868a6004f2a60038d517d4fc7294d62d37c89a30e6365047",
+   "note": "Arrival and departure times are inferred from the bus positions in Island Transit's public GTFS-Realtime feed by Open Island Transit Data (https://islandtransitdata.org/methods.html). They are not Island Transit's AVL records.",
+   "files": [
+    {
+     "name": "tides-stop-visits-2026-12-31.csv.gz",
+     "bytes": 6171989,
+     "sha256": "5d3b3e0024e3a6ce0bb9c55747351b62b1e3815170851934632d02137c86c82e",
+     "rows": 266695,
+     "asset": "tides-stop-visits-2026-12-31.csv-5d3b3e00.gz"
+    },
+    {
+     "name": "tides-trips-performed-2026-12-31.csv.gz",
+     "bytes": 247823,
+     "sha256": "8c72ff3dfda1605ef2a258a8fd657fccdb51f51c4b2f70cf396e10067c103a39",
+     "rows": 8554,
+     "asset": "tides-trips-performed-2026-12-31.csv-8c72ff3d.gz"
+    },
+    {
+     "name": "tides-vehicle-locations-2026-12-31.csv.gz",
+     "bytes": 24060206,
+     "sha256": "29349730e85b59754fbded01f480dad4943110034f9113581dedaf60c33e5f14",
+     "rows": 1199043,
+     "asset": "tides-vehicle-locations-2026-12-31.csv-29349730.gz"
+    }
+   ]
   }
  }
 }
