@@ -419,6 +419,96 @@ test.describe("the Overview's first screen", () => {
         await expect(readout.locator("small"), "no figure, no days").toBeHidden();
       });
 
+  // Below 1240 pixels the map has no readout at rest. While a route has the focus its figure and
+  // its own days hang from the map's lower edge (122:7586).
+  for (const [name, hash] of [["index", ""], ["routes", ""], ["routes", "#411w"]])
+    test(`below a desk's width a route reached by keyboard shows its figure and its days (${name}${hash})`, async ({page}) => {
+      await page.setViewportSize({width: 390, height: 844});
+      await open(page, name, {hash});
+      const readout = page.locator(".ov-map .ov-readout"), stop = page.locator('.ov-link[tabindex="0"]');
+      await expect(page.locator(".ov-map .ov-link").first()).toBeAttached();
+      for (const [width, height, text] of [[320, 844, 200], [390, 844, 100], [768, 1024, 100], [1024, 768, 100]]) {
+        await page.setViewportSize({width, height});
+        await page.evaluate(size => document.documentElement.style.setProperty("font-size", `${size}%`, "important"), text);
+        await page.waitForTimeout(100);
+        await expect(readout, "nothing at rest").toBeHidden();
+        const size = () => page.evaluate(() => [document.documentElement.scrollHeight, document.documentElement.scrollWidth, document.querySelector(".ov-map").offsetHeight]);
+        const before = await size();
+        await stop.focus();
+        for (const press of ["ArrowRight", "End", "Home"]) {
+          await page.keyboard.press(press);
+          await expect(readout).toBeVisible();
+          await expect(readout.locator("span")).toHaveText(await page.locator(".ov-link:focus").getAttribute("aria-label"));
+          await expect(readout.locator("small")).toHaveText("2 service days, Nov 19 – Nov 20, 2026");
+          const at = await page.evaluate(() => {
+            const box = s => document.querySelector(`.ov-map ${s}`).getBoundingClientRect(), r = box(".ov-readout"), f = box(".ov-frame"), k = box(".ov-key-list");
+            return {inWindow: r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth,
+              hangs: Math.abs(r.top - f.bottom) <= 1 || Math.abs(r.bottom - innerHeight) <= 1,
+              // At a desk the key is in the map's lower corner: clear of the card while the map's edge is in sight.
+              key: !k.width || k.bottom <= r.top || (innerWidth >= 992 && f.bottom + r.height > innerHeight)};
+          });
+          expect(at, `${press} at ${width} pixels`).toEqual({inWindow: true, hangs: true, key: true});
+        }
+        expect(await size(), "nothing moves").toEqual(before);
+        await page.keyboard.press("Escape");
+        await expect(readout, "Escape puts it away").toBeHidden();
+        await expect(page.locator(".ov-link:focus"), "and keeps the focus").toHaveCount(1);
+        await page.locator(".ov-link:focus").blur();
+      }
+    });
+
+  for (const [name, hash, width, height] of [["index", "", 390, 844], ["index", "", 768, 1024], ["routes", "#1", 390, 844]])
+    test(`no route is behind its own card (${name}${hash}, ${width} pixels)`, async ({page}) => {
+      await page.setViewportSize({width, height});
+      await open(page, name, {hash});
+      await page.locator('.ov-link[tabindex="0"]').focus();
+      await page.keyboard.press("Home");
+      const behind = [];
+      for (let n = await page.locator(".ov-link").count(); n > 0; n--) {
+        await expect(page.locator(".ov-map .ov-readout")).toBeVisible();
+        await expect.poll(() => page.evaluate(() => {
+          const line = document.activeElement.querySelector(".ov-route, .ov-one").getBoundingClientRect(), map = document.querySelector(".ov-map .ov-frame").getBoundingClientRect();
+          return Math.min(line.bottom, map.bottom) <= document.querySelector(".ov-map .ov-readout").getBoundingClientRect().top + 1;
+        }), {timeout: 1000}).toBe(true).catch(async () => behind.push(await page.locator(".ov-link:focus").getAttribute("aria-label")));
+        await page.keyboard.press("ArrowRight");
+      }
+      expect(behind).toEqual([]);
+    });
+
+  test("one tap on a narrow map still opens the route, and Back returns", async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await open(page, "index");
+    await page.locator('.ov-link[href="routes.html#1c"]').waitFor({state: "attached"});
+    // A point on the route's own line.
+    const at = await page.evaluate(() => {
+      const a = document.querySelector('.ov-link[href="routes.html#1c"]');
+      a.closest(".ov-frame").scrollIntoView({block: "center"});
+      const path = a.querySelector(".ov-hit"), m = path.getScreenCTM();
+      for (let i = 1; i < 60; i++) {
+        const p = path.getPointAtLength(path.getTotalLength() * i / 60).matrixTransform(m);
+        if (document.elementFromPoint(p.x, p.y)?.closest("a") === a) return {x: p.x, y: p.y};
+      }
+    });
+    await page.mouse.click(at.x, at.y);
+    await expect(page).toHaveURL(/routes\.html#1c$/);
+    await page.goBack();
+    await expect(page.locator(".ov-map .ov-link").first()).toBeAttached();
+    await expect(page.locator(".slot-headline .cell .big")).toBeVisible();
+  });
+
+  test("a route's figure without known days says so", async ({page}) => {
+    await page.route("**/data/ontime/recent.json", async route => {
+      const answer = await route.fetch();
+      await route.fulfill({response: answer, json: {...await answer.json(), first_service_date: null, last_service_date: null}});
+    });
+    await page.setViewportSize({width: 390, height: 844});
+    await open(page, "index");
+    await page.locator('.ov-link[tabindex="0"]').focus();
+    await expect(page.locator(".ov-readout small")).toHaveText("Days not available");
+    await expect(page.locator(".ov-readout")).toBeVisible();
+    await expect(page.locator(".ov-link:focus")).toHaveAccessibleDescription("Days not available");
+  });
+
   test("each route on the map is a link named with its figure, one Tab stop with arrow keys", async ({page, problems}) => {
     await open(page, "index");
     const links = page.locator(".ov-link");

@@ -1919,6 +1919,19 @@ h2.rt-title { font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; marg
 .ov-quiet .ov-svg .ov-one { stroke: #2f5359; stroke-width: calc(1.5px / var(--ov-z)); }
 .ov-quiet .ov-svg .ov-link-one:not(:hover, :focus-visible) .ov-lift { opacity: 0; }
 .ov-quiet .ov-badge, .ov-quiet + .ov-over .one { display: none; }
+// Below 1240 pixels the map has no room for the readout. While a route has the focus its figure
+// and its days hang from the map's lower edge (122:7586), or from the window's where that edge
+// is out of sight. The card takes no room in the page, so nothing moves; Escape puts it away.
+@media (max-width: 1239.98px) {
+  // The browser scrolls to a route that gets the focus: room is left for its card, which would
+  // otherwise lie over the route (Route 58 on a phone).
+  html:has(.overview-map .ov-link:focus-visible) { scroll-padding-bottom: 5.5rem; }
+  // Quarto's own scrolling box around a cell would hold the card back.
+  .overview-map .cell-output-display { overflow: visible; }
+  .overview-map .ov-over { contain: size; display: flex; flex-direction: column; &::before { content: ""; flex: 0 0 100%; } }
+  .overview-map .ov-map:has(.ov-link:focus) .ov-readout:has(small:not([hidden])) { display: block; position: sticky; z-index: 3; inset: auto auto 0; margin: 0 .75rem; padding: .5rem .75rem;
+    border: 2px solid var(--link); background: var(--bs-body-bg); color: var(--text-primary); line-height: 1.35; small { color: var(--text-secondary); } }
+}
 
 // --- Stops, the first screen (P6, Figma 4:6) ----------------------------------
 h1.stop-page { color: var(--link); font-family: var(--bs-font-monospace); font-size: .75rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 var(--sp-3); }

@@ -118,7 +118,7 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
   // route figures cover (not always the headline's; 122:7497). The days are
   // each link's description for a screen reader too, seen or not.
   const {days, first_service_date: first, last_service_date: last} = recent ?? {}, words = h("span");
-  const period = h("small", {id: "ov-period"}, !first || !last ? "" : days === 1 ? `${longDate(last)} only` : `${days} service days, ${dateSpan(first, last)}`);
+  const period = h("small", {id: "ov-period"}, !first || !last ? "Days not available" : days === 1 ? `${longDate(last)} only` : `${days} service days, ${dateSpan(first, last)}`);
   const readout = h("p", {class: "ov-readout", "aria-hidden": "true"}, words, period);
   const say = (text, figure) => { words.textContent = text; period.hidden = !figure; };
   const rest = () => say(selected == null ? "Choose a route on the map" : "Choose another route on the map");
@@ -147,6 +147,7 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
     });
     a.addEventListener("keydown", e => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "Escape") rest();
       const at = order.indexOf(a), n = order.length;
       const to = e.key in step ? (at + step[e.key] + n) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : null;
       if (to == null) return;

@@ -2402,9 +2402,24 @@ Figma 122:7392, 122:7504, 122:7586, 122:7668 and 122:7743 (a study, with the com
 - **The page's weight.** The first build put Routes 84 bytes over its recorded figure.
   `charts.js` is now served without its comments too (`scripts/atlas_scripts.py`). The
   recorded figures are unchanged.
-- **Not taken from the study:** its panel under the map, with the counts and an arrow.
-  Below 1240 pixels the days are in the link's description but not in sight, because the
-  map has no readout there.
+- **Not taken from the study:** its counts, its arrow and its large number.
+
+### Below 1240 pixels (January 1, second pass)
+
+Figma 122:7586, 122:7743, 122:7504 and 122:7668. The map has no readout there at rest, so a
+route reached by keyboard showed neither its figure nor its days.
+
+- **Now** a card shows both while a route has the focus, on Overview and Routes. It hangs from
+  the map's lower edge, or from the window's where that edge is out of sight. It takes no
+  room, so nothing moves and no empty band is left. Escape puts it away.
+- **One tap** still opens the route. A mouse below 1240 pixels gets no card.
+- **The focused route stays in sight.** The browser leaves room for the card when it scrolls
+  to a route (`scroll-padding-bottom`). Without it the card covered all of Route 58 on a phone.
+- **A limit:** from 992 to 1,239 pixels the key is in the map's lower corner. Where the page is
+  scrolled so that the map's lower edge is out of sight, the card can lie over the key.
+- **Unknown days:** the card and the description say "Days not available".
+- **Not as in the study:** there the panel stands in the page at all times and pushes the
+  rest down. Codex asked for no permanent panel.
 
 ## P8 to P10: the tracking comparison
 
