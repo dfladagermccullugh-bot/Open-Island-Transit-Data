@@ -2380,8 +2380,28 @@ gives the name and the figure of the route pointed at.
   its longest words, so that the page does not move while routes are pointed at.
 - **Unchanged** at the usual size: the readout's place at 1440 pixels, and the map on a
   tablet and a phone.
-- **Still open:** with text at twice its size the key itself covers part of a place name
-  near the map's lower edge, for example Clinton at 1280 pixels.
+- **Then open, now fixed:** with text at twice its size the key itself covered place names
+  near the map's lower edge (next section).
+
+## P4 and P5: a route on the map says which days it covers (January 1)
+
+Figma 122:7392, 122:7504, 122:7586, 122:7668 and 122:7743 (a study, with the component
+122:7497), beside 4:3, 4:4, 4:18, 31:975, 32:962, 65:1952, 65:2358, 65:3490, 65:3840 and
+67:2786.
+
+- **The fault.** The headline and the routes can cover different days: on December 21 the
+  headline had 28 service days and the routes 27. The readout gave only the count, and a
+  screen reader heard the figure with no days at all.
+- **Now** the readout says "27 service days, Nov 24 – Dec 21, 2026", or "December 27, 2026
+  only". For a screen reader the same words are the link's description
+  (`aria-describedby`), so the name keeps the figure alone. Nothing is a live region.
+  The map is shared, so Trends and Compare say it too.
+- **With text at twice its size** the key had also covered places and the end of Route 1:
+  Clinton and Freeland at 1280 pixels, Camano on 411W. There the key now stands under the
+  map, above the readout. At the usual size it keeps its corner.
+- **Not taken from the study:** its panel under the map, with the counts and an arrow.
+  Below 1240 pixels the days are in the link's description but not in sight, because the
+  map has no readout there.
 
 ## P8 to P10: the tracking comparison
 

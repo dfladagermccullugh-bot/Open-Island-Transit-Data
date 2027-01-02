@@ -353,7 +353,8 @@ test.describe("the Overview's first screen", () => {
   });
 
   // The readout had covered the key: at 1240 pixels while a route was pointed at, and at any
-  // desk with large text (up to all of it).
+  // desk with large text (up to all of it). With large text the key in turn had covered
+  // places (Clinton, Freeland, Camano on 411W): there it stands under the map.
   for (const [name, hash] of [["index", ""], ["routes", "#1"], ["routes", "#411w"]])
     test(`the map's readout never covers its key, whatever route is pointed at (${name}${hash})`, async ({page}) => {
       await page.setViewportSize({width: 1240, height: 900});
@@ -363,20 +364,25 @@ test.describe("the Overview's first screen", () => {
         await page.setViewportSize({width, height: 900});
         await page.evaluate(size => { document.documentElement.style.setProperty("font-size", size === 100 ? "" : `${size}%`, "important"); }, text);
         await page.waitForTimeout(100);
-        const seen = await page.evaluate(() => {
+        const seen = await page.evaluate(large => {
           const map = document.querySelector(".ov-map"), at = s => map.querySelector(s).getBoundingClientRect(), tall = map.offsetHeight, bad = [];
           const look = name => {
             const k = at(".ov-key-list"), r = at(".ov-readout"), f = at(".ov-frame");
             if (!k.width || !r.width) bad.push(`${name}: not shown`);
-            if (Math.abs(k.left - f.left - .025 * f.width) > 2 || Math.abs(f.bottom - k.bottom - .025 * f.width) > 4) bad.push(`${name}: the key is not in its corner`);
+            const under = k.top >= f.bottom, corner = Math.abs(f.bottom - k.bottom - .025 * f.width) <= 4;
+            if (Math.abs(k.left - f.left - .025 * f.width) > 2 || !(corner || large && under)) bad.push(`${name}: the key is not in its place`);
+            for (const g of map.querySelectorAll(".ov-plate:not(.ov-cut)")) {
+              const p = g.getBoundingClientRect();
+              if (p.width && k.left < p.right && p.left < k.right && k.top < p.bottom && p.top < k.bottom) bad.push(`${name}: the key covers ${g.textContent.trim()}`);
+            }
             if (k.left < r.right && r.left < k.right && k.top < r.bottom && r.top < k.bottom) bad.push(`${name}: covers the key`);
-            if (r.right > f.right + 1 || r.left < f.left - 1 || k.left < f.left || k.bottom > f.bottom) bad.push(`${name}: outside the map's width`);
+            if (r.right > f.right + 1 || r.left < f.left - 1 || k.left < f.left || k.right > f.right + 1) bad.push(`${name}: outside the map's width`);
             if (Math.abs(map.offsetHeight - tall) > 1) bad.push(`${name}: moves the page`);
           };
           look("at rest");
           for (const a of map.querySelectorAll(".ov-link")) { a.dispatchEvent(new MouseEvent("mouseenter")); look(a.getAttribute("aria-label")); a.dispatchEvent(new MouseEvent("mouseleave")); }
           return bad;
-        });
+        }, text > 100);
         expect(seen, `${width} pixels, text at ${text}%`).toEqual([]);
       }
       // Below a desk the map names its one route at the top, and has no readout.
@@ -385,6 +391,33 @@ test.describe("the Overview's first screen", () => {
       await expect(page.locator(".ov-map .ov-key-list .one")).toBeVisible();
       await expect(page.locator(".ov-map .ov-readout")).toBeHidden();
     });
+
+  // The route figures can cover other days than the headline (27 service days beside its 28
+  // on December 21; one after a schedule change), so the days go with each route's figure.
+  for (const [name, hash] of [["index", ""], ["routes", "#1"]])
+    for (const [days, first, last, words] of [[27, "2026-11-24", "2026-12-20", "27 service days, Nov 24 – Dec 20, 2026"], [1, "2026-12-27", "2026-12-27", "December 27, 2026 only"]])
+      test(`a route on the map says which days its figure covers (${name}, ${days})`, async ({page}) => {
+        await page.route("**/data/ontime/recent.json", async route => {
+          const answer = await route.fetch();
+          await route.fulfill({response: answer, json: {...await answer.json(), days, first_service_date: first, last_service_date: last}});
+        });
+        await page.setViewportSize({width: 1440, height: 960});
+        await open(page, name, {hash});
+        const start = page.locator('.ov-link[tabindex="0"]'), readout = page.locator(".ov-readout");
+        await start.focus();
+        for (const press of [null, "ArrowRight", "End"]) {
+          if (press) await page.keyboard.press(press);
+          const at = page.locator(".ov-link:focus"), said = await at.getAttribute("aria-label");
+          await expect(readout.locator("small")).toHaveText(words);
+          await expect(readout.locator("span")).toHaveText(said);
+          // The name keeps the figure alone; the days are its description, and nothing is announced besides.
+          await expect(at).toHaveAccessibleDescription(words);
+          expect(said).not.toContain("2026");
+        }
+        await expect(page.locator(".ov-map [aria-live], .ov-map [role=status]")).toHaveCount(0);
+        await page.locator(".ov-link:focus").blur();
+        await expect(readout.locator("small"), "no figure, no days").toHaveCount(0);
+      });
 
   test("each route on the map is a link named with its figure, one Tab stop with arrow keys", async ({page, problems}) => {
     await open(page, "index");

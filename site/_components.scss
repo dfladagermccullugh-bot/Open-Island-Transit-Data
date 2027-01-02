@@ -1556,14 +1556,15 @@ main.content:has(> .overview) > :not(.overview, .cell) { grid-column: screen-sta
 // Room for the readout beside the legend.
 @media (min-width: 700px) and (max-width: 991.98px), (min-width: 1240px) { .ov-readout { display: block; } }
 // The readout takes the room that the key leaves and breaks its lines there. Where that
-// is too narrow (large text), it stands under the map, in a space held for its longest words.
+// is too narrow (large text), both stand under the map: there the key had covered places and
+// the route's own end. A space is held for the readout's longest words, so nothing moves.
 @media (min-width: 1240px) {
   .ov-over { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 0 2.5% 2.4%;
     > * { position: static; } > .ov-key-list { flex: none; } > .ov-readout { min-width: 0; } }
   @container ovmap (max-width: 38rem) {
-    .ov-over { display: contents; }
-    .ov-over > .ov-key-list { grid-area: 1 / 1; place-self: end start; margin: 0 0 2.4% 2.5%; z-index: 1; }
-    .ov-over > .ov-readout { grid-area: 2 / 1; min-height: 5rem; padding: .4rem 2.5% 0; background: none; color: var(--text-primary); small { color: var(--text-secondary); } }
+    .ov-map > .ov-over { grid-area: 2 / 1; display: block; padding: .6rem 2.5% 0; }
+    .ov-over > .ov-key-list { width: fit-content; }
+    .ov-over > .ov-readout { min-height: 5rem; padding: .4rem 0 0; background: none; color: var(--text-primary); small { color: var(--text-secondary); } }
   }
 }
 // A wide desk: the map keeps the window's edge and grows with it. It is cut
