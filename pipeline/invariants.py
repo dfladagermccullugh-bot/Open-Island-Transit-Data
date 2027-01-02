@@ -40,7 +40,10 @@ Each rule has a number, used in the messages and in ``docs/methods.md``:
 - I7: every Pacific day from the first archived day to the last has raw
   files, parsed tables, a schedule pin, stop events, an on-time day file and
   a quality day file, and a quality day file of a service day has its
-  stop-event metrics.
+  stop-event metrics. Since ``gate/0.8.0`` also the other way: a day file
+  that the manifest of its series does not list, or that holds another day
+  than its name says, is a problem (``DAY_SERIES``), because the pooled
+  figures read every day file there is.
 - I8: the period files (``ontime/headline.json``, ``ontime/periods.json``,
   ``quality/periods.json``) reconcile with the day files. Since
   ``periods/0.3.0`` the headline's untimed reasons are the sum of its days,
@@ -122,7 +125,8 @@ from pipeline.stats import quantile, share
 # 0.5.0: the error budget (I8); 0.4.0: clustered ranges, reasons by hour, trip_vehicle;
 # 0.3.0: nearest_relay is a relay source (I10); 0.2.0: statuses not_near and on_request
 # 0.6.0: the prediction scores (I3, I6); 0.7.0: JSON Schemas of the summary files (I14)
-GATE_VERSION = "gate/0.7.0"
+# 0.8.0: day files that no manifest lists, or that hold another day (I7)
+GATE_VERSION = "gate/0.8.0"
 SCHEMA_DIR = Path(__file__).resolve().parents[1] / "schemas"
 SCHEMAS = {
     "ontime/headline.json": "headline.schema.json",
@@ -571,6 +575,35 @@ def check_versions(
         else:
             res.note("I6", f"{stage}: {len(stale)} older days still on an older version "
                      f"(first {stale[0]}); the nightly job rebuilds them")  # fmt: skip
+
+
+# I7: the folders whose day files a summary or the site pools, each with the manifest that
+# says which days it may hold. A day listed there without a file is the business of
+# ``check_complete`` (on-time and quality); the other three stages may lag behind, and
+# catch up at the next run. Comparison samples and validator reports have no manifest.
+DAY_SERIES = (
+    ("ontime/days", "events"),
+    ("quality/days", "parsed"),
+    ("quality/roads", "events"),
+    ("predictions/days", "events"),
+    ("alerts/agency", "agency-alerts"),
+)
+
+
+def check_day_files(res: Result, data: Path) -> None:
+    """I7, the other way: no day file that its manifest does not list, and
+    each holds the day of its name. Read from the folder as the stages read
+    it (``DayFiles``: every ``*.json``), so a stray copy counts too."""
+    for folder, name in DAY_SERIES:
+        listed = _manifest(data, name)["days"]
+        files = DayFiles(data / folder)
+        for day in files.days():
+            if day not in listed:
+                res.problem("I7", f"{folder}/{day}.json: not a day of manifest/{name}.json")
+                continue
+            held = (files.read(day) or {}).get("service_date")
+            if held != day:
+                res.problem("I7", f"{folder}/{day}.json: holds the day {held}")
 
 
 def check_complete(res: Result, data: Path, ontime_dir: Path, quality_dir: Path) -> None:
@@ -1152,6 +1185,7 @@ def check_schemas(res: Result, data: Path, schemas: Path = SCHEMA_DIR) -> None:
 
 def light(res: Result, data: Path, versions: dict[str, str], allow_old: bool = False) -> None:
     """I1 to I8, I13 and I14."""
+    check_day_files(res, data)
     ontime_dir, quality_dir = data / "ontime", data / "quality"
     ontime = DayFiles(ontime_dir / "days").all()
     quality = DayFiles(quality_dir / "days").all()

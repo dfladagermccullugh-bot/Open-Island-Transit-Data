@@ -12,6 +12,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The data have their own version: the last archived day, as in
 `datapackage.json` (`2026.12.12`).
 
+## 2027-01-01
+
+### Added
+
+- `gate/0.8.0`: I7 also refuses a day file that the manifest of its series does not list, or that holds another day than its name says: on-time, quality, roads, prediction and rider-alert days. The pooled figures read every day file in a folder, so such a file was counted and every rule passed. None was ever published. No figure changed.
+
 ## 2026-12-21
 
 ### Added
