@@ -1,0 +1,38 @@
+{
+ "service_date": "2027-01-01",
+ "agency_alerts_version": "agency-alerts/0.1.0",
+ "source": "Island Transit rider alerts (Simplify Transit, GTFS-Realtime)",
+ "fetches": {
+  "attempted": 288,
+  "parsed": 288,
+  "failed": 0,
+  "decode_errors": 0
+ },
+ "alerts_seen": 1,
+ "alerts_active": 1,
+ "alerts": [
+  {
+   "entity_id": "99d8c2cc-677b-48e9-9659-f7da4bd4a5ce",
+   "header": "Reminder: Island Transit Closed New Year's Day 2027",
+   "description": "There will be no Island Transit bus services on New Year's Day, Friday, January 1, 2027. Our Whidbey & Camano Island administrative offices will also be closed on Friday. Regular bus service resumes on Saturday, January 2nd. \n\nIf you need last minute assistance today, please call our dispatchers at 360-678-7771 by 8 pm for Whidbey and 7:30 pm for Camano.\n\nWe're look forward to riding into 2027 with you! 🚍",
+   "cause": "HOLIDAY",
+   "effect": "NO_SERVICE",
+   "route_ids": [],
+   "passio_route_ids": [],
+   "routes": [],
+   "stop_ids": [],
+   "trip_ids": [],
+   "active_periods": [
+    {
+     "start": "2026-12-31T22:45:20Z",
+     "end": "2027-01-02T05:00:25Z"
+    }
+   ],
+   "active_today": true,
+   "first_seen": "2027-01-01T08:00:00.492000Z",
+   "last_seen": "2027-01-02T05:00:00.376000Z",
+   "times_seen": 253,
+   "runs": 1
+  }
+ ]
+}
