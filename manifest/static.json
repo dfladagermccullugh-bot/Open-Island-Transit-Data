@@ -66,7 +66,7 @@
     "feed_version": "20260917"
    },
    "first_seen": "2026-12-27T10:15:00.53+00:00",
-   "last_seen": "2026-12-31T16:30:00.477+00:00",
+   "last_seen": "2027-01-01T16:30:00.329+00:00",
    "first_day": "2026-12-27",
    "example": {
     "release_tag": "raw-2026-12",
@@ -83,7 +83,9 @@
     89,
     90,
     91,
-    92
+    92,
+    93,
+    94
    ]
   },
   "passio-86edda6a8de1": {
@@ -1694,6 +1696,34 @@
    "missing": [],
    "version": "passio-52e877de3e68",
    "content_sha256": "52e877de3e682b6152b9f7c4a49d5b768bebe6cf40087facb88630d201a6ddae"
+  },
+  "93": {
+   "static_fetch_id": 93,
+   "source": "passio",
+   "day": "2027-01-01",
+   "requested_at": "2027-01-01T10:15:00.544+00:00",
+   "release_tag": "raw-2027-01",
+   "file": "static-2027-01-01-passio-93.zip",
+   "sha256": "3cb30fcc5a67c8c596153d0939161f90e6b4854ae3034e1cc9a3844d5e0be675",
+   "complete": true,
+   "problems": [],
+   "missing": [],
+   "version": "passio-52e877de3e68",
+   "content_sha256": "52e877de3e682b6152b9f7c4a49d5b768bebe6cf40087facb88630d201a6ddae"
+  },
+  "94": {
+   "static_fetch_id": 94,
+   "source": "passio",
+   "day": "2027-01-01",
+   "requested_at": "2027-01-01T16:30:00.329+00:00",
+   "release_tag": "raw-2027-01",
+   "file": "static-2027-01-01-passio-94.zip",
+   "sha256": "3c20dfcc7602e7bb8c45898f1f6a261e73067fad2dedeea33c12b313d02da561",
+   "complete": true,
+   "problems": [],
+   "missing": [],
+   "version": "passio-52e877de3e68",
+   "content_sha256": "52e877de3e682b6152b9f7c4a49d5b768bebe6cf40087facb88630d201a6ddae"
   }
  },
  "days": {
@@ -2304,6 +2334,20 @@
    "timepoints": "passio-52e877de3e68__timetable-2026-12-27-36da438a"
   },
   "2026-12-31": {
+   "passio": {
+    "version": "passio-52e877de3e68",
+    "basis": "complete download that day",
+    "changed_during_day": false
+   },
+   "trillium": {
+    "version": "trillium-a4cf6ffeea6a",
+    "basis": "carried forward from 2026-12-28",
+    "changed_during_day": false
+   },
+   "crosswalk": "passio-52e877de3e68__trillium-a4cf6ffeea6a",
+   "timepoints": "passio-52e877de3e68__timetable-2026-12-27-36da438a"
+  },
+  "2027-01-01": {
    "passio": {
     "version": "passio-52e877de3e68",
     "basis": "complete download that day",
