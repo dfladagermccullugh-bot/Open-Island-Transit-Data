@@ -1,0 +1,4849 @@
+{
+ "ontime_version": "ontime/0.10.0",
+ "definition": {
+  "window_s": [-60,300],
+  "measured": "departure at timepoints; arrival at the last stop",
+  "timepoints": "stops printed in Island Transit's timetables"
+ },
+ "scheduled": 2689,
+ "observed": 0,
+ "observed_share": 0.0,
+ "on_time": 0,
+ "early": 0,
+ "late": 0,
+ "on_time_share_of_observed": null,
+ "deviation_s_median": null,
+ "last_stop_early_arrivals": 0,
+ "canceled": {
+  "trip_ids": [],
+  "timepoint_events_left_out": 0
+ },
+ "on_request": {
+  "timepoint_events_left_out": 0,
+  "by_route": {}
+ },
+ "by_route": {
+  "6737": {
+   "scheduled": 144,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null
+  },
+  "6743": {
+   "scheduled": 165,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null
+  },
+  "6744": {
+   "scheduled": 280,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null
+  },
+  "7913": {
+   "scheduled": 105,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null
+  },
+  "7914": {
+   "scheduled": 160,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null
+  },
+  "7915": {
+   "scheduled": 77,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null
+  },
+  "7916": {
+   "scheduled": 60,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null
+  },
+  "7918": {
+   "scheduled": 172,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null
+  },
+  "7919": {
+   "scheduled": 169,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null
+  },
+  "7920": {
+   "scheduled": 130,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null
+  },
+  "7922": {
+   "scheduled": 440,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null
+  },
+  "7923": {
+   "scheduled": 100,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null
+  },
+  "9404": {
+   "scheduled": 597,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null
+  },
+  "9431": {
+   "scheduled": 50,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null
+  },
+  "9432": {
+   "scheduled": 40,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null
+  }
+ },
+ "by_hour": {
+  "3": {
+   "scheduled": 6,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null,
+   "deviations_s": []
+  },
+  "4": {
+   "scheduled": 45,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null,
+   "deviations_s": []
+  },
+  "5": {
+   "scheduled": 107,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null,
+   "deviations_s": []
+  },
+  "6": {
+   "scheduled": 177,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null,
+   "deviations_s": []
+  },
+  "7": {
+   "scheduled": 194,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null,
+   "deviations_s": []
+  },
+  "8": {
+   "scheduled": 190,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null,
+   "deviations_s": []
+  },
+  "9": {
+   "scheduled": 177,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null,
+   "deviations_s": []
+  },
+  "10": {
+   "scheduled": 175,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null,
+   "deviations_s": []
+  },
+  "11": {
+   "scheduled": 184,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null,
+   "deviations_s": []
+  },
+  "12": {
+   "scheduled": 179,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null,
+   "deviations_s": []
+  },
+  "13": {
+   "scheduled": 189,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null,
+   "deviations_s": []
+  },
+  "14": {
+   "scheduled": 183,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null,
+   "deviations_s": []
+  },
+  "15": {
+   "scheduled": 182,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null,
+   "deviations_s": []
+  },
+  "16": {
+   "scheduled": 190,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null,
+   "deviations_s": []
+  },
+  "17": {
+   "scheduled": 196,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null,
+   "deviations_s": []
+  },
+  "18": {
+   "scheduled": 184,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null,
+   "deviations_s": []
+  },
+  "19": {
+   "scheduled": 115,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null,
+   "deviations_s": []
+  },
+  "20": {
+   "scheduled": 16,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null,
+   "deviations_s": []
+  }
+ },
+ "by_position": {
+  "first": {
+   "scheduled": 324,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null
+  },
+  "middle": {
+   "scheduled": 2028,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null
+  },
+  "last": {
+   "scheduled": 337,
+   "observed": 0,
+   "observed_share": 0.0,
+   "on_time": 0,
+   "early": 0,
+   "late": 0,
+   "on_time_share_of_observed": null,
+   "deviation_s_median": null
+  }
+ },
+ "untimed": {
+  "departures": 2689,
+  "by_reason": {
+   "gap": 0,
+   "skipped": 0,
+   "not_reached": 0,
+   "no_reports": 2689,
+   "past_when_first_seen": 0,
+   "not_near": 0
+  },
+  "by_position": {
+   "first": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 324,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "middle": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 2028,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "last": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 337,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   }
+  },
+  "by_hour": {
+   "3": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 6,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "4": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 45,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "5": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 107,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "6": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 177,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "7": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 194,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "8": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 190,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "9": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 177,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "10": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 175,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "11": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 184,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "12": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 179,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "13": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 189,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "14": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 183,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "15": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 182,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "16": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 190,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "17": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 196,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "18": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 184,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "19": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 115,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   },
+   "20": {
+    "gap": 0,
+    "skipped": 0,
+    "not_reached": 0,
+    "no_reports": 16,
+    "past_when_first_seen": 0,
+    "not_near": 0
+   }
+  }
+ },
+ "by_cell": {
+  "6737|afternoon|first": [3,0,0],
+  "6737|afternoon|last": [3,0,0],
+  "6737|afternoon|middle": [21,0,0],
+  "6737|early|first": [3,0,0],
+  "6737|early|last": [2,0,0],
+  "6737|early|middle": [15,0,0],
+  "6737|evening|first": [2,0,0],
+  "6737|evening|last": [3,0,0],
+  "6737|evening|middle": [20,0,0],
+  "6737|midday|first": [6,0,0],
+  "6737|midday|last": [6,0,0],
+  "6737|midday|middle": [42,0,0],
+  "6737|morning|first": [2,0,0],
+  "6737|morning|last": [2,0,0],
+  "6737|morning|middle": [14,0,0],
+  "6743|afternoon|first": [3,0,0],
+  "6743|afternoon|last": [3,0,0],
+  "6743|afternoon|middle": [39,0,0],
+  "6743|midday|first": [6,0,0],
+  "6743|midday|last": [6,0,0],
+  "6743|midday|middle": [78,0,0],
+  "6743|morning|first": [2,0,0],
+  "6743|morning|last": [2,0,0],
+  "6743|morning|middle": [26,0,0],
+  "6744|afternoon|first": [6,0,0],
+  "6744|afternoon|last": [6,0,0],
+  "6744|afternoon|middle": [48,0,0],
+  "6744|early|first": [2,0,0],
+  "6744|early|last": [2,0,0],
+  "6744|early|middle": [16,0,0],
+  "6744|evening|first": [4,0,0],
+  "6744|evening|last": [4,0,0],
+  "6744|evening|middle": [32,0,0],
+  "6744|midday|first": [12,0,0],
+  "6744|midday|last": [12,0,0],
+  "6744|midday|middle": [96,0,0],
+  "6744|morning|first": [4,0,0],
+  "6744|morning|last": [4,0,0],
+  "6744|morning|middle": [32,0,0],
+  "7913|afternoon|first": [3,0,0],
+  "7913|afternoon|last": [6,0,0],
+  "7913|afternoon|middle": [12,0,0],
+  "7913|early|first": [3,0,0],
+  "7913|early|last": [4,0,0],
+  "7913|early|middle": [10,0,0],
+  "7913|evening|first": [1,0,0],
+  "7913|evening|last": [4,0,0],
+  "7913|evening|middle": [6,0,0],
+  "7913|midday|first": [6,0,0],
+  "7913|midday|last": [12,0,0],
+  "7913|midday|middle": [24,0,0],
+  "7913|morning|first": [2,0,0],
+  "7913|morning|last": [4,0,0],
+  "7913|morning|middle": [8,0,0],
+  "7914|afternoon|first": [3,0,0],
+  "7914|afternoon|last": [3,0,0],
+  "7914|afternoon|middle": [24,0,0],
+  "7914|early|first": [3,0,0],
+  "7914|early|last": [2,0,0],
+  "7914|early|middle": [18,0,0],
+  "7914|evening|first": [2,0,0],
+  "7914|evening|last": [3,0,0],
+  "7914|evening|middle": [22,0,0],
+  "7914|midday|first": [6,0,0],
+  "7914|midday|last": [6,0,0],
+  "7914|midday|middle": [48,0,0],
+  "7914|morning|first": [2,0,0],
+  "7914|morning|last": [2,0,0],
+  "7914|morning|middle": [16,0,0],
+  "7915|afternoon|first": [3,0,0],
+  "7915|afternoon|last": [2,0,0],
+  "7915|afternoon|middle": [11,0,0],
+  "7915|early|first": [2,0,0],
+  "7915|early|last": [2,0,0],
+  "7915|early|middle": [7,0,0],
+  "7915|evening|first": [3,0,0],
+  "7915|evening|last": [4,0,0],
+  "7915|evening|middle": [10,0,0],
+  "7915|midday|first": [4,0,0],
+  "7915|midday|last": [4,0,0],
+  "7915|midday|middle": [14,0,0],
+  "7915|morning|first": [2,0,0],
+  "7915|morning|last": [2,0,0],
+  "7915|morning|middle": [7,0,0],
+  "7916|afternoon|first": [4,0,0],
+  "7916|afternoon|last": [4,0,0],
+  "7916|afternoon|middle": [13,0,0],
+  "7916|early|first": [3,0,0],
+  "7916|early|last": [1,0,0],
+  "7916|early|middle": [8,0,0],
+  "7916|evening|last": [1,0,0],
+  "7916|evening|middle": [3,0,0],
+  "7916|midday|first": [2,0,0],
+  "7916|midday|last": [1,0,0],
+  "7916|midday|middle": [8,0,0],
+  "7916|morning|first": [1,0,0],
+  "7916|morning|last": [3,0,0],
+  "7916|morning|middle": [8,0,0],
+  "7918|afternoon|first": [4,0,0],
+  "7918|afternoon|last": [4,0,0],
+  "7918|afternoon|middle": [22,0,0],
+  "7918|early|first": [1,0,0],
+  "7918|early|last": [1,0,0],
+  "7918|early|middle": [4,0,0],
+  "7918|evening|first": [6,0,0],
+  "7918|evening|last": [7,0,0],
+  "7918|evening|middle": [25,0,0],
+  "7918|midday|first": [8,0,0],
+  "7918|midday|last": [8,0,0],
+  "7918|midday|middle": [52,0,0],
+  "7918|morning|first": [4,0,0],
+  "7918|morning|last": [3,0,0],
+  "7918|morning|middle": [23,0,0],
+  "7919|afternoon|first": [6,0,0],
+  "7919|afternoon|last": [6,0,0],
+  "7919|afternoon|middle": [27,0,0],
+  "7919|early|first": [2,0,0],
+  "7919|early|last": [1,0,0],
+  "7919|early|middle": [8,0,0],
+  "7919|evening|first": [2,0,0],
+  "7919|evening|last": [3,0,0],
+  "7919|evening|middle": [10,0,0],
+  "7919|midday|first": [12,0,0],
+  "7919|midday|last": [12,0,0],
+  "7919|midday|middle": [54,0,0],
+  "7919|morning|first": [4,0,0],
+  "7919|morning|last": [4,0,0],
+  "7919|morning|middle": [18,0,0],
+  "7920|afternoon|first": [3,0,0],
+  "7920|afternoon|last": [3,0,0],
+  "7920|afternoon|middle": [24,0,0],
+  "7920|early|first": [1,0,0],
+  "7920|early|last": [1,0,0],
+  "7920|early|middle": [8,0,0],
+  "7920|evening|first": [1,0,0],
+  "7920|evening|last": [1,0,0],
+  "7920|evening|middle": [8,0,0],
+  "7920|midday|first": [6,0,0],
+  "7920|midday|last": [6,0,0],
+  "7920|midday|middle": [48,0,0],
+  "7920|morning|first": [2,0,0],
+  "7920|morning|last": [2,0,0],
+  "7920|morning|middle": [16,0,0],
+  "7922|afternoon|first": [12,0,0],
+  "7922|afternoon|last": [13,0,0],
+  "7922|afternoon|middle": [69,0,0],
+  "7922|early|first": [9,0,0],
+  "7922|early|last": [6,0,0],
+  "7922|early|middle": [47,0,0],
+  "7922|evening|first": [2,0,0],
+  "7922|evening|last": [4,0,0],
+  "7922|evening|middle": [22,0,0],
+  "7922|midday|first": [24,0,0],
+  "7922|midday|last": [24,0,0],
+  "7922|midday|middle": [144,0,0],
+  "7922|morning|first": [8,0,0],
+  "7922|morning|last": [8,0,0],
+  "7922|morning|middle": [48,0,0],
+  "7923|afternoon|first": [4,0,0],
+  "7923|afternoon|last": [3,0,0],
+  "7923|afternoon|middle": [12,0,0],
+  "7923|early|first": [4,0,0],
+  "7923|early|last": [4,0,0],
+  "7923|early|middle": [12,0,0],
+  "7923|evening|first": [4,0,0],
+  "7923|evening|last": [5,0,0],
+  "7923|evening|middle": [12,0,0],
+  "7923|midday|first": [6,0,0],
+  "7923|midday|last": [6,0,0],
+  "7923|midday|middle": [18,0,0],
+  "7923|morning|first": [2,0,0],
+  "7923|morning|last": [2,0,0],
+  "7923|morning|middle": [6,0,0],
+  "9404|afternoon|first": [12,0,0],
+  "9404|afternoon|last": [12,0,0],
+  "9404|afternoon|middle": [93,0,0],
+  "9404|early|first": [12,0,0],
+  "9404|early|last": [8,0,0],
+  "9404|early|middle": [74,0,0],
+  "9404|evening|first": [7,0,0],
+  "9404|evening|last": [9,0,0],
+  "9404|evening|middle": [52,0,0],
+  "9404|midday|first": [29,0,0],
+  "9404|midday|last": [29,0,0],
+  "9404|midday|middle": [182,0,0],
+  "9404|morning|first": [8,0,0],
+  "9404|morning|last": [8,0,0],
+  "9404|morning|middle": [62,0,0],
+  "9431|early|first": [3,0,0],
+  "9431|early|last": [2,0,0],
+  "9431|early|middle": [24,0,0],
+  "9431|midday|first": [1,0,0],
+  "9431|midday|last": [1,0,0],
+  "9431|midday|middle": [8,0,0],
+  "9431|morning|first": [1,0,0],
+  "9431|morning|last": [2,0,0],
+  "9431|morning|middle": [8,0,0],
+  "9432|afternoon|first": [2,0,0],
+  "9432|afternoon|last": [1,0,0],
+  "9432|afternoon|middle": [16,0,0],
+  "9432|evening|first": [1,0,0],
+  "9432|evening|last": [2,0,0],
+  "9432|evening|middle": [8,0,0],
+  "9432|midday|first": [1,0,0],
+  "9432|midday|last": [1,0,0],
+  "9432|midday|middle": [8,0,0]
+ },
+ "by_trip_cell": {
+  "1243088": {
+   "6737|early|first": [1,0,0],
+   "6737|early|last": [1,0,0],
+   "6737|early|middle": [7,0,0]
+  },
+  "1243089": {
+   "6737|early|first": [1,0,0],
+   "6737|early|middle": [1,0,0],
+   "6737|morning|last": [1,0,0],
+   "6737|morning|middle": [6,0,0]
+  },
+  "1243090": {
+   "6737|midday|first": [1,0,0],
+   "6737|midday|last": [1,0,0],
+   "6737|midday|middle": [7,0,0]
+  },
+  "1243091": {
+   "6737|midday|first": [1,0,0],
+   "6737|midday|last": [1,0,0],
+   "6737|midday|middle": [7,0,0]
+  },
+  "1243092": {
+   "6737|midday|first": [1,0,0],
+   "6737|midday|last": [1,0,0],
+   "6737|midday|middle": [7,0,0]
+  },
+  "1243093": {
+   "6737|afternoon|first": [1,0,0],
+   "6737|afternoon|last": [1,0,0],
+   "6737|afternoon|middle": [7,0,0]
+  },
+  "1243094": {
+   "6737|evening|first": [1,0,0],
+   "6737|evening|last": [1,0,0],
+   "6737|evening|middle": [7,0,0]
+  },
+  "1243095": {
+   "6737|early|first": [1,0,0],
+   "6737|early|last": [1,0,0],
+   "6737|early|middle": [7,0,0]
+  },
+  "1243096": {
+   "6737|morning|first": [1,0,0],
+   "6737|morning|last": [1,0,0],
+   "6737|morning|middle": [7,0,0]
+  },
+  "1243097": {
+   "6737|midday|last": [1,0,0],
+   "6737|midday|middle": [6,0,0],
+   "6737|morning|first": [1,0,0],
+   "6737|morning|middle": [1,0,0]
+  },
+  "1243098": {
+   "6737|midday|first": [1,0,0],
+   "6737|midday|last": [1,0,0],
+   "6737|midday|middle": [7,0,0]
+  },
+  "1243099": {
+   "6737|midday|first": [1,0,0],
+   "6737|midday|last": [1,0,0],
+   "6737|midday|middle": [7,0,0]
+  },
+  "1243100": {
+   "6737|afternoon|last": [1,0,0],
+   "6737|afternoon|middle": [6,0,0],
+   "6737|midday|first": [1,0,0],
+   "6737|midday|middle": [1,0,0]
+  },
+  "1243101": {
+   "6737|afternoon|first": [1,0,0],
+   "6737|afternoon|middle": [1,0,0],
+   "6737|evening|last": [1,0,0],
+   "6737|evening|middle": [6,0,0]
+  },
+  "1243102": {
+   "6737|afternoon|first": [1,0,0],
+   "6737|afternoon|last": [1,0,0],
+   "6737|afternoon|middle": [7,0,0]
+  },
+  "1243103": {
+   "6737|evening|first": [1,0,0],
+   "6737|evening|last": [1,0,0],
+   "6737|evening|middle": [7,0,0]
+  },
+  "1243104": {
+   "7913|early|first": [1,0,0],
+   "7913|early|last": [1,0,0],
+   "7913|early|middle": [2,0,0]
+  },
+  "1243105": {
+   "7913|midday|first": [1,0,0],
+   "7913|midday|last": [1,0,0],
+   "7913|midday|middle": [2,0,0]
+  },
+  "1243106": {
+   "7913|midday|first": [1,0,0],
+   "7913|midday|last": [1,0,0],
+   "7913|midday|middle": [2,0,0]
+  },
+  "1243107": {
+   "7913|early|first": [1,0,0],
+   "7913|early|last": [1,0,0],
+   "7913|early|middle": [2,0,0]
+  },
+  "1243108": {
+   "7913|early|first": [1,0,0],
+   "7913|early|middle": [2,0,0],
+   "7913|morning|last": [1,0,0]
+  },
+  "1243109": {
+   "7913|midday|first": [1,0,0],
+   "7913|midday|last": [1,0,0],
+   "7913|midday|middle": [2,0,0]
+  },
+  "1243110": {
+   "7913|midday|first": [1,0,0],
+   "7913|midday|last": [1,0,0],
+   "7913|midday|middle": [2,0,0]
+  },
+  "1243111": {
+   "7913|afternoon|first": [1,0,0],
+   "7913|afternoon|last": [1,0,0],
+   "7913|afternoon|middle": [2,0,0]
+  },
+  "1243112": {
+   "7913|evening|first": [1,0,0],
+   "7913|evening|last": [1,0,0],
+   "7913|evening|middle": [2,0,0]
+  },
+  "1243113": {
+   "7913|morning|first": [1,0,0],
+   "7913|morning|last": [1,0,0],
+   "7913|morning|middle": [2,0,0]
+  },
+  "1243114": {
+   "7913|afternoon|last": [1,0,0],
+   "7913|midday|first": [1,0,0],
+   "7913|midday|middle": [2,0,0]
+  },
+  "1243115": {
+   "7913|midday|last": [1,0,0],
+   "7913|morning|first": [1,0,0],
+   "7913|morning|middle": [2,0,0]
+  },
+  "1243126": {
+   "7913|midday|first": [1,0,0],
+   "7913|midday|last": [1,0,0],
+   "7913|midday|middle": [2,0,0]
+  },
+  "1243127": {
+   "7913|afternoon|first": [1,0,0],
+   "7913|afternoon|last": [1,0,0],
+   "7913|afternoon|middle": [2,0,0]
+  },
+  "1243128": {
+   "7913|afternoon|first": [1,0,0],
+   "7913|afternoon|middle": [2,0,0],
+   "7913|evening|last": [1,0,0]
+  },
+  "1243129": {
+   "7913|early|last": [1,0,0],
+   "7913|early|middle": [2,0,0]
+  },
+  "1243130": {
+   "7913|midday|last": [1,0,0],
+   "7913|midday|middle": [2,0,0]
+  },
+  "1243131": {
+   "7913|midday|last": [1,0,0],
+   "7913|midday|middle": [2,0,0]
+  },
+  "1243132": {
+   "7913|early|last": [1,0,0],
+   "7913|early|middle": [2,0,0]
+  },
+  "1243133": {
+   "7913|morning|last": [1,0,0],
+   "7913|morning|middle": [2,0,0]
+  },
+  "1243134": {
+   "7913|midday|last": [1,0,0],
+   "7913|midday|middle": [2,0,0]
+  },
+  "1243135": {
+   "7913|midday|last": [1,0,0],
+   "7913|midday|middle": [2,0,0]
+  },
+  "1243136": {
+   "7913|afternoon|last": [1,0,0],
+   "7913|afternoon|middle": [2,0,0]
+  },
+  "1243137": {
+   "7913|evening|last": [1,0,0],
+   "7913|evening|middle": [2,0,0]
+  },
+  "1243138": {
+   "7913|morning|last": [1,0,0],
+   "7913|morning|middle": [2,0,0]
+  },
+  "1243139": {
+   "7913|afternoon|last": [1,0,0],
+   "7913|afternoon|middle": [2,0,0]
+  },
+  "1243140": {
+   "7913|midday|last": [1,0,0],
+   "7913|midday|middle": [2,0,0]
+  },
+  "1243151": {
+   "7913|midday|last": [1,0,0],
+   "7913|midday|middle": [2,0,0]
+  },
+  "1243152": {
+   "7913|afternoon|last": [1,0,0],
+   "7913|afternoon|middle": [2,0,0]
+  },
+  "1243153": {
+   "7913|evening|last": [1,0,0],
+   "7913|evening|middle": [2,0,0]
+  },
+  "1243154": {
+   "7914|early|first": [1,0,0],
+   "7914|early|last": [1,0,0],
+   "7914|early|middle": [8,0,0]
+  },
+  "1243155": {
+   "7914|midday|first": [1,0,0],
+   "7914|midday|last": [1,0,0],
+   "7914|midday|middle": [8,0,0]
+  },
+  "1243156": {
+   "7914|midday|first": [1,0,0],
+   "7914|midday|last": [1,0,0],
+   "7914|midday|middle": [8,0,0]
+  },
+  "1243157": {
+   "7914|afternoon|first": [1,0,0],
+   "7914|afternoon|last": [1,0,0],
+   "7914|afternoon|middle": [8,0,0]
+  },
+  "1243158": {
+   "7914|early|first": [1,0,0],
+   "7914|early|last": [1,0,0],
+   "7914|early|middle": [8,0,0]
+  },
+  "1243159": {
+   "7914|midday|last": [1,0,0],
+   "7914|midday|middle": [6,0,0],
+   "7914|morning|first": [1,0,0],
+   "7914|morning|middle": [2,0,0]
+  },
+  "1243160": {
+   "7914|midday|first": [1,0,0],
+   "7914|midday|last": [1,0,0],
+   "7914|midday|middle": [8,0,0]
+  },
+  "1243161": {
+   "7914|midday|first": [1,0,0],
+   "7914|midday|last": [1,0,0],
+   "7914|midday|middle": [8,0,0]
+  },
+  "1243162": {
+   "7914|afternoon|first": [1,0,0],
+   "7914|afternoon|middle": [2,0,0],
+   "7914|evening|last": [1,0,0],
+   "7914|evening|middle": [6,0,0]
+  },
+  "1243163": {
+   "7914|early|first": [1,0,0],
+   "7914|early|middle": [2,0,0],
+   "7914|morning|last": [1,0,0],
+   "7914|morning|middle": [6,0,0]
+  },
+  "1243164": {
+   "7914|morning|first": [1,0,0],
+   "7914|morning|last": [1,0,0],
+   "7914|morning|middle": [8,0,0]
+  },
+  "1243179": {
+   "7914|midday|first": [1,0,0],
+   "7914|midday|last": [1,0,0],
+   "7914|midday|middle": [8,0,0]
+  },
+  "1243180": {
+   "7914|afternoon|last": [1,0,0],
+   "7914|afternoon|middle": [6,0,0],
+   "7914|midday|first": [1,0,0],
+   "7914|midday|middle": [2,0,0]
+  },
+  "1243181": {
+   "7914|afternoon|first": [1,0,0],
+   "7914|afternoon|last": [1,0,0],
+   "7914|afternoon|middle": [8,0,0]
+  },
+  "1243182": {
+   "7914|evening|first": [1,0,0],
+   "7914|evening|last": [1,0,0],
+   "7914|evening|middle": [8,0,0]
+  },
+  "1243183": {
+   "7914|evening|first": [1,0,0],
+   "7914|evening|last": [1,0,0],
+   "7914|evening|middle": [8,0,0]
+  },
+  "1243196": {
+   "7915|early|first": [1,0,0],
+   "7915|early|last": [1,0,0],
+   "7915|early|middle": [4,0,0]
+  },
+  "1243197": {
+   "7915|morning|first": [1,0,0],
+   "7915|morning|last": [1,0,0],
+   "7915|morning|middle": [4,0,0]
+  },
+  "1243198": {
+   "7915|midday|first": [1,0,0],
+   "7915|midday|last": [1,0,0],
+   "7915|midday|middle": [4,0,0]
+  },
+  "1243199": {
+   "7915|afternoon|first": [1,0,0],
+   "7915|afternoon|middle": [4,0,0],
+   "7915|evening|last": [1,0,0]
+  },
+  "1243200": {
+   "7915|midday|first": [1,0,0],
+   "7915|midday|last": [1,0,0],
+   "7915|midday|middle": [4,0,0]
+  },
+  "1243201": {
+   "7915|afternoon|first": [1,0,0],
+   "7915|afternoon|last": [1,0,0],
+   "7915|afternoon|middle": [4,0,0]
+  },
+  "1243202": {
+   "7915|evening|first": [1,0,0],
+   "7915|evening|last": [1,0,0],
+   "7915|evening|middle": [4,0,0]
+  },
+  "1243203": {
+   "7915|early|first": [1,0,0],
+   "7915|early|last": [1,0,0],
+   "7915|early|middle": [3,0,0]
+  },
+  "1243204": {
+   "7915|morning|first": [1,0,0],
+   "7915|morning|last": [1,0,0],
+   "7915|morning|middle": [3,0,0]
+  },
+  "1243205": {
+   "7915|midday|first": [1,0,0],
+   "7915|midday|last": [1,0,0],
+   "7915|midday|middle": [3,0,0]
+  },
+  "1243206": {
+   "7915|evening|first": [1,0,0],
+   "7915|evening|last": [1,0,0],
+   "7915|evening|middle": [3,0,0]
+  },
+  "1243207": {
+   "7915|midday|first": [1,0,0],
+   "7915|midday|last": [1,0,0],
+   "7915|midday|middle": [3,0,0]
+  },
+  "1243208": {
+   "7915|afternoon|first": [1,0,0],
+   "7915|afternoon|last": [1,0,0],
+   "7915|afternoon|middle": [3,0,0]
+  },
+  "1243209": {
+   "7915|evening|first": [1,0,0],
+   "7915|evening|last": [1,0,0],
+   "7915|evening|middle": [3,0,0]
+  },
+  "1243210": {
+   "9404|early|first": [1,0,0],
+   "9404|early|last": [1,0,0],
+   "9404|early|middle": [6,0,0]
+  },
+  "1243211": {
+   "9404|early|first": [1,0,0],
+   "9404|early|last": [1,0,0],
+   "9404|early|middle": [6,0,0]
+  },
+  "1243214": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [6,0,0]
+  },
+  "1243221": {
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [2,0,0],
+   "9404|morning|first": [1,0,0],
+   "9404|morning|middle": [6,0,0]
+  },
+  "1243222": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [8,0,0]
+  },
+  "1243223": {
+   "9404|afternoon|first": [1,0,0],
+   "9404|afternoon|middle": [6,0,0],
+   "9404|evening|last": [1,0,0],
+   "9404|evening|middle": [2,0,0]
+  },
+  "1243224": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [8,0,0]
+  },
+  "1243225": {
+   "9404|evening|first": [1,0,0],
+   "9404|evening|last": [1,0,0],
+   "9404|evening|middle": [8,0,0]
+  },
+  "1243228": {
+   "9404|afternoon|first": [1,0,0],
+   "9404|afternoon|last": [1,0,0],
+   "9404|afternoon|middle": [8,0,0]
+  },
+  "1243229": {
+   "9404|early|first": [1,0,0],
+   "9404|early|last": [1,0,0],
+   "9404|early|middle": [8,0,0]
+  },
+  "1243230": {
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [7,0,0],
+   "9404|morning|first": [1,0,0],
+   "9404|morning|middle": [1,0,0]
+  },
+  "1243231": {
+   "9404|early|first": [1,0,0],
+   "9404|early|middle": [1,0,0],
+   "9404|morning|last": [1,0,0],
+   "9404|morning|middle": [7,0,0]
+  },
+  "1243232": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [8,0,0]
+  },
+  "1243233": {
+   "9404|morning|first": [1,0,0],
+   "9404|morning|last": [1,0,0],
+   "9404|morning|middle": [8,0,0]
+  },
+  "1243234": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [8,0,0]
+  },
+  "1243247": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [8,0,0]
+  },
+  "1243248": {
+   "9404|afternoon|first": [1,0,0],
+   "9404|afternoon|last": [1,0,0],
+   "9404|afternoon|middle": [8,0,0]
+  },
+  "1243249": {
+   "9404|afternoon|last": [1,0,0],
+   "9404|afternoon|middle": [3,0,0],
+   "9404|midday|first": [1,0,0],
+   "9404|midday|middle": [5,0,0]
+  },
+  "1243250": {
+   "9404|afternoon|first": [1,0,0],
+   "9404|afternoon|middle": [5,0,0],
+   "9404|evening|last": [1,0,0],
+   "9404|evening|middle": [3,0,0]
+  },
+  "1243251": {
+   "9404|afternoon|first": [1,0,0],
+   "9404|afternoon|last": [1,0,0],
+   "9404|afternoon|middle": [8,0,0]
+  },
+  "1243252": {
+   "9404|evening|first": [1,0,0],
+   "9404|evening|last": [1,0,0],
+   "9404|evening|middle": [8,0,0]
+  },
+  "1243253": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [1,0,0]
+  },
+  "1243254": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [1,0,0]
+  },
+  "1243259": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [1,0,0]
+  },
+  "1243262": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [5,0,0]
+  },
+  "1243265": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [5,0,0]
+  },
+  "1243266": {
+   "9404|morning|first": [1,0,0],
+   "9404|morning|last": [1,0,0],
+   "9404|morning|middle": [8,0,0]
+  },
+  "1243267": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [8,0,0]
+  },
+  "1243268": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [8,0,0]
+  },
+  "1243269": {
+   "9404|afternoon|first": [1,0,0],
+   "9404|afternoon|last": [1,0,0],
+   "9404|afternoon|middle": [8,0,0]
+  },
+  "1243276": {
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [3,0,0],
+   "9404|morning|first": [1,0,0],
+   "9404|morning|middle": [5,0,0]
+  },
+  "1243277": {
+   "9404|afternoon|last": [1,0,0],
+   "9404|afternoon|middle": [3,0,0],
+   "9404|midday|first": [1,0,0],
+   "9404|midday|middle": [5,0,0]
+  },
+  "1243278": {
+   "9404|afternoon|first": [1,0,0],
+   "9404|afternoon|middle": [5,0,0],
+   "9404|evening|last": [1,0,0],
+   "9404|evening|middle": [3,0,0]
+  },
+  "1243283": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [8,0,0]
+  },
+  "1243284": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [8,0,0]
+  },
+  "1243285": {
+   "9404|afternoon|first": [1,0,0],
+   "9404|afternoon|last": [1,0,0],
+   "9404|afternoon|middle": [8,0,0]
+  },
+  "1243286": {
+   "9404|evening|first": [1,0,0],
+   "9404|evening|last": [1,0,0],
+   "9404|evening|middle": [8,0,0]
+  },
+  "1243287": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [8,0,0]
+  },
+  "1243288": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [8,0,0]
+  },
+  "1243291": {
+   "9404|afternoon|last": [1,0,0],
+   "9404|afternoon|middle": [2,0,0],
+   "9404|midday|first": [1,0,0],
+   "9404|midday|middle": [6,0,0]
+  },
+  "1243292": {
+   "9404|afternoon|first": [1,0,0],
+   "9404|afternoon|last": [1,0,0],
+   "9404|afternoon|middle": [8,0,0]
+  },
+  "1243293": {
+   "9404|early|first": [1,0,0],
+   "9404|early|middle": [3,0,0],
+   "9404|morning|last": [1,0,0],
+   "9404|morning|middle": [4,0,0]
+  },
+  "1243294": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [7,0,0]
+  },
+  "1243299": {
+   "9404|morning|first": [1,0,0],
+   "9404|morning|last": [1,0,0],
+   "9404|morning|middle": [7,0,0]
+  },
+  "1243300": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [7,0,0]
+  },
+  "1243301": {
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [4,0,0],
+   "9404|morning|first": [1,0,0],
+   "9404|morning|middle": [3,0,0]
+  },
+  "1243302": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [7,0,0]
+  },
+  "1243303": {
+   "9404|afternoon|first": [1,0,0],
+   "9404|afternoon|last": [1,0,0],
+   "9404|afternoon|middle": [7,0,0]
+  },
+  "1243304": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [7,0,0]
+  },
+  "1243305": {
+   "9404|afternoon|first": [1,0,0],
+   "9404|afternoon|last": [1,0,0],
+   "9404|afternoon|middle": [7,0,0]
+  },
+  "1243306": {
+   "9404|afternoon|last": [1,0,0],
+   "9404|afternoon|middle": [6,0,0],
+   "9404|midday|first": [1,0,0],
+   "9404|midday|middle": [1,0,0]
+  },
+  "1243307": {
+   "9404|afternoon|first": [1,0,0],
+   "9404|afternoon|middle": [1,0,0],
+   "9404|evening|last": [1,0,0],
+   "9404|evening|middle": [6,0,0]
+  },
+  "1243320": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [2,0,0]
+  },
+  "1243321": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [2,0,0]
+  },
+  "1243324": {
+   "9404|evening|first": [1,0,0],
+   "9404|evening|last": [1,0,0],
+   "9404|evening|middle": [5,0,0]
+  },
+  "1243325": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [5,0,0]
+  },
+  "1243326": {
+   "9404|midday|first": [1,0,0],
+   "9404|midday|last": [1,0,0],
+   "9404|midday|middle": [5,0,0]
+  },
+  "1243329": {
+   "9404|evening|first": [1,0,0],
+   "9404|evening|last": [1,0,0],
+   "9404|evening|middle": [5,0,0]
+  },
+  "1243330": {
+   "9404|early|first": [1,0,0],
+   "9404|early|last": [1,0,0],
+   "9404|early|middle": [8,0,0]
+  },
+  "1243331": {
+   "9404|early|first": [1,0,0],
+   "9404|early|last": [1,0,0],
+   "9404|early|middle": [8,0,0]
+  },
+  "1243332": {
+   "9404|early|first": [1,0,0],
+   "9404|early|last": [1,0,0],
+   "9404|early|middle": [8,0,0]
+  },
+  "1243333": {
+   "9404|early|first": [1,0,0],
+   "9404|early|middle": [6,0,0],
+   "9404|morning|last": [1,0,0],
+   "9404|morning|middle": [2,0,0]
+  },
+  "1243334": {
+   "9404|morning|first": [1,0,0],
+   "9404|morning|last": [1,0,0],
+   "9404|morning|middle": [8,0,0]
+  },
+  "1243335": {
+   "9404|early|first": [1,0,0],
+   "9404|early|last": [1,0,0],
+   "9404|early|middle": [7,0,0]
+  },
+  "1243336": {
+   "9404|early|first": [1,0,0],
+   "9404|early|last": [1,0,0],
+   "9404|early|middle": [8,0,0]
+  },
+  "1243337": {
+   "9404|early|first": [1,0,0],
+   "9404|early|middle": [5,0,0],
+   "9404|morning|last": [1,0,0],
+   "9404|morning|middle": [3,0,0]
+  },
+  "1243338": {
+   "9404|evening|first": [1,0,0],
+   "9404|evening|middle": [2,0,0]
+  },
+  "1243339": {
+   "9404|evening|first": [1,0,0],
+   "9404|evening|middle": [2,0,0]
+  },
+  "1243348": {
+   "7920|early|first": [1,0,0],
+   "7920|early|last": [1,0,0],
+   "7920|early|middle": [8,0,0]
+  },
+  "1243349": {
+   "7920|midday|first": [1,0,0],
+   "7920|midday|last": [1,0,0],
+   "7920|midday|middle": [8,0,0]
+  },
+  "1243350": {
+   "7920|morning|first": [1,0,0],
+   "7920|morning|last": [1,0,0],
+   "7920|morning|middle": [8,0,0]
+  },
+  "1243351": {
+   "7920|morning|first": [1,0,0],
+   "7920|morning|last": [1,0,0],
+   "7920|morning|middle": [8,0,0]
+  },
+  "1243352": {
+   "7920|afternoon|first": [1,0,0],
+   "7920|afternoon|last": [1,0,0],
+   "7920|afternoon|middle": [8,0,0]
+  },
+  "1243353": {
+   "7920|evening|first": [1,0,0],
+   "7920|evening|last": [1,0,0],
+   "7920|evening|middle": [8,0,0]
+  },
+  "1243362": {
+   "7920|midday|first": [1,0,0],
+   "7920|midday|last": [1,0,0],
+   "7920|midday|middle": [8,0,0]
+  },
+  "1243363": {
+   "7920|midday|first": [1,0,0],
+   "7920|midday|last": [1,0,0],
+   "7920|midday|middle": [8,0,0]
+  },
+  "1243370": {
+   "7920|midday|first": [1,0,0],
+   "7920|midday|last": [1,0,0],
+   "7920|midday|middle": [8,0,0]
+  },
+  "1243371": {
+   "7920|afternoon|first": [1,0,0],
+   "7920|afternoon|last": [1,0,0],
+   "7920|afternoon|middle": [8,0,0]
+  },
+  "1243372": {
+   "7920|midday|first": [1,0,0],
+   "7920|midday|last": [1,0,0],
+   "7920|midday|middle": [8,0,0]
+  },
+  "1243373": {
+   "7920|midday|first": [1,0,0],
+   "7920|midday|last": [1,0,0],
+   "7920|midday|middle": [8,0,0]
+  },
+  "1243374": {
+   "7920|afternoon|first": [1,0,0],
+   "7920|afternoon|last": [1,0,0],
+   "7920|afternoon|middle": [8,0,0]
+  },
+  "1243379": {
+   "6744|early|first": [1,0,0],
+   "6744|early|last": [1,0,0],
+   "6744|early|middle": [8,0,0]
+  },
+  "1243380": {
+   "6744|morning|first": [1,0,0],
+   "6744|morning|last": [1,0,0],
+   "6744|morning|middle": [8,0,0]
+  },
+  "1243381": {
+   "6744|morning|first": [1,0,0],
+   "6744|morning|last": [1,0,0],
+   "6744|morning|middle": [8,0,0]
+  },
+  "1243382": {
+   "6744|midday|first": [1,0,0],
+   "6744|midday|last": [1,0,0],
+   "6744|midday|middle": [8,0,0]
+  },
+  "1243383": {
+   "6744|midday|first": [1,0,0],
+   "6744|midday|last": [1,0,0],
+   "6744|midday|middle": [8,0,0]
+  },
+  "1243384": {
+   "6744|midday|first": [1,0,0],
+   "6744|midday|last": [1,0,0],
+   "6744|midday|middle": [8,0,0]
+  },
+  "1243385": {
+   "6744|afternoon|first": [1,0,0],
+   "6744|afternoon|last": [1,0,0],
+   "6744|afternoon|middle": [8,0,0]
+  },
+  "1243386": {
+   "6744|evening|first": [1,0,0],
+   "6744|evening|last": [1,0,0],
+   "6744|evening|middle": [8,0,0]
+  },
+  "1243387": {
+   "6744|evening|first": [1,0,0],
+   "6744|evening|last": [1,0,0],
+   "6744|evening|middle": [8,0,0]
+  },
+  "1243400": {
+   "6744|early|first": [1,0,0],
+   "6744|early|last": [1,0,0],
+   "6744|early|middle": [8,0,0]
+  },
+  "1243401": {
+   "6744|morning|first": [1,0,0],
+   "6744|morning|last": [1,0,0],
+   "6744|morning|middle": [8,0,0]
+  },
+  "1243402": {
+   "6744|afternoon|first": [1,0,0],
+   "6744|afternoon|last": [1,0,0],
+   "6744|afternoon|middle": [8,0,0]
+  },
+  "1243403": {
+   "6744|evening|first": [1,0,0],
+   "6744|evening|last": [1,0,0],
+   "6744|evening|middle": [8,0,0]
+  },
+  "1243422": {
+   "6744|morning|first": [1,0,0],
+   "6744|morning|last": [1,0,0],
+   "6744|morning|middle": [8,0,0]
+  },
+  "1243423": {
+   "6744|midday|first": [1,0,0],
+   "6744|midday|last": [1,0,0],
+   "6744|midday|middle": [8,0,0]
+  },
+  "1243424": {
+   "6744|midday|first": [1,0,0],
+   "6744|midday|last": [1,0,0],
+   "6744|midday|middle": [8,0,0]
+  },
+  "1243425": {
+   "6744|afternoon|first": [1,0,0],
+   "6744|afternoon|last": [1,0,0],
+   "6744|afternoon|middle": [8,0,0]
+  },
+  "1243438": {
+   "6744|midday|first": [1,0,0],
+   "6744|midday|last": [1,0,0],
+   "6744|midday|middle": [8,0,0]
+  },
+  "1243439": {
+   "6744|midday|first": [1,0,0],
+   "6744|midday|last": [1,0,0],
+   "6744|midday|middle": [8,0,0]
+  },
+  "1243440": {
+   "6744|midday|first": [1,0,0],
+   "6744|midday|last": [1,0,0],
+   "6744|midday|middle": [8,0,0]
+  },
+  "1243441": {
+   "6744|midday|first": [1,0,0],
+   "6744|midday|last": [1,0,0],
+   "6744|midday|middle": [8,0,0]
+  },
+  "1243442": {
+   "6744|afternoon|first": [1,0,0],
+   "6744|afternoon|last": [1,0,0],
+   "6744|afternoon|middle": [8,0,0]
+  },
+  "1243451": {
+   "6744|midday|first": [1,0,0],
+   "6744|midday|last": [1,0,0],
+   "6744|midday|middle": [8,0,0]
+  },
+  "1243452": {
+   "6744|afternoon|first": [1,0,0],
+   "6744|afternoon|last": [1,0,0],
+   "6744|afternoon|middle": [8,0,0]
+  },
+  "1243453": {
+   "6744|evening|first": [1,0,0],
+   "6744|evening|last": [1,0,0],
+   "6744|evening|middle": [8,0,0]
+  },
+  "1243454": {
+   "6744|midday|first": [1,0,0],
+   "6744|midday|last": [1,0,0],
+   "6744|midday|middle": [8,0,0]
+  },
+  "1243455": {
+   "6744|midday|first": [1,0,0],
+   "6744|midday|last": [1,0,0],
+   "6744|midday|middle": [8,0,0]
+  },
+  "1243456": {
+   "6744|afternoon|first": [1,0,0],
+   "6744|afternoon|last": [1,0,0],
+   "6744|afternoon|middle": [8,0,0]
+  },
+  "1243497": {
+   "7919|early|first": [1,0,0],
+   "7919|early|last": [1,0,0],
+   "7919|early|middle": [5,0,0]
+  },
+  "1243498": {
+   "7919|midday|first": [1,0,0],
+   "7919|midday|last": [1,0,0],
+   "7919|midday|middle": [5,0,0]
+  },
+  "1243499": {
+   "7919|morning|first": [1,0,0],
+   "7919|morning|last": [1,0,0],
+   "7919|morning|middle": [5,0,0]
+  },
+  "1243500": {
+   "7919|midday|first": [1,0,0],
+   "7919|midday|last": [1,0,0],
+   "7919|midday|middle": [5,0,0]
+  },
+  "1243501": {
+   "7919|midday|first": [1,0,0],
+   "7919|midday|last": [1,0,0],
+   "7919|midday|middle": [5,0,0]
+  },
+  "1243502": {
+   "7919|morning|first": [1,0,0],
+   "7919|morning|last": [1,0,0],
+   "7919|morning|middle": [5,0,0]
+  },
+  "1243503": {
+   "7919|midday|first": [1,0,0],
+   "7919|midday|last": [1,0,0],
+   "7919|midday|middle": [5,0,0]
+  },
+  "1243504": {
+   "7919|afternoon|first": [1,0,0],
+   "7919|afternoon|last": [1,0,0],
+   "7919|afternoon|middle": [5,0,0]
+  },
+  "1243508": {
+   "7919|midday|first": [1,0,0],
+   "7919|midday|last": [1,0,0],
+   "7919|midday|middle": [5,0,0]
+  },
+  "1243509": {
+   "7919|afternoon|first": [1,0,0],
+   "7919|afternoon|last": [1,0,0],
+   "7919|afternoon|middle": [5,0,0]
+  },
+  "1243510": {
+   "7919|midday|first": [1,0,0],
+   "7919|midday|last": [1,0,0],
+   "7919|midday|middle": [5,0,0]
+  },
+  "1243511": {
+   "7919|afternoon|first": [1,0,0],
+   "7919|afternoon|last": [1,0,0],
+   "7919|afternoon|middle": [5,0,0]
+  },
+  "1243514": {
+   "7919|evening|first": [1,0,0],
+   "7919|evening|last": [1,0,0],
+   "7919|evening|middle": [5,0,0]
+  },
+  "1243515": {
+   "7919|early|first": [1,0,0],
+   "7919|early|middle": [3,0,0],
+   "7919|morning|last": [1,0,0],
+   "7919|morning|middle": [1,0,0]
+  },
+  "1243516": {
+   "7919|midday|first": [1,0,0],
+   "7919|midday|last": [1,0,0],
+   "7919|midday|middle": [4,0,0]
+  },
+  "1243517": {
+   "7919|morning|first": [1,0,0],
+   "7919|morning|last": [1,0,0],
+   "7919|morning|middle": [4,0,0]
+  },
+  "1243518": {
+   "7919|midday|first": [1,0,0],
+   "7919|midday|last": [1,0,0],
+   "7919|midday|middle": [4,0,0]
+  },
+  "1243519": {
+   "7919|afternoon|last": [1,0,0],
+   "7919|afternoon|middle": [1,0,0],
+   "7919|midday|first": [1,0,0],
+   "7919|midday|middle": [3,0,0]
+  },
+  "1243520": {
+   "7919|midday|last": [1,0,0],
+   "7919|midday|middle": [1,0,0],
+   "7919|morning|first": [1,0,0],
+   "7919|morning|middle": [3,0,0]
+  },
+  "1243521": {
+   "7919|midday|first": [1,0,0],
+   "7919|midday|last": [1,0,0],
+   "7919|midday|middle": [4,0,0]
+  },
+  "1243522": {
+   "7919|afternoon|first": [1,0,0],
+   "7919|afternoon|last": [1,0,0],
+   "7919|afternoon|middle": [4,0,0]
+  },
+  "1243526": {
+   "7919|midday|first": [1,0,0],
+   "7919|midday|last": [1,0,0],
+   "7919|midday|middle": [4,0,0]
+  },
+  "1243527": {
+   "7919|afternoon|first": [1,0,0],
+   "7919|afternoon|last": [1,0,0],
+   "7919|afternoon|middle": [4,0,0]
+  },
+  "1243528": {
+   "7919|midday|first": [1,0,0],
+   "7919|midday|last": [1,0,0],
+   "7919|midday|middle": [4,0,0]
+  },
+  "1243529": {
+   "7919|afternoon|first": [1,0,0],
+   "7919|afternoon|middle": [3,0,0],
+   "7919|evening|last": [1,0,0],
+   "7919|evening|middle": [1,0,0]
+  },
+  "1243532": {
+   "7919|evening|first": [1,0,0],
+   "7919|evening|last": [1,0,0],
+   "7919|evening|middle": [4,0,0]
+  },
+  "1243539": {
+   "7918|morning|first": [1,0,0],
+   "7918|morning|last": [1,0,0],
+   "7918|morning|middle": [7,0,0]
+  },
+  "1243548": {
+   "7918|midday|last": [1,0,0],
+   "7918|midday|middle": [3,0,0],
+   "7918|morning|first": [1,0,0],
+   "7918|morning|middle": [4,0,0]
+  },
+  "1243549": {
+   "7918|midday|first": [1,0,0],
+   "7918|midday|last": [1,0,0],
+   "7918|midday|middle": [7,0,0]
+  },
+  "1243550": {
+   "7918|afternoon|first": [1,0,0],
+   "7918|afternoon|last": [1,0,0],
+   "7918|afternoon|middle": [7,0,0]
+  },
+  "1243551": {
+   "7918|midday|first": [1,0,0],
+   "7918|midday|last": [1,0,0],
+   "7918|midday|middle": [7,0,0]
+  },
+  "1243552": {
+   "7918|midday|first": [1,0,0],
+   "7918|midday|last": [1,0,0],
+   "7918|midday|middle": [7,0,0]
+  },
+  "1243553": {
+   "7918|afternoon|first": [1,0,0],
+   "7918|evening|last": [1,0,0],
+   "7918|evening|middle": [7,0,0]
+  },
+  "1243556": {
+   "7918|afternoon|last": [1,0,0],
+   "7918|afternoon|middle": [3,0,0],
+   "7918|midday|first": [1,0,0],
+   "7918|midday|middle": [4,0,0]
+  },
+  "1243557": {
+   "7918|morning|first": [1,0,0],
+   "7918|morning|last": [1,0,0],
+   "7918|morning|middle": [6,0,0]
+  },
+  "1243558": {
+   "7918|evening|first": [1,0,0],
+   "7918|evening|last": [1,0,0],
+   "7918|evening|middle": [6,0,0]
+  },
+  "1243567": {
+   "7918|morning|first": [1,0,0],
+   "7918|morning|last": [1,0,0],
+   "7918|morning|middle": [6,0,0]
+  },
+  "1243568": {
+   "7918|midday|first": [1,0,0],
+   "7918|midday|last": [1,0,0],
+   "7918|midday|middle": [6,0,0]
+  },
+  "1243569": {
+   "7918|afternoon|first": [1,0,0],
+   "7918|afternoon|last": [1,0,0],
+   "7918|afternoon|middle": [6,0,0]
+  },
+  "1243570": {
+   "7918|midday|first": [1,0,0],
+   "7918|midday|last": [1,0,0],
+   "7918|midday|middle": [6,0,0]
+  },
+  "1243571": {
+   "7918|midday|first": [1,0,0],
+   "7918|midday|last": [1,0,0],
+   "7918|midday|middle": [6,0,0]
+  },
+  "1243572": {
+   "7918|afternoon|first": [1,0,0],
+   "7918|afternoon|last": [1,0,0],
+   "7918|afternoon|middle": [6,0,0]
+  },
+  "1243573": {
+   "7918|evening|first": [1,0,0],
+   "7918|evening|last": [1,0,0],
+   "7918|evening|middle": [6,0,0]
+  },
+  "1243580": {
+   "7918|midday|first": [1,0,0],
+   "7918|midday|last": [1,0,0],
+   "7918|midday|middle": [6,0,0]
+  },
+  "1243581": {
+   "7918|evening|first": [1,0,0],
+   "7918|evening|last": [1,0,0],
+   "7918|evening|middle": [6,0,0]
+  },
+  "1243584": {
+   "7918|evening|first": [1,0,0],
+   "7918|evening|last": [1,0,0]
+  },
+  "1243585": {
+   "7918|evening|first": [1,0,0],
+   "7918|evening|last": [1,0,0]
+  },
+  "1243586": {
+   "7918|evening|first": [1,0,0],
+   "7918|evening|last": [1,0,0]
+  },
+  "1243587": {
+   "7918|early|first": [1,0,0],
+   "7918|early|last": [1,0,0],
+   "7918|early|middle": [4,0,0]
+  },
+  "1243590": {
+   "7922|early|first": [1,0,0],
+   "7922|early|last": [1,0,0],
+   "7922|early|middle": [6,0,0]
+  },
+  "1243591": {
+   "7922|early|first": [1,0,0],
+   "7922|early|last": [1,0,0],
+   "7922|early|middle": [6,0,0]
+  },
+  "1243592": {
+   "7922|morning|first": [1,0,0],
+   "7922|morning|last": [1,0,0],
+   "7922|morning|middle": [6,0,0]
+  },
+  "1243593": {
+   "7922|midday|last": [1,0,0],
+   "7922|morning|first": [1,0,0],
+   "7922|morning|middle": [6,0,0]
+  },
+  "1243594": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243595": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243596": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243597": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243598": {
+   "7922|afternoon|first": [1,0,0],
+   "7922|afternoon|last": [1,0,0],
+   "7922|afternoon|middle": [6,0,0]
+  },
+  "1243599": {
+   "7922|afternoon|first": [1,0,0],
+   "7922|afternoon|last": [1,0,0],
+   "7922|afternoon|middle": [6,0,0]
+  },
+  "1243600": {
+   "7922|afternoon|first": [1,0,0],
+   "7922|afternoon|middle": [1,0,0],
+   "7922|evening|last": [1,0,0],
+   "7922|evening|middle": [5,0,0]
+  },
+  "1243601": {
+   "7922|early|first": [1,0,0],
+   "7922|early|last": [1,0,0],
+   "7922|early|middle": [6,0,0]
+  },
+  "1243602": {
+   "7922|early|first": [1,0,0],
+   "7922|early|middle": [1,0,0],
+   "7922|morning|last": [1,0,0],
+   "7922|morning|middle": [5,0,0]
+  },
+  "1243603": {
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [5,0,0],
+   "7922|morning|first": [1,0,0],
+   "7922|morning|middle": [1,0,0]
+  },
+  "1243604": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243605": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243606": {
+   "7922|afternoon|last": [1,0,0],
+   "7922|afternoon|middle": [5,0,0],
+   "7922|midday|first": [1,0,0],
+   "7922|midday|middle": [1,0,0]
+  },
+  "1243607": {
+   "7922|afternoon|first": [1,0,0],
+   "7922|afternoon|last": [1,0,0],
+   "7922|afternoon|middle": [6,0,0]
+  },
+  "1243626": {
+   "7922|early|first": [1,0,0],
+   "7922|early|middle": [6,0,0],
+   "7922|morning|last": [1,0,0]
+  },
+  "1243627": {
+   "7922|morning|first": [1,0,0],
+   "7922|morning|last": [1,0,0],
+   "7922|morning|middle": [6,0,0]
+  },
+  "1243628": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243629": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243630": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243631": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243632": {
+   "7922|afternoon|last": [1,0,0],
+   "7922|midday|first": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243633": {
+   "7922|afternoon|first": [1,0,0],
+   "7922|afternoon|last": [1,0,0],
+   "7922|afternoon|middle": [6,0,0]
+  },
+  "1243634": {
+   "7922|afternoon|first": [1,0,0],
+   "7922|afternoon|last": [1,0,0],
+   "7922|afternoon|middle": [6,0,0]
+  },
+  "1243653": {
+   "7922|early|first": [1,0,0],
+   "7922|early|last": [1,0,0],
+   "7922|early|middle": [6,0,0]
+  },
+  "1243654": {
+   "7922|early|first": [1,0,0],
+   "7922|early|middle": [4,0,0],
+   "7922|morning|last": [1,0,0],
+   "7922|morning|middle": [2,0,0]
+  },
+  "1243655": {
+   "7922|morning|first": [1,0,0],
+   "7922|morning|last": [1,0,0],
+   "7922|morning|middle": [6,0,0]
+  },
+  "1243656": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243657": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243658": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243659": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243660": {
+   "7922|afternoon|last": [1,0,0],
+   "7922|afternoon|middle": [2,0,0],
+   "7922|midday|first": [1,0,0],
+   "7922|midday|middle": [4,0,0]
+  },
+  "1243661": {
+   "7922|afternoon|first": [1,0,0],
+   "7922|afternoon|last": [1,0,0],
+   "7922|afternoon|middle": [6,0,0]
+  },
+  "1243662": {
+   "7922|afternoon|first": [1,0,0],
+   "7922|afternoon|last": [1,0,0],
+   "7922|afternoon|middle": [6,0,0]
+  },
+  "1243663": {
+   "7922|evening|first": [1,0,0],
+   "7922|evening|last": [1,0,0],
+   "7922|evening|middle": [6,0,0]
+  },
+  "1243664": {
+   "7922|early|first": [1,0,0],
+   "7922|early|last": [1,0,0],
+   "7922|early|middle": [6,0,0]
+  },
+  "1243665": {
+   "7922|morning|first": [1,0,0],
+   "7922|morning|last": [1,0,0],
+   "7922|morning|middle": [6,0,0]
+  },
+  "1243666": {
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [2,0,0],
+   "7922|morning|first": [1,0,0],
+   "7922|morning|middle": [4,0,0]
+  },
+  "1243667": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243668": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243669": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243670": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243671": {
+   "7922|afternoon|first": [1,0,0],
+   "7922|afternoon|last": [1,0,0],
+   "7922|afternoon|middle": [6,0,0]
+  },
+  "1243672": {
+   "7922|afternoon|first": [1,0,0],
+   "7922|afternoon|last": [1,0,0],
+   "7922|afternoon|middle": [6,0,0]
+  },
+  "1243673": {
+   "7922|afternoon|first": [1,0,0],
+   "7922|afternoon|middle": [1,0,0],
+   "7922|evening|last": [1,0,0],
+   "7922|evening|middle": [5,0,0]
+  },
+  "1243674": {
+   "7922|early|first": [1,0,0],
+   "7922|early|last": [1,0,0],
+   "7922|early|middle": [6,0,0]
+  },
+  "1243675": {
+   "7922|morning|first": [1,0,0],
+   "7922|morning|last": [1,0,0],
+   "7922|morning|middle": [6,0,0]
+  },
+  "1243676": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243677": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243678": {
+   "7922|midday|first": [1,0,0],
+   "7922|midday|last": [1,0,0],
+   "7922|midday|middle": [6,0,0]
+  },
+  "1243679": {
+   "7922|afternoon|first": [1,0,0],
+   "7922|afternoon|last": [1,0,0],
+   "7922|afternoon|middle": [6,0,0]
+  },
+  "1243680": {
+   "7922|evening|first": [1,0,0],
+   "7922|evening|last": [1,0,0],
+   "7922|evening|middle": [6,0,0]
+  },
+  "1243691": {
+   "7916|early|first": [1,0,0],
+   "7916|early|last": [1,0,0],
+   "7916|early|middle": [4,0,0]
+  },
+  "1243692": {
+   "7916|early|first": [1,0,0],
+   "7916|early|middle": [3,0,0],
+   "7916|morning|last": [1,0,0],
+   "7916|morning|middle": [1,0,0]
+  },
+  "1243693": {
+   "7916|midday|first": [1,0,0],
+   "7916|midday|last": [1,0,0],
+   "7916|midday|middle": [4,0,0]
+  },
+  "1243694": {
+   "7916|afternoon|first": [1,0,0],
+   "7916|afternoon|last": [1,0,0],
+   "7916|afternoon|middle": [4,0,0]
+  },
+  "1243695": {
+   "7916|afternoon|first": [1,0,0],
+   "7916|afternoon|last": [1,0,0],
+   "7916|afternoon|middle": [4,0,0]
+  },
+  "1243696": {
+   "7916|early|first": [1,0,0],
+   "7916|early|middle": [1,0,0],
+   "7916|morning|last": [1,0,0],
+   "7916|morning|middle": [3,0,0]
+  },
+  "1243697": {
+   "7916|morning|first": [1,0,0],
+   "7916|morning|last": [1,0,0],
+   "7916|morning|middle": [4,0,0]
+  },
+  "1243698": {
+   "7916|afternoon|last": [1,0,0],
+   "7916|midday|first": [1,0,0],
+   "7916|midday|middle": [4,0,0]
+  },
+  "1243699": {
+   "7916|afternoon|first": [1,0,0],
+   "7916|afternoon|last": [1,0,0],
+   "7916|afternoon|middle": [4,0,0]
+  },
+  "1243700": {
+   "7916|afternoon|first": [1,0,0],
+   "7916|afternoon|middle": [1,0,0],
+   "7916|evening|last": [1,0,0],
+   "7916|evening|middle": [3,0,0]
+  },
+  "1243701": {
+   "9431|early|first": [1,0,0],
+   "9431|early|last": [1,0,0],
+   "9431|early|middle": [8,0,0]
+  },
+  "1243702": {
+   "9431|early|first": [1,0,0],
+   "9431|early|last": [1,0,0],
+   "9431|early|middle": [8,0,0]
+  },
+  "1243703": {
+   "9431|early|first": [1,0,0],
+   "9431|early|middle": [8,0,0],
+   "9431|morning|last": [1,0,0]
+  },
+  "1243704": {
+   "9431|morning|first": [1,0,0],
+   "9431|morning|last": [1,0,0],
+   "9431|morning|middle": [8,0,0]
+  },
+  "1243705": {
+   "9431|midday|first": [1,0,0],
+   "9431|midday|last": [1,0,0],
+   "9431|midday|middle": [8,0,0]
+  },
+  "1243706": {
+   "6743|morning|first": [1,0,0],
+   "6743|morning|last": [1,0,0],
+   "6743|morning|middle": [13,0,0]
+  },
+  "1243707": {
+   "6743|midday|first": [1,0,0],
+   "6743|midday|last": [1,0,0],
+   "6743|midday|middle": [13,0,0]
+  },
+  "1243708": {
+   "6743|afternoon|first": [1,0,0],
+   "6743|afternoon|last": [1,0,0],
+   "6743|afternoon|middle": [13,0,0]
+  },
+  "1243709": {
+   "6743|morning|first": [1,0,0],
+   "6743|morning|last": [1,0,0],
+   "6743|morning|middle": [13,0,0]
+  },
+  "1243710": {
+   "6743|midday|first": [1,0,0],
+   "6743|midday|last": [1,0,0],
+   "6743|midday|middle": [13,0,0]
+  },
+  "1243711": {
+   "6743|midday|first": [1,0,0],
+   "6743|midday|last": [1,0,0],
+   "6743|midday|middle": [13,0,0]
+  },
+  "1243712": {
+   "6743|midday|first": [1,0,0],
+   "6743|midday|last": [1,0,0],
+   "6743|midday|middle": [13,0,0]
+  },
+  "1243713": {
+   "6743|midday|first": [1,0,0],
+   "6743|midday|last": [1,0,0],
+   "6743|midday|middle": [13,0,0]
+  },
+  "1243714": {
+   "6743|afternoon|first": [1,0,0],
+   "6743|afternoon|last": [1,0,0],
+   "6743|afternoon|middle": [13,0,0]
+  },
+  "1243715": {
+   "6743|midday|first": [1,0,0],
+   "6743|midday|last": [1,0,0],
+   "6743|midday|middle": [13,0,0]
+  },
+  "1243716": {
+   "6743|afternoon|first": [1,0,0],
+   "6743|afternoon|last": [1,0,0],
+   "6743|afternoon|middle": [13,0,0]
+  },
+  "1243717": {
+   "9432|midday|first": [1,0,0],
+   "9432|midday|last": [1,0,0],
+   "9432|midday|middle": [8,0,0]
+  },
+  "1243718": {
+   "9432|afternoon|first": [1,0,0],
+   "9432|afternoon|last": [1,0,0],
+   "9432|afternoon|middle": [8,0,0]
+  },
+  "1243719": {
+   "9432|afternoon|first": [1,0,0],
+   "9432|afternoon|middle": [8,0,0],
+   "9432|evening|last": [1,0,0]
+  },
+  "1243720": {
+   "9432|evening|first": [1,0,0],
+   "9432|evening|last": [1,0,0],
+   "9432|evening|middle": [8,0,0]
+  },
+  "1243721": {
+   "7923|early|first": [1,0,0],
+   "7923|early|last": [1,0,0],
+   "7923|early|middle": [4,0,0]
+  },
+  "1243722": {
+   "7923|early|first": [1,0,0],
+   "7923|early|last": [1,0,0],
+   "7923|early|middle": [4,0,0]
+  },
+  "1243723": {
+   "7923|morning|first": [1,0,0],
+   "7923|morning|last": [1,0,0],
+   "7923|morning|middle": [4,0,0]
+  },
+  "1243724": {
+   "7923|midday|first": [1,0,0],
+   "7923|midday|last": [1,0,0],
+   "7923|midday|middle": [4,0,0]
+  },
+  "1243725": {
+   "7923|midday|first": [1,0,0],
+   "7923|midday|last": [1,0,0],
+   "7923|midday|middle": [4,0,0]
+  },
+  "1243726": {
+   "7923|early|first": [1,0,0],
+   "7923|early|last": [1,0,0],
+   "7923|early|middle": [2,0,0]
+  },
+  "1243727": {
+   "7923|early|first": [1,0,0],
+   "7923|early|last": [1,0,0],
+   "7923|early|middle": [2,0,0]
+  },
+  "1243728": {
+   "7923|morning|first": [1,0,0],
+   "7923|morning|last": [1,0,0],
+   "7923|morning|middle": [2,0,0]
+  },
+  "1243729": {
+   "7923|midday|first": [1,0,0],
+   "7923|midday|last": [1,0,0],
+   "7923|midday|middle": [2,0,0]
+  },
+  "1243730": {
+   "7923|midday|first": [1,0,0],
+   "7923|midday|last": [1,0,0],
+   "7923|midday|middle": [2,0,0]
+  },
+  "1243731": {
+   "7923|midday|first": [1,0,0],
+   "7923|midday|last": [1,0,0],
+   "7923|midday|middle": [4,0,0]
+  },
+  "1243732": {
+   "7923|afternoon|first": [1,0,0],
+   "7923|afternoon|last": [1,0,0],
+   "7923|afternoon|middle": [4,0,0]
+  },
+  "1243733": {
+   "7923|afternoon|first": [1,0,0],
+   "7923|afternoon|last": [1,0,0],
+   "7923|afternoon|middle": [4,0,0]
+  },
+  "1243734": {
+   "7923|evening|first": [1,0,0],
+   "7923|evening|last": [1,0,0],
+   "7923|evening|middle": [4,0,0]
+  },
+  "1243735": {
+   "7923|evening|first": [1,0,0],
+   "7923|evening|last": [1,0,0],
+   "7923|evening|middle": [4,0,0]
+  },
+  "1243736": {
+   "7923|midday|first": [1,0,0],
+   "7923|midday|last": [1,0,0],
+   "7923|midday|middle": [2,0,0]
+  },
+  "1243737": {
+   "7923|afternoon|first": [1,0,0],
+   "7923|afternoon|last": [1,0,0],
+   "7923|afternoon|middle": [2,0,0]
+  },
+  "1243738": {
+   "7923|afternoon|first": [1,0,0],
+   "7923|afternoon|middle": [2,0,0],
+   "7923|evening|last": [1,0,0]
+  },
+  "1243739": {
+   "7923|evening|first": [1,0,0],
+   "7923|evening|last": [1,0,0],
+   "7923|evening|middle": [2,0,0]
+  },
+  "1243740": {
+   "7923|evening|first": [1,0,0],
+   "7923|evening|last": [1,0,0],
+   "7923|evening|middle": [2,0,0]
+  }
+ },
+ "by_route_stop": {
+  "6737": {
+   "178124": {
+    "name": "Cama Beach",
+    "stop_sequence_median": 22,
+    "position": "middle",
+    "scheduled": 16,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178215": {
+    "name": "Arrowhead Rd at Chick Rd (Baker View Ln)",
+    "stop_sequence_median": 36,
+    "position": "middle",
+    "scheduled": 16,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178228": {
+    "name": "Lost Lake",
+    "stop_sequence_median": 26,
+    "position": "middle",
+    "scheduled": 16,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178232": {
+    "name": "Chapman and Rowe",
+    "stop_sequence_median": 18,
+    "position": "middle",
+    "scheduled": 16,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178240": {
+    "name": "Camano Plaza at E Camano Dr",
+    "stop_sequence_median": 34,
+    "position": "middle",
+    "scheduled": 16,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178280": {
+    "name": "Huntington Store",
+    "stop_sequence_median": 7,
+    "position": "middle",
+    "scheduled": 16,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178376": {
+    "name": "Terry's Corner",
+    "stop_sequence_median": 39,
+    "position": "middle",
+    "scheduled": 32,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "218433": {
+    "name": "Russell Rd at Sunrise Blvd",
+    "stop_sequence_median": 33,
+    "position": "middle",
+    "scheduled": 16,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   }
+  },
+  "6743": {
+   "178148": {
+    "name": "Heller St at Hillcrest Elementary School",
+    "stop_sequence_median": 16,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178159": {
+    "name": "Barrington Dr at Walmart",
+    "stop_sequence_median": 19,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178196": {
+    "name": "Walmart at Erie St",
+    "stop_sequence_median": 22,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178241": {
+    "name": "Barrington Dr at Post Office",
+    "stop_sequence_median": 23,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178310": {
+    "name": "Fort Nugent at Stremler Dr",
+    "stop_sequence_median": 8,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178323": {
+    "name": "Walmart at Erie St",
+    "stop_sequence_median": 4,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178398": {
+    "name": "Harbor Station Transfer Center Bayshore Dr",
+    "stop_sequence_median": 26,
+    "position": "middle",
+    "scheduled": 22,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178489": {
+    "name": "SW 24th Ave at Ridgeway Dr",
+    "stop_sequence_median": 6,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178490": {
+    "name": "Swantown Rd at Fairway Ln",
+    "stop_sequence_median": 11,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178491": {
+    "name": "Monticello Way at Orchard Loop",
+    "stop_sequence_median": 13,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178492": {
+    "name": "NW Crosby Rd at NW Scenic Vista St",
+    "stop_sequence_median": 15,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178493": {
+    "name": "SW Barrington Dr at Kaleeton Loop",
+    "stop_sequence_median": 18,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178494": {
+    "name": "Bayshore Dr at Grocery Outlet",
+    "stop_sequence_median": 21,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178495": {
+    "name": "SE Ireland St at SE 8th Ave",
+    "stop_sequence_median": 24,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   }
+  },
+  "6744": {
+   "178148": {
+    "name": "Heller St at Hillcrest Elementary School",
+    "stop_sequence_median": 15,
+    "position": "middle",
+    "scheduled": 28,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178149": {
+    "name": "Whidbey Ave at Saars Super Saver Foods",
+    "stop_sequence_median": 17,
+    "position": "middle",
+    "scheduled": 28,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178150": {
+    "name": "Crosby Ave at Parkwood Manor",
+    "stop_sequence_median": 14,
+    "position": "middle",
+    "scheduled": 28,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178157": {
+    "name": "NE 7th Ave at Lexy Manor",
+    "stop_sequence_median": 11,
+    "position": "middle",
+    "scheduled": 28,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178159": {
+    "name": "Barrington Dr at Walmart",
+    "stop_sequence_median": 20,
+    "position": "middle",
+    "scheduled": 28,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178297": {
+    "name": "SW 6th Ave at Oak Harbor Intermediate School",
+    "stop_sequence_median": 19,
+    "position": "middle",
+    "scheduled": 28,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178351": {
+    "name": "Midway Blvd at NE 4th Ave",
+    "stop_sequence_median": 8,
+    "position": "middle",
+    "scheduled": 28,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178398": {
+    "name": "Harbor Station Transfer Center Bayshore Dr",
+    "stop_sequence_median": 22,
+    "position": "middle",
+    "scheduled": 56,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197268": {
+    "name": "Skagit Valley College/Library",
+    "stop_sequence_median": 4,
+    "position": "middle",
+    "scheduled": 28,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   }
+  },
+  "7913": {
+   "178136": {
+    "name": "Stanwood Library",
+    "stop_sequence_median": 10,
+    "position": "middle",
+    "scheduled": 15,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178271": {
+    "name": "Haggen Grocery",
+    "stop_sequence_median": 12,
+    "position": "last",
+    "scheduled": 15,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178272": {
+    "name": "Viking Village",
+    "stop_sequence_median": 10,
+    "position": "middle",
+    "scheduled": 15,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178275": {
+    "name": "Camano St",
+    "stop_sequence_median": 6,
+    "position": "middle",
+    "scheduled": 15,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178283": {
+    "name": "Rite-Aid Stanwood",
+    "stop_sequence_median": 6,
+    "position": "middle",
+    "scheduled": 15,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178376": {
+    "name": "Terry's Corner",
+    "stop_sequence_median": 16,
+    "position": "middle",
+    "scheduled": 30,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   }
+  },
+  "7914": {
+   "178215": {
+    "name": "Arrowhead Rd at Chick Rd (Baker View Ln)",
+    "stop_sequence_median": 38,
+    "position": "middle",
+    "scheduled": 16,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178240": {
+    "name": "Camano Plaza at E Camano Dr",
+    "stop_sequence_median": 36,
+    "position": "middle",
+    "scheduled": 32,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178276": {
+    "name": "Camano Island Health System",
+    "stop_sequence_median": 30,
+    "position": "middle",
+    "scheduled": 32,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178376": {
+    "name": "Terry's Corner",
+    "stop_sequence_median": 41,
+    "position": "middle",
+    "scheduled": 32,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "188843": {
+    "name": "Elger Bay Rd at Elger Bay Grocery",
+    "stop_sequence_median": 28,
+    "position": "middle",
+    "scheduled": 16,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197213": {
+    "name": "E Camano Dr at Shuksan Dr",
+    "stop_sequence_median": 15,
+    "position": "middle",
+    "scheduled": 16,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "218433": {
+    "name": "Russell Rd at Sunrise Blvd",
+    "stop_sequence_median": 34,
+    "position": "middle",
+    "scheduled": 16,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   }
+  },
+  "7915": {
+   "178160": {
+    "name": "Stanwood P&R II",
+    "stop_sequence_median": 7,
+    "position": "middle",
+    "scheduled": 7,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178267": {
+    "name": "Pioneer Hwy at North Star Cold Storage",
+    "stop_sequence_median": 5,
+    "position": "middle",
+    "scheduled": 7,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178283": {
+    "name": "Rite-Aid Stanwood",
+    "stop_sequence_median": 6,
+    "position": "middle",
+    "scheduled": 14,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178286": {
+    "name": "Conway",
+    "stop_sequence_median": 2,
+    "position": "middle",
+    "scheduled": 7,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178287": {
+    "name": "Conway",
+    "stop_sequence_median": 11,
+    "position": "middle",
+    "scheduled": 7,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178307": {
+    "name": "Pioneer Hwy at Les Schwab",
+    "stop_sequence_median": 8,
+    "position": "middle",
+    "scheduled": 7,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178371": {
+    "name": "Skagit Station",
+    "stop_sequence_median": 12,
+    "position": "middle",
+    "scheduled": 14,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178376": {
+    "name": "Terry's Corner",
+    "stop_sequence_median": 12,
+    "position": "middle",
+    "scheduled": 14,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   }
+  },
+  "7916": {
+   "178160": {
+    "name": "Stanwood P&R II",
+    "stop_sequence_median": 17,
+    "position": "middle",
+    "scheduled": 10,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178258": {
+    "name": "Everett Station",
+    "stop_sequence_median": 20,
+    "position": "middle",
+    "scheduled": 10,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178259": {
+    "name": "EVCC Tower & Broadway",
+    "stop_sequence_median": 14,
+    "position": "middle",
+    "scheduled": 5,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178260": {
+    "name": "EVCC Tower & Broadway",
+    "stop_sequence_median": 5,
+    "position": "middle",
+    "scheduled": 5,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178261": {
+    "name": "I-5 P&R",
+    "stop_sequence_median": 4,
+    "position": "middle",
+    "scheduled": 5,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178283": {
+    "name": "Rite-Aid Stanwood",
+    "stop_sequence_median": 16,
+    "position": "middle",
+    "scheduled": 10,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178296": {
+    "name": "I-5 P&R",
+    "stop_sequence_median": 15,
+    "position": "middle",
+    "scheduled": 5,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178376": {
+    "name": "Terry's Corner",
+    "stop_sequence_median": 19,
+    "position": "middle",
+    "scheduled": 10,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   }
+  },
+  "7918": {
+   "178134": {
+    "name": "Engle Rd at Coupeville Ferry Terminal",
+    "stop_sequence_median": 28,
+    "position": "middle",
+    "scheduled": 22,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178140": {
+    "name": "Libbey Rd at SR 20",
+    "stop_sequence_median": 23,
+    "position": "middle",
+    "scheduled": 9,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178311": {
+    "name": "Fort Nugent/West Beach",
+    "stop_sequence_median": 29,
+    "position": "middle",
+    "scheduled": 9,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178316": {
+    "name": "Coupeville Park & Ride",
+    "stop_sequence_median": 15,
+    "position": "middle",
+    "scheduled": 12,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178319": {
+    "name": "Coupeville Library",
+    "stop_sequence_median": 21,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178321": {
+    "name": "Fort Nugent/West Beach",
+    "stop_sequence_median": 9,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178398": {
+    "name": "Harbor Station Transfer Center Bayshore Dr",
+    "stop_sequence_median": 1,
+    "position": "first",
+    "scheduled": 20,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178399": {
+    "name": "Main St at Coupeville Elementary School",
+    "stop_sequence_median": 24,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178449": {
+    "name": "SR 20 at Sherman St",
+    "stop_sequence_median": 18,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178450": {
+    "name": "SR 20 at Libbey Rd",
+    "stop_sequence_median": 17,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197226": {
+    "name": "Main St at Whidbey Health Medical Center",
+    "stop_sequence_median": 16,
+    "position": "middle",
+    "scheduled": 9,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197231": {
+    "name": "Walmart at Erie St",
+    "stop_sequence_median": 33,
+    "position": "middle",
+    "scheduled": 9,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197232": {
+    "name": "Walmart at Erie St",
+    "stop_sequence_median": 4,
+    "position": "middle",
+    "scheduled": 11,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197248": {
+    "name": "SR 20 at Race Rd",
+    "stop_sequence_median": 2,
+    "position": "middle",
+    "scheduled": 8,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "218437": {
+    "name": "Koenig Ln at SR 20",
+    "stop_sequence_median": 6,
+    "position": "middle",
+    "scheduled": 8,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   }
+  },
+  "7919": {
+   "178201": {
+    "name": "SR 20 at Ducken Rd",
+    "stop_sequence_median": 18,
+    "position": "middle",
+    "scheduled": 13,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178331": {
+    "name": "SR 20 at Deception Pass State Park",
+    "stop_sequence_median": 3,
+    "position": "middle",
+    "scheduled": 13,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178343": {
+    "name": "SR 20 at Liberty Market",
+    "stop_sequence_median": 11,
+    "position": "middle",
+    "scheduled": 13,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178344": {
+    "name": "SR 20 at Banta Rd",
+    "stop_sequence_median": 6,
+    "position": "middle",
+    "scheduled": 13,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178346": {
+    "name": "Troxell at Monkey Hill Rd (on request)",
+    "stop_sequence_median": 16,
+    "position": "middle",
+    "scheduled": 13,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178347": {
+    "name": "SR 20 at Northgate Dr",
+    "stop_sequence_median": 15,
+    "position": "middle",
+    "scheduled": 13,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178349": {
+    "name": "SR 20 at Whispering Pines",
+    "stop_sequence_median": 11,
+    "position": "middle",
+    "scheduled": 13,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178398": {
+    "name": "Harbor Station Transfer Center Bayshore Dr",
+    "stop_sequence_median": 18,
+    "position": "middle",
+    "scheduled": 26,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197260": {
+    "name": "Goldie Rd at Whidbey-Health",
+    "stop_sequence_median": 7,
+    "position": "middle",
+    "scheduled": 13,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197263": {
+    "name": "March Point",
+    "stop_sequence_median": 20,
+    "position": "middle",
+    "scheduled": 26,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197264": {
+    "name": "Goldie Rd at Whidbey Health",
+    "stop_sequence_median": 13,
+    "position": "middle",
+    "scheduled": 13,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   }
+  },
+  "7920": {
+   "178143": {
+    "name": "Oak Harbor St at Columbia Dr",
+    "stop_sequence_median": 17,
+    "position": "middle",
+    "scheduled": 13,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178144": {
+    "name": "Oak Harbor Rd at Oak Hallow",
+    "stop_sequence_median": 15,
+    "position": "middle",
+    "scheduled": 13,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178149": {
+    "name": "Whidbey Ave at Saars Super Saver Foods",
+    "stop_sequence_median": 19,
+    "position": "middle",
+    "scheduled": 13,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178373": {
+    "name": "Heller St at Oak Harbor High School",
+    "stop_sequence_median": 8,
+    "position": "middle",
+    "scheduled": 13,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178398": {
+    "name": "Harbor Station Transfer Center Bayshore Dr",
+    "stop_sequence_median": 23,
+    "position": "middle",
+    "scheduled": 26,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178401": {
+    "name": "Barrington Dr at Haggens",
+    "stop_sequence_median": 3,
+    "position": "middle",
+    "scheduled": 13,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178481": {
+    "name": "Ault Field Rd at Langley Blvd",
+    "stop_sequence_median": 11,
+    "position": "middle",
+    "scheduled": 13,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197232": {
+    "name": "Walmart at Erie St",
+    "stop_sequence_median": 4,
+    "position": "middle",
+    "scheduled": 13,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197267": {
+    "name": "Jerome St at Senior Ctr/Pool",
+    "stop_sequence_median": 20,
+    "position": "middle",
+    "scheduled": 13,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   }
+  },
+  "7922": {
+   "178171": {
+    "name": "Camano Ave at Langley P&R",
+    "stop_sequence_median": 12,
+    "position": "middle",
+    "scheduled": 55,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178194": {
+    "name": "Bayview P&R",
+    "stop_sequence_median": 5,
+    "position": "middle",
+    "scheduled": 27,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178203": {
+    "name": "Maxwelton Rd at SW High School",
+    "stop_sequence_median": 11,
+    "position": "middle",
+    "scheduled": 27,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178249": {
+    "name": "Freeland at Main St",
+    "stop_sequence_median": 31,
+    "position": "last",
+    "scheduled": 55,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178385": {
+    "name": "South Whidbey High School",
+    "stop_sequence_median": 22,
+    "position": "middle",
+    "scheduled": 28,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178388": {
+    "name": "Anthes Ave at Third St",
+    "stop_sequence_median": 16,
+    "position": "middle",
+    "scheduled": 55,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178406": {
+    "name": "SR 525 at Clinton Park & Ride",
+    "stop_sequence_median": 26,
+    "position": "middle",
+    "scheduled": 27,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178409": {
+    "name": "Clinton Ferry Terminal",
+    "stop_sequence_median": 1,
+    "position": "first",
+    "scheduled": 55,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178413": {
+    "name": "Bayview P&R",
+    "stop_sequence_median": 27,
+    "position": "middle",
+    "scheduled": 28,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197273": {
+    "name": "Langley Rd at Ken's Korner",
+    "stop_sequence_median": 23,
+    "position": "middle",
+    "scheduled": 27,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197274": {
+    "name": "Clinton Park & Ride at Deer Lake Rd",
+    "stop_sequence_median": 2,
+    "position": "middle",
+    "scheduled": 28,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197275": {
+    "name": "Langley Rd at Ken's Korner",
+    "stop_sequence_median": 9,
+    "position": "middle",
+    "scheduled": 28,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   }
+  },
+  "7923": {
+   "178120": {
+    "name": "Deer Lake Road at Haven Way",
+    "stop_sequence_median": 4,
+    "position": "middle",
+    "scheduled": 10,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178409": {
+    "name": "Clinton Ferry Terminal",
+    "stop_sequence_median": 8,
+    "position": "middle",
+    "scheduled": 20,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197274": {
+    "name": "Clinton Park & Ride at Deer Lake Rd",
+    "stop_sequence_median": 2,
+    "position": "middle",
+    "scheduled": 10,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197279": {
+    "name": "Jewett Rd at Bailey's Store",
+    "stop_sequence_median": 11,
+    "position": "middle",
+    "scheduled": 5,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197281": {
+    "name": "Scatchet Head Rd at Bailey Rd",
+    "stop_sequence_median": 10,
+    "position": "middle",
+    "scheduled": 20,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197283": {
+    "name": "Cultus Bay Rd at French Rd",
+    "stop_sequence_median": 5,
+    "position": "middle",
+    "scheduled": 5,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197284": {
+    "name": "Cultus Bay Rd at French Rd",
+    "stop_sequence_median": 8,
+    "position": "middle",
+    "scheduled": 5,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197285": {
+    "name": "Jewett Rd at Bailey's Store",
+    "stop_sequence_median": 4,
+    "position": "middle",
+    "scheduled": 5,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197717": {
+    "name": "Blakely at Swede Hill Rd",
+    "stop_sequence_median": 13,
+    "position": "middle",
+    "scheduled": 20,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   }
+  },
+  "9404": {
+   "178194": {
+    "name": "Bayview P&R",
+    "stop_sequence_median": 49,
+    "position": "middle",
+    "scheduled": 31,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178197": {
+    "name": "Arnold Rd at Monroe Landing Rd",
+    "stop_sequence_median": 54,
+    "position": "middle",
+    "scheduled": 28,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178249": {
+    "name": "Freeland at Main St",
+    "stop_sequence_median": 20,
+    "position": "middle",
+    "scheduled": 30,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178316": {
+    "name": "Coupeville Park & Ride",
+    "stop_sequence_median": 44,
+    "position": "middle",
+    "scheduled": 32,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178369": {
+    "name": "SR 525 at Classic Rd",
+    "stop_sequence_median": 26,
+    "position": "middle",
+    "scheduled": 20,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178384": {
+    "name": "SR 525 at Greenbank",
+    "stop_sequence_median": 36,
+    "position": "middle",
+    "scheduled": 17,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178397": {
+    "name": "SR 525 at Classic Rd",
+    "stop_sequence_median": 37,
+    "position": "middle",
+    "scheduled": 17,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178398": {
+    "name": "Harbor Station Transfer Center Bayshore Dr",
+    "stop_sequence_median": 1,
+    "position": "first",
+    "scheduled": 59,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178399": {
+    "name": "Main St at Coupeville Elementary School",
+    "stop_sequence_median": 19,
+    "position": "middle",
+    "scheduled": 36,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178406": {
+    "name": "SR 525 at Clinton Park & Ride",
+    "stop_sequence_median": 58,
+    "position": "middle",
+    "scheduled": 31,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178409": {
+    "name": "Clinton Ferry Terminal",
+    "stop_sequence_median": 40,
+    "position": "last",
+    "scheduled": 61,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178413": {
+    "name": "Bayview P&R",
+    "stop_sequence_median": 14,
+    "position": "middle",
+    "scheduled": 30,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178422": {
+    "name": "S Smugglers Cove Rd at S.W. State Park",
+    "stop_sequence_median": 31,
+    "position": "middle",
+    "scheduled": 10,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "178434": {
+    "name": "Smugglers Cove Rd at SW State Park",
+    "stop_sequence_median": 39,
+    "position": "middle",
+    "scheduled": 14,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197231": {
+    "name": "Walmart at Erie St",
+    "stop_sequence_median": 60,
+    "position": "middle",
+    "scheduled": 28,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197232": {
+    "name": "Walmart at Erie St",
+    "stop_sequence_median": 4,
+    "position": "middle",
+    "scheduled": 31,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197237": {
+    "name": "Main St at Freeland",
+    "stop_sequence_median": 42,
+    "position": "middle",
+    "scheduled": 31,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197239": {
+    "name": "SR 525 at Cultus Bay Rd",
+    "stop_sequence_median": 55,
+    "position": "middle",
+    "scheduled": 31,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197242": {
+    "name": "Clinton Park & Ride at Deer Lake Rd",
+    "stop_sequence_median": 2,
+    "position": "middle",
+    "scheduled": 30,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197245": {
+    "name": "SR 525 at Langley Rd",
+    "stop_sequence_median": 9,
+    "position": "middle",
+    "scheduled": 30,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   }
+  },
+  "9431": {
+   "178398": {
+    "name": "Harbor Station Transfer Center Bayshore Dr",
+    "stop_sequence_median": 24,
+    "position": "middle",
+    "scheduled": 10,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197264": {
+    "name": "Goldie Rd at Whidbey Health",
+    "stop_sequence_median": 19,
+    "position": "middle",
+    "scheduled": 5,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "218443": {
+    "name": "Intruder St at Barracks",
+    "stop_sequence_median": 18,
+    "position": "middle",
+    "scheduled": 5,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "218472": {
+    "name": "Guam Ave at Community",
+    "stop_sequence_median": 2,
+    "position": "middle",
+    "scheduled": 5,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "218475": {
+    "name": "Guam Ave at Raven Dr",
+    "stop_sequence_median": 5,
+    "position": "middle",
+    "scheduled": 5,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "218476": {
+    "name": "Eastern Dr at Larch Dr",
+    "stop_sequence_median": 6,
+    "position": "middle",
+    "scheduled": 5,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "218479": {
+    "name": "Cresent Harbor Rd at Western Dr",
+    "stop_sequence_median": 9,
+    "position": "middle",
+    "scheduled": 5,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "218480": {
+    "name": "Midway St at Hangar 6",
+    "stop_sequence_median": 10,
+    "position": "middle",
+    "scheduled": 5,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "218486": {
+    "name": "Saratoga St at Medical",
+    "stop_sequence_median": 16,
+    "position": "middle",
+    "scheduled": 5,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   }
+  },
+  "9432": {
+   "178398": {
+    "name": "Harbor Station Transfer Center Bayshore Dr",
+    "stop_sequence_median": 27,
+    "position": "middle",
+    "scheduled": 8,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "197260": {
+    "name": "Goldie Rd at Whidbey-Health",
+    "stop_sequence_median": 7,
+    "position": "middle",
+    "scheduled": 4,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "218443": {
+    "name": "Intruder St at Barracks",
+    "stop_sequence_median": 16,
+    "position": "middle",
+    "scheduled": 4,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "218472": {
+    "name": "Guam Ave at Community",
+    "stop_sequence_median": 23,
+    "position": "middle",
+    "scheduled": 4,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "218475": {
+    "name": "Guam Ave at Raven Dr",
+    "stop_sequence_median": 26,
+    "position": "middle",
+    "scheduled": 4,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "218476": {
+    "name": "Eastern Dr at Larch Dr",
+    "stop_sequence_median": 19,
+    "position": "middle",
+    "scheduled": 4,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "218479": {
+    "name": "Cresent Harbor Rd at Western Dr",
+    "stop_sequence_median": 22,
+    "position": "middle",
+    "scheduled": 4,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "218480": {
+    "name": "Midway St at Hangar 6",
+    "stop_sequence_median": 8,
+    "position": "middle",
+    "scheduled": 4,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   },
+   "218486": {
+    "name": "Saratoga St at Medical",
+    "stop_sequence_median": 14,
+    "position": "middle",
+    "scheduled": 4,
+    "observed": 0,
+    "observed_share": 0.0,
+    "on_time": 0,
+    "early": 0,
+    "late": 0,
+    "on_time_share_of_observed": null,
+    "deviation_s_median": null,
+    "deviations_s": []
+   }
+  }
+ },
+ "by_trip": {},
+ "trip_vehicle": {},
+ "service_date": "2027-01-01",
+ "service_expected": false,
+ "no_service_day": {
+  "holiday": "New Year's Day",
+  "source": "https://www.islandtransit.org/Hours-of-Operation",
+  "read_on": "2026-11-21"
+ },
+ "passio_version": "passio-52e877de3e68",
+ "timepoints": "passio-52e877de3e68__timetable-2026-12-27-36da438a",
+ "events_version": "events/0.17.0",
+ "routes": {
+  "7920": {
+   "short_name": "2",
+   "long_name": "Ault Field Rd/ Oak Harbor"
+  },
+  "6744": {
+   "short_name": "10",
+   "long_name": "Central Oak Harbor"
+  },
+  "9404": {
+   "short_name": "1",
+   "long_name": "Clinton / Oak Harbor"
+  },
+  "7923": {
+   "short_name": "58",
+   "long_name": "Clinton Ferry/ Scatchet Head"
+  },
+  "7924": {
+   "short_name": "4",
+   "long_name": "Deception Pass/ Oak Harbor"
+  },
+  "7914": {
+   "short_name": "2C",
+   "long_name": "East Camano"
+  },
+  "7916": {
+   "short_name": "412",
+   "long_name": "Everett/ Camano Island"
+  },
+  "7922": {
+   "short_name": "60",
+   "long_name": "Freeland - Langley - Clinton"
+  },
+  "7919": {
+   "short_name": "411W",
+   "long_name": "March Point Anacortes/ Oak Harbor"
+  },
+  "7915": {
+   "short_name": "411C",
+   "long_name": "Mount Vernon/ Camano Island"
+  },
+  "9431": {
+   "short_name": "",
+   "long_name": "Naswi Am"
+  },
+  "9432": {
+   "short_name": "",
+   "long_name": "Naswi Pm"
+  },
+  "9430": {
+   "short_name": "",
+   "long_name": "Naswi Wkend"
+  },
+  "7918": {
+   "short_name": "6",
+   "long_name": "Oak Harbor/ Coupeville Ferry"
+  },
+  "7913": {
+   "short_name": "3C",
+   "long_name": "Stanwood/ Camano Island"
+  },
+  "6737": {
+   "short_name": "1C",
+   "long_name": "West Camano Shuttle"
+  },
+  "6743": {
+   "short_name": "9",
+   "long_name": "West Oak Harbor"
+  }
+ },
+ "validation": {
+  "validate_version": "validate/0.4.0",
+  "feed_agreement": {
+   "compared": 0,
+   "inside_change_interval_share": null,
+   "within_tolerance_share": null,
+   "tolerance_s": 30.0,
+   "feed_change_after_departure_s": {
+    "p5": null,
+    "median": null,
+    "p95": null
+   },
+   "feed_sequence_going_backwards": 0,
+   "by_route": {}
+  },
+  "travel_times": {
+   "segments": 0,
+   "negative": 0,
+   "over_max_speed": 0,
+   "across_skipped_stretch": 0,
+   "max_speed_ms": null,
+   "max_allowed_ms": 35.0,
+   "fastest": []
+  },
+  "trip_offsets": {
+   "trips_measured": 0,
+   "shifted_trips": 0,
+   "flagged_routes": [],
+   "rule": {
+    "min_stops": 4,
+    "iqr_under_s": 60.0,
+    "median_beyond_s": 240.0,
+    "route_share": 0.5
+   },
+   "by_route": {},
+   "shifted": []
+  }
+ },
+ "continuity": {
+  "vehicles": 0,
+  "vehicles_on_two_or_more_routes": 0,
+  "consecutive_trip_pairs": 0,
+  "block_disagreements": 0,
+  "relays": 0,
+  "trips_with_borrowed_reports": 0
+ },
+ "stale_trip_ids": {
+  "trips_checked": 0,
+  "trips_timed": 0,
+  "outcomes": {
+   "timed": 0,
+   "not_reporting": 0,
+   "few_stops": 0,
+   "off_shape": 0,
+   "off_schedule": 0,
+   "rival_trip": 0,
+   "overlap": 0
+  },
+  "timepoint_events_timed": 0
+ },
+ "feed_agreement_share": null
+}
