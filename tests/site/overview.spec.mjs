@@ -416,7 +416,7 @@ test.describe("the Overview's first screen", () => {
         }
         await expect(page.locator(".ov-map [aria-live], .ov-map [role=status]")).toHaveCount(0);
         await page.locator(".ov-link:focus").blur();
-        await expect(readout.locator("small"), "no figure, no days").toHaveCount(0);
+        await expect(readout.locator("small"), "no figure, no days").toBeHidden();
       });
 
   test("each route on the map is a link named with its figure, one Tab stop with arrow keys", async ({page, problems}) => {

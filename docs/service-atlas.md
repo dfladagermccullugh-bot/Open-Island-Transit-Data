@@ -2399,6 +2399,9 @@ Figma 122:7392, 122:7504, 122:7586, 122:7668 and 122:7743 (a study, with the com
 - **With text at twice its size** the key had also covered places and the end of Route 1:
   Clinton and Freeland at 1280 pixels, Camano on 411W. There the key now stands under the
   map, above the readout. At the usual size it keeps its corner.
+- **The page's weight.** The first build put Routes 84 bytes over its recorded figure.
+  `charts.js` is now served without its comments too (`scripts/atlas_scripts.py`). The
+  recorded figures are unchanged.
 - **Not taken from the study:** its panel under the map, with the counts and an arrow.
   Below 1240 pixels the days are in the link's description but not in sight, because the
   map has no readout there.

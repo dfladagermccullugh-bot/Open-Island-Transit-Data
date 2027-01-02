@@ -115,12 +115,12 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
   mark(stops.map(name => known.find(t => t.name === name && accent && t.routes.includes(accent.route_id))).filter(Boolean));
 
   // The readout repeats a link's name for the eye, with the days that the
-  // route figures cover (not always the headline's; 122:7497). For a screen
-  // reader the same days are each link's description, not part of its name.
-  const first = recent?.first_service_date, last = recent?.last_service_date, days = recent?.days;
-  const period = !days || !first || !last ? "" : days === 1 ? `${longDate(last)} only` : `${days} service days, ${dateSpan(first, last)}`;
-  const readout = h("p", {class: "ov-readout", "aria-hidden": "true"}), covers = period ? h("span", {id: "ov-period", hidden: ""}, period) : "";
-  const say = (text, small) => readout.replaceChildren(h("span", {}, text), small ? h("small", {}, small) : "");
+  // route figures cover (not always the headline's; 122:7497). The days are
+  // each link's description for a screen reader too, seen or not.
+  const {days, first_service_date: first, last_service_date: last} = recent ?? {}, words = h("span");
+  const period = h("small", {id: "ov-period"}, !first || !last ? "" : days === 1 ? `${longDate(last)} only` : `${days} service days, ${dateSpan(first, last)}`);
+  const readout = h("p", {class: "ov-readout", "aria-hidden": "true"}, words, period);
+  const say = (text, figure) => { words.textContent = text; period.hidden = !figure; };
   const rest = () => say(selected == null ? "Choose a route on the map" : "Choose another route on the map");
   rest();
   // Names and addresses come from the feed: set as attributes, never markup.
@@ -135,10 +135,10 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
     byId.set(r.route_id, a);
     a.setAttribute("href", hrefFor(r.route_id));
     a.setAttribute("aria-label", name);
-    if (period) a.setAttribute("aria-describedby", "ov-period");
+    a.setAttribute("aria-describedby", "ov-period");
     if (selected != null && r === accent) a.setAttribute("aria-current", "true");
     a.setAttribute("tabindex", a === start ? "0" : "-1");
-    for (const on of ["mouseenter", "focus"]) a.addEventListener(on, () => say(name, period));
+    for (const on of ["mouseenter", "focus"]) a.addEventListener(on, () => say(name, true));
     for (const off of ["mouseleave", "blur"]) a.addEventListener(off, rest);
     if (onPick) a.addEventListener("click", e => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -166,7 +166,7 @@ export function networkMap({data, relief, recent, hrefFor, invalidation, selecte
     // The key and the readout share one row, so neither is drawn over the other.
     h("div", {class: "ov-over"},
       h("ul", {class: "ov-key-list"}, accent ? key("one", routeTitle(accent)) : "", other ? key("two", routeTitle(other)) : "", plain ? key("late", "Late at a stop") : "", key(null, plain ? "Routes" : "Other routes")),
-      readout, covers),
+      readout),
     h("figcaption", {class: "ov-credit"}, "Mapzen ", slash(), " U.S. Census ", slash(), " Island Transit"));
   return {
     node,

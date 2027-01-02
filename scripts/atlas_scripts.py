@@ -61,6 +61,8 @@ FILES = (
     # The first screen of Routes, and the helpers that every page loads.
     "routes-screen.js",
     "lib.js",
+    # The charts of every page that draws one.
+    "charts.js",
     "atlas/timeline.js",
     "atlas/summary.js",
     # The stop-record reader (Service Atlas P2, F1), the Pacific clock of the
